@@ -19,9 +19,36 @@ button deletes the installed filters, stops automatic updates and clears the app
 The app **updates itself**: when a new version is on GitHub Releases, a bar at the top offers
 *Update & restart*.
 
-The filters come straight from NeverSink's GitHub repository. This app only downloads and
-places them. All credit for the filters goes to NeverSink.
-This app is not made or endorsed by NeverSink or Grinding Gear Games.
+## Cloud sync (coming soon)
+
+Optionally, the app (or the website, for console players) can keep the filters you pick on your
+**Path of Exile account**, so they work on any PC, Xbox and PlayStation, and stay updated even when
+your computer is off. Free, like another tool's sync.
+
+- **Connect:** *Cloud Sync → Connect Path of Exile*. Your browser opens pathofexile.com's own sign-in.
+  The app never sees your password and never talks to GGG itself; it only talks to our cloud service.
+  The sign-in it gets back is kept in your system keychain (Windows Credential Manager, macOS Keychain,
+  or the Secret Service on Linux; a private file if there's none).
+- **Pick filters:** strictness × style, up to 10 per account. Rename them if you like.
+  The cloud updates exactly those filters, by ID, whenever NeverSink releases a new version.
+  It never creates duplicates, never deletes anything and never makes filters public.
+- **Reconnect every 90 days:** Path of Exile limits app sign-ins to 90 days, and they can't be
+  extended. A week before yours ends, the app shows a notification (at most once a day) and the
+  panel shows **Reconnect**, which takes about two clicks.
+- **Disconnect** deletes your data from the cloud service. Filters already on your account stay there.
+- Local updates never depend on the cloud.
+
+Cloud sync waits for Grinding Gear Games to approve the application (registration is paused as of
+December 2026). Until then the panel says *Coming soon*. The service lives in [`cloud/`](cloud/README.md);
+the design is in [docs/CLOUD_SYNC_SPEC.md](docs/CLOUD_SYNC_SPEC.md).
+
+## Credits
+
+The filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
+(MIT license) and come straight from that repository. This app only downloads and places them,
+and isn't made or endorsed by NeverSink.
+
+**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
 
 ## Download
 
@@ -82,20 +109,29 @@ cd src-tauri && cargo test --release -- --include-ignored   # tests, incl. a rea
 ```
 
 The UI is plain HTML/CSS/JS in `ui/` (no bundler). The update logic is in `src-tauri/src/filters.rs`,
-and the per-system folder detection is in `src-tauri/src/paths.rs`.
+the per-system folder detection is in `src-tauri/src/paths.rs`, and the cloud sync client is in
+`src-tauri/src/cloud.rs`.
+
+**Cloud service address:** the app offers cloud sync only when it's built with one:
+`POE2FU_CLOUD_ORIGIN=https://<DOMAIN> npm run build` (or set it as a repo variable for the release
+workflow). Setting the same variable when running the app points it at another service, e.g. staging.
+The app contains no GGG client ID or secret; a test and the release workflow check that.
 
 ## Releasing
 
 App updates are signed. The app only installs an update whose signature matches the public
-key in `src-tauri/tauri.conf.json`. The private key and its password live outside the repo
-(`~/.tauri/poe2-filter-updater.key` and `poe2-filter-updater.password.txt`). Keep a backup:
-without it, installed apps can't be updated any more. The release workflow reads them from the
-repo secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+key in `src-tauri/tauri.conf.json`. The private key and its password live outside the repo, and
+the release workflow reads them from repo secrets. **Every secret, where it lives and how to set
+it: [docs/SECRETS.md](docs/SECRETS.md).**
 
-Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, then push a tag:
+Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, then push
+a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
 
 ```sh
-git tag v0.1.0 && git push origin v0.1.0
+git tag -a v0.2.0 -m "PoE2 Filter Updater 0.2.0" && git push origin v0.2.0
+gh release create v0.2.0 --verify-tag --title "PoE2 Filter Updater 0.2.0" --notes "..."
 ```
 
-GitHub Actions tests and builds Windows, macOS and Linux, and publishes the release.
+GitHub Actions tests and builds Windows and Linux (macOS is paused in the workflow), and attaches
+the installers to the release. The cloud service deploys separately (`cloud-v*` tags, see
+[cloud/README.md](cloud/README.md)).

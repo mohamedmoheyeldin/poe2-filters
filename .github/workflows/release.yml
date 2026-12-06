@@ -25,6 +25,15 @@ jobs:
         working-directory: src-tauri
         run: cargo test --release -- --include-ignored
 
+      # Spec §13: the desktop app never calls GGG and ships no GGG credentials.
+      - name: No GGG credentials or endpoints in the app binary
+        working-directory: src-tauri
+        run: |
+          cargo build --release
+          if grep -a -E -l "client_secret|api\.pathofexile\.com|oauth/token" target/release/poe2-filter-updater; then
+            echo "::error::The desktop binary contains GGG credentials or endpoints"; exit 1
+          fi
+
   build:
     needs: test
     strategy:
@@ -65,6 +74,8 @@ jobs:
           # Signs the app updates; the app only installs updates with this signature.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Cloud service address built into the app (repo variable). Empty = cloud sync "coming soon".
+          POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: 'PoE2 Filter Updater __VERSION__'
