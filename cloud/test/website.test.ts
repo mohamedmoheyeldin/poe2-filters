@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { request, world } from "./helpers";
+
+const PAGES = ["/", "/dashboard", "/privacy", "/terms"];
+const NOTICE = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
+
+describe("website", () => {
+  for (const path of PAGES) {
+    it(`${path}: served, with the GGG notice, no inline script/style and nothing third-party`, async () => {
+      const w = await world();
+      const res = await request(w, path);
+      expect(res.status).toBe(200);
+      const html = await res.text();
+      expect(html.replace(/&#39;/g, "'")).toContain(NOTICE);
+      expect(html).not.toMatch(/<script(?![^>]*\bsrc=")[^>]*>/); // only external same-origin scripts
+      expect(html).not.toMatch(/\sstyle="/);
+      expect(html).not.toMatch(/<(script|link)[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts
+      expect(res.headers.get("content-security-policy")).toContain("script-src 'self'");
+    });
+  }
+
+  it("credits NeverSink on the landing page and links the connect flow", async () => {
+    const w = await world();
+    const html = await (await request(w, "/")).text();
+    expect(html).toContain("https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2");
+    expect(html).toContain('href="/oauth/start?flow=web"');
+  });
+
+  it("unknown pages get the 404 page", async () => {
+    const w = await world();
+    expect((await request(w, "/nope")).status).toBe(404);
+  });
+});

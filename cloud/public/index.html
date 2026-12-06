@@ -1,1 +1,65 @@
-<!doctype html><title>PoE2 Filter Updater</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoE2 Filter Updater: NeverSink's filters, always current on your account</title>
+  <meta name="description" content="Free: keeps NeverSink's Path of Exile 2 loot filters up to date on your Path of Exile account, for PC, Xbox and PlayStation.">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">PoE2 Filter Updater</a>
+    <nav><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a></nav>
+  </header>
+
+  <main>
+    <h1>NeverSink's filters, always up to date</h1>
+    <p class="lead">Connect your Path of Exile account once. Whenever NeverSink releases a new version of the
+      PoE2 loot filters, we update the ones you picked on your account, on PC, Xbox and PlayStation,
+      even when your computer is off. Free.</p>
+    <p class="row">
+      <a class="btn primary" href="/oauth/start?flow=web">Connect Path of Exile</a>
+      <a class="btn" href="/dashboard">I'm already connected</a>
+    </p>
+
+    <section class="panel">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>1. Connect.</b> You sign in on pathofexile.com and allow access to your item filters. We never see your password.</li>
+        <li><b>2. Pick filters.</b> Choose strictness and style, e.g. <i>3-Strict, Dark Mode</i>. Rename them if you like.</li>
+        <li><b>3. Done.</b> They appear in your account's filter list in game, and stay current with every NeverSink release.</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2>Questions</h2>
+      <details class="faq"><summary>Why do I have to reconnect every 90 days?</summary>
+        <p>Path of Exile sign-ins for apps last at most 90 days and can't be extended. A week before yours ends,
+          the dashboard (and the desktop app) asks you to reconnect, which takes about two clicks if you're
+          signed in on pathofexile.com.</p></details>
+      <details class="faq"><summary>What if I delete one of the filters on pathofexile.com?</summary>
+        <p>It gets created again on the next update while it's still selected here. To stop syncing a filter,
+          untick it on the dashboard. We never delete filters on your account (the API doesn't allow it),
+          so filters you untick stay there until you remove them yourself.</p></details>
+      <details class="faq"><summary>Does this work on console?</summary>
+        <p>Yes. The filters live on your Path of Exile account, so Xbox and PlayStation see them too. You only need
+          this website, no PC.</p></details>
+      <details class="faq"><summary>Is my account safe?</summary>
+        <p>Sign-in uses Path of Exile's official login. We only ask for your profile and item filters, keep the access
+          encrypted, never make your filters public, and delete everything when you disconnect.</p></details>
+      <details class="faq"><summary>Is there a desktop app?</summary>
+        <p>Yes: <a href="https://github.com/mohamedmoheyeldin/poe2-filter-updater/releases/latest">PoE2 Filter Updater</a>
+          for Windows and Linux installs the filters in your game folder and can connect to this service too.</p></details>
+      <details class="faq"><summary>Does it cost anything?</summary><p>No. It's free.</p></details>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p>The filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.
+      This service only keeps them up to date on your account.</p>
+    <p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+    <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/mohamedmoheyeldin/poe2-filter-updater">Source code</a></p>
+  </footer>
+</body>
+</html>

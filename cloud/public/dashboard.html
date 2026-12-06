@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · PoE2 Filter Updater</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">PoE2 Filter Updater</a>
+    <nav><a href="/">Home</a><a href="/privacy">Privacy</a></nav>
+  </header>
+
+  <main>
+    <p id="loading" class="muted">Loading…</p>
+
+    <!-- Not signed in -->
+    <section id="signed-out" class="panel" hidden>
+      <h2>Connect your account</h2>
+      <p>Sign in with Path of Exile to choose which NeverSink filters to keep on your account.</p>
+      <a class="btn primary" href="/oauth/start?flow=web">Connect Path of Exile</a>
+    </section>
+
+    <!-- Signed in -->
+    <div id="signed-in" hidden>
+      <div id="banner" class="banner" role="status" hidden></div>
+
+      <section class="panel">
+        <h2 id="account-name">Your account</h2>
+        <p class="muted small" id="account-info"></p>
+        <label class="toggle"><input type="checkbox" id="auto"> Keep my account updated automatically</label>
+        <p class="row">
+          <button id="sync-now">Sync now</button>
+          <a class="btn" href="/oauth/start?flow=web" id="reconnect">Reconnect</a>
+        </p>
+        <p id="sync-msg" class="small" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Your filters <span class="muted small" id="cap-counter"></span></h2>
+        <p class="muted small">Tick the filters to keep on your account. Strictness: how much loot is shown (higher hides more).
+          Style: how the labels look.</p>
+        <div id="picker"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Selected</h2>
+        <p class="muted small">This is the name you'll see in the game's filter list. You can change it.</p>
+        <ul id="selected" class="selected"></ul>
+        <p class="row"><button class="primary" id="save">Save</button><span id="save-msg" class="small" role="status"></span></p>
+      </section>
+
+      <section class="panel">
+        <h2>Disconnect</h2>
+        <p class="small">Deletes your sign-in, selections and sync status from this service. The filters already on your
+          account stay there: remove them on <a href="https://www.pathofexile.com/item-filter">pathofexile.com</a> if you want.</p>
+        <button class="danger" id="disconnect">Disconnect</button>
+        <button class="danger" id="disconnect-confirm" hidden>Yes, disconnect</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>The filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.</p>
+    <p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+    <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  </footer>
+</body>
+</html>
