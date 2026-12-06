@@ -8,6 +8,26 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <!-- Our own title bar: the native one is off (tauri.conf.json "decorations": false)
+       so the window looks the same on Windows, macOS and Linux. -->
+  <div class="titlebar" data-tauri-drag-region>
+    <img class="tb-icon" src="icon.svg" alt="">
+    <span class="tb-title">PoE2 Filter Updater</span>
+    <div class="tb-controls">
+      <button class="tb-btn" id="tb-min" title="Minimize" aria-label="Minimize">
+        <svg viewBox="0 0 10 10"><path d="M1 5.5h8"/></svg>
+      </button>
+      <button class="tb-btn" id="tb-max" title="Maximize" aria-label="Maximize">
+        <svg class="ic-max" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg>
+        <svg class="ic-restore" viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5h5.5V7H7"/></svg>
+      </button>
+      <button class="tb-btn tb-close" id="tb-close" title="Close" aria-label="Close">
+        <svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="scroll">
   <header class="banner">
     <div class="ornament"><span></span><i></i><span></span></div>
     <h1>NeverSink Loot Filters</h1>
@@ -58,5 +78,6 @@
   </main>
 
   <footer id="footer"></footer>
+  </div>
 </body>
 </html>

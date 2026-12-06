@@ -194,4 +194,25 @@ async function init() {
   });
 }
 
+// Title bar: minimize / maximize / close for our own frame. Dragging and
+// double-click-to-maximize come from data-tauri-drag-region on the bar.
+// Set up apart from init() so the window can always be closed.
+function setupTitlebar() {
+  const win = window.__TAURI__.window.getCurrentWindow();
+  $("tb-min").addEventListener("click", () => win.minimize());
+  $("tb-max").addEventListener("click", () => win.toggleMaximize());
+  $("tb-close").addEventListener("click", () => win.close());
+
+  // Maximized windows lose the frame border and show the "restore" icon.
+  const syncMaximized = async () => {
+    const max = await win.isMaximized();
+    document.documentElement.classList.toggle("maximized", max);
+    $("tb-max").title = max ? "Restore" : "Maximize";
+    $("tb-max").setAttribute("aria-label", $("tb-max").title);
+  };
+  win.onResized(syncMaximized);
+  syncMaximized();
+}
+
+setupTitlebar();
 init();
