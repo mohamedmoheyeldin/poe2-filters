@@ -20,6 +20,8 @@ export default defineConfig(async () => {
             GGG_CONTACT: "test@example.com",
             GITHUB_TOKEN: "test-github-token-value",
             PUBLIC_ORIGIN: "https://poe2fu.test",
+            // Most tests exercise the open service; test/beta.test.ts turns the gate on.
+            BETA_GATE: "off",
           },
         },
       }),

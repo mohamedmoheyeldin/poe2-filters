@@ -50,7 +50,7 @@ Needs a Cloudflare account and `npx wrangler login` (once, on your PC).
    npx wrangler queues create poe2fu-sync-staging-dlq
    ```
 2. Put the `database_id` printed by `d1 create` into `wrangler.jsonc` → `env.staging.d1_databases[0].database_id`.
-3. Set the secrets (`TOKEN_KEY_V1`, `SESSION_PEPPER`, `GITHUB_TOKEN`), see [docs/SECRETS.md](../docs/SECRETS.md) §2.
+3. Set the secrets (`TOKEN_KEY_V1`, `SESSION_PEPPER`, `GITHUB_TOKEN`, and `BETA_TESTERS` for the private beta), see [docs/SECRETS.md](../docs/SECRETS.md) §2.
 4. Deploy: `npm run deploy:staging` (applies the migrations, then deploys).
 5. Check `https://poe2-filter-updater-cloud-staging.<your-subdomain>.workers.dev/api/health`.
    Within 30 minutes the release cron stores NeverSink's current filters and `latest_sha` shows up there.

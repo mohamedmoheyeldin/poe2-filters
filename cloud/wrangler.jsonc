@@ -58,7 +58,9 @@
     "NEVERSINK_REPO": "NeverSinkDev/NeverSink-Filter-for-PoE2",
     "GGG_MIN_GAP_MS": "1500",
     "ACCOUNT_FILTER_CAP_DEFAULT": "10",
-    "TOKEN_KEY_CURRENT": "1"
+    "TOKEN_KEY_CURRENT": "1",
+    // Private beta: only testers listed in the BETA_TESTERS secret get in. "off" opens the site.
+    "BETA_GATE": "on"
   },
 
   "env": {
@@ -99,7 +101,8 @@
         "NEVERSINK_REPO": "NeverSinkDev/NeverSink-Filter-for-PoE2",
         "GGG_MIN_GAP_MS": "1500",
         "ACCOUNT_FILTER_CAP_DEFAULT": "10",
-        "TOKEN_KEY_CURRENT": "1"
+        "TOKEN_KEY_CURRENT": "1",
+        "BETA_GATE": "on"
       }
     }
   }

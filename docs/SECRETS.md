@@ -15,6 +15,7 @@ Each one is set by you with a command that reads the value from a file or prompt
 | `SESSION_PEPPER` | Worker secret (staging + prod) | Hashing session/device tokens | Later |
 | `GITHUB_TOKEN` | Worker secret (staging + prod) | Higher GitHub API limit for release checks | Later |
 | `GGG_CLIENT_SECRET` | Worker secret (staging + prod) | GGG OAuth (confidential client) | After GGG approves the app |
+| `BETA_TESTERS` | Worker secret (staging + prod) | Private beta: who may use the cloud site, API and app panel | Later (with the other Worker secrets) |
 
 ## 1. App update signing (do this before releasing v0.2.0)
 
@@ -61,6 +62,22 @@ npx wrangler secret put GGG_CLIENT_SECRET
 ```
 
 `GGG_CLIENT_ID` isn't secret. It goes in `cloud/wrangler.jsonc` → `vars`.
+
+**Private beta testers (`BETA_TESTERS`).** While `BETA_GATE` is `"on"` in `wrangler.jsonc` (the
+default), only testers get past the "Private beta" page, the API and sign-in; everyone else sees
+nothing. The value is a comma-separated list of `name:code` pairs. Names use letters, digits, `-`
+or `_`; codes must be 12+ characters (use long random ones, a different one per tester):
+
+```sh
+# e.g. eldin:<random code>,friend1:<another random code>
+#   PowerShell code generator: -join ((48..57)+(97..122) | Get-Random -Count 20 | % {[char]$_})
+npx wrangler secret put BETA_TESTERS --env staging
+npx wrangler secret put BETA_TESTERS
+```
+
+Give each tester their code privately. They enter it once, on the website or in the app (click the
+version line at the bottom 5 times). To remove a tester, put the list again without them: their
+access stops at once. To open cloud sync to everyone, set `BETA_GATE` to `"off"` and deploy.
 
 **Token key rotation:** add `TOKEN_KEY_V2` and set `TOKEN_KEY_CURRENT` to `"2"` in `wrangler.jsonc`.
 Rows sealed with V1 still open, and are re-sealed with V2 on their next refresh. Remove V1 only once no

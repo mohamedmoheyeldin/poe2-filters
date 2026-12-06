@@ -3,7 +3,8 @@ import { handleOAuth } from "./routes/oauth";
 import { runQueueBatch } from "./sync/job";
 import { runScheduled } from "./sync/scheduler";
 import { realDeps, type Deps, type Env, type SyncMessage } from "./types";
-import { apiError, withSecurityHeaders } from "./util/http";
+import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
+import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
@@ -11,14 +12,68 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
   const path = new URL(req.url).pathname;
   let res: Response;
   try {
-    if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
+    const gate = betaOn(env) ? await betaGate(req, env, path) : null;
+    if (gate instanceof Response) res = gate;
+    else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else res = await env.ASSETS.fetch(req);
+    if (typeof gate === "string") {
+      res = new Response(res.body, res);
+      res.headers.append("set-cookie", gate);
+    }
   } catch (e) {
     log("request_failed", { path, error: String(e) });
     res = apiError(500, "internal", "Something went wrong");
   }
-  return withSecurityHeaders(res);
+  const out = withSecurityHeaders(res);
+  if (betaOn(env)) out.headers.set("x-robots-tag", "noindex, nofollow");
+  return out;
+}
+
+/** Paths anyone may load while the beta gate is on. */
+const OPEN = new Set(["/api/health", "/site.css", "/robots.txt"]);
+
+/**
+ * Closed beta (see util/beta.ts). Returns the response to send instead of the normal one,
+ * null to let the request through, or a cookie to add to the normal response: on the
+ * desktop sign-in link the browser gets the pass as a cookie, so the OAuth callback gets
+ * through too.
+ */
+async function betaGate(req: Request, env: Env, path: string): Promise<Response | string | null> {
+  const url = new URL(req.url);
+  if (OPEN.has(path)) return null;
+
+  if (path === "/beta" || path === "/api/beta") {
+    if (req.method === "GET" && path === "/beta") return gatePage(false, 200);
+    if (req.method !== "POST") return apiError(405, "method", "Method not allowed");
+    if (!(await env.API_LIMITER.limit({ key: `beta:${clientIp(req)}` })).success) {
+      return apiError(429, "rate_limited", "Too many tries. Wait a minute.", { "retry-after": "60" });
+    }
+    if (path === "/api/beta") {
+      // Desktop app: { code } -> { name, pass }; the app stores the pass, not the code.
+      let code = "";
+      try {
+        code = String(((await req.json()) as { code?: unknown }).code ?? "");
+      } catch { /* empty */ }
+      const hit = await passForCode(env, code.slice(0, 128));
+      if (!hit) return apiError(403, "beta", "That tester code isn't valid");
+      log("beta_unlock", { tester: hit.name, via: "app" });
+      return json({ name: hit.name, pass: hit.pass });
+    }
+    const form = await req.formData().catch(() => null);
+    const hit = await passForCode(env, String(form?.get("code") ?? "").slice(0, 128));
+    if (!hit) return gatePage(true, 403);
+    log("beta_unlock", { tester: hit.name, via: "web" });
+    return new Response(null, { status: 303, headers: { location: "/", "set-cookie": betaCookie(hit.pass) } });
+  }
+
+  const pass = passFromRequest(req, url);
+  if (await checkPass(env, pass)) {
+    if (path === "/oauth/start" && url.searchParams.get("beta")) return betaCookie(pass!);
+    return null;
+  }
+  if (path.startsWith("/api/")) return apiError(401, "beta", "Cloud sync is in a private beta");
+  return gatePage(false, 401);
 }
 
 export default {

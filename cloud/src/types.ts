@@ -15,6 +15,8 @@ export interface Env {
   GGG_MIN_GAP_MS: string;
   ACCOUNT_FILTER_CAP_DEFAULT: string;
   TOKEN_KEY_CURRENT: string;
+  /** "on" (default if missing) = private beta: testers only. "off" = open to everyone. */
+  BETA_GATE?: string;
 
   // Optional overrides (e.g. a mock server on staging). Defaults are the real services.
   GGG_API_BASE?: string;
@@ -28,6 +30,8 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** Private beta testers: "name:code,name:code" (codes 12+ characters). */
+  BETA_TESTERS?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */

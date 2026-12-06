@@ -13,16 +13,27 @@ const STYLE_INFO = {
   "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
 };
 
+// The list of strictness levels comes from NeverSink's file names, so levels he adds or
+// removes show up here by themselves. These are only the descriptions of the ones we know,
+// by name (not number), in case he renumbers them.
 const LEVEL_INFO = {
-  0: "Shows nearly everything. Very early campaign.",
-  1: "The campaign. A good first pick.",
-  2: "Late campaign and first maps.",
-  3: "Early and mid mapping.",
-  4: "Mid to late maps.",
-  5: "Late endgame: only valuable items.",
-  6: "Only the very best drops.",
+  "SOFT": "Shows nearly everything. Very early campaign.",
+  "REGULAR": "The campaign. A good first pick.",
+  "SEMI-STRICT": "Late campaign and first maps.",
+  "STRICT": "Early and mid mapping.",
+  "VERY-STRICT": "Mid to late maps.",
+  "UBER-STRICT": "Late endgame: only valuable items.",
+  "UBER-PLUS-STRICT": "Only the very best drops.",
 };
-const RECOMMENDED = new Set([1, 3]);
+
+function levelDesc(l, all) {
+  const known = LEVEL_INFO[l.name.toUpperCase()];
+  if (known) return known;
+  const i = all.indexOf(l);
+  if (i === 0) return "Shows the most loot.";
+  if (i === all.length - 1) return "Shows the least loot.";
+  return "Stricter than the level above.";
+}
 
 const SCHEDULES = [
   { key: "manual", name: "Only when I click", desc: "Nothing runs in the background" },
@@ -76,10 +87,8 @@ function render() {
   for (const l of view.catalog.levels) {
     const num = el("span", "num"); num.append(el("b", null, String(l.level)));
     const txt = el("span", "txt");
-    txt.append(el("span", "name", titleCase(l.name)), el("span", "desc", LEVEL_INFO[l.level] || ""));
-    const parts = [num, txt];
-    if (RECOMMENDED.has(l.level)) parts.push(el("span", "rec", "popular"));
-    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), parts));
+    txt.append(el("span", "name", titleCase(l.name)), el("span", "desc", levelDesc(l, view.catalog.levels)));
+    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), [num, txt]));
   }
 
   // folder
@@ -180,8 +189,11 @@ function busy(on) {
 function adopt(v) {
   view = v;
   const s = v.settings;
-  sel.styles = new Set(s.styles);
-  sel.levels = new Set(s.levels);
+  // Forget styles or levels NeverSink no longer has (once the list is known).
+  const haveStyles = new Set(v.catalog.styles.map((x) => x.key));
+  const haveLevels = new Set(v.catalog.levels.map((x) => x.level));
+  sel.styles = new Set(s.styles.filter((k) => !haveStyles.size || haveStyles.has(k)));
+  sel.levels = new Set(s.levels.filter((n) => !haveLevels.size || haveLevels.has(n)));
   sel.folder = s.folder || null;
   sel.schedule = s.schedule;
   sel.notify = s.notify;
@@ -294,6 +306,45 @@ async function installAppUpdate() {
 
 // ---------- Cloud sync (talks only to our cloud service) ----------
 
+// Private beta: clicking the version line 5 times opens the tester-code box. The code is
+// checked by the cloud service, which hands back a pass; nothing in the app unlocks by itself.
+function setupBetaUnlock() {
+  let clicks = 0;
+  let timer = null;
+  $("footer").addEventListener("click", () => {
+    clicks += 1;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 1500);
+    if (clicks < 5 || !cloud || !cloud.available || cloud.beta) return;
+    clicks = 0;
+    $("beta-unlock").hidden = false;
+    $("beta-unlock").scrollIntoView({ behavior: "smooth" });
+    $("beta-code").focus();
+  });
+  const submit = async () => {
+    const code = $("beta-code").value.trim();
+    if (!code) return;
+    const btn = $("beta-submit");
+    btn.disabled = true;
+    $("beta-status").textContent = "Checking…";
+    $("beta-status").className = "status";
+    try {
+      adoptCloud(await invoke("cloud_unlock", { code }));
+      $("beta-code").value = "";
+      $("beta-status").textContent = "";
+      renderCloud();
+      $("cloud-panel").scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      $("beta-status").textContent = String(e);
+      $("beta-status").className = "status bad";
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  $("beta-submit").addEventListener("click", submit);
+  $("beta-code").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+}
+
 let cloud = null; // last CloudView from Rust
 let cloudChosen = new Map(); // filter_key -> name on the account (unsaved edits included)
 
@@ -312,8 +363,10 @@ function adoptCloud(v) {
 
 function renderCloud() {
   const v = cloud;
-  $("cloud-unavailable").hidden = !!v.available;
-  $("cloud-signed-out").hidden = !v.available || v.connected;
+  $("cloud-panel").hidden = !(v.available && v.beta);
+  if ($("cloud-panel").hidden) return;
+  $("beta-unlock").hidden = true;
+  $("cloud-signed-out").hidden = v.connected;
   $("cloud-signed-in").hidden = !v.connected;
   if (!v.connected) return;
 
@@ -419,6 +472,7 @@ async function setupCloud() {
   } catch (e) {
     cloudMsg(String(e), "bad");
   }
+  setupBetaUnlock();
   $("cloud-connect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-reconnect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-save").addEventListener("click", (e) =>

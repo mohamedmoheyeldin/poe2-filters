@@ -14,6 +14,8 @@ use std::time::{Duration, Instant};
 
 const KEYCHAIN_SERVICE: &str = "io.github.mohamedmoheyeldin.poe2filters";
 const KEYCHAIN_USER: &str = "cloud-device-token";
+/// Private beta: the tester pass the cloud service gave for a tester code (not the code).
+const BETA_USER: &str = "cloud-beta-pass";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 /// The cloud service address: `POE2FU_CLOUD_ORIGIN` at run time (for testing a staging
@@ -34,33 +36,69 @@ pub enum Storage {
     File,
 }
 
-fn token_file() -> std::path::PathBuf {
-    crate::filters::data_dir().join("cloud-token")
+fn secret_file(user: &str) -> std::path::PathBuf {
+    crate::filters::data_dir().join(if user == KEYCHAIN_USER { "cloud-token" } else { "cloud-beta" })
 }
 
-fn keychain() -> Option<keyring::Entry> {
-    keyring::Entry::new(KEYCHAIN_SERVICE, KEYCHAIN_USER).ok()
+fn keychain(user: &str) -> Option<keyring::Entry> {
+    keyring::Entry::new(KEYCHAIN_SERVICE, user).ok()
 }
 
-pub fn load_token() -> Option<(String, Storage)> {
-    if let Some(t) = keychain().and_then(|e| e.get_password().ok()) {
+fn load_secret(user: &str) -> Option<(String, Storage)> {
+    if let Some(t) = keychain(user).and_then(|e| e.get_password().ok()) {
         return Some((t, Storage::Keychain));
     }
-    std::fs::read_to_string(token_file()).ok().map(|t| (t.trim().to_string(), Storage::File)).filter(|(t, _)| !t.is_empty())
+    std::fs::read_to_string(secret_file(user)).ok().map(|t| (t.trim().to_string(), Storage::File)).filter(|(t, _)| !t.is_empty())
 }
 
-pub fn store_token(token: &str) -> Result<Storage, String> {
-    if let Some(e) = keychain() {
-        if e.set_password(token).is_ok() && e.get_password().ok().as_deref() == Some(token) {
-            let _ = std::fs::remove_file(token_file());
+fn store_secret(user: &str, value: &str) -> Result<Storage, String> {
+    if let Some(e) = keychain(user) {
+        if e.set_password(value).is_ok() && e.get_password().ok().as_deref() == Some(value) {
+            let _ = std::fs::remove_file(secret_file(user));
             return Ok(Storage::Keychain);
         }
     }
     // No usable keychain (e.g. Linux without a Secret Service): a file only this user can read.
-    let path = token_file();
+    let path = secret_file(user);
     std::fs::create_dir_all(crate::filters::data_dir()).map_err(|e| e.to_string())?;
-    write_private(&path, token)?;
+    write_private(&path, value)?;
     Ok(Storage::File)
+}
+
+fn clear_secret(user: &str) {
+    if let Some(e) = keychain(user) {
+        let _ = e.delete_credential();
+    }
+    let _ = std::fs::remove_file(secret_file(user));
+}
+
+pub fn load_token() -> Option<(String, Storage)> {
+    load_secret(KEYCHAIN_USER)
+}
+
+pub fn store_token(token: &str) -> Result<Storage, String> {
+    store_secret(KEYCHAIN_USER, token)
+}
+
+pub fn clear_token() {
+    clear_secret(KEYCHAIN_USER)
+}
+
+/// Private beta: the cloud panel only shows once a tester code was accepted.
+pub fn beta_pass() -> Option<String> {
+    load_secret(BETA_USER).map(|(p, _)| p)
+}
+
+pub fn clear_beta() {
+    clear_secret(BETA_USER)
+}
+
+/// Swap a tester code for a pass at the cloud service and keep the pass. Returns the tester name.
+pub fn unlock_beta(code: &str) -> Result<String, String> {
+    let resp = call("POST", "/api/beta", Some(json!({ "code": code.trim() })), false).map_err(|e| e.message)?;
+    let pass = resp["pass"].as_str().filter(|p| !p.is_empty()).ok_or("The cloud service sent no pass")?;
+    store_secret(BETA_USER, pass)?;
+    Ok(resp["name"].as_str().unwrap_or("tester").to_string())
 }
 
 #[cfg(unix)]
@@ -76,15 +114,8 @@ fn write_private(path: &std::path::Path, text: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| e.to_string())
 }
 
-pub fn clear_token() {
-    if let Some(e) = keychain() {
-        let _ = e.delete_credential();
-    }
-    let _ = std::fs::remove_file(token_file());
-}
-
 pub fn connected() -> bool {
-    origin().is_some() && load_token().is_some()
+    origin().is_some() && beta_pass().is_some() && load_token().is_some()
 }
 
 // ---------- API ----------
@@ -117,6 +148,7 @@ fn call(method: &str, path: &str, body: Option<Value>, auth: bool) -> Result<Val
     } else {
         None
     };
+    let beta = beta_pass();
     let a = agent();
     let ua = format!("poe2-filter-updater/{}", env!("CARGO_PKG_VERSION"));
     let mut resp = match (method, body) {
@@ -124,6 +156,9 @@ fn call(method: &str, path: &str, body: Option<Value>, auth: bool) -> Result<Val
             let mut r = a.get(&url).header("User-Agent", &ua).header("Accept", "application/json");
             if let Some(t) = &token {
                 r = r.header("Authorization", &format!("Bearer {t}"));
+            }
+            if let Some(b) = &beta {
+                r = r.header("X-Beta-Pass", b);
             }
             r.call()
         }
@@ -138,6 +173,9 @@ fn call(method: &str, path: &str, body: Option<Value>, auth: bool) -> Result<Val
             if let Some(t) = &token {
                 r = r.header("Authorization", &format!("Bearer {t}"));
             }
+            if let Some(b) = &beta {
+                r = r.header("X-Beta-Pass", b);
+            }
             r.content_type("application/json").send(b.unwrap_or(json!({})).to_string())
         }
     }
@@ -149,7 +187,9 @@ fn call(method: &str, path: &str, body: Option<Value>, auth: bool) -> Result<Val
     if (200..300).contains(&status) {
         return Ok(value);
     }
-    if status == 401 && auth {
+    if status == 401 && value["error"]["code"] == "beta" {
+        clear_beta(); // no longer a tester: hide cloud sync again
+    } else if status == 401 && auth {
         clear_token(); // revoked or expired device token: forget it
     }
     let message = value["error"]["message"].as_str().map(String::from).unwrap_or_else(|| format!("Cloud service error ({status})"));
@@ -240,7 +280,9 @@ pub fn connect(label: &str, open_url: impl Fn(&str) -> Result<(), String>) -> Re
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("Can't open a local port: {e}"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let nonce = random_nonce()?;
-    open_url(&format!("{base}/oauth/start?flow=desktop&port={port}&nonce={nonce}"))?;
+    // The pass is "<name>.<hex>", already URL-safe.
+    let beta = beta_pass().map(|b| format!("&beta={b}")).unwrap_or_default();
+    open_url(&format!("{base}/oauth/start?flow=desktop&port={port}&nonce={nonce}{beta}"))?;
 
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let deadline = Instant::now() + CONNECT_TIMEOUT;

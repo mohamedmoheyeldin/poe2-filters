@@ -1,11 +1,16 @@
 # PoE2 Filter Updater
 
+> **Beta.** Installing and updating filters on your computer works fully.
+> **Cloud sync** (filters on your Path of Exile account) is still being tested: it's a private
+> beta for testers only, and it's hidden in the app and on the website for everyone else.
+
 A small desktop app for **Windows, macOS and Linux** that installs
 [NeverSink's loot filters for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
 and keeps them up to date. It's styled after the PoE2 menus.
 
 1. **Filter style**: Normal, Dark Mode, Aura, Cobalt, Custom Sounds, Mythic, Vaal, Zen (pick one or more)
-2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between)
+2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between). The list is read
+   from NeverSink's files, so levels he adds or removes appear or disappear by themselves.
 3. **Game filter folder**: found automatically
 4. **Updates**: only when you click, at login, every 3 hours, daily or weekly
    - **Notify me**: a system notification when a background update changed filters
@@ -19,7 +24,13 @@ button deletes the installed filters, stops automatic updates and clears the app
 The app **updates itself**: when a new version is on GitHub Releases, a bar at the top offers
 *Update & restart*.
 
-## Cloud sync (coming soon)
+## Cloud sync (private beta, testers only)
+
+Not open to the public yet. The cloud service and the website only let in testers with a tester
+code, and the app's Cloud Sync panel stays hidden until a tester code is accepted. Testers: click
+the version line at the bottom of the app 5 times, enter your code, then *Connect Path of Exile*.
+The code is checked by the cloud service (nothing in the app unlocks it by itself), and removing a
+tester from the list locks them out at once. See [docs/SECRETS.md](docs/SECRETS.md) for adding testers.
 
 Optionally, the app (or the website, for console players) can keep the filters you pick on your
 **Path of Exile account**, so they work on any PC, Xbox and PlayStation, and stay updated even when
@@ -48,7 +59,7 @@ The filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Fi
 (MIT license) and come straight from that repository. This app only downloads and places them,
 and isn't made or endorsed by NeverSink.
 
-**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
+**Third-Party Notice:** This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 ## Download
 

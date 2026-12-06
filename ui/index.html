@@ -79,8 +79,24 @@
         <label class="check">
           <input type="checkbox" id="keep-edits">
           <span class="box"></span>
-          <span>Keep my edits <small>(never overwrite or remove a filter file I changed in the game folder)</small></span>
+          <span>Keep my edits <small>(for people who edit NeverSink's filter files by hand)</small></span>
         </label>
+        <details class="explain">
+          <summary>How "Keep my edits" works</summary>
+          <p>The app remembers exactly what each filter file looked like when it installed it, so it can tell
+            when you've changed one in the game folder (for example with another tool or a text editor).</p>
+          <ul>
+            <li><b>Off (default):</b> every update makes the files match NeverSink's latest version.
+              A file you changed is replaced, and <b>your changes are lost</b>.</li>
+            <li><b>On:</b> a file you changed is left exactly as it is. It <b>stops getting NeverSink's
+              updates</b>, and it isn't deleted when you untick its style or level, or use
+              <i>Remove everything</i>. Files you didn't change keep updating as normal.</li>
+          </ul>
+          <p>Either way: if you delete an installed file, the next update puts it back (untick its style or
+            level to stop that). Filter files of your own with other names are never touched.</p>
+          <p><b>Tip:</b> to keep your changes <i>and</i> still get updates of the original, save your edited
+            filter under a new name. The app never touches other names, and NeverSink's file keeps updating.</p>
+        </details>
       </div>
     </section>
 
@@ -97,12 +113,21 @@
       </div>
     </section>
 
-    <section class="panel" id="cloud-panel">
-      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account</small></h2>
+    <!-- Private beta: hidden until a tester code is accepted (click the version line 5 times). -->
+    <section class="panel" id="beta-unlock" hidden>
+      <h2><em>&#9670;</em> Tester Access</h2>
+      <p class="hint">Cloud sync is in a private beta. Enter the tester code you were given.</p>
+      <div class="row">
+        <input type="password" id="beta-code" autocomplete="off" maxlength="128" placeholder="Tester code" aria-label="Tester code">
+        <button class="btn small" id="beta-submit">Unlock</button>
+      </div>
+      <div id="beta-status" class="status"></div>
+    </section>
+
+    <section class="panel" id="cloud-panel" hidden>
+      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account &middot; beta</small></h2>
       <p class="hint">Also keep filters on your Path of Exile account, so they work on any PC, Xbox and PlayStation,
         and stay updated even when this computer is off. Optional: local updates above never depend on it.</p>
-
-      <p id="cloud-unavailable" class="hint" hidden>Coming soon: cloud sync opens once Grinding Gear Games approves it.</p>
 
       <div id="cloud-signed-out" hidden>
         <button class="btn" id="cloud-connect">Connect Path of Exile&hellip;</button>
@@ -146,7 +171,7 @@
   </main>
 
   <footer id="footer"></footer>
-  <p class="about">Filters by <b>NeverSink</b>. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+  <p class="about">Filters by <b>NeverSink</b>.<br><b>Third-Party Notice:</b> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
   </div>
 </body>
 </html>

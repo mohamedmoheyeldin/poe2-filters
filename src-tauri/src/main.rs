@@ -42,6 +42,7 @@ fn main() {
             check_app_update,
             install_app_update,
             cloud_view,
+            cloud_unlock,
             cloud_connect,
             cloud_save,
             cloud_set_auto,
@@ -308,6 +309,7 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     // Sign this computer out of cloud sync (only the device token here; the cloud account
     // and the filters on the Path of Exile account are left as they are).
     cloud::clear_token();
+    cloud::clear_beta();
     let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
     let report = blocking(filters::remove_everything).await?;
     Ok(Some(report))
@@ -347,6 +349,8 @@ async fn install_app_update(app: tauri::AppHandle) -> Result<(), String> {
 struct CloudView {
     /// This version has a cloud service address built in.
     available: bool,
+    /// Private beta: a tester code was accepted on this computer. Without it the panel stays hidden.
+    beta: bool,
     connected: bool,
     /// Where the device token is kept: "keychain" or "file" (no keychain on this system).
     storage: Option<cloud::Storage>,
@@ -357,8 +361,8 @@ struct CloudView {
 }
 
 fn cloud_view_now() -> CloudView {
-    let mut v = CloudView { available: cloud::origin().is_some(), ..Default::default() };
-    if !v.available {
+    let mut v = CloudView { available: cloud::origin().is_some(), beta: cloud::beta_pass().is_some(), ..Default::default() };
+    if !v.available || !v.beta {
         return v;
     }
     let Some((_, storage)) = cloud::load_token() else { return v };
@@ -373,7 +377,7 @@ fn cloud_view_now() -> CloudView {
                 Err(e) => v.error = Some(e.message),
             }
         }
-        Err(e) if e.status == 401 => {} // token gone: shown as not connected
+        Err(e) if e.status == 401 => v.beta = cloud::beta_pass().is_some(), // token or tester pass gone
         Err(e) => {
             // Offline or the service is down: still connected, just no fresh status.
             v.connected = true;
@@ -397,6 +401,13 @@ fn open_url(url: &str) -> Result<(), String> {
 
 #[tauri::command]
 async fn cloud_view() -> Result<CloudView, String> {
+    blocking(cloud_view_now).await
+}
+
+/// Private beta: swap a tester code for a pass, then show the cloud panel.
+#[tauri::command]
+async fn cloud_unlock(code: String) -> Result<CloudView, String> {
+    blocking(move || cloud::unlock_beta(&code)).await??;
     blocking(cloud_view_now).await
 }
 
