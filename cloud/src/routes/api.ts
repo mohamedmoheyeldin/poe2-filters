@@ -1,0 +1,228 @@
+/** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
+import { filterCap, getMeta } from "../db/meta";
+import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
+import { hashToken, safeEqual } from "../crypto/tokens";
+import { latestCatalog } from "../github/release";
+import { deleteAccount, sendAll } from "../sync/scheduler";
+import { nowSec, type Deps, type Env } from "../types";
+import { apiError, clientIp, json, publicOrigin } from "../util/http";
+import { log } from "../util/log";
+
+const SYNC_NOW_GAP_S = 600;
+const DEVICE_CODE_TTL_S = 60;
+const NAME_RE = /^[\x20-\x7E]{1,64}$/; // printable ASCII, up to 64 chars
+
+export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(req.url);
+  const route = `${req.method} ${url.pathname}`;
+
+  if (!(await env.API_LIMITER.limit({ key: `ip:${clientIp(req)}` })).success) {
+    return apiError(429, "rate_limited", "Too many requests", { "retry-after": "60" });
+  }
+
+  // Public routes
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
+  if (route === "GET /api/catalog") return catalogRoute(env);
+  if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
+
+  const auth = await authenticate(req, env, deps);
+  if (!auth) return apiError(401, "unauthorized", "Not signed in");
+  if (!(await env.API_LIMITER.limit({ key: `acct:${auth.accountUuid}` })).success) {
+    return apiError(429, "rate_limited", "Too many requests", { "retry-after": "60" });
+  }
+  if (req.method !== "GET" && !(await checkCsrf(req, env, auth, publicOrigin(env, req)))) {
+    return apiError(403, "csrf", "Missing or wrong CSRF token");
+  }
+
+  switch (route) {
+    case "GET /api/me":
+      return me(env, auth);
+    case "GET /api/selections":
+      return getSelections(env, auth);
+    case "PUT /api/selections":
+      return putSelections(req, env, deps, auth);
+    case "PATCH /api/settings":
+      return patchSettings(req, env, auth);
+    case "POST /api/sync-now":
+      return syncNow(env, deps, auth);
+    case "POST /api/disconnect":
+      return disconnect(env, auth);
+  }
+  return apiError(404, "not_found", "Not found");
+}
+
+async function catalogRoute(env: Env): Promise<Response> {
+  const c = await latestCatalog(env);
+  if (!c) return json({ sha: null, filters: [] });
+  return json({
+    sha: c.sha,
+    filters: c.entries.map((e) => ({ key: e.key, strictness: e.strictness, level: e.level, style: e.style, default_name: e.default_name })),
+  });
+}
+
+async function me(env: Env, auth: Auth): Promise<Response> {
+  const u = await env.DB.prepare(
+    "SELECT account_name, status, signin_expires_at, auto_update, last_sync_at, last_sync_result FROM users WHERE account_uuid = ?",
+  )
+    .bind(auth.accountUuid)
+    .first<Record<string, unknown>>();
+  if (!u) return apiError(401, "unauthorized", "Not signed in");
+  return json({
+    ...u,
+    auto_update: !!u.auto_update,
+    filter_cap: await filterCap(env),
+    session: auth.kind,
+    ...(auth.kind === "web" ? { csrf: await csrfToken(env, auth.rawToken) } : {}),
+  });
+}
+
+async function getSelections(env: Env, auth: Auth): Promise<Response> {
+  const c = await latestCatalog(env);
+  const blobs = new Map((c?.entries ?? []).map((e) => [e.key, e.blob]));
+  const rows = await env.DB.prepare(
+    "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",
+  )
+    .bind(auth.accountUuid)
+    .all<{ filter_key: string; display_name: string; ggg_filter_id: string | null; uploaded_sha: string | null; uploaded_at: number | null; last_error: string | null }>();
+  return json({
+    sha: c?.sha ?? null,
+    selections: rows.results.map((r) => {
+      const current = !!r.ggg_filter_id && r.uploaded_sha != null && r.uploaded_sha === blobs.get(r.filter_key);
+      const status = r.last_error && !r.last_error.startsWith("Warning:") ? "error" : current ? "up_to_date" : "pending";
+      return {
+        filter_key: r.filter_key,
+        display_name: r.display_name,
+        status,
+        uploaded_at: r.uploaded_at,
+        version: current && c ? c.sha.slice(0, 7) : null,
+        message: r.last_error,
+      };
+    }),
+  });
+}
+
+async function putSelections(req: Request, env: Env, _deps: Deps, auth: Auth): Promise<Response> {
+  let body: { selections?: { filter_key?: unknown; display_name?: unknown }[] };
+  try {
+    body = await req.json();
+  } catch {
+    return apiError(400, "bad_json", "Body must be JSON");
+  }
+  const list = Array.isArray(body.selections) ? body.selections : null;
+  if (!list) return apiError(400, "bad_request", "selections must be a list");
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const entries = new Map(c.entries.map((e) => [e.key, e]));
+  const cap = await filterCap(env);
+  if (list.length > cap) return apiError(400, "cap", `You can pick at most ${cap} filters.`);
+
+  const wanted = new Map<string, string>();
+  const names = new Set<string>();
+  for (const s of list) {
+    const key = typeof s.filter_key === "string" ? s.filter_key : "";
+    const entry = entries.get(key);
+    if (!entry) return apiError(400, "unknown_filter", "Unknown filter");
+    const name = typeof s.display_name === "string" && s.display_name.trim() ? s.display_name.trim() : entry.default_name;
+    if (!NAME_RE.test(name)) return apiError(400, "bad_name", "Names must be 1-64 printable characters");
+    if (names.has(name)) return apiError(400, "duplicate_name", "Each filter needs its own name");
+    if (wanted.has(key)) return apiError(400, "duplicate_filter", "A filter is listed twice");
+    names.add(name);
+    wanted.set(key, name);
+  }
+
+  const existing = await env.DB.prepare("SELECT filter_key, display_name FROM selections WHERE account_uuid = ?")
+    .bind(auth.accountUuid)
+    .all<{ filter_key: string; display_name: string }>();
+  const stmts: D1PreparedStatement[] = [];
+  const before = new Map(existing.results.map((r) => [r.filter_key, r.display_name]));
+  for (const key of before.keys()) {
+    // Unselected: forget it here. The filter stays on the PoE account (GGG has no delete).
+    if (!wanted.has(key)) stmts.push(env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(auth.accountUuid, key));
+  }
+  for (const [key, name] of wanted) {
+    if (!before.has(key)) {
+      stmts.push(
+        env.DB.prepare("INSERT INTO selections (account_uuid, filter_key, display_name) VALUES (?, ?, ?)").bind(auth.accountUuid, key, name),
+      );
+    } else if (before.get(key) !== name) {
+      // Renamed: clear the upload marker so the next sync sends the new name.
+      stmts.push(
+        env.DB.prepare("UPDATE selections SET display_name = ?, uploaded_sha = NULL WHERE account_uuid = ? AND filter_key = ?").bind(
+          name,
+          auth.accountUuid,
+          key,
+        ),
+      );
+    }
+  }
+  const changed = stmts.length > 0;
+  if (changed) await env.DB.batch(stmts);
+
+  const user = await env.DB.prepare("SELECT auto_update, status FROM users WHERE account_uuid = ?")
+    .bind(auth.accountUuid)
+    .first<{ auto_update: number; status: string }>();
+  const hasWork = [...wanted.keys()].some((k) => !before.has(k) || before.get(k) !== wanted.get(k));
+  if (changed && hasWork && user?.auto_update && user.status !== "needs_reconnect") {
+    await sendAll(env, [auth.accountUuid], "selection");
+  }
+  log("selections_saved", { account: auth.accountUuid, count: wanted.size });
+  return getSelections(env, auth);
+}
+
+async function patchSettings(req: Request, env: Env, auth: Auth): Promise<Response> {
+  let body: { auto_update?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return apiError(400, "bad_json", "Body must be JSON");
+  }
+  if (typeof body.auto_update !== "boolean") return apiError(400, "bad_request", "auto_update must be true or false");
+  await env.DB.prepare("UPDATE users SET auto_update = ? WHERE account_uuid = ?").bind(body.auto_update ? 1 : 0, auth.accountUuid).run();
+  // Turned back on: catch up on anything that changed while it was off.
+  if (body.auto_update) await sendAll(env, [auth.accountUuid], "settings");
+  return me(env, auth);
+}
+
+async function syncNow(env: Env, deps: Deps, auth: Auth): Promise<Response> {
+  const now = nowSec(deps);
+  const u = await env.DB.prepare("SELECT status, sync_requested_at FROM users WHERE account_uuid = ?")
+    .bind(auth.accountUuid)
+    .first<{ status: string; sync_requested_at: number | null }>();
+  if (!u) return apiError(401, "unauthorized", "Not signed in");
+  if (u.status === "needs_reconnect") return apiError(409, "needs_reconnect", "Your sign-in expired. Reconnect first.");
+  const wait = (u.sync_requested_at ?? 0) + SYNC_NOW_GAP_S - now;
+  if (wait > 0) {
+    return apiError(429, "too_soon", `You can sync again in ${Math.ceil(wait / 60)} minute(s).`, { "retry-after": String(wait) });
+  }
+  await env.DB.prepare("UPDATE users SET sync_requested_at = ? WHERE account_uuid = ?").bind(now, auth.accountUuid).run();
+  await sendAll(env, [auth.accountUuid], "sync_now");
+  return json({ queued: true });
+}
+
+async function disconnect(env: Env, auth: Auth): Promise<Response> {
+  await deleteAccount(env, auth.accountUuid);
+  log("disconnected", { account: auth.accountUuid });
+  return json({ disconnected: true }, 200, auth.kind === "web" ? { "set-cookie": clearCookie() } : {});
+}
+
+async function deviceExchange(req: Request, env: Env, deps: Deps): Promise<Response> {
+  let body: { code?: unknown; nonce?: unknown; label?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return apiError(400, "bad_json", "Body must be JSON");
+  }
+  if (typeof body.code !== "string" || typeof body.nonce !== "string" || body.code.length > 200) {
+    return apiError(400, "bad_request", "code and nonce are required");
+  }
+  // Single use: delete as we read.
+  const row = await env.DB.prepare("DELETE FROM device_codes WHERE code_hash = ? RETURNING account_uuid, nonce, created_at")
+    .bind(await hashToken(env, body.code))
+    .first<{ account_uuid: string; nonce: string; created_at: number }>();
+  if (!row || nowSec(deps) - row.created_at > DEVICE_CODE_TTL_S || !safeEqual(row.nonce, body.nonce)) {
+    return apiError(400, "invalid_code", "This code is invalid or expired. Connect again.");
+  }
+  const label = typeof body.label === "string" ? body.label.replace(/[^\x20-\x7E]/g, "").slice(0, 64) : null;
+  const token = await createSession(env, deps, row.account_uuid, "desktop", label);
+  return json({ device_token: token });
+}

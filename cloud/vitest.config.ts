@@ -1,0 +1,29 @@
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig(async () => {
+  const migrations = await readD1Migrations("./migrations");
+  return {
+    plugins: [
+      cloudflareTest({
+        remoteBindings: false,
+        wrangler: { configPath: "./wrangler.jsonc" },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Test-only secrets (random, not real). Real ones are Worker secrets.
+            TOKEN_KEY_V1: "dGVzdC1rZXktdjEtMzItYnl0ZXMtbG9uZy0xMjM0NTY=",
+            TOKEN_KEY_V2: "dGVzdC1rZXktdjItMzItYnl0ZXMtbG9uZy02NTQzMjE=",
+            SESSION_PEPPER: "dGVzdC1wZXBwZXI=",
+            GGG_CLIENT_ID: "testclient",
+            GGG_CLIENT_SECRET: "test-client-secret-value",
+            GGG_CONTACT: "test@example.com",
+            GITHUB_TOKEN: "test-github-token-value",
+            PUBLIC_ORIGIN: "https://poe2fu.test",
+          },
+        },
+      }),
+    ],
+    test: { setupFiles: ["./test/apply-migrations.ts"], restoreMocks: true },
+  };
+});

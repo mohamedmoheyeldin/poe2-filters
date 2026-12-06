@@ -1,0 +1,54 @@
+/** Bindings, variables and secrets of the Worker. */
+export interface Env {
+  DB: D1Database;
+  FILTERS: R2Bucket;
+  SYNC_QUEUE: Queue<SyncMessage>;
+  ASSETS: Fetcher;
+  API_LIMITER: RateLimit;
+
+  APP_NAME: string;
+  APP_VERSION: string;
+  PUBLIC_ORIGIN: string;
+  GGG_CLIENT_ID: string;
+  GGG_CONTACT: string;
+  NEVERSINK_REPO: string;
+  GGG_MIN_GAP_MS: string;
+  ACCOUNT_FILTER_CAP_DEFAULT: string;
+  TOKEN_KEY_CURRENT: string;
+
+  // Optional overrides (e.g. a mock server on staging). Defaults are the real services.
+  GGG_API_BASE?: string;
+  GGG_OAUTH_BASE?: string;
+  GITHUB_API_BASE?: string;
+  GITHUB_RAW_BASE?: string;
+
+  // Secrets (wrangler secret put ...). Never logged, never sent to clients.
+  GGG_CLIENT_SECRET?: string;
+  TOKEN_KEY_V1?: string;
+  TOKEN_KEY_V2?: string;
+  SESSION_PEPPER?: string;
+  GITHUB_TOKEN?: string;
+}
+
+/** Things that differ between production and tests: network, clock, waiting. */
+export interface Deps {
+  fetch: (input: string | Request, init?: RequestInit) => Promise<Response>;
+  /** Current time in milliseconds. */
+  now: () => number;
+  sleep: (ms: number) => Promise<void>;
+}
+
+export const realDeps = (): Deps => ({
+  fetch: (input, init) => fetch(input, init),
+  now: () => Date.now(),
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+});
+
+export type SyncReason = "release" | "selection" | "sync_now" | "retry" | "settings";
+
+export interface SyncMessage {
+  account_uuid: string;
+  reason: SyncReason;
+}
+
+export const nowSec = (deps: Deps) => Math.floor(deps.now() / 1000);

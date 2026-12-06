@@ -1,0 +1,100 @@
+/**
+ * Cron work (spec §6.1, §6.3):
+ *   every 30 min -> check NeverSink for a release; if one is stored, queue the users it affects
+ *   daily        -> expiry states, purges, R2 pruning, one retry for failed selections
+ * No GGG call is made here; GGG is only called from queued sync jobs.
+ */
+import { checkForRelease, latestCatalog, pruneReleases } from "../github/release";
+import { markNeedsReconnect } from "../ggg/oauth";
+import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
+import { log } from "../util/log";
+
+export const DAILY_CRON = "17 4 * * *";
+const DAY = 24 * 3600;
+
+export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<void> {
+  if (cron === DAILY_CRON) await dailyMaintenance(env, deps);
+  else await releaseCheck(env, deps);
+}
+
+export async function releaseCheck(env: Env, deps: Deps): Promise<number> {
+  const sha = await checkForRelease(env, deps);
+  if (!sha) return 0;
+  return enqueueOutdated(env, "release");
+}
+
+/** Queue every user with automatic updates on and at least one out-of-date selection. */
+export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<number> {
+  const catalog = await latestCatalog(env);
+  if (!catalog) return 0;
+  const blobs = new Map(catalog.entries.map((e) => [e.key, e.blob]));
+  const rows = await env.DB.prepare(
+    `SELECT s.account_uuid, s.filter_key, s.uploaded_sha, s.ggg_filter_id FROM selections s
+     JOIN users u ON u.account_uuid = s.account_uuid
+     WHERE u.auto_update = 1 AND u.status IN ('active', 'expiring')`,
+  ).all<{ account_uuid: string; filter_key: string; uploaded_sha: string | null; ggg_filter_id: string | null }>();
+  const accounts = new Set<string>();
+  for (const r of rows.results) {
+    const blob = blobs.get(r.filter_key);
+    if (!r.ggg_filter_id || (blob && blob !== r.uploaded_sha)) accounts.add(r.account_uuid);
+  }
+  await sendAll(env, [...accounts], reason);
+  log("enqueued", { reason, users: accounts.size });
+  return accounts.size;
+}
+
+export async function sendAll(env: Env, accounts: string[], reason: SyncReason): Promise<void> {
+  for (let i = 0; i < accounts.length; i += 100) {
+    const chunk = accounts.slice(i, i + 100).map((account_uuid) => ({ body: { account_uuid, reason } satisfies SyncMessage }));
+    await env.SYNC_QUEUE.sendBatch(chunk);
+  }
+}
+
+export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
+  const now = nowSec(deps);
+
+  // Sign-in expiry (90 days, not extendable): warn a week ahead, then require reconnect.
+  await env.DB.prepare(
+    "UPDATE users SET status = 'expiring' WHERE status = 'active' AND signin_expires_at <= ? AND signin_expires_at > ?",
+  )
+    .bind(now + 7 * DAY, now)
+    .run();
+  const expired = await env.DB.prepare(
+    "SELECT account_uuid FROM users WHERE signin_expires_at <= ? AND status IN ('active', 'expiring')",
+  )
+    .bind(now)
+    .all<{ account_uuid: string }>();
+  for (const u of expired.results) await markNeedsReconnect(env, u.account_uuid, "90-day sign-in ended");
+
+  // Data of accounts that never reconnected is deleted 30 days after expiry.
+  const stale = await env.DB.prepare("SELECT account_uuid FROM users WHERE status = 'needs_reconnect' AND signin_expires_at <= ?")
+    .bind(now - 30 * DAY)
+    .all<{ account_uuid: string }>();
+  for (const u of stale.results) await deleteAccount(env, u.account_uuid);
+
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM oauth_states WHERE created_at <= ?").bind(now - 600),
+    env.DB.prepare("DELETE FROM device_codes WHERE created_at <= ?").bind(now - 60),
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now),
+  ]);
+  const pruned = await pruneReleases(env, 3);
+
+  // One retry a day for selections that failed (not for "limit reached": that needs the user).
+  const failed = await env.DB.prepare(
+    `SELECT DISTINCT s.account_uuid FROM selections s JOIN users u ON u.account_uuid = s.account_uuid
+     WHERE s.last_error IS NOT NULL AND s.last_error NOT LIKE 'Limit reached%' AND s.last_error NOT LIKE 'Warning:%'
+       AND u.auto_update = 1 AND u.status IN ('active', 'expiring')`,
+  ).all<{ account_uuid: string }>();
+  await sendAll(env, failed.results.map((r) => r.account_uuid), "retry");
+
+  log("maintenance_done", { expired: expired.results.length, deleted: stale.results.length, pruned, retried: failed.results.length });
+}
+
+/** Everything stored for an account (disconnect, or 30 days after expiry). */
+export async function deleteAccount(env: Env, accountUuid: string): Promise<void> {
+  await env.DB.batch(
+    ["selections", "sessions", "tokens", "device_codes", "users"].map((t) =>
+      env.DB.prepare(`DELETE FROM ${t} WHERE account_uuid = ?`).bind(accountUuid),
+    ),
+  );
+}
