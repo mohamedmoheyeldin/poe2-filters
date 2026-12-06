@@ -273,3 +273,34 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .danger-zone { text-align: center; margin: 10px 0 0; }
 .btn.danger { color: #d9a093; border-color: #5a2a22; background: linear-gradient(180deg, #2a1410, #150a08); }
 .btn.danger:hover { color: #ffd2c8; border-color: var(--red); box-shadow: 0 0 0 1px #000, 0 0 12px rgba(178, 56, 43, .35); }
+
+/* ---------- cloud sync ---------- */
+.sub2 { font: 13px var(--serif); font-variant: normal; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+.cloud-account { margin: 4px 0 10px; }
+.cloud-account b { color: var(--gold-hi); font-weight: normal; font-variant: small-caps; letter-spacing: .05em; font-size: 16px; }
+.cloud-banner { padding: 8px 12px; margin: 0 0 10px; border: 1px solid var(--gold); background: #2a1c0c; color: var(--gold-hi); }
+.cloud-banner.bad { border-color: var(--red); background: #2a100c; color: #ffd2c8; }
+.hint.warn { color: #e0b070; }
+.cloud-grid { display: grid; gap: 6px; margin: 6px 0 10px; }
+.cloud-level { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #2c251c; background: #0f0d0b; }
+.cloud-level .lv { width: 112px; color: var(--gold); font-variant: small-caps; letter-spacing: .04em; font-size: 14px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; cursor: pointer; font-size: 13.5px;
+  border: 1px solid #3b3226; background: #17130f; color: var(--text);
+}
+.chip input { accent-color: #c8a96a; }
+.chip.on { border-color: var(--gold); background: #2e2416; color: var(--gold-hi); }
+.chip.off { opacity: .45; cursor: not-allowed; }
+.cloud-selected { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; }
+.cloud-selected li { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid #2c251c; background: #0b0908; }
+.cloud-selected .what { font-size: 13.5px; color: var(--muted); }
+.cloud-selected input {
+  font: 13.5px var(--serif); color: var(--text); background: #14110d; border: 1px solid #3b3226; padding: 4px 8px; min-width: 0;
+  user-select: text; -webkit-user-select: text;
+}
+.cloud-selected .st { font-size: 13px; white-space: nowrap; }
+.cloud-selected .st.up_to_date { color: var(--green); }
+.cloud-selected .st.pending { color: var(--gold); }
+.cloud-selected .st.error { color: var(--red); }
+.cloud-selected .msg { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.about { text-align: center; color: var(--faint); font-size: 12.5px; margin: 0 16px 16px; }

@@ -240,6 +240,7 @@ async function init() {
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   checkAppUpdate();
+  setupCloud();
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
     if (p) { sel.folder = p; render(); }
@@ -289,6 +290,160 @@ async function installAppUpdate() {
     $("appupdate-text").textContent = `Update failed: ${e}`;
     busy(false);
   }
+}
+
+// ---------- Cloud sync (talks only to our cloud service) ----------
+
+let cloud = null; // last CloudView from Rust
+let cloudChosen = new Map(); // filter_key -> name on the account (unsaved edits included)
+
+const NICE = (x) => x.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+
+function cloudMsg(text, cls = "") {
+  $("cloud-status").textContent = text;
+  $("cloud-status").className = `status ${cls}`;
+}
+
+function adoptCloud(v) {
+  cloud = v;
+  const sel = (v.selections && v.selections.selections) || [];
+  cloudChosen = new Map(sel.map((x) => [x.filter_key, x.display_name]));
+}
+
+function renderCloud() {
+  const v = cloud;
+  $("cloud-unavailable").hidden = !!v.available;
+  $("cloud-signed-out").hidden = !v.available || v.connected;
+  $("cloud-signed-in").hidden = !v.connected;
+  if (!v.connected) return;
+
+  const me = v.me || {};
+  $("cloud-name").textContent = me.account_name || "Connected";
+  $("cloud-expiry").textContent = me.signin_expires_at
+    ? `sign-in valid until ${new Date(me.signin_expires_at * 1000).toLocaleDateString()}`
+    : "";
+  $("cloud-storage-warning").hidden = v.storage !== "file";
+  $("cloud-auto").checked = !!me.auto_update;
+
+  const banner = $("cloud-banner");
+  banner.hidden = !(me.status === "expiring" || me.status === "needs_reconnect");
+  banner.className = `cloud-banner${me.status === "needs_reconnect" ? " bad" : ""}`;
+  banner.textContent = me.status === "expiring"
+    ? "Your Path of Exile sign-in ends soon. Click Reconnect to keep your account's filters updated."
+    : "Your Path of Exile sign-in ended, so your account's filters aren't updated any more. Click Reconnect.";
+  if (v.error) cloudMsg(v.error, "bad");
+
+  // Picker: one row per strictness, one checkbox per style (built from the cloud's catalog).
+  const cap = me.filter_cap || 10;
+  const filters = (v.catalog && v.catalog.filters) || [];
+  $("cloud-cap").textContent = `(${cloudChosen.size} of ${cap})`;
+  const grid = $("cloud-grid");
+  grid.replaceChildren();
+  const levels = new Map();
+  for (const f of filters) {
+    if (!levels.has(f.strictness)) levels.set(f.strictness, []);
+    levels.get(f.strictness).push(f);
+  }
+  for (const [strictness, list] of levels) {
+    const row = el("div", "cloud-level");
+    row.append(el("span", "lv", NICE(strictness)));
+    for (const f of list) {
+      const on = cloudChosen.has(f.key);
+      const full = !on && cloudChosen.size >= cap;
+      const label = el("label", `chip${on ? " on" : ""}${full ? " off" : ""}`);
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = on;
+      box.disabled = full;
+      box.addEventListener("change", () => {
+        if (box.checked) cloudChosen.set(f.key, f.default_name);
+        else cloudChosen.delete(f.key);
+        renderCloud();
+      });
+      label.append(box, document.createTextNode(NICE(f.style)));
+      row.append(label);
+    }
+    grid.append(row);
+  }
+  if (!filters.length) grid.append(el("p", "hint", "The filter list isn't available yet."));
+
+  // Selected: name on the account + status per filter.
+  const status = new Map(((v.selections && v.selections.selections) || []).map((x) => [x.filter_key, x]));
+  const byKey = new Map(filters.map((f) => [f.key, f]));
+  const list = $("cloud-selected");
+  list.replaceChildren();
+  for (const [key, name] of cloudChosen) {
+    const f = byKey.get(key);
+    const st = status.get(key);
+    const li = el("li");
+    const input = document.createElement("input");
+    input.value = name;
+    input.maxLength = 64;
+    input.setAttribute("aria-label", "Name on your account");
+    input.addEventListener("input", () => cloudChosen.set(key, input.value));
+    const stText = !st ? "Not saved" : st.status === "up_to_date" ? `Up to date ${st.version || ""}` : st.status === "error" ? "Error" : "Pending";
+    li.append(
+      el("span", "what", f ? `${NICE(f.strictness)} · ${NICE(f.style)}` : key),
+      input,
+      el("span", `st ${st ? st.status : "pending"}`, stText),
+    );
+    if (st && st.message) li.append(el("span", "msg", st.message));
+    list.append(li);
+  }
+}
+
+async function cloudAction(button, fn, okText) {
+  const prev = button.disabled;
+  button.disabled = true;
+  try {
+    const v = await fn();
+    if (v) adoptCloud(v);
+    renderCloud();
+    if (okText) cloudMsg(okText, "ok");
+  } catch (e) {
+    cloudMsg(String(e), "bad");
+  } finally {
+    button.disabled = prev;
+  }
+}
+
+function connectCloud(button) {
+  cloudMsg("Finish signing in in your browser…");
+  return cloudAction(button, () => invoke("cloud_connect"), "Connected. Pick the filters to keep on your account, then Save.");
+}
+
+async function setupCloud() {
+  try {
+    adoptCloud(await invoke("cloud_view"));
+    renderCloud();
+  } catch (e) {
+    cloudMsg(String(e), "bad");
+  }
+  $("cloud-connect").addEventListener("click", (e) => connectCloud(e.currentTarget));
+  $("cloud-reconnect").addEventListener("click", (e) => connectCloud(e.currentTarget));
+  $("cloud-save").addEventListener("click", (e) =>
+    cloudAction(e.currentTarget, () => invoke("cloud_save", {
+      selections: [...cloudChosen].map(([filter_key, display_name]) => ({ filter_key, display_name: display_name.trim() })),
+    }), "Saved. Your account will be updated shortly."));
+  $("cloud-auto").addEventListener("change", (e) => {
+    const box = e.currentTarget;
+    const on = box.checked;
+    cloudAction(box, () => invoke("cloud_set_auto", { on }));
+  });
+  $("cloud-sync").addEventListener("click", (e) =>
+    cloudAction(e.currentTarget, async () => { await invoke("cloud_sync_now"); return null; },
+      "Queued. Your account's filters will be updated in a few minutes."));
+  $("cloud-web").addEventListener("click", () => invoke("cloud_open_dashboard").catch((e) => cloudMsg(String(e), "bad")));
+  $("cloud-disconnect").addEventListener("click", () => {
+    $("cloud-disconnect").hidden = true;
+    $("cloud-disconnect-confirm").hidden = false;
+    cloudMsg("Disconnecting deletes your cloud settings. Filters already on your account stay there.");
+  });
+  $("cloud-disconnect-confirm").addEventListener("click", (e) => {
+    $("cloud-disconnect").hidden = false;
+    $("cloud-disconnect-confirm").hidden = true;
+    cloudAction(e.currentTarget, () => invoke("cloud_disconnect"), "Disconnected.");
+  });
 }
 
 // Title bar: minimize / maximize / close for our own frame. Dragging and

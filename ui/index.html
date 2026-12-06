@@ -97,6 +97,43 @@
       </div>
     </section>
 
+    <section class="panel" id="cloud-panel">
+      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account</small></h2>
+      <p class="hint">Also keep filters on your Path of Exile account, so they work on any PC, Xbox and PlayStation,
+        and stay updated even when this computer is off. Optional: local updates above never depend on it.</p>
+
+      <p id="cloud-unavailable" class="hint" hidden>Coming soon: cloud sync opens once Grinding Gear Games approves it.</p>
+
+      <div id="cloud-signed-out" hidden>
+        <button class="btn" id="cloud-connect">Connect Path of Exile&hellip;</button>
+        <p class="hint">Opens your browser to sign in on pathofexile.com. This app never sees your password.</p>
+      </div>
+
+      <div id="cloud-signed-in" hidden>
+        <div id="cloud-banner" class="cloud-banner" role="status" hidden></div>
+        <p class="cloud-account"><b id="cloud-name"></b> <span id="cloud-expiry" class="hint"></span></p>
+        <p id="cloud-storage-warning" class="hint warn" hidden>No system keychain was found, so the cloud sign-in is kept in a
+          file only your user account can read.</p>
+        <label class="check">
+          <input type="checkbox" id="cloud-auto">
+          <span class="box"></span>
+          <span>Keep my account updated automatically</span>
+        </label>
+        <h3>Filters on your account <small id="cloud-cap" class="hint"></small></h3>
+        <div id="cloud-grid" class="cloud-grid"></div>
+        <ul id="cloud-selected" class="cloud-selected"></ul>
+        <div class="row">
+          <button class="btn small" id="cloud-save">Save</button>
+          <button class="btn small" id="cloud-sync">Sync now</button>
+          <button class="btn small" id="cloud-reconnect">Reconnect</button>
+          <button class="btn small" id="cloud-web">Open website</button>
+          <button class="btn small danger" id="cloud-disconnect">Disconnect</button>
+          <button class="btn small danger" id="cloud-disconnect-confirm" hidden>Yes, disconnect</button>
+        </div>
+      </div>
+      <div id="cloud-status" class="status"></div>
+    </section>
+
     <section class="panel" id="changes-panel" hidden>
       <h2><em>&#9670;</em> What's New in the Filters</h2>
       <p class="hint">From NeverSink's changelog.</p>
@@ -109,6 +146,7 @@
   </main>
 
   <footer id="footer"></footer>
+  <p class="about">Filters by <b>NeverSink</b>. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
   </div>
 </body>
 </html>

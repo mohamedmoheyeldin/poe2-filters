@@ -1,11 +1,13 @@
 // No console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cloud;
 mod filters;
 mod paths;
 
 use filters::{Settings, State};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::time::Duration;
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -38,7 +40,14 @@ fn main() {
             open_folder,
             remove_everything,
             check_app_update,
-            install_app_update
+            install_app_update,
+            cloud_view,
+            cloud_connect,
+            cloud_save,
+            cloud_set_auto,
+            cloud_sync_now,
+            cloud_disconnect,
+            cloud_open_dashboard
         ])
         .setup(|_app| {
             // First start: save the defaults (nothing runs automatically until the
@@ -52,8 +61,9 @@ fn main() {
         .expect("error while running the app");
 }
 
-/// Windowless mode started at login. Updates when the user's schedule says so,
-/// and quits when the schedule is "manual" or "at login" (after that one update).
+/// Windowless mode started at login. Updates the local filters when the user's schedule
+/// says so, and, while cloud sync is connected, checks the account's cloud status every few
+/// hours (to warn before the 90-day sign-in ends). Quits when there's nothing left to do.
 /// Uses no webview, so it stays at ~1-2 MB of memory.
 fn run_background() {
     // Only one checker at a time.
@@ -62,6 +72,7 @@ fn run_background() {
     if lock.try_lock().is_err() {
         return;
     }
+    let mut login_update_done = false;
     loop {
         // "Remove everything" deleted the settings: stop for good.
         if !filters::data_dir().join("settings.json").exists() {
@@ -69,34 +80,79 @@ fn run_background() {
         }
         let settings = Settings::load();
         let schedule = settings.schedule;
-        if !schedule.runs_at_login() {
+        let cloud_on = cloud::connected();
+        let local_work = schedule.runs_at_login() && !(schedule.interval().is_none() && login_update_done);
+        if !local_work && !cloud_on {
             return;
         }
-        let state = State::load();
-        let now = filters::now();
-        let due = match schedule.interval() {
-            // "At login": until one update works, then quit.
-            None => true,
-            Some(every) => {
-                let failed_recently = !state.last_ok && now.saturating_sub(state.last_check) < RETRY_AFTER;
-                now.saturating_sub(state.last_success) >= every && !failed_recently
-            }
-        };
-        if due {
-            let mut state = state;
-            let result = filters::update(&settings, &mut state);
-            if let Ok(r) = &result {
-                if settings.notify && !r.updated.is_empty() {
-                    notify_updated(r, &state);
+        if local_work {
+            let state = State::load();
+            let now = filters::now();
+            let due = match schedule.interval() {
+                // "At login": until one update works.
+                None => true,
+                Some(every) => {
+                    let failed_recently = !state.last_ok && now.saturating_sub(state.last_check) < RETRY_AFTER;
+                    now.saturating_sub(state.last_success) >= every && !failed_recently
+                }
+            };
+            if due {
+                let mut state = state;
+                let result = filters::update(&settings, &mut state);
+                if let Ok(r) = &result {
+                    if settings.notify && !r.updated.is_empty() {
+                        notify_updated(r, &state);
+                    }
+                }
+                if schedule.interval().is_none() && result.is_ok() {
+                    login_update_done = true;
                 }
             }
-            let ok = result.is_ok();
-            if schedule.interval().is_none() && ok {
-                return; // "at login" done
-            }
+        }
+        if cloud_on {
+            check_cloud_status();
         }
         std::thread::sleep(WAKE_EVERY);
     }
+}
+
+/// How often the background checker asks the cloud service for the account status.
+const CLOUD_CHECK_EVERY: u64 = 6 * 3600;
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct CloudCheck {
+    last_check: u64,
+    notified_day: u64,
+}
+
+/// One native notification per day at most, when the cloud sign-in is ending or has ended.
+fn check_cloud_status() {
+    let path = filters::data_dir().join("cloud-status.json");
+    let mut c: CloudCheck = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let now = filters::now();
+    if now.saturating_sub(c.last_check) < CLOUD_CHECK_EVERY {
+        return;
+    }
+    c.last_check = now;
+    if let Ok(me) = cloud::me() {
+        let status = me["status"].as_str().unwrap_or("");
+        let today = now / 86400;
+        if (status == "expiring" || status == "needs_reconnect") && c.notified_day != today {
+            c.notified_day = today;
+            let body = if status == "expiring" {
+                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filter Updater and click Reconnect."
+            } else {
+                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filter Updater and click Reconnect. Local filters keep updating."
+            };
+            let mut n = notify_rust::Notification::new();
+            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filter Updater");
+            #[cfg(windows)]
+            n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+            let _ = n.show();
+        }
+    }
+    let _ = std::fs::write(&path, serde_json::to_vec(&c).unwrap_or_default());
 }
 
 /// System notification after a background update changed files.
@@ -184,7 +240,8 @@ struct ApplyResult {
 async fn apply(app: tauri::AppHandle, settings: Settings) -> Result<ApplyResult, String> {
     settings.save()?;
     let autostart = app.autolaunch();
-    let auto = settings.schedule.runs_at_login();
+    // Also kept while cloud sync is connected: the checker warns before the sign-in ends.
+    let auto = settings.schedule.runs_at_login() || cloud::connected();
     if auto {
         autostart.enable().map_err(|e| format!("Could not set up start at login: {e}"))?;
     } else {
@@ -236,9 +293,7 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     let yes = blocking(move || {
         app2.dialog()
             .message(format!(
-                "This removes the {n} filter file(s) this app installed from the game folder,                  stops automatic updates and deletes the app's settings.
-
-                 Your own filters are not touched."
+                "This removes the {n} filter file(s) this app installed from the game folder, stops automatic updates, signs this computer out of cloud sync and deletes the app's settings.\n\nYour own filters, and filters on your Path of Exile account, are not touched."
             ))
             .title("Remove everything?")
             .kind(MessageDialogKind::Warning)
@@ -250,6 +305,10 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
         return Ok(None);
     }
     let _ = app.autolaunch().disable();
+    // Sign this computer out of cloud sync (only the device token here; the cloud account
+    // and the filters on the Path of Exile account are left as they are).
+    cloud::clear_token();
+    let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
     let report = blocking(filters::remove_everything).await?;
     Ok(Some(report))
 }
@@ -281,3 +340,106 @@ async fn install_app_update(app: tauri::AppHandle) -> Result<(), String> {
     // Windows: the installer has already closed the app and restarts it itself.
     app.restart();
 }
+
+// ---------- cloud sync (talks only to our cloud service, never to GGG) ----------
+
+#[derive(Serialize, Default)]
+struct CloudView {
+    /// This version has a cloud service address built in.
+    available: bool,
+    connected: bool,
+    /// Where the device token is kept: "keychain" or "file" (no keychain on this system).
+    storage: Option<cloud::Storage>,
+    me: Option<Value>,
+    catalog: Option<Value>,
+    selections: Option<Value>,
+    error: Option<String>,
+}
+
+fn cloud_view_now() -> CloudView {
+    let mut v = CloudView { available: cloud::origin().is_some(), ..Default::default() };
+    if !v.available {
+        return v;
+    }
+    let Some((_, storage)) = cloud::load_token() else { return v };
+    match cloud::me() {
+        Ok(me) => {
+            v.connected = true;
+            v.storage = Some(storage);
+            v.me = Some(me);
+            v.catalog = cloud::catalog().ok();
+            match cloud::selections() {
+                Ok(s) => v.selections = Some(s),
+                Err(e) => v.error = Some(e.message),
+            }
+        }
+        Err(e) if e.status == 401 => {} // token gone: shown as not connected
+        Err(e) => {
+            // Offline or the service is down: still connected, just no fresh status.
+            v.connected = true;
+            v.storage = Some(storage);
+            v.error = Some(e.message);
+        }
+    }
+    v
+}
+
+fn open_url(url: &str) -> Result<(), String> {
+    let opener = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(opener).arg(url).spawn().map(|_| ()).map_err(|e| format!("Couldn't open the browser: {e}"))
+}
+
+#[tauri::command]
+async fn cloud_view() -> Result<CloudView, String> {
+    blocking(cloud_view_now).await
+}
+
+/// Sign in through the browser (loopback flow), then keep the checker running at login.
+#[tauri::command]
+async fn cloud_connect(app: tauri::AppHandle) -> Result<CloudView, String> {
+    blocking(|| cloud::connect(&cloud::device_label(), open_url)).await??;
+    let _ = app.autolaunch().enable();
+    start_background_now();
+    blocking(cloud_view_now).await
+}
+
+#[tauri::command]
+async fn cloud_save(selections: Vec<cloud::CloudSelection>) -> Result<CloudView, String> {
+    blocking(move || cloud::put_selections(&selections).map_err(|e| e.message)).await??;
+    blocking(cloud_view_now).await
+}
+
+#[tauri::command]
+async fn cloud_set_auto(on: bool) -> Result<CloudView, String> {
+    blocking(move || cloud::set_auto_update(on).map_err(|e| e.message)).await??;
+    blocking(cloud_view_now).await
+}
+
+#[tauri::command]
+async fn cloud_sync_now() -> Result<(), String> {
+    blocking(|| cloud::sync_now().map(|_| ()).map_err(|e| e.message)).await?
+}
+
+/// Delete this account's data on the cloud service and forget the device token.
+/// Filters already on the Path of Exile account stay there.
+#[tauri::command]
+async fn cloud_disconnect(app: tauri::AppHandle) -> Result<CloudView, String> {
+    blocking(cloud::disconnect).await??;
+    if !Settings::load().schedule.runs_at_login() {
+        let _ = app.autolaunch().disable();
+    }
+    blocking(cloud_view_now).await
+}
+
+#[tauri::command]
+fn cloud_open_dashboard() -> Result<(), String> {
+    let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
+    open_url(&format!("{base}/dashboard"))
+}
+

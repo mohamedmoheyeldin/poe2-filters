@@ -18,6 +18,8 @@ serde_json = "1"
 ureq = "3"
 sha1 = "0.10"
 dirs = "6"
+keyring = "4.2.0"
+getrandom = "0.4.3"
 
 [profile.release]
 # Small binary: the app is opened rarely and mostly runs as a tiny background checker.
