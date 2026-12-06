@@ -62,6 +62,9 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the app updates; the app only installs updates with this signature.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: 'PoE2 Filter Updater __VERSION__'
@@ -72,5 +75,6 @@ jobs:
             - **Linux**: the `.AppImage`, or `.deb` / `.rpm`
           releaseDraft: false
           generateReleaseNotes: true
+          updaterJsonPreferNsis: true
           uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
           args: ${{ matrix.args }}

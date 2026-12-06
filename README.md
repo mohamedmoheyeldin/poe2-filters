@@ -8,8 +8,16 @@ and keeps them up to date. It's styled after the PoE2 menus.
 2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between)
 3. **Game filter folder**: found automatically
 4. **Updates**: only when you click, at login, every 3 hours, daily or weekly
+   - **Notify me**: a system notification when a background update changed filters
+   - **Keep my edits**: never overwrite or remove a filter file you changed in the game folder
 
-Then click **Install**. In game: *Options → Game → Item Filter* and pick `NeverSink's filter 2 - …`.
+Then click **Install**. The app lists the exact names to pick in game
+(*Options → Game → Item Filter*). Click a name to copy it.
+
+It also shows **what's new** in the filters (from NeverSink's changelog). A **Remove everything**
+button deletes the installed filters, stops automatic updates and clears the app's settings.
+The app **updates itself**: when a new version is on GitHub Releases, a bar at the top offers
+*Update & restart*.
 
 The filters come straight from NeverSink's GitHub repository. This app only downloads and
 places them. All credit for the filters goes to NeverSink.
@@ -48,7 +56,10 @@ If it isn't found, start the game once, or use **Choose…**. The folder button 
 - It compares every chosen filter with the local file by its git hash, and **downloads only what changed**.
   A filter that was deleted or edited in the game folder gets restored.
 - It only ever removes files **it installed itself** (for example after you drop a style).
-  Your own filters are never touched. To keep an edited NeverSink filter, save it under another name.
+  Your own filters are never touched.
+- With **Keep my edits** on, the app remembers the exact version of each file it wrote. If the
+  file in the game folder is different, you edited it, so it's left alone (and listed as kept).
+  A deleted file is still restored.
 - Automatic updates run in a **windowless mode** started at login (~1–2 MB of memory). It wakes every
   15 minutes, updates only when your schedule says it's due, and quits on *Only when I click* / *At login*.
   On Windows this is a `Run` registry entry, on macOS a LaunchAgent, on Linux an autostart `.desktop` file.
@@ -74,6 +85,12 @@ The UI is plain HTML/CSS/JS in `ui/` (no bundler). The update logic is in `src-t
 and the per-system folder detection is in `src-tauri/src/paths.rs`.
 
 ## Releasing
+
+App updates are signed. The app only installs an update whose signature matches the public
+key in `src-tauri/tauri.conf.json`. The private key and its password live outside the repo
+(`~/.tauri/poe2-filter-updater.key` and `poe2-filter-updater.password.txt`). Keep a backup:
+without it, installed apps can't be updated any more. The release workflow reads them from the
+repo secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
 Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, then push a tag:
 

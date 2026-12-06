@@ -28,6 +28,11 @@
   </div>
 
   <div class="scroll">
+  <div id="appupdate" class="appupdate" hidden>
+    <span id="appupdate-text"></span>
+    <button class="btn small" id="appupdate-btn">Update &amp; restart</button>
+  </div>
+
   <header class="banner">
     <div class="ornament"><span></span><i></i><span></span></div>
     <h1>NeverSink Loot Filters</h1>
@@ -65,16 +70,42 @@
       <h2><em>IV</em> Updates</h2>
       <p class="hint">NeverSink updates the filters often. Choose when this app fetches the new versions.</p>
       <div id="schedule" class="schedule" role="radiogroup"></div>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" id="notify">
+          <span class="box"></span>
+          <span>Notify me when filters are updated in the background</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="keep-edits">
+          <span class="box"></span>
+          <span>Keep my edits <small>(never overwrite or remove a filter file I changed in the game folder)</small></span>
+        </label>
+      </div>
     </section>
 
     <section class="panel actions">
       <button class="btn primary" id="install">Install Filters</button>
       <div id="status" class="status"></div>
       <ul id="log" class="log"></ul>
+
+      <div id="ingame" class="ingame" hidden>
+        <h3>Pick one of these in game</h3>
+        <p class="hint">In <b>Options &rarr; Game &rarr; Item Filter</b>. Click a name to copy it.
+          If the game was running during an update, select the filter again to reload it.</p>
+        <ul id="ingame-list"></ul>
+      </div>
     </section>
 
-    <p class="howto">In game: <b>Options &rarr; Game &rarr; Item Filter</b>, then pick a filter named
-      <i>NeverSink's filter 2 &ndash; &hellip;</i>. If the game is running during an update, select the filter again to reload it.</p>
+    <section class="panel" id="changes-panel" hidden>
+      <h2><em>&#9670;</em> What's New in the Filters</h2>
+      <p class="hint">From NeverSink's changelog.</p>
+      <div id="changes"></div>
+    </section>
+
+    <div class="danger-zone">
+      <button class="btn small danger" id="remove-all">Remove everything&hellip;</button>
+    </div>
   </main>
 
   <footer id="footer"></footer>

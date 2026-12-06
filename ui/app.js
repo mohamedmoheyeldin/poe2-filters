@@ -33,7 +33,7 @@ const SCHEDULES = [
 ];
 
 let view = null;
-const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily" };
+const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
@@ -105,6 +105,12 @@ function render() {
     schedule.append(t);
   }
 
+  $("notify").checked = sel.notify;
+  $("keep-edits").checked = sel.keep_edits;
+
+  renderInGameNames();
+  renderChanges();
+
   const count = sel.styles.size * sel.levels.size;
   const installedBefore = view.state.installed.length > 0;
   $("install").textContent = count === 0
@@ -118,6 +124,47 @@ function render() {
   }
   $("footer").textContent = `v${view.version} · filters by NeverSink · source: github.com/${view.repo}` +
     (st.commit ? ` @ ${st.commit.slice(0, 7)}` : "");
+}
+
+// The game lists filters by file name without ".filter".
+function renderInGameNames() {
+  const names = view.state.installed
+    .filter((f) => f.endsWith(".filter"))
+    .map((f) => f.slice(0, -".filter".length).trim())
+    .sort();
+  $("ingame").hidden = names.length === 0;
+  const list = $("ingame-list");
+  list.replaceChildren();
+  for (const n of names) {
+    const b = el("button", "name-copy", n);
+    b.title = "Copy";
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(n);
+        b.classList.add("copied");
+        setTimeout(() => b.classList.remove("copied"), 1200);
+      } catch { /* copying is only a convenience */ }
+    });
+    const li = el("li");
+    li.append(b);
+    list.append(li);
+  }
+}
+
+function renderChanges() {
+  const changes = view.state.changes || [];
+  $("changes-panel").hidden = changes.length === 0;
+  const box = $("changes");
+  box.replaceChildren();
+  changes.forEach((c, i) => {
+    const d = el("details", "change");
+    d.open = i === 0;
+    d.append(el("summary", null, c.title));
+    const ul = el("ul");
+    for (const line of c.lines) ul.append(el("li", line.endsWith(":") ? "sub" : null, line));
+    d.append(ul);
+    box.append(d);
+  });
 }
 
 function setStatus(text, cls = "") {
@@ -137,6 +184,8 @@ function adopt(v) {
   sel.levels = new Set(s.levels);
   sel.folder = s.folder || null;
   sel.schedule = s.schedule;
+  sel.notify = s.notify;
+  sel.keep_edits = s.keep_edits;
 }
 
 async function install() {
@@ -150,6 +199,8 @@ async function install() {
         levels: [...sel.levels].sort(),
         folder: sel.folder,
         schedule: sel.schedule,
+        notify: sel.notify,
+        keep_edits: sel.keep_edits,
       },
     });
     adopt(res.view);
@@ -158,12 +209,13 @@ async function install() {
     const lines = [
       ...r.updated.map((f) => `Installed ${f}`),
       ...r.removed.map((f) => `Removed ${f}`),
+      ...r.kept.map((f) => `Kept your edited ${f}`),
     ];
     for (const l of lines) $("log").append(el("li", null, l));
     const summary = r.updated.length || r.removed.length
       ? `Done: ${r.updated.length} installed or updated, ${r.removed.length} removed, ${r.unchanged} already current.`
       : `Everything is already up to date (${r.unchanged} files).`;
-    setStatus(summary, "ok");
+    setStatus(summary + (r.kept.length ? ` Kept ${r.kept.length} edited file(s).` : ""), "ok");
   } catch (e) {
     setStatus(String(e), "bad");
   } finally {
@@ -183,6 +235,11 @@ async function init() {
   }
 
   $("install").addEventListener("click", install);
+  $("notify").addEventListener("change", (e) => { sel.notify = e.target.checked; });
+  $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
+  $("remove-all").addEventListener("click", removeEverything);
+  $("appupdate-btn").addEventListener("click", installAppUpdate);
+  checkAppUpdate();
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
     if (p) { sel.folder = p; render(); }
@@ -192,6 +249,46 @@ async function init() {
     const p = $("folder").textContent;
     if (p && p !== "Not found") invoke("open_folder", { path: p }).catch((e) => setStatus(String(e), "bad"));
   });
+}
+
+async function removeEverything() {
+  busy(true);
+  try {
+    const r = await invoke("remove_everything");
+    if (!r) return; // cancelled
+    $("log").replaceChildren();
+    for (const f of r.removed) $("log").append(el("li", null, `Removed ${f}`));
+    for (const f of r.kept) $("log").append(el("li", null, `Kept your edited ${f}`));
+    adopt(await invoke("load_view"));
+    render();
+    setStatus(`Removed ${r.removed.length} file(s), stopped automatic updates and cleared the settings.` +
+      (r.kept.length ? ` Kept ${r.kept.length} edited file(s).` : ""), "ok");
+  } catch (e) {
+    setStatus(String(e), "bad");
+  } finally {
+    busy(false);
+  }
+}
+
+// New version of this app on GitHub Releases: show a bar at the top.
+async function checkAppUpdate() {
+  try {
+    const u = await invoke("check_app_update");
+    if (!u) return;
+    $("appupdate-text").textContent = `A new version of this app is available: v${u.version}`;
+    $("appupdate").hidden = false;
+  } catch { /* offline or no release yet: say nothing */ }
+}
+
+async function installAppUpdate() {
+  busy(true);
+  $("appupdate-text").textContent = "Downloading the new version… the app restarts when it's done.";
+  try {
+    await invoke("install_app_update");
+  } catch (e) {
+    $("appupdate-text").textContent = `Update failed: ${e}`;
+    busy(false);
+  }
 }
 
 // Title bar: minimize / maximize / close for our own frame. Dragging and

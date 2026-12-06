@@ -8,7 +8,12 @@ use filters::{Settings, State};
 use serde::Serialize;
 use std::time::Duration;
 use tauri_plugin_autostart::ManagerExt as _;
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_updater::UpdaterExt;
+
+/// Name of the login entry (Windows Run value, macOS LaunchAgent, Linux .desktop).
+/// The Windows uninstaller removes the same name (see windows/hooks.nsh).
+const LOGIN_ENTRY: &str = "PoE2 Filter Updater";
 
 /// How often the background checker wakes up to see if an update is due.
 const WAKE_EVERY: Duration = Duration::from_secs(15 * 60);
@@ -23,8 +28,18 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_autostart::Builder::new().args(["--background"]).build())
-        .invoke_handler(tauri::generate_handler![load_view, refresh, apply, pick_folder, open_folder])
+        .plugin(tauri_plugin_autostart::Builder::new().args(["--background"]).app_name(LOGIN_ENTRY).build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            load_view,
+            refresh,
+            apply,
+            pick_folder,
+            open_folder,
+            remove_everything,
+            check_app_update,
+            install_app_update
+        ])
         .setup(|_app| {
             // First start: save the defaults (nothing runs automatically until the
             // user clicks Install, which also sets up the chosen schedule).
@@ -48,6 +63,10 @@ fn run_background() {
         return;
     }
     loop {
+        // "Remove everything" deleted the settings: stop for good.
+        if !filters::data_dir().join("settings.json").exists() {
+            return;
+        }
         let settings = Settings::load();
         let schedule = settings.schedule;
         if !schedule.runs_at_login() {
@@ -65,13 +84,36 @@ fn run_background() {
         };
         if due {
             let mut state = state;
-            let ok = filters::update(&settings, &mut state).is_ok();
+            let result = filters::update(&settings, &mut state);
+            if let Ok(r) = &result {
+                if settings.notify && !r.updated.is_empty() {
+                    notify_updated(r, &state);
+                }
+            }
+            let ok = result.is_ok();
             if schedule.interval().is_none() && ok {
                 return; // "at login" done
             }
         }
         std::thread::sleep(WAKE_EVERY);
     }
+}
+
+/// System notification after a background update changed files.
+fn notify_updated(r: &filters::Report, state: &State) {
+    let version = state.changes.first().map(|c| c.title.as_str()).unwrap_or("new version");
+    let filters = r.updated.iter().filter(|f| f.ends_with(".filter")).count();
+    let body = format!(
+        "{filters} filter(s) updated to NeverSink's {version}.
+If Path of Exile 2 is open, select the filter again in Options to load it."
+    );
+    let mut n = notify_rust::Notification::new();
+    n.summary("Loot filters updated").body(&body).appname("PoE2 Filter Updater");
+    // Windows shows toasts under the app's Start-menu shortcut, which the installer
+    // registers with the bundle identifier.
+    #[cfg(windows)]
+    n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+    let _ = n.show();
 }
 
 fn start_background_now() {
@@ -184,4 +226,58 @@ fn open_folder(path: String) -> Result<(), String> {
         "xdg-open"
     };
     std::process::Command::new(opener).arg(&path).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Delete the installed filters, the login entry and the settings, after asking.
+#[tauri::command]
+async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Report>, String> {
+    let n = State::load().installed.len();
+    let app2 = app.clone();
+    let yes = blocking(move || {
+        app2.dialog()
+            .message(format!(
+                "This removes the {n} filter file(s) this app installed from the game folder,                  stops automatic updates and deletes the app's settings.
+
+                 Your own filters are not touched."
+            ))
+            .title("Remove everything?")
+            .kind(MessageDialogKind::Warning)
+            .buttons(MessageDialogButtons::OkCancelCustom("Remove".into(), "Cancel".into()))
+            .blocking_show()
+    })
+    .await?;
+    if !yes {
+        return Ok(None);
+    }
+    let _ = app.autolaunch().disable();
+    let report = blocking(filters::remove_everything).await?;
+    Ok(Some(report))
+}
+
+#[derive(Serialize)]
+struct AppUpdate {
+    version: String,
+    notes: Option<String>,
+}
+
+/// Is a newer version of this app on GitHub Releases?
+#[tauri::command]
+async fn check_app_update(app: tauri::AppHandle) -> Result<Option<AppUpdate>, String> {
+    let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+    Ok(update.map(|u| AppUpdate { version: u.version.clone(), notes: u.body.clone() }))
+}
+
+/// Download, verify (signature) and install the new version, then restart.
+#[tauri::command]
+async fn install_app_update(app: tauri::AppHandle) -> Result<(), String> {
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?
+        .ok_or("No update available")?;
+    update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    // Windows: the installer has already closed the app and restarts it itself.
+    app.restart();
 }

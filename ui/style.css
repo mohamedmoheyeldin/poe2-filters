@@ -211,8 +211,6 @@ code {
 .log { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); max-height: 120px; overflow: auto; }
 .log li::before { content: "\25C6  "; color: var(--gold-dim); }
 
-.howto { color: var(--muted); font-size: 14px; text-align: center; margin: 4px 10px 0; }
-.howto b { color: var(--text); font-weight: normal; font-variant: small-caps; letter-spacing: .04em; }
 footer { text-align: center; color: var(--faint); font-size: 12.5px; padding: 10px 0 16px; }
 
 ::-webkit-scrollbar { width: 10px; }
@@ -220,3 +218,58 @@ footer { text-align: center; color: var(--faint); font-size: 12.5px; padding: 10
 ::-webkit-scrollbar-thumb { background: #3b3226; border: 2px solid #0b0908; }
 
 button:focus-visible { outline: 1px solid var(--gold-hi); outline-offset: 2px; }
+
+/* ---------- app update bar ---------- */
+.appupdate {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, #3a2410, #1e1208);
+  border-bottom: 1px solid var(--gold);
+  color: var(--gold-hi);
+}
+.appupdate[hidden] { display: none; }
+
+/* ---------- checkboxes ---------- */
+.checks { display: grid; gap: 8px; margin-top: 14px; }
+.check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.check input { position: absolute; opacity: 0; pointer-events: none; }
+.check .box {
+  flex: none; width: 18px; height: 18px; border: 1px solid var(--gold-dim); background: #0b0908;
+  display: grid; place-items: center;
+}
+.check input:checked + .box { border-color: var(--gold); }
+.check input:checked + .box::after { content: ""; width: 10px; height: 10px; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.check input:focus-visible + .box { outline: 1px solid var(--gold-hi); outline-offset: 2px; }
+.check small { color: var(--muted); }
+
+/* ---------- names to pick in game ---------- */
+.ingame { margin-top: 14px; padding-top: 12px; border-top: 1px solid #2c251c; }
+.ingame[hidden] { display: none; }
+h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-caps; letter-spacing: .06em; color: var(--gold); }
+.hint b { color: var(--text); font-weight: normal; font-variant: small-caps; letter-spacing: .04em; }
+.ingame ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.name-copy {
+  width: 100%; text-align: left; cursor: pointer;
+  font: 13.5px ui-monospace, Consolas, monospace; color: #e2d4b4;
+  padding: 6px 10px; background: #0b0908; border: 1px solid #2c251c;
+}
+.name-copy:hover { border-color: var(--gold-dim); color: var(--gold-hi); }
+.name-copy::after { content: "copy"; float: right; color: var(--faint); font: 12px var(--serif); font-variant: small-caps; }
+.name-copy.copied { border-color: var(--green); }
+.name-copy.copied::after { content: "copied"; color: var(--green); }
+
+/* ---------- changelog ---------- */
+.change { border: 1px solid #2c251c; background: #0f0d0b; margin-top: 6px; }
+.change summary {
+  cursor: pointer; padding: 7px 10px; color: #e2d4b4; letter-spacing: .02em;
+}
+.change summary::marker { color: var(--gold-dim); }
+.change[open] summary { color: var(--gold-hi); border-bottom: 1px solid #2c251c; }
+.change ul { margin: 6px 0 10px; padding: 0 14px 0 30px; font-size: 14px; color: var(--text); user-select: text; -webkit-user-select: text; }
+.change li { margin: 2px 0; }
+.change li.sub { list-style: none; margin: 8px 0 2px -16px; color: var(--gold); font-variant: small-caps; }
+
+/* ---------- remove everything ---------- */
+.danger-zone { text-align: center; margin: 10px 0 0; }
+.btn.danger { color: #d9a093; border-color: #5a2a22; background: linear-gradient(180deg, #2a1410, #150a08); }
+.btn.danger:hover { color: #ffd2c8; border-color: var(--red); box-shadow: 0 0 0 1px #000, 0 0 12px rgba(178, 56, 43, .35); }

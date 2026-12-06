@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use sha1::{Digest, Sha1};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -26,11 +26,22 @@ pub struct Settings {
     pub folder: Option<String>,
     /// When to update automatically.
     pub schedule: Schedule,
+    /// Show a system notification when a background update changed files.
+    pub notify: bool,
+    /// Don't overwrite or remove filter files the user edited in the game folder.
+    pub keep_edits: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { styles: vec![String::new()], levels: vec![1, 3], folder: None, schedule: Schedule::Daily }
+        Settings {
+            styles: vec![String::new()],
+            levels: vec![1, 3],
+            folder: None,
+            schedule: Schedule::Daily,
+            notify: true,
+            keep_edits: false,
+        }
     }
 }
 
@@ -79,6 +90,10 @@ pub struct State {
     pub entries: Vec<Entry>,
     /// File names this app put in the game folder (only these are ever removed).
     pub installed: Vec<String>,
+    /// Git hash of each file as this app wrote it; a different hash on disk means the user edited it.
+    pub installed_sha: BTreeMap<String, String>,
+    /// Newest sections of NeverSink's changelog at `commit`.
+    pub changes: Vec<ChangeSection>,
     pub folder: String,
     pub last_check: u64,
     pub last_result: String,
@@ -87,11 +102,20 @@ pub struct State {
     pub last_success: u64,
 }
 
+/// One version's entry in NeverSink's changelog.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct ChangeSection {
+    pub title: String,
+    pub lines: Vec<String>,
+}
+
 #[derive(Serialize, Clone, Debug, Default)]
 pub struct Report {
     pub updated: Vec<String>,
     pub unchanged: usize,
     pub removed: Vec<String>,
+    /// Edited files left alone because "keep my edits" is on.
+    pub kept: Vec<String>,
     pub folder: String,
     pub commit: String,
 }
@@ -298,6 +322,40 @@ fn wanted<'a>(entries: &'a [Entry], s: &Settings) -> Vec<&'a Entry> {
 
 // ---------- the update ----------
 
+/// True if the file on disk is not what this app last wrote (the user changed it).
+/// A missing file is not an edit: it gets restored.
+fn is_edited(state: &State, name: &str, local_sha: Option<&str>) -> bool {
+    match (local_sha, state.installed_sha.get(name)) {
+        (Some(local), Some(ours)) => local != ours,
+        _ => false,
+    }
+}
+
+/// "Remove everything": delete the files this app installed (edited ones are kept when
+/// "keep my edits" is on) and its settings. The background checker quits on its next
+/// wake-up because the settings are gone.
+pub fn remove_everything() -> Report {
+    let settings = Settings::load();
+    let state = State::load();
+    let mut report = Report { folder: state.folder.clone(), ..Default::default() };
+    if !state.folder.is_empty() {
+        let dest = PathBuf::from(&state.folder);
+        for name in &state.installed {
+            let p = dest.join(name);
+            let local = fs::read(&p).ok().map(|b| git_blob_sha(&b));
+            if settings.keep_edits && is_edited(&state, name, local.as_deref()) {
+                report.kept.push(name.clone());
+            } else if p.exists() && fs::remove_file(&p).is_ok() {
+                report.removed.push(name.clone());
+            }
+        }
+    }
+    for f in ["settings.json", "state.json", "settings.part", "state.part"] {
+        let _ = fs::remove_file(data_dir().join(f));
+    }
+    report
+}
+
 pub fn resolve_folder(s: &Settings) -> Result<PathBuf, String> {
     if let Some(f) = s.folder.as_ref().filter(|f| !f.trim().is_empty()) {
         return Ok(PathBuf::from(f));
@@ -309,14 +367,51 @@ pub fn resolve_folder(s: &Settings) -> Result<PathBuf, String> {
         .ok_or_else(|| "Could not find the Path of Exile 2 filter folder. Start the game once, or choose the folder.".into())
 }
 
-/// Only refresh the list of styles and levels (no files written).
+/// Only refresh the list of styles and levels and the changelog (no files written).
 pub fn refresh_catalog(state: &mut State) -> Result<(), String> {
     let head = fetch_head()?;
     if head != state.commit || state.entries.is_empty() {
         state.entries = fetch_entries(&head)?;
+        // The changelog is a nice extra: a failure here doesn't stop the update.
+        state.changes = get(&raw_url(&head, "CHANGELOG.md"), "*/*")
+            .map(|b| parse_changelog(&String::from_utf8_lossy(&b), 3))
+            .unwrap_or_default();
         state.commit = head;
     }
     Ok(())
+}
+
+/// The newest `max` version sections of NeverSink's CHANGELOG.md as plain text.
+/// Sections start with a line like `# **VERSION 0.10.4a** - Clean up`.
+pub fn parse_changelog(text: &str, max: usize) -> Vec<ChangeSection> {
+    let clean = |l: &str| l.replace("**", "").trim().to_string();
+    let mut out: Vec<ChangeSection> = Vec::new();
+    for line in text.lines() {
+        let t = line.trim();
+        if let Some(head) = t.strip_prefix('#') {
+            let head = clean(head.trim_start_matches('#'));
+            if head.to_uppercase().starts_with("VERSION") {
+                if out.len() == max {
+                    break;
+                }
+                out.push(ChangeSection { title: head, lines: vec![] });
+                continue;
+            }
+            if let Some(sec) = out.last_mut() {
+                if !head.is_empty() {
+                    sec.lines.push(head.trim_end_matches(':').to_string() + ":");
+                }
+            }
+            continue;
+        }
+        if t.is_empty() || t.chars().all(|c| c == '-') {
+            continue;
+        }
+        if let Some(sec) = out.last_mut() {
+            sec.lines.push(clean(t.trim_start_matches("- ").trim_start_matches("* ")));
+        }
+    }
+    out
 }
 
 /// Bring the game folder in line with the settings and the latest filters.
@@ -328,10 +423,13 @@ pub fn update(settings: &Settings, state: &mut State) -> Result<Report, String> 
             state.last_ok = true;
             state.last_success = state.last_check;
             state.last_result = if r.updated.is_empty() && r.removed.is_empty() {
-                format!("Up to date ({} filter files)", r.unchanged)
+                format!("Up to date ({} files)", r.unchanged)
             } else {
                 format!("{} updated, {} removed", r.updated.len(), r.removed.len())
             };
+            if !r.kept.is_empty() {
+                state.last_result += &format!(", {} edited file(s) kept", r.kept.len());
+            }
         }
         Err(e) => {
             state.last_ok = false;
@@ -351,31 +449,47 @@ fn run_update(settings: &Settings, state: &mut State) -> Result<Report, String> 
     let mut report = Report { folder: dest.display().to_string(), commit: state.commit.clone(), ..Default::default() };
 
     for e in &want {
-        let target = dest.join(file_name(&e.path));
-        let same = fs::read(&target).map(|b| git_blob_sha(&b) == e.sha).unwrap_or(false);
-        if same {
+        let name = file_name(&e.path);
+        let target = dest.join(name);
+        let local = fs::read(&target).ok().map(|b| git_blob_sha(&b));
+        if local.as_deref() == Some(e.sha.as_str()) {
             report.unchanged += 1;
+            state.installed_sha.insert(name.to_string(), e.sha.clone());
+            continue;
+        }
+        if settings.keep_edits && is_edited(state, name, local.as_deref()) {
+            report.kept.push(name.to_string());
             continue;
         }
         let bytes = get(&raw_url(&state.commit, &e.path), "*/*")?;
         if git_blob_sha(&bytes) != e.sha {
-            return Err(format!("Download of {} was damaged; try again", file_name(&e.path)));
+            return Err(format!("Download of {name} was damaged; try again"));
         }
         write_atomic(&target, &bytes)?;
-        report.updated.push(file_name(&e.path).to_string());
+        state.installed_sha.insert(name.to_string(), e.sha.clone());
+        report.updated.push(name.to_string());
     }
 
     // Remove files this app installed earlier that are no longer chosen.
     let keep: BTreeSet<&str> = want.iter().map(|e| file_name(&e.path)).collect();
     for old in &state.installed {
-        if !keep.contains(old.as_str()) {
-            let p = dest.join(old);
-            if p.exists() && fs::remove_file(&p).is_ok() {
-                report.removed.push(old.clone());
-            }
+        if keep.contains(old.as_str()) {
+            continue;
+        }
+        let p = dest.join(old);
+        let local = fs::read(&p).ok().map(|b| git_blob_sha(&b));
+        if settings.keep_edits && is_edited(state, old, local.as_deref()) {
+            report.kept.push(old.clone());
+            continue;
+        }
+        if p.exists() && fs::remove_file(&p).is_ok() {
+            report.removed.push(old.clone());
         }
     }
-    state.installed = keep.into_iter().map(String::from).collect();
+    let kept_old: Vec<String> = state.installed.iter().filter(|n| !keep.contains(n.as_str()) && report.kept.contains(n)).cloned().collect();
+    // Edited files that were kept stay on the list, so they are still looked after later.
+    state.installed = keep.into_iter().map(String::from).chain(kept_old).collect();
+    state.installed_sha.retain(|k, _| state.installed.contains(k));
     state.folder = report.folder.clone();
     Ok(report)
 }
@@ -413,6 +527,7 @@ mod tests {
             levels: vec![3],
             folder: Some(dir.display().to_string()),
             schedule: Schedule::Manual,
+            ..Default::default()
         };
         let mut st = State::default();
         let r = run_update(&s, &mut st).unwrap();
@@ -424,12 +539,45 @@ mod tests {
         let f = dir.join(&r.updated[0]);
         fs::write(&f, b"x").unwrap();
         assert_eq!(run_update(&s, &mut st).unwrap().updated.len(), 1);
+        // "keep my edits": an edited file is left alone, also when its style is dropped
+        let ks = Settings { keep_edits: true, ..s.clone() };
+        fs::write(&f, b"my edit").unwrap();
+        let rk = run_update(&ks, &mut st).unwrap();
+        assert_eq!(rk.kept, vec![r.updated[0].clone()]);
+        assert_eq!(fs::read(&f).unwrap(), b"my edit");
+        assert!(!st.changes.is_empty(), "changelog was read");
+        fs::remove_file(&f).unwrap(); // a deleted file is restored, even with keep_edits
+        assert_eq!(run_update(&ks, &mut st).unwrap().updated.len(), 1);
         // dropping a style removes only its files
         let s2 = Settings { styles: vec![String::new()], ..s };
         let r3 = run_update(&s2, &mut st).unwrap();
         assert!(!r3.removed.is_empty());
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn changelog_sections() {
+        let text = "# **CHANGELOG**
+intro
+----
+# **VERSION 1.2a** - Fixes
+----
+Some text.
+# CHANGES:
+- one
+- two
+----
+# **VERSION 1.2** - Old
+- three
+# **VERSION 1.1**
+- four
+";
+        let c = parse_changelog(text, 2);
+        assert_eq!(c.len(), 2);
+        assert_eq!(c[0].title, "VERSION 1.2a - Fixes");
+        assert_eq!(c[0].lines, vec!["Some text.", "CHANGES:", "one", "two"]);
+        assert_eq!(c[1].lines, vec!["three"]);
     }
 
     #[test]
