@@ -1,0 +1,26 @@
+[package]
+name = "poe2-filter-updater"
+version = "0.1.0"
+description = "Installs NeverSink's PoE2 loot filters and keeps them up to date"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "3"
+sha1 = "0.10"
+dirs = "6"
+
+[profile.release]
+# Small binary: the app is opened rarely and mostly runs as a tiny background checker.
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

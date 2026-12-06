@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoE2 Filter Updater</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="banner">
+    <div class="ornament"><span></span><i></i><span></span></div>
+    <h1>NeverSink Loot Filters</h1>
+    <p class="sub">Path of Exile 2 &middot; installer &amp; updater</p>
+    <div class="ornament"><span></span><i></i><span></span></div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2><em>I</em> Filter Style</h2>
+      <p class="hint">How the item labels look. Pick one or more.</p>
+      <div id="styles" class="styles"></div>
+    </section>
+
+    <section class="panel">
+      <h2><em>II</em> Strictness</h2>
+      <p class="hint">How much loot is shown. Stricter hides more. Pick the ones you switch between.</p>
+      <div id="levels" class="levels"></div>
+    </section>
+
+    <section class="panel">
+      <h2><em>III</em> Game Filter Folder</h2>
+      <div class="folder">
+        <code id="folder">&hellip;</code>
+        <span id="folder-status" class="tag"></span>
+      </div>
+      <div class="row">
+        <button class="btn small" id="choose">Choose&hellip;</button>
+        <button class="btn small" id="detect">Auto-detect</button>
+        <button class="btn small" id="open">Open folder</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><em>IV</em> Updates</h2>
+      <p class="hint">NeverSink updates the filters often. Choose when this app fetches the new versions.</p>
+      <div id="schedule" class="schedule" role="radiogroup"></div>
+    </section>
+
+    <section class="panel actions">
+      <button class="btn primary" id="install">Install Filters</button>
+      <div id="status" class="status"></div>
+      <ul id="log" class="log"></ul>
+    </section>
+
+    <p class="howto">In game: <b>Options &rarr; Game &rarr; Item Filter</b>, then pick a filter named
+      <i>NeverSink's filter 2 &ndash; &hellip;</i>. If the game is running during an update, select the filter again to reload it.</p>
+  </main>
+
+  <footer id="footer"></footer>
+</body>
+</html>

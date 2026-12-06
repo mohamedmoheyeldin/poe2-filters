@@ -1,0 +1,75 @@
+name: Release
+
+# Push a version tag (v0.1.0, v0.2.0, ...) to build the app for Windows, macOS and Linux
+# and publish a GitHub release with the installers attached.
+# "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux libraries for Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tests (including a real install from NeverSink's repo)
+        working-directory: src-tauri
+        run: cargo test --release -- --include-ignored
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          - platform: macos-latest          # one app for Apple Silicon and Intel
+            args: '--target universal-apple-darwin'
+          - platform: ubuntu-22.04          # .deb, .rpm and .AppImage
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Linux libraries for Tauri
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Tauri CLI
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: 'PoE2 Filter Updater __VERSION__'
+          releaseBody: |
+            Download the file for your system:
+            - **Windows**: the `-setup.exe` (or `.msi`)
+            - **macOS**: the `.dmg` (Apple Silicon and Intel)
+            - **Linux**: the `.AppImage`, or `.deb` / `.rpm`
+          releaseDraft: false
+          generateReleaseNotes: true
+          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
+          args: ${{ matrix.args }}

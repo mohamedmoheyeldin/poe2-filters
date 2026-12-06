@@ -1,0 +1,197 @@
+const { invoke } = window.__TAURI__.core;
+const $ = (id) => document.getElementById(id);
+
+// Friendly names, a line of text and a sample label colour for each known style.
+const STYLE_INFO = {
+  "":                      { name: "Normal",        desc: "NeverSink's standard look",          fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  "(STYLE) DARKMODE":      { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",    fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
+  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative colour theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
+  "(STYLE) COBALT":        { name: "Cobalt",        desc: "Cool blue theme",                    fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
+  "(STYLE) CUSTOMSOUNDS":  { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative colour theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
+  "(STYLE) VAAL":          { name: "Vaal",          desc: "Blood-red Vaal theme",               fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
+  "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
+};
+
+const LEVEL_INFO = {
+  0: "Shows nearly everything. Very early campaign.",
+  1: "The campaign. A good first pick.",
+  2: "Late campaign and first maps.",
+  3: "Early and mid mapping.",
+  4: "Mid to late maps.",
+  5: "Late endgame: only valuable items.",
+  6: "Only the very best drops.",
+};
+const RECOMMENDED = new Set([1, 3]);
+
+const SCHEDULES = [
+  { key: "manual", name: "Only when I click", desc: "Nothing runs in the background" },
+  { key: "login",  name: "At login",          desc: "Once each time you sign in" },
+  { key: "hours3", name: "Every 3 hours",     desc: "Best during a new league" },
+  { key: "daily",  name: "Daily",             desc: "Recommended" },
+  { key: "weekly", name: "Weekly",            desc: "Fewest checks" },
+];
+
+let view = null;
+const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily" };
+
+function titleCase(s) {
+  return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+}
+
+function tile(cls, on, onClick, children) {
+  const b = document.createElement("button");
+  b.className = `tile ${cls}${on ? " on" : ""}`;
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.addEventListener("click", onClick);
+  for (const c of children) b.append(c);
+  return b;
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function toggle(set, value) {
+  set.has(value) ? set.delete(value) : set.add(value);
+  render();
+}
+
+function render() {
+  const styles = $("styles");
+  styles.replaceChildren();
+  for (const s of view.catalog.styles) {
+    const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
+    const sample = el("span", "sample", "Divine Orb");
+    Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
+      [el("span", "name", info.name), el("span", "desc", info.desc), sample]));
+  }
+
+  const levels = $("levels");
+  levels.replaceChildren();
+  for (const l of view.catalog.levels) {
+    const num = el("span", "num"); num.append(el("b", null, String(l.level)));
+    const txt = el("span", "txt");
+    txt.append(el("span", "name", titleCase(l.name)), el("span", "desc", LEVEL_INFO[l.level] || ""));
+    const parts = [num, txt];
+    if (RECOMMENDED.has(l.level)) parts.push(el("span", "rec", "popular"));
+    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), parts));
+  }
+
+  // folder
+  const detected = view.folders.find((f) => f.exists);
+  const folder = sel.folder || (detected && detected.path) || (view.folders[0] && view.folders[0].path) || "";
+  $("folder").textContent = folder || "Not found";
+  const status = $("folder-status");
+  if (sel.folder) {
+    status.textContent = "chosen"; status.className = "tag ok";
+  } else if (detected) {
+    status.textContent = "found"; status.className = "tag ok";
+  } else {
+    status.textContent = "not found: start the game once, or choose it"; status.className = "tag bad";
+  }
+
+  const schedule = $("schedule");
+  schedule.replaceChildren();
+  for (const s of SCHEDULES) {
+    const t = tile("opt", sel.schedule === s.key, () => { sel.schedule = s.key; render(); },
+      [el("span", "name", s.name), el("span", "desc", s.desc)]);
+    t.setAttribute("role", "radio");
+    t.setAttribute("aria-checked", sel.schedule === s.key ? "true" : "false");
+    schedule.append(t);
+  }
+
+  const count = sel.styles.size * sel.levels.size;
+  const installedBefore = view.state.installed.length > 0;
+  $("install").textContent = count === 0
+    ? "Remove Installed Filters"
+    : installedBefore ? `Save & Update ${count} Filter${count === 1 ? "" : "s"}` : `Install ${count} Filter${count === 1 ? "" : "s"}`;
+
+  const st = view.state;
+  if (st.last_check) {
+    const when = new Date(st.last_check * 1000).toLocaleString();
+    setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
+  }
+  $("footer").textContent = `v${view.version} · filters by NeverSink · source: github.com/${view.repo}` +
+    (st.commit ? ` @ ${st.commit.slice(0, 7)}` : "");
+}
+
+function setStatus(text, cls = "") {
+  const s = $("status");
+  s.textContent = text;
+  s.className = `status ${cls}`;
+}
+
+function busy(on) {
+  for (const b of document.querySelectorAll("button")) b.disabled = on;
+}
+
+function adopt(v) {
+  view = v;
+  const s = v.settings;
+  sel.styles = new Set(s.styles);
+  sel.levels = new Set(s.levels);
+  sel.folder = s.folder || null;
+  sel.schedule = s.schedule;
+}
+
+async function install() {
+  busy(true);
+  setStatus("Working…");
+  $("log").replaceChildren();
+  try {
+    const res = await invoke("apply", {
+      settings: {
+        styles: [...sel.styles],
+        levels: [...sel.levels].sort(),
+        folder: sel.folder,
+        schedule: sel.schedule,
+      },
+    });
+    adopt(res.view);
+    render();
+    const r = res.report;
+    const lines = [
+      ...r.updated.map((f) => `Installed ${f}`),
+      ...r.removed.map((f) => `Removed ${f}`),
+    ];
+    for (const l of lines) $("log").append(el("li", null, l));
+    const summary = r.updated.length || r.removed.length
+      ? `Done: ${r.updated.length} installed or updated, ${r.removed.length} removed, ${r.unchanged} already current.`
+      : `Everything is already up to date (${r.unchanged} files).`;
+    setStatus(summary, "ok");
+  } catch (e) {
+    setStatus(String(e), "bad");
+  } finally {
+    busy(false);
+  }
+}
+
+async function init() {
+  adopt(await invoke("load_view"));
+  if (view.catalog.styles.length) render();
+  else setStatus("Loading the filter list from GitHub…");
+  try {
+    adopt(await invoke("refresh"));
+    render();
+  } catch (e) {
+    if (!view.catalog.styles.length) setStatus(String(e), "bad");
+  }
+
+  $("install").addEventListener("click", install);
+  $("choose").addEventListener("click", async () => {
+    const p = await invoke("pick_folder");
+    if (p) { sel.folder = p; render(); }
+  });
+  $("detect").addEventListener("click", () => { sel.folder = null; render(); });
+  $("open").addEventListener("click", () => {
+    const p = $("folder").textContent;
+    if (p && p !== "Not found") invoke("open_folder", { path: p }).catch((e) => setStatus(String(e), "bad"));
+  });
+}
+
+init();
