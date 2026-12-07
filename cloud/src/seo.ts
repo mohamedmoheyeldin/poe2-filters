@@ -46,6 +46,11 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "A free app that installs NeverSink's PoE2 filters into your game folder and keeps them updated in the background.",
     priority: 0.8,
   },
+  "/desktop/whats-new": {
+    title: `What's new in the desktop app - ${SITE_NAME}`,
+    description: "Release notes for the PoE2 Filters desktop app: what changed in each version, newest first, starting with Beta V1.",
+    priority: 0.5,
+  },
   "/console": {
     title: `Loot filters on PlayStation and Xbox - ${SITE_NAME}`,
     description: "How to put a poe2filters.com filter on your Path of Exile account and pick it in game on console.",

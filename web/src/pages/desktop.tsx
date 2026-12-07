@@ -48,7 +48,7 @@ export default function Desktop() {
           dl ? (
             <>
               <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {isLinux ? "Linux" : "Windows"}</Button>
-              <p className="w-full text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
+              <p className="w-full text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="/desktop/whats-new">What's new</a> · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
             </>
           ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
             : <Button size="xl" iconLeading={Download01} href={RELEASES}>Get it from GitHub</Button>
