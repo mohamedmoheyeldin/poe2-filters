@@ -197,20 +197,35 @@ export function FilterCardSkeleton() {
 }
 
 /** TierListBoard: ranked top lists (charts). */
-export function TierListBoard({ title, items, hrefOf }: { title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string }) {
+export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
+  title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string;
+  /** In a grid of many small lists: rows stack, and an empty list says so in one line, with no button. */
+  quietEmpty?: boolean;
+}) {
   return (
     <section className="rounded-xl border border-secondary bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
-      {items.length === 0 ? (
-        <p className="mt-3 text-md text-tertiary">No filters here yet. Be the first to publish one.</p>
+      {items.length === 0 && quietEmpty ? (
+        <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
+      ) : items.length === 0 ? (
+        <div className="mt-3 flex flex-col items-start gap-3">
+          <p className="text-md text-tertiary">No filters here yet. Publish yours and it could be the first one on this list.</p>
+          <Button size="sm" color="secondary" href="/publish">Publish a filter</Button>
+        </div>
       ) : (
         <ol className="mt-3 flex flex-col divide-y divide-secondary">
           {items.map((f, i) => (
-            <li key={f.id} className="flex items-center gap-3 py-2">
-              <span className={cx("w-6 text-center text-sm font-semibold tabular-nums", i < 3 ? "text-brand-secondary" : "text-tertiary")}>{i + 1}</span>
-              <a href={hrefOf(f)} className="min-w-0 flex-1 truncate text-md font-medium text-primary hover:text-brand-secondary">{f.name}</a>
-              <RatingStars value={f.rating} size={12} />
-              <span className="w-14 text-right text-xs text-tertiary tabular-nums">{f.downloads.toLocaleString()} dl</span>
+            <li key={f.id} className="flex items-center gap-3 py-3">
+              <span aria-label={`Rank ${i + 1}`}
+                className={cx("flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold tabular-nums",
+                  i < 3 ? "border-brand bg-brand-primary/15 text-brand-secondary" : "border-secondary text-tertiary")}>{i + 1}</span>
+              <div className={cx("flex min-w-0 flex-1 flex-col gap-1", !quietEmpty && "sm:flex-row sm:items-center sm:gap-3")}>
+                <a href={hrefOf(f)} className={cx("min-w-0 truncate text-md font-medium text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2", !quietEmpty && "sm:flex-1")}>{f.name}</a>
+                <div className="flex items-center gap-3">
+                  <RatingStars value={f.rating} size={14} />
+                  <span className="text-sm text-tertiary tabular-nums">{f.downloads.toLocaleString()} {f.downloads === 1 ? "download" : "downloads"}</span>
+                </div>
+              </div>
             </li>
           ))}
         </ol>
