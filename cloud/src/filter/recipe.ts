@@ -9,7 +9,7 @@ import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
 import { ALERT_KEYS, applyTemplate, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
-import { PRICE_KINDS, priceMoves, priceRuleMoves, type PriceRules, type PriceSheet } from "./prices";
+import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 
 export interface CustomRule {
   id: string;
@@ -56,7 +56,7 @@ export interface Recipe {
    * today's trade prices (prices.ts) when prices are given to applyRecipe; "neversink" keeps his.
    * Missing = live, for filters with one of our looks.
    */
-  economy?: "live" | "neversink";
+  economy?: "live" | "hardcore" | "neversink";
   /**
    * The player's price rules, per kind of priced item (prices.ts): hide what is worth less than
    * `hide`, show as top tier what is worth `highlight` or more, in Exalted Orbs, using live prices.
@@ -365,7 +365,9 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: Ap
 }
 
 /** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
-function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, sheet: PriceSheet | null): { text: string; report: ApplyReport } {
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, all: PriceSheet | null): { text: string; report: ApplyReport } {
+  // The league's prices, or Hardcore's when the filter asks for them.
+  const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
   const prices = recipe.economy !== "neversink" ? sheet : null;
   applyTemplate(parsed, recipe.look);
@@ -436,15 +438,16 @@ export function recipeProblem(r: unknown): string | null {
       else return `Unknown global edit ${k}`;
     }
   }
-  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "neversink") return "Currency tiers must be live or neversink";
+  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "hardcore" && x.economy !== "neversink") return "Currency tiers must be live, hardcore or neversink";
   if (x.priceRules !== undefined) {
     if (!x.priceRules || typeof x.priceRules !== "object") return "Bad price rules";
     for (const [k, v] of Object.entries(x.priceRules)) {
       if (!PRICE_KINDS.some((p) => p.id === k)) return `Unknown price rule ${k}`;
       if (!v || typeof v !== "object") return `Bad price rule ${k}`;
       for (const [f, n] of Object.entries(v)) {
+        if (f === "unit") { if (n !== "ex" && n !== "div") return "Price rule unit must be ex or div"; continue; }
         if (f !== "hide" && f !== "highlight") return `Unknown price rule field ${f}`;
-        if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1_000_000) return `Price rule ${k} ${f} must be a number of Exalted Orbs`;
+        if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1_000_000) return `Price rule ${k} ${f} must be a price (a number, 0 or more)`;
       }
     }
   }

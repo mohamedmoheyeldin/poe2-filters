@@ -9,7 +9,7 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { exaltInDivine, PRICE_KINDS, PRICE_SUGGESTIONS, priceRuleCounts, pricesLabel, type PriceKind, type PriceRule } from "../../filter/prices";
+import { exaltInDivine, PRICE_KINDS, sheetFor, PRICE_SUGGESTIONS, priceRuleCounts, pricesLabel, type PriceKind, type PriceRule } from "../../filter/prices";
 import { HIDDEN } from "../../filter/recipe";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
@@ -94,9 +94,10 @@ export function lookOptions(): HTMLElement {
     h("span", { class: "muted", text: "Minimal" }),
     choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal })),
     h("span", { class: "muted", text: "Currency tiers" }),
-    choice("Live prices", S.doc.recipe.economy !== "neversink", () => change((r) => { delete r.economy; })),
-    choice("NeverSink's", S.doc.recipe.economy === "neversink", () => change((r) => { r.economy = "neversink"; })),
-    h("span", { class: "muted", text: S.prices ? `Prices: the price source, ${pricesLabel(S.prices)}` : "Prices not loaded yet: NeverSink's tiers are used." }));
+    choice("League prices", !S.doc.recipe.economy || S.doc.recipe.economy === "live", () => change((r) => { delete r.economy; })),
+    S.prices?.hardcore || S.doc.recipe.economy === "hardcore" ? choice("Hardcore prices", S.doc.recipe.economy === "hardcore", () => change((r) => { r.economy = "hardcore"; })) : null,
+    choice("NeverSink's (best for SSF)", S.doc.recipe.economy === "neversink", () => change((r) => { r.economy = "neversink"; })),
+    h("span", { class: "muted", text: S.prices ? `Prices: the price source, ${pricesLabel(sheetFor(S.prices, S.doc.recipe.economy)!)}` : "Prices not loaded yet: NeverSink's tiers are used." }));
 }
 
 /** The current look, with a way to the full picker on the Presets page. */
@@ -123,7 +124,8 @@ function setPriceRule(kind: PriceKind, patch: PriceRule): void {
     const rules = { ...(r.priceRules ?? {}) };
     const rule: PriceRule = { ...(rules[kind] ?? {}), ...patch };
     for (const k of ["hide", "highlight"] as const) if (rule[k] === undefined || Number.isNaN(rule[k])) delete rule[k];
-    if (Object.keys(rule).length) rules[kind] = rule; else delete rules[kind];
+    if (!rule.unit) delete rule.unit;
+    if (rule.hide !== undefined || rule.highlight !== undefined) rules[kind] = rule; else delete rules[kind];
     if (Object.keys(rules).length) r.priceRules = rules; else delete r.priceRules;
   });
 }
@@ -134,16 +136,17 @@ function priceRulesPanel(): HTMLElement {
   if (lookId(r.look) === NEVERSINK_LOOK) return h("div", { class: "panel" }, h("p", { class: "muted", text: "Price rules work with poe2filters.com's looks. Pick one of our looks to use them." }));
   if (!S.prices || !exaltInDivine(S.prices)) return h("div", { class: "panel" }, h("p", { class: "muted", text: "Today's prices haven't loaded yet, so price rules can't be shown. Try again in a moment." }));
   const rules = r.priceRules ?? {};
-  const counts = priceRuleCounts(S.baseNodes, S.prices, rules, HIDDEN);
+  const sheet = sheetFor(S.prices, r.economy)!;
+  const counts = priceRuleCounts(S.baseNodes, sheet, rules, HIDDEN);
   const level = r.base.level;
   const num = (kind: PriceKind, field: "hide" | "highlight", label: string) =>
     h("label", { class: "oc-num" }, h("span", { class: "muted", text: label }),
       h("input", { type: "number", min: "0", step: "any", placeholder: "off", value: rules[kind]?.[field] === undefined ? "" : String(rules[kind]![field]),
-        attrs: { "aria-label": `${label} (Exalted Orbs)` },
+        attrs: { "aria-label": `${label} (${rules[kind]?.unit === "div" ? "Divine" : "Exalted"} Orbs)` },
         onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); setPriceRule(kind, { [field]: v === "" ? undefined : Math.max(0, Number(v)) }); } }),
-      h("span", { class: "muted", text: "ex" }));
+      h("span", { class: "muted", text: rules[kind]?.unit === "div" ? "div" : "ex" }));
   return h("div", { class: "panel price-rules" },
-    h("p", { class: "muted", text: `Prices from the price source (${pricesLabel(S.prices)}), in Exalted Orbs. Items whose price isn't reliable (rarely traded) are left alone. Your own tier moves still win.` }),
+    h("p", { class: "muted", text: `Prices from the price source (${pricesLabel(sheet)}), in Exalted or Divine Orbs. Items whose price isn't reliable (rarely traded) are left alone. Your own tier moves still win.` }),
     h("div", { class: "look-opts" },
       h("button", { class: "primary", text: `Use suggested for ${STRICT_WORDS[level] ?? "this strictness"}`, onclick: () => change((x) => { const s = PRICE_SUGGESTIONS[level] ?? {}; x.priceRules = Object.fromEntries(PRICE_KINDS.map((k) => [k.id, { ...s }])); }) }),
       h("button", { text: "Clear all", onclick: () => change((x) => { delete x.priceRules; }) })),
@@ -153,7 +156,10 @@ function priceRulesPanel(): HTMLElement {
         h("div", { class: "oc-text" }, h("b", { text: k.name }),
           h("span", { class: "muted", text: c ? ` Hides ${c.hidden}, highlights ${c.highlighted} right now.` : rules[k.id] ? " Nothing to change at today's prices." : "" })),
         num(k.id, "hide", "Hide below"),
-        num(k.id, "highlight", "Highlight from"));
+        num(k.id, "highlight", "Highlight from"),
+        h("select", { attrs: { "aria-label": `${k.name}: price unit` }, onchange: (e: Event) => setPriceRule(k.id, { unit: (e.target as HTMLSelectElement).value === "div" ? "div" : undefined }) },
+          h("option", { value: "ex", text: "Exalted Orbs", selected: rules[k.id]?.unit !== "div" }),
+          h("option", { value: "div", text: "Divine Orbs", selected: rules[k.id]?.unit === "div" })));
     }));
 }
 

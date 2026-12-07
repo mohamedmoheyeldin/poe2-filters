@@ -118,12 +118,12 @@ export interface TemplateLook {
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
   { id: "signature", name: "Signature", text: "The poe2filters.com house looks." },
+  { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes (red-green and blue-yellow), no-colour Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
+  { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
   { id: "bright", name: "Bright and regal", text: "Light, warm and golden labels that feel like treasure." },
   { id: "vivid", name: "Vivid and neon", text: "Saturated colour for players who want drops to pop." },
   { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colours." },
-  { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes, high contrast and big text." },
-  { id: "quiet", name: "Calm and quiet", text: "Fewer beams and sounds, so only great drops interrupt you." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
   { id: "apps", name: "App and editor themes", text: "Light and dark pairs inspired by the desktop, app and code-editor themes you know." },
 ] as const;
@@ -358,6 +358,24 @@ const MORE_LOOKS: TemplateLook[] = ([
     hues: { currency: [255, 170, 0], unique: [255, 80, 60], map: [255, 255, 255], gem: [0, 220, 220], fragment: [255, 90, 210], gear: [70, 150, 255], jewel: [180, 110, 255], gold: [255, 220, 40] },
     sounds: { S: ["16", 300], A: ["9", 280], B: ["11", 180], byGroup: { unique: "13", map: "7", fragment: "14" } },
     sizes: [45, 44, 42, 40, 37, 34], tint: 0.4, tags: ["loud", "streaming", "high-contrast"],
+  },
+  {
+    id: "whisper", name: "Whisper", family: "quiet",
+    tagline: "Almost silent and nearly colourless: soft grey labels, one soft chime for the very best.",
+    description: "The calmest look we make: see-through grey labels with only a hint of colour, no beams below the top ranks, and a single soft chime for S-rank drops (plus new kinds of items).",
+    ink: [14, 14, 16], paper: [214, 214, 220],
+    hues: { currency: [236, 214, 170], unique: [236, 180, 140], map: [220, 222, 230], gem: [180, 214, 214], fragment: [214, 186, 214], gear: [186, 196, 220], jewel: [200, 190, 226], gold: [222, 210, 170], flask: [190, 214, 190], quest: [196, 226, 196], unknown: [255, 120, 210], craft: [190, 190, 192], misc: [170, 170, 176], socket: [206, 196, 180] },
+    sounds: { S: ["5", 150], A: null, B: null },
+    sizes: [42, 38, 35, 32, 30, 27], solidTop: false, tint: 0.06, tags: ["quiet", "minimal", "calm"],
+  },
+  {
+    id: "clearcalm", name: "Clear Calm", family: "quiet",
+    tagline: "Colour-blind-safe and quiet: Clear Sight's palette, made minimal.",
+    description: "For colour-blind players who also want a calm screen: the Okabe-Ito palette of Clear Sight, every kind of drop with its own map icon shape, see-through labels below the top ranks and soft alerts.",
+    ink: [0, 0, 0], paper: [240, 240, 240], dark: [0, 0, 0],
+    hues: { currency: [240, 228, 66], gold: [240, 228, 66], unique: [230, 159, 0], map: [255, 255, 255], fragment: [204, 121, 167], gem: [86, 180, 233], socket: [86, 180, 233], gear: [0, 114, 178], jewel: [204, 121, 167], craft: [200, 200, 200], flask: [0, 158, 115], quest: [0, 158, 115], unknown: [213, 94, 0], misc: [190, 190, 190] },
+    sounds: { S: ["16", 200], A: ["9", 140], B: null, byGroup: { unique: "13", map: "7", fragment: "14" } },
+    sizes: [45, 42, 39, 36, 33, 31], tint: 0, tags: ["quiet", "minimal", "accessible", "colour-blind"],
   },
   // App and editor themes: light and dark pairs, inspired by apps and code themes players know.
   {
