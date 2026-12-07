@@ -336,7 +336,7 @@ export default function Design() {
 
       <Section id="components" title="Components" lead="The shared pieces. Build a page from these before making anything new." actions={<Button color="secondary" size="sm" href="/design-system">Open the full workbench</Button>}>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Panel title="Buttons: one primary per view">
+          <Panel title="Buttons: one gilded primary per view">
             <div className="flex flex-wrap items-center gap-3">
               <Button>Get a filter</Button>
               <Button color="secondary">Preview</Button>
@@ -353,8 +353,8 @@ export default function Design() {
               <Badge color="warning">1 change needs a look</Badge>
             </div>
           </Panel>
-          <Panel title="Panel" tone="brand">
-            <p className="text-md text-secondary">A box: 12px corners, a 1px border, on the surface colour. A tone (brand, warning, error) only for notices.</p>
+          <Panel title="Panel: a forged plate" tone="brand">
+            <p className="text-md text-secondary">12px corners, a gold-tinted 1px border, lit slightly from above with a soft drop. A tone (brand, warning, error) only for notices; boxes that are links lift on hover.</p>
           </Panel>
           <Disclosure title="Disclosure: a question that opens">
             <p>Same box as a Panel, for FAQs and details most players don't need.</p>

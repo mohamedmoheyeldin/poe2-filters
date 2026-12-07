@@ -59,21 +59,21 @@ control boundaries.
 | Leads and hints in a box | `role.text-3` on `role.surface` | 5.87:1 | 4.5:1 | Pass |
 | Links | `role.brand-text` on `role.surface` | 9.17:1 | 4.5:1 | Pass |
 | Kicker | `role.kicker` on `role.bg` | 7.88:1 | 3:1 | Pass |
-| **Primary button label** | `role.on-brand` on `role.brand-solid` | **4.42:1** | 4.5:1 | **Known issue** |
-| **Primary button, hover** | `role.on-brand` on `role.brand-solid-hover` | **3.11:1** | 4.5:1 | **Known issue** |
+| Primary button label | `role.on-brand` (ink) on `role.brand-solid` (brand 400) | 7.88:1 | 4.5:1 | Pass |
+| Primary button, top and bottom of the gild | ink on brand 200 / brand 500 | 12.59 / 6.14:1 | 4.5:1 | Pass |
+| Headings and hints on a plate | `role.text` / `role.text-3` on `color.stone.top` | 14.14 / 5.48:1 | 4.5:1 | Pass |
 | Focus ring | `role.focus` on `role.bg` | 7.88:1 | 3:1 | Pass |
 | Error / success / warning text | on `role.surface` | 7.69 / 9.64 / 8.06:1 | 4.5:1 | Pass |
 | NEVERSINK tag | `neversink` on `role.surface` | 9.10:1 | 4.5:1 | Pass |
 | Filter text, strings, numbers | on `role.surface` | 12.89 / 11.01 / 8.89:1 | 4.5:1 | Pass |
 | Filter comments | `code.comment` on `role.surface` | 3.80:1 | 3:1 | Pass (secondary) |
 
-### Known issues
+### Fixed: the primary button
 
-White on the gold button is 4.42:1 at rest and 3.11:1 on hover; the label is 16px semibold, so it
-needs 4.5:1. The planned fix, part of the visual refresh, is **dark ink on gold**: `neutral-950` on
-`brand-500` is 6.14:1 (on `brand-400`, the hover, 7.88:1). It also reads more like the game's own
-gilded buttons. It is a visible change to every page, so it ships with the refresh rather than
-alone.
+White on the old gold button was 4.42:1 at rest and 3.11:1 on hover, below the 4.5:1 a 16px label
+needs. The "Forged" look uses **dark ink on gold** instead: `neutral-950` on the gilded fill
+(`brand-200` to `brand-500`) is between 6.1:1 and 12.5:1. It also reads like the game's own gilded
+buttons. Check marks and radio dots on gold use the same ink.
 
 ## Colour-blind safety
 

@@ -19,7 +19,7 @@ export interface FilterPrintCardData {
 
 export function FilterPrintCard({ f }: { f: FilterPrintCardData }) {
   return (
-    <article className="p2-print-card flex max-w-xl flex-col gap-4 rounded-xl border border-secondary bg-secondary p-6" aria-label={`Filter card: ${f.name}`}>
+    <article className="p2-print-card p2-plate flex max-w-xl flex-col gap-4 rounded-xl border bg-secondary p-6" aria-label={`Filter card: ${f.name}`}>
       <header className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="story-kicker">PoE2 Filters</p>

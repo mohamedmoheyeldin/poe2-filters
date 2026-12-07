@@ -156,7 +156,8 @@ function css(v, type, from) {
     case "gradient": {
       const t = tokens.get(from);
       const stops = v.map((s) => `${css(s.color, "color", from)} ${Math.round(s.position * 100)}%`).join(", ");
-      return t?.ext.radial ? `radial-gradient(${t.ext.radial}, ${stops})` : `linear-gradient(${stops})`;
+      if (t?.ext.radial) return `radial-gradient(${t.ext.radial}, ${stops})`;
+      return t?.ext.angle ? `linear-gradient(${t.ext.angle}, ${stops})` : `linear-gradient(${stops})`;
     }
     case "typography":
       return `${css(v.fontWeight, "fontWeight", from)} ${css(v.fontSize, "dimension", from)}/${css(v.lineHeight, "number", from)} ${css(v.fontFamily, "fontFamily", from)}`;

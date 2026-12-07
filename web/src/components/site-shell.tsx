@@ -22,9 +22,9 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
     getFeatures().then((f) => setPoeSync(f.poeSync));
   }, []);
   return (
-    <div className="flex min-h-dvh flex-col bg-primary">
+    <div className="p2-page flex min-h-dvh flex-col bg-primary">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-secondary bg-primary/95 backdrop-blur">
+      <header className="p2-header sticky top-0 z-30 backdrop-blur">
         <div className="flex h-16 w-full items-center gap-6 px-4 md:px-8">
           <a href="/" className="flex items-center gap-2 outline-focus-ring focus-visible:outline-2">
             <img src="/img/logo-emblem.png" alt="" width={36} height={36} className="size-9" />
@@ -38,7 +38,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
                 aria-current={active === n.href ? "page" : undefined}
                 className={cx(
                   "rounded-md px-3 py-2 text-sm font-semibold outline-focus-ring transition focus-visible:outline-2",
-                  active === n.href ? "bg-secondary text-primary" : "text-tertiary hover:bg-secondary hover:text-secondary",
+                  active === n.href ? "p2-nav-active" : "text-tertiary hover:bg-secondary hover:text-secondary",
                 )}
               >
                 {n.label}
@@ -61,7 +61,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
         )}
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
-      <footer className="border-t border-secondary">
+      <footer className="p2-rule-top relative bg-gradient-to-b from-transparent to-black/40">
         <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
             <a className="hover:text-primary" href="/about">About</a>
@@ -78,9 +78,25 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   );
 }
 
+/** Warm sparks drifting up through the title band (decoration only; still for reduced motion). */
+const EMBERS = [
+  { x: "8%", d: "0s", s: "3px", dx: "24px", y: "70%" }, { x: "19%", d: "-3.1s", s: "2px", dx: "-12px", y: "35%" },
+  { x: "33%", d: "-6.2s", s: "4px", dx: "30px", y: "80%" }, { x: "47%", d: "-1.7s", s: "2px", dx: "-20px", y: "25%" },
+  { x: "61%", d: "-4.8s", s: "3px", dx: "16px", y: "55%" }, { x: "74%", d: "-7.4s", s: "2px", dx: "-26px", y: "20%" },
+  { x: "86%", d: "-2.6s", s: "3px", dx: "18px", y: "65%" }, { x: "94%", d: "-5.5s", s: "2px", dx: "-10px", y: "40%" },
+];
+export function Embers() {
+  return (
+    <div className="p2-embers" aria-hidden>
+      {EMBERS.map((e) => <span key={e.x} style={{ "--x": e.x, "--d": e.d, "--s": e.s, "--dx": e.dx, "--y": e.y } as React.CSSProperties} />)}
+    </div>
+  );
+}
+
 /**
- * The page title band (DESIGN-RULES "Text" and "Layout"): full width, the home hero's glow, an
- * optional gold kicker, one Cinzel h1 at 36px and an 18px lead line. `back` is a small link above
+ * The page title band (DESIGN-RULES "Text" and "Layout"): full width, lit from above with drifting
+ * embers, an optional gold kicker between two short rules, one gilded Cinzel h1 (36 to 48px) and an
+ * 18px lead line. `back` is a small link above
  * the title; `children` sit under the lead (badges, meta lines).
  */
 export function PageHeader({ title, lead, actions, kicker, back, children }: {
@@ -92,13 +108,14 @@ export function PageHeader({ title, lead, actions, kicker, back, children }: {
   children?: ReactNode;
 }) {
   return (
-    <header className="w-full border-b border-secondary bg-[radial-gradient(ellipse_at_top,rgba(181,139,70,.16),transparent_60%)] px-4 py-12 md:px-8">
+    <header className="p2-stage w-full px-4 py-16 md:px-8 md:pt-20">
+      <Embers />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
           {back && <a href={back.href} className="text-sm text-tertiary outline-focus-ring hover:text-secondary focus-visible:outline-2">← {back.label}</a>}
-          {kicker && <p className="story-kicker">{kicker}</p>}
-          <h1 className="font-display text-display-md text-primary">{title}</h1>
-          {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
+          {kicker && <p className="story-kicker p2-ornament">{kicker}</p>}
+          <h1 className="p2-stage-title font-display">{title}</h1>
+          {lead && <p className="max-w-3xl text-md text-secondary">{lead}</p>}
           {children}
         </div>
         {actions && <div className="flex shrink-0 flex-col gap-3 lg:items-end">{actions}</div>}
@@ -120,11 +137,11 @@ export function Section({ id, title, lead, actions, children, last, label }: {
   label?: string;
 }) {
   return (
-    <section id={id} aria-label={label} className={cx("flex w-full scroll-mt-20 flex-col gap-4 px-4 py-12 md:px-8", !last && "border-b border-secondary")}>
+    <section id={id} aria-label={label} className={cx("p2-section flex w-full scroll-mt-20 flex-col gap-4 px-4 py-12 md:px-8 md:py-16", last && "p2-section-last")}>
       {(title || lead || actions) && (
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
-            {title && <h2 className="font-display text-display-xs text-primary">{title}</h2>}
+            {title && <h2 className="p2-h2 font-display text-primary">{title}</h2>}
             {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
@@ -145,9 +162,9 @@ export function Panel({ title, children, className, tone, role, label }: {
   role?: string;
   label?: string;
 }) {
-  const border = tone === "brand" ? "border-brand" : tone === "error" ? "border-error" : tone === "warning" ? "border-[var(--p2-warning)]" : "border-secondary";
+  const border = tone === "brand" ? "border-brand!" : tone === "error" ? "border-error!" : tone === "warning" ? "border-[var(--p2-warning)]!" : "";
   return (
-    <div role={role} aria-label={label} className={cx("flex flex-col gap-3 rounded-xl border bg-secondary p-5", border, className)}>
+    <div role={role} aria-label={label} className={cx("p2-plate flex flex-col gap-3 rounded-xl border bg-secondary p-5", border, className)}>
       {title && <h3 className="font-display text-lg text-primary">{title}</h3>}
       {children}
     </div>
@@ -157,7 +174,7 @@ export function Panel({ title, children, className, tone, role, label }: {
 /** A question that opens: the same box as Panel, its title a Cinzel h3 with a chevron. */
 export function Disclosure({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <details className="group rounded-xl border border-secondary bg-secondary p-5">
+    <details className="p2-plate group rounded-xl border bg-secondary p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-display text-lg text-primary outline-focus-ring focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <ChevronDown className="size-5 shrink-0 text-tertiary transition group-open:rotate-180" aria-hidden />
@@ -174,7 +191,7 @@ export function LinkCards({ items, columns = 3 }: { items: { href: string; title
       {items.map((it, i) => (
         <li key={i}>
           <a href={it.href} className="block h-full rounded-xl outline-focus-ring focus-visible:outline-2">
-            <Panel title={it.title} className="h-full transition hover:border-primary">
+            <Panel title={it.title} className="p2-plate-link h-full">
               <p className="text-md text-tertiary">{it.text}</p>
               {it.tag && <p className="mt-auto text-sm text-quaternary">{it.tag}</p>}
             </Panel>

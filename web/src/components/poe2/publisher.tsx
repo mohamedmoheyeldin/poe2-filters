@@ -114,7 +114,7 @@ export function KeyBackup({ saved, onBackedUp, fresh }: { saved: SavedPublisher;
     try { await navigator.clipboard.writeText(saved.key); setMsg("Copied"); done(); } catch { setMsg("Couldn't copy: select the key and copy it yourself"); setShow(true); }
   };
   return (
-    <div className={cx("flex flex-col gap-3 rounded-xl border bg-secondary p-5", fresh ? "border-brand" : "border-secondary")}>
+    <div className={cx("p2-plate flex flex-col gap-3 rounded-xl border bg-secondary p-5", fresh && "border-brand!")}>
       <h3 className="font-display text-lg text-primary">{fresh ? "Back up your publisher key now" : "Your publisher key"}</h3>
       <p className="text-md text-secondary">
         This key is the only way to publish new versions of your filters or remove them. It's saved in this browser.
