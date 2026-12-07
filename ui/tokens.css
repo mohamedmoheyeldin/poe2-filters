@@ -54,6 +54,9 @@
   --p2-sky-300: #a9d3ec;
   --p2-sky-400: #7cc4e8;
 
+  /* color.teal */
+  --p2-teal-300: #86d4c0;
+
   /* color.violet */
   --p2-violet-300: #d9a6f0;
 
@@ -206,6 +209,11 @@
   --p2-code-string: var(--p2-sky-300);
   --p2-code-number: var(--p2-violet-300);
   --p2-code-op: var(--p2-text-3);
+  --p2-code-condition: var(--p2-brand-300); /* Conditions: Class, BaseType, AreaLevel, Rarity. */
+  --p2-code-action: var(--p2-teal-300); /* Actions: SetTextColor, PlayAlertSound, MinimapIcon. */
+  --p2-code-continue: var(--p2-ember-400); /* The Continue keyword. */
+  --p2-code-section: var(--p2-text); /* Section headings such as [[0100]] Gold. */
+  --p2-code-tag: var(--p2-brand-500); /* NeverSink's $type->x and $tier->y tags in comments. */
   --p2-code-mine: rgba(214, 170, 92, 0.1); /* Highlight for the player's own lines. */
   --p2-code-jump: rgba(240, 200, 100, 0.28); /* Highlight for a jumped-to line. */
 
