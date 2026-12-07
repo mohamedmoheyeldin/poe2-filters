@@ -10,7 +10,7 @@ and keeps them up to date. It's styled after the PoE2 menus.
 
 1. **Filter style**: Normal, Dark Mode, Aura, Cobalt, Custom Sounds, Mythic, Vaal, Zen (pick one or more)
 2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between). The list is read
-   from NeverSink's files, so levels he adds or removes appear or disappear by themselves.
+   from NeverSink's files, so levels added or removed there appear or disappear by themselves.
 3. **Game filter folder**: found automatically
 4. **Updates**: only when you click, at login, every 3 hours, daily or weekly
    - **Notify me**: a system notification when a background update changed filters

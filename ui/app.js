@@ -13,9 +13,9 @@ const STYLE_INFO = {
   "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
 };
 
-// The list of strictness levels comes from NeverSink's file names, so levels he adds or
-// removes show up here by themselves. These are only the descriptions of the ones we know,
-// by name (not number), in case he renumbers them.
+// The list of strictness levels comes from NeverSink's file names, so levels added or
+// removed there show up here by themselves. These are only the descriptions of the ones we know,
+// by name (not number), in case they're ever renumbered.
 const LEVEL_INFO = {
   "SOFT": "Shows nearly everything. Very early campaign.",
   "REGULAR": "The campaign. A good first pick.",
@@ -44,7 +44,7 @@ const SCHEDULES = [
 ];
 
 let view = null;
-// When NeverSink last changed each style / strictness level (from poe2filters.com, read from his repo).
+// When NeverSink last changed each style / strictness level (from poe2filters.com, read from NeverSink's repo).
 let changes = { styles: {}, levels: {}, released_at: null };
 
 const ago = (sec) => {
