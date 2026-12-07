@@ -65,26 +65,23 @@ npx wrangler secret put GGG_CLIENT_SECRET
 
 **Private beta testers (`BETA_TESTERS`).** While `BETA_GATE` is `"on"` in `wrangler.jsonc` (the
 default), only testers get past the "Private beta" page, the API, sign-in and the app's Cloud Sync
-panel. Make one code per tester (inside `cloud/`):
+panel. Manage testers with one command (inside `cloud/`, with `npx wrangler login` done):
 
 ```sh
-npm run tester-code -- eldin
-npm run tester-code -- friend1
+npm run tester-code -- eldin            # new code for eldin (replaces an old one)
+npm run tester-code -- friend1          # another tester
+npm run tester-code -- --remove friend1 # lock friend1 out
+npm run tester-code -- --list           # who has access
 ```
 
-Each run prints a **code** (`P2F-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX`, 150 random bits) and an
-**entry** (`eldin:<sha256 hash>`). Give the code to the tester privately. Put all the entries,
-joined with commas, into the secret (it holds only hashes, never the codes):
-
-```sh
-npx wrangler secret put BETA_TESTERS --env staging   # paste: eldin:<hash>,friend1:<hash>
-npx wrangler secret put BETA_TESTERS                 # production
-```
+Each new code (`P2F-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX`, 150 random bits) is printed **once**:
+save it and give it to the tester privately. The script keeps only the codes' SHA-256 hashes, in
+`cloud/.testers.local` (git-ignored), and uploads the whole list as the `BETA_TESTERS` secret to
+staging and production itself, so nothing is copied by hand. A lost code can't be recovered;
+make a new one.
 
 Testers enter the code once, in the app's Cloud Sync panel or on the website. Wrong codes are
-limited to 5 tries a minute per IP. To remove a tester, put the list again without their entry:
-their access stops at once. To open cloud sync to everyone, set `BETA_GATE` to `"off"` and deploy.
-Lost a code? Make a new one for that tester and replace their entry.
+limited to 5 tries a minute per IP. To open cloud sync to everyone, set `BETA_GATE` to `"off"` and deploy.
 
 **Token key rotation:** add `TOKEN_KEY_V2` and set `TOKEN_KEY_CURRENT` to `"2"` in `wrangler.jsonc`.
 Rows sealed with V1 still open, and are re-sealed with V2 on their next refresh. Remove V1 only once no
