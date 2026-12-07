@@ -9,8 +9,8 @@ import { HIDDEN, itemTiers, tierLists, type Recipe } from "./recipe";
 import type { Style } from "./style";
 import { normalizeBlock } from "./fingerprint";
 import { ourSectionName, sectionOf } from "./layout";
-import { isOriginalLook, templateById } from "./template";
-import { pricesLabel, type PriceSheet } from "./prices";
+import { isOriginalLook, soundPackById, templateById } from "./template";
+import { PRICE_KINDS, pricesLabel, type PriceSheet } from "./prices";
 
 
 /** NeverSink's section names for each rule type ("currency->omen" -> "Omens"). */
@@ -86,12 +86,20 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     ].filter(Boolean);
     if (words.length) out.unshift({ area: "All labels", change: words.join(", ") });
   }
+  if (r.priceRules && isOriginalLook(r.look)) {
+    const parts = PRICE_KINDS.filter((k) => r.priceRules![k.id]).map((k) => {
+      const x = r.priceRules![k.id]!;
+      return `${k.name}: ${[x.hide !== undefined && `hide below ${x.hide} ex`, x.highlight !== undefined && `highlight from ${x.highlight} ex`].filter(Boolean).join(", ")}`;
+    });
+    if (parts.length) out.unshift({ area: "Price rules", change: parts.join("; ") });
+  }
   if (prices && isOriginalLook(r.look) && r.economy !== "neversink") {
     out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices from the price source (${pricesLabel(prices)}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {
     const t = templateById(r.look?.id)!;
-    const extras = [r.look?.minimal && "minimal", r.look?.sounds && r.look.sounds !== "normal" && `${r.look.sounds} sounds`].filter(Boolean).join(", ");
+    const pack = soundPackById(r.look?.pack);
+    const extras = [r.look?.minimal && "minimal", r.look?.sounds && r.look.sounds !== "normal" && `${r.look.sounds} sounds`, pack && `${pack.name} sounds`, r.look?.alerts && Object.keys(r.look.alerts).length && "own alert picks"].filter(Boolean).join(", ");
     out.unshift({ area: "Look", change: `${t.name}${extras ? ` (${extras})` : ""}: poe2filters.com's own colours, sizes, beams, map icons and sounds` });
   }
   if (r.fontShift) out.push({ area: "All labels", change: `Text ${r.fontShift > 0 ? "bigger" : "smaller"} by ${Math.abs(r.fontShift)}` });

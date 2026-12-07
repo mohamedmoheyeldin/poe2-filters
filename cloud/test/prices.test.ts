@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "../src/filter/parse";
 import { applyRecipe, itemTiers, recipeProblem, tierLists, type Recipe } from "../src/filter/recipe";
-import { priceMoves, type PriceSheet } from "../src/filter/prices";
+import { priceMoves, priceRuleCounts, PRICE_SUGGESTIONS, type PriceSheet } from "../src/filter/prices";
+import { HIDDEN, USER_HIDDEN_TIER } from "../src/filter/recipe";
 import { latestPrices, pickLeague, queueDailyPriceRebuilds, refreshPrices } from "../src/prices/ninja";
 import { rebaseFilter } from "../src/community/publish";
 import { starters, syncListed } from "../src/community/listed";
@@ -24,6 +25,26 @@ describe("live currency tiers", () => {
     expect(currency(out).get("Orb of Transmutation")).toBe("exhide");
     expect(out).toMatch(/^#  currency \.+ sorted by live trade prices \(poe\.ninja, Test League, 7 Dec 2026\)$/m);
     expect(out).toContain("re-sorted by trade prices");
+  });
+
+  it("apply the player's price rules: hide below, highlight from, in Exalted Orbs, even with live sorting off", () => {
+    // Exalted Orb = 0.01 div: Chaos 0.05 div = 5 ex, Alchemy 0.002 div = 0.2 ex, Transmutation 1 div = 100 ex.
+    const p = sheet({ "Exalted Orb": 0.01, "Chaos Orb": 0.05, "Orb of Alchemy": 0.002, "Orb of Transmutation": 1, "Divine Orb": 2 });
+    const r: Recipe = { ...base, economy: "neversink", priceRules: { currency: { hide: 0.5, highlight: 50 } } };
+    expect(recipeProblem(r)).toBeNull();
+    const out = applyRecipe(MINI, r, "x", { prices: p }).text;
+    const tiers = currency(out);
+    expect(tiers.get("Orb of Alchemy")).toBe(USER_HIDDEN_TIER);
+    expect(tiers.get("Orb of Transmutation")).toBe("s"); // hidden by NeverSink, but worth 100 ex
+    expect(tiers.get("Chaos Orb")).toBe("a"); // between the lines: unchanged
+    expect(tiers.get("Divine Orb")).toBe("s");
+    expect(priceRuleCounts(parse(MINI), p, r.priceRules!, HIDDEN)).toEqual({ currency: { hidden: 1, highlighted: 1 } });
+    // The player's own tier moves still win.
+    const mine = applyRecipe(MINI, { ...r, tiers: { currency: { "Orb of Alchemy": "c" } } }, "x", { prices: p }).text;
+    expect(currency(mine).get("Orb of Alchemy")).toBe("c");
+    expect(recipeProblem({ ...base, priceRules: { currency: { hide: -1 } } })).toMatch(/Exalted/);
+    expect(recipeProblem({ ...base, priceRules: { maps: { hide: 1 } } } as never)).toMatch(/Unknown price rule/);
+    expect(PRICE_SUGGESTIONS).toHaveLength(7);
   });
 
   it("ignore thinly traded prices, let the player's moves win, and can be turned off", () => {

@@ -9,7 +9,7 @@ import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
 import { ALERT_KEYS, applyTemplate, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
-import { priceMoves, type PriceSheet } from "./prices";
+import { PRICE_KINDS, priceMoves, priceRuleMoves, type PriceRules, type PriceSheet } from "./prices";
 
 export interface CustomRule {
   id: string;
@@ -57,6 +57,12 @@ export interface Recipe {
    * Missing = live, for filters with one of our looks.
    */
   economy?: "live" | "neversink";
+  /**
+   * The player's price rules, per kind of priced item (prices.ts): hide what is worth less than
+   * `hide`, show as top tier what is worth `highlight` or more, in Exalted Orbs, using live prices.
+   * Only for filters in a poe2filters.com look.
+   */
+  priceRules?: PriceRules;
 }
 
 /** What applyRecipe may use besides the recipe: today's prices (optional). */
@@ -343,7 +349,7 @@ const freeText = (t: string | undefined, title: string): Node[] =>
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
-  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, recipe.economy !== "neversink" ? ctx.prices ?? null : null);
+  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, ctx.prices ?? null);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -359,19 +365,25 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: Ap
 }
 
 /** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
-function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, prices: PriceSheet | null): { text: string; report: ApplyReport } {
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, sheet: PriceSheet | null): { text: string; report: ApplyReport } {
+  // Live re-sorting can be turned off; the player's own price rules still use the prices.
+  const prices = recipe.economy !== "neversink" ? sheet : null;
   applyTemplate(parsed, recipe.look);
   const { body, sections, header } = layoutBody(parsed);
   let nodes = body;
   applyGlobal(nodes, recipe.global);
   // Today's prices first, then the player's own moves on top (theirs win).
   const moved = prices ? priceMoves(nodes, prices) : {};
+  // The player's price rules on top of that.
+  if (sheet && recipe.priceRules) {
+    for (const [type, items] of Object.entries(priceRuleMoves(nodes, sheet, recipe.priceRules, HIDDEN))) moved[type] = { ...(moved[type] ?? {}), ...items };
+  }
   for (const [type, items] of Object.entries(recipe.tiers ?? {})) moved[type] = { ...(moved[type] ?? {}), ...items };
   nodes = applyTiers(nodes, moved, report);
   applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
-  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices };
+  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
   const rules = ruleNodes(recipe.rules, true);
   // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
   houseFormat(nodes);
@@ -425,6 +437,17 @@ export function recipeProblem(r: unknown): string | null {
     }
   }
   if (x.economy !== undefined && x.economy !== "live" && x.economy !== "neversink") return "Currency tiers must be live or neversink";
+  if (x.priceRules !== undefined) {
+    if (!x.priceRules || typeof x.priceRules !== "object") return "Bad price rules";
+    for (const [k, v] of Object.entries(x.priceRules)) {
+      if (!PRICE_KINDS.some((p) => p.id === k)) return `Unknown price rule ${k}`;
+      if (!v || typeof v !== "object") return `Bad price rule ${k}`;
+      for (const [f, n] of Object.entries(v)) {
+        if (f !== "hide" && f !== "highlight") return `Unknown price rule field ${f}`;
+        if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1_000_000) return `Price rule ${k} ${f} must be a number of Exalted Orbs`;
+      }
+    }
+  }
   if (x.look !== undefined) {
     if (!x.look || typeof x.look !== "object") return "Bad look";
     const id = x.look.id;
