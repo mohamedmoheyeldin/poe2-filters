@@ -40,7 +40,7 @@ export function card(title: string, sub: string, rule: string, s: Style, hint: s
     h("div", { class: "lp-card-look" },
       s.effect ? h("span", {}, h("i", { class: "dot", style: { background: EFFECT_CSS[s.effect.color] } }), `${s.effect.color} ${s.effect.temp ? "short beam" : "beam"}`) : h("span", { text: "No beam" }),
       s.icon ? h("span", {}, iconEl(s.icon, 12), ` ${s.icon.shape.replace(/([a-z])([A-Z])/g, "$1 $2")} icon`) : h("span", { text: "No map icon" }),
-      h("span", { text: s.sound ? `Sound ${s.sound.id}` : "No sound" }),
+      h("span", { text: s.sound ? (s.sound.file ? `Your sound: ${s.sound.file}` : `${s.sound.positional ? "3D sound" : "Sound"} ${s.sound.id}`) : "No sound" }),
       s.size ? h("span", { text: `Size ${s.size}` }) : null),
     hint ? h("div", { class: "lp-card-hint", text: hint }) : null);
 }

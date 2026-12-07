@@ -8,6 +8,13 @@ What changed for players. Newest first.
 - The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
 - The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses NeverSink's own tiers).
 
+## 2026-12-07: more control over what the game really draws
+
+- Every label colour can now be see-through, not just the background: text and border opacity sliders in the editor.
+- Sounds: "3D" plays an alert from where the item dropped (PlayAlertSoundPositional), and any rule can use your own sound file (a .mp3, .wav or .ogg next to the filter). The filter still loads if the file is missing.
+- The game's own drop sound can be turned on or off per rule.
+- The preview's label glow is now called "Glow (preview only)" and is off by default, because the game draws no glow. The preview shows what the game draws: text, border and background colours, size, beams, map icons and sounds.
+
 ## 2026-12-07: 85 looks, each built its own way
 
 - 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colours). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.

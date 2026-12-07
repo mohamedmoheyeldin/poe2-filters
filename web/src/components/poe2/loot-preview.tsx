@@ -359,7 +359,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     hidden: (saved.hidden as boolean | undefined) ?? showHidden,
     minimap: (saved.minimap as boolean | undefined) ?? true,
     sound: (saved.sound as boolean | undefined) ?? false,
-    glow: (saved.glow as boolean | undefined) ?? true,
+    // Off by default: the game draws no glow, and the preview should look like the game.
+    glow: (saved.glowPreview as boolean | undefined) ?? false,
   });
   const [mode, setMode] = useState<PreviewLayout>(saved.layout === "stacked" ? "stacked" : "pile");
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
@@ -377,12 +378,12 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const setO = (p: Partial<typeof opt>) => {
     const next = { ...opt, ...p };
     setOpt(next);
-    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, bg: bgLocal, layout: mode })); } catch { /* private mode */ }
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, glowPreview: next.glow, bg: bgLocal, layout: mode })); } catch { /* private mode */ }
   };
   const switchLayout = () => {
     const next = mode === "pile" ? "stacked" : "pile";
     setMode(next);
-    try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: bgLocal, layout: next })); } catch { /* private mode */ }
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, glowPreview: opt.glow, bg: bgLocal, layout: next })); } catch { /* private mode */ }
   };
   useEffect(() => { if (!compact) loadExtraGrounds().then(setExtra); }, [compact]);
   useEffect(() => {
@@ -426,7 +427,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     if (onBackgroundChange) onBackgroundChange(k);
     else {
       setBgLocal(k);
-      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: k, layout: mode })); } catch { /* private mode */ }
+      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, glowPreview: opt.glow, bg: k, layout: mode })); } catch { /* private mode */ }
     }
   };
   const photo = bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
@@ -623,7 +624,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
             {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
             {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
-            {chip("Label glow", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "Labels glow in their own colour, and light up more as the mouse gets close, like in game")}
+            {chip("Glow (preview only)", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "A preview-only effect to help you spot labels here: the game itself draws no glow. In game, labels show only their text, border and background colours, size, beam, map icon and sound.")}
           </div>
         </div>
       )}

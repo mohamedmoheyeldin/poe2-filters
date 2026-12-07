@@ -1,5 +1,5 @@
 /** Looks & visibility of every NeverSink rule, section by section, plus bulk tools. */
-import { COLORS, SHAPES, type Style } from "../../filter/style";
+import { cleanSoundFile, COLORS, SHAPES, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { fromHex, hex, labelEl } from "../label";
 import { niceTier, niceType, resetStyle, S, setStyle, change, type TypeGroup } from "../state";
@@ -24,12 +24,11 @@ export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { com
       disabled: !on,
       onchange: (e: Event) => onPatch({ [key]: fromHex((e.target as HTMLInputElement).value, v?.[3] ?? 255) }),
     });
-    const alpha = key === "bg"
-      ? h("input", {
-          type: "range", min: "0", max: "255", value: String(v?.[3] ?? 255), title: "Opacity", class: "alpha", disabled: !on,
-          onchange: (e: Event) => onPatch({ bg: [...(v ?? [0, 0, 0, 255]).slice(0, 3), Number((e.target as HTMLInputElement).value)] as Style["bg"] }),
-        })
-      : null;
+    // Every colour can be see-through in the game (the 4th number), not only the background.
+    const alpha = h("input", {
+      type: "range", min: key === "bg" ? "0" : "40", max: "255", value: String(v?.[3] ?? 255), title: `${label} opacity`, class: "alpha", disabled: !on,
+      onchange: (e: Event) => onPatch({ [key]: [...(v ?? [0, 0, 0, 255]).slice(0, 3), Number((e.target as HTMLInputElement).value)] as Style["bg"] }),
+    });
     return h("label", { class: "ctl" },
       h("input", {
         type: "checkbox", checked: on, title: `Use a ${label.toLowerCase()} colour`,
@@ -61,11 +60,25 @@ export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { com
       s.icon ? select("Icon colour", COLORS.map((c): [string, string] => [c, c]), s.icon.color, (v) => onPatch({ icon: { ...s.icon!, color: v } })) : null,
       s.icon ? select("Icon shape", SHAPES.map((c): [string, string] => [c, c.replace(/([a-z])([A-Z])/g, "$1 $2")]), s.icon.shape, (v) => onPatch({ icon: { ...s.icon!, shape: v } })) : null),
     h("label", { class: "ctl" }, h("span", { text: "Sound" }),
-      select("Drop sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`])], s.sound?.id ?? "", (v) =>
-        onPatch({ sound: v ? { id: v, vol: s.sound?.vol ?? 300 } : null })),
+      select("Alert sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`]), ["file", "Your own sound file…"]], s.sound?.file ? "file" : s.sound?.id ?? "", (v) =>
+        onPatch({ sound: v === "file" ? { id: "file", vol: s.sound?.vol ?? 300, file: s.sound?.file ?? "drop.mp3" } : v ? { id: v, vol: s.sound?.vol ?? 300, ...(s.sound?.positional ? { positional: true } : {}) } : null })),
+      s.sound?.file
+        ? h("input", {
+            type: "text", value: s.sound.file, class: "sound-file", maxlength: "120", spellcheck: false,
+            title: "A .mp3, .wav or .ogg file in your Path of Exile 2 folder, next to the filter. If it's missing, the filter still loads and just stays quiet.",
+            onchange: (e: Event) => { const f = cleanSoundFile((e.target as HTMLInputElement).value); if (f) onPatch({ sound: { ...s.sound!, file: f } }); else (e.target as HTMLInputElement).value = s.sound!.file!; },
+          })
+        : null,
       s.sound
         ? h("input", { type: "range", min: "0", max: "300", value: String(s.sound.vol), title: `Volume ${s.sound.vol}`, class: "alpha", onchange: (e: Event) => onPatch({ sound: { ...s.sound!, vol: Number((e.target as HTMLInputElement).value) } }) })
+        : null,
+      s.sound && !s.sound.file
+        ? h("label", { class: "tiny", title: "Played from where the item dropped, so you can hear which way it is" },
+            h("input", { type: "checkbox", checked: !!s.sound.positional, onchange: (e: Event) => onPatch({ sound: { ...s.sound!, positional: (e.target as HTMLInputElement).checked } }) }), "3D")
         : null),
+    h("label", { class: "ctl" }, h("span", { text: "Drop sound" }),
+      select("The game's own sound when an item hits the ground", [["", "Game default"], ["on", "On"], ["off", "Off"]], s.dropSound === true ? "on" : s.dropSound === false ? "off" : "", (v) =>
+        onPatch({ dropSound: v === "on" ? true : v === "off" ? false : null }))),
   );
 }
 
