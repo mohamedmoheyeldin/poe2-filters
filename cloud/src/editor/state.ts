@@ -341,3 +341,28 @@ export function changeCount(r: Recipe): number {
     (r.bottom?.trim() ? 1 : 0)
   );
 }
+
+/** One look change for many rules at once (Cosmetic drop tier rows, presets). */
+export function setStyles(keys: string[], patch: Style): void {
+  change((r) => {
+    r.styles ??= {};
+    for (const key of keys) {
+      const cur = { ...(r.styles[key] ?? {}), ...patch };
+      const base = S.baseStyles.get(key) ?? {};
+      for (const k of Object.keys(cur) as (keyof Style)[]) {
+        if (JSON.stringify(cur[k]) === JSON.stringify(base[k] ?? (k === "hide" ? false : null))) delete cur[k];
+      }
+      r.styles[key] = cur;
+    }
+  });
+}
+
+export function setPref(key: string, value: string | number | boolean | undefined, fn?: (r: Recipe) => void): void {
+  change((r) => {
+    r.prefs ??= {};
+    if (value === undefined) delete r.prefs[key];
+    else r.prefs[key] = value;
+    if (!Object.keys(r.prefs).length) delete r.prefs;
+    fn?.(r);
+  });
+}

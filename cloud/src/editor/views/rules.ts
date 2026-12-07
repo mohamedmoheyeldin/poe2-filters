@@ -121,7 +121,7 @@ export function renderRules(root: HTMLElement): void {
     ...rules.map((r, i) => ruleCard(r, i, rules.length)),
     h("h2", { text: "Free-text rules" }),
     h("p", { class: "explain", text: "For filter experts: write rules by hand. They're checked line by line; a broken filter won't load in game." }),
-    h("div", { class: "free-grid" },
+    h("div", { class: "stack" },
       freeText("top", "At the very top", "Before everything, including your custom rules."),
       freeText("bottom", "At the very bottom", "After all of NeverSink's rules: only items nothing else matched reach these.")),
   ));

@@ -1,0 +1,71 @@
+/**
+ * Import: a .filter file built on NeverSink (from another tool, another site, or edited by
+ * hand) -> a recipe, by comparing it with the NeverSink file it came from. Tier moves and look
+ * changes become editable again; rules we can't place go to the free-text top.
+ */
+import { blockText, parse, type Block } from "./parse";
+import { itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
+import { readStyle, type Style } from "./style";
+
+/** NeverSink writes "# TYPE: 3-STRICT" and "# STYLE: DARKMODE" in the header. */
+export function detectBase(text: string): { level: number; style: string } | null {
+  const head = text.slice(0, 4000);
+  const type = /^#\s*TYPE:\s*(\d+)-/m.exec(head);
+  const style = /^#\s*STYLE:\s*([A-Z]+)/m.exec(head);
+  if (!type) return null;
+  const st = style ? style[1].toUpperCase() : "NORMAL";
+  return { level: Number(type[1]), style: st === "DEFAULT" ? "NORMAL" : st };
+}
+
+const KEYS: (keyof Style)[] = ["text", "border", "bg", "size", "sound", "effect", "icon", "hide"];
+
+export function diffToRecipe(baseText: string, text: string, base: Recipe["base"]): { recipe: Recipe; notes: string[] } {
+  const b = parse(baseText);
+  const t = parse(text);
+  const recipe: Recipe = { v: 1, base };
+  const notes: string[] = [];
+
+  // Looks: first block of each type|tier.
+  const firstOf = (nodes: typeof b) => {
+    const m = new Map<string, Block>();
+    for (const n of nodes) if (n.kind === "block" && n.type && n.tier && !m.has(`${n.type}|${n.tier}`)) m.set(`${n.type}|${n.tier}`, n);
+    return m;
+  };
+  const baseFirst = firstOf(b);
+  const mineFirst = firstOf(t);
+  for (const [key, mine] of mineFirst) {
+    const orig = baseFirst.get(key);
+    if (!orig) continue;
+    const a = readStyle(orig);
+    const c = readStyle(mine);
+    const patch: Style = {};
+    for (const k of KEYS) {
+      const av = a[k] ?? (k === "hide" ? false : null);
+      const cv = c[k] ?? (k === "hide" ? false : null);
+      if (JSON.stringify(av) !== JSON.stringify(cv)) (patch as Record<string, unknown>)[k] = cv;
+    }
+    if (Object.keys(patch).length) (recipe.styles ??= {})[key] = patch;
+  }
+
+  // Tier moves.
+  const baseLists = tierLists(b);
+  const mineLists = tierLists(t);
+  for (const [type, tiers] of mineLists) {
+    const was = baseLists.get(type);
+    if (!was) continue;
+    const before = itemTiers(was);
+    const after = itemTiers(tiers);
+    for (const [item, tier] of after) {
+      if (before.get(item) !== tier) ((recipe.tiers ??= {})[type] ??= {})[item] = tier === USER_HIDDEN_TIER ? HIDDEN : tier;
+    }
+    for (const item of before.keys()) if (!after.has(item)) ((recipe.tiers ??= {})[type] ??= {})[item] = HIDDEN;
+  }
+
+  // Rules that aren't NeverSink's (no tags, or unknown tags) -> free text at the top.
+  const extra = t.filter((n): n is Block => n.kind === "block" && (!n.type || !n.tier || !baseFirst.has(`${n.type}|${n.tier}`)) && n.tier !== USER_HIDDEN_TIER);
+  if (extra.length) {
+    recipe.top = extra.map(blockText).join("\n\n");
+    notes.push(`${extra.length} rule(s) that aren't NeverSink's were kept as free-text rules at the top.`);
+  }
+  return { recipe, notes };
+}

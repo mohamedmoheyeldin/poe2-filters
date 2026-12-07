@@ -3,6 +3,8 @@ import { COLORS, SHAPES, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { fromHex, hex, labelEl } from "../label";
 import { niceTier, niceType, resetStyle, S, setStyle, change, type TypeGroup } from "../state";
+import { explainer } from "../ui";
+import { showRuleOf } from "./output";
 
 const SOUNDS = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
@@ -93,7 +95,7 @@ export function renderLooks(root: HTMLElement): void {
   const q = filterText.toLowerCase();
   const groups = S.groups.filter((g) => (q ? `${niceType(g)} ${g.type} ${g.section}`.toLowerCase().includes(q) : g.section === section));
 
-  const side = h("nav", { class: "side" },
+  const side = h("nav", { class: "chips-nav" },
     h("input", { type: "search", placeholder: "Find a rule…", value: filterText, oninput: (e: Event) => { filterText = (e.target as HTMLInputElement).value; renderLooks(root); refocus(root, ".side input"); } }),
     ...all.map((sec) => {
       const n = S.groups.filter((g) => g.section === sec).reduce((a, g) => a + changedIn(g), 0);
@@ -116,7 +118,7 @@ export function renderLooks(root: HTMLElement): void {
     }));
 
   const body = h("div", { class: "looks" },
-    h("p", { class: "explain", text: "Every rule of the filter, with its label as it looks in game. Change colours, size, beam, map icon and sound, or hide a rule. Changes stay when NeverSink updates the filter." }),
+    explainer("rules", "Rules", "Every rule of the filter, section by section, with its label as it looks in game. Untick a rule to hide what it shows (or tick to show what it hides). Change colours, size, beam, map icon and sound right here. Ctrl+click a label to see the rule in the Filter Output. Your changes stay when NeverSink updates the filter."),
     tools,
     groups.length ? null : h("p", { class: "muted", text: "No rules match." }),
     ...groups.map((g) =>
@@ -130,14 +132,14 @@ export function renderLooks(root: HTMLElement): void {
             h("label", { class: "vis", title: hidden ? "Hidden: click to show" : "Shown: click to hide" },
               h("input", { type: "checkbox", checked: !hidden, onchange: (e: Event) => setStyle(key, { hide: !(e.target as HTMLInputElement).checked }) }),
               h("span", { text: hidden ? "Hidden" : "Shown" })),
-            h("div", { class: "rule-sample" }, labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.85 }), h("div", { class: "tier-name", text: niceTier(t.tier) })),
+            h("div", { class: "rule-sample", title: "Ctrl+click: show this rule in the Filter Output", onclick: (e: MouseEvent) => (e.ctrlKey || e.metaKey) && showRuleOf(g.type, t.tier) }, labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.85 }), h("div", { class: "tier-name", text: niceTier(t.tier) })),
             styleControls(t.style, (p) => setStyle(key, p)),
             changed ? h("button", { class: "reset", text: "↺", title: "Back to NeverSink's look", onclick: () => resetStyle(key) }) : h("span", { class: "reset-space" }),
           );
         }),
       )),
   );
-  clear(root, h("div", { class: "split" }, side, body));
+  clear(root, h("div", { class: "rules-tab" }, side, body));
 }
 
 export function refocus(root: HTMLElement, sel: string): void {

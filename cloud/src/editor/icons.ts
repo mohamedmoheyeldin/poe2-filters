@@ -1,0 +1,30 @@
+/** Small line icons for the tab bar (our own drawings). */
+const P: Record<string, string> = {
+  presets: "M3 14h14l-2-6H5zM6 8l2-4h4l2 4",
+  rules: "M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M9 13v4",
+  tiers: "M3 4h2M3 10h2M3 16h2M8 4h9M8 10h9M8 16h9",
+  custom: "M4 16l1-4 9-9 3 3-9 9zM12 5l3 3",
+  cosmetic: "M3 3h11v4H3zM14 5h3v5h-8v3M9 13v4",
+  preview: "M1 10s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM10 7a3 3 0 1 0 .01 0z",
+  changelog: "M5 2h10v16l-5-4-5 4z",
+  settings: "M10 7a3 3 0 1 0 .01 0zM10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2 2M14.5 14.5l2 2M3.5 16.5l2-2M14.5 5.5l2-2",
+  help: "M10 1a9 9 0 1 0 .01 0zM7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M10 14.5v.5",
+  filter: "M2 3h16l-6 7v6l-4 2v-8z",
+};
+export function icon(name: string, size = 16): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("class", "ico");
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", P[name] ?? P.help);
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "1.6");
+  p.setAttribute("stroke-linecap", "round");
+  p.setAttribute("stroke-linejoin", "round");
+  svg.append(p);
+  return svg;
+}

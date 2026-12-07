@@ -1,122 +1,230 @@
-/** The filter editor at /editor: boot, tabs (hash routes), the action bar. */
+/** The filter editor at /editor: shell (top bar, tabs, action bar, output dock) and routing. */
 import { $, clear, download, h, modal, toast } from "./dom";
-import { api, blankRecipe, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, undo, type Catalog, type Me } from "./state";
-import { renderChanges } from "./views/changes";
-import { checkFollowUpdate, publishDialog, renderGallery } from "./views/gallery";
+import { folderSupported, pickFolder, saveToFolder, savedFolder } from "./folder";
+import { icon } from "./icons";
+import { openSelector } from "./selector";
+import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, undo, type Catalog, type Me } from "./state";
+import { renderChangelog } from "./views/changelog";
+import { renderCosmetic } from "./views/cosmetic";
+import { checkFollowUpdate, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
-import { renderPreview } from "./views/preview";
+import { renderPresets } from "./views/presets";
+import { renderPreview, testPasted } from "./views/preview";
 import { renderRules } from "./views/rules";
-import { accountFilters, loadAccountFilters, renderStart } from "./views/start";
+import { renderSettings } from "./views/settings";
+import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
 import { openTier, renderTiers } from "./views/tiers";
 
-const TABS: [string, string][] = [
-  ["start", "Start"],
-  ["tiers", "Tier lists"],
-  ["looks", "Looks & rules"],
-  ["rules", "Custom rules"],
-  ["preview", "Preview & test"],
-  ["changes", "My changes"],
-  ["output", "Filter output"],
-  ["gallery", "Gallery"],
+const LEFT: [string, string, string, string][] = [
+  ["presets", "Presets", "presets", "p"],
+  ["rules", "Rules", "rules", "r"],
+  ["tiers", "Tier Lists", "tiers", "t"],
+  ["custom", "Custom Rules", "custom", "c"],
+  ["cosmetic", "Cosmetic", "cosmetic", "o"],
+  ["preview", "Preview", "preview", "v"],
 ];
+const RIGHT: [string, string, string][] = [
+  ["changelog", "Changelog", "changelog"],
+  ["settings", "Settings", "settings"],
+];
+const ALIAS: Record<string, string> = { start: "presets", looks: "rules", changes: "changelog" };
 
 function route(): { tab: string; arg: string } {
-  const [tab, ...rest] = location.hash.replace(/^#/, "").split("/");
-  return { tab: TABS.some(([t]) => t === tab) ? tab : "start", arg: decodeURIComponent(rest.join("/")) };
+  const [raw, ...rest] = location.hash.replace(/^#/, "").split("/");
+  const tab = ALIAS[raw] ?? raw;
+  const known = [...LEFT, ...RIGHT].some(([t]) => t === tab);
+  return { tab: known ? tab : "presets", arg: decodeURIComponent(rest.join("/")) };
 }
 
 function render(): void {
   const { tab, arg } = route();
-  for (const a of document.querySelectorAll<HTMLAnchorElement>("#tabs a")) a.classList.toggle("on", a.dataset.tab === tab);
+  if (location.hash.startsWith("#output")) {
+    openDock(Number(arg) || 0);
+    history.replaceState(null, "", "#presets");
+  }
+  if (location.hash.startsWith("#gallery")) {
+    openSelector("filters", arg || undefined);
+    history.replaceState(null, "", "#presets");
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(".ed-nav a[data-tab]")) a.classList.toggle("on", a.dataset.tab === tab);
   const root = $("#view");
   switch (tab) {
-    case "start": return renderStart(root);
-    case "tiers": if (arg) openTier(arg); return renderTiers(root);
-    case "looks": if (arg) openLooks(arg); return renderLooks(root);
-    case "rules": return renderRules(root);
-    case "preview": return renderPreview(root);
-    case "changes": return renderChanges(root);
-    case "output": return renderOutput(root, Number(arg) || 0);
-    case "gallery": return renderGallery(root, arg || undefined);
+    case "presets": renderPresets(root); break;
+    case "rules": if (arg) openLooks(arg); renderLooks(root); break;
+    case "tiers": if (arg) openTier(arg); renderTiers(root); break;
+    case "custom": renderRules(root); break;
+    case "cosmetic": renderCosmetic(root); break;
+    case "preview": renderPreview(root); break;
+    case "changelog": renderChangelog(root); break;
+    case "settings": renderSettings(root); break;
   }
+  if (dockOpen) renderOutput($("#dock-body"), 0);
 }
 
-function status(): void {
+// ---------- top bar ----------
+
+function topBar(): void {
   const n = changeCount(S.doc.recipe);
   const acct = accountFilters?.find((f) => f.id === S.doc.id);
-  $("#doc-name").textContent = S.doc.name;
-  $("#doc-info").textContent = `${n} change(s) · saved in this browser${acct ? " · on your account" : ""}`;
-  ($("#undo") as HTMLButtonElement).disabled = !S.history.length;
-  ($("#redo") as HTMLButtonElement).disabled = !S.future.length;
+  clear($("#ed-left"),
+    S.me
+      ? h("div", { class: "who" }, h("span", { text: `Logged in as ${S.me.account_name}` }), S.me.demo ? h("span", { class: "muted", text: " (practice account)" }) : null)
+      : h("a", { class: "login", href: "/oauth/start?flow=web", text: "Log in on pathofexile.com" }),
+    h("div", { class: "toplinks" },
+      h("button", { class: "link", text: "Output", onclick: () => openDock(0) }), " · ",
+      h("a", { href: "#preview", text: "Examples" }), " · ",
+      h("a", { href: "/", text: "About" }), " · ",
+      h("a", { href: "/contact", text: "Help" }), " · ",
+      h("a", { href: "mailto:contact@poe2filters.com?subject=Editor%20feedback", text: "Feedback" })));
+  clear($("#ed-right"),
+    h("div", { class: "active" },
+      h("span", { class: "muted", text: "Active filter: " }), icon("filter", 14),
+      h("b", { text: ` ${S.doc.name} ` }),
+      h("button", { class: "link", text: "(Change)", onclick: () => openSelector("mine") })),
+    h("div", { class: "muted small", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }));
 }
 
+// ---------- bottom bar ----------
+
 const fileName = () => `${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`;
+
+async function saveFile(): Promise<void> {
+  if (!folderSupported()) {
+    download(fileName(), S.out.text);
+    toast("Downloaded. Put it in Documents/My Games/Path of Exile 2");
+    return;
+  }
+  try {
+    const where = await saveToFolder(fileName(), S.out.text);
+    toast(`Saved ${fileName()} in ${where}. In game: Options › Game › Item filter, Refresh.`);
+    bottomBar();
+  } catch (e) {
+    if ((e as Error).name !== "AbortError") toast((e as Error).message, true);
+  }
+}
 
 async function shareLink(): Promise<void> {
   const code = await encodeRecipe({ name: S.doc.name, recipe: S.doc.recipe });
   const url = `${location.origin}/editor#f=${code}`;
-  const box = h("div", {},
-    h("p", { text: "Anyone with this link opens a copy of your filter (your changes on top of NeverSink's newest version)." }),
-    h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() }));
-  modal("Share link", box, [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
+  modal("Share link", h("div", {},
+    h("p", { text: "Anyone with this link opens a copy of your filter: your changes on top of NeverSink's newest version." }),
+    h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() })),
+    [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
 }
 
-function saveDialog(): void {
+function syncDialog(): void {
   if (!S.me) {
-    const box = h("div", {},
-      h("p", { text: "Sign in with your Path of Exile account to save filters to your account, use them on any device, and keep them on your Path of Exile account (PC, Xbox and PlayStation)." }),
-      h("p", { class: "muted small", text: "Your filter is already saved in this browser, and you can download it any time." }));
-    modal("Save to your account", box, [h("a", { class: "btn primary", href: "/oauth/start?flow=web", text: "Sign in" })]);
+    location.href = "/oauth/start?flow=web";
     return;
   }
   const acct = accountFilters?.find((f) => f.id === S.doc.id);
   const sync = h("input", { type: "checkbox", checked: acct?.synced ?? true });
-  const box = h("div", {},
+  const m = modal("Sync to your account", h("div", {},
     h("p", { text: `Save “${S.doc.name}” to your account.` }),
-    h("label", { class: "tiny" }, sync, " Keep it on my Path of Exile account, updated automatically when NeverSink or I change it"),
-    h("p", { class: "muted small", text: "In game: Options → Game → Item filter, then pick it by its name." }));
-  const m = modal("Save to your account", box, [h("button", { class: "primary", text: "Save", onclick: async () => {
-    try {
-      await api(`/api/custom-filters/${S.doc.id}`, { method: "PUT", body: { name: S.doc.name, recipe: S.doc.recipe, sync: (sync as HTMLInputElement).checked } });
-      await loadAccountFilters();
-      status();
-      m.close();
-      toast((sync as HTMLInputElement).checked ? "Saved. It's on its way to your Path of Exile account." : "Saved to your account.");
-    } catch (e) {
-      toast((e as Error).message, true);
-    }
-  } })]);
+    h("label", { class: "chk" }, sync, h("span", { text: "Keep it on my Path of Exile account, updated automatically when NeverSink or I change it" })),
+    h("p", { class: "muted small", text: "In game: Options › Game › Item filter, then pick it by name. Works on PC, Xbox and PlayStation." })),
+    [h("button", { class: "primary", text: "Save", onclick: async () => {
+      try {
+        await api(`/api/custom-filters/${S.doc.id}`, { method: "PUT", body: { name: S.doc.name, recipe: S.doc.recipe, sync: (sync as HTMLInputElement).checked } });
+        await loadAccountFilters();
+        topBar();
+        m.close();
+        toast((sync as HTMLInputElement).checked ? "Saved. It's on its way to your Path of Exile account." : "Saved to your account.");
+      } catch (e) {
+        toast((e as Error).message, true);
+      }
+    } })]);
 }
 
+function menu(label: string, items: [string, () => void][]): HTMLElement {
+  const list = h("div", { class: "menu-list", hidden: true }, ...items.map(([t, fn]) => h("button", { text: t, onclick: () => { list.hidden = true; fn(); } })));
+  const btn = h("button", { class: "menu-btn", text: `${label} ▾`, onclick: (e: MouseEvent) => { e.stopPropagation(); list.hidden = !list.hidden; } });
+  document.addEventListener("click", () => (list.hidden = true));
+  return h("div", { class: "menu" }, btn, list);
+}
+
+async function bottomBar(): Promise<void> {
+  const folder = folderSupported() ? await savedFolder() : null;
+  clear($("#actionbar"),
+    h("div", { class: "grp" },
+      menu("Import", [
+        ["Import a .filter, share code or file…", () => importDialog()],
+        ["Import from clipboard", async () => { const t = await navigator.clipboard?.readText().catch(() => ""); if (t) importDialog(t); else toast("The clipboard is empty", true); }],
+      ]),
+      h("button", { text: "↶", title: "Undo (Ctrl+Z)", disabled: !S.history.length, onclick: undo }),
+      h("button", { text: "↷", title: "Redo (Ctrl+Y)", disabled: !S.future.length, onclick: redo })),
+    h("div", { class: "grp main" },
+      folderSupported()
+        ? h("button", { class: "blue", text: folder ? "Save to file" : "Select game folder", title: folder ? `Saves into ${folder.name} (Ctrl+S)` : "Pick Documents/My Games/Path of Exile 2 once", onclick: async () => { if (!folder) { try { await pickFolder(); } catch { return; } } await saveFile(); } })
+        : h("button", { class: "blue", text: "Download", onclick: saveFile }),
+      h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }),
+      h("button", { text: "Copy to clipboard", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
+      menu("Share", [["Share link", () => shareLink()], ["Publish to the gallery", () => publishDialog()], ["Download .filter", () => download(fileName(), S.out.text)]])),
+    h("div", { class: "grp" },
+      h("button", { text: "↑", title: "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }),
+      h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
+}
+
+// ---------- output dock ----------
+
+let dockOpen = localStorage.getItem("poe2f.editor.dock") === "1";
+function openDock(line: number): void {
+  dockOpen = true;
+  localStorage.setItem("poe2f.editor.dock", "1");
+  $("#dock").classList.add("open");
+  renderOutput($("#dock-body"), line);
+  $("#dock").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function toggleDock(): void {
+  dockOpen = !dockOpen;
+  localStorage.setItem("poe2f.editor.dock", dockOpen ? "1" : "0");
+  $("#dock").classList.toggle("open", dockOpen);
+  if (dockOpen) renderOutput($("#dock-body"), 0);
+  else clear($("#dock-body"));
+}
+
+// ---------- boot ----------
+
 function shell(): void {
-  const tabs = $("#tabs");
-  clear(tabs, ...TABS.map(([t, label]) => h("a", { href: `#${t}`, data: { tab: t }, text: label })));
-  const bar = $("#actionbar");
-  clear(bar,
-    h("div", { class: "doc" }, h("b", { id: "doc-name" }), h("span", { id: "doc-info", class: "muted small" })),
-    h("div", { class: "acts" },
-      h("button", { id: "undo", text: "↶", title: "Undo (Ctrl+Z)", onclick: undo }),
-      h("button", { id: "redo", text: "↷", title: "Redo (Ctrl+Y)", onclick: redo }),
-      h("button", { text: "Copy", title: "Copy the filter text", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
-      h("button", { text: "Share link", onclick: () => shareLink() }),
-      h("button", { text: "Publish", title: "Share it in the Gallery", onclick: publishDialog }),
-      h("button", { class: "save", text: S.me ? "Save to account" : "Save / sync", onclick: saveDialog }),
-      h("button", { class: "primary", text: "Download .filter", onclick: () => { download(fileName(), S.out.text); toast("Put it in Documents/My Games/Path of Exile 2, then pick it in game"); } })));
+  clear($("#ed-nav"),
+    h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
+    h("div", { class: "nav-r" },
+      ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
+      h("a", { href: "/contact", title: "Help" }, icon("help"))));
+  $("#dock-head").addEventListener("click", toggleDock);
+  $("#dock").classList.toggle("open", dockOpen);
+  window.addEventListener("poe2f:output", (e) => openDock((e as CustomEvent<number>).detail));
+
   document.addEventListener("keydown", (e) => {
-    if (!(e.ctrlKey || e.metaKey) || (e.target as HTMLElement).matches("input, textarea")) return;
-    if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
-    if (e.key === "y" || (e.key === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+    const typing = (e.target as HTMLElement).matches("input, textarea, select");
+    if (e.ctrlKey || e.metaKey) {
+      if (typing) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+      else if (k === "s") { e.preventDefault(); saveFile(); }
+      return;
+    }
+    if (typing || e.altKey) return;
+    const tab = LEFT.find(([, , , key]) => key === e.key.toLowerCase());
+    if (tab) location.hash = `#${tab[0]}`;
+  });
+  document.addEventListener("paste", (e) => {
+    if ((e.target as HTMLElement).matches("input, textarea")) return;
+    const text = e.clipboardData?.getData("text") ?? "";
+    if (testPasted(text)) {
+      location.hash = "#preview";
+      render();
+      toast("Item pasted: see which rule shows it below");
+      setTimeout(() => document.getElementById("tester")?.scrollIntoView({ behavior: "smooth" }), 50);
+    }
   });
 }
 
 async function boot(): Promise<void> {
-  const view = $("#view");
   try {
-    const [catalog, me] = await Promise.all([
-      api<Catalog>("/api/catalog"),
-      api<Me>("/api/me").catch(() => null),
-    ]);
+    const [catalog, me] = await Promise.all([api<Catalog>("/api/catalog"), api<Me>("/api/me").catch(() => null)]);
     S.catalog = catalog;
     S.me = me;
     if (!catalog.filters.length) throw new Error("NeverSink's filters are still loading on the server. Try again in a minute.");
@@ -127,18 +235,19 @@ async function boot(): Promise<void> {
       history.replaceState(null, "", "#tiers");
       toast("Opened the shared filter as your own copy");
     } else {
-      S.doc = currentLocal() ?? { id: newId(), name: "My filter", recipe: blankRecipe(2, "NORMAL") };
+      S.doc = currentLocal() ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
     }
     shell();
     await commit(true);
     await loadAccountFilters();
-    status();
-    onChange(() => { status(); render(); });
+    topBar();
+    bottomBar();
+    onChange(() => { topBar(); bottomBar(); render(); });
     window.addEventListener("hashchange", render);
     render();
     checkFollowUpdate();
   } catch (e) {
-    clear(view, h("div", { class: "panel" }, h("h2", { text: "The editor couldn't start" }), h("p", { text: (e as Error).message })));
+    clear($("#view"), h("div", { class: "panel" }, h("h2", { text: "The editor couldn't start" }), h("p", { text: (e as Error).message })));
   }
 }
 

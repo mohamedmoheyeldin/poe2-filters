@@ -40,7 +40,7 @@ function strip(recipe: Recipe): HTMLElement {
   }));
 }
 
-async function load(root: HTMLElement) {
+async function load(root: HTMLElement, embedded: boolean) {
   loading = true;
   try {
     items = (await api<{ items: Shared[] }>(`/api/gallery?kind=${kind}&sort=${sort}&q=${encodeURIComponent(q)}`)).items;
@@ -49,11 +49,12 @@ async function load(root: HTMLElement) {
     toast((e as Error).message, true);
   }
   loading = false;
-  renderGallery(root);
+  renderGallery(root, undefined, embedded);
 }
 
 export async function useShared(id: string, follow: boolean): Promise<void> {
   const s = await api<Shared>(`/api/gallery/${id}/use`, { method: "POST" });
+  document.querySelectorAll(".modal-wrap").forEach((m) => m.remove());
   if (follow) {
     setFollowed([{ id: s.id, name: s.name, kind: s.kind, version: s.version }, ...followed().filter((f) => f.id !== s.id)]);
   }
@@ -119,34 +120,34 @@ export function publishDialog(): void {
   } })]);
 }
 
-export function renderGallery(root: HTMLElement, openId?: string): void {
+export function renderGallery(root: HTMLElement, openId?: string, embedded = false): void {
   if (openId) {
     api<Shared>(`/api/gallery/${openId}`).then((s) => {
       items = [s];
       kind = s.kind;
-      renderGallery(root);
+      renderGallery(root, undefined, embedded);
     }).catch((e) => toast((e as Error).message, true));
     clear(root, h("p", { class: "muted", text: "Loading…" }));
     return;
   }
   if (items === null && !loading) {
-    load(root);
+    load(root, embedded);
     clear(root, h("p", { class: "muted", text: "Loading the gallery…" }));
     return;
   }
   const following = new Set(followed().map((f) => f.id));
-  const tab = (k: "filter" | "skin", label: string) => h("button", { class: `tab${kind === k ? " on" : ""}`, text: label, onclick: () => { kind = k; items = null; renderGallery(root); } });
-  const sortBtn = (s: string, label: string) => h("button", { class: `chip${sort === s ? " on" : ""}`, text: label, onclick: () => { sort = s; items = null; renderGallery(root); } });
+  const tab = (k: "filter" | "skin", label: string) => h("button", { class: `tab${kind === k ? " on" : ""}`, text: label, onclick: () => { kind = k; items = null; renderGallery(root, undefined, embedded); } });
+  const sortBtn = (s: string, label: string) => h("button", { class: `chip${sort === s ? " on" : ""}`, text: label, onclick: () => { sort = s; items = null; renderGallery(root, undefined, embedded); } });
 
   clear(root, h("div", { class: "gallery" },
-    h("div", { class: "row" }, tab("filter", "Filter gallery"), tab("skin", "Skin gallery"),
+    h("div", { class: "row" }, embedded ? h("h3", { text: kind === "skin" ? "Skin gallery" : "Filter gallery" }) : tab("filter", "Filter gallery"), embedded ? null : tab("skin", "Skin gallery"),
       h("span", { class: "grow" }),
       h("button", { class: "primary", text: "Share my filter", onclick: publishDialog })),
     h("p", { class: "explain", text: kind === "skin"
       ? "Skins only change how labels look. Use one on your filter, or follow it to get the author's updates."
       : "Whole filters shared by players. Use one as your own new filter, or follow it to keep getting the author's updates." }),
     h("div", { class: "row" },
-      h("input", { type: "search", placeholder: "Search names, descriptions or players…", value: q, onchange: (e: Event) => { q = (e.target as HTMLInputElement).value; items = null; renderGallery(root); } }),
+      h("input", { type: "search", placeholder: "Search names, descriptions or players…", value: q, onchange: (e: Event) => { q = (e.target as HTMLInputElement).value; items = null; renderGallery(root, undefined, embedded); } }),
       sortBtn("featured", "★ Featured"), sortBtn("recent", "Recent"), sortBtn("trending", "Trending"), sortBtn("popular", "Popular")),
     items && !items.length ? h("p", { class: "muted", text: "Nothing shared here yet. Be the first: Share my filter." }) : null,
     ...(items ?? []).map((s) =>
@@ -169,4 +170,15 @@ export function renderGallery(root: HTMLElement, openId?: string): void {
 
 export function resetGallery(): void {
   items = null;
+}
+
+export function setGalleryKind(k: "filter" | "skin"): void {
+  if (kind !== k) {
+    kind = k;
+    items = null;
+  }
+}
+
+export function renderGalleryInto(root: HTMLElement, openId?: string): void {
+  renderGallery(root, openId, true);
 }

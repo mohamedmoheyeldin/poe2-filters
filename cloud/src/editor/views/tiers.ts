@@ -1,137 +1,129 @@
-/** Tier lists: every item NeverSink tiers, in columns per tier. Drag (or tap, then tap a column) to move. */
-import { itemTiers, USER_HIDDEN_TIER } from "../../filter/recipe";
-import { readStyle, type Style } from "../../filter/style";
+/**
+ * Tier Lists: one page per kind of item (Currency, Uniques, ...), columns S..F with coloured
+ * headers, items grouped by category. Drag an item to another column (or tap it, then tap a
+ * column). Ctrl+click an item to see its rule in the Filter Output.
+ */
+import { readStyle } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
-import { moveItem, niceTier, niceType, S, change } from "../state";
-import { refocus } from "./looks";
+import { displayOrder, pageItems, RANK_INFO, RANKS, tierForRank, type Rank, type RankedItem } from "../ranks";
+import { change, moveItem, niceTier, S } from "../state";
+import { explainer } from "../ui";
+import { showRuleOf } from "./output";
 
-let current = "";
+let pageId = "currency";
+let category = "";
 let search = "";
-let picked: { type: string; item: string } | null = null;
+let picked: RankedItem | null = null;
 
-interface Col {
-  tier: string;
-  style: Style;
-  hidden: boolean;
-  items: string[];
+export function openTier(type: string): void {
+  const p = displayOrder().find((x) => x.test(type) && pageItems(x).some((g) => g.type === type));
+  if (p) pageId = p.id;
+  category = type;
 }
 
-function typesWithLists(): { type: string; title: string; section: string }[] {
-  const out: { type: string; title: string; section: string }[] = [];
-  for (const type of S.out.lists.keys()) {
-    const g = S.groups.find((x) => x.type === type);
-    out.push({ type, title: g ? niceType(g) : type, section: (g?.section ?? "Other").replace(/^\[\[\d+\]\]\s*/, "") });
-  }
-  // Same name twice in a section (or same as the section): add what NeverSink calls the list.
-  const dup = out.map((t) => out.filter((x) => x.section === t.section && x.title === t.title).length > 1 || t.title === t.section);
-  out.forEach((t, i) => {
-    if (dup[i]) t.title = `${t.title} · ${t.type.split("->").slice(-1)[0]}`;
-  });
-  return out;
+function moved(it: RankedItem): string | null {
+  if (S.doc.recipe.tiers?.[it.type]?.[it.item] === undefined) return null;
+  return S.baseItemTiers.get(it.type)?.get(it.item) ?? "new";
 }
 
-function columns(type: string): Col[] {
-  const tiers = S.out.lists.get(type) ?? [];
-  const where = itemTiers(tiers);
-  const cols: Col[] = tiers
-    .filter((t) => t.tier !== USER_HIDDEN_TIER)
-    .map((t) => ({ tier: t.tier, style: readStyle(t.blocks[0]), hidden: t.blocks[0].action === "Hide", items: [] }));
-  const hiddenCol: Col = { tier: USER_HIDDEN_TIER, style: { hide: true, text: [150, 150, 150, 255], bg: [20, 20, 20, 200] }, hidden: true, items: [] };
-  cols.push(hiddenCol);
-  for (const [item, tier] of where) (cols.find((c) => c.tier === tier) ?? hiddenCol).items.push(item);
-  for (const c of cols) c.items.sort((a, b) => a.localeCompare(b));
-  return cols;
-}
-
-function moved(type: string, item: string): string | null {
-  const r = S.doc.recipe.tiers?.[type]?.[item];
-  if (r === undefined) return null;
-  return S.baseItemTiers.get(type)?.get(item) ?? "new";
+function dropOn(rank: Rank, it: RankedItem) {
+  const tiers = S.out.lists.get(it.type);
+  if (!tiers) return;
+  moveItem(it.type, it.item, tierForRank(tiers, rank));
 }
 
 export function renderTiers(root: HTMLElement): void {
-  const types = typesWithLists();
-  if (!types.some((t) => t.type === current)) current = (types.find((t) => t.type === "currency") ?? types[0])?.type ?? "";
+  const pages = displayOrder();
+  const page = pages.find((p) => p.id === pageId) ?? pages[0];
+  let groups = pageItems(page);
+  const pageTypes = new Set(groups.map((g) => g.type));
+  if (category && !pageTypes.has(category)) category = "";
+  if (category) groups = groups.filter((g) => g.type === category);
   const q = search.trim().toLowerCase();
+  const changedHere = [...pageTypes].reduce((n, t) => n + Object.keys(S.doc.recipe.tiers?.[t] ?? {}).length, 0);
+  const changedAll = Object.values(S.doc.recipe.tiers ?? {}).reduce((n, m) => n + Object.keys(m).length, 0);
 
-  // Find any item across all lists.
-  const hits: { type: string; item: string; tier: string }[] = [];
-  if (q.length >= 2) {
-    for (const [type, tiers] of S.out.lists) for (const [item, tier] of itemTiers(tiers)) if (item.toLowerCase().includes(q)) hits.push({ type, item, tier });
+  // Find the example label look of each rank (first list of the page that has it).
+  const rankStyle = new Map<Rank, ReturnType<typeof readStyle>>();
+  for (const g of pageItems(page)) {
+    const tiers = S.out.lists.get(g.type) ?? [];
+    for (const it of g.items) {
+      if (rankStyle.has(it.rank)) continue;
+      const t = tiers.find((x) => x.tier === it.tier);
+      if (t) rankStyle.set(it.rank, readStyle(t.blocks[0]));
+    }
   }
 
-  const bySection = new Map<string, typeof types>();
-  for (const t of types) bySection.set(t.section, [...(bySection.get(t.section) ?? []), t]);
-  const changedCount = (type: string) => Object.keys(S.doc.recipe.tiers?.[type] ?? {}).length;
-
-  const side = h("nav", { class: "side" },
-    h("input", { type: "search", placeholder: "Find an item (e.g. Divine)…", value: search, oninput: (e: Event) => { search = (e.target as HTMLInputElement).value; renderTiers(root); refocus(root, ".side input"); } }),
-    q.length >= 2
-      ? h("div", { class: "hits" }, hits.length ? null : h("p", { class: "muted small", text: "Nothing found." }),
-          ...hits.slice(0, 40).map((x) => h("button", { class: "side-item", onclick: () => { current = x.type; search = ""; renderTiers(root); } },
-            h("span", { text: x.item }), h("small", { class: "muted", text: ` ${types.find((t) => t.type === x.type)?.title ?? x.type} · ${niceTier(x.tier)}` }))))
-      : null,
-    ...[...bySection].map(([sec, list]) =>
-      h("div", { class: "side-group" }, h("div", { class: "side-head", text: sec }),
-        ...list.map((t) => h("button", { class: `side-item${t.type === current ? " on" : ""}`, onclick: () => { current = t.type; picked = null; renderTiers(root); window.scrollTo(0, 0); } },
-          h("span", { text: t.title }), changedCount(t.type) ? h("b", { class: "badge", text: String(changedCount(t.type)) }) : null)))),
-  );
-
-  const info = types.find((t) => t.type === current);
-  const cols = columns(current);
-  const drop = (tier: string) => (e: DragEvent) => {
-    e.preventDefault();
-    const item = e.dataTransfer?.getData("text/x-item");
-    if (item) moveItem(current, item, tier);
+  const rankBox = (rank: Rank) => {
+    const info = RANK_INFO[rank];
+    const cats = groups
+      .map((g) => ({ ...g, items: g.items.filter((i) => i.rank === rank && (!q || i.item.toLowerCase().includes(q))).sort((a, b) => a.item.localeCompare(b.item)) }))
+      .filter((g) => g.items.length);
+    const count = cats.reduce((n, g) => n + g.items.length, 0);
+    const style = rankStyle.get(rank);
+    return h("div", {
+      class: `rank rank-${rank.toLowerCase()}${picked ? " can-drop" : ""}`,
+      ondragover: (e: DragEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).classList.add("over"); },
+      ondragleave: (e: DragEvent) => (e.currentTarget as HTMLElement).classList.remove("over"),
+      ondrop: (e: DragEvent) => {
+        e.preventDefault();
+        const raw = e.dataTransfer?.getData("text/x-item");
+        if (raw) dropOn(rank, JSON.parse(raw));
+      },
+      onclick: (e: MouseEvent) => {
+        if (picked && !(e.target as HTMLElement).closest(".ti")) {
+          dropOn(rank, picked);
+          picked = null;
+        }
+      },
+    },
+      h("div", { class: "rank-head" }, h("span", { text: `${info.name} - ${info.color === "visible" ? "Visible" : info.color === "hidden" ? "Hidden" : info.color.charAt(0).toUpperCase() + info.color.slice(1)}` }),
+        h("i", { class: `dot dot-${rank.toLowerCase()}` })),
+      h("div", { class: "rank-sub", text: `${count} item${count === 1 ? "" : "s"} · ${info.note}` }),
+      ...cats.map((g) =>
+        h("div", { class: "cat" },
+          h("div", { class: "cat-title", text: g.title }),
+          ...g.items.map((it) => {
+            const from = moved(it);
+            const tiers = S.out.lists.get(it.type) ?? [];
+            const st = tiers.find((t) => t.tier === it.tier);
+            const look = st ? { ...readStyle(st.blocks[0]), hide: false } : style ?? {};
+            return h("div", {
+              class: `ti${from ? " moved" : ""}${picked?.item === it.item && picked?.type === it.type ? " picked" : ""}`,
+              draggable: true,
+              title: `${it.item} · ${niceTier(it.tier)}${from ? ` (NeverSink: ${niceTier(from)})` : ""}\nDrag to another tier · Ctrl+click: show its rule`,
+              ondragstart: (e: DragEvent) => e.dataTransfer?.setData("text/x-item", JSON.stringify(it)),
+              onclick: (e: MouseEvent) => {
+                if (e.ctrlKey || e.metaKey) return showRuleOf(it.type, it.tier);
+                picked = picked?.item === it.item && picked?.type === it.type ? null : it;
+                renderTiers(root);
+              },
+            },
+              labelEl(it.item, look, { scale: 0.62, icon: false }),
+              from ? h("button", { class: "undo-move", text: "↺", title: "Back to NeverSink's tier", onclick: (e: MouseEvent) => { e.stopPropagation(); change((r) => { delete r.tiers?.[it.type]?.[it.item]; }); } }) : null);
+          }))),
+      count ? null : h("div", { class: "rank-empty", text: picked ? "Tap to move here" : "Nothing here" }));
   };
 
-  const board = h("div", { class: "tier-board" },
-    ...cols.map((c) =>
-      h("div", {
-        class: `tier-col${c.hidden ? " hidden-col" : ""}${picked ? " can-drop" : ""}`,
-        ondragover: (e: DragEvent) => { e.preventDefault(); (e.currentTarget as HTMLElement).classList.add("over"); },
-        ondragleave: (e: DragEvent) => (e.currentTarget as HTMLElement).classList.remove("over"),
-        ondrop: drop(c.tier),
-        onclick: (e: MouseEvent) => {
-          if (picked && !(e.target as HTMLElement).closest(".tier-item")) {
-            moveItem(picked.type, picked.item, c.tier);
-            picked = null;
-          }
-        },
-      },
-        h("div", { class: "tier-head" }, labelEl(niceTier(c.tier), { ...c.style, hide: false }, { scale: 0.8, icon: true }),
-          c.hidden ? h("span", { class: "eye-off", title: "Items here are hidden", text: "hidden" }) : null,
-          h("small", { class: "muted", text: `${c.items.length}` })),
-        h("div", { class: "tier-items" },
-          ...c.items.map((item) => {
-            const from = moved(current, item);
-            return h("div", {
-              class: `tier-item${from ? " moved" : ""}${picked?.item === item ? " picked" : ""}`,
-              draggable: true,
-              title: from ? `Moved by you (NeverSink: ${niceTier(from)})` : "Drag to another tier, or tap and then tap a tier",
-              ondragstart: (e: DragEvent) => e.dataTransfer?.setData("text/x-item", item),
-              onclick: () => { picked = picked?.item === item ? null : { type: current, item }; renderTiers(root); },
-            },
-              labelEl(item, { ...c.style, hide: false }, { scale: 0.72, icon: false }),
-              from ? h("button", { class: "undo-move", text: "↺", title: "Back to NeverSink's tier", onclick: (e: MouseEvent) => { e.stopPropagation(); change((r) => { delete r.tiers?.[current]?.[item]; }); } }) : null);
-          })),
-      )),
-  );
-
-  const body = h("div", { class: "tiers" },
-    h("div", { class: "tiers-head" },
-      h("h2", { text: info?.title ?? "Tier lists" }),
-      h("p", { class: "explain", text: "NeverSink sorts these items into tiers by value. Drag an item to another tier to change how it looks and sounds, or to Hidden by you to hide it. Your moves stay when NeverSink updates the filter." }),
-      picked ? h("p", { class: "banner", text: `Moving “${picked.item}”: tap the tier to put it in.` }) : null,
-      changedCount(current)
-        ? h("button", { class: "danger small-btn", text: `Undo my ${changedCount(current)} move(s) here`, onclick: () => change((r) => { if (r.tiers) delete r.tiers[current]; }) })
-        : null),
-    board);
-  clear(root, h("div", { class: "split" }, side, body));
-}
-
-export function openTier(type: string): void {
-  current = type;
-  search = "";
+  clear(root, h("div", { class: "tiers" },
+    h("div", { class: "page-intro" },
+      h("p", { text: "Drag & drop items to the tier you want. Items keep the tier you give them when NeverSink updates; ↺ puts one back. Ctrl+click an item to see its rule." }),
+      h("div", { class: "intro-btns" },
+        h("button", { text: `Reset changed ${page.name} tiers`, disabled: !changedHere, onclick: () => change((r) => { for (const t of pageTypes) delete r.tiers?.[t]; }) }),
+        h("button", { text: "Reset all changed tiers", disabled: !changedAll, onclick: () => change((r) => { delete r.tiers; }) }))),
+    h("div", { class: "subtabs" }, ...pages.map((p) =>
+      h("button", { class: p.id === page.id ? "on" : "", text: p.name, onclick: () => { pageId = p.id; category = ""; picked = null; renderTiers(root); } }))),
+    explainer(`tiers-${page.id}`, `Tier list: ${page.name}`, page.explain),
+    h("div", { class: "tier-tools" },
+      h("label", { class: "inline" }, h("span", { text: "Category" }),
+        h("select", { onchange: (e: Event) => { category = (e.target as HTMLSelectElement).value; renderTiers(root); } },
+          h("option", { value: "", text: "All", selected: !category }),
+          ...pageItems(page).map((g) => h("option", { value: g.type, text: g.title, selected: g.type === category })))),
+      h("input", { type: "search", class: "search", placeholder: "Search by name…", value: search, oninput: (e: Event) => { search = (e.target as HTMLInputElement).value; renderTiers(root); const i = root.querySelector<HTMLInputElement>(".tier-tools .search"); i?.focus(); i?.setSelectionRange(search.length, search.length); } }),
+      picked ? h("span", { class: "banner slim", text: `Moving “${picked.item}”: tap a tier column.` }) : null),
+    h("div", { class: "rank-board" },
+      ...RANKS.slice(0, 4).map((r) => h("div", { class: "rank-col" }, rankBox(r))),
+      h("div", { class: "rank-col" }, rankBox("D"), rankBox("E"), rankBox("F"))),
+  ));
 }

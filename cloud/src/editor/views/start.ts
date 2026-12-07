@@ -1,5 +1,6 @@
 /** Start: pick the NeverSink base (strictness + style), manage my filters, import and export. */
 import { ago, clear, download, h, modal, toast } from "../dom";
+import { detectBase, diffToRecipe } from "../../filter/diff";
 import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, followed, library, newId, removeLocal, S, setFollowed, type Doc } from "../state";
 
 const LEVEL_NOTES: Record<number, string> = {
@@ -125,11 +126,12 @@ export function renderStart(root: HTMLElement): void {
   clear(root, h("div", { class: "start" }, h("div", { class: "col" }, myFilter, io), h("div", { class: "col" }, mine, follow, notes)));
 }
 
-export function importDialog(): void {
-  const input = h("textarea", { rows: 5, placeholder: "Paste a share code or link here…" });
-  const file = h("input", { type: "file", accept: ".json,application/json" });
+export function importDialog(prefill = ""): void {
+  const input = h("textarea", { rows: 5, value: prefill, placeholder: "Paste a share code, a link, or a whole .filter here…" });
+  const file = h("input", { type: "file", accept: ".filter,.json,application/json,text/plain" });
   const go = async (text: string) => {
     try {
+      if (/^(Show|Hide|Minimal)\b/m.test(text)) return await importFilterText(text);
       const code = /[#&]f=([\w-]+)/.exec(text)?.[1] ?? text.trim();
       const data = code.startsWith("{") ? JSON.parse(code) : await decodeRecipe(code);
       if (!data?.recipe?.base) throw new Error("bad");
@@ -141,6 +143,18 @@ export function importDialog(): void {
     }
   };
   file.addEventListener("change", async () => file.files?.[0] && go(await file.files[0].text()));
-  const box = h("div", {}, h("p", { class: "muted small", text: "A share code or link from someone, or an exported .json file. It opens as a new filter; yours stays as it is." }), input, h("p", {}, file));
+  const box = h("div", {}, h("p", { class: "muted small", text: "A share code or link, an exported .json, or a .filter file made from NeverSink's filter (also from another tool or another site). It opens as a new filter; yours stays as it is." }), input, h("p", {}, file));
   modal("Import a filter", box, [h("button", { class: "primary", text: "Import", onclick: () => go((input as HTMLTextAreaElement).value) })]);
+}
+
+/** A .filter built on NeverSink -> a new editable filter (tier moves, looks, extra rules). */
+async function importFilterText(text: string): Promise<void> {
+  const base = detectBase(text);
+  if (!base) throw new Error("This filter isn't based on NeverSink's (no TYPE line in its header)");
+  const res = await fetch(`/api/editor/base?level=${base.level}&style=${base.style}`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error("Couldn't load the NeverSink filter it's based on");
+  const { recipe, notes } = diffToRecipe(await res.text(), text, base);
+  openDoc({ id: newId(), name: "Imported filter", recipe });
+  document.querySelector(".modal-wrap")?.remove();
+  toast(`Imported: ${changeCount(recipe)} change(s) found. ${notes.join(" ")}`);
 }

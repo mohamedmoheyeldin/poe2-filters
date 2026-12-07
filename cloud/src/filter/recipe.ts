@@ -27,6 +27,10 @@ export interface Recipe {
   /** Look changes per rule: "type|tier" -> style change. */
   styles?: Record<string, Style>;
   rules?: CustomRule[];
+  /** Every label size moved by this much (-10..10), on top of other changes. */
+  fontShift?: number;
+  /** The editor's own choices (game stage, class, label scheme...), so it can show them again. */
+  prefs?: Record<string, string | number | boolean>;
   /** Free text inserted at the very top / bottom of the filter. */
   top?: string;
   bottom?: string;
@@ -186,6 +190,17 @@ export function ruleNodes(rules: CustomRule[] | undefined): Node[] {
   return out;
 }
 
+function shiftFonts(nodes: Node[], shift: number): void {
+  const d = Math.max(-10, Math.min(10, Math.round(shift)));
+  for (const n of nodes) {
+    if (n.kind !== "block") continue;
+    const i = findLine(n, "SetFontSize");
+    if (i < 0) continue;
+    const v = Number(n.lines[i].split(/\s+/)[1]);
+    if (Number.isFinite(v)) n.lines[i] = `SetFontSize ${Math.max(18, Math.min(45, v + d))}`;
+  }
+}
+
 /** Where custom content goes: after NeverSink's header comments, before the first rule. */
 function firstRuleIndex(nodes: Node[]): number {
   const i = nodes.findIndex((n) => n.kind === "block");
@@ -206,6 +221,7 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
   let nodes = parse(base);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyStyles(nodes, recipe.styles, report);
+  if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
 
   const at = firstRuleIndex(nodes);
   const head: Node[] = [

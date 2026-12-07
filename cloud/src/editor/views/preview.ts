@@ -8,6 +8,7 @@ import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
 import { clear, h, toast } from "../dom";
 import { labelEl } from "../label";
 import { niceTier, niceType, S } from "../state";
+import { isCatchAll } from "../ranks";
 
 const GROUNDS: Record<string, [string, string, string]> = {
   Woods: ["#1d2216", "#2c321f", "#12150d"],
@@ -30,6 +31,11 @@ let areaLevel = 80;
 let showHidden = false;
 let cats = new Set(["Currency", "Uniques", "Gold"]);
 let tested: Item | null = null;
+let pile: Item[] = [];
+let pileSize = 15;
+let pileIdentified = false;
+let alwaysBeams = true;
+let glow = true;
 let pasteText = "";
 const textures = new Map<string, string>();
 
@@ -93,12 +99,32 @@ function samples(): Item[] {
     if (!cat) continue;
     const where = itemTiers(tiers);
     for (const t of tiers) {
-      if (t.tier === USER_HIDDEN_TIER || t.tier === "exhide") continue;
+      if (t.tier === USER_HIDDEN_TIER || t.tier === "exhide" || isCatchAll(t)) continue;
       const first = t.items.find((i) => where.get(i) === t.tier);
       if (first) out.push(itemFor(type, first));
     }
   }
   return out.slice(0, 80);
+}
+
+/** A random pile of drops from everything the filter tiers (more low tiers than high ones). */
+function randomPile(): Item[] {
+  const all: { type: string; item: string; weight: number }[] = [];
+  for (const [type, tiers] of S.out.lists) {
+    tiers.forEach((t, i) => { if (!isCatchAll(t)) t.items.forEach((item) => all.push({ type, item, weight: 1 + i * 2 })); });
+  }
+  const total = all.reduce((n, x) => n + x.weight, 0);
+  const out: Item[] = [];
+  for (let k = 0; k < pileSize && all.length; k++) {
+    let r = Math.random() * total;
+    const pick = all.find((x) => (r -= x.weight) <= 0) ?? all[0];
+    const it = itemFor(pick.type, pick.item);
+    if (it.rarity !== "Unique" && /^(leveling|rr|ut|endgame|exotic)/.test(pick.type)) it.rarity = (["Normal", "Magic", "Rare"] as const)[Math.floor(Math.random() * 3)];
+    it.identified = pileIdentified && it.rarity !== "Normal";
+    it.stackSize = /currency/.test(pick.type) ? 1 + Math.floor(Math.random() * 3) : 1;
+    out.push(it);
+  }
+  return out;
 }
 
 function library(): Item[] {
@@ -139,12 +165,12 @@ function verdict(item: Item, root: HTMLElement): HTMLElement {
 }
 
 export function renderPreview(root: HTMLElement): void {
-  const items = [...samples(), ...library()];
-  const floor = h("div", { class: "ground big", style: { backgroundImage: `url(${texture(ground)})` } },
+  const items = [...samples(), ...library(), ...pile];
+  const floor = h("div", { class: `ground big${glow ? " glow" : ""}`, style: { backgroundImage: `url(${texture(ground)})` } },
     ...items.map((it) => {
       const res = evaluate(S.out.nodes, { ...it, areaLevel });
       return labelEl(it.baseType, res.style, {
-        beam: true, showHidden, title: res.style.hide ? "Hidden by the filter" : "Click to test this item",
+        beam: alwaysBeams || !res.style.effect?.temp, showHidden, title: res.style.hide ? "Hidden by the filter" : "Click to test this item",
         onClick: () => { tested = it; renderPreview(root); document.getElementById("tester")?.scrollIntoView({ behavior: "smooth" }); },
       });
     }));
@@ -190,6 +216,26 @@ export function renderPreview(root: HTMLElement): void {
       h("div", { class: "grounds" }, ...Object.keys(GROUNDS).map((gname) =>
         h("button", { class: `ground-pick${gname === ground ? " on" : ""}`, title: gname, style: { backgroundImage: `url(${texture(gname)})` }, onclick: () => { ground = gname; renderPreview(root); } }, h("span", { text: gname }))))),
     floor,
+    h("div", { class: "chk-row" },
+      h("label", { class: "chk" }, h("input", { type: "checkbox", checked: alwaysBeams, onchange: (e: Event) => { alwaysBeams = (e.target as HTMLInputElement).checked; renderPreview(root); } }), h("span", { text: "Always show beams" })),
+      h("label", { class: "chk" }, h("input", { type: "checkbox", checked: glow, onchange: (e: Event) => { glow = (e.target as HTMLInputElement).checked; renderPreview(root); } }), h("span", { text: "Label glow on hover" }))),
+    h("section", { class: "panel" },
+      h("h3", { text: "Random loot" }),
+      h("p", { class: "muted", text: "Drop a random pile of items to see how your filter handles a real map." }),
+      h("div", { class: "row" },
+        h("label", { class: "field inline" }, h("span", { text: "Size" }), h("input", { type: "number", min: "1", max: "60", value: String(pileSize), onchange: (e: Event) => { pileSize = Math.max(1, Math.min(60, Number((e.target as HTMLInputElement).value) || 10)); } })),
+        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: pileIdentified, onchange: (e: Event) => { pileIdentified = (e.target as HTMLInputElement).checked; } }), h("span", { text: "Include identified" })),
+        h("button", { class: "primary", text: "Generate loot pile", onclick: () => { pile = randomPile(); renderPreview(root); } }),
+        pile.length ? h("button", { text: "Clear pile", onclick: () => { pile = []; renderPreview(root); } }) : null)),
     lib.length ? h("p", { class: "muted small" }, `${lib.length} of your own items are on the ground. `, h("button", { class: "link", text: "Clear my items", onclick: () => { saveLibrary([]); renderPreview(root); } })) : null,
     tester));
+}
+
+/** Ctrl+V anywhere with an item copied in game: test it on the Preview tab. */
+export function testPasted(text: string): boolean {
+  const it = parseCopiedItem(text, allBases(), areaLevel);
+  if (!it) return false;
+  tested = it;
+  pasteText = text;
+  return true;
 }
