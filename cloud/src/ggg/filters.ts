@@ -6,6 +6,7 @@ export interface AccountFilter {
   id: string;
   filter_name: string;
   realm?: string;
+  version?: string | null;
 }
 
 export interface FilterResult {
@@ -35,7 +36,7 @@ export async function listFilters(env: Env, deps: Deps, token: string): Promise<
     token,
     policyKey: "item-filter",
   });
-  return (r.body.filters ?? []).map((f) => ({ id: String(f.id), filter_name: f.filter_name, realm: f.realm }));
+  return (r.body.filters ?? []).map((f) => ({ id: String(f.id), filter_name: f.filter_name, realm: f.realm, version: f.version ?? null }));
 }
 
 export async function createFilter(

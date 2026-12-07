@@ -195,6 +195,33 @@ function render() {
   renderSelected();
 }
 
+async function loadAccountFilters() {
+  const list = $("account-filters");
+  let data;
+  try {
+    data = await api("/api/account-filters");
+  } catch {
+    return;
+  }
+  list.replaceChildren();
+  if (!data.filters.length) {
+    list.append(el("li", { class: "muted" }, data.seen_at ? "No PoE2 filters on your account yet." : "Not synced yet. Pick filters and Save; they show up here after the first sync."));
+    return;
+  }
+  for (const f of data.filters) {
+    list.append(
+      el("li", {},
+        el("span", { class: "fname" }, f.name),
+        el("span", { class: "fmeta" }, f.version ? `version ${f.version}` : ""),
+        el("span", { class: `ftag ${f.managed ? "managed" : "yours"}` }, f.managed ? "Kept up to date here" : "Yours, not touched"),
+      ),
+    );
+  }
+  $("account-filters-info").textContent =
+    `The item filters on your account as of the last sync (${new Date(data.seen_at * 1000).toLocaleString()}). ` +
+    "Each filter is uploaded once and then updated in place, never duplicated.";
+}
+
 async function loadSelections() {
   const s = await api("/api/selections");
   status = new Map(s.selections.map((x) => [x.filter_key, x]));
@@ -281,6 +308,7 @@ async function init() {
   }
   catalog = await api("/api/catalog");
   await loadSelections();
+  loadAccountFilters();
   $("loading").hidden = true;
   $("signed-in").hidden = false;
   render();

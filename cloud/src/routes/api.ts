@@ -40,6 +40,8 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       return me(env, auth);
     case "GET /api/selections":
       return getSelections(env, auth);
+    case "GET /api/account-filters":
+      return accountFilters(env, auth);
     case "PUT /api/selections":
       return putSelections(req, env, deps, auth);
     case "PATCH /api/settings":
@@ -85,6 +87,21 @@ async function me(env: Env, auth: Auth): Promise<Response> {
     session: auth.kind,
     ...demoInfo(env),
     ...(auth.kind === "web" ? { csrf: await csrfToken(env, auth.rawToken) } : {}),
+  });
+}
+
+/** PoE2 filters on the account as of the last sync (no GGG call). `managed`: kept up to date by us. */
+async function accountFilters(env: Env, auth: Auth): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT a.id, a.filter_name, a.version, a.seen_at,
+            EXISTS (SELECT 1 FROM selections s WHERE s.account_uuid = a.account_uuid AND s.ggg_filter_id = a.id) AS managed
+     FROM account_filters a WHERE a.account_uuid = ? ORDER BY a.filter_name`,
+  )
+    .bind(auth.accountUuid)
+    .all<{ id: string; filter_name: string; version: string | null; seen_at: number; managed: number }>();
+  return json({
+    seen_at: rows.results.reduce((m, r) => Math.max(m, r.seen_at), 0) || null,
+    filters: rows.results.map((r) => ({ id: r.id, name: r.filter_name, version: r.version, managed: !!r.managed })),
   });
 }
 

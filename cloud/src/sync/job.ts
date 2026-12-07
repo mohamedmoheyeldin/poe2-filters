@@ -76,6 +76,23 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
     return onError(env, deps, uuid, e, attempts, "list");
   }
 
+  // Remember what's on the account (PoE2 only) for the dashboard; updated below as we upload.
+  const seenAt = nowSec(deps);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM account_filters WHERE account_uuid = ?").bind(uuid),
+    ...account
+      .filter((f) => (f.realm ?? "poe2") === "poe2")
+      .map((f) =>
+        env.DB.prepare("INSERT INTO account_filters (account_uuid, id, filter_name, version, seen_at) VALUES (?, ?, ?, ?, ?)")
+          .bind(uuid, f.id, f.filter_name, f.version ?? null, seenAt),
+      ),
+  ]);
+  const remember = (id: string, name: string, version: string) =>
+    env.DB.prepare(
+      `INSERT INTO account_filters (account_uuid, id, filter_name, version, seen_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(account_uuid, id) DO UPDATE SET filter_name = excluded.filter_name, version = excluded.version, seen_at = excluded.seen_at`,
+    ).bind(uuid, id, name, version, nowSec(deps)).run();
+
   const cap = await filterCap(env);
   const actions = plan(selections, account, entries, cap);
   let updated = 0;
@@ -129,6 +146,8 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
         });
         updated++;
       }
+      const finalId = result.id || (a.kind === "create" ? "" : a.id);
+      if (finalId) await remember(finalId, sel.display_name, version);
       const warning = result.valid === false ? "Warning: GGG reports this filter as not valid for the current game version." : null;
       await setSel(
         "ggg_filter_id = ?, uploaded_sha = ?, uploaded_at = ?, last_error = ?",
@@ -148,6 +167,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
         return { kind: "done", summary: "sign-in rejected" };
       }
       if (e.status === 404 && a.kind !== "create") {
+        await env.DB.prepare("DELETE FROM account_filters WHERE account_uuid = ? AND id = ?").bind(uuid, a.id).run();
         // Deleted on the website meanwhile: forget the ID, create it on the next run.
         await setSel("ggg_filter_id = NULL, last_error = ?", "This filter was removed from your account; it will be re-created.");
         needsAnotherRun = true;

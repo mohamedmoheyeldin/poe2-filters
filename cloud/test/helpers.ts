@@ -44,7 +44,7 @@ export interface World {
 
 export async function resetStorage(env: Env): Promise<void> {
   await env.DB.batch(
-    ["selections", "tokens", "sessions", "oauth_states", "device_codes", "releases", "meta", "users"].map((t) =>
+    ["account_filters", "selections", "tokens", "sessions", "oauth_states", "device_codes", "releases", "meta", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t}`),
     ),
   );

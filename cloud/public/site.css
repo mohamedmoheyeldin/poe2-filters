@@ -198,3 +198,13 @@ header.top { flex-wrap: wrap; padding-left: clamp(12px, 4vw, 48px); padding-righ
 
 /* the old picker rule gave .level a margin; tiles in a grid don't need it */
 .tile.level { margin: 0; }
+
+/* "On your Path of Exile account" */
+.account-filters { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.account-filters li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border: 1px solid var(--line); background: #110f0c; }
+.account-filters .fname { font-weight: 600; color: var(--text); }
+.account-filters .fmeta { color: var(--muted); font-size: 14px; }
+.account-filters .ftag { margin-left: auto; font-size: 13px; font-variant: small-caps; letter-spacing: .04em; }
+.account-filters .ftag.managed { color: var(--green); }
+.account-filters .ftag.yours { color: var(--muted); }

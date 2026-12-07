@@ -26,6 +26,8 @@ export type Action =
   | { kind: "cap"; key: string }
   | { kind: "gone"; key: string }; // filter no longer in NeverSink's repo
 
+const isPoe2 = (f: AccountFilter) => (f.realm ?? "poe2") === "poe2";
+
 export function plan(
   selections: SelectionRow[],
   account: AccountFilter[],
@@ -51,8 +53,10 @@ export function plan(
       else actions.push({ kind: "update", key: s.filter_key, id: s.ggg_filter_id, rename });
       continue;
     }
-    if (!s.ggg_filter_id) {
-      const same = account.find((f) => f.filter_name === s.display_name && !claimed.has(f.id));
+    {
+      // Reuse a PoE2 filter with the same name instead of making a second one (also when our
+      // old one was deleted and the player made one with that name). Never a PoE1 filter.
+      const same = account.find((f) => f.filter_name === s.display_name && isPoe2(f) && !claimed.has(f.id));
       if (same) {
         claimed.add(same.id);
         actions.push({ kind: "adopt", key: s.filter_key, id: same.id });
