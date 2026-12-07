@@ -6,11 +6,17 @@ fix the page, not the rule. Changing a rule needs Mohamed's OK, and goes here fi
 
 ## Tokens
 
-Every value below lives in one file: [`cloud/public/tokens.css`](../cloud/public/tokens.css) (`--p2-*`:
-fonts, type scale, colours and their roles, spacing, radii, control sizes, motion). It's served at
-`/tokens.css` for the editor and the plain pages, and imported into the React pages' build, where
-`web/src/styles/poe2-theme.css` maps Tailwind's names onto it. The editor's `editor.css` and
-`site.css` read the same variables. Change a value there, never in a page.
+Every value below comes from the design tokens in [`design/tokens/`](../design/tokens) (W3C Design
+Tokens format: primitive, semantic and component tiers). `node design/build-tokens.mjs` turns them
+into [`cloud/public/tokens.css`](../cloud/public/tokens.css) (`--p2-*`: fonts, type scale, colours
+and their roles, spacing, radii, control sizes, motion) and `ui/tokens.css` for the desktop app.
+`tokens.css` is served at `/tokens.css` for the editor and the plain pages, and imported into the
+React pages' build, where `web/src/styles/poe2-theme.css` maps Tailwind's names onto it. Change a
+value in the JSON, never in a page or in the generated CSS. CI fails if the CSS is out of date or a
+text colour drops below its contrast minimum.
+
+The full design system (principles, colour, type, layout, flows, brand, print, the app) is in
+[`docs/design-system/`](design-system/README.md); the living reference is `/design`.
 
 React pages build with three shared pieces in `web/src/components/site-shell.tsx`: `PageHeader`
 (the title band, also on the home page), `Section` (a full-width section with its h2 and lead), `Panel`
@@ -67,5 +73,10 @@ game art or game audio without permission.
 ## Preview scene
 
 One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in the editor
-through `/embed/preview`): pile layout (default) or stacked rows, beams, minimap, Hold Alt,
-options under the scene, ground tiles under the options.
+through `/embed/preview`): pile layout (default, labels clustered around the player like the
+game) or stacked rows (always on phones), beams, minimap, Hold Alt. The scene is one framed unit:
+lit, painted ground (`cloud/src/filter/ground.ts`, a height map lit from the top left plus drawn
+debris) seen at the game's camera angle, lantern light around our own hooded exile, drifting mist,
+motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
+it, one bar: area tiles on the left, option chips on the right. Motion stops for
+prefers-reduced-motion.

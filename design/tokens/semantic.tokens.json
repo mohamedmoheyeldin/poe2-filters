@@ -1,0 +1,295 @@
+{
+  "$description": "Tier 2, semantic: what a value is for. Pages and components use these. Each one points at a primitive.",
+  "$extensions": {
+    "com.poe2filters": {
+      "contrast": [
+        ["role.text", "role.bg", 4.5, "Headings on the page"],
+        ["role.text", "role.surface", 4.5, "Headings in a box"],
+        ["role.text-2", "role.bg", 4.5, "Body text on the page"],
+        ["role.text-2", "role.surface", 4.5, "Body text in a box"],
+        ["role.text-2", "role.raised", 4.5, "Body text on a raised control"],
+        ["role.text-3", "role.bg", 4.5, "Leads and hints on the page"],
+        ["role.text-3", "role.surface", 4.5, "Leads and hints in a box"],
+        ["role.brand-text", "role.bg", 4.5, "Links on the page"],
+        ["role.brand-text", "role.surface", 4.5, "Links in a box"],
+        ["role.kicker", "role.bg", 3, "Kicker (caps, display face)"],
+        ["role.on-brand", "role.brand-solid", 4.5, "Primary button label", "Known issue: 4.42:1. Planned fix: dark text on gold (6.1:1), see docs/design-system/color.md"],
+        ["role.on-brand", "role.brand-solid-hover", 4.5, "Primary button label, hover", "Known issue: 3.11:1. Fixed by the same change as the resting button"],
+        ["role.focus", "role.bg", 3, "Focus ring against the page"],
+        ["role.line-strong", "role.surface", 1.5, "Control border (decorative minimum)"],
+        ["status.error-text", "role.surface", 4.5, "Error message"],
+        ["status.success-text", "role.surface", 4.5, "Success message"],
+        ["status.warning", "role.surface", 4.5, "Warning text"],
+        ["neversink.neversink", "role.surface", 4.5, "NEVERSINK tag"],
+        ["code.rule", "role.surface", 4.5, "Filter text"],
+        ["code.comment", "role.surface", 3, "Filter comments (secondary)"],
+        ["code.string", "role.surface", 4.5, "Filter strings"],
+        ["code.number", "role.surface", 4.5, "Filter numbers"],
+        ["code.minimal", "role.surface", 4.5, "Filter Minimal keyword"]
+      ]
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "body": {"$value": "{typeface.inter}", "$description": "All interface text."},
+    "display": {"$value": "{typeface.cinzel}", "$description": "Titles and headings."},
+    "label": {
+      "$value": "{typeface.alegreya}",
+      "$description": "In-game item labels in previews only. Never interface text."
+    },
+    "mono": {"$value": "{typeface.mono}", "$description": "Filter text."}
+  },
+  "fs": {
+    "$type": "dimension",
+    "$description": "Font sizes by role.",
+    "hero": {"$value": "{size.48}", "$description": "Home hero title."},
+    "title": {"$value": "{size.36}", "$description": "h1: one per page."},
+    "h2": {"$value": "{size.24}", "$description": "Section heading."},
+    "h3": {"$value": "{size.20}", "$description": "Box heading."},
+    "h4": {"$value": "{size.18}", "$description": "Small box heading."},
+    "body": {"$value": "{size.18}", "$description": "Every paragraph, list and lead line."},
+    "ui": {"$value": "{size.16}", "$description": "Buttons, tabs, inputs, menus, toolbars."},
+    "hint": {"$value": "{size.14}", "$description": "Hints, captions, fine print, tags."},
+    "kicker": {"$value": "{size.12}", "$description": "Small caps line above a heading."},
+    "code": {"$value": "{size.14}", "$description": "Filter text."}
+  },
+  "lh": {
+    "$type": "number",
+    "title": {"$value": "{leading.tight}"},
+    "heading": {"$value": "{leading.snug}"},
+    "body": {"$value": "{leading.relaxed}"},
+    "ui": {"$value": "{leading.normal}"}
+  },
+  "fw": {
+    "$type": "fontWeight",
+    "heading": {"$value": "{weight.medium}"},
+    "button": {"$value": "{weight.semibold}"},
+    "strong": {"$value": "{weight.semibold}"}
+  },
+  "track": {
+    "$type": "dimension",
+    "heading": {"$value": "{tracking.wide}"},
+    "kicker": {"$value": "{tracking.caps}"}
+  },
+  "type": {
+    "$description": "Whole text styles. Each becomes a CSS font shorthand (--p2-type-body) for plain CSS such as the editor, print and the app.",
+    "hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{fs.hero}",
+        "fontWeight": "{fw.heading}",
+        "lineHeight": "{lh.title}",
+        "letterSpacing": "{track.heading}"
+      },
+      "$description": "Home hero title."
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{fs.title}",
+        "fontWeight": "{fw.heading}",
+        "lineHeight": "{lh.title}",
+        "letterSpacing": "{track.heading}"
+      },
+      "$description": "Page title (h1)."
+    },
+    "h2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{fs.h2}",
+        "fontWeight": "{fw.heading}",
+        "lineHeight": "{lh.heading}"
+      },
+      "$description": "Section heading."
+    },
+    "h3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{fs.h3}",
+        "fontWeight": "{fw.heading}",
+        "lineHeight": "{lh.heading}"
+      },
+      "$description": "Box heading."
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {"fontFamily": "{font.body}", "fontSize": "{fs.body}", "fontWeight": 400, "lineHeight": "{lh.body}"},
+      "$description": "Body text."
+    },
+    "ui": {
+      "$type": "typography",
+      "$value": {"fontFamily": "{font.body}", "fontSize": "{fs.ui}", "fontWeight": 400, "lineHeight": "{lh.ui}"},
+      "$description": "Controls."
+    },
+    "button": {
+      "$type": "typography",
+      "$value": {"fontFamily": "{font.body}", "fontSize": "{fs.ui}", "fontWeight": "{fw.button}", "lineHeight": "{lh.ui}"},
+      "$description": "Button labels."
+    },
+    "hint": {
+      "$type": "typography",
+      "$value": {"fontFamily": "{font.body}", "fontSize": "{fs.hint}", "fontWeight": 400, "lineHeight": "{lh.ui}"},
+      "$description": "Fine print."
+    },
+    "kicker": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{fs.kicker}",
+        "fontWeight": "{fw.heading}",
+        "lineHeight": "{lh.ui}",
+        "letterSpacing": "{track.kicker}"
+      },
+      "$description": "Kicker, set in caps."
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {"fontFamily": "{font.mono}", "fontSize": "{fs.code}", "fontWeight": 400, "lineHeight": "{lh.body}"},
+      "$description": "Filter text."
+    }
+  },
+  "role": {
+    "$type": "color",
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "$description": "Colour roles. Use these in pages, never a ramp step.",
+    "bg": {"$value": "{color.neutral.950}", "$description": "The page."},
+    "surface": {"$value": "{color.neutral.900}", "$description": "Boxes, cards, bars."},
+    "raised": {"$value": "{color.neutral.800}", "$description": "Hover, inputs on a surface."},
+    "line": {"$value": "{color.neutral.800}", "$description": "Box borders, dividers."},
+    "line-strong": {"$value": "{color.neutral.700}", "$description": "Control borders, hover borders."},
+    "text": {"$value": "{color.neutral.50}", "$description": "Headings, strong text."},
+    "text-2": {"$value": "{color.neutral.300}", "$description": "Body text."},
+    "text-3": {"$value": "{color.neutral.400}", "$description": "Leads, hints, muted."},
+    "brand": {"$value": "{color.brand.500}", "$description": "Selected borders."},
+    "brand-solid": {"$value": "{color.brand.600}", "$description": "Primary buttons."},
+    "brand-solid-hover": {"$value": "{color.brand.500}", "$description": "Primary buttons, hover."},
+    "brand-text": {"$value": "{color.brand.300}", "$description": "Links, active tabs."},
+    "kicker": {"$value": "{color.brand.400}", "$description": "Kicker line."},
+    "on-brand": {"$value": "{color.white}", "$description": "Text on primary buttons."},
+    "focus": {"$value": "{color.brand.400}", "$description": "Focus rings."}
+  },
+  "status": {
+    "$type": "color",
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "$description": "Only for success, warnings and errors. Always paired with an icon or words, never colour alone.",
+    "success": {"$value": "{color.green.500}"},
+    "warning": {"$value": "{color.amber.500}"},
+    "error": {"$value": "{color.red.500}"},
+    "error-text": {"$value": "{color.red.300}", "$description": "Error text on dark layers."},
+    "success-text": {"$value": "{color.green.400}", "$description": "Success text on dark layers."}
+  },
+  "code": {
+    "$type": "color",
+    "$description": "Filter text colours (Filter Output and every code view).",
+    "comment": {"$value": {"colorSpace": "srgb", "components": [0.4902, 0.4549, 0.4], "hex": "#7d7466"}},
+    "rule": {
+      "$value": {"colorSpace": "srgb", "components": [0.902, 0.8627, 0.7961], "hex": "#e6dccb"},
+      "$description": "Conditions and actions."
+    },
+    "show": {"$value": "{status.success-text}"},
+    "hide": {"$value": "{status.error-text}"},
+    "minimal": {"$value": "{color.amber.300}"},
+    "string": {"$value": "{color.sky.300}"},
+    "number": {"$value": "{color.violet.300}"},
+    "op": {"$value": "{role.text-3}"},
+    "mine": {
+      "$value": {"colorSpace": "srgb", "components": [0.8392, 0.6667, 0.3608], "alpha": 0.1, "hex": "#d6aa5c"},
+      "$description": "Highlight for the player's own lines."
+    },
+    "jump": {
+      "$value": {"colorSpace": "srgb", "components": [0.9412, 0.7843, 0.3922], "alpha": 0.28, "hex": "#f0c864"},
+      "$description": "Highlight for a jumped-to line."
+    }
+  },
+  "neversink": {
+    "$type": "color",
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "$description": "The NEVERSINK tag on NeverSink's own filters: his name, in a colour of its own. Never reuse it.",
+    "neversink": {"$value": "{color.sky.400}", "$description": "The tag text and border."},
+    "neversink-bg": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.7686, 0.9098], "alpha": 0.12, "hex": "#7cc4e8"}}
+  },
+  "effect": {
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "selected-glow": {
+      "$type": "shadow",
+      "$description": "The chosen picture card.",
+      "$value": [
+        {
+          "color": "{role.brand}",
+          "offsetX": {"value": 0, "unit": "px"},
+          "offsetY": {"value": 0, "unit": "px"},
+          "blur": {"value": 0, "unit": "px"},
+          "spread": {"value": 1, "unit": "px"},
+          "inset": true
+        },
+        {
+          "color": {"colorSpace": "srgb", "components": [0.7882, 0.6275, 0.3451], "alpha": 0.25, "hex": "#c9a058"},
+          "offsetX": {"value": 0, "unit": "px"},
+          "offsetY": {"value": 0, "unit": "px"},
+          "blur": {"value": 22, "unit": "px"},
+          "spread": {"value": 0, "unit": "px"}
+        }
+      ]
+    },
+    "hero-glow": {
+      "$type": "gradient",
+      "$description": "Warm light from above, behind page titles.",
+      "$value": [
+        {
+          "color": {"colorSpace": "srgb", "components": [0.7098, 0.5451, 0.2745], "alpha": 0.16, "hex": "#b58b46"},
+          "position": 0
+        },
+        {"color": {"colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0, "hex": "#000000"}, "position": 0.6}
+      ],
+      "$extensions": {
+        "com.poe2filters": {"radial": "ellipse at top"}
+      }
+    },
+    "shadow-pop": {
+      "$type": "shadow",
+      "$description": "Menus and dialogs.",
+      "$value": {
+        "color": {"colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.55, "hex": "#000000"},
+        "offsetX": {"value": 0, "unit": "px"},
+        "offsetY": {"value": 12, "unit": "px"},
+        "blur": {"value": 32, "unit": "px"},
+        "spread": {"value": 0, "unit": "px"}
+      }
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "gutter": {"$value": "{space.4}", "$description": "Page side padding on phones."},
+    "gutter-wide": {"$value": "{space.8}", "$description": "Page side padding from 768px."},
+    "section-y": {"$value": "{space.12}", "$description": "Padding above and below a section."},
+    "border": {"$value": {"value": 1, "unit": "px"}, "$description": "Every border."}
+  },
+  "radius": {
+    "$type": "dimension",
+    "panel": {"$value": "{corner.lg}", "$description": "Boxes, cards, picture cards."},
+    "control": {"$value": "{corner.md}", "$description": "Buttons, inputs, tabs."},
+    "pill": {"$value": "{corner.full}", "$description": "Badges, avatars."}
+  },
+  "motion": {
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "duration": {"$value": "{duration.fast}", "$description": "Every UI transition."},
+    "ease": {"$value": "{easing.standard}"}
+  }
+}

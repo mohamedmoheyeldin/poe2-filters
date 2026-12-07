@@ -1,18 +1,20 @@
 /* Dark stone, worn gold and serif small caps: the feel of the PoE2 menus, CSS only. */
 :root {
-  --bg: #0a0908;
-  --stone: #15120f;
-  --stone-2: #1d1914;
-  --gold: #c8a96a;
-  --gold-hi: #f0d79a;
-  --gold-dim: #6e5a38;
-  --text: #d6ccb9;
-  --muted: #a99d89;
-  --faint: #857a6b;
-  --red: #b2382b;
-  --green: #7fae5a;
-  --serif-title: "Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  /* Every value comes from the design tokens (ui/tokens.css, generated from design/tokens/;
+     the app's own tier is "app" in component.tokens.json). Change a value there, not here. */
+  --bg: var(--p2-app-bg);
+  --stone: var(--p2-app-stone);
+  --stone-2: var(--p2-app-stone-2);
+  --gold: var(--p2-app-gold);
+  --gold-hi: var(--p2-app-gold-hi);
+  --gold-dim: var(--p2-app-gold-dim);
+  --text: var(--p2-app-text);
+  --muted: var(--p2-app-muted);
+  --faint: var(--p2-app-faint);
+  --red: var(--p2-app-red);
+  --green: var(--p2-app-green);
+  --serif-title: var(--p2-app-serif-title);
+  --serif: var(--p2-app-serif);
 }
 
 * { box-sizing: border-box; }
