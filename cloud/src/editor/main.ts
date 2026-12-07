@@ -81,7 +81,7 @@ function render(): void {
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".ed-nav a[data-tab]")) a.classList.toggle("on", a.dataset.tab === tab);
   const root = $("#view");
   switch (tab) {
-    case "presets": renderPresets(root); break;
+    case "presets": renderPresets(root, arg); break;
     case "rules": if (arg) openLooks(arg); renderLooks(root); break;
     case "tiers": if (arg) openTier(arg); renderTiers(root); break;
     case "custom": renderRules(root); break;
@@ -301,6 +301,13 @@ function shell(): void {
   applyDockSide();
   $("#dock").classList.toggle("open", dockOpen);
   window.addEventListener("poe2f:output", (e) => openDock((e as CustomEvent<number>).detail));
+  // The Presets "Save" step's buttons.
+  window.addEventListener("poe2f:save", async () => {
+    if (!folderSupported()) return saveFile();
+    if (!(await savedFolder())) { try { await pickFolder(); } catch { return; } }
+    await saveFile();
+  });
+  window.addEventListener("poe2f:export", () => exportFilterSettings());
 
   document.addEventListener("keydown", (e) => {
     const typing = (e.target as HTMLElement).matches("input, textarea, select");
