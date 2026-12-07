@@ -23,6 +23,8 @@ import { api, ApiError } from "@/lib/api";
 import { savedPublisher, type SavedPublisher } from "@/lib/publisher";
 import { previewFromText } from "@/lib/preview";
 import { suggest, type Field, type Published } from "@/lib/autofill";
+import { CommunityUpdate } from "@/components/poe2/community-update";
+import { UpdatePolicyChoice, type UpdatePolicy } from "@/components/poe2/update-policy";
 
 interface Draft {
   id: string;
@@ -30,6 +32,8 @@ interface Draft {
   recipe: Recipe;
   forkOf?: string;
   publishedId?: string;
+  /** Set when updating another player's filter (opened from its page with "Update this filter"). */
+  updateOf?: { id: string; name: string; version: string };
 }
 const LS = "poe2f.editor.current";
 /** /publish?module=1: a module from the editor's Advanced tab instead of the whole filter. */
@@ -50,6 +54,12 @@ type Outcome =
   | { kind: "near"; message: string; similar: { id: string; name: string; author: string }[] };
 
 export default function Publish() {
+  const [draft] = useState<Draft | null>(readDraft);
+  if (draft?.updateOf && !isModule) return <CommunityUpdate draft={draft as Draft & { updateOf: NonNullable<Draft["updateOf"]> }} storageKey={LS} />;
+  return <PublishOwn />;
+}
+
+function PublishOwn() {
   const [pub, setPub] = useState<SavedPublisher | null>(savedPublisher);
   const [fresh, setFresh] = useState(false);
   const [token, setToken] = useState<string | null>(null);
@@ -76,6 +86,7 @@ export default function Publish() {
   const [touched, setTouched] = useState<Set<Field>>(() => new Set());
   const [published, setPublished] = useState<(Published & { recipe?: Recipe | null }) | null | undefined>(draft?.publishedId ? undefined : null);
   const [out, setOut] = useState<Outcome>({ kind: "none" });
+  const [policy, setPolicy] = useState<UpdatePolicy>("owner");
 
   useEffect(() => {
     if (draft) {
@@ -90,7 +101,10 @@ export default function Publish() {
       if (draft.publishedId) {
         fetch(`/api/filters/${encodeURIComponent(draft.publishedId)}`, { credentials: "same-origin" })
           .then((r) => (r.ok ? r.json() : null))
-          .then((d) => setPublished(d ?? null))
+          .then((d) => {
+            setPublished(d ?? null);
+            if (d?.updatePolicy) setPolicy(d.updatePolicy);
+          })
           .catch(() => setPublished(null));
       }
     }
@@ -131,7 +145,7 @@ export default function Publish() {
     try {
       const r = await api<{ manifest: { id: string } }>("/api/publish", {
         method: "POST",
-        body: { filterId: draft.publishedId, kind: isModule ? "module" : skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear, turnstile: token },
+        body: { filterId: draft.publishedId, kind: isModule ? "module" : skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear, updatePolicy: policy, turnstile: token },
       });
       localStorage.setItem(isModule ? MODULE_LS : LS, JSON.stringify({ ...draft, publishedId: r.manifest.id }));
       location.href = `/f/${r.manifest.id}`;
@@ -215,6 +229,10 @@ export default function Publish() {
           {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={4} hint={src("changelog")} />}
           {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
           {isModule && <p className="text-md text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
+        </Panel>
+        <Panel title="Who can update it">
+          <p className="text-md text-tertiary">Let other players keep your {isModule ? "module" : "filter"} up to date, or keep it to yourself. You can change this later on its page.</p>
+          <UpdatePolicyChoice value={policy} onChange={setPolicy} />
         </Panel>
       </Section>
 

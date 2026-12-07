@@ -11,6 +11,7 @@ import { apiError, clientIp, json } from "../util/http";
 import { publish, type PublishInput } from "./publish";
 import { getPublisher, raterOf, turnstileOk } from "./publishers";
 import { addChange, changesSince, filterKey } from "./store";
+import { communityPart } from "./updates";
 
 /** Filter rows with their author's name and, for publishers, tag and avatar. */
 export const FILTER_SELECT = "f.*, u.account_name AS author, p.tag AS author_tag, p.avatar AS author_avatar, p.verified AS author_verified";
@@ -52,6 +53,7 @@ export function card(r: Row) {
     baseKey: r.base_key,
     version: r.version,
     status: r.status,
+    updatePolicy: r.update_policy ?? "owner",
     downloads: r.downloads,
     rating: Number(r.rating_count) ? Math.round((Number(r.rating_sum) / Number(r.rating_count)) * 10) / 10 : null,
     ratingCount: r.rating_count,
@@ -138,11 +140,9 @@ async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {
   ).bind(idOrSlug).first<Row>();
 }
 
-export async function detail(req: Request, env: Env, idOrSlug: string, auth: Auth | null): Promise<Response> {
+export async function detail(req: Request, env: Env, deps: Deps, idOrSlug: string, auth: Auth | null): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "This filter doesn't exist or was removed by its author");
-  const versions = await env.DB.prepare("SELECT version, changelog, base_version, created_at FROM filter_versions WHERE filter_id = ? ORDER BY created_at DESC LIMIT 50")
-    .bind(r.id).all<Row>();
   const mine = await env.DB.prepare("SELECT stars FROM ratings WHERE filter_id = ? AND rater = ?").bind(r.id, await raterOf(env, req, auth)).first<{ stars: number }>();
   const fork = r.fork_of ? await env.DB.prepare("SELECT id, slug, name FROM filters WHERE id = ?").bind(r.fork_of).first<Row>() : null;
   return json({
@@ -151,8 +151,9 @@ export async function detail(req: Request, env: Env, idOrSlug: string, auth: Aut
     attention: auth?.accountUuid === r.owner_uuid ? r.attention : null,
     owned: auth?.accountUuid === r.owner_uuid,
     forkOf: fork,
-    versions: versions.results,
     myRating: mine?.stars ?? null,
+    // Who can update it, its history (who changed what), contributors and suggestions.
+    ...(await communityPart(env, deps, r, auth)),
   });
 }
 
@@ -207,11 +208,12 @@ export async function rate(req: Request, env: Env, deps: Deps, auth: Auth | null
   return json({ rating: agg?.n ? Math.round(((agg.s ?? 0) / agg.n) * 10) / 10 : null, ratingCount: agg?.n ?? 0, myRating: body.stars === null ? null : stars });
 }
 
-const REASONS = ["broken", "copied", "abusive", "other"];
+const REASONS = ["broken", "copied", "abusive", "vandalism", "other"];
 export async function report(req: Request, env: Env, deps: Deps, auth: Auth | null, id: string): Promise<Response> {
-  const body = (await req.json().catch(() => ({}))) as { reason?: unknown; note?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { reason?: unknown; note?: unknown; version?: unknown };
   const reason = String(body.reason ?? "");
-  if (!REASONS.includes(reason)) return apiError(400, "bad_reason", "Pick a reason: broken, copied, abusive or other");
+  if (!REASONS.includes(reason)) return apiError(400, "bad_reason", "Pick a reason: broken, copied, abusive, vandalism or other");
+  const version = /^\d+\.\d+\.\d+$/.test(String(body.version ?? "")) ? String(body.version) : null;
   const exists = await env.DB.prepare("SELECT 1 FROM filters WHERE id = ?").bind(id).first();
   if (!exists) return apiError(404, "not_found", "Filter not found");
   const reporter = await raterOf(env, req, auth);
@@ -219,8 +221,8 @@ export async function report(req: Request, env: Env, deps: Deps, auth: Auth | nu
   if ((recent?.n ?? 0) >= 10) return apiError(429, "too_many", "You've sent a lot of reports today. Thank you; try again tomorrow.");
   const dup = await env.DB.prepare("SELECT 1 FROM reports WHERE reporter = ? AND filter_id = ? AND status = 'open'").bind(reporter, id).first();
   if (dup) return json({ reported: true });
-  await env.DB.prepare("INSERT INTO reports (filter_id, reporter, reason, note, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, reporter, reason, String(body.note ?? "").replace(/[\x00-\x09\x0b-\x1f]/g, "").slice(0, 500), nowSec(deps)).run();
+  await env.DB.prepare("INSERT INTO reports (filter_id, reporter, reason, note, created_at, version) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, reporter, reason, String(body.note ?? "").replace(/[\x00-\x09\x0b-\x1f]/g, "").slice(0, 500), nowSec(deps), version).run();
   return json({ reported: true });
 }
 
@@ -234,10 +236,10 @@ export async function removeOwn(env: Env, deps: Deps, auth: Auth, id: string): P
 
 export async function mine(env: Env, auth: Auth): Promise<Response> {
   const rows = await env.DB.prepare(
-    `SELECT ${FILTER_SELECT} ${FILTER_FROM}
+    `SELECT ${FILTER_SELECT}, (SELECT COUNT(*) FROM filter_suggestions s WHERE s.filter_id = f.id AND s.status = 'open') AS open_suggestions ${FILTER_FROM}
      WHERE f.owner_uuid = ? AND f.status != 'removed' ORDER BY f.updated_at DESC`,
   ).bind(auth.accountUuid).all<Row>();
-  return json({ items: rows.results.map((r) => ({ ...card(r), attention: r.attention, recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null })) });
+  return json({ items: rows.results.map((r) => ({ ...card(r), attention: r.attention, recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null, openSuggestions: Number(r.open_suggestions ?? 0) })) });
 }
 
 export async function doPublish(req: Request, env: Env, deps: Deps, auth: Auth): Promise<Response> {
@@ -249,7 +251,7 @@ export async function doPublish(req: Request, env: Env, deps: Deps, auth: Auth):
   }
   if (!(await turnstileOk(env, req, body.turnstile))) return apiError(403, "turnstile", "The robot check didn't pass. Try it again.");
   const r = await publish(env, deps, auth.accountUuid, body);
-  if (r.ok) return json({ manifest: r.manifest });
+  if (r.ok) return json(r.suggestion ? { suggestion: r.suggestion } : { manifest: r.manifest });
   return json({ error: { code: r.code, message: r.message }, fields: r.fields, problems: r.problems, similar: r.similar, existing: r.existing }, r.status);
 }
 

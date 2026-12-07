@@ -11,7 +11,7 @@ import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { renderThemes } from "./views/themes";
 import { renderAdvanced } from "./views/advanced";
-import { checkFollowUpdate, openFork, publishDialog } from "./views/gallery";
+import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
 import { renderPresets } from "./views/presets";
@@ -221,7 +221,9 @@ async function bottomBar(): Promise<void> {
       h("button", { onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }, icon("copy"), h("span", { text: "Copy filter" })),
       menu("Share", "share", [
         ["Share link", "A link that opens a copy of your filter", "share", () => shareLink()],
-        ["Publish to the community", "List it on the Filters page for everyone", "upload", () => publishDialog()],
+        S.doc.updateOf
+          ? [`Update “${S.doc.updateOf.name}”`, "Send your changes to that filter (its creator lets the community update it)", "upload", () => publishDialog()]
+          : ["Publish to the community", "List it on the Filters page for everyone", "upload", () => publishDialog()],
       ], "up")),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
@@ -351,7 +353,7 @@ async function boot(): Promise<void> {
     } else {
       const saved = currentLocal();
       S.doc = saved ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
-      if (!saved && !/fork=/.test(location.hash) && new URLSearchParams(location.search).get("tour") !== "0") setTimeout(maybeOnboard, 300);
+      if (!saved && !/(fork|update)=/.test(location.hash) && new URLSearchParams(location.search).get("tour") !== "0") setTimeout(maybeOnboard, 300);
     }
     shell();
     await commit(true);
@@ -363,6 +365,8 @@ async function boot(): Promise<void> {
     render();
     const fork = /[#&]fork=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
     if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
+    const upd = /[#&]update=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
+    if (upd && (await openUpdate(upd))) history.replaceState(null, "", "#tiers");
     checkFollowUpdate();
   } catch (e) {
     clear($("#view"), h("div", { class: "panel" },

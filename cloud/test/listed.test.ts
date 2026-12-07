@@ -29,7 +29,7 @@ describe("filters the site lists itself", () => {
     expect(await (await request(w, `/api/filters/${id}/text`)).text()).toBe(MINI);
     const d = await j(await request(w, `/api/filters/${id}`));
     expect(d.recipe).toEqual({ v: 1, base: { level: c.entries[0].level, style: c.entries[0].style } });
-    expect(d.versions[0].version).toBe("0.10.4");
+    expect(d.versions[0].version).toBe(d.version); // the current version leads the history
     const dl = await request(w, `/download/filter/${id}`);
     expect(dl.status).toBe(200);
     // Players can rate NeverSink's filters too (longer ids than published ones).
