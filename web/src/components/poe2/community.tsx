@@ -143,13 +143,23 @@ export interface FilterCardData {
 
 /** Where a filter comes from, said plainly on every card and filter page. */
 export const SOURCE_LABEL: Record<string, string> = {
-  neversink: "From NeverSink",
+  neversink: "NeverSink",
   poe2filters: "Custom filter by poe2filters.com",
   community: "Shared by a player",
 };
 
 export function SourceBadge({ source, size = "md" }: { source?: string; size?: "sm" | "md" }) {
   const s = source ?? "community";
+  // NeverSink's own filters carry his name as a tag of its own; clicking it lists only his filters.
+  if (s === "neversink") {
+    return (
+      <a href="/filters?source=neversink" title="Made by NeverSink. Show only NeverSink's filters"
+        className={cx("inline-flex items-center rounded-full border border-[var(--p2-neversink)] bg-[var(--p2-neversink-bg)] font-bold tracking-wider text-[var(--p2-neversink)] uppercase outline-focus-ring hover:bg-[var(--p2-neversink)] hover:text-[var(--p2-bg)] focus-visible:outline-2",
+          size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-sm")}>
+        NeverSink
+      </a>
+    );
+  }
   return <Badge size={size} color={s === "poe2filters" ? "brand" : "gray"}>{SOURCE_LABEL[s] ?? SOURCE_LABEL.community}</Badge>;
 }
 
