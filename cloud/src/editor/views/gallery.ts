@@ -4,7 +4,7 @@
  */
 import type { Recipe } from "../../filter/recipe";
 import { ago, clear, h, modal, toast } from "../dom";
-import { api, change, followed, newId, S, setFollowed } from "../state";
+import { api, change, followed, newId, S, setFollowed, snapshot } from "../state";
 import { openDoc } from "./start";
 
 interface Card {
@@ -103,6 +103,7 @@ export async function checkFollowUpdate(): Promise<void> {
 
 /** Publishing (fields, checks, duplicates) happens on the /publish page, which reads this draft. */
 export function publishDialog(): void {
+  snapshot("Published");
   location.href = "/publish";
 }
 

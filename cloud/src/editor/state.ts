@@ -372,3 +372,42 @@ export function setPref(key: string, value: string | number | boolean | undefine
     fn?.(r);
   });
 }
+
+// ---------- version history (kept in this browser, per filter) ----------
+
+export interface Snapshot {
+  at: number;
+  label: string;
+  name: string;
+  recipe: Recipe;
+}
+const vkey = (id: string) => `poe2f.editor.versions.${id}`;
+
+export function versions(id = S.doc.id): Snapshot[] {
+  try {
+    return JSON.parse(localStorage.getItem(vkey(id)) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+/** Save a restorable copy of the filter as it is now (skipped if nothing changed since the last one). */
+export function snapshot(label: string): void {
+  const list = versions();
+  const recipe = JSON.parse(JSON.stringify(S.doc.recipe)) as Recipe;
+  if (list[0] && JSON.stringify(list[0].recipe) === JSON.stringify(recipe)) return;
+  list.unshift({ at: Math.floor(Date.now() / 1000), label, name: S.doc.name, recipe });
+  try {
+    localStorage.setItem(vkey(S.doc.id), JSON.stringify(list.slice(0, 30)));
+  } catch {
+    /* storage full: history is a convenience */
+  }
+}
+
+export function restoreSnapshot(s: Snapshot): void {
+  snapshot("Before restoring an older version");
+  change((r) => {
+    for (const k of Object.keys(r) as (keyof Recipe)[]) delete r[k];
+    Object.assign(r, JSON.parse(JSON.stringify(s.recipe)));
+  });
+}

@@ -373,3 +373,9 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 .ed .mod-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #3a2c1a; background: #17120e; color: #e8dcc4; }
 .ed .mod-chip .x { min-height: 0; padding: 0 6px; border: 0; background: none; }
 .ed .small-btn { min-height: 0; padding: 2px 10px; font-size: 13px; }
+
+/* First-visit setup */
+.ed .ob h3 { margin: 14px 0 6px; }
+.ed .ob-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed .ob-opt { min-height: 0; padding: 6px 12px; }
+.ed .ob-opt.on { color: #fff1d2; border-color: #8f6a30; background: #5c3d14; }

@@ -3,6 +3,8 @@
  * presets (tiered colours and sizes), and class (hides weapons you can't use while levelling).
  */
 import { parse } from "../../filter/parse";
+import type { Recipe } from "../../filter/recipe";
+import { CLASS_WEAPONS } from "../../shared/lists";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
@@ -12,7 +14,7 @@ import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
 
-const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
+export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
   { name: "Interludes", level: "Level 55", strict: 2, tint: "#3a4a3a", text: "Late campaign: still levelling, but fewer low-value items on the ground.", glyph: "M24 64 V34 Q50 8 76 34 V64 M36 64 V40 Q50 26 64 40 V64" },
   { name: "Progressing Maps", level: "Level 70", strict: 3, tint: "#5a4a2a", text: "First maps: only items worth picking up, plus good crafting bases.", glyph: "M22 26 L40 20 L60 28 L78 22 V66 L60 72 L40 64 L22 70 Z M40 20 V64 M60 28 V72" },
@@ -20,19 +22,18 @@ const STAGES: { name: string; level: string; strict: number; text: string; glyph
   { name: "Late Endgame", level: "Level 90+", strict: 5, tint: "#2a3a5a", text: "Juiced maps and bosses: just the drops that matter.", glyph: "M50 16 L58 40 L84 42 L63 57 L70 82 L50 67 L30 82 L37 57 L16 42 L42 40 Z" },
   { name: "Very Late Endgame", level: "Level 95+", strict: 6, tint: "#5a1a1a", text: "Only the very best drops are shown. For farming at the top.", glyph: "M50 14 L64 36 L88 50 L64 64 L50 86 L36 64 L12 50 L36 36 Z M50 36 L56 50 L50 64 L44 50 Z" },
 ];
-const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
+export const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
 const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
-const CLASSES: Record<string, string[]> = {
-  Warrior: ["One Hand Maces", "Two Hand Maces", "Shields"],
-  Mercenary: ["Crossbows", "Shields"],
-  Ranger: ["Bows", "Quivers"],
-  Huntress: ["Spears", "Bucklers"],
-  Monk: ["Quarterstaves"],
-  Witch: ["Wands", "Sceptres", "Foci"],
-  Sorceress: ["Staves", "Wands", "Foci"],
-  Druid: ["Talismans", "Staves"],
-};
+const CLASSES = CLASS_WEAPONS;
 const WEAPONS = [...new Set(Object.values(CLASSES).flat())];
+
+/** The class preset: while levelling, hide normal and magic weapons the class can't use. */
+export function applyClassRule(x: Recipe, c: string): void {
+  x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-class");
+  if (!c || c === "Any" || !CLASSES[c]) return;
+  const hide = WEAPONS.filter((w) => !CLASSES[c].includes(w));
+  x.rules.unshift({ id: "preset-class", on: true, name: `Levelling: hide weapons a ${c} can't use`, action: "Hide", conds: ["AreaLevel < 65", "Rarity <= Magic", `Class == ${hide.map((w) => `"${w}"`).join(" ")}`], style: {}, cont: false });
+}
 const CLASS_GLYPH: Record<string, string> = {
   Warrior: "M30 70 L60 40 M56 30 L72 46 L66 52 L50 36 Z M26 66 L34 74",
   Mercenary: "M24 50 H76 M30 40 Q50 30 70 40 M30 60 Q50 70 70 60 M70 46 L80 50 L70 54",
@@ -74,7 +75,7 @@ function glyph(d: string, size = 64): SVGSVGElement {
 }
 
 /** Re-applies the label scheme (colours, sizes, starting tier) to Currency + Uniques S..D. */
-function applyScheme(prefs: Record<string, string | number | boolean>): (r: import("../../filter/recipe").Recipe) => void {
+function applyScheme(prefs: Record<string, string | number | boolean>): (r: Recipe) => void {
   return (r) => {
     const colors = String(prefs.labelColors ?? "default");
     const sizes = String(prefs.labelSizes ?? "default");
@@ -201,12 +202,7 @@ export function renderPresets(root: HTMLElement): void {
     sectionTitle("Select your class", "While levelling, normal and magic weapons your class can't use are hidden."),
     h("div", { class: "classes" },
       ...["Any", ...Object.keys(CLASSES)].map((c) =>
-        h("button", { class: `cls${(prefs.cls ?? "Any") === c ? " on" : ""}`, onclick: () => setPref("cls", c === "Any" ? undefined : c, (x) => {
-          x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-class");
-          if (c === "Any") return;
-          const hide = WEAPONS.filter((w) => !CLASSES[c].includes(w));
-          x.rules.unshift({ id: "preset-class", on: true, name: `Levelling: hide weapons a ${c} can't use`, action: "Hide", conds: ["AreaLevel < 65", "Rarity <= Magic", `Class == ${hide.map((w) => `"${w}"`).join(" ")}`], style: {}, cont: false });
-        }) },
+        h("button", { class: `cls${(prefs.cls ?? "Any") === c ? " on" : ""}`, onclick: () => setPref("cls", c === "Any" ? undefined : c, (x) => applyClassRule(x, c)) },
           h("b", { text: c }),
           h("div", { class: "cls-art" }, c === "Any" ? glyph("M50 20 A30 30 0 1 1 49.9 20 Z M38 50 H62 M50 38 V62", 56) : glyph(CLASS_GLYPH[c], 56)),
           h("small", { class: "muted", text: c === "Any" ? "Show all weapons" : CLASSES[c].join(", ") })))),

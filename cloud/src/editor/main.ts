@@ -3,7 +3,9 @@ import { $, clear, download, h, modal, toast } from "./dom";
 import { folderSupported, pickFolder, saveToFolder, savedFolder } from "./folder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
-import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, undo, type Catalog, type Me } from "./state";
+import { maybeOnboard } from "./onboarding";
+
+import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { checkFollowUpdate, openFork, publishDialog } from "./views/gallery";
@@ -90,6 +92,7 @@ function topBar(): void {
 const fileName = () => `${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`;
 
 async function saveFile(): Promise<void> {
+  snapshot("Saved to file");
   if (!folderSupported()) {
     download(fileName(), S.out.text);
     toast("Downloaded. Put it in Documents/My Games/Path of Exile 2");
@@ -160,7 +163,7 @@ async function bottomBar(): Promise<void> {
         : h("button", { class: "blue", text: "Download", onclick: saveFile }),
       h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }),
       h("button", { text: "Copy to clipboard", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
-      menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => download(fileName(), S.out.text)]])),
+      menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => { snapshot("Downloaded"); download(fileName(), S.out.text); }]])),
     h("div", { class: "grp" },
       h("button", { text: "↑", title: "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }),
       h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
@@ -250,7 +253,9 @@ async function boot(): Promise<void> {
       history.replaceState(null, "", "#tiers");
       toast("Opened the shared filter as your own copy");
     } else {
-      S.doc = currentLocal() ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
+      const saved = currentLocal();
+      S.doc = saved ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
+      if (!saved && !/fork=/.test(location.hash)) setTimeout(maybeOnboard, 300);
     }
     shell();
     await commit(true);

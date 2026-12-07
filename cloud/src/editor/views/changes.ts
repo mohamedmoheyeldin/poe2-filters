@@ -48,6 +48,6 @@ export function renderChanges(root: HTMLElement): void {
       : null,
     r.rules?.length ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }), h("a", { href: "#custom", text: "Edit custom rules" })) : null,
     r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#custom", text: "Edit free-text rules" })) : null,
-    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.rules; delete x.top; delete x.bottom; }); } }) : null,
+    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; }); } }) : null,
   ));
 }
