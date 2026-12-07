@@ -13,8 +13,10 @@ import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { DEFAULT_TEMPLATE, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 
-const STYLES: [string, string][] = [["NORMAL", "Normal"], ["DARKMODE", "Dark Mode"], ["CUSTOMSOUNDS", "Custom Sounds"]];
+/** The site's own looks, then NeverSink's original look to compare. */
+const LOOKS: [string, string][] = [...TEMPLATES.map((t) => [t.id, t.name] as [string, string]), [NEVERSINK_LOOK, "NeverSink's look"]];
 const STAGES: [string, string, number][] = [["campaign", "Campaign", 30], ["maps", "Early maps", 68], ["endgame", "Endgame", 82]];
 
 /** A row of small toggle buttons (one choice). */
@@ -87,7 +89,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "ch-editor", kicker: "Chapter five", title: "An editor for every rule",
-    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Whatever you change sits on top of NeverSink's filter, so every new release is applied for you again.</p>,
+    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of our own looks, and whatever you change sits on top of NeverSink's item tiers, so every new release is applied for you again.</p>,
     action: { label: "Open the editor", href: "/editor" },
   },
   {
@@ -115,20 +117,21 @@ export default function Home() {
     api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
     api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
   }, []);
-  // The real thing when it's available: NeverSink's strict filter run on a sample of drops.
-  // Switches: NeverSink's strictness and style, and the game stage (area level of the drops).
+  // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
+  // the site's own looks (or NeverSink's). Switches: strictness, look, and the game stage.
   const [level, setLevel] = useState(3);
-  const [style, setStyle] = useState("NORMAL");
+  const [style, setStyle] = useState<string>(DEFAULT_TEMPLATE);
   const [stage, setStage] = useState("endgame");
   const [live, setLive] = useState<boolean | null>(null);
   const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
   useEffect(() => {
     let gone = false;
     const area = STAGES.find((x) => x[0] === stage)?.[2] ?? 80;
-    fetch(`/api/editor/base?level=${level}&style=${style}`, { credentials: "same-origin" })
+    fetch(`/api/editor/base?level=${level}&style=NORMAL`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : Promise.reject()))
-      .then(async (text) => {
-        const { previewFromText } = await import("@/lib/preview");
+      .then(async (base) => {
+        const [{ previewFromText }, { applyRecipe }] = await Promise.all([import("@/lib/preview"), import("@filter/recipe")]);
+        const text = applyRecipe(base, { v: 1, base: { level, style: "NORMAL" }, look: { id: style } }).text;
         const items = previewFromText(text, area);
         if (!gone && items.length > 8) { setLoot(items); setLive(true); }
       })
@@ -147,7 +150,7 @@ export default function Home() {
           This is how it happened, and where it is today.
         </p>
         <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
-          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Built on NeverSink's filters</li>
+          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Our own filter looks</li>
         </ul>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="xl" href="#story">Start at the beginning</Button>
@@ -156,12 +159,12 @@ export default function Home() {
       </section>
 
       <Section id="preview" title="This is how your loot will look"
-        lead="Loot from one area, through NeverSink's filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
+        lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
         {live !== false && (
           <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">
             <Choice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
             <div className="flex flex-wrap gap-x-8 gap-y-2">
-              <Choice label="Style" value={style} options={STYLES} onChange={setStyle} />
+              <Choice label="Look" value={style} options={LOOKS} onChange={setStyle} />
               <Choice label="Stage" value={stage} options={STAGES.map(([k, n]) => [k, n] as [string, string])} onChange={setStage} />
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { latestPrices } from "../prices/ninja";
 import { handleAdmin } from "../admin/routes";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
@@ -42,6 +43,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
   if (route === "GET /api/editor/moved") return editorMoved(url, env);
+  if (route === "GET /api/prices") {
+    // Today's prices (from the price source, stored hourly): the editor and the website sort currency with them.
+    const p = await latestPrices(env);
+    return p ? json(p, 200, { "cache-control": "public, max-age=600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
+  }
   // Community (public reads).
   if (route === "GET /api/filters") return browse(req, url, env, deps);
   if (route === "GET /api/charts") return charts(req, env, deps);

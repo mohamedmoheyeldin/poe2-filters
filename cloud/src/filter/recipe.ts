@@ -6,6 +6,9 @@
 import { brandHeader, type FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
+import { BAR, credits, layoutBody, originalHeader } from "./layout";
+import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
+import { priceMoves, type PriceSheet } from "./prices";
 
 export interface CustomRule {
   id: string;
@@ -41,6 +44,23 @@ export interface Recipe {
   meta?: FilterMeta;
   /** Global one-click edits (Themes tab). Applied before every other change, so those win. */
   global?: GlobalEdits;
+  /**
+   * The look the filter is drawn with: one of poe2filters.com's own templates (template.ts, the
+   * default when this is missing) or { id: "neversink" } for NeverSink's original look. Applied
+   * first, so every other change wins over it.
+   */
+  look?: LookOptions;
+  /**
+   * Currency, omens, essences, fragments, runes...: "live" re-sorts NeverSink's value tiers by
+   * today's trade prices (prices.ts) when prices are given to applyRecipe; "neversink" keeps his.
+   * Missing = live, for filters with one of our looks.
+   */
+  economy?: "live" | "neversink";
+}
+
+/** What applyRecipe may use besides the recipe: today's prices (optional). */
+export interface ApplyContext {
+  prices?: PriceSheet | null;
 }
 
 /** Whole-filter edits, like another tool's "Global One-Click Edits". */
@@ -267,15 +287,17 @@ function applyStyles(nodes: Node[], styles: Recipe["styles"], report: ApplyRepor
 
 const clean = (s: string) => s.replace(/[\r\n#]/g, " ").trim();
 
-export function ruleNodes(rules: CustomRule[] | undefined): Node[] {
+export function ruleNodes(rules: CustomRule[] | undefined, ours = false): Node[] {
   const on = (rules ?? []).filter((r) => r.on);
   if (!on.length) return [];
-  const out: Node[] = [
-    { kind: "raw", text: "#===============================================================================================================" },
-    { kind: "raw", text: "# [PoE2 Filters] Custom rules (these come first, so they win)" },
-    { kind: "raw", text: "#===============================================================================================================" },
-    { kind: "raw", text: "" },
-  ];
+  const out: Node[] = ours
+    ? [BAR, "#:: 00 :: Your own rules (these come first, so they win)", BAR, ""].map((text): Node => ({ kind: "raw", text }))
+    : [
+        { kind: "raw", text: "#===============================================================================================================" },
+        { kind: "raw", text: "# [PoE2 Filters] Custom rules (these come first, so they win)" },
+        { kind: "raw", text: "#===============================================================================================================" },
+        { kind: "raw", text: "" },
+      ];
   for (const r of on) {
     out.push({
       kind: "block",
@@ -317,9 +339,10 @@ const freeText = (t: string | undefined, title: string): Node[] =>
   t && t.trim() ? parse(`# [PoE2 Filters] ${title}\n${t.replace(/\r\n?/g, "\n").trim()}\n`) : [];
 
 /** NeverSink filter text + recipe -> the custom filter text. */
-export function applyRecipe(base: string, recipe: Recipe, name?: string): { text: string; report: ApplyReport } {
+export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
+  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, recipe.economy !== "neversink" ? ctx.prices ?? null : null);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -332,6 +355,28 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
   return { text: serialize(nodes), report };
+}
+
+/** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, prices: PriceSheet | null): { text: string; report: ApplyReport } {
+  applyTemplate(parsed, recipe.look);
+  const { body, sections, header } = layoutBody(parsed);
+  let nodes = body;
+  applyGlobal(nodes, recipe.global);
+  // Today's prices first, then the player's own moves on top (theirs win).
+  const moved = prices ? priceMoves(nodes, prices) : {};
+  for (const [type, items] of Object.entries(recipe.tiers ?? {})) moved[type] = { ...(moved[type] ?? {}), ...items };
+  nodes = applyTiers(nodes, moved, report);
+  applyMods(nodes, recipe.mods, report);
+  applyStyles(nodes, recipe.styles, report);
+  if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
+  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices };
+  const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules, true)];
+  const bottom = freeText(recipe.bottom, "Your rules (bottom)");
+  const out: Node[] = [...originalHeader(info), ...top, ...(top.length ? [{ kind: "raw", text: "" } as Node] : []), ...nodes];
+  if (bottom.length) out.push({ kind: "raw", text: "" }, ...bottom);
+  out.push(...credits(info));
+  return { text: serialize(out) + "\n", report };
 }
 
 /** Stable short hash of a recipe (decides whether a custom filter needs uploading again). */
@@ -373,6 +418,15 @@ export function recipeProblem(r: unknown): string | null {
       else if (k === "sizeShift" || k === "sizeMin" || k === "bgOpacity") { if (typeof v !== "number" || !Number.isFinite(v)) return `Global edit ${k} must be a number`; }
       else return `Unknown global edit ${k}`;
     }
+  }
+  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "neversink") return "Currency tiers must be live or neversink";
+  if (x.look !== undefined) {
+    if (!x.look || typeof x.look !== "object") return "Bad look";
+    const id = x.look.id;
+    if (id !== undefined && id !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === id)) return "Unknown look";
+    if (x.look.sounds !== undefined && !["quiet", "normal", "loud"].includes(x.look.sounds)) return "Sounds must be quiet, normal or loud";
+    if (x.look.minimal !== undefined && typeof x.look.minimal !== "boolean") return "Minimal must be on or off";
+    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal"].includes(k)) return `Unknown look option ${k}`;
   }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";

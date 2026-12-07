@@ -23,7 +23,7 @@ export interface FilterMeta {
 const LINE = "#===============================================================================================================";
 const SUB = "#------------------------------------";
 
-const NEVERSINK_MIT = [
+export const NEVERSINK_MIT = [
   "Copyright (c) 2026 NeverSink",
   "",
   "Permission is hereby granted, free of charge, to any person obtaining a copy",
@@ -46,10 +46,10 @@ const NEVERSINK_MIT = [
 ];
 
 /** Comment-safe text: one line, printable, no leading '#'. */
-const oneLine = (s: string, max = 80) => s.replace(/[\r\n]+/g, " ").replace(/[^\x20-\x7E]/g, "").trim().slice(0, max);
+export const oneLine = (s: string, max = 80) => s.replace(/[\r\n]+/g, " ").replace(/[^\x20-\x7E]/g, "").trim().slice(0, max);
 
 /** Where NeverSink's header ends: its leading comment block, up to the first blank line. */
-function neverSinkHeaderEnd(nodes: Node[]): number {
+export function neverSinkHeaderEnd(nodes: Node[]): number {
   if (nodes[0]?.kind !== "raw" || !nodes[0].text.startsWith("#==")) return -1;
   let i = 0;
   while (i < nodes.length && nodes[i].kind === "raw" && (nodes[i] as { text: string }).text.trim() !== "") {
@@ -60,7 +60,7 @@ function neverSinkHeaderEnd(nodes: Node[]): number {
   return /NeverSink/i.test(head) && /^#\s*VERSION:/m.test(head) ? i : -1;
 }
 
-const field = (head: string, key: string) => new RegExp(`^#\\s*${key}:\\s*(.+)$`, "m").exec(head)?.[1].trim() ?? "";
+export const neverSinkField = (head: string, key: string) => new RegExp(`^#\\s*${key}:\\s*(.+)$`, "m").exec(head)?.[1].trim() ?? "";
 
 /** Replace NeverSink's header with ours. Returns the nodes unchanged if the header isn't his. */
 export function brandHeader(nodes: Node[], name: string | undefined, meta: FilterMeta = {}): Node[] {
@@ -71,7 +71,7 @@ export function brandHeader(nodes: Node[], name: string | undefined, meta: Filte
   const version = oneLine(meta.version || DEFAULT_FILTER_VERSION, 20) || DEFAULT_FILTER_VERSION;
   const coauthor = oneLine(meta.coauthor ?? "", 40);
   const description = oneLine(meta.description ?? "", 200);
-  const nsVersion = field(old, "VERSION");
+  const nsVersion = neverSinkField(old, "VERSION");
   const lines = [
     LINE,
     `# ${title} - Path of Exile 2 loot filter, made with PoE2 Filters`,
@@ -80,8 +80,8 @@ export function brandHeader(nodes: Node[], name: string | undefined, meta: Filte
     `# VERSION:    ${version}`,
     `# AUTHOR:     PoE2 Filters (${SITE})`,
     ...(coauthor ? [`# CO-AUTHOR:  ${coauthor}`] : []),
-    `# TYPE:       ${field(old, "TYPE")}`,
-    `# STYLE:      ${field(old, "STYLE")}`,
+    `# TYPE:       ${neverSinkField(old, "TYPE")}`,
+    `# STYLE:      ${neverSinkField(old, "STYLE")}`,
     `# BASED ON:   NeverSink's Indepth Loot Filter${nsVersion ? ` ${nsVersion}` : ""} (see the end of this header)`,
     ...(description ? ["#", `# ${description}`] : []),
     "#",

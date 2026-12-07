@@ -60,6 +60,28 @@ describe("filters the site lists itself", () => {
     expect(list.items.length).toBeGreaterThan(0);
     expect(list.items[0]).toMatchObject({ source: "poe2filters", author: "PoE2 Filters", version: "1.0.0" });
     const ranger = await j(await request(w, "/api/filters?source=poe2filters&class=Ranger"));
-    expect(ranger.items.some((f: any) => f.name === "Ranger Mapping Starter")).toBe(true);
+    expect(ranger.items.some((f: any) => f.name === "Ranger Mapping")).toBe(true);
+    // Drawn with the site's own look: our header, our credits, no NeverSink style tags.
+    const built = list.items[0];
+    const text = await (await request(w, `/api/filters/${built.id}/text`)).text();
+    expect(text).toMatch(/^#::/);
+    expect(text).toMatch(/an original poe2filters\.com look \[look:[a-z]+/);
+    expect(text).toContain("Item tiers and the rules that find items come from NeverSink's Indepth Loot Filter");
+    expect(text).toContain("Copyright (c) 2026 NeverSink");
+    expect(text).not.toMatch(/![a-z]+_[a-z0-9]+|%[HD]\d/);
+  });
+
+  it("covers every class and ascendancy, every look, and particular needs", () => {
+    const all = starters();
+    expect(all.length).toBeGreaterThanOrEqual(80);
+    expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
+    expect(new Set(all.map((s) => s.fields.name)).size).toBe(all.length);
+    expect(new Set(all.map((s) => JSON.stringify(s.recipe))).size).toBe(all.length);
+    const asc = new Set(all.flatMap((s) => s.fields.ascendancies ?? []));
+    expect(asc.size).toBe(20);
+    const looks = new Set(all.map((s) => s.recipe.look?.id));
+    expect(looks.size).toBeGreaterThanOrEqual(7);
+    for (const tag of ["colour-blind", "minimal", "quiet", "loud", "large labels"]) expect(all.some((s) => s.fields.buildTags?.includes(tag)), tag).toBe(true);
+    for (const s of all) for (const t of s.fields.buildTags ?? []) expect(t, s.id).toMatch(/^[a-z0-9][a-z0-9 -]{0,23}$/);
   });
 });

@@ -12,6 +12,7 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { api, apiText, ApiError } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
+import { isOriginalLook, templateById, type LookOptions } from "@filter/template";
 
 interface Detail {
   id: string;
@@ -52,6 +53,18 @@ const baseName = (key: string) => {
   if (!m) return "its own rules";
   const lvl = m[2].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? "-" : ""}${c.toUpperCase()}`);
   return `NeverSink ${m[1]} ${lvl}${m[3] === "NORMAL" ? "" : ` (${m[3].charAt(0)}${m[3].slice(1).toLowerCase()})`}`;
+};
+
+/** The strictness part of a base key ("3-STRICT|NORMAL" -> "Strict"). */
+const levelName = (key: string) => {
+  const m = /^\d+-([A-Z-]+)\|/.exec(key);
+  return m ? m[1].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? " " : ""}${c.toUpperCase()}`) : "";
+};
+
+/** The poe2filters.com look a filter is drawn with, or null for NeverSink's look (or no recipe). */
+const lookOf = (recipe: unknown) => {
+  const look = (recipe as { look?: LookOptions } | null)?.look;
+  return recipe && isOriginalLook(look) ? templateById(look?.id) ?? null : null;
 };
 
 export default function FilterPage() {
@@ -99,6 +112,9 @@ export default function FilterPage() {
 
   const kindName = f.source === "neversink" ? "NeverSink's filter" : f.source === "poe2filters" ? "Custom filter by poe2filters.com" : f.kind === "skin" ? "Community skin" : f.kind === "module" ? "Community module" : "Community filter";
   const isNeverSink = f.source === "neversink";
+  // Drawn with one of our own looks: the look is ours, the item tiers are NeverSink's.
+  const look = isNeverSink ? null : lookOf(f.recipe);
+  const compareWith = look ? `${look.name} ${levelName(f.baseKey)}`.trim() : baseName(f.baseKey);
   return (
     <SiteShell active="/filters">
       <PageHeader
@@ -108,7 +124,7 @@ export default function FilterPage() {
         lead={
           <>
             {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
-            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · based on {baseName(f.baseKey)}</>}
+            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · item tiers from {baseName(f.baseKey)}</> : <>based on {baseName(f.baseKey)}</>}</>}
             {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
           </>
         }
@@ -173,9 +189,9 @@ export default function FilterPage() {
           <p className="max-w-3xl text-md text-secondary">{f.description}</p>
         </Section>
       ) : (
-        <Section title="What it changes" lead={`Everything this filter does differently from ${baseName(f.baseKey)}.`}>
+        <Section title="What it changes" lead={look ? `Its look, and everything it does differently from poe2filters.com's ${compareWith} filter.` : `Everything this filter does differently from ${compareWith}.`}>
           <p className="max-w-3xl text-md text-secondary">{f.description}</p>
-          <Panel><DiffView lines={f.diffSummary} base={baseName(f.baseKey)} limit={12} /></Panel>
+          <Panel><DiffView lines={f.diffSummary} base={compareWith} limit={12} /></Panel>
         </Section>
       )}
 
@@ -227,8 +243,19 @@ export default function FilterPage() {
           </Panel>
         )}
         {!f.owned && <div><ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} /></div>}
-        <p className="text-sm text-tertiary">Built on NeverSink's filter. All credit for the base goes to NeverSink.</p>
+        <p className="text-sm text-tertiary">{creditLine(f, look?.name ?? null)}</p>
       </Section>
     </SiteShell>
   );
+}
+
+/** Who made what, stated plainly. NeverSink is credited for exactly what comes from him. */
+function creditLine(f: Detail, look: string | null): string {
+  if (f.source === "neversink") return "Made by NeverSink and listed here unchanged. All credit goes to NeverSink.";
+  if (look) {
+    const who = f.source === "poe2filters" ? "This filter and its" : "Its";
+    return `${who} ${look} look (colours, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. Which items show, and their tiers, come from NeverSink's filter, used under the MIT licence.`;
+  }
+  if (/^\d+-/.test(f.baseKey)) return "Built on NeverSink's filter, in NeverSink's own look. All credit for the base goes to NeverSink.";
+  return "";
 }

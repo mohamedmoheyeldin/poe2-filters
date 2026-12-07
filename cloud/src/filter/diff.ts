@@ -4,12 +4,17 @@
  * changes become editable again; rules we can't place go to the free-text top.
  */
 import { blockText, listOf, parse, type Block } from "./parse";
-import { itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
+import { applyRecipe, itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
+import { detectLook } from "./layout";
+import { NEVERSINK_LOOK } from "./template";
 import { readStyle, type Style } from "./style";
 
 /** NeverSink writes "# TYPE: 3-STRICT" and "# STYLE: DARKMODE" in the header. */
 export function detectBase(text: string): { level: number; style: string } | null {
   const head = text.slice(0, 4000);
+  // Ours: "#  base ........... 3-STRICT DEFAULT" (filters drawn with a poe2filters.com look).
+  const ours = /^#\s*base \.+ (\d+)-\S+ ([A-Z]+)/m.exec(head);
+  if (ours) return { level: Number(ours[1]), style: ours[2] === "DEFAULT" ? "NORMAL" : ours[2] };
   const type = /^#\s*TYPE:\s*(\d+)-/m.exec(head);
   const style = /^#\s*STYLE:\s*([A-Z]+)/m.exec(head);
   if (!type) return null;
@@ -20,9 +25,12 @@ export function detectBase(text: string): { level: number; style: string } | nul
 const KEYS: (keyof Style)[] = ["text", "border", "bg", "size", "sound", "effect", "icon", "hide"];
 
 export function diffToRecipe(baseText: string, text: string, base: Recipe["base"]): { recipe: Recipe; notes: string[] } {
-  const b = parse(baseText);
+  // A filter made here names its look: compare with NeverSink's rules drawn with that look, so the
+  // look itself doesn't count as a change. Anything else is compared with NeverSink's own look.
+  const look = detectLook(text) ?? { id: NEVERSINK_LOOK };
+  const b = parse(applyRecipe(baseText, { v: 1, base, look }).text);
   const t = parse(text);
-  const recipe: Recipe = { v: 1, base };
+  const recipe: Recipe = { v: 1, base, look };
   const notes: string[] = [];
 
   // Looks: first block of each type|tier.

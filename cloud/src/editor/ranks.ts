@@ -2,6 +2,7 @@
  * Drop tiers S..F: NeverSink's tiers of every list mapped onto one scale, so Tier Lists and
  * Cosmetic can show columns S (best) .. E (visible) and F (hidden) for whole pages of lists.
  */
+import { rankOf } from "../filter/template";
 import { USER_HIDDEN_TIER, HIDDEN, itemTiers, type TierInfo } from "../filter/recipe";
 import { S, niceType } from "./state";
 
@@ -61,6 +62,8 @@ export function rankOfTier(t: TierInfo): Rank {
   const b = t.blocks[0];
   if (t.tier === USER_HIDDEN_TIER || !b || b.action === "Hide") return "F";
   if (/^[sabcde]$/.test(t.tier)) return t.tier.toUpperCase() as Rank;
+  // Our own tag (filters drawn with a poe2filters.com look) or NeverSink's tags.
+  if (/\+rank:[A-F]\b/.test(b.rest)) return rankOf(b) as Rank;
   if (/!apex_stier\b/.test(b.rest)) return "S";
   const m = /%[HD](\d)/.exec(b.rest);
   const n = m ? Number(m[1]) : 0;

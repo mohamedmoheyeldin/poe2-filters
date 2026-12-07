@@ -5,6 +5,7 @@
  *  - Filter structure: NeverSink's sections and sub-sections, with how many rules show and hide.
  *  - Test a .filter file: syntax check, which NeverSink filter it's built on and what it changes.
  */
+import { sectionOf } from "../../filter/layout";
 import { parse, type Block } from "../../filter/parse";
 import { mergeModule, type Recipe } from "../../filter/recipe";
 import { detectBase } from "../../filter/diff";
@@ -93,11 +94,12 @@ function structurePanel(): HTMLElement {
   const rows: { title: string; level: 1 | 2; at: number; shown: number; hidden: number }[] = [];
   S.out.nodes.forEach((n, i) => {
     if (n.kind === "raw") {
-      const m = /^#\s*\[\[(\d+)\]\]\s*(.+)$/.exec(n.text) ?? null;
-      const s = m ? null : /^#\s*\[(\d+)\]\s*(.+)$/.exec(n.text);
-      // The table of contents at the top lists the same titles: only count real section starts.
-      if ((m || s) && S.out.nodes[i + 1]?.kind === "raw" && /^#[=-]{5,}/.test((S.out.nodes[i + 1] as { text: string }).text)) {
-        rows.push({ title: (m ?? s)![2].trim(), level: m ? 1 : 2, at: i, shown: 0, hidden: 0 });
+      const m = sectionOf(n.text);
+      // NeverSink's table of contents lists the same titles: only count real section starts
+      // (his sit between bars; ours have their own markers and appear once).
+      const ours = /^#::|^#\s+-- /.test(n.text);
+      if (m && (ours || (S.out.nodes[i + 1]?.kind === "raw" && /^#[=-]{5,}/.test((S.out.nodes[i + 1] as { text: string }).text)))) {
+        rows.push({ title: m.title, level: m.level, at: i, shown: 0, hidden: 0 });
       }
       return;
     }

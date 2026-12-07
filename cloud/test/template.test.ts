@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import { parse, type Block } from "../src/filter/parse";
+import { applyRecipe, recipeProblem, type Recipe } from "../src/filter/recipe";
+import { readStyle } from "../src/filter/style";
+import { validate } from "../src/filter/validate";
+import { detectBase, diffToRecipe } from "../src/filter/diff";
+import { detectLook, sectionOf } from "../src/filter/layout";
+import { summaryFromRecipe } from "../src/filter/summary";
+import { groupOf, lookFor, rankOf, TEMPLATES } from "../src/filter/template";
+import { MINI } from "./fixtures/mini-filter";
+
+const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
+const blockOf = (text: string, tier: string) => parse(text).find((n) => n.kind === "block" && n.tier === tier) as Block;
+
+describe("poe2filters.com looks", () => {
+  it("are the default: our header, layout and credits, NeverSink's notice kept", () => {
+    const out = applyRecipe(MINI, { ...base, meta: { coauthor: "Exile#1234" } }, "Ranger league start").text;
+    const head = out.slice(0, out.indexOf("\n\n"));
+    expect(head).toMatch(/^#::\s+RANGER LEAGUE START$/m);
+    expect(head).toMatch(/^#  made by \.+ poe2filters\.com with Exile#1234$/m);
+    expect(head).toMatch(/Emberforge, an original poe2filters\.com look \[look:ember\]/);
+    expect(head).toMatch(/^#  strictness \.+ Strict$/m);
+    expect(head).not.toMatch(/AUTHOR:|another tool|patreon|NeverSink's Indepth Loot Filter - for/i);
+    expect(out).toMatch(/^#:: 01 :: Gold$/m);
+    expect(out).toMatch(/^#:: 02 :: Currency$/m);
+    expect(out).not.toMatch(/\[\[\d+\]\]|^#={10,}/m);
+    expect(out).toMatch(/#:: CREDITS[\s\S]*Copyright \(c\) 2026 NeverSink[\s\S]*permission notice shall be included/);
+    expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
+    expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
+    expect(detectLook(out)).toEqual({ id: "ember" });
+  });
+
+  it("replace every colour, size, beam, icon and sound with their own, and keep the type and tier tags", () => {
+    const out = applyRecipe(MINI, base).text;
+    const s = blockOf(out, "s");
+    expect(s.rest).toBe(" # $type->currency $tier->s +rank:S +group:currency");
+    expect(readStyle(s)).toMatchObject({ size: 45, bg: [255, 150, 44, 255], effect: { color: "Orange", temp: false }, icon: { size: 0, color: "Orange", shape: "Kite" }, sound: { id: "16", vol: 300 } });
+    // NeverSink's own values are gone.
+    expect(out).not.toMatch(/MinimapIcon 0 Red Star|PlayAlertSound 6 300|SetBackgroundColor 245 105 90/);
+    expect(out).not.toMatch(/%[HD]\d|![a-z]+_[a-z0-9]+/);
+    // Rank A gets a beam, icon and sound even where NeverSink's rule had none at that spot.
+    expect(readStyle(blockOf(out, "a"))).toMatchObject({ effect: { color: "Orange", temp: false }, icon: { shape: "Kite" } });
+    // Uniques and gold have their own shapes.
+    expect(readStyle(blockOf(out, "t1")).icon?.shape).toBe("UpsideDownHouse");
+    expect(readStyle(blockOf(out, "stack3")).effect).toEqual({ color: "Yellow", temp: true });
+  });
+
+  it("all validate and all look different", () => {
+    const seen = new Set<string>();
+    for (const t of TEMPLATES) {
+      const out = applyRecipe(MINI, { ...base, look: { id: t.id } }).text;
+      expect(validate(out).filter((p) => p.level === "error"), t.id).toEqual([]);
+      seen.add(JSON.stringify(readStyle(blockOf(out, "s"))));
+    }
+    expect(seen.size).toBe(TEMPLATES.length);
+  });
+
+  it("quiet, loud and minimal options change sounds and beams", () => {
+    const t = TEMPLATES[0];
+    expect(lookFor(t, "currency", "A", { sounds: "quiet" }).sound).toBeNull();
+    expect(lookFor(t, "gear", "B", { sounds: "loud" }).sound?.vol).toBe(300);
+    expect(lookFor(t, "currency", "B", { minimal: true }).effect).toBeNull();
+    const out = applyRecipe(MINI, { ...base, look: { id: "frost", minimal: true, sounds: "quiet" } }).text;
+    expect(detectLook(out)).toEqual({ id: "frost", minimal: true, sounds: "quiet" });
+  });
+
+  it("keep the game's rarity colours on gear text, and always sound for unknown items", () => {
+    const text = `${MINI}\nShow # %D6 $type->rr $tier->x !gear_highlightdrop2\n\tRarity Rare\n\tClass == "Rings"\n\tSetTextColor 10 10 10 255\n\tSetFontSize 40\n`;
+    const t = readStyle(blockOf(applyRecipe(text, base).text, "x")).text!;
+    expect(t[0]).toBeGreaterThan(240);
+    expect(t[1]).toBeGreaterThan(240);
+    expect(t[2]).toBeLessThan(200); // yellow, like the game's rares
+    expect(lookFor(TEMPLATES[0], "unknown", "A", { sounds: "quiet" }).sound).not.toBeNull();
+  });
+
+  it("leave rules that only mark items for later rules (Continue) marking, in their own colours", () => {
+    const text = `${MINI}\nShow # $type->decorators->rareeg $tier->corrupted !exotics_corrupt\n\tCorrupted True\n\tSetBorderColor 120 0 0 240\n\tContinue\n`;
+    const b = blockOf(applyRecipe(text, base).text, "corrupted");
+    expect(b.lines.filter((l) => /^Set|^Play|^Minimap/.test(l))).toEqual(["SetBorderColor 124 172 255 255"]);
+    expect(b.lines).toContain("Continue");
+  });
+
+  it("let the player's own changes win, and NeverSink's look stays available", () => {
+    const out = applyRecipe(MINI, { ...base, styles: { "currency|s": { bg: [1, 2, 3, 255] } } }).text;
+    expect(readStyle(blockOf(out, "s")).bg).toEqual([1, 2, 3, 255]);
+    const ns = applyRecipe(MINI, { ...base, look: { id: "neversink" } }).text;
+    expect(ns).toMatch(/^# BASED ON:\s+NeverSink's Indepth Loot Filter/m);
+    expect(readStyle(blockOf(ns, "s")).icon).toEqual({ size: 0, color: "Red", shape: "Star" });
+  });
+
+  it("are recovered on import, so the look alone doesn't count as changes", () => {
+    const r: Recipe = { ...base, look: { id: "arcane" }, tiers: { currency: { "Chaos Orb": "s" } } };
+    const back = diffToRecipe(MINI, applyRecipe(MINI, r).text, base.base).recipe;
+    expect(back.look).toEqual({ id: "arcane" });
+    expect(back.tiers).toEqual({ currency: { "Chaos Orb": "s" } });
+    expect(back.styles).toBeUndefined();
+  });
+
+  it("are named first in what a filter changes", () => {
+    expect(summaryFromRecipe(MINI, { ...base, look: { id: "clear" } })[0]).toEqual({ area: "Look", change: expect.stringMatching(/^Clear Sight: poe2filters\.com's own/) });
+    expect(summaryFromRecipe(MINI, { ...base, look: { id: "neversink" } })).toEqual([]);
+  });
+
+  it("are checked in recipes", () => {
+    expect(recipeProblem({ ...base, look: { id: "nope" } })).toMatch(/Unknown look/);
+    expect(recipeProblem({ ...base, look: { id: "ember", sounds: "loudest" } })).toMatch(/quiet, normal or loud/);
+    expect(recipeProblem({ ...base, look: { id: "neversink" } })).toBeNull();
+  });
+
+  it("read groups and ranks from NeverSink's tags and from ours", () => {
+    const b = blockOf(MINI, "stack3");
+    expect([groupOf(b), rankOf(b)]).toEqual(["gold", "B"]);
+    expect(rankOf({ ...b, rest: " # $type->x $tier->y +rank:A +group:map" })).toBe("A");
+    expect(groupOf({ ...b, rest: " # $type->x $tier->y +rank:A +group:map" })).toBe("map");
+    expect(sectionOf("#:: 07 :: Uniques")).toEqual({ level: 1, num: "07", title: "Uniques" });
+    expect(sectionOf("#   -- 07.2 -- Tier 1 uniques")).toEqual({ level: 2, num: "07.2", title: "Tier 1 uniques" });
+    expect(sectionOf("# [[2900]] Uniques")).toEqual({ level: 1, num: "2900", title: "Uniques" });
+  });
+});
