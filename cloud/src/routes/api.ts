@@ -10,6 +10,10 @@ import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
+import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
+import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
+import type { CatalogEntry } from "../github/catalog";
+import { deleteShared, getShared, listGallery, myShares, putShared } from "./gallery";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -32,6 +36,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     return json(await changesSummary(env), 200, { "cache-control": "public, max-age=300" });
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
+  if (route === "GET /api/editor/base") return editorBase(url, env);
+  if (route === "GET /api/gallery") return listGallery(url, env, deps);
+  const shared = /^\/api\/gallery\/([\w-]{1,40})(\/use)?$/.exec(url.pathname);
+  if (shared && req.method === "GET") return getShared(env, shared[1], false);
+  if (shared && shared[2] && req.method === "POST") return getShared(env, shared[1], true);
 
   const auth = await authenticate(req, env, deps);
   if (!auth) return apiError(401, "unauthorized", "Not signed in");
@@ -57,7 +66,17 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       return syncNow(env, deps, auth);
     case "POST /api/disconnect":
       return disconnect(env, auth);
+    case "GET /api/custom-filters":
+      return listCustom(env, auth);
+    case "GET /api/my-shares":
+      return myShares(env, auth);
   }
+  const share = /^\/api\/shares\/([\w-]{1,40})$/.exec(url.pathname);
+  if (share && req.method === "PUT") return putShared(req, env, deps, auth, share[1]);
+  if (share && req.method === "DELETE") return deleteShared(env, auth, share[1]);
+  const custom = /^\/api\/custom-filters\/([\w-]{1,40})$/.exec(url.pathname);
+  if (custom && req.method === "PUT") return putCustom(req, env, deps, auth, custom[1]);
+  if (custom && req.method === "DELETE") return deleteCustom(env, auth, custom[1]);
   return apiError(404, "not_found", "Not found");
 }
 
@@ -141,7 +160,8 @@ async function accountFilters(env: Env, auth: Auth): Promise<Response> {
 async function getSelections(env: Env, auth: Auth): Promise<Response> {
   const c = await latestCatalog(env);
   if (c) await renameLegacyDefaults(env.DB, auth.accountUuid, c);
-  const blobs = new Map((c?.entries ?? []).map((e) => [e.key, e.blob]));
+  const all = c ? await entriesFor(env, c, auth.accountUuid) : new Map<string, CatalogEntry>();
+  const blobs = new Map([...all.values()].map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
     "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, uploaded_version, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",
   )
@@ -175,7 +195,7 @@ async function putSelections(req: Request, env: Env, _deps: Deps, auth: Auth): P
   if (!list) return apiError(400, "bad_request", "selections must be a list");
   const c = await latestCatalog(env);
   if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  const entries = new Map(c.entries.map((e) => [e.key, e]));
+  const entries = await entriesFor(env, c, auth.accountUuid);
   const cap = await filterCap(env);
   if (list.length > cap) return apiError(400, "cap", `You can pick at most ${cap} filters.`);
 
@@ -288,4 +308,110 @@ async function deviceExchange(req: Request, env: Env, deps: Deps): Promise<Respo
   const label = typeof body.label === "string" ? body.label.replace(/[^\x20-\x7E]/g, "").slice(0, 64) : null;
   const token = await createSession(env, deps, row.account_uuid, "desktop", label);
   return json({ device_token: token });
+}
+
+/** A NeverSink filter file for the editor (public NeverSink data, served from our copy). */
+async function editorBase(url: URL, env: Env): Promise<Response> {
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const level = Number(url.searchParams.get("level"));
+  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
+  const entry = c.entries.find((e) => e.level === level && e.style === style);
+  if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
+  const obj = await env.FILTERS.get(entry.r2_key);
+  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  return new Response(obj.body, {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-filter-sha": c.sha,
+      "x-filter-key": entry.key,
+    },
+  });
+}
+
+async function listCustom(env: Env, auth: Auth): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT c.id, c.name, c.recipe_json, c.updated_at, s.filter_key IS NOT NULL AS synced
+     FROM custom_filters c LEFT JOIN selections s ON s.account_uuid = c.account_uuid AND s.filter_key = 'custom:' || c.id
+     WHERE c.account_uuid = ? ORDER BY c.updated_at DESC`,
+  )
+    .bind(auth.accountUuid)
+    .all<{ id: string; name: string; recipe_json: string; updated_at: number; synced: number }>();
+  return json({
+    max: MAX_CUSTOM_FILTERS,
+    filters: rows.results.map((r) => ({ id: r.id, name: r.name, recipe: JSON.parse(r.recipe_json), updated_at: r.updated_at, synced: !!r.synced })),
+  });
+}
+
+async function putCustom(req: Request, env: Env, deps: Deps, auth: Auth, id: string): Promise<Response> {
+  let body: { name?: unknown; recipe?: unknown; sync?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return apiError(400, "bad_json", "Body must be JSON");
+  }
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!NAME_RE.test(name)) return apiError(400, "bad_name", "Names must be 1-64 printable characters");
+  const problem = recipeProblem(body.recipe);
+  if (problem) return apiError(400, "bad_recipe", problem);
+  const recipe = body.recipe as Recipe;
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  if (!baseOf(c, recipe)) return apiError(400, "unknown_filter", "That NeverSink filter doesn't exist");
+
+  const uuid = auth.accountUuid;
+  const before = await env.DB.prepare("SELECT name, recipe_hash FROM custom_filters WHERE account_uuid = ? AND id = ?")
+    .bind(uuid, id)
+    .first<{ name: string; recipe_hash: string }>();
+  if (!before) {
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM custom_filters WHERE account_uuid = ?").bind(uuid).first<{ n: number }>();
+    if ((n?.n ?? 0) >= MAX_CUSTOM_FILTERS) return apiError(400, "cap", `You can keep up to ${MAX_CUSTOM_FILTERS} custom filters. Delete one first.`);
+  }
+  const clash = await env.DB.prepare("SELECT 1 FROM selections WHERE account_uuid = ? AND display_name = ? AND filter_key != ?")
+    .bind(uuid, name, CUSTOM_PREFIX + id)
+    .first();
+  if (clash) return apiError(400, "duplicate_name", "One of your other filters already has this name");
+
+  const hash = await recipeHash(recipe);
+  const now = nowSec(deps);
+  const key = CUSTOM_PREFIX + id;
+  const stmts: D1PreparedStatement[] = [
+    env.DB.prepare(
+      `INSERT INTO custom_filters (account_uuid, id, name, recipe_json, recipe_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(account_uuid, id) DO UPDATE SET name = excluded.name, recipe_json = excluded.recipe_json,
+         recipe_hash = excluded.recipe_hash, updated_at = excluded.updated_at`,
+    ).bind(uuid, id, name, JSON.stringify(recipe), hash, now, now),
+    env.DB.prepare("UPDATE selections SET display_name = ? WHERE account_uuid = ? AND filter_key = ?").bind(name, uuid, key),
+  ];
+  const selected = await env.DB.prepare("SELECT 1 FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(uuid, key).first();
+  let wantSync = !!selected;
+  if (body.sync === true && !selected) {
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM selections WHERE account_uuid = ?").bind(uuid).first<{ n: number }>();
+    const cap = await filterCap(env);
+    if ((n?.n ?? 0) >= cap) return apiError(400, "cap", `Your account can hold ${cap} filters from us. Unselect one on the dashboard first.`);
+    stmts.push(env.DB.prepare("INSERT INTO selections (account_uuid, filter_key, display_name) VALUES (?, ?, ?)").bind(uuid, key, name));
+    wantSync = true;
+  } else if (body.sync === false && selected) {
+    stmts.push(env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(uuid, key));
+    wantSync = false;
+  }
+  await env.DB.batch(stmts);
+
+  const changed = !before || before.recipe_hash !== hash || before.name !== name || (wantSync && !selected);
+  if (wantSync && changed) {
+    const user = await env.DB.prepare("SELECT auto_update, status FROM users WHERE account_uuid = ?").bind(uuid).first<{ auto_update: number; status: string }>();
+    if (user?.auto_update && user.status !== "needs_reconnect") await sendAll(env, [uuid], "selection");
+  }
+  log("custom_saved", { account: uuid, synced: wantSync });
+  return listCustom(env, auth);
+}
+
+async function deleteCustom(env: Env, auth: Auth, id: string): Promise<Response> {
+  // Forget it here; a copy already on the PoE account stays there (GGG has no delete).
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM custom_filters WHERE account_uuid = ? AND id = ?").bind(auth.accountUuid, id),
+    env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(auth.accountUuid, CUSTOM_PREFIX + id),
+  ]);
+  return listCustom(env, auth);
 }

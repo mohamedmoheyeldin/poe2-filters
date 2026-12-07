@@ -1,0 +1,157 @@
+/** Looks & visibility of every NeverSink rule, section by section, plus bulk tools. */
+import { COLORS, SHAPES, type Style } from "../../filter/style";
+import { clear, h } from "../dom";
+import { fromHex, hex, labelEl } from "../label";
+import { niceTier, niceType, resetStyle, S, setStyle, change, type TypeGroup } from "../state";
+
+const SOUNDS = Array.from({ length: 16 }, (_, i) => String(i + 1));
+
+/** Controls for one label look. `onPatch` gets only what changed. */
+export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { compact?: boolean } = {}): HTMLElement {
+  const color = (label: string, key: "text" | "border" | "bg") => {
+    const v = s[key];
+    const on = !!v && (v[3] ?? 255) > 0;
+    const pick = h("input", {
+      type: "color",
+      value: hex(v),
+      title: `${label} colour`,
+      disabled: !on,
+      onchange: (e: Event) => onPatch({ [key]: fromHex((e.target as HTMLInputElement).value, v?.[3] ?? 255) }),
+    });
+    const alpha = key === "bg"
+      ? h("input", {
+          type: "range", min: "0", max: "255", value: String(v?.[3] ?? 255), title: "Opacity", class: "alpha", disabled: !on,
+          onchange: (e: Event) => onPatch({ bg: [...(v ?? [0, 0, 0, 255]).slice(0, 3), Number((e.target as HTMLInputElement).value)] as Style["bg"] }),
+        })
+      : null;
+    return h("label", { class: "ctl" },
+      h("input", {
+        type: "checkbox", checked: on, title: `Use a ${label.toLowerCase()} colour`,
+        onchange: (e: Event) => onPatch({ [key]: (e.target as HTMLInputElement).checked ? (v && (v[3] ?? 255) > 0 ? v : key === "bg" ? [0, 0, 0, 240] : [255, 255, 255, 255]) : null }),
+      }),
+      h("span", { text: label }), pick, alpha);
+  };
+  const select = (title: string, options: [string, string][], value: string, on: (v: string) => void) =>
+    h("select", { title, onchange: (e: Event) => on((e.target as HTMLSelectElement).value) },
+      ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+
+  return h("div", { class: `style-ctls${opts.compact ? " compact" : ""}` },
+    color("Text", "text"),
+    color("Border", "border"),
+    color("Background", "bg"),
+    h("label", { class: "ctl" }, h("span", { text: "Size" }),
+      h("input", {
+        type: "range", min: "18", max: "45", value: String(s.size ?? 32), title: `Font size ${s.size ?? 32}`,
+        onchange: (e: Event) => onPatch({ size: Number((e.target as HTMLInputElement).value) }),
+      }),
+      h("b", { class: "num", text: String(s.size ?? 32) })),
+    h("label", { class: "ctl" }, h("span", { text: "Beam" }),
+      select("Light beam", [["", "None"], ...COLORS.map((c): [string, string] => [c, c])], s.effect?.color ?? "", (v) =>
+        onPatch({ effect: v ? { color: v, temp: s.effect?.temp ?? false } : null })),
+      s.effect ? h("label", { class: "tiny" }, h("input", { type: "checkbox", checked: s.effect.temp, onchange: (e: Event) => onPatch({ effect: { ...s.effect!, temp: (e.target as HTMLInputElement).checked } }) }), "short") : null),
+    h("label", { class: "ctl" }, h("span", { text: "Map icon" }),
+      select("Minimap icon size", [["", "None"], ["0", "Large"], ["1", "Medium"], ["2", "Small"]], s.icon ? String(s.icon.size) : "", (v) =>
+        onPatch({ icon: v ? { size: Number(v), color: s.icon?.color ?? "White", shape: s.icon?.shape ?? "Circle" } : null })),
+      s.icon ? select("Icon colour", COLORS.map((c): [string, string] => [c, c]), s.icon.color, (v) => onPatch({ icon: { ...s.icon!, color: v } })) : null,
+      s.icon ? select("Icon shape", SHAPES.map((c): [string, string] => [c, c.replace(/([a-z])([A-Z])/g, "$1 $2")]), s.icon.shape, (v) => onPatch({ icon: { ...s.icon!, shape: v } })) : null),
+    h("label", { class: "ctl" }, h("span", { text: "Sound" }),
+      select("Drop sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`])], s.sound?.id ?? "", (v) =>
+        onPatch({ sound: v ? { id: v, vol: s.sound?.vol ?? 300 } : null })),
+      s.sound
+        ? h("input", { type: "range", min: "0", max: "300", value: String(s.sound.vol), title: `Volume ${s.sound.vol}`, class: "alpha", onchange: (e: Event) => onPatch({ sound: { ...s.sound!, vol: Number((e.target as HTMLInputElement).value) } }) })
+        : null),
+  );
+}
+
+let section = "";
+let filterText = "";
+
+function sections(): string[] {
+  return [...new Set(S.groups.map((g) => g.section))];
+}
+
+function changedIn(g: TypeGroup): number {
+  return g.tiers.filter((t) => S.doc.recipe.styles?.[`${g.type}|${t.tier}`]).length;
+}
+
+function bulk(scope: TypeGroup[], fn: (key: string, s: Style) => Style | null) {
+  change((r) => {
+    r.styles ??= {};
+    for (const g of scope) {
+      for (const t of g.tiers) {
+        const key = `${g.type}|${t.tier}`;
+        const p = fn(key, t.style);
+        if (p) r.styles[key] = { ...(r.styles[key] ?? {}), ...p };
+      }
+    }
+  });
+}
+
+export function renderLooks(root: HTMLElement): void {
+  const all = sections();
+  if (!all.includes(section)) section = all.find((s) => !/^start$/i.test(s)) ?? all[0] ?? "";
+  const q = filterText.toLowerCase();
+  const groups = S.groups.filter((g) => (q ? `${niceType(g)} ${g.type} ${g.section}`.toLowerCase().includes(q) : g.section === section));
+
+  const side = h("nav", { class: "side" },
+    h("input", { type: "search", placeholder: "Find a rule…", value: filterText, oninput: (e: Event) => { filterText = (e.target as HTMLInputElement).value; renderLooks(root); refocus(root, ".side input"); } }),
+    ...all.map((sec) => {
+      const n = S.groups.filter((g) => g.section === sec).reduce((a, g) => a + changedIn(g), 0);
+      return h("button", { class: `side-item${sec === section && !q ? " on" : ""}`, onclick: () => { section = sec; filterText = ""; renderLooks(root); window.scrollTo(0, 0); } },
+        h("span", { text: sec.replace(/^\[\[\d+\]\]\s*/, "") }), n ? h("b", { class: "badge", text: String(n) }) : null);
+    }));
+
+  const scopeAll = h("select", {}, h("option", { value: "section", text: "this section" }), h("option", { value: "all", text: "the whole filter" }));
+  const scope = () => ((scopeAll as HTMLSelectElement).value === "all" ? S.groups : groups);
+  const tools = h("div", { class: "bulk" },
+    h("span", { class: "muted", text: "Quick changes for" }), scopeAll,
+    h("button", { text: "Labels smaller", onclick: () => bulk(scope(), (_k, s) => ({ size: Math.max(18, (s.size ?? 32) - 3) })) }),
+    h("button", { text: "Labels bigger", onclick: () => bulk(scope(), (_k, s) => ({ size: Math.min(45, (s.size ?? 32) + 3) })) }),
+    h("button", { text: "No sounds", onclick: () => bulk(scope(), (_k, s) => (s.sound ? { sound: null } : null)) }),
+    h("button", { text: "No beams", onclick: () => bulk(scope(), (_k, s) => (s.effect ? { effect: null } : null)) }),
+    h("button", { text: "No map icons", onclick: () => bulk(scope(), (_k, s) => (s.icon ? { icon: null } : null)) }),
+    h("button", {
+      class: "danger", text: "Reset looks",
+      onclick: () => change((r) => { for (const g of scope()) for (const t of g.tiers) delete r.styles?.[`${g.type}|${t.tier}`]; }),
+    }));
+
+  const body = h("div", { class: "looks" },
+    h("p", { class: "explain", text: "Every rule of the filter, with its label as it looks in game. Change colours, size, beam, map icon and sound, or hide a rule. Changes stay when NeverSink updates the filter." }),
+    tools,
+    groups.length ? null : h("p", { class: "muted", text: "No rules match." }),
+    ...groups.map((g) =>
+      h("section", { class: "rule-group" },
+        h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` })),
+        ...g.tiers.map((t) => {
+          const key = `${g.type}|${t.tier}`;
+          const changed = !!S.doc.recipe.styles?.[key];
+          const hidden = t.action === "Hide";
+          return h("div", { class: `rule-row${changed ? " changed" : ""}${hidden ? " off" : ""}` },
+            h("label", { class: "vis", title: hidden ? "Hidden: click to show" : "Shown: click to hide" },
+              h("input", { type: "checkbox", checked: !hidden, onchange: (e: Event) => setStyle(key, { hide: !(e.target as HTMLInputElement).checked }) }),
+              h("span", { text: hidden ? "Hidden" : "Shown" })),
+            h("div", { class: "rule-sample" }, labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.85 }), h("div", { class: "tier-name", text: niceTier(t.tier) })),
+            styleControls(t.style, (p) => setStyle(key, p)),
+            changed ? h("button", { class: "reset", text: "↺", title: "Back to NeverSink's look", onclick: () => resetStyle(key) }) : h("span", { class: "reset-space" }),
+          );
+        }),
+      )),
+  );
+  clear(root, h("div", { class: "split" }, side, body));
+}
+
+export function refocus(root: HTMLElement, sel: string): void {
+  const el = root.querySelector(sel) as HTMLInputElement | null;
+  if (el) {
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }
+}
+
+export function openLooks(type: string): void {
+  const g = S.groups.find((x) => x.type === type);
+  if (g) {
+    section = g.section;
+    filterText = "";
+  }
+}

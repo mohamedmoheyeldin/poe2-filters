@@ -2,3 +2,4 @@
 .dev.vars*
 worker-configuration.d.ts
 .testers.local
+public/editor.js

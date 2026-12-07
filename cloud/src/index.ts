@@ -54,7 +54,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** The public home page's pictures and the app downloads. */
-const OPEN_PREFIXES = ["/img/", "/download/"];
+const OPEN_PREFIXES = ["/img/", "/download/", "/fonts/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
   "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",

@@ -1,0 +1,254 @@
+/**
+ * A custom filter is a *recipe*: a NeverSink base filter plus the player's changes. The recipe
+ * is re-applied to every new NeverSink release, so custom filters keep getting NeverSink's
+ * economy and game updates without the player redoing anything.
+ */
+import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
+import { applyStyle, styleLines, type Style } from "./style";
+
+export interface CustomRule {
+  id: string;
+  on: boolean;
+  name: string;
+  action: "Show" | "Hide";
+  /** Condition lines, e.g. `BaseType == "Divine Orb"`. */
+  conds: string[];
+  style: Style;
+  /** Let later rules also apply (Continue). */
+  cont: boolean;
+}
+
+export interface Recipe {
+  v: 1;
+  /** NeverSink base: strictness level (0-6) and style ("NORMAL", "DARKMODE", ...). */
+  base: { level: number; style: string };
+  /** Tier list moves: type -> item -> tier name (or HIDDEN). */
+  tiers?: Record<string, Record<string, string>>;
+  /** Look changes per rule: "type|tier" -> style change. */
+  styles?: Record<string, Style>;
+  rules?: CustomRule[];
+  /** Free text inserted at the very top / bottom of the filter. */
+  top?: string;
+  bottom?: string;
+}
+
+export const HIDDEN = "hidden";
+export const USER_HIDDEN_TIER = "poe2filters_hidden";
+
+export const tierKey = (type: string, tier: string) => `${type}|${tier}`;
+
+export interface TierInfo {
+  tier: string;
+  blocks: Block[];
+  items: string[];
+}
+
+/**
+ * The tier lists in a filter: for each type, its tiers (file order) that list base types.
+ * An item belongs to the first tier that lists it (that's the rule the game matches first).
+ */
+export function tierLists(nodes: Node[]): Map<string, TierInfo[]> {
+  const out = new Map<string, TierInfo[]>();
+  for (const n of nodes) {
+    if (n.kind !== "block" || !n.type || !n.tier || n.disabled) continue;
+    const i = findLine(n, "BaseType");
+    if (i < 0) continue;
+    const { op, values } = listOf(n.lines[i]);
+    if (op !== "==" && op !== "") continue;
+    let tiers = out.get(n.type);
+    if (!tiers) out.set(n.type, (tiers = []));
+    let t = tiers.find((x) => x.tier === n.tier);
+    if (!t) tiers.push((t = { tier: n.tier, blocks: [], items: [] }));
+    t.blocks.push(n);
+    for (const v of values) if (!t.items.includes(v)) t.items.push(v);
+  }
+  return out;
+}
+
+/** Which tier each item is in (first tier listing it). */
+export function itemTiers(tiers: TierInfo[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const t of tiers) for (const item of t.items) if (!m.has(item)) m.set(item, t.tier);
+  return m;
+}
+
+function setItems(b: Block, items: string[]): void {
+  const i = findLine(b, "BaseType");
+  const { kw, op } = listOf(b.lines[i]);
+  if (items.length === 0) {
+    b.disabled = true; // a rule with no base types left matches nothing useful: comment it out
+    return;
+  }
+  b.disabled = false;
+  b.lines[i] = listLine(kw, op || "==", items);
+}
+
+function blockItems(b: Block): string[] {
+  const i = findLine(b, "BaseType");
+  return i < 0 ? [] : listOf(b.lines[i]).values;
+}
+
+export interface ApplyReport {
+  /** Changes that no longer fit the newest NeverSink filter (e.g. a tier was removed). */
+  skipped: string[];
+}
+
+function applyTiers(nodes: Node[], moves: Recipe["tiers"], report: ApplyReport): Node[] {
+  if (!moves) return nodes;
+  const lists = tierLists(nodes);
+  const extra = new Map<Node, Node[]>(); // hide blocks to insert before a node
+  for (const [type, items] of Object.entries(moves)) {
+    const tiers = lists.get(type);
+    if (!tiers) {
+      report.skipped.push(`Tier list "${type}" isn't in this filter any more`);
+      continue;
+    }
+    const current = itemTiers(tiers);
+    const hidden: string[] = [];
+    for (const [item, target] of Object.entries(items)) {
+      const from = current.get(item);
+      if (from === target) continue;
+      const to = target === HIDDEN ? null : tiers.find((t) => t.tier === target);
+      if (target !== HIDDEN && !to) {
+        report.skipped.push(`${item}: tier "${target}" isn't in this filter any more`);
+        continue;
+      }
+      if (from) {
+        for (const b of tiers.find((t) => t.tier === from)!.blocks) setItems(b, blockItems(b).filter((x) => x !== item));
+      }
+      if (to) {
+        for (const b of to.blocks) {
+          const list = blockItems(b);
+          if (!list.includes(item)) setItems(b, [...list, item].sort((a, b) => a.localeCompare(b)));
+        }
+      } else {
+        hidden.push(item);
+      }
+    }
+    if (hidden.length) {
+      // One Hide rule for the type, before its first tier, with the same item class conditions.
+      const first = tiers[0].blocks[0];
+      const conds = first.lines.filter((l) => /^(Class|Rarity)\b/.test(l));
+      const hide: Block = {
+        kind: "block",
+        action: "Hide",
+        rest: ` # $type->${type} $tier->${USER_HIDDEN_TIER} (hidden with PoE2 Filters)`,
+        type,
+        tier: USER_HIDDEN_TIER,
+        lines: [...conds, listLine("BaseType", "==", hidden.sort((a, b) => a.localeCompare(b)))],
+        indent: first.indent,
+      };
+      extra.set(first, [...(extra.get(first) ?? []), hide, { kind: "raw", text: "" }]);
+    }
+  }
+  if (!extra.size) return nodes;
+  return nodes.flatMap((n) => [...(extra.get(n) ?? []), n]);
+}
+
+function applyStyles(nodes: Node[], styles: Recipe["styles"], report: ApplyReport): void {
+  if (!styles) return;
+  for (const [key, s] of Object.entries(styles)) {
+    const [type, tier] = key.split("|");
+    let hit = false;
+    for (const n of nodes) {
+      if (n.kind === "block" && n.type === type && n.tier === tier) {
+        applyStyle(n, s);
+        hit = true;
+      }
+    }
+    if (!hit) report.skipped.push(`Style for "${type}" tier "${tier}": that rule isn't in this filter any more`);
+  }
+}
+
+const clean = (s: string) => s.replace(/[\r\n#]/g, " ").trim();
+
+export function ruleNodes(rules: CustomRule[] | undefined): Node[] {
+  const on = (rules ?? []).filter((r) => r.on);
+  if (!on.length) return [];
+  const out: Node[] = [
+    { kind: "raw", text: "#===============================================================================================================" },
+    { kind: "raw", text: "# [PoE2 Filters] Custom rules (these come first, so they win)" },
+    { kind: "raw", text: "#===============================================================================================================" },
+    { kind: "raw", text: "" },
+  ];
+  for (const r of on) {
+    out.push({
+      kind: "block",
+      action: r.action,
+      rest: ` # $type->custom $tier->${r.id} ${clean(r.name)}`.trimEnd(),
+      type: "custom",
+      tier: r.id,
+      lines: [...r.conds.map((c) => c.trim()).filter(Boolean), ...(r.action === "Show" ? styleLines(r.style) : []), ...(r.cont ? ["Continue"] : [])],
+      indent: "\t",
+    });
+    out.push({ kind: "raw", text: "" });
+  }
+  return out;
+}
+
+/** Where custom content goes: after NeverSink's header comments, before the first rule. */
+function firstRuleIndex(nodes: Node[]): number {
+  const i = nodes.findIndex((n) => n.kind === "block");
+  if (i < 0) return nodes.length;
+  // Step back over the section comment lines right above the first rule.
+  let j = i;
+  while (j > 0 && nodes[j - 1].kind === "raw" && (nodes[j - 1] as { text: string }).text.startsWith("#")) j--;
+  return j;
+}
+
+/** Free text from the player: parsed, so its rules are real blocks. */
+const freeText = (t: string | undefined, title: string): Node[] =>
+  t && t.trim() ? parse(`# [PoE2 Filters] ${title}\n${t.replace(/\r\n?/g, "\n").trim()}\n`) : [];
+
+/** NeverSink filter text + recipe -> the custom filter text. */
+export function applyRecipe(base: string, recipe: Recipe, name?: string): { text: string; report: ApplyReport } {
+  const report: ApplyReport = { skipped: [] };
+  let nodes = parse(base);
+  nodes = applyTiers(nodes, recipe.tiers, report);
+  applyStyles(nodes, recipe.styles, report);
+
+  const at = firstRuleIndex(nodes);
+  const head: Node[] = [
+    { kind: "raw", text: `# Customized with PoE2 Filters (https://poe2filters.com)${name ? `: ${clean(name)}` : ""}` },
+    { kind: "raw", text: "" },
+  ];
+  nodes = [...nodes.slice(0, at), ...head, ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules), ...nodes.slice(at)];
+  const bottom = freeText(recipe.bottom, "Your rules (bottom)");
+  if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
+  return { text: serialize(nodes), report };
+}
+
+/** Stable short hash of a recipe (decides whether a custom filter needs uploading again). */
+export async function recipeHash(recipe: Recipe): Promise<string> {
+  const data = new TextEncoder().encode(canonical(recipe));
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  return [...d.slice(0, 10)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object") {
+    return `{${Object.keys(v)
+      .sort()
+      .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/** Checks a recipe from the network: shape and sizes. Returns an error message or null. */
+export function recipeProblem(r: unknown): string | null {
+  if (!r || typeof r !== "object") return "Recipe must be an object";
+  const x = r as Recipe;
+  if (x.v !== 1) return "Unknown recipe version";
+  if (!x.base || !Number.isInteger(x.base.level) || typeof x.base.style !== "string") return "Recipe needs a base filter";
+  if (JSON.stringify(r).length > 200_000) return "This filter has too many changes (200 KB max)";
+  if (x.rules && (!Array.isArray(x.rules) || x.rules.length > 200)) return "At most 200 custom rules";
+  for (const rule of x.rules ?? []) {
+    if (!rule || typeof rule.id !== "string" || !/^[\w-]{1,40}$/.test(rule.id)) return "Bad custom rule id";
+    if (!Array.isArray(rule.conds) || rule.conds.some((c) => typeof c !== "string")) return "Bad custom rule conditions";
+  }
+  for (const k of ["top", "bottom"] as const) if (x[k] !== undefined && typeof x[k] !== "string") return `${k} must be text`;
+  return null;
+}

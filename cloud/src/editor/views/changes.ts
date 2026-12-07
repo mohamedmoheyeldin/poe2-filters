@@ -1,0 +1,47 @@
+/** Everything the player changed, in one list, each with its own undo. */
+import type { Style } from "../../filter/style";
+import { clear, h } from "../dom";
+import { labelEl } from "../label";
+import { change, changeCount, niceTier, resetStyle, S } from "../state";
+
+const WHAT: Record<keyof Style, string> = { text: "text colour", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility" };
+
+export function renderChanges(root: HTMLElement): void {
+  const r = S.doc.recipe;
+  const groupTitle = (type: string) => S.groups.find((g) => g.type === type)?.title.replace(/^\[\d+\]\s*/, "") ?? type;
+  const moves = Object.entries(r.tiers ?? {}).flatMap(([type, m]) => Object.entries(m).map(([item, tier]) => ({ type, item, tier })));
+  const looks = Object.entries(r.styles ?? {});
+  const total = changeCount(r);
+
+  clear(root, h("div", { class: "changes" },
+    h("h2", { text: `My changes (${total})` }),
+    h("p", { class: "explain", text: "Your filter is NeverSink's filter plus these changes. When NeverSink releases a new version, the changes are applied to it again, so your filter stays current without redoing anything." }),
+    total === 0 ? h("p", { class: "muted", text: "No changes yet: this is NeverSink's filter as it is." }) : null,
+    S.out.report.skipped.length ? h("div", { class: "banner", text: `Left out (they don't fit the newest NeverSink filter): ${S.out.report.skipped.join("; ")}` }) : null,
+    moves.length
+      ? h("section", { class: "panel" }, h("h3", { text: `Tier moves (${moves.length})` }),
+          h("table", { class: "list" }, ...moves.map((m) =>
+            h("tr", {},
+              h("td", { text: m.item }),
+              h("td", { class: "muted", text: groupTitle(m.type) }),
+              h("td", { text: `${niceTier(S.baseItemTiers.get(m.type)?.get(m.item) ?? "new")} → ${niceTier(m.tier)}` }),
+              h("td", {}, h("button", { text: "Undo", onclick: () => change((x) => { delete x.tiers?.[m.type]?.[m.item]; }) }))))))
+      : null,
+    looks.length
+      ? h("section", { class: "panel" }, h("h3", { text: `Look changes (${looks.length})` }),
+          h("table", { class: "list" }, ...looks.map(([key, s]) => {
+            const [type, tier] = key.split("|");
+            const g = S.groups.find((x) => x.type === type);
+            const t = g?.tiers.find((x) => x.tier === tier);
+            return h("tr", {},
+              h("td", {}, t ? labelEl(t.sample, { ...t.style, hide: false }, { scale: 0.75 }) : h("span", { text: tier })),
+              h("td", { class: "muted", text: `${groupTitle(type)} · ${niceTier(tier)}` }),
+              h("td", { text: (Object.keys(s) as (keyof Style)[]).map((k) => (k === "hide" ? (s.hide ? "hidden" : "shown") : WHAT[k])).join(", ") }),
+              h("td", {}, h("button", { text: "Undo", onclick: () => resetStyle(key) })));
+          })))
+      : null,
+    r.rules?.length ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }), h("a", { href: "#rules", text: "Edit custom rules" })) : null,
+    r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#rules", text: "Edit free-text rules" })) : null,
+    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.rules; delete x.top; delete x.bottom; }); } }) : null,
+  ));
+}

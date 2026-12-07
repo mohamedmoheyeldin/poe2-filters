@@ -11,5 +11,6 @@
     "isolatedModules": true,
     "noUnusedLocals": true
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts"],
+  "exclude": ["src/editor"]
 }

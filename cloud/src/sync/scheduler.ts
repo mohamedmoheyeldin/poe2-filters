@@ -9,6 +9,7 @@ import { ensureChanges } from "../github/changes";
 import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
+import { customEntries } from "./custom";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -30,6 +31,7 @@ export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<num
   const catalog = await latestCatalog(env);
   if (!catalog) return 0;
   const blobs = new Map(catalog.entries.map((e) => [e.key, e.blob]));
+  const custom = await customEntries(env, catalog);
   const rows = await env.DB.prepare(
     `SELECT s.account_uuid, s.filter_key, s.uploaded_sha, s.ggg_filter_id FROM selections s
      JOIN users u ON u.account_uuid = s.account_uuid
@@ -37,7 +39,7 @@ export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<num
   ).all<{ account_uuid: string; filter_key: string; uploaded_sha: string | null; ggg_filter_id: string | null }>();
   const accounts = new Set<string>();
   for (const r of rows.results) {
-    const blob = blobs.get(r.filter_key);
+    const blob = blobs.get(r.filter_key) ?? custom.get(r.account_uuid)?.get(r.filter_key)?.blob;
     if (!r.ggg_filter_id || (blob && blob !== r.uploaded_sha)) accounts.add(r.account_uuid);
   }
   await sendAll(env, [...accounts], reason);
@@ -95,7 +97,7 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
 /** Everything stored for an account (disconnect, or 30 days after expiry). */
 export async function deleteAccount(env: Env, accountUuid: string): Promise<void> {
   await env.DB.batch(
-    ["selections", "sessions", "tokens", "device_codes", "users"].map((t) =>
+    ["selections", "custom_filters", "shared_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t} WHERE account_uuid = ?`).bind(accountUuid),
     ),
   );

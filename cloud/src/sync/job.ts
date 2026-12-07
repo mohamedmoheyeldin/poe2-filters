@@ -17,6 +17,8 @@ import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
+import { entriesFor, isCustom } from "./custom";
+import { applyRecipe } from "../filter/recipe";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -45,7 +47,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
 
   const catalog = await latestCatalog(env);
   if (!catalog) return { kind: "done", summary: "no NeverSink release stored yet" };
-  const entries = new Map(catalog.entries.map((e) => [e.key, e]));
+  const entries = await entriesFor(env, catalog, uuid);
   await renameLegacyDefaults(env.DB, uuid, catalog);
 
   const selections = (
@@ -127,8 +129,11 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
       await setSel("last_error = ?", "Filter file missing on the server; it will be fetched again.");
       continue;
     }
-    const text = await obj.text();
-    const version = filterVersion(text, catalog.sha);
+    const custom = isCustom(entry);
+    const baseText = await obj.text();
+    const version = filterVersion(baseText, catalog.sha);
+    // Custom filter: the player's changes on top of the newest NeverSink file.
+    const text = custom ? applyRecipe(baseText, entry.recipe, entry.custom_name).text : baseText;
     const sel = selections.find((s) => s.filter_key === a.key)!;
 
     try {
@@ -138,7 +143,9 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
           name: sel.display_name,
           text,
           version,
-          description: `NeverSink's filter for PoE2 (${entry.strictness}, ${entry.style}). Kept up to date by ${env.APP_NAME}.`,
+          description: custom
+            ? `Custom filter based on NeverSink's (${entry.strictness}, ${entry.style}). Made and kept up to date with ${env.APP_NAME}.`
+            : `NeverSink's filter for PoE2 (${entry.strictness}, ${entry.style}). Kept up to date by ${env.APP_NAME}.`,
         });
         created++;
       } else {
