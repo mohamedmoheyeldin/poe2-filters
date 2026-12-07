@@ -149,7 +149,7 @@ export default function FilterPage() {
                     if (!res.ok) throw new Error("The filter file didn't load. Try again in a minute.");
                     const file = filterFileName(f.name);
                     const folder = await saveToGameFolder(file, await res.text());
-                    setSaveMsg({ ok: true, text: `Saved ${file} in ${folder}. In the game, pick it under Options › Game › Item Filter and press reload.` });
+                    setSaveMsg({ ok: true, text: `Saved ${file} in ${folder}. In the game, type /itemfilter ${file.replace(/\.filter$/, "")} in chat, or pick it under Options › Game › Item Filter and press reload.` });
                   } catch (e) {
                     if ((e as Error).name !== "AbortError") setSaveMsg({ ok: false, text: (e as Error).message || "Couldn't save the file" });
                   } finally {

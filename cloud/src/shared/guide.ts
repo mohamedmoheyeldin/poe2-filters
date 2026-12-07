@@ -5,7 +5,7 @@
 import { STRICTNESS, type Strictness } from "./lists";
 
 export const FAQ: [string, string][] = [
-  ["Where do I put a loot filter file?", "On Windows, put the .filter file in Documents\\My Games\\Path of Exile 2. On Linux with Steam (Proton) it's inside the game's compatdata folder under the same My Games path. Then in the game open Options, Game, Item Filter, pick it from the list and press the reload button next to it."],
+  ["Where do I put a loot filter file?", "On Windows, put the .filter file in Documents\\My Games\\Path of Exile 2. On Linux with Steam (Proton) it's inside the game's compatdata folder under the same My Games path. Then in the game open Options, Game, Item Filter, pick it from the list and press the reload button next to it. Or type /itemfilter followed by the file name (without .filter) in chat."],
   ["Which strictness should I pick?", "Use Regular or Semi-Strict for the campaign. In maps, use Strict until you own about 5 Divine Orbs worth of items, then Very Strict. Go stricter when the screen feels busy, and looser when you're short of currency. The chooser on this page picks one for you."],
   ["How do I see items the filter hides?", "Hold Alt on PC (or press L3 on a controller) to show every hidden item for as long as you hold it. Nothing is ever deleted: hidden items are still on the ground."],
   ["Do filters work on PlayStation and Xbox?", "Consoles can't load files. A console player puts a filter on their pathofexile.com account from a PC or phone, and it appears in the game's filter list. The console guide shows every step."],
