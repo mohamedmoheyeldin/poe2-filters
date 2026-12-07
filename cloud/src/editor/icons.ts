@@ -11,6 +11,11 @@ const P: Record<string, string> = {
   settings: "M10 7a3 3 0 1 0 .01 0zM10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2 2M14.5 14.5l2 2M3.5 16.5l2-2M14.5 5.5l2-2",
   help: "M10 1a9 9 0 1 0 .01 0zM7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M10 14.5v.5",
   filter: "M2 3h16l-6 7v6l-4 2v-8z",
+  advanced: "M3 5h8M15 5h2M3 10h2M9 10h8M3 15h10M17 15h0M11 3v4M5 8v4M13 13v4",
+  catCurrency: "M10 2a8 8 0 1 0 .01 0zM10 5a5 5 0 1 0 .01 0zM8 8.5h4M8 11.5h4",
+  catEndgame: "M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12",
+  catCampaign: "M4 16l9-9M11 3l6 6-2 2-6-6zM3 13l4 4M2 18l2-2",
+  catMisc: "M5 10h.01M10 10h.01M15 10h.01M2 3h16v14H2z",
 };
 export function icon(name: string, size = 16): SVGSVGElement {
   const NS = "http://www.w3.org/2000/svg";

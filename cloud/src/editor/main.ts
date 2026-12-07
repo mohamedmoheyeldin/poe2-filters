@@ -9,6 +9,7 @@ import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeReci
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { renderThemes } from "./views/themes";
+import { renderAdvanced } from "./views/advanced";
 import { checkFollowUpdate, openFork, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
@@ -29,6 +30,7 @@ const LEFT: [string, string, string, string][] = [
   ["preview", "Preview", "preview", "v"],
 ];
 const RIGHT: [string, string, string][] = [
+  ["advanced", "Advanced", "advanced"],
   ["changelog", "Changelog", "changelog"],
   ["settings", "Settings", "settings"],
 ];
@@ -60,6 +62,7 @@ function render(): void {
     case "custom": renderRules(root); break;
     case "cosmetic": renderCosmetic(root); break;
     case "themes": renderThemes(root); break;
+    case "advanced": renderAdvanced(root); break;
     case "preview": renderPreview(root); break;
     case "changelog": renderChangelog(root); break;
     case "settings": renderSettings(root); break;

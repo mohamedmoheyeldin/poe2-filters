@@ -4,6 +4,11 @@ import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { change, changeCount, niceTier, resetStyle, S } from "../state";
 
+const GLOBAL_NAMES: Record<string, string> = {
+  noSizes: "All sizes removed", noBg: "All background colours removed", noBorder: "All border colours removed", noText: "All text colours removed",
+  noSounds: "All sounds removed", noIcons: "All map icons removed", noBeams: "All beams removed", maxSize: "All labels at maximum size",
+  sizeShift: "All sizes moved by", sizeMin: "Sizes squeezed, smallest", bgOpacity: "Background opacity %",
+};
 const WHAT: Record<keyof Style, string> = { text: "text colour", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility" };
 
 export function renderChanges(root: HTMLElement): void {
@@ -46,8 +51,21 @@ export function renderChanges(root: HTMLElement): void {
             h("tr", {}, h("td", { text: niceTier(key.split("|")[1]) }), h("td", { class: "muted", text: list.join(", ") }),
               h("td", {}, h("button", { text: "Undo", onclick: () => change((x) => { delete x.mods?.[key]; }) }))))))
       : null,
-    r.rules?.length ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }), h("a", { href: "#custom", text: "Edit custom rules" })) : null,
+    r.global && Object.keys(r.global).length
+      ? h("section", { class: "panel" }, h("h3", { text: `Global edits (${Object.keys(r.global).length})` }),
+          h("table", { class: "list" }, ...Object.entries(r.global).map(([k, v]) =>
+            h("tr", {}, h("td", { text: GLOBAL_NAMES[k] ?? k }), h("td", { class: "muted", text: typeof v === "number" ? String(v) : "" }),
+              h("td", {}, h("button", { text: "Undo", onclick: () => change((x) => { if (x.global) { delete (x.global as Record<string, unknown>)[k]; if (!Object.keys(x.global).length) delete x.global; } }) }))))),
+          h("a", { href: "#themes", text: "Open the Themes tab" }))
+      : null,
+    r.rules?.length
+      ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }),
+          h("table", { class: "list" }, ...r.rules.map((rule) =>
+            h("tr", {}, h("td", { text: rule.name || rule.conds.join(", ") }), h("td", { class: "muted", text: rule.on ? rule.action : "off" }),
+              h("td", {}, h("button", { text: "Undo", onclick: () => change((x) => { x.rules = (x.rules ?? []).filter((y) => y.id !== rule.id); if (!x.rules.length) delete x.rules; }) }))))),
+          h("a", { href: "#custom", text: "Edit custom rules" }))
+      : null,
     r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#custom", text: "Edit free-text rules" })) : null,
-    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; }); } }) : null,
+    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; delete x.global; if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.cls; } }); } }) : null,
   ));
 }

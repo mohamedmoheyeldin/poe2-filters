@@ -16,7 +16,9 @@ import { ruleWords } from "../hovercard";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
 import { labelEl } from "../label";
-import { S } from "../state";
+import { niceTier, niceType, resetStyle, S, setStyle } from "../state";
+import { readStyle } from "../../filter/style";
+import { styleControls } from "./looks";
 import { isCatchAll } from "../ranks";
 import { explainer } from "../ui";
 import { showLine } from "./output";
@@ -198,6 +200,8 @@ window.addEventListener("message", (e) => {
   else if (d.type === "poe2f-rule" && d.key) {
     const i = ruleOf.get(d.key);
     if (i !== undefined) showLine(S.out.lineOf[i]);
+  } else if (d.type === "poe2f-pick" && d.key) {
+    editPicked(d.key);
   }
 });
 
@@ -227,6 +231,37 @@ function scene(): HTMLElement {
   }
   post({ type: "poe2f-preview", items: sceneItems(), alt: altHeld, empty: "Nothing to show: turn on Drop Tiers, Random Loot or your Item Library on the left." });
   return frame;
+}
+
+// ---------- click a drop: edit the rule that shows it ----------
+
+function editPicked(key: string): void {
+  const i = ruleOf.get(key);
+  const name = key.replace(/^\d+-/, "");
+  if (i === undefined) {
+    toast(`No rule matches ${name}: the game shows it plainly. Add a custom rule to style it.`);
+    return;
+  }
+  const b = S.out.nodes[i] as Block;
+  const tagged = !!(b.type && b.tier && b.type !== "custom");
+  const styleKey = tagged ? `${b.type}|${b.tier}` : null;
+  const body = h("div", { class: "pick-edit" });
+  const draw = () => {
+    const cur = S.out.nodes[i] as Block;
+    const st = readStyle(cur);
+    const g = S.groups.find((x) => x.type === b.type);
+    clear(body,
+      h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTexture(o.ground)})` } }, labelEl(name, { ...st, hide: false }, { beam: true })),
+      h("p", { class: "muted", text: tagged ? `Rule: ${g ? niceType(g) : b.type} · ${niceTier(b.tier!)}. Changing it changes every item this rule shows.` : "This rule has no NeverSink tier tag (it's one of your custom rules or a special rule), so edit it on the Custom Rules tab or in the Filter Output." }),
+      styleKey
+        ? h("div", {},
+            h("label", { class: "chk" }, h("input", { type: "checkbox", checked: cur.action !== "Hide", onchange: (e: Event) => { setStyle(styleKey, { hide: !(e.target as HTMLInputElement).checked }); draw(); } }), h("span", { text: "Show items this rule matches" })),
+            styleControls(st, (p) => { setStyle(styleKey, p); draw(); }),
+            S.doc.recipe.styles?.[styleKey] ? h("button", { class: "link", text: "Back to NeverSink's look", onclick: () => { resetStyle(styleKey); draw(); } }) : null)
+        : null);
+  };
+  draw();
+  modal(`Edit the rule for ${name}`, body, [h("button", { text: "Show in Filter Output", onclick: () => showLine(S.out.lineOf[i]) })]);
 }
 
 // ---------- design an item ----------

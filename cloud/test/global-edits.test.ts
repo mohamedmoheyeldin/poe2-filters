@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyRecipe, hasGlobal, recipeProblem, type Recipe } from "../src/filter/recipe";
+import { applyRecipe, hasGlobal, mergeModule, recipeProblem, type Recipe } from "../src/filter/recipe";
 
 const BASE = `Show # $type->currency $tier->s
 \tBaseType == "Divine Orb"
@@ -21,6 +21,19 @@ Hide # $type->gear $tier->rest
 \tSetFontSize 30
 `;
 const run = (global: Recipe["global"]) => applyRecipe(BASE, { v: 1, base: { level: 3, style: "NORMAL" }, global }).text;
+
+describe("modules", () => {
+  it("add their changes on top, and win where both change the same thing", () => {
+    const r: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, tiers: { currency: { "Chaos Orb": "a" } }, styles: { "currency|s": { size: 40, bg: null } },
+      rules: [{ id: "x", on: true, name: "old", action: "Show", conds: [], style: {}, cont: false }] };
+    mergeModule(r, { tiers: { currency: { "Chaos Orb": "s", "Exalted Orb": "a" } }, styles: { "currency|s": { size: 45 } },
+      rules: [{ id: "x", on: true, name: "new", action: "Show", conds: [], style: {}, cont: false }], global: { noBeams: true } });
+    expect(r.tiers!.currency).toEqual({ "Chaos Orb": "s", "Exalted Orb": "a" });
+    expect(r.styles!["currency|s"]).toEqual({ size: 45, bg: null });
+    expect(r.rules!.map((x) => x.name)).toEqual(["new"]);
+    expect(r.global).toEqual({ noBeams: true });
+  });
+});
 
 describe("global one-click edits", () => {
   it("removes sizes, colours, sounds, icons and beams back to the game's defaults", () => {

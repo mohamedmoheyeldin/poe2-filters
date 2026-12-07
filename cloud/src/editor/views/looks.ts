@@ -7,6 +7,7 @@ import { explainer } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
 import { showRuleOf } from "./output";
+import { icon } from "../icons";
 
 const SOUNDS = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
@@ -74,6 +75,20 @@ function sections(): string[] {
   return [...new Set(S.groups.map((g) => g.section))];
 }
 
+/** another tool-style top-level categories over NeverSink's sections. */
+const CATEGORIES: [string, string, RegExp][] = [
+  ["Currency & Rewards", "catCurrency", /gold|currency|socketable|rune|gem|unique|jewel|relic|new league/i],
+  ["Endgame (level 65+)", "catEndgame", /waystone|tablet|fragment|splinter|map|endgame|hide layer|exotic|exceptional|crafting|unidentified|decorator|rare|identified mods|hiding rules|flask|charm/i],
+  ["Campaign (level 1-64)", "catCampaign", /leveling|levelling|campaign/i],
+];
+export function categoryOf(section: string): number {
+  if (/leveling|levelling|campaign/i.test(section)) return 2; // "Leveling - ... flasks" is campaign, not endgame
+  if (/endgame|hide layer|rare/i.test(section)) return 1; // "Endgame - Rare - Jewellery" is endgame, not currency
+  const i = CATEGORIES.findIndex(([, , re]) => re.test(section));
+  return i < 0 ? 3 : i;
+}
+const CATEGORY_NAMES = [...CATEGORIES.map(([n, ic]) => [n, ic]), ["Miscellaneous", "catMisc"]];
+
 function changedIn(g: TypeGroup): number {
   return g.tiers.filter((t) => S.doc.recipe.styles?.[`${g.type}|${t.tier}`]).length;
 }
@@ -99,10 +114,17 @@ export function renderLooks(root: HTMLElement): void {
 
   const side = h("nav", { class: "chips-nav" },
     h("input", { type: "search", placeholder: "Find a rule…", value: filterText, oninput: (e: Event) => { filterText = (e.target as HTMLInputElement).value; renderLooks(root); refocus(root, ".side input"); } }),
-    ...all.map((sec) => {
-      const n = S.groups.filter((g) => g.section === sec).reduce((a, g) => a + changedIn(g), 0);
-      return h("button", { class: `side-item${sec === section && !q ? " on" : ""}`, onclick: () => { section = sec; filterText = ""; renderLooks(root); window.scrollTo(0, 0); } },
-        h("span", { text: sec.replace(/^\[\[\d+\]\]\s*/, "") }), n ? h("b", { class: "badge", text: String(n) }) : null);
+    ...CATEGORY_NAMES.flatMap(([cat, ic], ci) => {
+      const secs = all.filter((sec) => categoryOf(sec) === ci);
+      if (!secs.length) return [];
+      return [
+        h("div", { class: "side-cat" }, icon(ic, 18), h("span", { text: cat })),
+        ...secs.map((sec) => {
+          const n = S.groups.filter((g) => g.section === sec).reduce((a, g) => a + changedIn(g), 0);
+          return h("button", { class: `side-item${sec === section && !q ? " on" : ""}`, onclick: () => { section = sec; filterText = ""; renderLooks(root); window.scrollTo(0, 0); } },
+            h("span", { text: sec.replace(/^\[\[\d+\]\]\s*/, "") }), n ? h("b", { class: "badge", text: String(n) }) : null);
+        }),
+      ];
     }));
 
   const scopeAll = h("select", {}, h("option", { value: "section", text: "this section" }), h("option", { value: "all", text: "the whole filter" }));

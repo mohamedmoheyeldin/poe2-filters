@@ -10,7 +10,9 @@ import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { keysAtRank, PAGES, RANKS, type Rank } from "../ranks";
-import { change, niceTier, S, setPref } from "../state";
+import { change, niceTier, S, setPref, snapshot } from "../state";
+import { download } from "../dom";
+import { icon } from "../icons";
 import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
@@ -150,7 +152,8 @@ export function renderPresets(root: HTMLElement): void {
   };
 
   clear(root, h("div", { class: "presets" },
-    sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides."),
+    getStarted(level, r.base.style, prefs),
+    anchor("pre-stage", sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides.")),
     h("div", { class: "stages", attrs: { role: "radiogroup", "aria-label": "Game stage" } }, ...STAGES.map((s, i) =>
       h("button", { class: `stage${i === stageIdx ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(i === stageIdx) }, onclick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) },
         h("div", { class: "stage-art", style: { background: `radial-gradient(circle at 50% 62%, ${s.tint}, #0b0807 78%)` } }, glyph(s.glyph, 64)),
@@ -160,12 +163,17 @@ export function renderPresets(root: HTMLElement): void {
       h("p", { class: "strict-now" }, h("b", { text: stage ? stage.name : "Custom" }), " · ", stage ? stage.text : "Strictness set by hand.", " ", h("span", { class: "muted", text: `Strictness: ${STRICT_NAMES[level]}.` })),
       h("div", { class: "strict-row" }, h("span", { class: "muted", text: "Fine-tune" }),
         seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
-      check("Solo Self-Found (SSF): show a bit more", !!prefs.ssf, (on) => setPref("ssf", on || undefined, (x) => {
-        const base = stage ? stage.strict : x.base.level + (on ? 0 : 1);
-        x.base = { ...x.base, level: Math.max(0, Math.min(6, base - (on ? 1 : 0))) };
-      }))),
+      h("div", { class: "strict-row" }, h("span", { class: "muted", text: "Game mode" }),
+        seg([["trade", "Trade league"], ["ssf", "Solo Self-Found (shows a bit more)"]], prefs.ssf ? "ssf" : "trade", (v) => {
+          const on = v === "ssf";
+          if (on === !!prefs.ssf) return;
+          setPref("ssf", on || undefined, (x) => {
+            const base = stage ? stage.strict : x.base.level + (on ? 0 : 1);
+            x.base = { ...x.base, level: Math.max(0, Math.min(6, base - (on ? 1 : 0))) };
+          });
+        }))),
 
-    sectionTitle("Filter style", "NeverSink's colour themes. Your own changes stay on top of the one you pick."),
+    anchor("pre-style", sectionTitle("Filter style", "NeverSink's colour themes. Your own changes stay on top of the one you pick.")),
     h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } }, ...styles.map((st) => {
       const samples = styleSamples.get(`${level}|${st}`) ?? [];
       return h("button", { class: `style-pick${st === r.base.style ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(st === r.base.style) }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
@@ -203,12 +211,32 @@ export function renderPresets(root: HTMLElement): void {
             h("b", { class: "num", text: r.fontShift ? (r.fontShift > 0 ? `+${r.fontShift}` : String(r.fontShift)) : "Default" })))
       : null,
 
-    sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
+    anchor("pre-build", sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign.")),
     classPicker(prefs.cls as string | undefined),
 
     sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
     endgamePicker(prefs),
   ));
+}
+
+const anchor = (id: string, el: HTMLElement) => { el.id = id; return el; };
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/** "Get started": the five things most players do, each one click away (like another tool's start page). */
+function getStarted(level: number, style: string, prefs: Record<string, string | number | boolean>): HTMLElement {
+  const card = (ic: string, title: string, value: string, text: string, go: () => void) =>
+    h("button", { class: "gs-card", onclick: go },
+      h("span", { class: "gs-icon" }, icon(ic, 28)),
+      h("span", { class: "gs-title", text: title }),
+      value ? h("span", { class: "gs-value", text: value }) : null,
+      h("span", { class: "gs-text", text }));
+  const build = [prefs.cls && prefs.cls !== "Any" ? String(prefs.cls) : "", prefs.endgame ? "endgame gear" : ""].filter(Boolean).join(" + ");
+  return h("section", { class: "get-started", attrs: { "aria-label": "Get started" } },
+    card("presets", "Auto-adjust for your build", build || "Not set", "Your class for the campaign, your weapons for maps.", () => jump("pre-build")),
+    card("tiers", "Strictness", STRICT_NAMES[level] + (prefs.ssf ? " · SSF" : ""), "How many items are shown.", () => jump("pre-stage")),
+    card("themes", "Filter style", STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase(), "NeverSink's colour themes.", () => jump("pre-style")),
+    card("rules", "Customize every rule", "", "Show, hide and restyle anything, section by section.", () => { location.hash = "#rules"; }),
+    card("filter", "Save your filter", "", "Download it, or save it straight into your game folder.", () => { snapshot("Downloaded"); download(`${S.doc.name}.filter`, S.out.text); }));
 }
 
 /** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */

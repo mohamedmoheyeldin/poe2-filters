@@ -2,6 +2,14 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (editor, everything in one place)
+- **Rules tab** now groups NeverSink's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
+- **Click any drop in the Preview** to edit the rule that shows it: show or hide, colours, size, beam, map icon, sound.
+- **New Advanced tab:** save parts of your changes as modules and add them to any other filter; test any .filter file from your computer (syntax, what it's built on, what it changes); see your filter's structure.
+- **Get started** cards at the top of Presets, and a Game mode switch (Trade league or Solo Self-Found).
+- Your changes list now includes global edits and custom rules, each with Undo.
+- The Filter Output's line count and syntax check are back to the same size as the controls next to them.
+
 ## 2026-12-07 (more customization)
 - **New Themes tab.** One-click edits for the whole filter: back to the game's default sizes, colours, sounds, map icons or beams; every label at the biggest size; all sizes bigger or smaller; sizes squeezed into a range; see-through backgrounds. Your own looks still win over them.
 - **Global filter themes:** looks shared by many rules (e.g. one used by 33 rules), listed together. Change one and every rule using it changes.

@@ -105,6 +105,15 @@ export function applyGlobal(nodes: Node[], g: GlobalEdits | undefined): void {
   }
 }
 
+/** Adds a module's changes (part of a recipe) on top of a recipe; the module wins where both change the same thing. */
+export function mergeModule(r: Recipe, m: Partial<Recipe>): void {
+  if (m.tiers) { r.tiers ??= {}; for (const [t, items] of Object.entries(m.tiers)) r.tiers[t] = { ...(r.tiers[t] ?? {}), ...items }; }
+  if (m.styles) { r.styles ??= {}; for (const [k, s] of Object.entries(m.styles)) r.styles[k] = { ...(r.styles[k] ?? {}), ...s }; }
+  if (m.mods) r.mods = { ...(r.mods ?? {}), ...m.mods };
+  if (m.rules?.length) { const ids = new Set(m.rules.map((x) => x.id)); r.rules = [...m.rules, ...(r.rules ?? []).filter((x) => !ids.has(x.id))]; }
+  if (m.global) r.global = { ...(r.global ?? {}), ...m.global };
+}
+
 /** True when the global edits change anything. */
 export const hasGlobal = (g: GlobalEdits | undefined) =>
   !!g && (GLOBAL_FLAGS.some((k) => g[k]) || !!g.sizeShift || !!g.sizeMin || (g.bgOpacity !== undefined && g.bgOpacity < 100));

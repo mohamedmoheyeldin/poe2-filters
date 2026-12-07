@@ -3,7 +3,7 @@
  * frame, so every place uses the same preview. The host page sends the items (already run
  * through its filter) with postMessage; Ctrl+click on a label sends the item key back.
  *   host -> frame: { type: "poe2f-preview", items: PreviewItem[], alt?: boolean, empty?: string }
- *   frame -> host: { type: "poe2f-ready" } · { type: "poe2f-rule", key } · { type: "poe2f-height", height }
+ *   frame -> host: { type: "poe2f-ready" } · { type: "poe2f-rule", key } (Ctrl+click) · { type: "poe2f-pick", key } (click) · { type: "poe2f-height", height }
  */
 import { useEffect, useState } from "react";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
@@ -38,6 +38,7 @@ export default function EmbedPreview() {
         forceHidden={alt}
         emptyText={empty}
         onRule={(it) => window.parent.postMessage({ type: "poe2f-rule", key: it.key }, location.origin)}
+        onSelect={(it) => window.parent.postMessage({ type: "poe2f-pick", key: it.key }, location.origin)}
       />
     </main>
   );
