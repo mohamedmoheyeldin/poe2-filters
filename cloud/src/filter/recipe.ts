@@ -21,6 +21,8 @@ export interface CustomRule {
   style: Style;
   /** Let later rules also apply (Continue). */
   cont: boolean;
+  /** The player's folder for this rule, only for organising them in the editor. */
+  folder?: string;
 }
 
 export interface Recipe {
@@ -428,6 +430,7 @@ export function recipeProblem(r: unknown): string | null {
   for (const rule of x.rules ?? []) {
     if (!rule || typeof rule.id !== "string" || !/^[\w-]{1,40}$/.test(rule.id)) return "Bad custom rule id";
     if (!Array.isArray(rule.conds) || rule.conds.some((c) => typeof c !== "string")) return "Bad custom rule conditions";
+    if (rule.folder !== undefined && (typeof rule.folder !== "string" || rule.folder.length > 40)) return "Bad custom rule folder";
   }
   for (const k of ["top", "bottom"] as const) if (x[k] !== undefined && typeof x[k] !== "string") return `${k} must be text`;
   if (x.global !== undefined) {

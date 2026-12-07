@@ -61,6 +61,24 @@ export const RARITY_TEXT: Record<Rarity, [number, number, number, number]> = {
 
 const OPTS = "poe2f.preview.options";
 
+// ---------- prices: today's the price source values and the last days' history, loaded once per page ----------
+
+interface PriceData { items: Record<string, { div: number; vol: number }>; history: Record<string, number[]> }
+let pricesOnce: Promise<PriceData | null> | null = null;
+function loadPrices(): Promise<PriceData | null> {
+  pricesOnce ??= (async () => {
+    const get = (u: string) => fetch(u, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [now, hist] = await Promise.all([get("/api/prices"), get("/api/prices/history")]);
+    if (!now?.items) return null;
+    // History: { days: [{ day, items: { name: div } }] }, oldest first. Missing until the server has it.
+    const history: Record<string, number[]> = {};
+    const days: { items?: Record<string, number> }[] = Array.isArray(hist?.days) ? hist.days.slice(-14) : [];
+    for (const d of days) for (const [name, v] of Object.entries(d.items ?? {})) if (typeof v === "number") (history[name] ??= []).push(v);
+    return { items: now.items, history };
+  })();
+  return pricesOnce;
+}
+
 // Players could once upload their own screenshot; drop any copy an old visit left behind.
 try { localStorage.removeItem("poe2f.preview.myScreenshot"); } catch { /* private mode */ }
 
@@ -192,14 +210,15 @@ function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number,
 
 function Beam({ p, on, temp }: { p: Placed; on: boolean; temp: boolean }) {
   const color = EFFECT_CSS[p.look.effect!.color] ?? "#ffffff";
-  const height = temp ? Math.min(p.dropY, 150) : p.dropY;
+  // The column rises from just under its label to the top of the scene, so every beam stands apart.
+  const x = p.x + p.w / 2, base = p.y + p.h + 4;
+  const height = temp ? Math.min(base, 150) : base;
   return (
     <div
       aria-hidden
       className={cx("lp2-beam", on ? "lp2-beam-in" : "lp2-beam-out", temp && "lp2-beam-temp")}
-      style={{ left: p.dropX, top: p.dropY - height, height, ["--beam" as string]: color } as CSSProperties}
+      style={{ left: x, top: base - height, height, ["--beam" as string]: color } as CSSProperties}
     >
-      <span className="lp2-beam-haze" />
       <span className="lp2-beam-glow" />
       <span className="lp2-beam-core" />
       <span className="lp2-beam-pool" />
@@ -344,6 +363,15 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const [mode, setMode] = useState<PreviewLayout>(saved.layout === "stacked" ? "stacked" : "pile");
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
   const [sizes, setSizes] = useState<Sizes>({});
+  const [prices, setPrices] = useState<PriceData | null>(null);
+  useEffect(() => { if (!compact) void loadPrices().then(setPrices); }, [compact]);
+  const priceOf = (name: string) => {
+    const p = prices?.items[name];
+    if (!p || !(p.div > 0)) return undefined;
+    const ex = prices!.items["Exalted Orb"]?.div;
+    const trend = prices!.history[name];
+    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined };
+  };
   const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
     const next = { ...opt, ...p };
@@ -437,7 +465,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const nearness = (p: Placed) => {
     if (!mouse || !opt.glow) return 0;
     const dx = Math.max(0, Math.abs(mouse.x - (p.x + p.w / 2)) - p.w / 2), dy = Math.max(0, Math.abs(mouse.y - (p.y + p.h / 2)) - p.h / 2);
-    return Math.max(0, 1 - Math.hypot(dx, dy) / 150);
+    return Math.max(0, 1 - Math.hypot(dx, dy) / 180);
   };
 
   const shade = useMemo(() => patches(hashSeed(bg + W)), [bg, W]);
@@ -502,7 +530,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             key={p.it.key}
             ref={(el) => { if (el) labelEls.current.set(p.it.key, el); else labelEls.current.delete(p.it.key); }}
             className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", opt.glow && "lp2-glow", nearness(p) > 0 && "lp2-near")}
-            style={{ left: p.x, top: p.y, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.6)` : "rgba(230,220,200,.45)" } as CSSProperties}
+            style={{ left: p.x, top: p.y, zIndex: hovered === p.it.key ? 40 : undefined, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.95)` : "rgba(230,220,200,.7)" } as CSSProperties}
             onMouseEnter={() => {
               setHovered(p.it.key);
               if (opt.sound && p.look.sound && !p.look.hide) void import("@filter/sound").then((m) => m.playAlert(p.look.sound!.id, p.look.sound!.vol));
@@ -521,7 +549,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <ItemLabel
               text={p.it.text}
               look={p.look}
-              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
+              info={{ ...(p.it.info ?? {}), price: p.it.info?.price ?? priceOf(p.it.text), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
               scale={scale}
               showHidden
               playSound

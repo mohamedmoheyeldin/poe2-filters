@@ -12,6 +12,8 @@ import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { renderThemes } from "./views/themes";
 import { renderSounds } from "./views/sounds";
+import { openFind } from "./find";
+import { trackTierChanges, tierChanges, when } from "./tierchanges";
 import { renderAdvanced } from "./views/advanced";
 import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
@@ -115,6 +117,7 @@ function topBar(): void {
         h("button", { class: "link", text: "Change", title: "Open another filter or start a new one", onclick: () => openSelector("mine") })),
       h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name })),
       h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
+      (() => { const c = tierChanges(); return c ? h("a", { class: "fcard-news", href: "#tiers", text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }) : null; })(),
       h("div", { class: "fcard-acts" },
         importMenu("down"),
         exportMenu("down"),
@@ -288,6 +291,7 @@ function shell(): void {
       modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
+      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: openFind }, icon("search"), h("span", { text: "Find" })),
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
   applyMode();
@@ -331,9 +335,11 @@ function shell(): void {
       if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
       else if (k === "s") { e.preventDefault(); folderSupported() ? saveToGame() : saveFile(); }
+      else if (k === "k") { e.preventDefault(); openFind(); }
       return;
     }
     if (typing || e.altKey) return;
+    if (e.key === "/") { e.preventDefault(); openFind(); return; }
     const tab = LEFT.find(([, , , key]) => key === e.key.toLowerCase());
     if (tab) location.hash = `#${tab[0]}`;
   });
@@ -375,6 +381,8 @@ async function boot(): Promise<void> {
     onChange(() => { topBar(); bottomBar(); render(); });
     window.addEventListener("hashchange", render);
     render();
+    trackTierChanges();
+    topBar();
     const fork = /[#&]fork=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
     if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
     const upd = /[#&]update=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
