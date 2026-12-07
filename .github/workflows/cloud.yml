@@ -9,8 +9,8 @@ on:
     branches: [main]
     tags: ['cloud-v*']
     paths: ['cloud/**', '.github/workflows/cloud.yml']
+  # Every pull request runs the tests: they're a required check on main.
   pull_request:
-    paths: ['cloud/**']
   workflow_dispatch:
 
 permissions:
