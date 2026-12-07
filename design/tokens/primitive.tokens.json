@@ -1,0 +1,132 @@
+{
+  "$description": "Tier 1, primitives: the raw palette and scales. Pages and components never use these directly; they go through a semantic token.",
+  "color": {
+    "$extensions": {
+      "com.poe2filters": {"omitFromName": true}
+    },
+    "$description": "Colour ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950.",
+    "neutral": {
+      "25": {"$value": {"colorSpace": "srgb", "components": [0.9843, 0.9725, 0.9529], "hex": "#fbf8f3"}},
+      "50": {"$value": {"colorSpace": "srgb", "components": [0.9569, 0.9333, 0.8902], "hex": "#f4eee3"}},
+      "100": {"$value": {"colorSpace": "srgb", "components": [0.9098, 0.8784, 0.8235], "hex": "#e8e0d2"}},
+      "200": {"$value": {"colorSpace": "srgb", "components": [0.8392, 0.7961, 0.7216], "hex": "#d6cbb8"}},
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.7451, 0.698, 0.6196], "hex": "#beb29e"}},
+      "400": {"$value": {"colorSpace": "srgb", "components": [0.6275, 0.5804, 0.5059], "hex": "#a09481"}},
+      "500": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.4471, 0.3882], "hex": "#7c7263"}},
+      "600": {"$value": {"colorSpace": "srgb", "components": [0.3608, 0.3294, 0.2863], "hex": "#5c5449"}},
+      "700": {"$value": {"colorSpace": "srgb", "components": [0.251, 0.2275, 0.2], "hex": "#403a33"}},
+      "800": {"$value": {"colorSpace": "srgb", "components": [0.1647, 0.149, 0.1333], "hex": "#2a2622"}},
+      "900": {"$value": {"colorSpace": "srgb", "components": [0.1098, 0.098, 0.0863], "hex": "#1c1916"}},
+      "950": {"$value": {"colorSpace": "srgb", "components": [0.0667, 0.0588, 0.051], "hex": "#110f0d"}},
+      "$type": "color",
+      "$description": "Warm neutrals: parchment (25) to warm near-black (950). Never pure black."
+    },
+    "brand": {
+      "25": {"$value": {"colorSpace": "srgb", "components": [0.9922, 0.9804, 0.9529], "hex": "#fdfaf3"}},
+      "50": {"$value": {"colorSpace": "srgb", "components": [0.9804, 0.9529, 0.8941], "hex": "#faf3e4"}},
+      "100": {"$value": {"colorSpace": "srgb", "components": [0.9529, 0.8941, 0.7686], "hex": "#f3e4c4"}},
+      "200": {"$value": {"colorSpace": "srgb", "components": [0.9098, 0.8118, 0.6039], "hex": "#e8cf9a"}},
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.8549, 0.7176, 0.451], "hex": "#dab773"}},
+      "400": {"$value": {"colorSpace": "srgb", "components": [0.7882, 0.6275, 0.3451], "hex": "#c9a058"}},
+      "500": {"$value": {"colorSpace": "srgb", "components": [0.7098, 0.5451, 0.2745], "hex": "#b58b46"}},
+      "600": {"$value": {"colorSpace": "srgb", "components": [0.5961, 0.4431, 0.2118], "hex": "#987136"}},
+      "700": {"$value": {"colorSpace": "srgb", "components": [0.4784, 0.349, 0.1686], "hex": "#7a592b"}},
+      "800": {"$value": {"colorSpace": "srgb", "components": [0.3608, 0.2627, 0.1333], "hex": "#5c4322"}},
+      "900": {"$value": {"colorSpace": "srgb", "components": [0.251, 0.1843, 0.098], "hex": "#402f19"}},
+      "950": {"$value": {"colorSpace": "srgb", "components": [0.1569, 0.1137, 0.0627], "hex": "#281d10"}},
+      "$type": "color",
+      "$description": "Muted bronze and gold: the only accent."
+    },
+    "green": {
+      "400": {"$value": {"colorSpace": "srgb", "components": [0.5608, 0.8196, 0.4784], "hex": "#8fd17a"}},
+      "500": {"$value": {"colorSpace": "srgb", "components": [0.3373, 0.7294, 0.4627], "hex": "#56ba76"}},
+      "$type": "color"
+    },
+    "amber": {
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.9098, 0.7686, 0.4157], "hex": "#e8c46a"}},
+      "500": {"$value": {"colorSpace": "srgb", "components": [0.8863, 0.6471, 0.2275], "hex": "#e2a53a"}},
+      "$type": "color"
+    },
+    "red": {
+      "300": {"$value": {"colorSpace": "srgb", "components": [1, 0.5451, 0.4824], "hex": "#ff8b7b"}},
+      "500": {"$value": {"colorSpace": "srgb", "components": [0.8863, 0.3451, 0.2824], "hex": "#e25848"}},
+      "$type": "color"
+    },
+    "sky": {
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.6627, 0.8275, 0.9255], "hex": "#a9d3ec"}},
+      "400": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.7686, 0.9098], "hex": "#7cc4e8"}},
+      "$type": "color"
+    },
+    "violet": {
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.851, 0.651, 0.9412], "hex": "#d9a6f0"}},
+      "$type": "color"
+    },
+    "white": {"$type": "color", "$value": {"colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff"}}
+  },
+  "typeface": {
+    "$type": "fontFamily",
+    "inter": {"$value": ["Inter", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"]},
+    "cinzel": {"$value": ["Cinzel", "Georgia", "Times New Roman", "serif"]},
+    "alegreya": {"$value": ["Alegreya SC", "Georgia", "serif"]},
+    "mono": {"$value": ["ui-monospace", "Cascadia Mono", "Consolas", "Liberation Mono", "monospace"]}
+  },
+  "size": {
+    "12": {"$value": {"value": 12, "unit": "px"}},
+    "14": {"$value": {"value": 14, "unit": "px"}},
+    "16": {"$value": {"value": 16, "unit": "px"}},
+    "18": {"$value": {"value": 18, "unit": "px"}},
+    "20": {"$value": {"value": 20, "unit": "px"}},
+    "24": {"$value": {"value": 24, "unit": "px"}},
+    "36": {"$value": {"value": 36, "unit": "px"}},
+    "48": {"$value": {"value": 48, "unit": "px"}},
+    "$type": "dimension",
+    "$description": "Type sizes in px. Named by their pixel value."
+  },
+  "leading": {
+    "$type": "number",
+    "$description": "Line heights.",
+    "tight": {"$value": 1.15},
+    "snug": {"$value": 1.3},
+    "normal": {"$value": 1.4},
+    "relaxed": {"$value": 1.6}
+  },
+  "weight": {
+    "$type": "fontWeight",
+    "regular": {"$value": 400},
+    "medium": {"$value": 500},
+    "semibold": {"$value": 600}
+  },
+  "tracking": {
+    "$type": "dimension",
+    "normal": {"$value": {"value": 0, "unit": "em"}},
+    "wide": {"$value": {"value": 0.02, "unit": "em"}},
+    "caps": {"$value": {"value": 0.2, "unit": "em"}}
+  },
+  "space": {
+    "1": {"$value": {"value": 4, "unit": "px"}},
+    "2": {"$value": {"value": 8, "unit": "px"}},
+    "3": {"$value": {"value": 12, "unit": "px"}},
+    "4": {"$value": {"value": 16, "unit": "px"}},
+    "5": {"$value": {"value": 20, "unit": "px"}},
+    "6": {"$value": {"value": 24, "unit": "px"}},
+    "8": {"$value": {"value": 32, "unit": "px"}},
+    "12": {"$value": {"value": 48, "unit": "px"}},
+    "16": {"$value": {"value": 64, "unit": "px"}},
+    "$type": "dimension",
+    "$description": "4px steps. The key is the multiplier: space.4 = 4 × 4px = 16px."
+  },
+  "corner": {
+    "$type": "dimension",
+    "md": {"$value": {"value": 8, "unit": "px"}},
+    "lg": {"$value": {"value": 12, "unit": "px"}},
+    "full": {"$value": {"value": 999, "unit": "px"}}
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {"$value": {"value": 180, "unit": "ms"}}
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": {"$value": [0.2, 0, 0, 1]}
+  }
+}

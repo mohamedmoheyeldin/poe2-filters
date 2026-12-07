@@ -5,6 +5,7 @@ import "./styles/globals.css";
 // Small path router: the Worker serves this app for these routes (cloud/src/index.ts).
 const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [
   [/^\/(index\.html)?$/, lazy(() => import("./pages/home"))],
+  [/^\/design\/?$/, lazy(() => import("./pages/design"))],
   [/^\/design-system\/?$/, lazy(() => import("./pages/design-system"))],
   [/^\/filters\/?$/, lazy(() => import("./pages/filters"))],
   [/^\/f\/[^/]+\/?$/, lazy(() => import("./pages/filter"))],
