@@ -24,6 +24,8 @@ export interface Recipe {
   base: { level: number; style: string };
   /** Tier list moves: type -> item -> tier name (or HIDDEN). */
   tiers?: Record<string, Record<string, string>>;
+  /** Mod lists of mod-based rules (HasExplicitMod): "type|tier" -> the mod names to look for. */
+  mods?: Record<string, string[]>;
   /** Look changes per rule: "type|tier" -> style change. */
   styles?: Record<string, Style>;
   rules?: CustomRule[];
@@ -149,6 +151,25 @@ function applyTiers(nodes: Node[], moves: Recipe["tiers"], report: ApplyReport):
   return nodes.flatMap((n) => [...(extra.get(n) ?? []), n]);
 }
 
+function applyMods(nodes: Node[], mods: Recipe["mods"], report: ApplyReport): void {
+  if (!mods) return;
+  for (const [key, list] of Object.entries(mods)) {
+    const [type, tier] = key.split("|");
+    let hit = false;
+    for (const n of nodes) {
+      if (n.kind !== "block" || n.type !== type || n.tier !== tier) continue;
+      const i = findLine(n, "HasExplicitMod");
+      if (i < 0) continue;
+      hit = true;
+      const { kw, op } = listOf(n.lines[i]);
+      const clean = list.map((m) => m.replace(/"/g, "").trim()).filter(Boolean);
+      if (!clean.length) n.disabled = true;
+      else n.lines[i] = listLine(kw, op, clean);
+    }
+    if (!hit) report.skipped.push(`Mod list "${tier}" isn't in this filter any more`);
+  }
+}
+
 function applyStyles(nodes: Node[], styles: Recipe["styles"], report: ApplyReport): void {
   if (!styles) return;
   for (const [key, s] of Object.entries(styles)) {
@@ -220,6 +241,7 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
   nodes = applyTiers(nodes, recipe.tiers, report);
+  applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
 

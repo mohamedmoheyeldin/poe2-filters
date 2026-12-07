@@ -7,8 +7,10 @@ import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { keysAtRank, PAGES, RANKS, type Rank } from "../ranks";
-import { change, S, setPref } from "../state";
+import { change, niceTier, S, setPref } from "../state";
 import { check, sectionTitle, seg } from "../ui";
+import { withCard } from "../hovercard";
+import type { Block } from "../../filter/parse";
 
 const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -132,11 +134,11 @@ export function renderPresets(root: HTMLElement): void {
     const [type, tier] = key.split("|");
     const g = S.groups.find((x) => x.type === type);
     const t = g?.tiers.find((x) => x.tier === tier);
-    if (t) strip.append(labelEl(t.sample, { ...t.style, hide: false }, { beam: true }));
+    if (t) strip.append(withCard(labelEl(t.sample, { ...t.style, hide: false }, { beam: true }), { title: t.sample, sub: niceTier(t.tier), nodeIndex: t.blocks[0], block: S.out.nodes[t.blocks[0]] as Block, style: t.style }));
   };
   ["currency|s", "currency|a", "currency|b", "currency|c", "currency|d", "currency|e", "uniques|t1", "uniques|t2"].forEach(add);
   const gold = S.groups.find((g) => g.type === "gold");
-  gold?.tiers.slice(0, 4).forEach((t) => strip.append(labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.9 })));
+  gold?.tiers.slice(0, 4).forEach((t) => strip.append(withCard(labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.9 }), { title: t.sample, sub: niceTier(t.tier), nodeIndex: t.blocks[0], block: S.out.nodes[t.blocks[0]] as Block, style: t.style })));
 
   for (const st of styles) loadStyleSample(level, st, () => renderPresets(root));
   const scheme = (k: string, v: string | number) => {

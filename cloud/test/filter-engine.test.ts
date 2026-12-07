@@ -89,6 +89,22 @@ describe("recipe", () => {
   });
 });
 
+describe("mod lists", () => {
+  it("replaces a rule's mod list, and comments the rule out when emptied", () => {
+    const out = applyRecipe(MINI, { ...base, mods: { "exoticmods|cmboots": ["Hellion's", "of the Sniper"] } });
+    expect(out.text).toContain(`HasExplicitMod >=1 "Hellion's" "of the Sniper"`);
+    expect(out.report.skipped).toEqual([]);
+    const off = applyRecipe(MINI, { ...base, mods: { "exoticmods|cmboots": [] } }).text;
+    expect(off).toMatch(/^# Show # %D6 \$type->exoticmods \$tier->cmboots/m);
+    expect(applyRecipe(MINI, { ...base, mods: { "nope|x": ["a"] } }).report.skipped).toHaveLength(1);
+  });
+  it("is described and recovered on import", () => {
+    const r: Recipe = { ...base, mods: { "exoticmods|cmboots": ["Merciless"] } };
+    expect(summaryFromRecipe(MINI, r).map((l) => l.change)).toContain("cmboots: mods changed (1 mod)");
+    expect(diffToRecipe(MINI, applyRecipe(MINI, r).text, base.base).recipe.mods).toEqual({ "exoticmods|cmboots": ["Merciless"] });
+  });
+});
+
 describe("validate", () => {
   it("accepts the fixture", () => {
     expect(validate(MINI).filter((p) => p.level === "error")).toEqual([]);
@@ -160,7 +176,7 @@ describe("fingerprint", () => {
     expect(blockDistance(fx.blockHashes, fy.blockHashes)).toBe(2);
   });
   it("normalizes every enabled rule", () => {
-    expect(normalize(MINI)).toHaveLength(9);
+    expect(normalize(MINI)).toHaveLength(10);
   });
 });
 

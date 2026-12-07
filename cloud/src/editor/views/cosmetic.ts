@@ -9,6 +9,8 @@ import { displayOrder, keysAtRank, RANK_INFO, RANKS, type Rank } from "../ranks"
 import { change, newId, S, setPref, setStyles } from "../state";
 import { check, explainer, sectionTitle } from "../ui";
 import { styleControls } from "./looks";
+import { withCard } from "../hovercard";
+import type { Block } from "../../filter/parse";
 import { openSelector } from "../selector";
 
 let pageId = "currency";
@@ -16,15 +18,15 @@ let open: Rank | null = null;
 
 const SOUNDS = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
-function rowStyle(keys: string[]): { style: Style; sample: string } {
+function rowStyle(keys: string[]): { style: Style; sample: string; node: number | null } {
   // The page's main list first ("currency" before "currency->omen" or "gold").
   for (const key of [...keys].sort((a, b) => a.split("|")[0].length - b.split("|")[0].length)) {
     const [type, tier] = key.split("|");
     const g = S.groups.find((x) => x.type === type);
     const t = g?.tiers.find((x) => x.tier === tier);
-    if (t) return { style: { ...t.style, hide: t.action === "Hide" }, sample: t.sample };
+    if (t) return { style: { ...t.style, hide: t.action === "Hide" }, sample: t.sample, node: t.blocks[0] };
   }
-  return { style: {}, sample: "Example" };
+  return { style: {}, sample: "Example", node: null };
 }
 
 function presets(): void {
@@ -49,7 +51,7 @@ export function renderCosmetic(root: HTMLElement): void {
   const row = (rank: Rank) => {
     const keys = keysAtRank(page, rank);
     if (!keys.length) return null;
-    const { style: s, sample } = rowStyle(keys);
+    const { style: s, sample, node } = rowStyle(keys);
     const info = RANK_INFO[rank];
     const patch = (p: Style) => setStyles(keys, p);
     const color = info.color === "visible" ? "visible, no highlight" : info.color === "hidden" ? "hidden" : `${info.color} highlight`;
@@ -65,7 +67,7 @@ export function renderCosmetic(root: HTMLElement): void {
         h("div", { class: "ct-cell" },
           h("select", { title: "Sound", onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; patch({ sound: v ? { id: v, vol: s.sound?.vol ?? 300 } : null }); } },
             h("option", { value: "", text: "No sound", selected: !s.sound }), ...SOUNDS.map((x) => h("option", { value: x, text: `Sound (${x})`, selected: s.sound?.id === x })))),
-        h("div", { class: "ct-example ground" }, labelEl("Example", { ...s, hide: false }, { scale: 0.8 })),
+        h("div", { class: "ct-example ground" }, withCard(labelEl("Example", { ...s, hide: false }, { scale: 0.8 }), { title: sample, sub: `${info.name} (${keys.length} rule${keys.length > 1 ? "s" : ""})`, nodeIndex: node, block: node === null ? null : (S.out.nodes[node] as Block), style: s })),
         h("button", { class: "more", text: open === rank ? "Close" : "…", title: "Edit every detail", onclick: () => { open = open === rank ? null : rank; renderCosmetic(root); } })),
       open === rank ? h("div", { class: "ct-edit" }, h("div", { class: "ground mini" }, labelEl(sample, { ...s, hide: false }, { beam: true })), styleControls(s, patch)) : null);
   };

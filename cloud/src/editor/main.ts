@@ -163,14 +163,22 @@ async function bottomBar(): Promise<void> {
       menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => download(fileName(), S.out.text)]])),
     h("div", { class: "grp" },
       h("button", { text: "↑", title: "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }),
-      h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
+      h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
 }
 
 // ---------- output dock ----------
 
 let dockOpen = localStorage.getItem("poe2f.editor.dock") === "1";
+type DockSide = "bottom" | "left" | "right";
+let dockSide: DockSide = (localStorage.getItem("poe2f.editor.dockSide") as DockSide) || "bottom";
+function applyDockSide(): void {
+  document.body.classList.remove("dock-left", "dock-right");
+  if (dockOpen && dockSide !== "bottom") document.body.classList.add(`dock-${dockSide}`);
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".dock-pos")) b.classList.toggle("on", b.dataset.side === dockSide);
+}
 function openDock(line: number): void {
   dockOpen = true;
+  applyDockSide();
   localStorage.setItem("poe2f.editor.dock", "1");
   $("#dock").classList.add("open");
   renderOutput($("#dock-body"), line);
@@ -182,6 +190,7 @@ function toggleDock(): void {
   $("#dock").classList.toggle("open", dockOpen);
   if (dockOpen) renderOutput($("#dock-body"), 0);
   else clear($("#dock-body"));
+  applyDockSide();
 }
 
 // ---------- boot ----------
@@ -193,6 +202,13 @@ function shell(): void {
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
   $("#dock-head").addEventListener("click", toggleDock);
+  // Dock position buttons (bottom / left / right) and close, like the reference editor.
+  const pos = h("div", { class: "dock-tools" },
+    ...(["left", "right", "bottom"] as DockSide[]).map((side) => h("button", { class: "dock-pos", data: { side }, title: `Dock ${side}`, text: side === "left" ? "◧" : side === "right" ? "◨" : "⬓",
+      onclick: (e: MouseEvent) => { e.stopPropagation(); dockSide = side; localStorage.setItem("poe2f.editor.dockSide", side); if (!dockOpen) openDock(0); else applyDockSide(); } })),
+    h("button", { class: "dock-pos", title: "Close", text: "✕", onclick: (e: MouseEvent) => { e.stopPropagation(); if (dockOpen) toggleDock(); } }));
+  $("#dock").prepend(pos);
+  applyDockSide();
   $("#dock").classList.toggle("open", dockOpen);
   window.addEventListener("poe2f:output", (e) => openDock((e as CustomEvent<number>).detail));
 

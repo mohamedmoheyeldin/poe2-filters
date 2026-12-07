@@ -74,6 +74,10 @@ export function summaryFromRecipe(baseText: string, r: Recipe): DiffLine[] {
     const words = styleWords(s);
     if (words) out.push({ area: titles.get(type) ?? type, change: `${tierName(tier)}: ${words}` });
   }
+  for (const [key, list] of Object.entries(r.mods ?? {})) {
+    const [type, tier] = key.split("|");
+    out.push({ area: titles.get(type) ?? type, change: `${tierName(tier)}: mods changed (${list.length} mod${list.length === 1 ? "" : "s"})` });
+  }
   if (r.fontShift) out.push({ area: "All labels", change: `Text ${r.fontShift > 0 ? "bigger" : "smaller"} by ${Math.abs(r.fontShift)}` });
   for (const rule of r.rules ?? []) {
     if (!rule.on) continue;

@@ -12,12 +12,12 @@ import { blockText, listOf, type Block } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
 import { BACKGROUNDS, groundTexture } from "../../filter/ground";
-import { describeLook, EFFECT_CSS } from "../../filter/look";
+import { describeLook } from "../../filter/look";
+import { card, ruleWords } from "../hovercard";
 import { playAlert } from "../../filter/sound";
-import { typeTitles, tierName } from "../../filter/summary";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
-import { iconEl, labelEl } from "../label";
+import { labelEl } from "../label";
 import { S } from "../state";
 import { isCatchAll } from "../ranks";
 import { explainer } from "../ui";
@@ -177,18 +177,8 @@ function shownItems(): Item[] {
 
 function hoverCard(it: Item, res: ReturnType<typeof evaluate>): HTMLElement {
   const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
-  const titles = typeTitles(S.out.nodes);
-  const rule = !b ? "No rule matched: shown plainly" : `${b.action === "Hide" ? "Hidden by" : "Shown by"} ${b.type === "custom" ? "your custom rule" : b.type ? `${titles.get(b.type) ?? b.type}${b.tier ? `, ${tierName(b.tier)}` : ""}` : "a hand-written rule"}`;
-  const s = res.style;
-  return h("div", { class: "lp-card", attrs: { role: "tooltip" } },
-    h("div", { class: "lp-card-title", text: it.name ? `${it.name} ${it.baseType}` : it.baseType }),
-    h("div", { class: "lp-card-sub", text: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}` }),
-    h("div", { class: `lp-card-rule${s.hide ? " bad" : ""}`, text: rule }),
-    h("div", { class: "lp-card-look" },
-      s.effect ? h("span", {}, h("i", { class: "dot", style: { background: EFFECT_CSS[s.effect.color] } }), `${s.effect.color} ${s.effect.temp ? "short beam" : "beam"}`) : h("span", { text: "No beam" }),
-      s.icon ? h("span", {}, iconEl(s.icon, 12), ` ${s.icon.shape.replace(/([a-z])([A-Z])/g, "$1 $2")} icon`) : h("span", { text: "No map icon" }),
-      h("span", { text: s.sound ? `Sound ${s.sound.id}` : "No sound" })),
-    h("div", { class: "lp-card-hint", text: `${s.sound && !s.hide ? "Click: hear its sound · " : ""}Ctrl+click: go to the rule` }));
+  const sub = `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}`;
+  return card(it.name ? `${it.name} ${it.baseType}` : it.baseType, sub, ruleWords(b), res.style, `${res.style.sound && !res.style.hide ? "Click: hear its sound · " : ""}Ctrl+click: go to the rule`);
 }
 
 function slot(it: Item, index: number, last: number, dir: number): HTMLElement {

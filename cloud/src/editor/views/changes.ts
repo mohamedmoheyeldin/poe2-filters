@@ -40,8 +40,14 @@ export function renderChanges(root: HTMLElement): void {
               h("td", {}, h("button", { text: "Undo", onclick: () => resetStyle(key) })));
           })))
       : null,
-    r.rules?.length ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }), h("a", { href: "#rules", text: "Edit custom rules" })) : null,
-    r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#rules", text: "Edit free-text rules" })) : null,
+    r.mods && Object.keys(r.mods).length
+      ? h("section", { class: "panel" }, h("h3", { text: `Mod lists (${Object.keys(r.mods).length})` }),
+          h("table", { class: "list" }, ...Object.entries(r.mods).map(([key, list]) =>
+            h("tr", {}, h("td", { text: niceTier(key.split("|")[1]) }), h("td", { class: "muted", text: list.join(", ") }),
+              h("td", {}, h("button", { text: "Undo", onclick: () => change((x) => { delete x.mods?.[key]; }) }))))))
+      : null,
+    r.rules?.length ? h("section", { class: "panel" }, h("h3", { text: `Custom rules (${r.rules.length})` }), h("a", { href: "#custom", text: "Edit custom rules" })) : null,
+    r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#custom", text: "Edit free-text rules" })) : null,
     total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.rules; delete x.top; delete x.bottom; }); } }) : null,
   ));
 }

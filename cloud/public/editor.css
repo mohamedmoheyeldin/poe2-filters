@@ -344,3 +344,32 @@
 .ed .lp-card-look { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: #a8987c; }
 .ed .lp-card-look .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .ed .lp-card-hint { margin-top: 6px; font-size: 12px; font-style: italic; color: #8f826c; }
+
+/* Hover cards on every label (tier lists, presets strip, cosmetic, rules). */
+.ed .hc { position: relative; display: inline-flex; outline: none; }
+.ed .hc:hover > .lp-card, .ed .hc:focus > .lp-card, .ed .hc:focus-within > .lp-card { visibility: visible; opacity: 1; }
+.ed .hc:hover > .lbl { box-shadow: 0 0 12px 2px rgba(240, 210, 150, .25); }
+.ed .ct-example, .ed .tier-head, .ed .rank, .ed .rule-sample { overflow: visible; }
+
+/* Filter Output dock: bottom (default), or a side panel that stays in view while editing. */
+.ed-dock { position: relative; }
+.ed .dock-tools { position: absolute; right: clamp(10px, 2vw, 28px); top: 8px; display: flex; gap: 4px; z-index: 2; }
+.ed .dock-pos { min-height: 0; padding: 2px 8px; font-size: 14px; background: #120e0b; }
+.ed .dock-pos.on { color: #fff1d2; border-color: #8f6a30; }
+body.dock-left .ed-dock, body.dock-right .ed-dock { position: fixed; top: 0; bottom: 52px; width: min(42vw, 760px); margin: 0; z-index: 25; overflow: auto; border-top: 0; box-shadow: 0 0 30px #000; }
+body.dock-right .ed-dock { right: 0; border-left: 1px solid #5a4320; }
+body.dock-left .ed-dock { left: 0; border-right: 1px solid #5a4320; }
+body.dock-right .ed-hero, body.dock-right .ed-main, body.dock-right .ed-foot { margin-right: min(42vw, 760px); }
+body.dock-left .ed-hero, body.dock-left .ed-main, body.dock-left .ed-foot { margin-left: min(42vw, 760px); }
+body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.dock-right .code { max-height: calc(100vh - 190px); }
+@media (max-width: 900px) { body.dock-left .ed-dock, body.dock-right .ed-dock { position: relative; width: auto; } body.dock-left .ed-main, body.dock-right .ed-main, body.dock-left .ed-hero, body.dock-right .ed-hero { margin: 0; } }
+
+/* Mods tab */
+.ed .mod-grid { display: flex; flex-direction: column; gap: 10px; }
+.ed .mod-card { border: 1px solid #2b2117; background: #0d0a08; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ed .mod-card.changed { border-left: 3px solid #c8a96a; }
+.ed .mod-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ed .mod-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed .mod-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #3a2c1a; background: #17120e; color: #e8dcc4; }
+.ed .mod-chip .x { min-height: 0; padding: 0 6px; border: 0; background: none; }
+.ed .small-btn { min-height: 0; padding: 2px 10px; font-size: 13px; }

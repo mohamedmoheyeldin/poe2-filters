@@ -108,7 +108,8 @@ const OPS = new Set(["==", "=", "!=", "!", "<", "<=", ">", ">="]);
 export function listOf(line: string): { kw: string; op: string; values: string[] } {
   const t = tokens(line);
   const kw = t.shift() ?? "";
-  const op = t.length && OPS.has(t[0]) ? t.shift()! : "";
+  // Operators can carry a count, as in `HasExplicitMod >=1 "Merciless"`.
+  const op = t.length && (OPS.has(t[0]) || /^(==|=|!=|!|<=|>=|<|>)\d+$/.test(t[0])) ? t.shift()! : "";
   return { kw, op, values: t };
 }
 

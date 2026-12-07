@@ -4,11 +4,13 @@
  * column). Ctrl+click an item to see its rule in the Filter Output.
  */
 import { readStyle } from "../../filter/style";
+import { listOf, type Block } from "../../filter/parse";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { displayOrder, pageItems, RANK_INFO, RANKS, tierForRank, type Rank, type RankedItem } from "../ranks";
 import { change, moveItem, niceTier, S } from "../state";
 import { explainer } from "../ui";
+import { withCard } from "../hovercard";
 import { showRuleOf } from "./output";
 
 let pageId = "currency";
@@ -33,8 +35,47 @@ function dropOn(rank: Rank, it: RankedItem) {
   moveItem(it.type, it.item, tierForRank(tiers, rank));
 }
 
+const MOD_NAMES: Record<string, string> = { boots: "Boots", amulets: "Amulets", casterweapons: "Caster weapons", sceptres: "Sceptres", ranged: "Ranged weapons", spears: "Spears", "2handed": "Two-handed weapons" };
+
+/** Mods: NeverSink's mod-based rules (identified items worth showing for their mods). Editable lists. */
+function renderMods(root: HTMLElement, tabs: HTMLElement): void {
+  const rules = S.out.nodes
+    .map((n, i) => ({ n, i }))
+    .filter((x): x is { n: Block; i: number } => x.n.kind === "block" && !!x.n.type && !!x.n.tier && x.n.lines.some((l) => l.startsWith("HasExplicitMod")))
+    .filter(({ n }) => !listOf(n.lines.find((l) => l.startsWith("HasExplicitMod"))!).values.every((v) => v.length === 1));
+  const all = new Set<string>();
+  for (const n of S.baseNodes) if (n.kind === "block") for (const l of n.lines) if (l.startsWith("HasExplicitMod")) listOf(l).values.forEach((v) => v.length > 1 && all.add(v));
+  const cards = rules.map(({ n, i }) => {
+    const key = `${n.type}|${n.tier}`;
+    const mods = listOf(n.lines.find((l) => l.startsWith("HasExplicitMod"))!).values;
+    const name = MOD_NAMES[n.tier!.replace(/^cm/, "")] ?? niceTier(n.tier!);
+    const changed = !!S.doc.recipe.mods?.[key];
+    const setMods = (list: string[]) => change((r) => { (r.mods ??= {})[key] = list; });
+    const input = h("input", { placeholder: "Add a mod (e.g. Merciless)", attrs: { list: "dl-mods" } }) as HTMLInputElement;
+    const add = () => { const v = input.value.trim().replace(/"/g, ""); if (v && !mods.includes(v)) setMods([...mods, v]); };
+    input.addEventListener("keydown", (e) => e.key === "Enter" && add());
+    return h("section", { class: `mod-card${changed ? " changed" : ""}` },
+      h("div", { class: "mod-head" },
+        withCard(labelEl(name, { ...readStyle(n), hide: false }, { scale: 0.8 }), { title: `Identified ${name.toLowerCase()} with these mods`, sub: "Shown when an identified item has at least one of the mods", nodeIndex: i, block: n, style: readStyle(n) }),
+        changed ? h("button", { class: "small-btn", text: "↺ NeverSink's list", onclick: () => change((r) => { if (r.mods) delete r.mods[key]; }) }) : null),
+      h("div", { class: "mod-chips" }, ...mods.map((m) => h("span", { class: "mod-chip" }, m, h("button", { class: "x", text: "×", title: `Remove ${m}`, onclick: () => setMods(mods.filter((x) => x !== m)) }))),
+        mods.length ? null : h("span", { class: "muted", text: "No mods: this rule is off." })),
+      h("div", { class: "row" }, input, h("button", { text: "Add", onclick: add })));
+  });
+  clear(root, h("div", { class: "tiers" },
+    h("div", { class: "page-intro" }, h("p", { text: "NeverSink highlights identified items that have certain mods. Add or remove mods to match your build. Your lists stay when NeverSink updates." })),
+    tabs,
+    explainer("tiers-mods", "Mods", "Each card is one kind of item. An identified item of that kind is highlighted when it has at least one of these mods (prefix or suffix names, as shown in game). Hover the label to see the rule; Ctrl+click it to see it in the Filter Output."),
+    h("datalist", { id: "dl-mods" }, ...[...all].sort().map((m) => h("option", { value: m }))),
+    cards.length ? h("div", { class: "mod-grid" }, ...cards) : h("p", { class: "muted", text: "This filter has no mod-based rules." })));
+}
+
 export function renderTiers(root: HTMLElement): void {
   const pages = displayOrder();
+  const subtabs = h("div", { class: "subtabs" },
+    ...pages.map((p) => h("button", { class: p.id === pageId ? "on" : "", text: p.name, onclick: () => { pageId = p.id; category = ""; picked = null; renderTiers(root); } })),
+    h("button", { class: pageId === "mods" ? "on" : "", text: "Mods", onclick: () => { pageId = "mods"; renderTiers(root); } }));
+  if (pageId === "mods") return renderMods(root, subtabs);
   const page = pages.find((p) => p.id === pageId) ?? pages[0];
   let groups = pageItems(page);
   const pageTypes = new Set(groups.map((g) => g.type));
@@ -100,7 +141,7 @@ export function renderTiers(root: HTMLElement): void {
                 renderTiers(root);
               },
             },
-              labelEl(it.item, look, { scale: 0.62, icon: false }),
+              withCard(labelEl(it.item, look, { scale: 0.62, icon: false }), { title: it.item, sub: niceTier(it.tier), block: st?.blocks[0] ?? null, style: look, clickSound: false }),
               from ? h("button", { class: "undo-move", text: "↺", title: "Back to NeverSink's tier", onclick: (e: MouseEvent) => { e.stopPropagation(); change((r) => { delete r.tiers?.[it.type]?.[it.item]; }); } }) : null);
           }))),
       count ? null : h("div", { class: "rank-empty", text: picked ? "Tap to move here" : "Nothing here" }));
@@ -112,8 +153,7 @@ export function renderTiers(root: HTMLElement): void {
       h("div", { class: "intro-btns" },
         h("button", { text: `Reset changed ${page.name} tiers`, disabled: !changedHere, onclick: () => change((r) => { for (const t of pageTypes) delete r.tiers?.[t]; }) }),
         h("button", { text: "Reset all changed tiers", disabled: !changedAll, onclick: () => change((r) => { delete r.tiers; }) }))),
-    h("div", { class: "subtabs" }, ...pages.map((p) =>
-      h("button", { class: p.id === page.id ? "on" : "", text: p.name, onclick: () => { pageId = p.id; category = ""; picked = null; renderTiers(root); } }))),
+    subtabs,
     explainer(`tiers-${page.id}`, `Tier list: ${page.name}`, page.explain),
     h("div", { class: "tier-tools" },
       h("label", { class: "inline" }, h("span", { text: "Category" }),

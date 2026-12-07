@@ -3,7 +3,7 @@
  * hand) -> a recipe, by comparing it with the NeverSink file it came from. Tier moves and look
  * changes become editable again; rules we can't place go to the free-text top.
  */
-import { blockText, parse, type Block } from "./parse";
+import { blockText, listOf, parse, type Block } from "./parse";
 import { itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
 import { readStyle, type Style } from "./style";
 
@@ -45,6 +45,14 @@ export function diffToRecipe(baseText: string, text: string, base: Recipe["base"
       if (JSON.stringify(av) !== JSON.stringify(cv)) (patch as Record<string, unknown>)[k] = cv;
     }
     if (Object.keys(patch).length) (recipe.styles ??= {})[key] = patch;
+  }
+
+  // Mod lists of mod-based rules.
+  for (const [key, mine] of mineFirst) {
+    const orig = baseFirst.get(key);
+    const a = orig?.lines.find((l) => l.startsWith("HasExplicitMod"));
+    const c = mine.lines.find((l) => l.startsWith("HasExplicitMod"));
+    if (a && c && a !== c) (recipe.mods ??= {})[key] = listOf(c).values;
   }
 
   // Tier moves.

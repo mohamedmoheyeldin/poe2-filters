@@ -199,6 +199,7 @@ function tidy(r: Recipe): void {
     if (!Object.keys(r.styles).length) delete r.styles;
   }
   if (r.rules && !r.rules.length) delete r.rules;
+  if (r.mods && !Object.keys(r.mods).length) delete r.mods;
   if (r.top !== undefined && !r.top.trim()) delete r.top;
   if (r.bottom !== undefined && !r.bottom.trim()) delete r.bottom;
 }
@@ -340,6 +341,7 @@ export function changeCount(r: Recipe): number {
   return (
     Object.values(r.tiers ?? {}).reduce((n, m) => n + Object.keys(m).length, 0) +
     Object.keys(r.styles ?? {}).length +
+    Object.keys(r.mods ?? {}).length +
     (r.rules ?? []).length +
     (r.top?.trim() ? 1 : 0) +
     (r.bottom?.trim() ? 1 : 0)
