@@ -66,7 +66,7 @@ The filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Fi
 (MIT license) and come straight from that repository. This app only downloads and places them,
 and isn't made or endorsed by NeverSink.
 
-**Third-Party Notice:** This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+**Third-Party Notice:** This app is fan-made and not affiliated with Grinding Gear Games in any way.
 
 ## Download
 

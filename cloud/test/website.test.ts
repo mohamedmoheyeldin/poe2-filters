@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { request, world } from "./helpers";
 
 const PAGES = ["/", "/dashboard", "/privacy", "/terms"];
-const NOTICE = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
+const NOTICE = "This site is fan-made and not affiliated with Grinding Gear Games in any way.";
 
 describe("website", () => {
   for (const path of PAGES) {

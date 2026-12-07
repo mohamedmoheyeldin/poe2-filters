@@ -108,11 +108,32 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
  * which makes an HTTP header invalid. Trim the ones used in headers or decoded. SESSION_PEPPER
  * is left as is: it only has to stay the same, and trimming it would end every session.
  */
+/**
+ * Just the token out of whatever was pasted (stray line breaks, quotes, a second copy...).
+ * GitHub tokens are `github_pat_…` or `ghp_…` style: letters, digits and underscores.
+ */
+function githubToken(raw: string | undefined): string | undefined {
+  if (raw === undefined) return undefined;
+  const m = /\b(github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+)\b/.exec(raw);
+  const token = m ? m[1] : raw.trim();
+  if (!m || token.length !== raw.length) {
+    // Never log the value; just what was off about it.
+    log("github_token_cleaned", {
+      matched: !!m,
+      rawLength: raw.length,
+      usedLength: token.length,
+      lineBreaks: (raw.match(/[\r\n]/g) || []).length,
+      otherBadChars: (raw.match(/[^\x21-\x7e\r\n ]/g) || []).length,
+    });
+  }
+  return token;
+}
+
 function tidySecrets(env: Env): Env {
   const t = (v: string | undefined) => (v === undefined ? v : v.trim());
   return {
     ...env,
-    GITHUB_TOKEN: t(env.GITHUB_TOKEN),
+    GITHUB_TOKEN: githubToken(env.GITHUB_TOKEN),
     GGG_CLIENT_ID: t(env.GGG_CLIENT_ID) ?? "",
     GGG_CLIENT_SECRET: t(env.GGG_CLIENT_SECRET),
     TOKEN_KEY_V1: t(env.TOKEN_KEY_V1),
@@ -120,7 +141,7 @@ function tidySecrets(env: Env): Env {
   };
 }
 
-/** Production: real GGG. Demo mode (staging): "GGG" is the simulated API in src/demo/ggg.ts. */
+/** Real GGG, or in demo mode (GGG_DEMO=on) the simulated API in src/demo/ggg.ts. */
 export function wire(rawEnv: Env, deps: Deps = realDeps()): { env: Env; deps: Deps } {
   const env = tidySecrets(rawEnv);
   if (!demoOn(env)) return { env, deps };

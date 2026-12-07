@@ -220,7 +220,7 @@ function htmlPage(title: string, body: string, status = 200): Response {
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
       `<meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="stylesheet" href="/site.css"></head>` +
       `<body><main class="narrow">${body}` +
-      `<p class="notice"><b>Third-Party Notice:</b> This product isn&#39;t affiliated with or endorsed by Grinding Gear Games in any way.</p>` +
+      `<p class="notice"><b>Third-Party Notice:</b> This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>` +
       `</main></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );

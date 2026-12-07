@@ -112,7 +112,7 @@ export function gatePage(wrong = false, status = 401): Response {
     `<input id="code" name="code" type="password" autocomplete="off" required maxlength="128">` +
     `<button class="btn" type="submit">Enter</button></form>` +
     (wrong ? `<p class="err">That code isn't valid.</p>` : "") +
-    `<p class="notice"><b>Third-Party Notice:</b> This product isn&#39;t affiliated with or endorsed by Grinding Gear Games in any way.</p>` +
+    `<p class="notice"><b>Third-Party Notice:</b> This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>` +
     `</main></body></html>`;
   return new Response(body, {
     status,
