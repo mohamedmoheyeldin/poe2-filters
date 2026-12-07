@@ -176,7 +176,8 @@ function renderInGameNames() {
     const sample = sampleLabel(info);
     const exact = el("span", "exact", n);
     const hint = el("span", "copy-hint", "click to copy");
-    const t = tile("", false, async () => {
+    // Installed = picked: same gold "selected" frame as the chosen Filter Style box.
+    const t = tile("", true, async () => {
       try {
         await navigator.clipboard.writeText(n);
         t.classList.add("copied");
