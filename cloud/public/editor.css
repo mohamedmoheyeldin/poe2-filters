@@ -857,8 +857,8 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 .ed .menu-list { position: absolute; left: 0; z-index: 45; display: flex; flex-direction: column; gap: 2px; min-width: 320px; padding: var(--p2-space-2);
   background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line-strong); border-radius: var(--p2-radius-panel); box-shadow: var(--p2-shadow-pop); }
 .ed .menu-list[hidden] { display: none; }
-.ed .menu-list.up { bottom: calc(100% + var(--p2-space-2)); }
-.ed .menu-list.down { top: calc(100% + var(--p2-space-2)); }
+.ed .menu-list.up { bottom: calc(100% + var(--p2-space-2)); top: auto; }
+.ed .menu-list.down { top: calc(100% + var(--p2-space-2)); bottom: auto; }
 .ed .ed-right .menu-list.down { left: auto; right: 0; }
 .ed .fcard-acts .menu:first-child .menu-list.down { left: 0; right: auto; }
 .ed .menu-list .menu-item { display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--p2-space-3); width: 100%; min-height: 0; padding: var(--p2-space-2) var(--p2-space-3);
@@ -1162,3 +1162,94 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .sec-title h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 .ed .sec-title p { margin-inline: auto; max-width: 48rem; }
 .ed .ed-title .ed-right .fcard { width: 100%; }
+
+/* Dropdown menus: always a solid panel above the page (the hero's menus open over the tab bar). */
+.ed .ed-hero { position: relative; z-index: 5; } /* above the tab bar, below the sticky site head (40) */
+.ed .menu-list { width: max-content; max-width: min(420px, calc(100vw - 2 * var(--p2-space-4))); text-align: left; z-index: 60; }
+.ed .menu-list .menu-item { flex: none; }
+.ed .menu-text { min-width: 0; }
+
+/* "Your filters" dialog: grouped tabs, plain intros, where each filter is saved. */
+.modal.sel-modal { min-height: 0; width: min(960px, 96vw); }
+.ed .sel-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--p2-space-6); margin: 0; padding: 0 0 var(--p2-space-3); border-bottom: var(--p2-border) solid var(--p2-line); }
+.ed .sel-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-2); }
+.ed .sel-group-label { width: 100%; font: var(--p2-fw-strong) var(--p2-fs-kicker)/1 var(--p2-font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--p2-brand-text); }
+.ed .sel-tabs button { min-height: var(--p2-control-h-sm); background: transparent; border-color: var(--p2-line); color: var(--p2-text-2); }
+.ed .sel-tabs button:hover { color: var(--p2-text); border-color: var(--p2-line-strong); }
+.ed .sel-tabs button.on { background: var(--p2-raised); color: var(--p2-text); border-color: var(--p2-brand); }
+.ed .sel-body { display: flex; flex-direction: column; gap: var(--p2-space-2); }
+.ed .sel-intro { margin: 0 0 var(--p2-space-2); max-width: 60rem; color: var(--p2-text-2); font-size: var(--p2-fs-body); }
+.ed .sel-sub { margin: var(--p2-space-4) 0 0; font-size: var(--p2-fs-h4); }
+.ed .sel-row { margin: 0; padding: var(--p2-space-3) var(--p2-space-4); gap: var(--p2-space-4); background: var(--p2-bg); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); }
+.ed .sel-row.on { background: var(--p2-plate); border-color: var(--p2-brand); }
+.ed .sel-name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--p2-space-1); min-width: 0; }
+.ed .sel-name b { font: var(--p2-fw-strong) var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-body); color: var(--p2-text); overflow-wrap: anywhere; }
+.ed .sel-badge { padding: 1px var(--p2-space-2); border-radius: var(--p2-radius-control); background: var(--p2-brand-solid); color: var(--p2-on-brand); font: var(--p2-fw-strong) var(--p2-fs-hint)/var(--p2-lh-ui) var(--p2-font-body); }
+.ed .sel-badge.quiet { background: var(--p2-raised); color: var(--p2-text-2); border: var(--p2-border) solid var(--p2-line); }
+.ed .sel-meta { gap: 2px; font-size: var(--p2-fs-hint); line-height: var(--p2-lh-ui); color: var(--p2-text-3); }
+.ed .sel-where { color: var(--p2-text-2); }
+.ed .sel-acts { justify-content: flex-end; align-items: center; gap: var(--p2-space-2); }
+.ed .sel-acts button { min-height: var(--p2-control-h-sm); }
+.ed .sel-note { max-width: 12rem; font-size: var(--p2-fs-hint); line-height: var(--p2-lh-ui); color: var(--p2-text-3); text-align: right; }
+.ed .sel-new { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--p2-space-3); margin-top: var(--p2-space-3); padding-top: var(--p2-space-4); border-top: var(--p2-border) solid var(--p2-line); }
+.ed .sel-new-item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--p2-space-2); font-size: var(--p2-fs-hint); line-height: var(--p2-lh-ui); color: var(--p2-text-3); }
+.ed .sel-empty { display: flex; align-items: center; gap: var(--p2-space-3); flex-wrap: wrap; padding: var(--p2-space-4); border: var(--p2-border) dashed var(--p2-line-strong); border-radius: var(--p2-radius-panel); }
+.ed .sel-empty p { margin: 0; color: var(--p2-text-2); }
+@media (max-width: 760px) { .ed .sel-acts { justify-content: flex-start; } .ed .sel-note { text-align: left; } }
+
+/* Forged: primary buttons in the editor use the same gilded fill as the rest of the site. */
+.ed button.primary, .ed .btn.primary { background: var(--p2-gild); box-shadow: var(--p2-shadow-gild); color: var(--p2-on-brand); }
+.ed button.primary:hover, .ed .btn.primary:hover { background: var(--p2-gild-hover); box-shadow: var(--p2-shadow-gild-hover); }
+
+/* Filter Output heading centred like every section heading; layout and close stay on the right. */
+.ed .ed-dock .dock-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.ed .ed-dock .dock-top .dock-head { grid-column: 2; grid-row: 1; justify-self: center; }
+.ed .ed-dock .dock-top .dock-tools { grid-column: 3; grid-row: 1; justify-self: end; }
+.ed .ed-dock .dock-lead { grid-column: 1 / -1; grid-row: 2; text-align: center; max-width: 48rem; justify-self: center; }
+.ed .ed-dock .dock-lead::before { content: ""; display: block; width: 72px; height: 1px; margin: 0 auto var(--p2-space-3); background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
+
+/* Step boxes (Game stage, Filter style), centred (Eldin): art, kicker, title and line in the middle,
+   then the options as labelled rows in a centred grid, then (Filter style) the home page's drop. */
+.ed .cls-feature.centred { flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--p2-space-5); min-height: 0; padding: var(--p2-space-8) var(--p2-gutter-wide); text-align: center; }
+.ed .cls-feature.centred[style*="--feature-tint"] { background: radial-gradient(ellipse 60% 70% at 50% 10%, color-mix(in srgb, var(--feature-tint) 60%, transparent), transparent 72%), linear-gradient(180deg, #17130f, #0d0b09); }
+.ed .cls-feature.centred .cls-feature-art { width: 150px; height: 150px; margin: 0; }
+.ed .cls-feature.centred .cls-feature-text { flex: none; display: flex; flex-direction: column; align-items: center; max-width: 52rem; }
+.ed .cls-feature.centred .cls-the { font-size: var(--p2-fs-kicker); letter-spacing: .14em; text-transform: uppercase; color: var(--p2-kicker); margin-bottom: var(--p2-space-2); }
+.ed .cls-feature.centred .cls-name { font-size: clamp(40px, 5vw, 60px); }
+.ed .cls-feature.centred .cls-blurb { margin: var(--p2-space-3) auto 0; padding: var(--p2-space-3) 0 0; border-bottom: 0; border-top: 0; max-width: 44rem; }
+.ed .cls-feature.centred .cls-blurb::before { content: ""; display: block; width: 72px; height: 1px; margin: 0 auto var(--p2-space-3); background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
+.ed .cls-feature.centred .cls-weapons { margin-top: var(--p2-space-2); color: var(--p2-text-3); font-size: var(--p2-fs-hint); }
+.ed .cls-feature-extra { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.ed .feature-stack { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--p2-space-6); }
+
+/* Labelled option rows: label on the left of a centred column, controls on the right. */
+.ed .cls-feature.centred .feature-controls,
+.ed .cls-feature.centred .look-opts { display: grid; grid-template-columns: max-content auto; align-items: center; justify-content: center; gap: var(--p2-space-3) var(--p2-space-4); margin: 0;
+  padding: var(--p2-space-4) var(--p2-space-6); background: rgba(10, 8, 6, .45); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); }
+.ed .cls-feature.centred .strict-row, .ed .cls-feature.centred .look-opt-row { display: contents; }
+.ed .cls-feature.centred .feature-label, .ed .look-opt-label { min-width: 0; text-align: right; font: var(--p2-fw-heading) var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-display); letter-spacing: .03em; color: var(--p2-kicker); }
+.ed .look-opt-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-2); text-align: left; }
+.ed .look-opt-ctl .seg button, .ed .cls-feature.centred .feature-controls .seg button { min-width: 0; min-height: var(--p2-control-h-sm); padding: 0 var(--p2-space-3); background: rgba(10, 8, 6, .6); }
+.ed .look-opt-ctl .seg button.primary, .ed .cls-feature.centred .seg button.on { background: var(--p2-gild); color: var(--p2-on-brand); box-shadow: var(--p2-shadow-gild); }
+.ed .look-opt-note { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.ed .look-opts { display: flex; flex-direction: column; gap: var(--p2-space-2); }
+.ed .look-opts .look-opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-3); }
+.ed .look-opts .look-opt-label { text-align: left; }
+.ed .look-opts .look-opt-note { text-align: left; }
+@media (max-width: 760px) {
+  .ed .cls-feature.centred .feature-controls, .ed .cls-feature.centred .look-opts { grid-template-columns: 1fr; padding: var(--p2-space-3); }
+  .ed .cls-feature.centred .feature-label, .ed .look-opt-label { text-align: center; }
+  .ed .look-opt-ctl { justify-content: center; }
+}
+
+/* The drop under the Filter style box: the home page's scene, with a Look dropdown and a new roll. */
+.ed .look-stage { width: 100%; display: flex; flex-direction: column; gap: var(--p2-space-3); }
+.ed .look-stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--p2-space-3); }
+.ed .look-stage-pick { display: inline-flex; align-items: center; gap: var(--p2-space-3); }
+.ed .look-select { min-width: 260px; }
+.ed .look-stage-hint { font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.ed .look-frame { min-height: 560px; text-align: left; }
+.ed .style-form { display: block; margin-top: var(--p2-space-1); font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.ed .cls-feature .look-opt-note, .ed .look-opts p.look-opt-note { font-size: var(--p2-fs-hint); }
+.ed .style-family-head { flex-direction: column; align-items: center; text-align: center; }
+.ed .sel-body .sel-intro { font-size: var(--p2-fs-ui); }
