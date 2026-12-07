@@ -151,3 +151,55 @@ h2 em { font-style: normal; color: var(--gold-dim); margin-right: 8px; }
 .counter { text-align: center; margin: 4px 0 16px; color: var(--muted); }
 .counter b { color: var(--gold-hi); }
 .counter.over b { color: var(--red); }
+
+/* ---------- fluid layout: phone → tablet → wide screens ---------- */
+main, footer.site {
+  max-width: min(1600px, 100%);
+  padding-left: clamp(12px, 4vw, 48px);
+  padding-right: clamp(12px, 4vw, 48px);
+}
+main.narrow { max-width: 680px; }
+.lead { max-width: 75ch; }
+header.top { flex-wrap: wrap; padding-left: clamp(12px, 4vw, 48px); padding-right: clamp(12px, 4vw, 48px); }
+
+/* Dashboard: style and strictness side by side when there's room. */
+#picker { display: grid; grid-template-columns: 1fr; gap: 0 16px; align-items: start; }
+#picker .counter { grid-column: 1 / -1; }
+.selected { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+
+@media (min-width: 1100px) {
+  #picker { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  #signed-in > .panel:first-of-type .row { flex-wrap: nowrap; }
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .styles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  header.top { justify-content: center; text-align: center; }
+  header.top nav { width: 100%; display: flex; justify-content: center; gap: 18px; }
+  header.top nav a { margin-left: 0; }
+  .panel { padding: 12px; margin: 12px 0; }
+  h2 { font-size: 20px; }
+  .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .tile { padding: 8px 9px; }
+  .tile .name { font-size: 15px; }
+  .tile .desc { font-size: 13px; }
+  .tile.level { gap: 12px; }
+  .row { flex-direction: column; align-items: stretch; }
+  .row > .btn, .row > button, .row > a.btn { width: 100%; text-align: center; }
+  .selected { grid-template-columns: 1fr; }
+  .banner { font-size: 15px; }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .styles { grid-template-columns: 1fr; }
+}
+
+/* the old picker rule gave .level a margin; tiles in a grid don't need it */
+.tile.level { margin: 0; }
