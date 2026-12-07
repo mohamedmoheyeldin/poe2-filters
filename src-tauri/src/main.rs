@@ -643,6 +643,7 @@ fn open_link(which: String) -> Result<(), String> {
     let url = match which.as_str() {
         "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
         "neversink" => "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2".to_string(),
+        "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
         "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/publisher" => format!("{site}{which}"),
         _ => return Err("Unknown link".into()),
     };

@@ -59,6 +59,9 @@ a:hover { color: var(--gold-hi); }
 /* Clicks on the icon and title must reach the bar so it can be dragged. */
 .tb-icon { width: 18px; height: 18px; pointer-events: none; }
 .tb-title { pointer-events: none; font: 500 14px var(--display); letter-spacing: .06em; color: var(--p2-text); }
+.tb-version { font: 500 12px var(--body); color: var(--p2-text-3); background: none; border: 1px solid var(--p2-line); border-radius: 999px; padding: 1px 9px; cursor: pointer; }
+.tb-version:hover { color: var(--p2-brand-text); border-color: var(--p2-brand); }
+.tb-version.new { color: var(--p2-on-brand); background: var(--p2-gild); border-color: transparent; }
 .tb-controls { margin-left: auto; display: flex; height: 100%; }
 .tb-btn {
   width: 46px; height: 100%;
@@ -311,6 +314,11 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .change ul { margin: 8px 0 10px; padding: 0 14px 0 30px; font-size: 14px; color: var(--p2-text-2); user-select: text; -webkit-user-select: text; }
 .change li { margin: 2px 0; }
 .change li.sub { list-style: none; margin: 8px 0 2px -16px; color: var(--p2-brand-text); }
+
+/* ---------- about this app ---------- */
+.version-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.version-label { font: 500 var(--p2-fs-kicker) var(--display); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; color: var(--p2-kicker); }
+.version-num { font: 500 36px/1.1 var(--display); color: var(--p2-text); }
 
 /* ---------- remove everything ---------- */
 .danger-zone { text-align: center; margin: 32px 0 8px; }

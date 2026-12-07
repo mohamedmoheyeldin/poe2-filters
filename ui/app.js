@@ -330,6 +330,7 @@ async function init() {
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
+  setupAbout();
   checkAppUpdate(true);
   // Keep looking while the app stays open: once a day, and when it comes back to the front
   // after a day or more.
@@ -377,11 +378,49 @@ async function removeEverything() {
 // it so nothing restarts under your hands. Where the app can't replace itself (a .deb or .rpm
 // install), the bar points to the download page instead.
 let appUpdate = null;
+const LAST_APP_CHECK = "poe2f.app.lastCheck";
+
+function aboutStatus(text, cls = "") {
+  $("about-status").textContent = text;
+  $("about-status").className = `status ${cls}`;
+}
+
+function showLastCheck() {
+  const t = Number(localStorage.getItem(LAST_APP_CHECK)) || 0;
+  $("about-last").textContent = t ? `Last checked ${new Date(t).toLocaleString()}.` : "";
+}
+
+/** The version pill in the title bar and the "About this app" state. */
+function showAppState() {
+  const tb = $("tb-version");
+  const state = $("about-state");
+  if (appUpdate) {
+    tb.textContent = `Update: ${appUpdate.version}`;
+    tb.classList.add("new");
+    state.textContent = `${appUpdate.version} is available`;
+    state.className = "tag fresh";
+  } else {
+    tb.textContent = view ? `v${view.version}` : "";
+    tb.classList.remove("new");
+    state.textContent = localStorage.getItem(LAST_APP_CHECK) ? "Up to date" : "";
+    state.className = "tag ok";
+  }
+}
+
+/** Ask GitHub for a newer version. Returns it, or null when this is the newest. Throws when offline. */
+async function findAppUpdate() {
+  const u = await invoke("check_app_update");
+  localStorage.setItem(LAST_APP_CHECK, String(Date.now()));
+  appUpdate = u || null;
+  showLastCheck();
+  showAppState();
+  return appUpdate;
+}
+
 async function checkAppUpdate(atStart = false) {
   try {
-    const u = await invoke("check_app_update");
+    const u = await findAppUpdate();
     if (!u) return;
-    appUpdate = u;
     $("appupdate").hidden = false;
     if (!u.can_install) {
       $("appupdate-text").textContent = `PoE2 Filters ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
@@ -394,22 +433,58 @@ async function checkAppUpdate(atStart = false) {
   } catch { /* offline or no release yet: say nothing */ }
 }
 
+/** "Check for updates" in About this app: always says what happened. */
+async function checkNow() {
+  const b = $("about-check");
+  b.disabled = true;
+  aboutStatus("Checking for a new version…");
+  try {
+    const u = await findAppUpdate();
+    if (!u) {
+      aboutStatus(`You have the newest version (${view.version}).`, "ok");
+    } else if (!u.can_install) {
+      aboutStatus(`Version ${u.version} is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
+      $("appupdate").hidden = false;
+      $("appupdate-text").textContent = `PoE2 Filters ${u.version} is out.`;
+      $("appupdate-btn").textContent = "Open the download page";
+    } else {
+      aboutStatus(`Version ${u.version} found. Installing it now: the app closes and opens again in a few seconds.`, "ok");
+      return installAppUpdate();
+    }
+  } catch (e) {
+    aboutStatus(`Couldn't check right now (${e}). Check your internet connection and try again.`, "bad");
+  } finally {
+    b.disabled = false;
+  }
+}
+
 async function installAppUpdate() {
   if (appUpdate && !appUpdate.can_install) {
     invoke("open_link", { which: "/desktop" }).catch(() => {});
     return;
   }
   busy(true);
+  $("appupdate").hidden = false;
   $("appupdate-btn").hidden = true;
   $("appupdate-text").textContent = `Updating PoE2 Filters${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
   try {
     await invoke("install_app_update");
   } catch (e) {
     $("appupdate-text").textContent = `The update didn't work this time (${e}). The app tries again later.`;
+    aboutStatus(`The update didn't work this time (${e}). Try again, or get the newest version from poe2filters.com/desktop.`, "bad");
     $("appupdate-btn").hidden = false;
     $("appupdate-btn").textContent = "Try again";
     busy(false);
   }
+}
+
+function setupAbout() {
+  $("about-version").textContent = view ? view.version : "";
+  showLastCheck();
+  showAppState();
+  $("about-check").addEventListener("click", checkNow);
+  $("about-notes").addEventListener("click", () => invoke("open_link", { which: "releases" }).catch(() => {}));
+  $("tb-version").addEventListener("click", () => $("about-app").scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 // ---------- Publisher key (made on poe2filters.com; kept in the system keychain) ----------
