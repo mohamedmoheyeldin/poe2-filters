@@ -68,6 +68,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
             <a className="hover:text-primary" href="/guide">Install guide</a>
             <a className="hover:text-primary" href="/prices">Prices</a>
+            <a className="hover:text-primary" href="/campaign">Campaign checklist</a>
             <a className="hover:text-primary" href="/about">About</a>
             <a className="hover:text-primary" href="/privacy">Privacy</a>
             <a className="hover:text-primary" href="/terms">Terms</a>

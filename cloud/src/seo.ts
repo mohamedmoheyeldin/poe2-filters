@@ -46,6 +46,11 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "Today's PoE2 currency, rune, essence and fragment prices in Divine Orbs, from the price source, with two weeks of history and what changed loot filter tier today.",
     priority: 0.8,
   },
+  "/campaign": {
+    title: `PoE2 campaign rewards checklist: every passive point and resistance - ${SITE_NAME}`,
+    description: "Tick off every permanent Path of Exile 2 campaign reward: 24 weapon set passive points, resistances, spirit, life and the bonuses you choose, act by act.",
+    priority: 0.7,
+  },
   "/desktop": {
     title: `Desktop app for Windows and Linux - ${SITE_NAME}`,
     description: "A free app that installs NeverSink's PoE2 filters into your game folder and keeps them updated in the background.",

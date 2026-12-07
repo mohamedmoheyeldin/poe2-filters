@@ -1,6 +1,7 @@
 /** /f/<id>: a community filter: preview, what it changes, credit, versions, download, rate, report, fork. */
 import { useEffect, useMemo, useState } from "react";
-import { Download01, GitBranch01 } from "@untitledui/icons";
+import { Download01, FolderCheck, GitBranch01 } from "@untitledui/icons";
+import { filterFileName, folderSupported, saveToGameFolder } from "@/lib/game-folder";
 import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
@@ -78,6 +79,8 @@ export default function FilterPage() {
   const area = stageArea(stage);
   const [rateMsg, setRateMsg] = useState<string | null>(null);
   const [rule, setRule] = useState<PreviewItem | null>(null);
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const reload = () => api<Detail>(`/api/filters/${encodeURIComponent(id)}`).then(setF).catch(() => {});
   useEffect(() => {
@@ -135,10 +138,29 @@ export default function FilterPage() {
         actions={
           <>
             <div className="flex flex-wrap gap-2">
-              <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`}>Download</Button>
+              <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`} color={folderSupported() ? "secondary" : "primary"}>Download</Button>
+              {folderSupported() && (
+                <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} onClick={async () => {
+                  setSaving(true);
+                  setSaveMsg(null);
+                  try {
+                    // The download route also counts the download, once per person per day.
+                    const res = await fetch(`/download/filter/${f.id}`, { credentials: "same-origin" });
+                    if (!res.ok) throw new Error("The filter file didn't load. Try again in a minute.");
+                    const file = filterFileName(f.name);
+                    const folder = await saveToGameFolder(file, await res.text());
+                    setSaveMsg({ ok: true, text: `Saved ${file} in ${folder}. In the game, pick it under Options › Game › Item Filter and press reload.` });
+                  } catch (e) {
+                    if ((e as Error).name !== "AbortError") setSaveMsg({ ok: false, text: (e as Error).message || "Couldn't save the file" });
+                  } finally {
+                    setSaving(false);
+                  }
+                }}>Save to game folder</Button>
+              )}
               {(f.canUpdate === "direct" || f.canUpdate === "suggest") && <Button size="lg" color="secondary" href={`/editor#update=${f.id}`}>{f.canUpdate === "direct" ? "Update this filter" : "Suggest an update"}</Button>}
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
+            {saveMsg && <p role="status" className={`text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
             <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
           </>
         }
