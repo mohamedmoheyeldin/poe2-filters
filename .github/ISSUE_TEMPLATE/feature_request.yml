@@ -1,0 +1,10 @@
+name: Idea or feature request
+description: Suggest something new for the app or the website
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and why?
+      description: What problem would it solve for you?
+    validations: { required: true }

@@ -1,0 +1,26 @@
+name: App
+
+# Builds and tests the desktop app on every pull request and push to main that touches it.
+# No secrets are used, so this is safe for pull requests from forks.
+on:
+  push:
+    branches: [main]
+    paths: ['src-tauri/**', 'ui/**', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
+  pull_request:
+    paths: ['src-tauri/**', 'ui/**', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test

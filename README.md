@@ -153,3 +153,8 @@ gh release create v0.2.0 --verify-tag --title "PoE2 Filters 0.2.0" --notes "..."
 GitHub Actions tests and builds Windows and Linux (macOS is paused in the workflow), and attaches
 the installers to the release. The cloud service deploys separately (`cloud-v*` tags, see
 [cloud/README.md](cloud/README.md)).
+
+## Contributing
+
+Help is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (setup, the rules that keep the project safe, pull requests),
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) (report security problems privately).
