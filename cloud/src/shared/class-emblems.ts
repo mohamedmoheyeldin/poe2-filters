@@ -20,7 +20,7 @@ export const CLASS_GLYPH: Record<string, string> = {
 
 export const CLASS_BLURB: Record<string, string> = {
   Any: "Every weapon type stays visible while you level.",
-  Warrior: "Heavy maces and shields: slow, crushing blows that break armour.",
+  Warrior: "Heavy maces and shields: slow, crushing blows that break armor.",
   Mercenary: "Crossbows and shields: precise bolts and grenades from range.",
   Ranger: "Bows and quivers: fast, agile archery from a distance.",
   Huntress: "Spears and bucklers: thrust up close or throw from afar.",

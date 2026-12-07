@@ -4,7 +4,7 @@ Thanks for helping! PoE2 Filters is a free fan project: a desktop app that insta
 [NeverSink's PoE2 loot filters](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), and
 a website (poe2filters.com) that keeps them updated on a player's Path of Exile account.
 
-**Questions about the filters themselves** (what they show, colours, tiers) belong on
+**Questions about the filters themselves** (what they show, colors, tiers) belong on
 [NeverSink's repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), not here.
 
 ## Ways to help
@@ -83,4 +83,6 @@ These come from Grinding Gear Games' developer rules and the project spec (`docs
 
 - Small, readable functions; comments explain *why*, not *what*.
 - TypeScript: strict mode, no `any` in new code. Rust: `cargo fmt`.
-- UI text: short, plain English, no jargon.
+- UI text: short, plain US English (color, center, license, customize, leveling), no jargon.
+  CI runs `node scripts/us-english.mjs`; `--fix` rewrites British spellings. Game terms spelled
+  a fixed way (Body Armours, BaseArmour, the color keyword Grey) are left alone.

@@ -130,9 +130,9 @@ describe("validate", () => {
   it("explains every broken line", () => {
     const p = validate(BROKEN);
     const at = (n: number) => p.filter((x) => x.line === n).map((x) => x.level);
-    expect(at(2)).toContain("error"); // colour 300
+    expect(at(2)).toContain("error"); // color 300
     expect(at(3)).toContain("error"); // size 99
-    expect(at(4)).toContain("error"); // beam colour
+    expect(at(4)).toContain("error"); // beam color
     expect(at(5)).toContain("error"); // icon size
     expect(at(6)).toContain("error"); // missing quote
     expect(at(7)).toContain("error"); // rarity

@@ -100,7 +100,7 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
   const campaign = areaLevel < 65;
   const all = buckets(nodes);
   const gearBases = [...new Set([...(all.get("rr")?.tiers ?? []), ...(all.get("exoticbases")?.tiers ?? [])].flatMap((t) => t.items))].filter((b) => classOf(b));
-  const jewellery = [...new Set((all.get("rr->jewellery")?.tiers ?? []).flatMap((t) => t.items))];
+  const jewelry = [...new Set((all.get("rr->jewellery")?.tiers ?? []).flatMap((t) => t.items))];
   const charms = [...new Set((all.get("endgame->charms")?.tiers ?? []).flatMap((t) => t.items))];
   const mix = Object.entries(MIX[scenario]).filter(([k]) => {
     if (campaign && (k === "waystone" || k === "fragments->generic" || k === "maplike->special" || k === "currency->catalysts" || k === "currency->emotions" || k === "relics->generic")) return false;
@@ -115,7 +115,7 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
     const [kind] = pickW(mix, ([, w]) => w);
     if (kind === "gear") {
       const base = campaign && rand() < 0.85 ? LEVELING_BASES[int(0, LEVELING_BASES.length - 1)]
-        : rand() < 0.16 && jewellery.length ? jewellery[int(0, jewellery.length - 1)] : gearBases[int(0, gearBases.length - 1)];
+        : rand() < 0.16 && jewelry.length ? jewelry[int(0, jewelry.length - 1)] : gearBases[int(0, gearBases.length - 1)];
       const rarity = pickW(["Normal", "Magic", "Rare"] as const, (_, i) => GEAR_RARITY[scenario][i]);
       out.push({ baseType: base, class: classOf(base) ?? "Rings", rarity, areaLevel, itemLevel: lvl(), identified: rarity !== "Rare" ? undefined : false, quality: rand() < 0.1 ? int(5, 20) : 0, sockets: rand() < 0.12 ? int(1, 3) : 0 });
     } else if (kind === "gold") {

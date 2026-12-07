@@ -66,7 +66,7 @@ const lookName = (id: string) => TEMPLATES.find((t) => t.id === id)!.name;
 const lookTag = (id: string) => slugPart(lookName(id)).replace(/-/g, " ");
 const levelName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level]];
 /** Extra build tags per look, so lists can filter by kind of look. */
-const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "colour-blind", "high-contrast", "monochrome", "large labels", "streaming", "light"].includes(t))];
+const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "color-blind", "high-contrast", "monochrome", "large labels", "streaming", "light"].includes(t))];
 
 /** The look each class and ascendancy filter is drawn with (just a matching mood). */
 const CLASS_LOOK: Record<string, string> = { Warrior: "ember", Mercenary: "frost", Ranger: "verdant", Huntress: "bloodmoon", Monk: "arcane", Witch: "ember", Sorceress: "frost", Druid: "verdant", Duelist: "bloodmoon", Shadow: "ashen" };
@@ -121,7 +121,7 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}campaign`,
       fields: {
         name: `${c} Campaign`,
-        description: `Levelling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level ${ENDGAME_LEVEL}, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
+        description: `Leveling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level ${ENDGAME_LEVEL}, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
         purpose: ["leveling"], classes: [c], strictness: "regular", buildTags: lookTags(look),
       },
       recipe: recipeWith(1, { id: look }, (r) => { applyClassRule(r, c); r.prefs = { cls: c }; }),
@@ -170,10 +170,10 @@ export function starters(): Starter[] {
       id: "flt_p2fracing",
       fields: {
         name: "Campaign Racing",
-        description: `For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level ${ENDGAME_LEVEL}, normal and magic weapons and armour are hidden, so only rares, uniques, currency and gems catch your eye.`,
+        description: `For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level ${ENDGAME_LEVEL}, normal and magic weapons and armor are hidden, so only rares, uniques, currency and gems catch your eye.`,
         purpose: ["racing", "leveling"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("ashen"), "racing"],
       },
-      recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armour", "Hide", [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
+      recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armor", "Hide", [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
     },
     {
       id: "flt_p2fcrafting",
@@ -224,7 +224,7 @@ export function starters(): Starter[] {
       id: "flt_p2fquietcampaign",
       fields: {
         name: "Quiet Campaign",
-        description: "Levelling without the noise: the Frostbound look at Regular strictness with quiet sounds and minimal labels. Beams only for the best drops, soft backgrounds on everything else.",
+        description: "Leveling without the noise: the Frostbound look at Regular strictness with quiet sounds and minimal labels. Beams only for the best drops, soft backgrounds on everything else.",
         purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("frost"), "quiet", "minimal"],
       },
       recipe: recipeWith(1, { id: "frost", sounds: "quiet", minimal: true }),
@@ -250,9 +250,9 @@ export function starters(): Starter[] {
     {
       id: "flt_p2fcolourblindcampaign",
       fields: {
-        name: "Colour-Blind Campaign",
-        description: "Levelling with a colour-blind-safe palette: the Clear Sight look at Regular strictness. Every kind of drop has its own map icon shape, and sizes show how good it is.",
-        purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("clear"), "levelling"],
+        name: "Color-Blind Campaign",
+        description: "Leveling with a color-blind-safe palette: the Clear Sight look at Regular strictness. Every kind of drop has its own map icon shape, and sizes show how good it is.",
+        purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("clear"), "leveling"],
       },
       recipe: recipeWith(1, { id: "clear" }, (r) => { r.global = { sizeMin: 34 }; }),
     },

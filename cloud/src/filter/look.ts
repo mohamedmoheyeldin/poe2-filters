@@ -1,11 +1,11 @@
 /**
- * How a label looks on screen, without any UI framework: colours, font size, beam and minimap
+ * How a label looks on screen, without any UI framework: colors, font size, beam and minimap
  * icon shapes. Shared by the website (React), the editor and the desktop app so a filter looks
  * identical everywhere.
  */
 import { DEFAULT_BG, DEFAULT_SIZE, DEFAULT_TEXT, type RGBA, type Style } from "./style";
 
-/** Beam / icon colour names -> screen colours (close to the game's). */
+/** Beam / icon color names -> screen colors (close to the game's). */
 export const EFFECT_CSS: Record<string, string> = {
   Red: "#ff4a3d", Green: "#5be36b", Blue: "#4f8dff", Brown: "#b06a35", White: "#f4f4f4", Yellow: "#ffe14d",
   Cyan: "#4ff0ff", Grey: "#9a9a9a", Orange: "#ff9a3b", Pink: "#ff6ad5", Purple: "#b874ff",
@@ -55,7 +55,7 @@ export function labelLook(s: Style, scale = 1) {
   };
 }
 
-/** Plain-language look, for screen readers and colour-blind players ("red beam, star icon"). */
+/** Plain-language look, for screen readers and color-blind players ("red beam, star icon"). */
 export function describeLook(s: Style): string {
   const parts: string[] = [];
   if (s.hide) parts.push("hidden");

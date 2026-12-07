@@ -50,7 +50,7 @@ async function findGameFolder(dir: DirHandle): Promise<DirHandle> {
   return (games && (await child(games, GAME_FOLDER))) || dir;
 }
 
-/** Writes the file, asking for the folder the first time. Returns the folder's name. Throws AbortError when cancelled. */
+/** Writes the file, asking for the folder the first time. Returns the folder's name. Throws AbortError when canceled. */
 export async function saveToGameFolder(fileName: string, text: string): Promise<string> {
   let dir = await kv("get").catch(() => undefined);
   if (!dir) {

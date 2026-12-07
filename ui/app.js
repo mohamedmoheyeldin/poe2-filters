@@ -1,14 +1,14 @@
 const { invoke } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
 
-// Friendly names, a line of text and a sample label colour for each known style.
+// Friendly names, a line of text and a sample label color for each known style.
 const STYLE_INFO = {
   "":                      { name: "Normal",        desc: "NeverSink's standard look",          fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
   "(STYLE) DARKMODE":      { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",    fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
-  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative colour theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
+  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative color theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
   "(STYLE) COBALT":        { name: "Cobalt",        desc: "Cool blue theme",                    fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
   "(STYLE) CUSTOMSOUNDS":  { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
-  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative colour theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
+  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative color theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
   "(STYLE) VAAL":          { name: "Vaal",          desc: "Blood-red Vaal theme",               fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
   "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
 };
@@ -66,7 +66,7 @@ function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
 }
 
-/** The "Divine Orb" label in a style's colours: the same everywhere it's shown. */
+/** The "Divine Orb" label in a style's colors: the same everywhere it's shown. */
 function sampleLabel(info) {
   const s = el("span", "sample", "Divine Orb");
   Object.assign(s.style, { color: info.fg, background: info.bg, borderColor: info.bd });
@@ -102,7 +102,7 @@ function render() {
   styles.replaceChildren();
   sampleByStyle.clear();
   for (const s of view.catalog.styles) {
-    const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
+    const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = sampleLabel(info);
     sampleByStyle.set(s.key, sample);
     const tag = changeTag(changes.styles[styleId(s.key)]);
@@ -324,7 +324,7 @@ async function removeEverything() {
   busy(true);
   try {
     const r = await invoke("remove_everything");
-    if (!r) return; // cancelled
+    if (!r) return; // canceled
     $("log").replaceChildren();
     for (const f of r.removed) $("log").append(el("li", null, `Removed ${f}`));
     for (const f of r.kept) $("log").append(el("li", null, `Kept your edited ${f}`));

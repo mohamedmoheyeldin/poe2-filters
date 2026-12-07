@@ -38,7 +38,7 @@ export function tierName(t: string): string {
 }
 
 const WHAT: Record<keyof Style, string> = {
-  text: "text colour", border: "border colour", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", dropSound: "game drop sound", hide: "visibility",
+  text: "text color", border: "border color", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", dropSound: "game drop sound", hide: "visibility",
 };
 
 function styleWords(s: Style): string {
@@ -79,7 +79,7 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
   const g = r.global;
   if (g) {
     const words = [
-      g.noSizes && "game's default sizes", g.noBg && "no backgrounds", g.noBorder && "no borders", g.noText && "game's text colours",
+      g.noSizes && "game's default sizes", g.noBg && "no backgrounds", g.noBorder && "no borders", g.noText && "game's text colors",
       g.noSounds && "no sounds", g.noIcons && "no map icons", g.noBeams && "no beams", g.maxSize && "every shown label at the largest size",
       g.sizeShift && `sizes ${g.sizeShift > 0 ? "+" : ""}${g.sizeShift}`, g.sizeMin && `sizes from ${g.sizeMin} up`,
       g.bgOpacity !== undefined && g.bgOpacity < 100 && `backgrounds at ${g.bgOpacity}%`,
@@ -100,7 +100,7 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     const t = templateById(r.look?.id)!;
     const pack = soundPackById(r.look?.pack);
     const extras = [r.look?.minimal && "minimal", r.look?.sounds && r.look.sounds !== "normal" && `${r.look.sounds} sounds`, pack && `${pack.name} sounds`, r.look?.alerts && Object.keys(r.look.alerts).length && "own alert picks"].filter(Boolean).join(", ");
-    out.unshift({ area: "Look", change: `${t.name}${extras ? ` (${extras})` : ""}: poe2filters.com's own colours, sizes, beams, map icons and sounds` });
+    out.unshift({ area: "Look", change: `${t.name}${extras ? ` (${extras})` : ""}: poe2filters.com's own colors, sizes, beams, map icons and sounds` });
   }
   if (r.fontShift) out.push({ area: "All labels", change: `Text ${r.fontShift > 0 ? "bigger" : "smaller"} by ${Math.abs(r.fontShift)}` });
   for (const rule of r.rules ?? []) {

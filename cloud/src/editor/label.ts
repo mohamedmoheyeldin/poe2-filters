@@ -1,4 +1,4 @@
-/** Draws item labels the way the game does: colours, size, border, beam and minimap icon. */
+/** Draws item labels the way the game does: colors, size, border, beam and minimap icon. */
 import { DEFAULT_BG, DEFAULT_TEXT, type Icon, type Style } from "../filter/style";
 import { EFFECT_CSS, fromHex, ICON_PATH, labelPx, rgbaCss, toHex } from "../filter/look";
 import { h } from "./dom";

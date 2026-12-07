@@ -17,7 +17,7 @@ Every page is built the same way (wireframe: [flows.md](flows.md#page-anatomy)):
 1. **Site header** (`SiteShell`): logo and name, main menu, one gold "Get a filter".
 2. **PageHeader**: warm glow from above, optional gold kicker, one Cinzel h1, one 18px lead line,
    optional actions on the right.
-3. **Sections** (`Section`): centred h2 with a gold rule, a one-line lead and any actions, then content. A line between sections.
+3. **Sections** (`Section`): centered h2 with a gold rule, a one-line lead and any actions, then content. A line between sections.
 4. **Panels** (`Panel`, `Disclosure`, `LinkCards`): the only box. 12px corners, 1px `line` border,
    `surface` background, 20px padding.
 5. **Footer**: the same everywhere, with NeverSink's credit and the not-affiliated line.
@@ -89,4 +89,4 @@ Every view that loads or lists something designs all four. The pieces are in
 - Every image has `alt`, or `alt=""` when it is decoration.
 - Form fields have visible labels; errors are tied to their field.
 - Touch targets at least 40px tall (`--p2-control-h`), 36px for compact controls.
-- Never colour alone; see [color.md](color.md#colour-blind-safety).
+- Never color alone; see [color.md](color.md#color-blind-safety).

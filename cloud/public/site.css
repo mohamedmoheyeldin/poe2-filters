@@ -228,7 +228,7 @@ body { font-size: 18px; line-height: 1.6; }
 .hint, .lead { color: var(--muted); }
 h2 { font-size: 24px; }
 
-/* footer always centred */
+/* footer always centered */
 footer.site { text-align: center; }
 
 /* one-line NeverSink release note above the picker */
@@ -260,7 +260,7 @@ footer.site { text-align: center; }
 main.doc { max-width: 900px; }
 main.doc code { background: #0e0c0a; border: 1px solid var(--line); padding: 0 5px; font-size: .9em; }
 
-/* ---------- Filter Style boxes: all the same size, everything centred ---------- */
+/* ---------- Filter Style boxes: all the same size, everything centered ---------- */
 .styles { grid-auto-rows: 1fr; }
 .styles .tile { align-items: center; text-align: center; justify-content: flex-start; min-height: 190px; padding: 14px 10px 12px; }
 .styles .tile .name { font-size: 17px; }

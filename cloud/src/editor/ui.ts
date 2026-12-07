@@ -1,4 +1,4 @@
-/** Shared page pieces: centred section titles and dismissible explainer boxes. */
+/** Shared page pieces: centered section titles and dismissible explainer boxes. */
 import { h } from "./dom";
 
 export function sectionTitle(title: string, subtitle?: string, ...extra: (Node | null)[]): HTMLElement {

@@ -20,18 +20,18 @@ export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { com
     const pick = h("input", {
       type: "color",
       value: hex(v),
-      title: `${label} colour`,
+      title: `${label} color`,
       disabled: !on,
       onchange: (e: Event) => onPatch({ [key]: fromHex((e.target as HTMLInputElement).value, v?.[3] ?? 255) }),
     });
-    // Every colour can be see-through in the game (the 4th number), not only the background.
+    // Every color can be see-through in the game (the 4th number), not only the background.
     const alpha = h("input", {
       type: "range", min: key === "bg" ? "0" : "40", max: "255", value: String(v?.[3] ?? 255), title: `${label} opacity`, class: "alpha", disabled: !on,
       onchange: (e: Event) => onPatch({ [key]: [...(v ?? [0, 0, 0, 255]).slice(0, 3), Number((e.target as HTMLInputElement).value)] as Style["bg"] }),
     });
     return h("label", { class: "ctl" },
       h("input", {
-        type: "checkbox", checked: on, title: `Use a ${label.toLowerCase()} colour`,
+        type: "checkbox", checked: on, title: `Use a ${label.toLowerCase()} color`,
         onchange: (e: Event) => onPatch({ [key]: (e.target as HTMLInputElement).checked ? (v && (v[3] ?? 255) > 0 ? v : key === "bg" ? [0, 0, 0, 240] : [255, 255, 255, 255]) : null }),
       }),
       h("span", { text: label }), pick, alpha);
@@ -57,7 +57,7 @@ export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { com
     h("label", { class: "ctl" }, h("span", { text: "Map icon" }),
       select("Minimap icon size", [["", "None"], ["0", "Large"], ["1", "Medium"], ["2", "Small"]], s.icon ? String(s.icon.size) : "", (v) =>
         onPatch({ icon: v ? { size: Number(v), color: s.icon?.color ?? "White", shape: s.icon?.shape ?? "Circle" } : null })),
-      s.icon ? select("Icon colour", COLORS.map((c): [string, string] => [c, c]), s.icon.color, (v) => onPatch({ icon: { ...s.icon!, color: v } })) : null,
+      s.icon ? select("Icon color", COLORS.map((c): [string, string] => [c, c]), s.icon.color, (v) => onPatch({ icon: { ...s.icon!, color: v } })) : null,
       s.icon ? select("Icon shape", SHAPES.map((c): [string, string] => [c, c.replace(/([a-z])([A-Z])/g, "$1 $2")]), s.icon.shape, (v) => onPatch({ icon: { ...s.icon!, shape: v } })) : null),
     h("label", { class: "ctl" }, h("span", { text: "Sound" }),
       select("Alert sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`]), ["file", "Your own sound file…"]], s.sound?.file ? "file" : s.sound?.id ?? "", (v) =>
@@ -97,7 +97,7 @@ const CATEGORIES: [string, string, RegExp][] = [
 ];
 export function categoryOf(section: string): number {
   if (/leveling|levelling|campaign/i.test(section)) return 2; // "Leveling - ... flasks" is campaign, not endgame
-  if (/endgame|hide layer|rare/i.test(section)) return 1; // "Endgame - Rare - Jewellery" is endgame, not currency
+  if (/endgame|hide layer|rare/i.test(section)) return 1; // "Endgame - Rare - Jewelry" is endgame, not currency
   const i = CATEGORIES.findIndex(([, , re]) => re.test(section));
   return i < 0 ? 3 : i;
 }
@@ -156,7 +156,7 @@ export function renderLooks(root: HTMLElement): void {
     }));
 
   const body = h("div", { class: "looks" },
-    explainer("rules", "Rules", "Every rule of the filter, section by section, with its label as it looks in game. Untick a rule to hide what it shows (or tick to show what it hides). Change colours, size, beam, map icon and sound right here. Ctrl+click a label to see the rule in the Filter Output. Your changes stay when NeverSink updates the filter."),
+    explainer("rules", "Rules", "Every rule of the filter, section by section, with its label as it looks in game. Uncheck a rule to hide what it shows (or check it to show what it hides). Change colors, size, beam, map icon and sound right here. Ctrl+click a label to see the rule in the Filter Output. Your changes stay when NeverSink updates the filter."),
     tools,
     groups.length ? null : h("p", { class: "muted", text: "No rules match." }),
     ...groups.map((g) =>

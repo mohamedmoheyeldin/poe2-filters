@@ -2,7 +2,7 @@
  * A filter on one card: name, who made it, what it's for, a few labels, and the link to get it.
  * Used two ways (docs/design-system/print.md): on screen in the dark look, and on paper, where
  * the print styles in globals.css swap it to ink on white. The labels keep the filter's own
- * colours in both, because that is what the filter is.
+ * colors in both, because that is what the filter is.
  */
 import type { Style } from "@filter/style";
 import { ItemLabel } from "@/components/poe2/item-label";
@@ -36,7 +36,7 @@ export function FilterPrintCard({ f }: { f: FilterPrintCardData }) {
           <li key={t} className="rounded-full border border-secondary px-2.5 py-0.5 text-xs text-secondary">{t}</li>
         ))}
       </ul>
-      <div className="p2-print-labels p2-keep-colour flex flex-col items-start gap-1.5 rounded-lg bg-primary p-4">
+      <div className="p2-print-labels p2-keep-color flex flex-col items-start gap-1.5 rounded-lg bg-primary p-4">
         {f.labels.map((l) => <ItemLabel key={l.text} text={l.text} look={l.look} scale={0.8} />)}
       </div>
       <footer className="flex items-center justify-between gap-3 border-t border-secondary pt-3 text-sm text-tertiary">

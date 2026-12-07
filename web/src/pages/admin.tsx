@@ -59,7 +59,7 @@ function SourceRow({ s, reload }: { s: Source; reload: () => void }) {
       <dl className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-[max-content_1fr]">
         <dt className="text-tertiary">Credit shown</dt><dd className="text-secondary">{s.credit}</dd>
         <dt className="text-tertiary">Permission</dt><dd className="text-secondary">{s.permission}</dd>
-        {s.license && <><dt className="text-tertiary">Licence</dt><dd className="text-secondary">{s.license}</dd></>}
+        {s.license && <><dt className="text-tertiary">License</dt><dd className="text-secondary">{s.license}</dd></>}
         {s.variants && <><dt className="text-tertiary">Imports</dt><dd className="text-secondary">{s.variants}</dd></>}
       </dl>
       {msg && <p role="status" className="text-sm text-secondary">{msg}</p>}
@@ -96,10 +96,10 @@ function AddSource({ reload }: { reload: () => void }) {
         <Input label="Author" value={f.author} onChange={(v) => set({ author: v })} isRequired />
         <Input label="File address (https)" value={f.location} onChange={(v) => set({ location: v })} isRequired />
         <Input label="Check every (hours, 1-24)" value={f.interval_hours} onChange={(v) => set({ interval_hours: v.replace(/\D/g, "") })} />
-        <Input label="Licence" value={f.license} onChange={(v) => set({ license: v })} />
+        <Input label="License" value={f.license} onChange={(v) => set({ license: v })} />
         <Input label="Credit shown on filters built from it" value={f.credit} onChange={(v) => set({ credit: v })} isRequired />
       </div>
-      <TextArea label="Permission (licence or the author's OK, and where)" value={f.permission} onChange={(v) => set({ permission: v })} rows={2} isRequired />
+      <TextArea label="Permission (license or the author's OK, and where)" value={f.permission} onChange={(v) => set({ permission: v })} rows={2} isRequired />
       <div className="flex items-center gap-3"><Button onClick={add}>Add source</Button>{msg && <span role="status" className="text-sm text-secondary">{msg}</span>}</div>
     </section>
   );

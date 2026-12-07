@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: |
             cloud/package-lock.json
             web/package-lock.json
+      - name: US English in everything we write (color, center, license...)
+        working-directory: .
+        run: node scripts/us-english.mjs
       - name: Design tokens are built and pass contrast
         working-directory: .
         run: node design/build-tokens.mjs --check

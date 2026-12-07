@@ -394,7 +394,7 @@ export const rowLists = { list, unlist };
 export function licenseLine(recipe: Recipe | undefined): string {
   if (!recipe) return "Shared on poe2filters.com.";
   if (!isOriginalLook(recipe.look)) return `${customizedLine(recipe.meta?.coauthor)}.`;
-  return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT licence).`;
+  return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT license).`;
 }
 
 /** After a NeverSink release: re-apply one filter's recipe to the new base and publish a new version. */

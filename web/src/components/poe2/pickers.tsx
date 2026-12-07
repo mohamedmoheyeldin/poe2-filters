@@ -60,7 +60,7 @@ export function ClassAscendancyPicker({ cls, ascendancy, onChange }: { cls: stri
 }
 
 export const GAME_STAGES: { id: string; name: string; level: string; strictness: Strictness; note: string }[] = [
-  { id: "campaign", name: "Campaign", level: "Level 1+", strictness: "regular", note: "Levelling a new character" },
+  { id: "campaign", name: "Campaign", level: "Level 1+", strictness: "regular", note: "Leveling a new character" },
   { id: "interludes", name: "Interludes", level: "Level 55+", strictness: "semi-strict", note: "Late campaign" },
   { id: "maps", name: "Progressing maps", level: "Level 70+", strictness: "strict", note: "First maps" },
   { id: "early", name: "Early endgame", level: "Level 80+", strictness: "very-strict", note: "Atlas progress" },

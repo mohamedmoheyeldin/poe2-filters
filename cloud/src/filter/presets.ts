@@ -9,12 +9,12 @@ import type { RGBA } from "./style";
 const WEAPONS = [...new Set(Object.values(CLASS_WEAPONS).flat())];
 const quoted = (list: string[]) => list.map((w) => `"${w}"`).join(" ");
 
-/** The class preset: while levelling, hide normal and magic weapons the class can't use. */
+/** The class preset: while leveling, hide normal and magic weapons the class can't use. */
 export function applyClassRule(x: Recipe, c: string): void {
   x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-class");
   if (!c || c === "Any" || !CLASS_WEAPONS[c]) return;
   const hide = WEAPONS.filter((w) => !CLASS_WEAPONS[c].includes(w));
-  x.rules.unshift({ id: "preset-class", on: true, name: `Levelling: hide weapons a ${c} can't use`, action: "Hide", conds: [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${quoted(hide)}`], style: {}, cont: false });
+  x.rules.unshift({ id: "preset-class", on: true, name: `Leveling: hide weapons a ${c} can't use`, action: "Hide", conds: [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${quoted(hide)}`], style: {}, cont: false });
 }
 
 /** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */

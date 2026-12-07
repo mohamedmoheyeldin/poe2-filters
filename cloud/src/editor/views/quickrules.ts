@@ -30,7 +30,7 @@ export const COND_GROUPS: { name: string; items: [kw: string, label: string, kin
     ["GemLevel", "Gem level", "num"],
     ["Width", "Width (inventory squares)", "num"],
     ["Height", "Height (inventory squares)", "num"],
-    ["BaseArmour", "Base armour", "num"],
+    ["BaseArmour", "Base armor", "num"],
     ["BaseEvasion", "Base evasion", "num"],
     ["BaseEnergyShield", "Base energy shield", "num"],
   ] },
@@ -75,7 +75,7 @@ const marked: Style = { border: [120, 200, 255, 255], icon: { size: 2, color: "B
 
 interface Quick { id: string; name: string; text: string; rule: Omit<CustomRule, "id" | "on"> }
 
-/** Common customisations as ready-made rules the player then adjusts. */
+/** Common customizations as ready-made rules the player then adjusts. */
 export const QUICK: Quick[] = [
   { id: "item", name: "Highlight an item", text: "Pick any item by name and make it impossible to miss.",
     rule: { name: "Highlight an item", action: "Show", conds: ['BaseType == "Divine Orb"'], style: loud, cont: false } },
@@ -99,14 +99,14 @@ export const QUICK: Quick[] = [
     rule: { name: "Items with a mod", action: "Show", conds: ['HasExplicitMod == "of the Sniper"', "Identified True"], style: gold, cont: false } },
   { id: "small", name: "Small items only", text: "Hide big normal and magic gear (3+ squares tall) in maps, to save trips.",
     rule: { name: "Hide big items", action: "Hide", conds: ["Height >= 3", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false } },
-  { id: "no-armour", name: "Hide armour gear", text: "Hide normal and magic gear with armour in maps, if your build uses evasion or energy shield.",
-    rule: { name: "Hide armour gear", action: "Hide", conds: ["BaseArmour > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defence type" } },
+  { id: "no-armour", name: "Hide armor gear", text: "Hide normal and magic gear with armor in maps, if your build uses evasion or energy shield.",
+    rule: { name: "Hide armor gear", action: "Hide", conds: ["BaseArmour > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defense type" } },
   { id: "no-evasion", name: "Hide evasion gear", text: "Hide normal and magic gear with evasion in maps.",
-    rule: { name: "Hide evasion gear", action: "Hide", conds: ["BaseEvasion > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defence type" } },
+    rule: { name: "Hide evasion gear", action: "Hide", conds: ["BaseEvasion > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defense type" } },
   { id: "no-es", name: "Hide energy shield gear", text: "Hide normal and magic gear with energy shield in maps.",
-    rule: { name: "Hide energy shield gear", action: "Hide", conds: ["BaseEnergyShield > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defence type" } },
-  { id: "my-defence", name: "Mark my defence type", text: "Mark rare gear of your defence type (pick armour, evasion or energy shield).",
-    rule: { name: "My defence type", action: "Show", conds: ["BaseEvasion > 0", "Rarity == Rare"], style: marked, cont: true, folder: "Defence type" } },
+    rule: { name: "Hide energy shield gear", action: "Hide", conds: ["BaseEnergyShield > 0", "Rarity <= Magic", "AreaLevel >= 65"], style: {}, cont: false, folder: "Defense type" } },
+  { id: "my-defence", name: "Mark my defense type", text: "Mark rare gear of your defense type (pick armor, evasion or energy shield).",
+    rule: { name: "My defense type", action: "Show", conds: ["BaseEvasion > 0", "Rarity == Rare"], style: marked, cont: true, folder: "Defense type" } },
   { id: "uniques", name: "Every unique", text: "All uniques with a beam and a map icon.",
     rule: { name: "Every unique", action: "Show", conds: ["Rarity == Unique"], style: { effect: { color: "Brown", temp: false }, icon: { size: 1, color: "Brown", shape: "Star" } }, cont: true } },
   { id: "corrupted", name: "Hide corrupted gear", text: "Hide corrupted normal and magic gear you can't craft on.",

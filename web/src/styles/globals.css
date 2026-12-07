@@ -73,7 +73,7 @@ input[type="search"]::-webkit-search-cancel-button {
 
 /* ---------- Print (docs/design-system/print.md) ----------
    Ink on white, chrome left off, links show where they go, boxes never split. Anything with its own
-   inline colours (item labels, swatches, previews) or .p2-keep-colour keeps them: that is the filter. */
+   inline colors (item labels, swatches, previews) or .p2-keep-color keeps them: that is the filter. */
 @media print {
     @page { margin: 16mm 14mm; }
     :root {
@@ -88,14 +88,14 @@ input[type="search"]::-webkit-search-cancel-button {
     }
     html, body { background: var(--p2-print-paper) !important; }
     body { font: var(--p2-type-body); font-size: 11pt; }
-    :where(*):not([style], [style] *, .p2-keep-colour, .p2-keep-colour *, svg, svg *, img) {
+    :where(*):not([style], [style] *, .p2-keep-color, .p2-keep-color *, svg, svg *, img) {
         color: var(--p2-print-ink) !important;
         background: transparent !important;
         border-color: var(--p2-print-rule) !important;
         box-shadow: none !important;
         text-shadow: none !important;
     }
-    [style], .p2-keep-colour { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    [style], .p2-keep-color { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     body > div > header, nav, button, [role="button"], .sr-only, a[href="#main"], .no-print { display: none !important; }
     .p2-print-card, section > div, [class*="rounded-xl"], figure, tr, img { break-inside: avoid; }
     h1, h2, h3 { break-after: avoid; }

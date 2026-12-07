@@ -17,10 +17,10 @@ const STYLE_NOTES: Record<string, string> = {
   NORMAL: "NeverSink's classic look",
   DARKMODE: "Dark labels, easy on the eyes",
   VAAL: "Blood red and gold",
-  AURA: "Glowing, soft colours",
+  AURA: "Glowing, soft colors",
   COBALT: "Cool blue tones",
   CUSTOMSOUNDS: "Classic look with custom sounds",
-  MYTHIC: "Rich, saturated colours",
+  MYTHIC: "Rich, saturated colors",
   ZEN: "Calm and minimal",
 };
 

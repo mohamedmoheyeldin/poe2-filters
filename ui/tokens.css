@@ -60,7 +60,7 @@
   /* color.violet */
   --p2-violet-300: #d9a6f0;
 
-  /* color: Colour ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950. */
+  /* color: Color ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950. */
   --p2-white: #ffffff;
 
   /* color.ember: Warm ember light: header embers and glow only. */
@@ -174,7 +174,7 @@
   --p2-type-kicker: var(--p2-fw-heading) var(--p2-fs-kicker)/var(--p2-lh-ui) var(--p2-font-display); /* Kicker, set in caps. */
   --p2-type-code: 400 var(--p2-fs-code)/var(--p2-lh-body) var(--p2-font-mono); /* Filter text. */
 
-  /* role: Colour roles. Use these in pages, never a ramp step. */
+  /* role: Color roles. Use these in pages, never a ramp step. */
   --p2-bg: var(--p2-neutral-950); /* The page. */
   --p2-surface: var(--p2-neutral-900); /* Boxes, cards, bars. */
   --p2-raised: var(--p2-neutral-800); /* Hover, inputs on a surface. */
@@ -193,14 +193,14 @@
   --p2-brand-line: rgba(201, 160, 88, 0.16); /* Gold-tinted border of a box. */
   --p2-brand-line-strong: rgba(201, 160, 88, 0.38); /* Gold-tinted border of a box on hover. */
 
-  /* status: Only for success, warnings and errors. Always paired with an icon or words, never colour alone. */
+  /* status: Only for success, warnings and errors. Always paired with an icon or words, never color alone. */
   --p2-success: var(--p2-green-500);
   --p2-warning: var(--p2-amber-500);
   --p2-error: var(--p2-red-500);
   --p2-error-text: var(--p2-red-300); /* Error text on dark layers. */
   --p2-success-text: var(--p2-green-400); /* Success text on dark layers. */
 
-  /* code: Filter text colours (Filter Output and every code view). */
+  /* code: Filter text colors (Filter Output and every code view). */
   --p2-code-comment: #7d7466;
   --p2-code-rule: #e6dccb; /* Conditions and actions. */
   --p2-code-show: var(--p2-success-text);
@@ -217,7 +217,7 @@
   --p2-code-mine: rgba(214, 170, 92, 0.1); /* Highlight for the player's own lines. */
   --p2-code-jump: rgba(240, 200, 100, 0.28); /* Highlight for a jumped-to line. */
 
-  /* neversink: The NEVERSINK tag on NeverSink's own filters: his name, in a colour of its own. Never reuse it. */
+  /* neversink: The NEVERSINK tag on NeverSink's own filters: his name, in a color of its own. Never reuse it. */
   --p2-neversink: var(--p2-sky-400); /* The tag text and border. */
   --p2-neversink-bg: rgba(124, 196, 232, 0.12);
 
@@ -281,7 +281,7 @@
   --p2-print-ink: var(--p2-neutral-950);
   --p2-print-ink-2: var(--p2-neutral-600);
   --p2-print-rule: var(--p2-neutral-200);
-  --p2-print-accent: var(--p2-brand-700); /* Gold that survives a greyscale printer. */
+  --p2-print-accent: var(--p2-brand-700); /* Gold that survives a grayscale printer. */
 
   /* share: The shareable filter card (link previews, 1200 × 630). */
   --p2-share-w: 1200px;

@@ -7,7 +7,7 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) throw new Error("d
 
 const fields = (o) => ({ purpose: ["leveling"], classes: ["Any"], ascendancies: [], buildTags: [], strictness: "strict", gameVersion: "0.5", ...o });
 const SAMPLES = [
-  ["DeadeyeDan", "class:Ranger", { name: "Deadeye Bow Leveling", description: "Bow and quiver friendly levelling filter with louder exalts and calmer shards.", classes: ["Ranger"], ascendancies: ["Deadeye"], buildTags: ["bow"], strictness: "regular" },
+  ["DeadeyeDan", "class:Ranger", { name: "Deadeye Bow Leveling", description: "Bow and quiver friendly leveling filter with louder exalts and calmer shards.", classes: ["Ranger"], ascendancies: ["Deadeye"], buildTags: ["bow"], strictness: "regular" },
     { v: 1, base: { level: 1, style: "NORMAL" }, tiers: { currency: { "Exalted Orb": "a" } }, styles: { "currency|s": { sound: { id: "6", vol: 300 } } } }],
   ["WitchyWoo", "class:Witch", { name: "Minion Witch Mapping", description: "Strict mapping filter for minion witches: bigger unique labels, no beams below the B tier.", classes: ["Witch"], ascendancies: ["Infernalist"], purpose: ["mapping"], buildTags: ["minions"] },
     { v: 1, base: { level: 3, style: "DARKMODE" }, styles: { "uniques|t1": { size: 45, effect: { color: "Purple", temp: false } } }, fontShift: 2 }],

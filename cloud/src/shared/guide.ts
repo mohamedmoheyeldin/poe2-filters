@@ -28,7 +28,7 @@ export function suggestStrictness(stage: Stage, divines: number): Strictness {
 }
 
 /** One step looser and one step stricter, for "too busy" or "missing currency". */
-export function neighbours(s: Strictness): { looser: Strictness | null; stricter: Strictness | null } {
+export function neighbors(s: Strictness): { looser: Strictness | null; stricter: Strictness | null } {
   const i = STRICTNESS.indexOf(s);
   return { looser: i > 0 ? STRICTNESS[i - 1] : null, stricter: i < STRICTNESS.length - 1 ? STRICTNESS[i + 1] : null };
 }

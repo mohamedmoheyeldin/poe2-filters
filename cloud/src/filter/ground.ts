@@ -13,7 +13,7 @@ type Particles = "dust" | "leaves" | "sand" | "snow" | "spores" | "embers";
 
 export interface Ground {
   name: string;
-  /** Colour behind the tile while it is painted. */
+  /** Color behind the tile while it is painted. */
   base: string;
   /** Light around the player (a torch, the sun, cold daylight...). */
   light: string;
@@ -23,7 +23,7 @@ export interface Ground {
   fogAmount: number;
   /** What floats in the air. */
   particles: Particles;
-  /** Particle colour. */
+  /** Particle color. */
   mote: string;
 }
 
@@ -101,7 +101,7 @@ const hex = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16
 const mix = (a: number[], b: number[], t: number, o: number[]) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; return o; };
 const hashId = (id: number) => { let h = Math.imul(id ^ 0x5bd1e995, 0x27d4eb2d); h ^= h >>> 15; return ((h >>> 0) % 1000) / 1000; };
 
-// ---------- surfaces: height, colour and glow for one point of the tile ----------
+// ---------- surfaces: height, color and glow for one point of the tile ----------
 
 interface Px { h: number; c: number[]; e: number[] }
 type Surface = (u: number, v: number, o: Px) => void;
@@ -380,7 +380,7 @@ export function groundTexture(key: string, size = 512): string {
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const x = c.getContext("2d");
-  if (!x) return ""; // no canvas (old or locked-down browsers): plain colour background
+  if (!x) return ""; // no canvas (old or locked-down browsers): plain color background
   const g = BACKGROUNDS[key] ? key : "cave";
   const seed = g.length * 977 + g.charCodeAt(0) * 31 + 13;
   const surf = surfaceFor(g, seed);

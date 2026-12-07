@@ -173,7 +173,7 @@
     "$extensions": {
       "com.poe2filters": {"omitFromName": true}
     },
-    "$description": "Colour roles. Use these in pages, never a ramp step.",
+    "$description": "Color roles. Use these in pages, never a ramp step.",
     "bg": {"$value": "{color.neutral.950}", "$description": "The page."},
     "surface": {"$value": "{color.neutral.900}", "$description": "Boxes, cards, bars."},
     "raised": {"$value": "{color.neutral.800}", "$description": "Hover, inputs on a surface."},
@@ -209,7 +209,7 @@
     "$extensions": {
       "com.poe2filters": {"omitFromName": true}
     },
-    "$description": "Only for success, warnings and errors. Always paired with an icon or words, never colour alone.",
+    "$description": "Only for success, warnings and errors. Always paired with an icon or words, never color alone.",
     "success": {"$value": "{color.green.500}"},
     "warning": {"$value": "{color.amber.500}"},
     "error": {"$value": "{color.red.500}"},
@@ -218,7 +218,7 @@
   },
   "code": {
     "$type": "color",
-    "$description": "Filter text colours (Filter Output and every code view).",
+    "$description": "Filter text colors (Filter Output and every code view).",
     "comment": {"$value": {"colorSpace": "srgb", "components": [0.4902, 0.4549, 0.4], "hex": "#7d7466"}},
     "rule": {
       "$value": {"colorSpace": "srgb", "components": [0.902, 0.8627, 0.7961], "hex": "#e6dccb"},
@@ -249,7 +249,7 @@
     "$extensions": {
       "com.poe2filters": {"omitFromName": true}
     },
-    "$description": "The NEVERSINK tag on NeverSink's own filters: his name, in a colour of its own. Never reuse it.",
+    "$description": "The NEVERSINK tag on NeverSink's own filters: his name, in a color of its own. Never reuse it.",
     "neversink": {"$value": "{color.sky.400}", "$description": "The tag text and border."},
     "neversink-bg": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.7686, 0.9098], "alpha": 0.12, "hex": "#7cc4e8"}}
   },

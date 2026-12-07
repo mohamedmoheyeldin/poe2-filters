@@ -72,7 +72,7 @@ export function ReportButton({ onReport, isDisabled }: { onReport: (reason: stri
                       { label: "It's broken (doesn't load in game)", value: "broken" },
                       { label: "It's copied from someone else", value: "copied" },
                       { label: "Abusive name or description", value: "abusive" },
-                      { label: "Someone vandalised it (a bad community update)", value: "vandalism" },
+                      { label: "Someone vandalized it (a bad community update)", value: "vandalism" },
                       { label: "Something else", value: "other" },
                     ]} />
                     <TextArea label="Details (optional)" value={note} onChange={setNote} maxLength={500} rows={3} />
@@ -139,7 +139,7 @@ export interface FilterCardData {
   kind?: string;
   /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
   source?: "community" | "neversink" | "poe2filters";
-  /** NeverSink rows: "3-STRICT|NORMAL" (strictness | colour style). */
+  /** NeverSink rows: "3-STRICT|NORMAL" (strictness | color style). */
   baseKey?: string;
   /** The look it's drawn with (a template id, or "neversink"), and how loud it is. */
   look?: string | null;
@@ -244,7 +244,7 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
           )}
           <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
           {f.source === "neversink" && styleOf(f.baseKey) && (
-            <TagLink q={{ source: "neversink", strictness: f.strictness }} title="NeverSink's other colour styles at this strictness">
+            <TagLink q={{ source: "neversink", strictness: f.strictness }} title="NeverSink's other color styles at this strictness">
               {styleName(styleOf(f.baseKey)!)} style · see all
             </TagLink>
           )}

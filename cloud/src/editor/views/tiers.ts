@@ -1,5 +1,5 @@
 /**
- * Tier Lists: one page per kind of item (Currency, Uniques, ...), columns S..F with coloured
+ * Tier Lists: one page per kind of item (Currency, Uniques, ...), columns S..F with colored
  * headers, items grouped by category. Drag an item to another column (or tap it, then tap a
  * column). Ctrl+click an item to see its rule in the Filter Output.
  */

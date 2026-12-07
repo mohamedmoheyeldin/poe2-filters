@@ -83,11 +83,11 @@ describe("demo mode: full flow against the simulated GGG", () => {
     expect(sel.selections.every((s) => s.status === "up_to_date")).toBe(true);
   });
 
-  it("Deny comes back as a cancelled sign-in; codes are single-use; tokens need the right PKCE verifier", async () => {
+  it("Deny comes back as a canceled sign-in; codes are single-use; tokens need the right PKCE verifier", async () => {
     const w = await demoWorld();
     const denied = await demoSignIn(w, "DemoExile", "deny");
     expect(denied.status).toBe(400);
-    expect(await denied.text()).toContain("cancelled");
+    expect(await denied.text()).toContain("canceled");
 
     const token = (body: Record<string, string>) =>
       w.deps.fetch("https://ggg-demo.invalid/oauth/token", {

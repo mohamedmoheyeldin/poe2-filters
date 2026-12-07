@@ -3,10 +3,10 @@
  *
  * GGG isn't registering new applications yet, so the real "Connect Path of Exile" can't work.
  * In demo mode:
- * - "Connect" goes to /demo/authorize, a clearly labelled practice sign-in on this site (it
+ * - "Connect" goes to /demo/authorize, a clearly labeled practice sign-in on this site (it
  *   never asks for a real password and doesn't look like pathofexile.com).
  * - All server-side calls to "GGG" go to a simulated API at https://ggg-demo.invalid, answered
- *   in-process from D1, following GGG's documented behaviour: OAuth 2.1 code + PKCE S256,
+ *   in-process from D1, following GGG's documented behavior: OAuth 2.1 code + PKCE S256,
  *   30-second codes, 28-day access / 90-day refresh tokens with rotation, /profile, and the
  *   item-filter endpoints (list, create, partial update by POST, 404 for unknown IDs,
  *   rate-limit headers).

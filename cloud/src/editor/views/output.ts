@@ -14,7 +14,7 @@ const KW = /^(\s*)(Show|Hide|Minimal|Continue|[A-Z][A-Za-z]+)(\b.*)$/;
 const ACTIONS = new Set(["SetTextColor", "SetBorderColor", "SetBackgroundColor", "SetFontSize", "PlayAlertSound", "PlayAlertSoundPositional",
   "CustomAlertSound", "CustomAlertSoundOptional", "DisableDropSound", "EnableDropSound", "DisableDropSoundIfAlertSound",
   "EnableDropSoundIfAlertSound", "MinimapIcon", "PlayEffect"]);
-/** The game's named colours for minimap icons and beams (game data, shown as swatches). */
+/** The game's named colors for minimap icons and beams (game data, shown as swatches). */
 const GAME_COLOURS: Record<string, string> = { Red: "#ff4b4b", Green: "#5ad75a", Blue: "#4b8cff", Brown: "#b07a3c", White: "#f2f2f2",
   Yellow: "#ffe14b", Cyan: "#4be1e1", Grey: "#9a9a9a", Orange: "#ff9a3c", Pink: "#ff8ad0", Purple: "#b46bff" };
 
@@ -35,7 +35,7 @@ function swatch(bg: string, title: string): HTMLElement {
   return h("span", { class: "swatch", title, "aria-hidden": "true", style: { background: bg } });
 }
 
-/** The rest of a rule line after its keyword: quoted names, numbers and operators get their own colours. */
+/** The rest of a rule line after its keyword: quoted names, numbers and operators get their own colors. */
 function restEls(rest: string): (string | HTMLElement)[] {
   const out: (string | HTMLElement)[] = [];
   const re = /("[^"]*")|(-?\b\d+\b)|(==|!=|<=|>=|<|>|=)/g;
@@ -49,7 +49,7 @@ function restEls(rest: string): (string | HTMLElement)[] {
   return out;
 }
 
-/** A trailing comment. Rule tags (NeverSink's $type->x and $tier->y, our [kind rank]) get their own colour. */
+/** A trailing comment. Rule tags (NeverSink's $type->x and $tier->y, our [kind rank]) get their own color. */
 function commentEl(comment: string): HTMLElement {
   if (/^#\s*[=:-]{6,}/.test(comment)) return h("span", { class: "cm rule-line", text: comment });
   const el = h("span", { class: "cm" });
@@ -83,7 +83,7 @@ function lineEl(l: Line): HTMLElement {
     const cls = /^(Show|Hide|Minimal)$/.test(word) ? `act ${word}` : word === "Continue" ? "cont" : ACTIONS.has(word) ? "do" : "if";
     row.append(m[1], h("b", { class: cls, text: word }), ...restEls(m[3]));
     const rgb = /^\s*Set\w+Color\s+(\d+)\s+(\d+)\s+(\d+)(?:\s+(\d+))?/.exec(code);
-    if (rgb) row.append(" ", swatch(`rgba(${rgb[1]},${rgb[2]},${rgb[3]},${Number(rgb[4] ?? 255) / 255})`, `Colour ${rgb[1]} ${rgb[2]} ${rgb[3]}`));
+    if (rgb) row.append(" ", swatch(`rgba(${rgb[1]},${rgb[2]},${rgb[3]},${Number(rgb[4] ?? 255) / 255})`, `Color ${rgb[1]} ${rgb[2]} ${rgb[3]}`));
     const named = /^\s*(?:MinimapIcon\s+\d+|PlayEffect)\s+([A-Z][a-z]+)/.exec(code);
     if (named && GAME_COLOURS[named[1]]) row.append(" ", swatch(GAME_COLOURS[named[1]], named[1]));
   } else row.append(code);

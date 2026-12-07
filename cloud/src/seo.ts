@@ -33,7 +33,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   },
   "/editor": {
     title: `PoE2 loot filter editor - ${SITE_NAME}`,
-    description: "Make your own Path of Exile 2 loot filter in the browser: presets for your class and stage, tier lists, colours, sounds, beams and a live loot preview. Free, no account needed.",
+    description: "Make your own Path of Exile 2 loot filter in the browser: presets for your class and stage, tier lists, colors, sounds, beams and a live loot preview. Free, no account needed.",
     priority: 0.9,
   },
   "/guide": {
@@ -43,7 +43,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   },
   "/campaign": {
     title: `PoE2 campaign rewards checklist: every passive point and resistance - ${SITE_NAME}`,
-    description: "Tick off every permanent Path of Exile 2 campaign reward: 24 weapon set passive points, resistances, spirit, life and the bonuses you choose, act by act.",
+    description: "Check off every permanent Path of Exile 2 campaign reward: 24 weapon set passive points, resistances, spirit, life and the bonuses you choose, act by act.",
     priority: 0.7,
   },
   "/desktop": {

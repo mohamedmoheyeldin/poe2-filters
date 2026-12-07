@@ -18,7 +18,7 @@
  *   rule's type and tier (the editor and imports find rules by those).
  * - Four-space indentation.
  * - What the rule matches first (item class and base type, then rarity), then the other
- *   conditions, then the look in a fixed order: colours, size, map icon, beam, sound.
+ *   conditions, then the look in a fixed order: colors, size, map icon, beam, sound.
  *   Conditions are all required together, so their order never changes what a rule matches.
  *   Continue stays last.
  *

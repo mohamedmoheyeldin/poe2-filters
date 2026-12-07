@@ -19,19 +19,19 @@ What changed for players. Newest first.
 
 ## 2026-12-07: clearer look family names
 
-- "App and editor themes" is now "Famous colour themes", "Signature" is "Our signature looks" and "Game moods" is "Game genre moods", in the editor and on Find filters.
+- "App and editor themes" is now "Famous color themes", "Signature" is "Our signature looks" and "Game moods" is "Game genre moods", in the editor and on Find filters.
 
 ## 2026-12-07: more control over what the game really draws
 
-- Every label colour can now be see-through, not just the background: text and border opacity sliders in the editor.
+- Every label color can now be see-through, not just the background: text and border opacity sliders in the editor.
 - Sounds: "3D" plays an alert from where the item dropped (PlayAlertSoundPositional), and any rule can use your own sound file (a .mp3, .wav or .ogg next to the filter). The filter still loads if the file is missing.
 - The game's own drop sound can be turned on or off per rule.
-- The preview's label glow is now called "Glow (preview only)" and is off by default, because the game draws no glow. The preview shows what the game draws: text, border and background colours, size, beams, map icons and sounds.
+- The preview's label glow is now called "Glow (preview only)" and is off by default, because the game draws no glow. The preview shows what the game draws: text, border and background colors, size, beams, map icons and sounds.
 
 ## 2026-12-07: 85 looks, each built its own way
 
-- 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colours). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
-- Looks now differ in how they're built, not only in colour: bold, full, top-only or no frames; washed, solid, glassy or plain labels; coloured or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's colour, and all text passes the 4.5:1 contrast check.
+- 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colors). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
+- Looks now differ in how they're built, not only in color: bold, full, top-only or no frames; washed, solid, glassy or plain labels; colored or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's color, and all text passes the 4.5:1 contrast check.
 
 ## 2026-12-07: ready for PoE2 1.0, and prices you can trust
 
@@ -55,11 +55,11 @@ What changed for players. Newest first.
 - Filter pages have **Save to game folder** in Chrome and Edge: one click writes the file into `My Games\Path of Exile 2`, using the same remembered folder as the editor.
 - `robots.txt` and `sitemap.xml` (every public page, filter and creator), and structured data for search engines (site search, FAQ, filters with ratings). While the beta gate is on, robots.txt still keeps search engines out.
 
-## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer colour-blind looks
+## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer color-blind looks
 
 - Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".
 - Currency tiers per filter: this league's prices, Hardcore's prices, or NeverSink's own tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
-- Two new quiet looks: Whisper (almost silent, nearly colourless) and Clear Calm (Clear Sight's colour-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
+- Two new quiet looks: Whisper (almost silent, nearly colorless) and Clear Calm (Clear Sight's color-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
 
 ## 2026-12-07: price rules and a shorter footer credit
 
@@ -74,7 +74,7 @@ What changed for players. Newest first.
 
 ## 2026-12-07: our own rule format in every filter file
 
-- Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colours, size, map icon, beam and sound in a fixed order. The header explains how to read it.
+- Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colors, size, map icon, beam and sound in a fixed order. The header explains how to read it.
 - Rules stay in the same order and match exactly the same items (conditions are only reordered inside a rule, where order makes no difference). The editor and imports read both our format and NeverSink's. Filters in NeverSink's own look keep his format.
 
 ## 2026-12-07: 25 poe2filters.com looks, first in the editor
@@ -91,13 +91,13 @@ What changed for players. Newest first.
 
 ## 2026-12-07: poe2filters.com's own filter looks
 
-- Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for colour-blind players, Ashen Minimal, Blood Moon), with our own colours, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. NeverSink's original look is still one click away.
-- 85 ready-made filters by poe2filters.com: every look at every common strictness, a campaign and a mapping filter for every class, an endgame filter for all 20 ascendancies, and filters for SSF, racing, crafting, bossing, quiet farming, loud mapping, minimal mapping, colour-blind levelling, large labels and streaming.
+- Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for color-blind players, Ashen Minimal, Blood Moon), with our own colors, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. NeverSink's original look is still one click away.
+- 85 ready-made filters by poe2filters.com: every look at every common strictness, a campaign and a mapping filter for every class, an endgame filter for all 20 ascendancies, and filters for SSF, racing, crafting, bossing, quiet farming, loud mapping, minimal mapping, color-blind leveling, large labels and streaming.
 - Honest credits: NeverSink is credited on his own filters, and on ours for the item tiers we still take from his filter (MIT notice kept in every file). The site footer no longer says the base filters are NeverSink's.
 - Editor: pick the look in Themes. Home page preview: switch between looks.
 
 ## 2026-12-07 (every editor tab in the site's look)
-- **Tier Lists:** tier columns are dark panels with a coloured edge instead of solid colour bars; group names are small gold titles, so items stand out.
+- **Tier Lists:** tier columns are dark panels with a colored edge instead of solid color bars; group names are small gold titles, so items stand out.
 - **Custom Rules:** examples of what a rule can do when you have none yet; the free-text boxes are framed.
 - **Cosmetic, Changelog, Settings:** a heading and a short explanation at the top of each, framed panels, no repeated headings, readable input widths.
 - **The editor waits and tries again** when the server is busy, instead of stopping with "couldn't start". If it still can't, a Try again button appears.
@@ -110,14 +110,14 @@ What changed for players. Newest first.
 
 ## 2026-12-07 (editor, everything in one place)
 - **Rules tab** now groups NeverSink's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
-- **Click any drop in the Preview** to edit the rule that shows it: show or hide, colours, size, beam, map icon, sound.
+- **Click any drop in the Preview** to edit the rule that shows it: show or hide, colors, size, beam, map icon, sound.
 - **New Advanced tab:** save parts of your changes as modules and add them to any other filter; test any .filter file from your computer (syntax, what it's built on, what it changes); see your filter's structure.
 - **Get started** cards at the top of Presets, and a Game mode switch (Trade league or Solo Self-Found).
 - Your changes list now includes global edits and custom rules, each with Undo.
 - The Filter Output's line count and syntax check are back to the same size as the controls next to them.
 
 ## 2026-12-07 (more customization)
-- **New Themes tab.** One-click edits for the whole filter: back to the game's default sizes, colours, sounds, map icons or beams; every label at the biggest size; all sizes bigger or smaller; sizes squeezed into a range; see-through backgrounds. Your own looks still win over them.
+- **New Themes tab.** One-click edits for the whole filter: back to the game's default sizes, colors, sounds, map icons or beams; every label at the biggest size; all sizes bigger or smaller; sizes squeezed into a range; see-through backgrounds. Your own looks still win over them.
 - **Global filter themes:** looks shared by many rules (e.g. one used by 33 rules), listed together. Change one and every rule using it changes.
 - **Your endgame build** (Presets): pick the weapons and off-hands you use, and their rares always show in maps with a gold border. Optionally hide normal and magic weapons you don't use. Independent from the campaign class.
 - Rules tab: Reset a whole group at once.
@@ -137,14 +137,14 @@ What changed for players. Newest first.
 - Privacy policy and terms updated for publisher profiles.
 
 ## 2026-12-07 (later)
-- **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. NeverSink is credited at the end of the header, with his MIT licence notice, as his licence requires. NeverSink's own links (another tool, Patreon, Discord) are no longer in filters made here.
-- **One look everywhere.** The editor now has the same header, fonts, colours, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own "Page not found".
+- **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. NeverSink is credited at the end of the header, with his MIT license notice, as his license requires. NeverSink's own links (another tool, Patreon, Discord) are no longer in filters made here.
+- **One look everywhere.** The editor now has the same header, fonts, colors, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own "Page not found".
 - **Class picker like the game's site:** the chosen class in large gold letters, and round bronze medallions to pick from (in the editor, the first-visit questions and the publish page).
 - **Same tab title everywhere:** "PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator", also on the desktop app's window.
 - Contact page: removed the real-money trading section (also from the terms). Privacy policy and terms now describe the site as it is: no accounts, filters stay in your browser.
 
 ## 2026-12-07
-- **A new loot preview everywhere.** Drops lie scattered on the ground the way they do in game, labels make room for each other, beams glow up from the drops, and a minimap shows the map icons. Names use the game's rarity colours. Hover a label to see which rule shows it, click to hear its alert, hold Alt (or tick "Show hidden items") to see what the filter hides. The editor's Preview tab now shows the same scene.
+- **A new loot preview everywhere.** Drops lie scattered on the ground the way they do in game, labels make room for each other, beams glow up from the drops, and a minimap shows the map icons. Names use the game's rarity colors. Hover a label to see which rule shows it, click to hear its alert, hold Alt (or tick "Show hidden items") to see what the filter hides. The editor's Preview tab now shows the same scene.
 - **Nicer grounds** to check your labels on: dark cave, woods, bright desert, snow, jungle and a busy fight, or your own screenshot.
 - **The home page** shows NeverSink's real filter on a map's worth of drops.
 - **No sign-in.** Nothing asks you to sign in with your Path of Exile account. Your filters stay in your browser; download them or save them straight into your game folder.

@@ -25,7 +25,7 @@ const tok = (p: string) => byPath.get(p)!;
 const SOURCE = "https://github.com/mohamedmoheyeldin/poe2-filters/blob/website-v2/design/tokens";
 
 const NAV = [
-  ["principles", "Principles"], ["brand", "Brand and story"], ["colour", "Colour"], ["type", "Typography"],
+  ["principles", "Principles"], ["brand", "Brand and story"], ["color", "Color"], ["type", "Typography"],
   ["space", "Space, shape, motion"], ["components", "Components"], ["dos", "Do and don't"], ["flows", "Flows and wireframes"],
   ["print", "Print and sharing"], ["app", "Desktop app"], ["tokens", "Every token"],
 ] as const;
@@ -99,14 +99,14 @@ function DoDont({ good, bad, doText, dontText }: { good: ReactNode; bad: ReactNo
   );
 }
 
-/* ---------- Colour-blind check: SVG filters (Machado et al. 2009, severity 1) ---------- */
+/* ---------- Color-blind check: SVG filters (Machado et al. 2009, severity 1) ---------- */
 
 const CVD = {
   none: "Normal vision",
   protan: "Protanopia (no red cones)",
   deutan: "Deuteranopia (no green cones)",
   tritan: "Tritanopia (no blue cones)",
-  achroma: "Greyscale (no colour)",
+  achroma: "Grayscale (no color)",
 } as const;
 type Cvd = keyof typeof CVD;
 const CVD_MATRIX: Record<Exclude<Cvd, "none">, string> = {
@@ -135,12 +135,12 @@ const LOOK = {
 };
 
 const PRINCIPLES: [string, string][] = [
-  ["Loot first", "The player's items are the brightest thing on any screen. The site stays warm and dark so labels, beams and icons carry the colour."],
+  ["Loot first", "The player's items are the brightest thing on any screen. The site stays warm and dark so labels, beams and icons carry the color."],
   ["One minute to a good filter", "Every flow has one primary action and sensible defaults. A new player gets a filter without reading anything; an expert can still tune every rule."],
   ["Show, then tell", "Preview before download, before and after for every change. A picture of the loot beats a paragraph about it."],
   ["Credit travels with the filter", "NeverSink's name, the base a filter was forked from and the player who made it stay visible everywhere the filter goes, including print."],
   ["Calm, then delightful", "Quiet layouts, strong hierarchy and one gold accent. Motion is short and purposeful; atmosphere (glow, embers, parchment) lives in headers and empty states, never behind text."],
-  ["Everyone can use it", "WCAG 2.2 AA contrast, full keyboard use, visible focus, words or icons next to every colour, and no meaning carried by colour alone."],
+  ["Everyone can use it", "WCAG 2.2 AA contrast, full keyboard use, visible focus, words or icons next to every color, and no meaning carried by color alone."],
 ];
 
 /* ---------- Page ---------- */
@@ -173,7 +173,7 @@ export default function Design() {
       <PageHeader
         kicker="Design system"
         title="How PoE2 Filters looks, and why"
-        lead="The principles, colours, type, pieces and flows behind the website and the desktop app. Every value here is read from the design tokens, so this page is always current."
+        lead="The principles, colors, type, pieces and flows behind the website and the desktop app. Every value here is read from the design tokens, so this page is always current."
         actions={<Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/tree/website-v2/docs/design-system">Read the written guide</Button>}
       >
         <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
@@ -206,7 +206,7 @@ export default function Design() {
           <Panel title="Voice">
             <ul className="flex flex-col gap-2 text-md text-secondary">
               <li><b className="text-primary">I, not we.</b> One person runs this.</li>
-              <li><b className="text-primary">Plain words.</b> "Hides junk you'd never pick up", not "optimises loot visibility".</li>
+              <li><b className="text-primary">Plain words.</b> "Hides junk you'd never pick up", not "optimizes loot visibility".</li>
               <li><b className="text-primary">No invented numbers.</b> Only facts we can show.</li>
               <li><b className="text-primary">Credit first.</b> NeverSink by name, every time his work is used.</li>
             </ul>
@@ -217,15 +217,15 @@ export default function Design() {
               <img src="/img/logo-emblem.png" alt="" width={36} height={36} className="size-9" />
               <img src="/img/logo-emblem.png" alt="" width={24} height={24} className="size-6" />
             </div>
-            <p className="text-md text-tertiary">Emblem on dark only, at 24, 36 or 64px, with clear space of half its width. Never recoloured, stretched, outlined or placed on a busy picture. The name beside it is Cinzel.</p>
+            <p className="text-md text-tertiary">Emblem on dark only, at 24, 36 or 64px, with clear space of half its width. Never recolored, stretched, outlined or placed on a busy picture. The name beside it is Cinzel.</p>
           </Panel>
         </div>
       </Section>
 
       <Section
-        id="colour"
-        title="Colour"
-        lead="Warm near-black layers, parchment text and one muted gold. Game colours only where they mean something."
+        id="color"
+        title="Color"
+        lead="Warm near-black layers, parchment text and one muted gold. Game colors only where they mean something."
         actions={
           <label className="flex items-center gap-2 text-sm text-secondary">
             See it as
@@ -256,7 +256,7 @@ export default function Design() {
           <Ramp name="brand" />
         </div>
         <Disclosure title="Contrast: every text and background pair the site uses">
-          <p>Checked on every build (WCAG 2.2: 4.5:1 for text, 3:1 for large text and controls). A see-through colour is measured over its background.</p>
+          <p>Checked on every build (WCAG 2.2: 4.5:1 for text, 3:1 for large text and controls). A see-through color is measured over its background.</p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead className="text-tertiary"><tr><th className="py-2 pr-3 font-semibold">Sample</th><th className="pr-3 font-semibold">Use</th><th className="pr-3 font-semibold">Ratio</th><th className="font-semibold">Result</th></tr></thead>
@@ -367,18 +367,18 @@ export default function Design() {
           <DoDont
             doText="One gold primary button. Everything else is secondary or a link."
             dontText="Several gold buttons competing: the player can't tell what to do next."
-            good={<div className="flex gap-3"><Button>Download</Button><Button color="secondary">Customise</Button></div>}
-            bad={<div className="flex gap-3"><Button>Download</Button><Button>Customise</Button><Button>Share</Button></div>}
+            good={<div className="flex gap-3"><Button>Download</Button><Button color="secondary">Customize</Button></div>}
+            bad={<div className="flex gap-3"><Button>Download</Button><Button>Customize</Button><Button>Share</Button></div>}
           />
           <DoDont
-            doText="Status in words with its colour: the meaning survives colour blindness and greyscale."
+            doText="Status in words with its color: the meaning survives color blindness and grayscale."
             dontText="A red or green dot alone. One player in twelve can't tell them apart."
             good={<div className="flex gap-2"><Badge color="success">✓ Up to date</Badge><Badge color="error">✗ Couldn't update</Badge></div>}
             bad={<div className="flex gap-4"><span className="size-4 rounded-full bg-[var(--p2-success)]" /><span className="size-4 rounded-full bg-[var(--p2-error)]" /></div>}
           />
           <DoDont
-            doText="Keep the game's colours for loot. The page stays neutral so labels pop."
-            dontText="Bright game colours on interface chrome: buttons start to look like loot."
+            doText="Keep the game's colors for loot. The page stays neutral so labels pop."
+            dontText="Bright game colors on interface chrome: buttons start to look like loot."
             good={<div className="flex items-center gap-3"><ItemLabel text="Divine Orb" look={LOOK.top} /><Button color="secondary" size="sm">Edit tier</Button></div>}
             bad={<div className="flex items-center gap-3"><ItemLabel text="Divine Orb" look={LOOK.top} /><button type="button" className="rounded-md bg-[rgb(255,0,0)] px-3 py-1.5 text-sm font-semibold text-white">Edit tier</button></div>}
           />
@@ -395,7 +395,7 @@ export default function Design() {
         <div className="flex flex-col gap-6">
           {[
             ["get-a-filter", "Get a filter", "/editor"],
-            ["browse-and-share", "Find, customise and share", "/filters"],
+            ["browse-and-share", "Find, customize and share", "/filters"],
             ["desktop-app", "Stay up to date with the app", "/desktop"],
             ["page-anatomy", "Page anatomy", "/about"],
           ].map(([id, name, live]) => (
@@ -423,11 +423,11 @@ export default function Design() {
           />
           <Panel title="What print does">
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-md text-secondary">
-              <li>White paper, near-black ink, the gold darkened so it survives a greyscale printer.</li>
+              <li>White paper, near-black ink, the gold darkened so it survives a grayscale printer.</li>
               <li>Header, menus, buttons and the skip link are left off; the footer credit stays.</li>
               <li>Links print their address after the text.</li>
               <li>Boxes, cards and previews never split across pages.</li>
-              <li>Item labels keep the filter's own colours: that is the filter.</li>
+              <li>Item labels keep the filter's own colors: that is the filter.</li>
             </ul>
           </Panel>
         </div>

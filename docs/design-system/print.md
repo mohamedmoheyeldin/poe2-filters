@@ -4,13 +4,13 @@
 
 `web/src/styles/globals.css` has one `@media print` block for every React page:
 
-- **Ink on paper.** The colour roles are re-pointed to the print tier (`print.paper` white,
+- **Ink on paper.** The color roles are re-pointed to the print tier (`print.paper` white,
   `print.ink` neutral 950, `print.ink-2` neutral 600, `print.rule` neutral 200, `print.accent`
-  brand 700, a gold dark enough to survive a greyscale printer). Because the CSS keeps its
+  brand 700, a gold dark enough to survive a grayscale printer). Because the CSS keeps its
   references live, every page follows without its own print rules.
-- **Loot keeps its colours.** Anything with its own inline colours (item labels, swatches,
+- **Loot keeps its colors.** Anything with its own inline colors (item labels, swatches,
   previews) or the class `p2-keep-colour` prints as it looks, with `print-color-adjust: exact`.
-  That is the filter; printing it grey would be wrong.
+  That is the filter; printing it gray would be wrong.
 - **Chrome is left off**: the site header, menus, buttons and the skip link. The footer's credit
   and not-affiliated line stay.
 - **Links show where they go**: `(poe2filters.com/filters)` after the text.
@@ -27,7 +27,7 @@ roles when it next changes.
 - Kicker "PoE2 Filters", the filter's name in Cinzel, "by" its author, and its credit line
   ("Forked from NeverSink's Regular" or "From NeverSink"). **The credit is never optional.**
 - Its tags (class, ascendancy, purpose, strictness).
-- Three item labels in the filter's own look, on the page colour, so you can see its style.
+- Three item labels in the filter's own look, on the page color, so you can see its style.
 - The short address to get it, and "Free, and kept up to date."
 
 Uses:

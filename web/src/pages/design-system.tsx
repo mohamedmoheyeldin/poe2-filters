@@ -53,7 +53,7 @@ const SAMPLE_ITEMS: PreviewItem[] = [
 ];
 
 const CARD: FilterCardData = {
-  id: "flt_demo000001", slug: "deadeye-bow-leveling-soft", name: "Deadeye Leveling - Soft", description: "Clean levelling filter for bow builds. Louder exalts, quieter shards.", author: "Exile#1234",
+  id: "flt_demo000001", slug: "deadeye-bow-leveling-soft", name: "Deadeye Leveling - Soft", description: "Clean leveling filter for bow builds. Louder exalts, quieter shards.", author: "Exile#1234",
   classes: ["Ranger"], ascendancies: ["Deadeye"], purpose: ["leveling"], strictness: "soft", downloads: 1284, rating: 4.4, ratingCount: 37,
   diffSummary: [{ area: "Currency", change: "Exalted Orb moved from C tier to A tier" }, { area: "Currency", change: "S tier: sound changed" }, { area: "Custom rules", change: "Shows Bows, Quivers" }],
   preview: [{ text: "Divine Orb", look: S_TIER }, { text: "Exalted Orb", look: { ...C_TIER, bg: [245, 105, 90, 255] } }, { text: "Heavy Belt", look: UNIQUE }],
@@ -112,7 +112,7 @@ export default function DesignSystem() {
         <p className="max-w-2xl text-md text-tertiary">Tokens, Untitled UI components (free, MIT) and our PoE2 components, in every state. Not linked from the site.</p>
       </header>
 
-      <Section id="tokens" title="Colours" note="Warm near-black layers, muted bronze accent, parchment text. Game colours only where they carry meaning.">
+      <Section id="tokens" title="Colors" note="Warm near-black layers, muted bronze accent, parchment text. Game colors only where they carry meaning.">
         <Row label="Neutral (warm)">{[25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => swatch(String(n), `--color-neutral-${n}`))}</Row>
         <Row label="Brand (bronze / gold)">{[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => swatch(String(n), `--color-brand-${n}`))}</Row>
         <Row label="Status">{["success", "warning", "error", "info"].map((s) => swatch(s, `--color-${s}-500`))}</Row>
@@ -130,7 +130,7 @@ export default function DesignSystem() {
       </Section>
 
       <Section id="buttons" title="Buttons">
-        <Row label="Colours">
+        <Row label="Colors">
           <Button>Primary</Button>
           <Button color="secondary">Secondary</Button>
           <Button color="tertiary">Tertiary</Button>
@@ -156,7 +156,7 @@ export default function DesignSystem() {
           <Input label="Search" icon={SearchLg} placeholder="Search filters, authors or items" />
           <Input label="With an error" isInvalid hint="Give it a name" defaultValue="x" />
           <Input label="Disabled" isDisabled defaultValue="Can't change" />
-          <NativeSelect label="Purpose" options={[{ label: "Levelling", value: "leveling" }, { label: "Mapping", value: "mapping" }]} />
+          <NativeSelect label="Purpose" options={[{ label: "Leveling", value: "leveling" }, { label: "Mapping", value: "mapping" }]} />
           <TextArea label="Description" placeholder="What's it for, what's special?" rows={3} />
         </div>
         <Row label="Checkbox, toggle, radio">
@@ -177,7 +177,7 @@ export default function DesignSystem() {
       <Section id="feedback" title="Badges, tooltips, tabs, modal, loading">
         <Row label="Badges">
           <Badge color="brand">Deadeye</Badge>
-          <Badge color="gray">Levelling</Badge>
+          <Badge color="gray">Leveling</Badge>
           <Badge color="purple">Skin</Badge>
           <BadgeWithDot color="success">Up to date</BadgeWithDot>
           <BadgeWithDot color="warning">Needs attention</BadgeWithDot>
@@ -226,7 +226,7 @@ export default function DesignSystem() {
             </span>
           ))}
         </Row>
-        <Row label="Beams (every colour, normal and short)">
+        <Row label="Beams (every color, normal and short)">
           <div className="flex flex-wrap gap-6 rounded-lg bg-[#1b1d22] px-6 pt-16 pb-4">
             {COLORS.map((c) => (
               <span key={c} className="relative inline-flex flex-col items-center text-xs text-white">

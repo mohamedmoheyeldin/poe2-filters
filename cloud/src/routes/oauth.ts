@@ -81,7 +81,7 @@ async function callback(url: URL, req: Request, env: Env, deps: Deps): Promise<R
     return page("Sign-in expired", "That sign-in link is no longer valid. Start again.", 400);
   }
   if (url.searchParams.get("error") || !code) {
-    return page("Not connected", "Path of Exile sign-in was cancelled or refused. Nothing was changed.", 400);
+    return page("Not connected", "Path of Exile sign-in was canceled or refused. Nothing was changed.", 400);
   }
 
   const redirectUri = `${publicOrigin(env, req)}/oauth/callback`;

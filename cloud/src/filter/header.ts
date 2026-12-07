@@ -2,7 +2,7 @@
  * The header of every filter made on PoE2 Filters. NeverSink's own header (his version, his links,
  * his Patreon) is replaced with ours: the filter's name and version, PoE2 Filters as author, the
  * player as co-author, and our links. NeverSink's filter is MIT-licensed, so his copyright line and
- * the licence text stay in the header, in the "Based on" section. Unchanged NeverSink downloads
+ * the license text stay in the header, in the "Based on" section. Unchanged NeverSink downloads
  * (the desktop app's plain filters) keep his original header; this is only for filters made here.
  */
 import type { Node } from "./parse";
@@ -85,7 +85,7 @@ export function brandHeader(nodes: Node[], name: string | undefined, meta: Filte
     LINE,
     `# NAME:       ${title}`,
     `# VERSION:    ${version}`,
-    `# ORIGINAL:   NeverSink's Indepth Loot Filter${nsVersion ? ` ${nsVersion}` : ""}, by NeverSink (MIT licence, see the end of this header)`,
+    `# ORIGINAL:   NeverSink's Indepth Loot Filter${nsVersion ? ` ${nsVersion}` : ""}, by NeverSink (MIT license, see the end of this header)`,
     `# CUSTOMIZED: ${coauthor ? `by ${coauthor} ` : ""}with poe2filters.com (${SITE})`,
     `# TYPE:       ${neverSinkField(old, "TYPE")}`,
     `# STYLE:      ${neverSinkField(old, "STYLE")}`,

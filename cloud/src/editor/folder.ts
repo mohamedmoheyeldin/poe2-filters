@@ -40,7 +40,7 @@ export async function savedFolder(): Promise<DirHandle | null> {
   return cached;
 }
 
-/** The browser's folder picker, starting in Documents. Throws AbortError when cancelled. */
+/** The browser's folder picker, starting in Documents. Throws AbortError when canceled. */
 export async function pickRaw(): Promise<DirHandle> {
   const pick = (window as unknown as { showDirectoryPicker: (o: object) => Promise<DirHandle> }).showDirectoryPicker;
   return pick({ id: "poe2-filters", mode: "readwrite", startIn: "documents" });

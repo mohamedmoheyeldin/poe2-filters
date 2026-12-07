@@ -39,7 +39,7 @@ const STYLE_NAMES: Record<string, string> = { CUSTOMSOUNDS: "Custom Sounds", DAR
 const nice = (x: string) =>
   x.toLowerCase().split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ").replace(/^Semi Strict$/, "Semi-Strict");
 
-/** The old default ("NS 3-STRICT VAAL"), to recognise names the player never changed. */
+/** The old default ("NS 3-STRICT VAAL"), to recognize names the player never changed. */
 export function legacyDefaultName(strictness: string, style: string): string {
   return `NS ${strictness}${style === "NORMAL" ? "" : ` ${style}`}`.slice(0, 64);
 }

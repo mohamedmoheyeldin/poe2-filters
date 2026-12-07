@@ -187,7 +187,7 @@ const contrast = contrastPairs.map(([fg, bg, min, label, known]) => {
   const f = rgbOf(fg);
   const b = rgbOf(bg);
   if (!f || !b) return { fg, bg, min, label, known: known ?? null, ratio: 0, pass: false };
-  const mixed = f.rgb.map((c, i) => c * f.a + b.rgb[i] * (1 - f.a)); // a see-through colour over its background
+  const mixed = f.rgb.map((c, i) => c * f.a + b.rgb[i] * (1 - f.a)); // a see-through color over its background
   // A pair may carry a fifth item, a note on a known failure: it is reported but does not fail the check.
   const [l1, l2] = [luminance(mixed), luminance(b.rgb)].sort((x, y) => y - x);
   const ratio = Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100;

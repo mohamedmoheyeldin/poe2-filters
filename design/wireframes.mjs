@@ -27,11 +27,11 @@ const FLOWS = {
     ],
   },
   "browse-and-share": {
-    title: "Find, customise and share a filter",
+    title: "Find, customize and share a filter",
     screens: [
       { name: "1 · Filters", note: "poe2filters.com filters first, NEVERSINK tagged", boxes: [...SHELL, [1, 2, 10, 1, "Search · tags · strictness", "line"], [1, 4, 3, 5, "Card", "box"], [4.5, 4, 3, 5, "Card", "box"], [8, 4, 3, 5, "Card", "box"], [1, 10, 3, 4, "Card", "box"], [4.5, 10, 3, 4, "Card", "box"], [8, 10, 3, 4, "Card", "box"]] },
-      { name: "2 · A filter", note: "Preview, credit, rating, what changed", boxes: [...SHELL, [1, 2, 7, 2, "Name · by · forked from", "title"], [8.3, 2, 2.7, 1, "Download", "cta"], [8.3, 3.5, 2.7, 1, "Customise", "chip"], [1, 5, 10, 5, "Preview", "img"], [1, 11, 5, 3, "Changes", "box"], [6.5, 11, 4.5, 3, "Ratings", "box"]] },
-      { name: "3 · Customise", note: "Editor opens on that filter", boxes: [...SHELL, [1, 2, 10, 1, "Simple | Advanced", "line"], [1, 4, 4, 10, "Tiers and rules", "box"], [5.5, 4, 5.5, 10, "Preview", "img"]] },
+      { name: "2 · A filter", note: "Preview, credit, rating, what changed", boxes: [...SHELL, [1, 2, 7, 2, "Name · by · forked from", "title"], [8.3, 2, 2.7, 1, "Download", "cta"], [8.3, 3.5, 2.7, 1, "Customize", "chip"], [1, 5, 10, 5, "Preview", "img"], [1, 11, 5, 3, "Changes", "box"], [6.5, 11, 4.5, 3, "Ratings", "box"]] },
+      { name: "3 · Customize", note: "Editor opens on that filter", boxes: [...SHELL, [1, 2, 10, 1, "Simple | Advanced", "line"], [1, 4, 4, 10, "Tiers and rules", "box"], [5.5, 4, 5.5, 10, "Preview", "img"]] },
       { name: "4 · Publish", note: "Name it, credit the base, share the link", boxes: [...SHELL, [1, 2, 10, 2, "Publish your filter", "title"], [1, 5, 10, 1, "Name", "line"], [1, 7, 10, 1, "Tags", "line"], [1, 9, 10, 2, "Forked from … (kept)", "box"], [1, 12, 3, 1, "Publish", "cta"]] },
     ],
   },

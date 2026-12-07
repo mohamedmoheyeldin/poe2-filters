@@ -239,7 +239,7 @@ function PublishOwn() {
             <p className="pb-2 text-md text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
           </div>
           {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={4} hint={src("changelog")} />}
-          {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
+          {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colors, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
           {isModule && <p className="text-md text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
         </Panel>
         <Panel align="start" title="Who can update it">

@@ -59,7 +59,7 @@ role for one area (print does this) and everything built on it follows.
 
 The semantic file lists every text/background pair the site uses, with its minimum
 (`$extensions.com.poe2filters.contrast`: `[text, background, minimum, use, known issue?]`). The build
-measures each one (WCAG 2.2; a see-through colour is blended over its background first) and fails
+measures each one (WCAG 2.2; a see-through color is blended over its background first) and fails
 below the minimum. A pair with a fifth item, a note, is a known issue: it's reported and shown on
 `/design` but doesn't fail the build. Today two are (the primary button label; see
 [color.md](color.md#known-issues)).
@@ -70,5 +70,5 @@ below the minimum. A pair with a fifth item, a note, is a known issue: it's repo
 2. If the value is new, add it to the primitive ramp or scale first.
 3. Add the semantic or component token that says what it's for, pointing at the primitive, with a
    one-line `$description`.
-4. If it's a text colour, add its pairs to the contrast list.
+4. If it's a text color, add its pairs to the contrast list.
 5. Run the build, use `var(--p2-…)` in the page, and commit the JSON with the generated files.

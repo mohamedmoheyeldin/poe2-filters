@@ -31,7 +31,7 @@ export function chooseGameFolder(): Promise<Dir | null> {
     const finish = (d: Dir | null) => { if (!settled) { settled = true; done(d); } };
     const choose = async () => {
       let picked: Dir;
-      try { picked = await pickRaw(); } catch { return; } // Cancelled: leave the guide open.
+      try { picked = await pickRaw(); } catch { return; } // Canceled: leave the guide open.
       handled = true;
       const { dir, found } = await findGameFolder(picked);
       if (found) {

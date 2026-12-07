@@ -32,7 +32,7 @@
     "ink": {"$value": "{color.neutral.950}"},
     "ink-2": {"$value": "{color.neutral.600}"},
     "rule": {"$value": "{color.neutral.200}"},
-    "accent": {"$value": "{color.brand.700}", "$description": "Gold that survives a greyscale printer."}
+    "accent": {"$value": "{color.brand.700}", "$description": "Gold that survives a grayscale printer."}
   },
   "share": {
     "$description": "The shareable filter card (link previews, 1200 × 630).",

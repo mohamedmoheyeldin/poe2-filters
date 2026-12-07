@@ -5,8 +5,8 @@
  *
  * What comes from where, honestly:
  *   - Which items exist, the rules that find them and the tier each item is in: NeverSink's filter
- *     (MIT licence), re-read on every NeverSink release. Tiering data stays NeverSink's.
- *   - How everything looks and sounds: ours. Every colour, label size, beam, minimap icon and alert
+ *     (MIT license), re-read on every NeverSink release. Tiering data stays NeverSink's.
+ *   - How everything looks and sounds: ours. Every color, label size, beam, minimap icon and alert
  *     sound is replaced from the tables below, the rule tags are rewritten into our own vocabulary,
  *     and the file gets our own header, section layout, contents and credits (see finishFile).
  *
@@ -29,7 +29,7 @@ export type Group =
 export type Rank = "S" | "A" | "B" | "C" | "D" | "E" | "F";
 export const RANK_ORDER: Rank[] = ["S", "A", "B", "C", "D", "E", "F"];
 
-/** Our own minimap icon shape per group: the shape says what dropped, the colour how good it is. */
+/** Our own minimap icon shape per group: the shape says what dropped, the color how good it is. */
 export const GROUP_SHAPE: Record<Group, string> = {
   currency: "Kite", gold: "Raindrop", unique: "UpsideDownHouse", map: "Triangle", fragment: "Moon", gem: "Pentagon",
   socket: "Pentagon", gear: "Hexagon", jewel: "Hexagon", craft: "Square", flask: "Raindrop", quest: "Star", unknown: "Star", misc: "Hexagon",
@@ -37,14 +37,14 @@ export const GROUP_SHAPE: Record<Group, string> = {
 
 export const GROUP_NAMES: Record<Group, string> = {
   currency: "Currency", gold: "Gold", unique: "Uniques", map: "Waystones and maps", fragment: "Fragments, splinters and tablets", gem: "Gems",
-  socket: "Runes and soul cores", gear: "Weapons and armour", jewel: "Jewels and jewellery", craft: "Crafting bases", flask: "Flasks and charms",
+  socket: "Runes and soul cores", gear: "Weapons and armor", jewel: "Jewels and jewelry", craft: "Crafting bases", flask: "Flasks and charms",
   quest: "Quest items", unknown: "Unknown items", misc: "Other",
 };
 
 interface GroupLook {
-  /** Main colour of the group. */
+  /** Main color of the group. */
   hue: RGBA;
-  /** Beam and icon colour (the game's colour names). */
+  /** Beam and icon color (the game's color names). */
   beam: string;
 }
 
@@ -85,10 +85,10 @@ export const soundPackById = (id: string | undefined) => (id ? SOUND_PACKS.find(
 export const ALERT_KEYS = ["S", "A", "B", "currency", "gold", "unique", "map", "fragment", "gem", "socket", "gear", "jewel", "craft", "flask", "quest", "unknown", "misc"] as const;
 
 /**
- * How a look is built, beyond its colours, so looks differ in shape and not only in hue:
+ * How a look is built, beyond its colors, so looks differ in shape and not only in hue:
  *   frame  full: frames down to D · bold: bright frames on every rank · none: only S is framed · top: S and A framed
- *   fill   tinted: colour-washed labels · solid: A labels are solid colour too · glass: see-through labels · ink: plain labels, colour in text and frame
- *   text   hue: text in the drop's colour · plain: neutral text, the colour lives in the label and frame
+ *   fill   tinted: color-washed labels · solid: A labels are solid color too · glass: see-through labels · ink: plain labels, color in text and frame
+ *   text   hue: text in the drop's color · plain: neutral text, the color lives in the label and frame
  *   beams  normal: S and A, short beams on B · top: S only · wide: S, A and B, short beams on C
  *   icons  kind: the shape says what dropped · rank: the shape says how good it is · dot: one circle for all (star for unknown)
  */
@@ -104,7 +104,7 @@ export const DEFAULT_FORM: Form = { frame: "full", fill: "tinted", text: "hue", 
 export function formWords(f: Form): string[] {
   return [
     { full: "", bold: "Bold frames", none: "Frameless", top: "Frames on top drops" }[f.frame],
-    { tinted: "", solid: "Solid colour labels", glass: "Glassy labels", ink: "Plain dark labels" }[f.fill],
+    { tinted: "", solid: "Solid color labels", glass: "Glassy labels", ink: "Plain dark labels" }[f.fill],
     f.text === "plain" ? "Neutral text" : "",
     { normal: "", top: "Beams on the best only", wide: "Lots of beams" }[f.beams],
     { kind: "", rank: "Map icons by value", dot: "Simple dot icons" }[f.icons],
@@ -121,7 +121,7 @@ export interface TemplateLook {
   description: string;
   /** Label background base (dark). */
   ink: RGBA;
-  /** Light text colour. */
+  /** Light text color. */
   paper: RGBA;
   /** Text on the brightest labels. */
   dark: RGBA;
@@ -129,9 +129,9 @@ export interface TemplateLook {
   sounds: Sounds;
   /** Label size per rank, S..E (hidden rules stay small). */
   sizes: [number, number, number, number, number, number];
-  /** Solid colour fill on S labels (true) or a dark label with a thick coloured frame (false). */
+  /** Solid color fill on S labels (true) or a dark label with a thick colored frame (false). */
   solidTop: boolean;
-  /** How strongly the group colour tints backgrounds (0..1). */
+  /** How strongly the group color tints backgrounds (0..1). */
   tint: number;
   /** Shown as small swatches in pickers. */
   swatch: string[];
@@ -139,7 +139,7 @@ export interface TemplateLook {
   tags: string[];
   /** Where pickers list it (see FAMILIES). */
   family: Family;
-  /** Credit for a palette the look's colours come from, written in the file's CREDITS. */
+  /** Credit for a palette the look's colors come from, written in the file's CREDITS. */
   credit?: string;
   /** How labels are built (DEFAULT_FORM when not set). */
   form?: Form;
@@ -148,23 +148,23 @@ export interface TemplateLook {
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
   { id: "signature", name: "Our signature looks", text: "The poe2filters.com house looks." },
-  { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes (red-green and blue-yellow), no-colour Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
+  { id: "accessible", name: "Easy to see", text: "Color-blind-safe palettes (red-green and blue-yellow), no-color Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
   { id: "bright", name: "Bright and regal", text: "Light, warm and golden labels that feel like treasure." },
-  { id: "vivid", name: "Vivid and neon", text: "Saturated colour for players who want drops to pop." },
-  { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colours." },
+  { id: "vivid", name: "Vivid and neon", text: "Saturated color for players who want drops to pop." },
+  { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colors." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
-  { id: "apps", name: "Famous colour themes", text: "Palettes from well-loved desktop and code-editor themes, most in light and dark. Each theme is credited on the Credits page." },
-  { id: "games", name: "Game genre moods", text: "Colour moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
+  { id: "apps", name: "Famous color themes", text: "Palettes from well-loved desktop and code-editor themes, most in light and dark. Each theme is credited on the Credits page." },
+  { id: "games", name: "Game genre moods", text: "Color moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
 ] as const;
 export type Family = (typeof FAMILIES)[number]["id"];
 
 const g = (r: number, gg: number, b: number, beam: string): GroupLook => ({ hue: [r, gg, b, 255], beam });
 
 // ---------------------------------------------------------------------------------------------
-// More looks, from a short palette: any group not named gets a sensible colour, and beam and
-// icon colours are picked from the game's colour names nearest to each group's colour.
+// More looks, from a short palette: any group not named gets a sensible color, and beam and
+// icon colors are picked from the game's color names nearest to each group's color.
 
 type RGB = [number, number, number];
 interface Palette {
@@ -172,7 +172,7 @@ interface Palette {
   ink: RGB; paper: RGB; dark?: RGB;
   hues: Partial<Record<Group, RGB>> & { currency: RGB; unique: RGB; map: RGB };
   sounds: Sounds; sizes?: TemplateLook["sizes"]; solidTop?: boolean; tint?: number; tags: string[];
-  /** Override a group's beam colour name. */
+  /** Override a group's beam color name. */
   beams?: Partial<Record<Group, string>>;
   credit?: string;
   form?: Form;
@@ -184,7 +184,7 @@ const DEFAULT_HUES: Record<Group, RGB> = {
   flask: [140, 220, 130], quest: [140, 236, 160], unknown: [255, 50, 215], misc: [190, 186, 176],
 };
 
-/** The game's beam/icon colour name nearest to a colour. */
+/** The game's beam/icon color name nearest to a color. */
 export function beamName([r, gg, b]: RGB): string {
   const max = Math.max(r, gg, b) / 255, min = Math.min(r, gg, b) / 255;
   const l = (max + min) / 2;
@@ -329,7 +329,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "harvest", name: "Harvest Moon", family: "natural",
     tagline: "Amber, rust and olive: an autumn evening.",
-    description: "Cosy autumn colors: dark bark labels, amber currency, rust-red uniques and olive maps. Warm without being loud.",
+    description: "Cozy autumn colors: dark bark labels, amber currency, rust-red uniques and olive maps. Warm without being loud.",
     ink: [24, 16, 8], paper: [255, 236, 206],
     hues: { currency: [255, 170, 60], unique: [214, 80, 40], map: [200, 210, 120], gem: [110, 200, 170], fragment: [210, 120, 150], gear: [130, 160, 210], gold: [240, 200, 90], flask: [170, 200, 100] },
     sounds: { S: ["13", 280], A: ["4", 210], B: ["8", 120], byGroup: { unique: "11", map: "2", fragment: "5" } },
@@ -343,7 +343,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     ink: [0, 0, 0], paper: [255, 255, 255], dark: [0, 0, 0],
     hues: { currency: [255, 70, 70], gold: [255, 150, 150], unique: [255, 120, 200], map: [255, 255, 255], fragment: [200, 80, 160], gem: [0, 190, 190], socket: [0, 160, 170], gear: [0, 200, 200], jewel: [230, 110, 190], craft: [200, 200, 200], flask: [0, 170, 170], quest: [255, 255, 255], unknown: [255, 40, 40], misc: [190, 190, 190] },
     sounds: { S: ["16", 300], A: ["9", 260], B: ["11", 160], byGroup: { unique: "13", map: "7", fragment: "14" } },
-    sizes: [45, 44, 42, 39, 36, 34], tint: 0, tags: ["accessible", "high-contrast", "colour-blind"],
+    sizes: [45, 44, 42, 39, 36, 34], tint: 0, tags: ["accessible", "high-contrast", "color-blind"],
   },
   {
     id: "mono", name: "Monochrome", family: "accessible",
@@ -352,7 +352,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     ink: [0, 0, 0], paper: [255, 255, 255], dark: [0, 0, 0],
     hues: { currency: [255, 255, 255], gold: [214, 214, 214], unique: [236, 236, 236], map: [246, 246, 246], fragment: [224, 224, 224], gem: [220, 220, 220], socket: [200, 200, 200], gear: [210, 210, 210], jewel: [220, 220, 220], craft: [190, 190, 190], flask: [200, 200, 200], quest: [255, 255, 255], unknown: [255, 255, 255], misc: [180, 180, 180] },
     sounds: { S: ["16", 300], A: ["9", 250], B: ["11", 150], byGroup: { unique: "13", map: "7", fragment: "14" } },
-    sizes: [45, 43, 40, 37, 34, 31], tint: 0.1, tags: ["accessible", "high-contrast", "colour-blind", "monochrome"],
+    sizes: [45, 43, 40, 37, 34, 31], tint: 0.1, tags: ["accessible", "high-contrast", "color-blind", "monochrome"],
   },
   {
     id: "bigprint", name: "Big Print", family: "accessible",
@@ -408,9 +408,9 @@ const MORE_LOOKS: TemplateLook[] = ([
     ink: [0, 0, 0], paper: [240, 240, 240], dark: [0, 0, 0],
     hues: { currency: [240, 228, 66], gold: [240, 228, 66], unique: [230, 159, 0], map: [255, 255, 255], fragment: [204, 121, 167], gem: [86, 180, 233], socket: [86, 180, 233], gear: [0, 114, 178], jewel: [204, 121, 167], craft: [200, 200, 200], flask: [0, 158, 115], quest: [0, 158, 115], unknown: [213, 94, 0], misc: [190, 190, 190] },
     sounds: { S: ["16", 200], A: ["9", 140], B: null, byGroup: { unique: "13", map: "7", fragment: "14" } },
-    sizes: [45, 42, 39, 36, 33, 31], tint: 0, tags: ["quiet", "minimal", "accessible", "colour-blind"],
+    sizes: [45, 42, 39, 36, 33, 31], tint: 0, tags: ["quiet", "minimal", "accessible", "color-blind"],
   },
-  // Famous colour themes: light and dark pairs, inspired by apps and code themes players know.
+  // Famous color themes: light and dark pairs, inspired by apps and code themes players know.
   {
     id: "studiodark", name: "Studio Glass Dark", family: "apps",
     tagline: "Clean desktop grays with bright system-style accents.",
@@ -502,7 +502,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "vampiredark", credit: "Colours from the Dracula theme (draculatheme.com, MIT licence).", name: "Vampire Dark", family: "apps",
+    id: "vampiredark", credit: "Colors from the Dracula theme (draculatheme.com, MIT license).", name: "Vampire Dark", family: "apps",
     tagline: "Purple, pink and cyan on midnight.",
     description: "Midnight purple-gray with pink, purple, cyan and green, or its warm light counterpart.",
     ink: [40, 42, 54], paper: [248, 248, 242],
@@ -511,7 +511,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "vampirelight", credit: "Colours from the Dracula theme (draculatheme.com, MIT licence).", name: "Vampire Light", family: "apps",
+    id: "vampirelight", credit: "Colors from the Dracula theme (draculatheme.com, MIT license).", name: "Vampire Light", family: "apps",
     tagline: "Purple, pink and cyan on midnight.",
     description: "Midnight purple-gray with pink, purple, cyan and green, or its warm light counterpart.",
     ink: [255, 251, 235], paper: [31, 31, 31],
@@ -520,7 +520,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "metrodark", credit: "Colours from the Tokyo Night theme by enkia (MIT licence).", name: "Neon Metro Dark", family: "apps",
+    id: "metrodark", credit: "Colors from the Tokyo Night theme by enkia (MIT license).", name: "Neon Metro Dark", family: "apps",
     tagline: "City-night blues and violets.",
     description: "Night-city navy with soft blue, violet and amber, or its pale day version.",
     ink: [26, 27, 38], paper: [192, 202, 245],
@@ -529,7 +529,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "metrolight", credit: "Colours from the Tokyo Night theme by enkia (MIT licence).", name: "Neon Metro Light", family: "apps",
+    id: "metrolight", credit: "Colors from the Tokyo Night theme by enkia (MIT license).", name: "Neon Metro Light", family: "apps",
     tagline: "City-night blues and violets.",
     description: "Night-city navy with soft blue, violet and amber, or its pale day version.",
     ink: [225, 226, 231], paper: [55, 96, 191],
@@ -610,7 +610,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "sunfadedark", credit: "Colours from the Solarized palette by Ethan Schoonover (MIT licence).", name: "Sunfade Dark", family: "apps",
+    id: "sunfadedark", credit: "Colors from the Solarized palette by Ethan Schoonover (MIT license).", name: "Sunfade Dark", family: "apps",
     tagline: "Teal-blue or warm cream with precise accents.",
     description: "Deep teal-blue or warm cream with its eight precise accents.",
     ink: [0, 43, 54], paper: [253, 246, 227],
@@ -619,7 +619,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "sunfadelight", credit: "Colours from the Solarized palette by Ethan Schoonover (MIT licence).", name: "Sunfade Light", family: "apps",
+    id: "sunfadelight", credit: "Colors from the Solarized palette by Ethan Schoonover (MIT license).", name: "Sunfade Light", family: "apps",
     tagline: "Teal-blue or warm cream with precise accents.",
     description: "Deep teal-blue or warm cream with its eight precise accents.",
     ink: [253, 246, 227], paper: [0, 43, 54],
@@ -628,7 +628,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "polardark", credit: "Colours from the Nord palette by Arctic Ice Studio (MIT licence).", name: "Polar Dark", family: "apps",
+    id: "polardark", credit: "Colors from the Nord palette by Arctic Ice Studio (MIT license).", name: "Polar Dark", family: "apps",
     tagline: "Arctic frost blues and soft aurora colors.",
     description: "Arctic slate or snow white with frost blues and gentle aurora accents.",
     ink: [46, 52, 64], paper: [236, 239, 244],
@@ -637,7 +637,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "polarlight", credit: "Colours from the Nord palette by Arctic Ice Studio (MIT licence).", name: "Polar Light", family: "apps",
+    id: "polarlight", credit: "Colors from the Nord palette by Arctic Ice Studio (MIT license).", name: "Polar Light", family: "apps",
     tagline: "Arctic frost blues and soft aurora colors.",
     description: "Arctic slate or snow white with frost blues and gentle aurora accents.",
     ink: [236, 239, 244], paper: [46, 52, 64],
@@ -646,7 +646,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "campfiredark", credit: "Colours from the Gruvbox palette by Pavel Pertsev (MIT licence).", name: "Campfire Dark", family: "apps",
+    id: "campfiredark", credit: "Colors from the Gruvbox palette by Pavel Pertsev (MIT license).", name: "Campfire Dark", family: "apps",
     tagline: "Retro warm browns, oranges and greens.",
     description: "Retro warm browns with orange, yellow, aqua and green, dark or light.",
     ink: [40, 40, 40], paper: [235, 219, 178],
@@ -655,7 +655,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "campfirelight", credit: "Colours from the Gruvbox palette by Pavel Pertsev (MIT licence).", name: "Campfire Light", family: "apps",
+    id: "campfirelight", credit: "Colors from the Gruvbox palette by Pavel Pertsev (MIT license).", name: "Campfire Light", family: "apps",
     tagline: "Retro warm browns, oranges and greens.",
     description: "Retro warm browns with orange, yellow, aqua and green, dark or light.",
     ink: [251, 241, 199], paper: [60, 56, 54],
@@ -666,8 +666,8 @@ const MORE_LOOKS: TemplateLook[] = ([
 ] satisfies Palette[]).map(fromPalette);
 
 // ---------------------------------------------------------------------------------------------
-// More famous editor themes, and colour moods from game genres (our own names and palettes; no
-// game's names or art). Each has its own form (see Form), sizes and sounds, not only colours.
+// More famous editor themes, and color moods from game genres (our own names and palettes; no
+// game's names or art). Each has its own form (see Form), sizes and sounds, not only colors.
 
 const SZ = {
   even: [45, 42, 39, 36, 33, 30], steep: [45, 40, 35, 31, 28, 26], big: [45, 45, 44, 42, 40, 38],
@@ -680,7 +680,7 @@ const F = (spec: string): Form => {
 
 const THEME_LOOKS: TemplateLook[] = ([
   {
-    id: "cocoadark", credit: "Colours from the Catppuccin palette (MIT licence).", name: "Cocoa Dark", family: "apps",
+    id: "cocoadark", credit: "Colors from the Catppuccin palette (MIT license).", name: "Cocoa Dark", family: "apps",
     tagline: "Soft pastel peach, mauve and teal on deep cocoa.",
     description: "Soothing pastels on a warm dark base, with glassy, frameless labels.",
     ink: [30, 30, 46], paper: [205, 214, 244],
@@ -689,7 +689,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.gentle, tint: 0.34, form: F("none glass hue normal dot"), tags: ["app", "dark", "soft"],
   },
   {
-    id: "cocoalight", credit: "Colours from the Catppuccin palette (MIT licence).", name: "Cocoa Light", family: "apps",
+    id: "cocoalight", credit: "Colors from the Catppuccin palette (MIT license).", name: "Cocoa Light", family: "apps",
     tagline: "Pastel peach, mauve and teal on milky latte.",
     description: "The same soft pastels, deepened for a bright, milky background.",
     ink: [239, 241, 245], paper: [76, 79, 105],
@@ -698,7 +698,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.gentle, tint: 0.2, form: F("none tinted hue normal dot"), tags: ["app", "light", "soft"],
   },
   {
-    id: "atomicdark", credit: "Colours from the Atom One Dark theme (MIT licence).", name: "Atomic Dark", family: "apps",
+    id: "atomicdark", credit: "Colors from the Atom One Dark theme (MIT license).", name: "Atomic Dark", family: "apps",
     tagline: "The classic code editor's muted red, gold, green and blue on slate.",
     description: "Calm, muted syntax colors on slate, with plain labels and colored frames like code highlighting.",
     ink: [40, 44, 52], paper: [171, 178, 191],
@@ -707,7 +707,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.compact, tint: 0.3, form: F("bold ink hue normal kind"), tags: ["app", "dark"],
   },
   {
-    id: "atomiclight", credit: "Colours from the Atom One Light theme (MIT licence).", name: "Atomic Light", family: "apps",
+    id: "atomiclight", credit: "Colors from the Atom One Light theme (MIT license).", name: "Atomic Light", family: "apps",
     tagline: "The classic code editor's red, gold, green and blue on near-white.",
     description: "Crisp syntax colors on near-white, with plain labels and colored frames.",
     ink: [250, 250, 250], paper: [56, 58, 66],
@@ -716,7 +716,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.compact, tint: 0.2, form: F("bold ink hue normal kind"), tags: ["app", "light"],
   },
   {
-    id: "rosewooddark", credit: "Colours from the Rosé Pine palette (MIT licence).", name: "Rosewood Dark", family: "apps",
+    id: "rosewooddark", credit: "Colors from the Rosé Pine palette (MIT license).", name: "Rosewood Dark", family: "apps",
     tagline: "Gold, rose and soft iris on a dusky night.",
     description: "Low-contrast, romantic colors with gold for currency, love-red for uniques and foam blue for maps. Frames only on the top drops.",
     ink: [25, 23, 36], paper: [224, 222, 244],
@@ -725,7 +725,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.gentle, tint: 0.36, form: F("top tinted plain top kind"), tags: ["app", "dark", "soft", "calm"],
   },
   {
-    id: "rosewoodlight", credit: "Colours from the Rosé Pine palette (MIT licence).", name: "Rosewood Dawn", family: "apps",
+    id: "rosewoodlight", credit: "Colors from the Rosé Pine palette (MIT license).", name: "Rosewood Dawn", family: "apps",
     tagline: "Gold, rose and pine on warm dawn paper.",
     description: "Warm paper labels with deep gold, rose and pine. Frames only on the top drops.",
     ink: [250, 244, 237], paper: [87, 82, 121],
@@ -734,7 +734,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.gentle, tint: 0.2, form: F("top tinted plain top kind"), tags: ["app", "light", "soft", "calm"],
   },
   {
-    id: "evergreendark", credit: "Colours from the Everforest palette (MIT licence).", name: "Evergreen Dark", family: "apps",
+    id: "evergreendark", credit: "Colors from the Everforest palette (MIT license).", name: "Evergreen Dark", family: "apps",
     tagline: "Forest greens, moss and warm earth on dark pine.",
     description: "A comfortable green-tinted theme with warm earth accents. Solid color labels and map icons by value.",
     ink: [45, 53, 59], paper: [211, 198, 170],
@@ -743,7 +743,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.even, tint: 0.3, form: F("full solid hue normal rank"), tags: ["app", "dark", "natural"],
   },
   {
-    id: "evergreenlight", credit: "Colours from the Everforest palette (MIT licence).", name: "Evergreen Light", family: "apps",
+    id: "evergreenlight", credit: "Colors from the Everforest palette (MIT license).", name: "Evergreen Light", family: "apps",
     tagline: "Forest greens and warm earth on parchment.",
     description: "Green and earth tones on soft parchment. Solid color labels and map icons by value.",
     ink: [253, 246, 227], paper: [92, 106, 114],
@@ -752,7 +752,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.even, tint: 0.2, form: F("full solid hue normal rank"), tags: ["app", "light", "natural"],
   },
   {
-    id: "greatwave", credit: "Colours from the Kanagawa palette (MIT licence).", name: "Great Wave", family: "apps",
+    id: "greatwave", credit: "Colors from the Kanagawa palette (MIT license).", name: "Great Wave", family: "apps",
     tagline: "Ink-wash blues, carp yellow and autumn red, like an old woodblock print.",
     description: "After Hokusai's woodblock prints: faded ink and paper, wave blues, carp yellow and samurai red. Frameless, with plain text.",
     ink: [31, 31, 40], paper: [220, 215, 186],
@@ -761,7 +761,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.tall, tint: 0.28, form: F("none tinted plain normal kind"), tags: ["app", "dark"],
   },
   {
-    id: "midnightowl", credit: "Colours from the Night Owl theme by Sarah Drasner (MIT licence).", name: "Midnight Owl", family: "apps",
+    id: "midnightowl", credit: "Colors from the Night Owl theme by Sarah Drasner (MIT license).", name: "Midnight Owl", family: "apps",
     tagline: "Deep navy with lavender, teal and warm gold, made for night owls.",
     description: "A deep navy theme tuned for late nights, with teal, lavender and warm gold. Lots of beams so nothing slips by in the dark.",
     ink: [1, 22, 39], paper: [214, 222, 235],
@@ -770,7 +770,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.even, tint: 0.32, form: F("full glass hue wide rank"), tags: ["app", "dark", "cool"],
   },
   {
-    id: "sweetfishdark", credit: "Colours from the Ayu theme (MIT licence).", name: "Sweetfish Dark", family: "apps",
+    id: "sweetfishdark", credit: "Colors from the Ayu theme (MIT license).", name: "Sweetfish Dark", family: "apps",
     tagline: "Bright orange, lime and sky blue on near-black.",
     description: "A near-black theme with bright, clean orange, lime and sky blue. Neutral text, color in the labels.",
     ink: [11, 14, 20], paper: [191, 189, 182],
@@ -779,7 +779,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.steep, tint: 0.38, form: F("top tinted plain normal dot"), tags: ["app", "dark", "vivid"],
   },
   {
-    id: "sweetfishlight", credit: "Colours from the Ayu theme (MIT licence).", name: "Sweetfish Light", family: "apps",
+    id: "sweetfishlight", credit: "Colors from the Ayu theme (MIT license).", name: "Sweetfish Light", family: "apps",
     tagline: "Orange, lime and sky blue on clean white.",
     description: "Clean white labels with orange, lime and sky blue. Neutral text, color in the labels.",
     ink: [252, 252, 252], paper: [92, 97, 102],
@@ -788,7 +788,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.steep, tint: 0.2, form: F("top tinted plain normal dot"), tags: ["app", "light", "vivid"],
   },
   {
-    id: "ultraviolet", credit: "Colours from the Shades of Purple theme by Ahmad Awais (MIT licence).", name: "Ultraviolet", family: "apps",
+    id: "ultraviolet", credit: "Colors from the Shades of Purple theme by Ahmad Awais (MIT license).", name: "Ultraviolet", family: "apps",
     tagline: "Bold purple with sunny yellow and hot pink.",
     description: "A loud purple theme with sunny yellow, orange and hot pink. Solid color labels and bold frames.",
     ink: [45, 43, 85], paper: [255, 255, 255],
@@ -797,7 +797,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.tall, tint: 0.4, form: F("bold solid hue wide kind"), tags: ["app", "dark", "vivid", "loud"],
   },
   {
-    id: "cobalt", credit: "Colours from the Cobalt2 theme by Wes Bos (MIT licence).", name: "Cobalt Deep", family: "apps",
+    id: "cobalt", credit: "Colors from the Cobalt2 theme by Wes Bos (MIT license).", name: "Cobalt Deep", family: "apps",
     tagline: "Deep cobalt blue with electric yellow and mint.",
     description: "Deep cobalt blue with electric yellow, orange and mint. Plain dark labels, color in the text and bold frames.",
     ink: [25, 53, 73], paper: [255, 255, 255],
@@ -815,7 +815,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.even, tint: 0.4, form: F("full glass hue wide dot"), tags: ["app", "dark", "vivid"],
   },
   {
-    id: "synthwave", credit: "Colours from the SynthWave '84 theme by Robb Owen (MIT licence).", name: "Synthwave", family: "games",
+    id: "synthwave", credit: "Colors from the SynthWave '84 theme by Robb Owen (MIT license).", name: "Synthwave", family: "games",
     tagline: "Neon pink, cyan and sunset gold on a purple night drive.",
     description: "A retro 80s night drive, neon pink and cyan with sunset gold. Glassy labels and beams on almost everything.",
     ink: [38, 35, 53], paper: [255, 255, 255],
@@ -1075,7 +1075,7 @@ export const TEMPLATES: TemplateLook[] = [
     description: "Built for readability: pure black labels, a color-blind-safe palette, bigger text, and every group with its own map icon shape, so nothing depends on telling red from green.",
     ink: [0, 0, 0, 255], paper: [255, 255, 255, 255], dark: [0, 0, 0, 255],
     groups: {
-      // Okabe-Ito colour-blind-safe palette.
+      // Okabe-Ito color-blind-safe palette.
       currency: g(240, 228, 66, "Yellow"), gold: g(240, 228, 66, "Yellow"), unique: g(230, 159, 0, "Orange"), map: g(255, 255, 255, "White"),
       fragment: g(204, 121, 167, "Pink"), gem: g(86, 180, 233, "Cyan"), socket: g(86, 180, 233, "Blue"), gear: g(0, 114, 178, "Blue"),
       jewel: g(204, 121, 167, "Purple"), craft: g(200, 200, 200, "Grey"), flask: g(0, 158, 115, "Green"), quest: g(0, 158, 115, "Green"),
@@ -1085,7 +1085,7 @@ export const TEMPLATES: TemplateLook[] = [
     sizes: [45, 44, 42, 39, 36, 34],
     solidTop: true, tint: 0,
     swatch: ["#000000", "#f0e442", "#56b4e9", "#e69f00"],
-    tags: ["accessible", "high-contrast", "colour-blind"],
+    tags: ["accessible", "high-contrast", "color-blind"],
     family: "accessible",
   },
   {
@@ -1226,13 +1226,13 @@ const luminance = (c: RGBA) => {
   return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
 };
 export const contrast = (a: RGBA, b: RGBA) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-/** A see-through colour as it shows over a ground colour. */
+/** A see-through color as it shows over a ground color. */
 const over = (c: RGBA, g: [number, number, number]): RGBA => { const a = c[3] / 255; return [clamp(c[0] * a + g[0] * (1 - a)), clamp(c[1] * a + g[1] * (1 - a)), clamp(c[2] * a + g[2] * (1 - a)), 255]; };
 /** A look with light labels (Parchment): text goes dark instead of light. */
 const isLight = (t: TemplateLook) => bright(t.ink) > 0.5;
 /** Towards the readable side: lighter on dark labels, darker on light ones. */
 const toward = (t: TemplateLook, c: RGBA, amount: number): RGBA => (isLight(t) ? mix(c, [0, 0, 0, 255], amount) : lighten(c, amount));
-/** Text must stay readable: lift dark colours (e.g. a deep blue) towards white on dark labels, darken light ones on light labels. */
+/** Text must stay readable: lift dark colors (e.g. a deep blue) towards white on dark labels, darken light ones on light labels. */
 const readable = (c: RGBA, t?: TemplateLook): RGBA => {
   let x = c;
   if (t && isLight(t)) {
@@ -1253,9 +1253,9 @@ export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank
 export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions = {}): Style {
   const s = rawLook(t, group, rank, opts);
   const solid = (rank === "S" && t.solidTop) || (rank === "A" && t.form?.fill === "solid" && !opts.minimal);
-  // S labels on a solid colour use the template's dark text; every other label is dark, so its text must be light enough.
+  // S labels on a solid color use the template's dark text; every other label is dark, so its text must be light enough.
   if (s.text && !solid) s.text = readable(s.text, t);
-  // A solid label in a dark colour gets light text instead.
+  // A solid label in a dark color gets light text instead.
   if (solid && bright(t.groups[group].hue) < 0.4) s.text = bright(t.paper) > 0.5 ? t.paper : [255, 250, 240, 255];
   // Light labels must be solid, or the dark ground shows through and swallows the dark text.
   if (isLight(t) && s.bg) s.bg = [s.bg[0], s.bg[1], s.bg[2], 255];
@@ -1305,7 +1305,7 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
   }
   // Text
   if (f.text === "plain" && r >= 1 && r <= 3 && !(f.fill === "solid" && rank === "A")) s.text = r === 3 ? mix(t.paper, h, 0.25) : t.paper;
-  // A label that lost both its colour wash and its frame keeps its colour in the text.
+  // A label that lost both its color wash and its frame keeps its color in the text.
   if (r >= 1 && r <= 3 && !s.border && f.fill === "ink" && f.text === "plain") s.text = toward(t, h, 0.2);
   // Beams
   if (f.beams === "top" && r >= 1) s.effect = null;
@@ -1398,7 +1398,7 @@ const STYLE_KWS: Record<keyof Omit<Style, "hide">, string[]> = {
 };
 const has = (b: Block, kws: string[]) => b.lines.some((l) => kws.includes(keyword(l)));
 
-/** The game's rarity text colours. */
+/** The game's rarity text colors. */
 const RARITY_TEXT: Record<string, RGBA> = { Normal: [200, 200, 200, 255], Magic: [136, 136, 255, 255], Rare: [255, 255, 119, 255], Unique: [175, 96, 37, 255] };
 const RARITY_GROUPS = new Set<Group>(["gear", "jewel", "craft", "flask", "misc"]);
 /** The one rarity a rule is for ("Rarity Rare", "Rarity == Magic"), or null. */
@@ -1424,8 +1424,8 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
       if (/^PlayEffect\s+None/.test(line) || /^MinimapIcon\s+-1/.test(line)) continue;
       if (k === "size" && want == null) continue;
       if (want === undefined) continue;
-      // Decorator rules (Continue) mark things for later rules: keep what they set, in our colours
-      // (the group's full colour, whatever the rank, since marking is their whole job).
+      // Decorator rules (Continue) mark things for later rules: keep what they set, in our colors
+      // (the group's full color, whatever the rank, since marking is their whole job).
       if (cont && (k === "text" || k === "border")) {
         (change as Record<string, unknown>)[k] = k === "text" ? readable(toward(t, t.groups[group].hue, 0.2), t) : t.groups[group].hue;
         continue;
@@ -1443,8 +1443,8 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
       (change as Record<string, unknown>)[k] = want;
     }
   }
-  // Players read rarity from the text colour before anything else (the game's own convention),
-  // so gear rules for one rarity keep the game's rarity colour, in the template's brightness.
+  // Players read rarity from the text color before anything else (the game's own convention),
+  // so gear rules for one rarity keep the game's rarity color, in the template's brightness.
   if (change.text && RARITY_GROUPS.has(group)) {
     const r = singleRarity(b);
     if (r) change.text = rank === "S" && t.solidTop ? change.text : readable(RARITY_TEXT[r], t);

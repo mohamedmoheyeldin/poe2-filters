@@ -21,7 +21,7 @@ export interface CustomRule {
   style: Style;
   /** Let later rules also apply (Continue). */
   cont: boolean;
-  /** The player's folder for this rule, only for organising them in the editor. */
+  /** The player's folder for this rule, only for organizing them in the editor. */
   folder?: string;
 }
 

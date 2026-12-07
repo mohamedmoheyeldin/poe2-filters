@@ -66,13 +66,13 @@ export function checkLine(line: string): { level: "error" | "warning"; message: 
     case "MinimapIcon":
       if (args[0] === "-1") return null;
       if (!inRange(args[0], 0, 2)) return { level: "error", message: "MinimapIcon size must be 0 (large), 1 or 2 (small)" };
-      if (!COLORS.includes(args[1])) return { level: "error", message: `Icon colour must be one of: ${COLORS.join(", ")}` };
+      if (!COLORS.includes(args[1])) return { level: "error", message: `Icon color must be one of: ${COLORS.join(", ")}` };
       if (!SHAPES.includes(args[2])) return { level: "error", message: `Icon shape must be one of: ${SHAPES.join(", ")}` };
       return null;
     case "PlayEffect":
       if (args[0] === "None") return null;
-      if (!COLORS.includes(args[0])) return { level: "error", message: `Beam colour must be one of: ${COLORS.join(", ")}` };
-      if (args[1] !== undefined && args[1] !== "Temp") return { level: "error", message: 'Only "Temp" can follow the beam colour' };
+      if (!COLORS.includes(args[0])) return { level: "error", message: `Beam color must be one of: ${COLORS.join(", ")}` };
+      if (args[1] !== undefined && args[1] !== "Temp") return { level: "error", message: 'Only "Temp" can follow the beam color' };
       return null;
   }
   if (FLAGS.has(kw)) {

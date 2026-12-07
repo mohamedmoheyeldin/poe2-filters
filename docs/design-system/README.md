@@ -2,12 +2,12 @@
 
 How poe2filters.com and the desktop app look, sound and behave, and why. It has three parts:
 
-1. **Tokens**: every colour, size, font, corner, shadow and timing, in
+1. **Tokens**: every color, size, font, corner, shadow and timing, in
    [`design/tokens/`](../../design/tokens) (W3C Design Tokens format, 2025.10). One build turns them
    into the CSS the site and the app read. → [tokens.md](tokens.md)
 2. **This guide**: the rules for using them, one page per subject (below).
 3. **The living reference** at [`/design`](https://poe2filters.com/design): every token, type style,
-   colour pair, component, do/don't and flow, read from the same tokens so it can't drift.
+   color pair, component, do/don't and flow, read from the same tokens so it can't drift.
    [`/design-system`](https://poe2filters.com/design-system) is the component workbench: every
    piece in every state.
 
@@ -19,7 +19,7 @@ How poe2filters.com and the desktop app look, sound and behave, and why. It has 
 |---|---|
 | [Principles](#principles) | The six rules everything is checked against |
 | [tokens.md](tokens.md) | The three tiers, naming, how to add or change a token, the build and its checks |
-| [color.md](color.md) | Palette rationale, roles, contrast table, colour-blind safety, game colours |
+| [color.md](color.md) | Palette rationale, roles, contrast table, color-blind safety, game colors |
 | [typography.md](typography.md) | Typefaces, the type scale, line lengths, numbers, the item-label face |
 | [web.md](web.md) | Layout grid, page anatomy, components, states (empty, loading, error), motion, accessibility |
 | [flows.md](flows.md) | The key journeys as wireframes, and what each screen must do |
@@ -30,7 +30,7 @@ How poe2filters.com and the desktop app look, sound and behave, and why. It has 
 ## Principles
 
 1. **Loot first.** The player's items are the brightest thing on any screen. The site stays warm and
-   dark so labels, beams and icons carry the colour. Game colours never decorate the interface.
+   dark so labels, beams and icons carry the color. Game colors never decorate the interface.
 2. **One minute to a good filter.** Every view has one primary action and sensible defaults. A new
    player gets a filter without reading anything; an expert can still tune every rule (Simple and
    Advanced modes in the editor).
@@ -42,7 +42,7 @@ How poe2filters.com and the desktop app look, sound and behave, and why. It has 
    and purposeful. Atmosphere (warm glow, embers, parchment) lives in page headers, the home hero and
    empty states, never behind text people need to read.
 6. **Everyone can use it.** WCAG 2.2 AA contrast (checked on every build), full keyboard use, visible
-   focus, reduced motion respected, and no meaning carried by colour alone.
+   focus, reduced motion respected, and no meaning carried by color alone.
 
 When two principles pull apart, the earlier one wins.
 

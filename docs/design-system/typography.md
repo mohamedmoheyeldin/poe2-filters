@@ -17,7 +17,7 @@ All three are self-hosted (`cloud/public/fonts/`, SIL Open Font License) with `f
 |---|---|---|---|---|
 | Hero | `--p2-type-hero` | 48 / 1.15 | 500 | Home page only. Tracking `--p2-track-heading` (0.02em) |
 | Page title (h1) | `--p2-type-title` | 36 / 1.15 | 500 | One per page, in the PageHeader |
-| Section heading (h2) | `--p2-type-h2` | 24 / 1.3 | 500 | Centred, with a lead line under it |
+| Section heading (h2) | `--p2-type-h2` | 24 / 1.3 | 500 | Centered, with a lead line under it |
 | Box heading (h3) | `--p2-type-h3` | 20 / 1.3 | 500 | In a Panel |
 | Body | `--p2-type-body` | **18** / 1.6 | 400 | Every paragraph, list and lead line |
 | Interface | `--p2-type-ui` / `--p2-type-button` | 16 / 1.4 | 400 / 600 | Buttons, tabs, inputs, menus |
@@ -35,7 +35,7 @@ In React pages: `text-md` (18), `text-sm` (16), `text-xs` (14), `text-display-*`
 ## Rules
 
 - **Line length** 50 to 75 characters: wrap leads and paragraphs in `max-w-3xl`.
-- **Hierarchy by size and face, not by colour or bold.** A heading is Cinzel and larger; body is Inter.
+- **Hierarchy by size and face, not by color or bold.** A heading is Cinzel and larger; body is Inter.
   Don't make body text bold to make it a heading.
 - **No all-caps paragraphs.** Caps only for kickers and short tags (NEVERSINK).
 - **Numbers**: use tabular figures (`tabular-nums`) in tables, counters and prices so columns line up.

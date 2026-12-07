@@ -9,7 +9,7 @@ import { release, request, world, type World } from "./helpers";
 
 const fields: PublishFields = {
   name: "Ranger Leveling Soft",
-  description: "Shows every bow and quiver while levelling, louder exalts.",
+  description: "Shows every bow and quiver while leveling, louder exalts.",
   purpose: ["leveling"],
   classes: ["Ranger"],
   ascendancies: ["Deadeye"],

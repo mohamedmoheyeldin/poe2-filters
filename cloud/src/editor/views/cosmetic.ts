@@ -103,7 +103,7 @@ export function renderCosmetic(root: HTMLElement): void {
     h("div", { class: "subtabs" }, ...pages.map((p) => h("button", { class: p.id === page.id ? "on" : "", text: p.name, onclick: () => { pageId = p.id; open = null; renderCosmetic(root); } }))),
     h("div", { class: "ct-table" }, ...RANKS.map(row)),
     sectionTitle("Smaller & transparent hidden items", "Hidden items still appear when you hold Alt in game. Make them small and see-through so they stay out of the way."),
-    h("div", { class: "chk-row" }, smallHidden("gear", "Gear"), smallHidden("jewellery", "Jewellery"), smallHidden("items", "Other equipment"), smallHidden("currency", "Currency"), smallHidden("uniques", "Uniques")),
+    h("div", { class: "chk-row" }, smallHidden("gear", "Gear"), smallHidden("jewellery", "Jewelry"), smallHidden("items", "Other equipment"), smallHidden("currency", "Currency"), smallHidden("uniques", "Uniques")),
     sectionTitle("Custom cosmetic rules", "Your own look for specific items, on top of NeverSink's rules."),
     explainer("cosmetic-continue", "Partial (Continue)",
       "A cosmetic rule normally lets the filter keep looking at later rules (Continue). That way NeverSink's tier still adds its beam, map icon and sound, and your rule only changes what you set.",

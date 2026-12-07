@@ -1,26 +1,26 @@
-# Colour
+# Color
 
-## Why these colours
+## Why these colors
 
 - **Warm near-black, never pure black.** The game's own menus are dark stone and old metal, so a
   dark site feels like home to someone who just alt-tabbed out. Pure black (#000) next to bright
   labels causes halation (glowing edges) and looks cheap on OLED; a warm tint (`neutral-950`
-  `#110f0d`) feels like leather and stone and keeps loot colours true.
-- **Layers by lightness, not by colour.** Page `bg` (950) → boxes `surface` (900) → `raised` (800)
+  `#110f0d`) feels like leather and stone and keeps loot colors true.
+- **Layers by lightness, not by color.** Page `bg` (950) → boxes `surface` (900) → `raised` (800)
   for hover and inputs. Each step is small, so depth reads without borders shouting.
 - **Parchment text.** Text is warm off-white (`neutral-50`), body text a step down (`neutral-300`),
   hints another (`neutral-400`). Three levels are enough for hierarchy; all pass AA on every layer.
-- **One accent: muted bronze-gold.** Gold is the colour of rare loot and of the game's own frames,
+- **One accent: muted bronze-gold.** Gold is the color of rare loot and of the game's own frames,
   so it reads as "important" to PoE2 players without explanation. Muted, not yellow, so it doesn't
   fight the filter's own yellow rares. It marks the primary action, the current choice, links and
   focus. Never more than one gold button in view.
-- **Game colours mean game things.** Rarity, beams and map-icon colours (`--color-rarity-*`,
+- **Game colors mean game things.** Rarity, beams and map-icon colors (`--color-rarity-*`,
   `--color-beam-*` in `poe2-theme.css`) appear only on loot, labels and previews. A red button would
   look like a red-tier drop.
-- **Status colours** (success, warning, error) are tuned for the dark layers and always come with a
+- **Status colors** (success, warning, error) are tuned for the dark layers and always come with a
   word or an icon.
 - **NeverSink blue** (`--p2-neversink`, sky 400) is reserved for his name tag, so his credit is
-  recognisable at a glance. Nothing else uses it.
+  recognizable at a glance. Nothing else uses it.
 
 ## Roles (use these, never a ramp step)
 
@@ -44,7 +44,7 @@ mapped onto the same values in `web/src/styles/poe2-theme.css` and `theme.css`.
 
 ## Contrast
 
-Measured on every build (`node design/build-tokens.mjs`), shown live on `/design` › Colour ›
+Measured on every build (`node design/build-tokens.mjs`), shown live on `/design` › Color ›
 Contrast. Minimums: 4.5:1 for text, 3:1 for large text (24px, or 18.66px bold), focus rings and
 control boundaries.
 
@@ -75,22 +75,22 @@ needs. The "Forged" look uses **dark ink on gold** instead: `neutral-950` on the
 (`brand-200` to `brand-500`) is between 6.1:1 and 12.5:1. It also reads like the game's own gilded
 buttons. Check marks and radio dots on gold use the same ink.
 
-## Colour-blind safety
+## Color-blind safety
 
-About 1 in 12 men and 1 in 200 women see colour differently, most often red and green. Rules:
+About 1 in 12 men and 1 in 200 women see color differently, most often red and green. Rules:
 
-1. **Never colour alone.** Status has a word or an icon (✓ Up to date, ✗ Couldn't update). Tiers
+1. **Never color alone.** Status has a word or an icon (✓ Up to date, ✗ Couldn't update). Tiers
    have names. Selected cards have a border and glow, not only a tint.
 2. **Pairs that must differ, differ in lightness too.** Success green (`#56ba76`) and error red
    (`#e25848`) are close in lightness, so they always carry words. NeverSink blue stays distinct
    under all three types.
-3. **Check it.** `/design` › Colour has a "See it as" switch that simulates protanopia,
-   deuteranopia, tritanopia and greyscale (Machado, Oliveira & Fernandes 2009 matrices) over the
+3. **Check it.** `/design` › Color has a "See it as" switch that simulates protanopia,
+   deuteranopia, tritanopia and grayscale (Machado, Oliveira & Fernandes 2009 matrices) over the
    palette and labels.
 4. **Filters themselves** are the player's choice, but our own filter looks pair every tier
-   colour with a size, beam and map-icon shape, so tiers survive colour blindness in game too.
+   color with a size, beam and map-icon shape, so tiers survive color blindness in game too.
 
-## Game colours
+## Game colors
 
 Kept in `web/src/styles/poe2-theme.css` (`--color-rarity-*`, `--color-beam-*`) because they come
 from the game and the filter format, not from our brand. They are documented on `/design-system`.

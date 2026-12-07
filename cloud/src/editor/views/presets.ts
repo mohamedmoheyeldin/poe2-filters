@@ -1,6 +1,6 @@
 /**
  * Presets: where you are in the game (-> NeverSink strictness), the filter's look (ours, or NeverSink's styles), label style
- * presets (tiered colours and sizes), and class (hides weapons you can't use while levelling).
+ * presets (tiered colors and sizes), and class (hides weapons you can't use while leveling).
  */
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
@@ -22,7 +22,7 @@ import { lookScene } from "./preview";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
-  { name: "Interludes", level: "Level 55", strict: 2, tint: "#3a4a3a", text: "Late campaign: still levelling, but fewer low-value items on the ground.", glyph: "M24 64 V34 Q50 8 76 34 V64 M36 64 V40 Q50 26 64 40 V64" },
+  { name: "Interludes", level: "Level 55", strict: 2, tint: "#3a4a3a", text: "Late campaign: still leveling, but fewer low-value items on the ground.", glyph: "M24 64 V34 Q50 8 76 34 V64 M36 64 V40 Q50 26 64 40 V64" },
   { name: "Progressing Maps", level: "Level 70", strict: 3, tint: "#5a4a2a", text: "First maps: only items worth picking up, plus good crafting bases.", glyph: "M22 26 L40 20 L60 28 L78 22 V66 L60 72 L40 64 L22 70 Z M40 20 V64 M60 28 V72" },
   { name: "Early Endgame", level: "Level 80", strict: 4, tint: "#1f4a5a", text: "Atlas progress: valuable items only, the rest stays hidden.", glyph: "M50 18 A30 30 0 1 1 49.9 18 Z M50 30 L56 48 L50 70 L44 48 Z" },
   { name: "Late Endgame", level: "Level 90+", strict: 5, tint: "#2a3a5a", text: "Juiced maps and bosses: just the drops that matter.", glyph: "M50 16 L58 40 L84 42 L63 57 L70 82 L50 67 L30 82 L37 57 L16 42 L42 40 Z" },
@@ -31,9 +31,9 @@ export const STAGES: { name: string; level: string; strict: number; text: string
 export const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
 /** One line about each of NeverSink's styles (the same words as the desktop app). */
 const STYLE_TEXT: Record<string, string> = {
-  NORMAL: "NeverSink's standard look", AURA: "Alternative colour theme", COBALT: "Cool blue theme",
+  NORMAL: "NeverSink's standard look", AURA: "Alternative color theme", COBALT: "Cool blue theme",
   CUSTOMSOUNDS: "Standard look with NeverSink's own drop sounds", DARKMODE: "Darker labels, easy on the eyes",
-  MYTHIC: "Alternative colour theme", VAAL: "Blood-red Vaal theme", ZEN: "Calm, minimal labels",
+  MYTHIC: "Alternative color theme", VAAL: "Blood-red Vaal theme", ZEN: "Calm, minimal labels",
 };
 /** The labels shown on each style card: what the style does to valuable drops. */
 const STYLE_SAMPLES: [string, string, string][] = [["currency", "s", "Divine Orb"], ["currency", "a", "Exalted Orb"], ["currency", "c", "Regal Orb"], ["uniques", "t1", "Unique Belt"]];
@@ -72,7 +72,7 @@ function glyph(d: string, size = 64): SVGSVGElement {
   return svg;
 }
 
-/** Re-applies the label scheme (colours, sizes, starting tier) to Currency + Uniques S..D. */
+/** Re-applies the label scheme (colors, sizes, starting tier) to Currency + Uniques S..D. */
 function applyScheme(prefs: Record<string, string | number | boolean>): (r: Recipe) => void {
   return (r) => {
     const colors = String(prefs.labelColors ?? "default");
@@ -173,7 +173,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
 
     ],
     look: () => [
-    sectionTitle("Filter style", "poe2filters.com's own looks: colours, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick."),
+    sectionTitle("Filter style", "poe2filters.com's own looks: colors, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick."),
     styleFeature(level, styles),
     ...FAMILIES.map((f) => {
       const looks = TEMPLATES.filter((t) => t.family === f.id);
@@ -184,7 +184,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     h("div", { class: "style-family neversink-styles" },
       h("div", { class: "style-family-head" },
         h("h3", { text: "NeverSink's styles" }),
-        h("span", { class: "muted", text: "NeverSink's own colour themes and sounds, unchanged. Picking one switches the filter to NeverSink's look." })),
+        h("span", { class: "muted", text: "NeverSink's own color themes and sounds, unchanged. Picking one switches the filter to NeverSink's look." })),
       // Picture cards (design rules): a patch of ground with the style's own top labels, its name, one line.
       h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "NeverSink's styles" } },
         ...styles.map((st) => {
@@ -195,12 +195,12 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
             h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
               ...STYLE_SAMPLES.slice(0, 3).map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.7 }))),
             h("span", { class: "style-name", text: name }),
-            h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
+            h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink color theme" }));
         }))),
 
     ],
     build: () => [
-    sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
+    sectionTitle("Your campaign class", "While leveling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
     classPicker(prefs.cls as string | undefined),
 
     sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
@@ -224,7 +224,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     prefs.tiered
       ? h("div", { class: "tiered" },
           sectionTitle("Tiered label styles", "Make top-tier currency and unique labels stand out more."),
-          h("div", { class: "kv" }, h("span", { text: "Label colours" }),
+          h("div", { class: "kv" }, h("span", { text: "Label colors" }),
             seg([["default", "Default"], ["neutral", "Accent, neutral"], ["tiered", "Accent, tiered"]], String(prefs.labelColors ?? "default"), (v) => scheme("labelColors", v))),
           h("div", { class: "kv" }, h("span", { text: "Label sizes" }),
             seg([["default", "Default"], ["larger", "Larger"], ["increasing", "Increasing"]], String(prefs.labelSizes ?? "default"), (v) => scheme("labelSizes", v))),
@@ -310,7 +310,7 @@ function styleFeature(_level: number, styles: string[]): HTMLElement {
     return feature({
       kicker: "NeverSink's style",
       title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
-      blurb: `${STYLE_TEXT[st] ?? "NeverSink colour theme"}. NeverSink's own look, unchanged.`,
+      blurb: `${STYLE_TEXT[st] ?? "NeverSink color theme"}. NeverSink's own look, unchanged.`,
       extra: lookStage(styles),
     });
   }
@@ -348,7 +348,7 @@ function lookPick(t: TemplateLook): HTMLElement {
 type StepId = "stage" | "look" | "build" | "tune" | "save";
 const STEPS: { id: StepId; title: string; text: string }[] = [
   { id: "stage", title: "Game stage", text: "Where you are in the game, and how strict the filter is." },
-  { id: "look", title: "Filter style", text: "Colours, label sizes, beams and sounds." },
+  { id: "look", title: "Filter style", text: "Colors, label sizes, beams and sounds." },
   { id: "build", title: "Your build", text: "Your class for the campaign, your weapons for maps." },
   { id: "tune", title: "Fine-tune", text: "Optional: how the most valuable drops look." },
   { id: "save", title: "Save", text: "Put the filter in your game." },
@@ -447,10 +447,10 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
  * The class picker's look, for any choice: a featured panel (small line, big gold title, a line
  * about it, a large emblem in rings) and a row of medallions under it.
  */
-/** The big box at the top of a step: centred kicker, title and line, then its controls (Eldin's layout). */
+/** The big box at the top of a step: centered kicker, title and line, then its controls (Eldin's layout). */
 function feature(o: { kicker: string; title: string; blurb: string; sub?: string; art?: Element; extra?: HTMLElement; tint?: string; rings?: boolean }): HTMLElement {
   if (o.art instanceof SVGElement) o.art.classList.add("cls-feature-glyph");
-  const el = h("div", { class: "cls-feature centred" },
+  const el = h("div", { class: "cls-feature centered" },
     o.art ? h("div", { class: `cls-feature-art${o.rings === false ? " no-rings" : ""}`, attrs: { "aria-hidden": "true" } }, o.rings === false ? null : h("span", { class: "cls-rings" }), o.art as HTMLElement) : null,
     h("div", { class: "cls-feature-text" },
       h("span", { class: "cls-the", text: o.kicker }),
@@ -492,7 +492,7 @@ function classPicker(current: string | undefined): HTMLElement {
         h("span", { class: "cls-the", text: sel === "Any" ? "Any" : "The" }),
         h("h3", { class: "cls-name", text: sel === "Any" ? "Class" : sel }),
         h("p", { class: "cls-blurb", text: CLASS_BLURB[sel] ?? "" }),
-        h("p", { class: "cls-weapons", text: sel === "Any" ? "No weapons hidden" : `Shown while levelling: ${CLASSES[sel].join(", ")}` })),
+        h("p", { class: "cls-weapons", text: sel === "Any" ? "No weapons hidden" : `Shown while leveling: ${CLASSES[sel].join(", ")}` })),
       h("div", { class: "cls-feature-art", attrs: { "aria-hidden": "true" } }, h("span", { class: "cls-rings" }), big)),
     h("div", { class: "medals", attrs: { role: "radiogroup", "aria-label": "Class" } },
       ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c })))));

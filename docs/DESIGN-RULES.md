@@ -8,14 +8,14 @@ fix the page, not the rule. Changing a rule needs Mohamed's OK, and goes here fi
 
 Every value below comes from the design tokens in [`design/tokens/`](../design/tokens) (W3C Design
 Tokens format: primitive, semantic and component tiers). `node design/build-tokens.mjs` turns them
-into [`cloud/public/tokens.css`](../cloud/public/tokens.css) (`--p2-*`: fonts, type scale, colours
+into [`cloud/public/tokens.css`](../cloud/public/tokens.css) (`--p2-*`: fonts, type scale, colors
 and their roles, spacing, radii, control sizes, motion) and `ui/tokens.css` for the desktop app.
 `tokens.css` is served at `/tokens.css` for the editor and the plain pages, and imported into the
 React pages' build, where `web/src/styles/poe2-theme.css` maps Tailwind's names onto it. Change a
 value in the JSON, never in a page or in the generated CSS. CI fails if the CSS is out of date or a
-text colour drops below its contrast minimum.
+text color drops below its contrast minimum.
 
-The full design system (principles, colour, type, layout, flows, brand, print, the app) is in
+The full design system (principles, color, type, layout, flows, brand, print, the app) is in
 [`docs/design-system/`](design-system/README.md); the living reference is `/design`.
 
 React pages build with three shared pieces in `web/src/components/site-shell.tsx`: `PageHeader`
@@ -26,15 +26,15 @@ e.g. About › Credits). Every loot preview is `FilterPreview` in
 in a box above the same `LootPreview` scene, so it looks the same on every page.
 
 NeverSink's own filters always carry the **NEVERSINK** tag (`SourceBadge` in
-`web/src/components/poe2/community.tsx`, colour `--p2-neversink`). It links to
-`/filters?source=neversink`. Don't reuse that colour for anything else.
+`web/src/components/poe2/community.tsx`, color `--p2-neversink`). It links to
+`/filters?source=neversink`. Don't reuse that color for anything else.
 
 ## Text
 
 | Use | Font | Size | Notes |
 |---|---|---|---|
 | Page title (h1) | Cinzel, weight 500 | 36px (48px for the home hero) | One per page. Same look as the home hero. |
-| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Centred, with a short gold rule and a lead line under it (Eldin, 2026-12-07). |
+| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Centered, with a short gold rule and a lead line under it (Eldin, 2026-12-07). |
 | Card / box heading (h3, h4) | Cinzel, weight 500 | 18 to 20px | |
 | Kicker (small line above a heading) | Cinzel, caps, tracked | 12px | Gold (#c9a058). |
 | **Body text** | Inter | **18px**, line height 1.6 | The size of the home page's lead paragraph. Every paragraph, list and lead line. |
@@ -50,17 +50,17 @@ the end of `cloud/public/editor.css`.
 ## Layout
 
 - Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
-- Every section starts with a centred heading, a short centred gold rule and a one-line lead (18px, tertiary colour). The page title band is centred too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
-- Boxes are centred inside too (Eldin, 2026-12-07): Panel, DocBox and Disclosure centre their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
-- Boxes ("panels") are rounded (12px), with a 1px border in the line colour, on the surface colour.
+- Every section starts with a centered heading, a short centered gold rule and a one-line lead (18px, tertiary color). The page title band is centered too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
+- Boxes are centered inside too (Eldin, 2026-12-07): Panel, DocBox and Disclosure center their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
+- Boxes ("panels") are rounded (12px), with a 1px border in the line color, on the surface color.
 - Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
   short line. The chosen one has a gold border and glow.
 - The site header and footer are the same on every page, including the editor.
 
-## Colour
+## Color
 
 Warm near-black backgrounds, parchment text, gold brand (`--color-brand-*` in `poe2-theme.css`,
-`--brand` in the editor). Item labels keep the filter's own colours. No other accent colours.
+`--brand` in the editor). Item labels keep the filter's own colors. No other accent colors.
 
 ## Voice
 

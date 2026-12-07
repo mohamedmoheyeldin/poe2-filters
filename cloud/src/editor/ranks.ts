@@ -33,8 +33,8 @@ export const PAGES: Page[] = [
   { id: "uniques", name: "Uniques", test: (t) => /^uniques/.test(t), explain: "Unique items are tiered by their base type: the most valuable unique on that base decides the tier. Drag a base to another tier to highlight it more or less." },
   { id: "chance", name: "Chance Bases", test: (t) => /^chancing/.test(t), explain: "Normal items worth using an Orb of Chance on, because a valuable unique uses that base. Drag bases between tiers to show the ones you're hunting." },
   { id: "gear", name: "Gear Bases", test: (t) => GEAR.test(t) && !/jewellery/.test(t), explain: "Crafting bases, flasks and charms. Higher tiers are better bases for crafting. Move bases to match your build." },
-  { id: "jewellery", name: "Jewellery Bases", test: (t) => /jewellery/.test(t), explain: "Rings, amulets and belts by how good they are as crafting bases." },
-  { id: "items", name: "Items", test: (t) => EQUIP.test(t) && !GEAR.test(t) && !/jewellery/.test(t), explain: "Equipment while levelling and in the endgame: which kinds of items are shown, and how strongly." },
+  { id: "jewellery", name: "Jewelry Bases", test: (t) => /jewellery/.test(t), explain: "Rings, amulets and belts by how good they are as crafting bases." },
+  { id: "items", name: "Items", test: (t) => EQUIP.test(t) && !GEAR.test(t) && !/jewellery/.test(t), explain: "Equipment while leveling and in the endgame: which kinds of items are shown, and how strongly." },
   { id: "currency", name: "Currency", test: () => true, explain: "Currency and everything that stacks or socketing: orbs, runes, soul cores, omens, catalysts, fragments, gems and more. NeverSink tiers them by value. Drag an item to another tier to change how it looks and sounds, or to F to hide it. Your moves stay when NeverSink updates the filter." },
 ];
 

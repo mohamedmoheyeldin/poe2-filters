@@ -272,7 +272,7 @@ function creditLine(f: Detail, look: string | null): string {
   if (f.source === "neversink") return "Made by NeverSink and listed here unchanged. All credit goes to NeverSink.";
   if (look) {
     const who = f.source === "poe2filters" ? "This filter and its" : "Its";
-    return `${who} ${look} look (colours, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. Which items show, and their tiers, come from NeverSink's filter, used under the MIT licence.`;
+    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. Which items show, and their tiers, come from NeverSink's filter, used under the MIT license.`;
   }
   if (/^\d+-/.test(f.baseKey)) return `Original filter by NeverSink, customized by ${f.author} with poe2filters.com. All credit for the original filter goes to NeverSink.`;
   return "";

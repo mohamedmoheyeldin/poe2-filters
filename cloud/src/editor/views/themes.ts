@@ -22,9 +22,9 @@ type Flag = "noSizes" | "noBg" | "noBorder" | "noText" | "noSounds" | "noIcons" 
 
 const REMOVE: [Flag, string, string][] = [
   ["noSizes", "Remove all sizes", "Every label at the game's default size (32)."],
-  ["noBg", "Remove all background colours", "Labels use the game's default background."],
-  ["noBorder", "Remove all border colours", "No coloured borders."],
-  ["noText", "Remove all text colours", "Names in the game's own rarity colours."],
+  ["noBg", "Remove all background colors", "Labels use the game's default background."],
+  ["noBorder", "Remove all border colors", "No colored borders."],
+  ["noText", "Remove all text colors", "Names in the game's own rarity colors."],
   ["noSounds", "Remove all sounds", "No drop sounds (light beams stay)."],
   ["noIcons", "Remove all map icons", "Nothing on the minimap."],
   ["noBeams", "Remove all beams", "No light beams."],
@@ -112,7 +112,7 @@ function lookPanel(): HTMLElement {
         : null,
       h("div", {},
         h("b", { text: t ? t.name : "NeverSink's look" }),
-        h("span", { class: "muted", text: t ? ` ${t.tagline}` : " NeverSink's own colours, sounds and file layout, unchanged." })),
+        h("span", { class: "muted", text: t ? ` ${t.tagline}` : " NeverSink's own colors, sounds and file layout, unchanged." })),
       h("a", { class: "btn", href: "#presets/look", text: `Choose from ${TEMPLATES.length} looks` })),
     t ? lookOptions() : h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." }));
 }
@@ -194,7 +194,7 @@ export function renderThemes(root: HTMLElement): void {
 
   const list = themes();
   clear(root, h("div", { class: "themes" },
-    sectionTitle("Filter look", "Colours, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
+    sectionTitle("Filter look", "Colors, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
     lookPanel(),
     h("div", { class: "adv-only" },
       sectionTitle("Trade prices (optional)", "Off unless you turn it on. Sort currency tiers by today's trade prices, and hide or highlight items by what they're worth."),

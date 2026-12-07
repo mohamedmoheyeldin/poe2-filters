@@ -21,8 +21,8 @@ That story shapes everything:
 | Do | Don't |
 |---|---|
 | "I", one person | "we", "our team" |
-| "Hides junk you'd never pick up" | "Optimises loot visibility" |
-| "Your changes are kept when NeverSink updates" | "Seamless upstream synchronisation" |
+| "Hides junk you'd never pick up" | "Optimizes loot visibility" |
+| "Your changes are kept when NeverSink updates" | "Seamless upstream synchronization" |
 | "Couldn't reach the server. Your filter is safe; try again in a minute." | "Error 502" |
 | Facts we can show | "Trusted by thousands", invented counts or dates |
 | Sentence case, short sentences | Title Case Everywhere, exclamation marks |
@@ -35,7 +35,7 @@ Words for game things follow the game: currency names, "strictness", "tier", "be
   header the wordmark is the name set in Cinzel beside the emblem.
 - **Emblem** (`cloud/public/img/logo-emblem.png`, app icon `icon.svg`): on dark backgrounds only, at
   24, 36 or 64px (larger for the app icon and social images), with clear space of half its width.
-- Never recolour, stretch, outline, add effects to, or put it on a busy picture. Never combine it
+- Never recolor, stretch, outline, add effects to, or put it on a busy picture. Never combine it
   with the game's logo.
 - Earlier concepts are in `docs/logo-concepts/` for reference; the emblem is the one in use.
 

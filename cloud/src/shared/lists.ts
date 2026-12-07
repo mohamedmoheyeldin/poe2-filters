@@ -57,7 +57,7 @@ export const CLASS_WEAPONS: Record<string, string[]> = {
 };
 
 export const PURPOSES: Record<string, string> = {
-  leveling: "Levelling",
+  leveling: "Leveling",
   mapping: "Mapping",
   endgame: "Endgame",
   bossing: "Bossing",

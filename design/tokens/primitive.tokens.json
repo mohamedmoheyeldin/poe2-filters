@@ -4,7 +4,7 @@
     "$extensions": {
       "com.poe2filters": {"omitFromName": true}
     },
-    "$description": "Colour ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950.",
+    "$description": "Color ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950.",
     "neutral": {
       "25": {"$value": {"colorSpace": "srgb", "components": [0.9843, 0.9725, 0.9529], "hex": "#fbf8f3"}},
       "50": {"$value": {"colorSpace": "srgb", "components": [0.9569, 0.9333, 0.8902], "hex": "#f4eee3"}},

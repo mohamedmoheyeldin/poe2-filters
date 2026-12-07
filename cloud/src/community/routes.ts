@@ -110,7 +110,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
       where.push("(f.name LIKE ? OR f.description LIKE ? OR u.account_name LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
       args.push(...Array(5).fill(`%${q}%`));
     }
-    // NeverSink publishes each strictness in ~9 colour styles. Unless someone asks for his filters,
+    // NeverSink publishes each strictness in ~9 color styles. Unless someone asks for his filters,
     // a style, or searches, list only his Normal style so the variants don't flood the page.
     const style = p.get("style");
     if (style && /^[A-Z]{3,20}$/.test(style)) { where.push("f.base_key LIKE ?"); args.push(`%|${style}`); }

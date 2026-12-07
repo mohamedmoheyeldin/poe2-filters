@@ -1,4 +1,4 @@
-/** ColorPicker: an RGBA filter colour (on/off, colour, opacity) with quick presets. */
+/** ColorPicker: an RGBA filter color (on/off, color, opacity) with quick presets. */
 import type { RGBA } from "@filter/style";
 import { fromHex, rgbaCss, toHex } from "@filter/look";
 import { Slider } from "@/components/base/slider/slider";
@@ -34,7 +34,7 @@ export function ColorPicker({ label, value, onChange, alpha = false, isDisabled 
     <div className={cx("flex flex-col gap-2", isDisabled && "opacity-50")}>
       <div className="flex items-center gap-3">
         <Toggle size="sm" label={label} isSelected={on} isDisabled={isDisabled} onChange={(v) => onChange(v ? (value && (value[3] ?? 255) > 0 ? value : [255, 255, 255, 255]) : null)} />
-        <label htmlFor={id} className="sr-only">{`${label} colour`}</label>
+        <label htmlFor={id} className="sr-only">{`${label} color`}</label>
         <input
           id={id}
           type="color"

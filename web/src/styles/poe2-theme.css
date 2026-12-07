@@ -1,12 +1,12 @@
 /*
  * PoE2 Filters theme: the ONE token file (spec "PoE2 theme (design tokens)").
  * Loaded after Untitled UI's theme.css and overrides its scales, so every Untitled UI and custom
- * component is styled from these values. No hard-coded colours anywhere else.
+ * component is styled from these values. No hard-coded colors anywhere else.
  *
  * - Near-black with a warm tint (never pure black), in layers: page 950, surface 900, raised 800.
  * - Muted PoE2 bronze/gold accent, used sparingly (primary buttons, focus rings, active tabs).
- * - Parchment text; muted warm grey for secondary text (WCAG AA on the dark layers).
- * - Game colours only where they mean something (rarity, labels, beams, map icons).
+ * - Parchment text; muted warm gray for secondary text (WCAG AA on the dark layers).
+ * - Game colors only where they mean something (rarity, labels, beams, map icons).
  */
 
 @font-face {
@@ -85,13 +85,13 @@
   --color-brand-900: var(--p2-brand-900);
   --color-brand-950: var(--p2-brand-950);
 
-  /* Status colours, tuned for the warm dark layers. */
+  /* Status colors, tuned for the warm dark layers. */
   --color-success-500: var(--p2-success);
   --color-warning-500: var(--p2-warning);
   --color-error-500: var(--p2-error);
   --color-info-500: rgb(96 156 226);
 
-  /* Game colours: meaning only. */
+  /* Game colors: meaning only. */
   --color-rarity-normal: rgb(200 200 200);
   --color-rarity-magic: rgb(136 136 255);
   --color-rarity-rare: rgb(255 255 119);
@@ -105,7 +105,7 @@
   --color-beam-white: rgb(244 244 244);
   --color-beam-yellow: rgb(255 225 77);
   --color-beam-cyan: rgb(79 240 255);
-  --color-beam-grey: rgb(154 154 154);
+  --color-beam-gray: rgb(154 154 154);
   --color-beam-orange: rgb(255 154 59);
   --color-beam-pink: rgb(255 106 213);
   --color-beam-purple: rgb(184 116 255);
@@ -184,7 +184,7 @@
 .lp2-figure { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(-2px 0 6px rgba(0, 0, 0, .6)); }
 .lp2-figure .lp2-lamp { animation: lp2-torch 1.6s ease-in-out infinite alternate; }
 
-/* Beams: a bright core in a coloured shaft, a haze around it, a flare and ring on the ground, sparks rising. */
+/* Beams: a bright core in a colored shaft, a haze around it, a flare and ring on the ground, sparks rising. */
 .lp2-beam { position: absolute; width: 0; transform-origin: 50% 100%; pointer-events: none; mix-blend-mode: screen; }
 .lp2-beam > span { position: absolute; bottom: 0; }
 .lp2-beam-core { left: -1px; width: 2px; height: 100%;
@@ -216,7 +216,7 @@
 .lp2-face { letter-spacing: .01em; line-height: 1.2; padding: 1px .5em 0; border-width: 1.5px;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 6px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
-/* Label glow on: every label carries a soft halo in its own colour; off: flat labels. */
+/* Label glow on: every label carries a soft halo in its own color; off: flat labels. */
 .lp2-glow .lp2-face { filter: brightness(1.18) saturate(1.15);
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 0 10px var(--glow-soft);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 6px 1px var(--glow), 0 0 22px 6px var(--glow-soft), 0 3px 6px rgba(0, 0, 0, .55); }
@@ -343,8 +343,8 @@
 .p2-h2 { font-size: clamp(var(--p2-fs-h2), 2.4vw, 30px); }
 .p2-h2::after { content: ""; display: block; width: 72px; height: 2px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 .p2-section + .p2-section { position: relative; }
-/* Centred boxes (Panel's default): the title and short text sit in the middle of the box.
-   Rows of buttons or badges centre too; lists, code, tables and form fields keep a start edge so they stay readable.
+/* Centered boxes (Panel's default): the title and short text sit in the middle of the box.
+   Rows of buttons or badges center too; lists, code, tables and form fields keep a start edge so they stay readable.
    In the components layer so a utility on the element (justify-between, text-left) still wins. */
 @layer components {
   .p2-center { text-align: center; }

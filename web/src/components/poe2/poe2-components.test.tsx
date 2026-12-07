@@ -16,7 +16,7 @@ afterEach(cleanup);
 const S: Style = { size: 45, text: [255, 0, 0, 255], border: [255, 0, 0, 255], bg: [255, 255, 255, 255], sound: { id: "6", vol: 150 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } };
 
 describe("ItemLabel", () => {
-  it("draws the label with the rule's colours and a readable description", () => {
+  it("draws the label with the rule's colors and a readable description", () => {
     render(<ItemLabel text="Divine Orb" look={S} />);
     const el = screen.getByTitle(/Divine Orb: size 45, red beam, red star map icon, sound 6/);
     expect(el.style.color).toBe("rgb(255, 0, 0)");
@@ -102,7 +102,7 @@ describe("community pieces", () => {
     const f = { id: "1", slug: "s", name: "My Filter", description: "d", author: "A", classes: ["Ranger"], ascendancies: [], purpose: ["leveling"], strictness: "soft", downloads: 1200, rating: null, ratingCount: 0, diffSummary: [] };
     render(<FilterCard f={f} href="/f/s" />);
     expect(screen.getByRole("link", { name: "My Filter" }).getAttribute("href")).toBe("/f/s");
-    expect(screen.getByText("Levelling")).toBeTruthy();
+    expect(screen.getByText("Leveling")).toBeTruthy();
     cleanup();
     render(<TierListBoard title="Top" items={[]} hrefOf={() => "#"} />);
     expect(screen.getByText(/No filters here yet/)).toBeTruthy();

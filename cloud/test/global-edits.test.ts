@@ -36,7 +36,7 @@ describe("modules", () => {
 });
 
 describe("global one-click edits", () => {
-  it("removes sizes, colours, sounds, icons and beams back to the game's defaults", () => {
+  it("removes sizes, colors, sounds, icons and beams back to the game's defaults", () => {
     const t = run({ noSizes: true, noBg: true, noBorder: true, noText: true, noSounds: true, noIcons: true, noBeams: true });
     for (const kw of ["SetFontSize", "SetBackgroundColor", "SetBorderColor", "SetTextColor", "PlayAlertSound", "MinimapIcon", "PlayEffect"]) expect(t).not.toContain(kw);
     expect(t).toContain('BaseType == "Divine Orb"');

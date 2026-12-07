@@ -19,7 +19,7 @@ async function ready() {
 }
 
 describe("filters the site lists itself", () => {
-  it("lists every NeverSink filter, unchanged, labelled as NeverSink's", async () => {
+  it("lists every NeverSink filter, unchanged, labeled as NeverSink's", async () => {
     const { w, c } = await ready();
     const list = await j(await request(w, "/api/filters?source=neversink"));
     expect(list.items.length).toBe(Math.min(c.entries.length, 24));
@@ -116,7 +116,7 @@ describe("filters the site lists itself", () => {
     expect(asc.size).toBe(20);
     const looks = new Set(all.map((s) => s.recipe.look?.id));
     expect(looks.size).toBeGreaterThanOrEqual(7);
-    for (const tag of ["colour-blind", "minimal", "quiet", "loud", "large labels"]) expect(all.some((s) => s.fields.buildTags?.includes(tag)), tag).toBe(true);
+    for (const tag of ["color-blind", "minimal", "quiet", "loud", "large labels"]) expect(all.some((s) => s.fields.buildTags?.includes(tag)), tag).toBe(true);
     for (const s of all) for (const t of s.fields.buildTags ?? []) expect(t, s.id).toMatch(/^[a-z0-9][a-z0-9 -]{0,23}$/);
   });
 });

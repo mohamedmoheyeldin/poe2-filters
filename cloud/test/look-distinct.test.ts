@@ -3,10 +3,10 @@ import { contrast, DEFAULT_FORM, FAMILIES, lookFor, TEMPLATES, type Group, type 
 
 const KEY: Group[] = ["currency", "unique", "map", "gem", "gear"];
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-/** How far apart two looks' colours are: ground, text and the main drop colours. */
+/** How far apart two looks' colors are: ground, text and the main drop colors. */
 const colourDist = (a: TemplateLook, b: TemplateLook) =>
   (dist(a.ink, b.ink) + dist(a.paper, b.paper) + KEY.reduce((s, k) => s + dist(a.groups[k].hue, b.groups[k].hue), 0)) / (2 + KEY.length);
-/** How many ways two looks are built differently, beyond colour. */
+/** How many ways two looks are built differently, beyond color. */
 function shapeDist(a: TemplateLook, b: TemplateLook): number {
   const fa = a.form ?? DEFAULT_FORM, fb = b.form ?? DEFAULT_FORM;
   let n = 0;
@@ -24,21 +24,21 @@ describe("every look is its own", () => {
     for (const f of FAMILIES) expect(TEMPLATES.filter((t) => t.family === f.id).length, f.id).toBeGreaterThanOrEqual(f.id === "signature" ? 2 : 3);
   });
 
-  it("differs from every other look in colour and in how it's built", () => {
+  it("differs from every other look in color and in how it's built", () => {
     const close: string[] = [];
     for (let i = 0; i < TEMPLATES.length; i++) {
       for (let j = i + 1; j < TEMPLATES.length; j++) {
         const a = TEMPLATES[i], b = TEMPLATES[j];
         const c = colourDist(a, b), s = shapeDist(a, b);
-        // Light and dark versions of one theme share a build on purpose: their colours are far apart.
+        // Light and dark versions of one theme share a build on purpose: their colors are far apart.
         const ok = s >= 3 || (s >= 2 && c >= 40) || (s >= 1 && c >= 120);
-        if (!ok) close.push(`${a.id}~${b.id} (colour ${Math.round(c)}, build ${s})`);
+        if (!ok) close.push(`${a.id}~${b.id} (color ${Math.round(c)}, build ${s})`);
       }
     }
     expect(close).toEqual([]);
   });
 
-  it("keeps the drop's colour somewhere on every shown label, and readable text", () => {
+  it("keeps the drop's color somewhere on every shown label, and readable text", () => {
     const ranks: Rank[] = ["S", "A", "B", "C"];
     for (const t of TEMPLATES) {
       for (const g of KEY) {

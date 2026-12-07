@@ -30,7 +30,7 @@ describe("poe2filters.com looks", () => {
     expect(detectLook(out)).toEqual({ id: "ember" });
   });
 
-  it("replace every colour, size, beam, icon and sound with their own, and keep the type and tier tags", () => {
+  it("replace every color, size, beam, icon and sound with their own, and keep the type and tier tags", () => {
     const out = applyRecipe(MINI, base).text;
     const s = blockOf(out, "s");
     expect(s.rest).toBe(" # [currency S] currency / s");
@@ -90,7 +90,7 @@ describe("poe2filters.com looks", () => {
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectLook(out)).toEqual(look);
     expect(readStyle(blockOf(out, "s")).sound).toBeFalsy();
-    expect(out).toMatch(/Colours from the Tokyo Night theme/);
+    expect(out).toMatch(/Colors from the Tokyo Night theme/);
   });
 
   it("all validate and all look different", () => {
@@ -136,7 +136,7 @@ describe("poe2filters.com looks", () => {
     expect(c.text![0] + c.text![1] + c.text![2]).toBeLessThan(300);
   });
 
-  it("pick the nearest beam colour name", () => {
+  it("pick the nearest beam color name", () => {
     expect(beamName([255, 40, 40])).toBe("Red");
     expect(beamName([255, 170, 0])).toBe("Orange");
     expect(beamName([60, 230, 255])).toBe("Cyan");
@@ -154,7 +154,7 @@ describe("poe2filters.com looks", () => {
     expect(detectLook(out)).toEqual({ id: "frost", minimal: true, sounds: "quiet" });
   });
 
-  it("keep the game's rarity colours on gear text, and always sound for unknown items", () => {
+  it("keep the game's rarity colors on gear text, and always sound for unknown items", () => {
     const text = `${MINI}\nShow # %D6 $type->rr $tier->x !gear_highlightdrop2\n\tRarity Rare\n\tClass == "Rings"\n\tSetTextColor 10 10 10 255\n\tSetFontSize 40\n`;
     const t = readStyle(blockOf(applyRecipe(text, base).text, "x")).text!;
     expect(t[0]).toBeGreaterThan(240);
@@ -163,7 +163,7 @@ describe("poe2filters.com looks", () => {
     expect(lookFor(TEMPLATES[0], "unknown", "A", { sounds: "quiet" }).sound).not.toBeNull();
   });
 
-  it("leave rules that only mark items for later rules (Continue) marking, in their own colours", () => {
+  it("leave rules that only mark items for later rules (Continue) marking, in their own colors", () => {
     const text = `${MINI}\nShow # $type->decorators->rareeg $tier->corrupted !exotics_corrupt\n\tCorrupted True\n\tSetBorderColor 120 0 0 240\n\tContinue\n`;
     const b = blockOf(applyRecipe(text, base).text, "corrupted");
     expect(b.lines.filter((l) => /^Set|^Play|^Minimap/.test(l))).toEqual(["SetBorderColor 124 172 255 255"]);

@@ -75,7 +75,7 @@ export function checkFields(f: Partial<PublishFields>): FieldProblem[] {
   const d = (f.description ?? "").trim();
   if (d.length < DESCRIPTION_MIN) out.push({ field: "description", message: `Describe it in at least ${DESCRIPTION_MIN} characters (what's it for, what's special)` });
   if (d.length > DESCRIPTION_MAX) out.push({ field: "description", message: `Keep the description under ${DESCRIPTION_MAX} characters` });
-  if (!f.purpose?.length) out.push({ field: "purpose", message: "Pick at least one purpose (levelling, mapping…)" });
+  if (!f.purpose?.length) out.push({ field: "purpose", message: "Pick at least one purpose (leveling, mapping…)" });
   else if (f.purpose.some((p) => !(p in PURPOSES))) out.push({ field: "purpose", message: "Unknown purpose" });
   if (!f.classes?.length) out.push({ field: "classes", message: "Pick a class (or All classes)" });
   else if (f.classes.some((c) => c !== "Any" && !CLASS_NAMES.includes(c))) out.push({ field: "classes", message: "Unknown class" });

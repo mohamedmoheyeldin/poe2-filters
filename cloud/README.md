@@ -48,7 +48,7 @@ D1 `poe2fu-db`, R2 `poe2fu-filters`, queues `poe2fu-sync` + `poe2fu-sync-dlq`.
 - Check `https://poe2filters.com/api/health` → `{ ok, latest_sha }`.
 
 **Demo mode** (`GGG_DEMO = "on"` in `wrangler.jsonc`, the setting until GGG approves the app):
-"Connect Path of Exile" goes to a clearly labelled practice sign-in, and all GGG calls go to a
+"Connect Path of Exile" goes to a clearly labeled practice sign-in, and all GGG calls go to a
 simulated GGG API inside the Worker (`src/demo/ggg.ts`). Everything else is the real code. When
 GGG approves: set `GGG_DEMO` to `"off"`, put the client ID in `GGG_CLIENT_ID`, run
 `npx wrangler secret put GGG_CLIENT_SECRET`, and push.

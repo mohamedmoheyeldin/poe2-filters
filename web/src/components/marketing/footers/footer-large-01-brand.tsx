@@ -77,7 +77,7 @@ const footerNavList = [
                 href: "#",
             },
             {
-                label: "Help centre",
+                label: "Help center",
                 href: "#",
             },
             {
@@ -106,7 +106,7 @@ const footerNavList = [
                 href: "#",
             },
             {
-                label: "SaaS centre",
+                label: "SaaS center",
                 href: "#",
             },
             {

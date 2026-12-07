@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
-import { FAQ, neighbours, suggestStrictness, type Stage } from "@shared/guide";
+import { FAQ, neighbors, suggestStrictness, type Stage } from "@shared/guide";
 import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { Tab, TabList, Tabs } from "@/components/application/tabs/tabs";
@@ -99,7 +99,7 @@ export default function Guide() {
   const suggested = suggestStrictness(stage, Number(wealth));
   const [override, setOverride] = useState<string>("");
   const pick = (override || suggested) as typeof suggested;
-  const near = neighbours(pick);
+  const near = neighbors(pick);
   return (
     <SiteShell active="/guide">
       <PageHeader

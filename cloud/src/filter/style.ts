@@ -41,7 +41,7 @@ export interface Style {
 export const COLORS = ["Red", "Green", "Blue", "Brown", "White", "Yellow", "Cyan", "Grey", "Orange", "Pink", "Purple"];
 export const SHAPES = ["Circle", "Diamond", "Hexagon", "Square", "Star", "Triangle", "Cross", "Moon", "Raindrop", "Kite", "Pentagon", "UpsideDownHouse"];
 
-/** In-game defaults when a rule sets no colour (for drawing previews). */
+/** In-game defaults when a rule sets no color (for drawing previews). */
 export const DEFAULT_TEXT: RGBA = [200, 200, 200, 255];
 export const DEFAULT_BG: RGBA = [0, 0, 0, 240];
 export const DEFAULT_SIZE = 32;

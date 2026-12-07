@@ -141,7 +141,7 @@ h2 em { font-style: normal; color: var(--gold-dim); margin-right: 8px; }
 .tile:hover { border-color: var(--gold-dim); }
 .tile .name { font-variant: small-caps; letter-spacing: .05em; color: #d9cdb5; font-size: 15px; }
 .tile .desc { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-/* style tiles: the sample label sits centred at the bottom of every tile */
+/* style tiles: the sample label sits centered at the bottom of every tile */
 .styles .tile .desc { margin-bottom: 8px; }
 .tile.on {
   border-color: var(--gold);
@@ -327,7 +327,7 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .tag.fresh { color: #d9f0c4; border-color: #4f7a35; background: #17240f; }
 .tile.level .tag { margin-left: auto; align-self: center; }
 
-/* Filter Style boxes: all the same size, everything centred (same as the website) */
+/* Filter Style boxes: all the same size, everything centered (same as the website) */
 .styles { grid-auto-rows: 1fr; }
 .styles .tile { align-items: center; text-align: center; min-height: 170px; padding: 12px 8px 10px; }
 .styles .tile .tag { align-self: center; }
@@ -361,7 +361,7 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 @media (min-width: 1250px) { #ingame-list.styles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (max-width: 560px) { #ingame-list.styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Updates choices: same centred, equal boxes as Filter Style */
+/* Updates choices: same centered, equal boxes as Filter Style */
 .schedule { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .schedule .tile { align-items: center; text-align: center; justify-content: center; }
 @media (max-width: 700px) { .schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

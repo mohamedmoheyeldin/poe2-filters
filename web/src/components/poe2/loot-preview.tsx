@@ -1,7 +1,7 @@
 /**
  * LootPreview: a patch of ground after a fight, with the loot lying next to the player the way the
  * game shows it. Two layouts: "pile" (labels stacked in tight columns on both sides of the player,
- * like the game pushes them apart) and "stacked" (centred rows). Light beams fall from the top of
+ * like the game pushes them apart) and "stacked" (centered rows). Light beams fall from the top of
  * the scene onto every label that has one, and a minimap shows the map icons. Hover a label for the rule
  * that shows it (and its sound, if turned on), click to hear it, Ctrl+click for the rule text,
  * hold Alt (or tick the box) for hidden items.
@@ -24,7 +24,7 @@ export interface PreviewItem {
   key: string;
   text: string;
   look: Style;
-  /** Name colour when the filter doesn't set one (the game's own rarity colours). */
+  /** Name color when the filter doesn't set one (the game's own rarity colors). */
   rarity?: Rarity;
   info?: LabelInfo;
   /** The filter rule that decided this item, as text (for Ctrl+click). */
@@ -48,7 +48,7 @@ export interface LootPreviewProps {
   forceHidden?: boolean;
 }
 
-/** The game's default name colours. */
+/** The game's default name colors. */
 export const RARITY_TEXT: Record<Rarity, [number, number, number, number]> = {
   Normal: [200, 200, 200, 255],
   Magic: [136, 136, 255, 255],
@@ -114,7 +114,7 @@ export const playerAt = (W: number, H: number) => ({ x: W / 2, y: H * 0.6 });
 /**
  * Pile: the way the game drops loot. Every item lands somewhere around the player (the most valuable
  * nearest), its label sits just above it, and labels that would overlap are nudged up or down to the
- * nearest free spot, so they end up in tight, touching clusters. Stacked: centred rows.
+ * nearest free spot, so they end up in tight, touching clusters. Stacked: centered rows.
  * Returns the height the layout needs.
  */
 function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number, scale: number, mode: PreviewLayout, sizes: Sizes): { placed: Placed[]; need: number } {
@@ -436,7 +436,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed]);
   const player = playerAt(W, H);
-  // Each label glows in its own border colour (text colour if it has no border), like the game's lit labels.
+  // Each label glows in its own border color (text color if it has no border), like the game's lit labels.
   const glowOf = (p: Placed, a: number) => {
     const c = p.look.border ?? p.look.text;
     return c ? `rgba(${c[0]},${c[1]},${c[2]},${a})` : `rgba(230,220,200,${a * 0.7})`;
@@ -451,7 +451,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const shade = useMemo(() => patches(hashSeed(bg + W)), [bg, W]);
   const iconItems = placed.filter((p) => p.look.icon && !p.look.hide);
   const lx = W ? (player.x / W) * 100 : 50, ly = H ? (player.y / H) * 100 : 60;
-  // The minimap is centred on the player and zoomed so the drops fill it, like the game's overlay map.
+  // The minimap is centered on the player and zoomed so the drops fill it, like the game's overlay map.
   const MAP_W = 200, MAP_H = 120;
   const reach = Math.max(0, ...iconItems.map((p) => Math.max(Math.abs(p.dropX - player.x) / (MAP_W * 0.42), Math.abs(p.dropY - player.y) / (MAP_H * 0.4))));
   const zoom = reach > 0 ? Math.min(3, 1 / reach) : 1;
@@ -597,7 +597,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
             {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
             {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
-            {chip("Glow (preview only)", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "A preview-only effect to help you spot labels here: the game itself draws no glow. In game, labels show only their text, border and background colours, size, beam, map icon and sound.")}
+            {chip("Glow (preview only)", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "A preview-only effect to help you spot labels here: the game itself draws no glow. In game, labels show only their text, border and background colors, size, beam, map icon and sound.")}
           </div>
         </div>
       )}

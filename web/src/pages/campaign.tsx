@@ -44,8 +44,8 @@ export default function Campaign() {
       <PageHeader
         kicker="Don't miss a single point"
         title="Campaign rewards checklist"
-        lead="Every permanent reward in the campaign: passive points, resistances, spirit, life and the bonuses you choose. Tick them off as you go. Your ticks stay in this browser."
-        actions={<Button size="lg" color="secondary" href="/filters?purpose=leveling">Levelling filters</Button>}
+        lead="Every permanent reward in the campaign: passive points, resistances, spirit, life and the bonuses you choose. Check them off as you go. Your check marks stay in this browser."
+        actions={<Button size="lg" color="secondary" href="/filters?purpose=leveling">Leveling filters</Button>}
       >
         <p className="text-sm text-tertiary" aria-live="polite">
           {got.length} of {CAMPAIGN.length} done · {points} of {allPoints} weapon set passive points · {resists} of {CAMPAIGN.filter((r) => r.kind === "resist").length} resistance rewards
@@ -54,7 +54,7 @@ export default function Campaign() {
       <Section label="Options">
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Checkbox label="Hide what I've done" isSelected={hideDone} onChange={setHideDone} />
-          <Button size="sm" color="secondary" onClick={() => { if (confirm("Start a new character? This clears every tick.")) setDone({}); }}>New character</Button>
+          <Button size="sm" color="secondary" onClick={() => { if (confirm("Start a new character? This clears every check mark.")) setDone({}); }}>New character</Button>
         </div>
       </Section>
       {ACTS.map((act, i) => {

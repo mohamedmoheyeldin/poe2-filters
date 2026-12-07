@@ -1,10 +1,10 @@
 # Dependencies
 
-Every library, data source and asset in use, with its licence and why. Versions are the ranges in the package files; the lock files pin exact versions.
+Every library, data source and asset in use, with its license and why. Versions are the ranges in the package files; the lock files pin exact versions.
 
 ## Data and assets
 
-| What | Licence | Why |
+| What | License | Why |
 |---|---|---|
 | NeverSink's PoE2 filters (`NeverSinkDev/NeverSink-Filter-for-PoE2`) | See the repository's LICENSE | The base for every filter. Credited on every derived filter and in the footer. |
 | Fonts: Inter, Cinzel, Alegreya SC (self-hosted, `cloud/public/fonts`) | SIL Open Font License 1.1 | UI text, headings, loot labels. |
@@ -15,7 +15,7 @@ Every library, data source and asset in use, with its licence and why. Versions 
 
 ## Website (`web/package.json`)
 
-| Package | Licence | Why |
+| Package | License | Why |
 |---|---|---|
 | react, react-dom ^19 | MIT | UI |
 | react-aria, react-aria-components, @react-aria/utils, @react-stately/utils, @internationalized/date | Apache-2.0 | Accessible components (Untitled UI's base) |
@@ -28,7 +28,7 @@ Every library, data source and asset in use, with its licence and why. Versions 
 
 ## Worker (`cloud/package.json`, dev only; the Worker has no runtime dependencies)
 
-| Package | Licence | Why |
+| Package | License | Why |
 |---|---|---|
 | wrangler, @cloudflare/workers-types, @cloudflare/vitest-plugin | MIT / Apache-2.0 | Build, local dev, tests in the Workers runtime |
 | typescript, vitest | Apache-2.0 / MIT | Types and tests |
@@ -36,7 +36,7 @@ Every library, data source and asset in use, with its licence and why. Versions 
 
 ## Desktop app (`src-tauri/Cargo.toml`, root `package.json`)
 
-| Crate / package | Licence | Why |
+| Crate / package | License | Why |
 |---|---|---|
 | tauri 2, tauri-plugin-autostart, -dialog, -updater, @tauri-apps/cli | MIT / Apache-2.0 | App shell, start with Windows, file dialogs, self-update |
 | notify-rust | MIT / Apache-2.0 | Desktop notifications |
@@ -49,9 +49,9 @@ Every library, data source and asset in use, with its licence and why. Versions 
 
 ## Under consideration (not used yet)
 
-| What | Licence | Status |
+| What | License | Status |
 |---|---|---|
-| Fontin (exljbris) | Free font licence, terms to check | Plan wants it for labels; see DECISIONS |
+| Fontin (exljbris) | Free font license, terms to check | Plan wants it for labels; see DECISIONS |
 | RePoE PoE2 fork | Check per fork | game-data package (Phase 2) |
 | the price source PoE2 economy data | Check API terms | Price data, if Mohamed chooses it |
 | Playwright | Apache-2.0 | End-to-end tests, waiting for approval |

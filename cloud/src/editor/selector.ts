@@ -28,7 +28,7 @@ export function openSelector(tab: SelectorTab = "mine", openId?: string): void {
       h("div", { class: "sel-group" },
         h("span", { class: "sel-group-label", text: "Community" }),
         tabBtn("filters", "Shared filters", t, "Whole filters other players shared"),
-        tabBtn("skins", "Shared skins", t, "Looks only: colours, sizes, sounds and icons you can put on your filter")));
+        tabBtn("skins", "Shared skins", t, "Looks only: colors, sizes, sounds and icons you can put on your filter")));
     if (t === "mine") mine(content, () => show("mine"));
     else if (t === "followed") follows(content, () => show("followed"));
     else {
@@ -93,7 +93,7 @@ function mine(root: HTMLElement, again: () => void) {
         h("span", { text: "Starts from NeverSink's filter for your stage. Change anything." })),
       h("div", { class: "sel-new-item" },
         h("button", { text: "New skin", onclick: () => { openDoc({ id: newId(), name: "My skin", recipe: blankRecipe(S.doc.recipe.base.level, S.doc.recipe.base.style) }); closeSelector(); location.hash = "#cosmetic"; } }),
-        h("span", { text: "Looks only: colours, sizes, sounds and icons. Share it so others can put it on their filter." })),
+        h("span", { text: "Looks only: colors, sizes, sounds and icons. Share it so others can put it on their filter." })),
       h("div", { class: "sel-new-item" },
         h("button", { text: "Import…", onclick: () => { closeSelector(); importDialog(); } }),
         h("span", { text: "Bring in a .filter file, a share link or a backup." }))),

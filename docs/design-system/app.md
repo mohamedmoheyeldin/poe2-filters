@@ -28,7 +28,7 @@ choosing, so it's calmer.
 ## Rules that apply unchanged
 
 Principles, voice, credit (NeverSink's name, the not-affiliated line), contrast minimums,
-never-colour-alone, keyboard use and visible focus, reduced motion. Flows:
+never-color-alone, keyboard use and visible focus, reduced motion. Flows:
 [flows.md](flows.md#stay-up-to-date-with-the-desktop-app).
 
 ## One palette with the site

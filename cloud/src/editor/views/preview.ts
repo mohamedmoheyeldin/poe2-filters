@@ -1,7 +1,7 @@
 /**
  * Preview (baseline: another site's preview, rebuilt in our own code):
  *   left:  Item Library (paste Ctrl+C items, Design item, Clear), Random Loot (area level, size,
- *          identified, Generate), Drop Tiers (currency, uniques, gold), Levelling examples,
+ *          identified, Generate), Drop Tiers (currency, uniques, gold), Leveling examples,
  *          Custom rules examples
  *   right: the ground with drops in slanted piles, beams behind the labels that puff out when
  *          another label is hovered, hover cards with the deciding rule, Hold Alt for hidden items,
@@ -345,7 +345,7 @@ export function renderPreview(root: HTMLElement): void {
     h("section", { class: "sb" },
       check("Drop Tiers", "tiers", root),
       check("Currency drop tiers", "tierCurrency", root), check("Unique drop tiers", "tierUniques", root), check("Gold", "tierGold", root)),
-    h("section", { class: "sb" }, check("Levelling examples", "leveling", root, "Weapons for your class (Presets) while levelling")),
+    h("section", { class: "sb" }, check("Leveling examples", "leveling", root, "Weapons for your class (Presets) while leveling")),
     h("section", { class: "sb" }, check("Custom rules", "custom", root, "One example per custom rule of yours")));
 
   const options = h("div", { class: "pv-options" },

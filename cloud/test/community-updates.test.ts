@@ -8,7 +8,7 @@ import { release, request, world, type World } from "./helpers";
 
 const fields: PublishFields = {
   name: "Ranger Leveling Soft",
-  description: "Shows every bow and quiver while levelling, louder exalts.",
+  description: "Shows every bow and quiver while leveling, louder exalts.",
   purpose: ["leveling"],
   classes: ["Ranger"],
   ascendancies: ["Deadeye"],
@@ -150,7 +150,7 @@ describe("community updates", () => {
     expect((await j(await request(w, "/api/my-filters", as(ziggy.key)))).items[0].openSuggestions).toBe(1);
   });
 
-  it("reports can name a vandalised version", async () => {
+  it("reports can name a vandalized version", async () => {
     const { w, id } = await setup("open");
     const r = await request(w, `/api/filters/${id}/report`, { method: "POST", body: JSON.stringify({ reason: "vandalism", version: "1.0.0", note: "wiped" }) });
     expect(r.status).toBe(200);
