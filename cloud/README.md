@@ -52,7 +52,7 @@ Needs a Cloudflare account and `npx wrangler login` (once, on your PC).
 2. Put the `database_id` printed by `d1 create` into `wrangler.jsonc` → `env.staging.d1_databases[0].database_id`.
 3. Set the secrets (`TOKEN_KEY_V1`, `SESSION_PEPPER`, `GITHUB_TOKEN`, and `BETA_TESTERS` for the private beta), see [docs/SECRETS.md](../docs/SECRETS.md) §2.
 4. Deploy: `npm run deploy:staging` (applies the migrations, then deploys).
-5. Check `https://poe2-filter-updater-cloud-staging.<your-subdomain>.workers.dev/api/health`.
+5. Check `https://staging.poe2filters.com/api/health`.
    Within 30 minutes the release cron stores NeverSink's current filters and `latest_sha` shows up there.
 
 Sign-in stays closed ("Cloud sync isn't open yet") until `GGG_CLIENT_ID` (in `vars`) and the
@@ -60,13 +60,13 @@ Sign-in stays closed ("Cloud sync isn't open yet") until `GGG_CLIENT_ID` (in `va
 
 Production is the same without `--env staging`, with the `poe2fu-db`, `poe2fu-filters` and `poe2fu-sync` names.
 
-## Custom domain
+## Domains
 
-When the domain is chosen:
-- add `"routes": [{ "pattern": "<DOMAIN>", "custom_domain": true }]` to the top level (and
-  `staging.<DOMAIN>` to `env.staging`), and set `PUBLIC_ORIGIN` to `https://<DOMAIN>`;
-- register `https://<DOMAIN>/oauth/callback` (and the staging one) with GGG;
-- build the desktop app with `POE2FU_CLOUD_ORIGIN=https://<DOMAIN>` (see the main README).
+`poe2filters.com` is the public address (`staging.poe2filters.com` for staging). `www.poe2filters.com`,
+`poe2filtes.com` and `www.poe2filtes.com` are attached too and redirect to it (`ALIAS_HOSTS`).
+All are `custom_domain` routes in `wrangler.jsonc`, so Cloudflare creates the DNS records and
+certificates on deploy. Register `https://poe2filters.com/oauth/callback` (and the staging one) with GGG.
+The desktop app has `https://poe2filters.com` built in.
 
 ## CI
 

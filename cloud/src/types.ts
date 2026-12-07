@@ -5,6 +5,8 @@ export interface Env {
   SYNC_QUEUE: Queue<SyncMessage>;
   ASSETS: Fetcher;
   API_LIMITER: RateLimit;
+  /** Tester-code attempts: a few per minute per IP. */
+  BETA_LIMITER: RateLimit;
 
   APP_NAME: string;
   APP_VERSION: string;
@@ -17,6 +19,8 @@ export interface Env {
   TOKEN_KEY_CURRENT: string;
   /** "on" (default if missing) = private beta: testers only. "off" = open to everyone. */
   BETA_GATE?: string;
+  /** Other hosts of this Worker (e.g. a misspelled domain) that redirect to PUBLIC_ORIGIN. */
+  ALIAS_HOSTS?: string;
 
   // Optional overrides (e.g. a mock server on staging). Defaults are the real services.
   GGG_API_BASE?: string;
@@ -30,7 +34,7 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
-  /** Private beta testers: "name:code,name:code" (codes 12+ characters). */
+  /** Private beta testers: "name:<sha256 of code>,..." (made by `npm run tester-code`). */
   BETA_TESTERS?: string;
 }
 

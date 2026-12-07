@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { handleFetch } from "../src/index";
+import { codeHash } from "../src/util/beta";
 import { request, world } from "./helpers";
 
-const GATE = { BETA_GATE: "on", BETA_TESTERS: "eldin:correct-horse-battery,tester2:another-long-code" };
+const CODE1 = "P2F-AB12C-DE34F-GH56J-KM78N-PQ90R-ST12V";
+const CODE2 = "P2F-ZZZZZ-YYYYY-XXXXX-WWWWW-VVVVV-TTTTT";
+const GATE = {
+  BETA_GATE: "on",
+  BETA_TESTERS: `eldin:${await codeHash(CODE1)},tester2:${await codeHash(CODE2)}`,
+};
 
 async function unlockWeb(w: Awaited<ReturnType<typeof world>>, code: string) {
   return request(w, "/beta", {
@@ -43,12 +50,12 @@ describe("private beta gate", () => {
     const w = await world(GATE);
     expect((await unlockWeb(w, "guess-guess-guess")).status).toBe(403);
 
-    const ok = await unlockWeb(w, "correct-horse-battery");
+    const ok = await unlockWeb(w, CODE1);
     expect(ok.status).toBe(303);
     const cookie = ok.headers.get("set-cookie")!;
     expect(cookie).toMatch(/^poe2fu_beta=eldin\.[0-9a-f]{64};/);
     expect(cookie).toContain("HttpOnly");
-    expect(cookie).not.toContain("correct-horse-battery");
+    expect(cookie).not.toContain(CODE1);
 
     const pass = cookie.split(";")[0];
     const res = await request(w, "/", { headers: { cookie: pass } });
@@ -59,7 +66,7 @@ describe("private beta gate", () => {
   it("the desktop app swaps a code for a pass and uses it as a header", async () => {
     const w = await world(GATE);
     expect((await appPass(w, "nope-nope-nope-nope")).res.status).toBe(403);
-    const { res, body } = await appPass(w, "another-long-code");
+    const { res, body } = await appPass(w, CODE2);
     expect(res.status).toBe(200);
     expect(body.name).toBe("tester2");
     const cat = await request(w, "/api/catalog", { headers: { "x-beta-pass": body.pass! } });
@@ -68,7 +75,7 @@ describe("private beta gate", () => {
 
   it("the desktop sign-in link carries the pass into the browser as a cookie", async () => {
     const w = await world(GATE);
-    const { body } = await appPass(w, "correct-horse-battery");
+    const { body } = await appPass(w, CODE1);
     const res = await request(w, `/oauth/start?flow=desktop&port=50000&nonce=${"n".repeat(24)}&beta=${body.pass}`);
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toContain("pathofexile.com");
@@ -77,18 +84,48 @@ describe("private beta gate", () => {
 
   it("removing a tester from the list revokes their pass at once", async () => {
     const w = await world(GATE);
-    const { body } = await appPass(w, "another-long-code");
-    w.env.BETA_TESTERS = "eldin:correct-horse-battery";
+    const { body } = await appPass(w, CODE2);
+    w.env.BETA_TESTERS = `eldin:${await codeHash(CODE1)}`;
     expect((await request(w, "/api/catalog", { headers: { "x-beta-pass": body.pass! } })).status).toBe(401);
   });
 
   it("a forged or tampered pass is refused", async () => {
     const w = await world(GATE);
-    const { body } = await appPass(w, "correct-horse-battery");
+    const { body } = await appPass(w, CODE1);
     const forged = `tester2.${body.pass!.split(".")[1]}`;
     for (const p of [forged, "eldin.00", "eldin", ""]) {
       expect((await request(w, "/api/catalog", { headers: { "x-beta-pass": p } })).status).toBe(401);
     }
+  });
+
+  it("the secret holds only hashes: a hash entered as a code doesn't work", async () => {
+    const w = await world(GATE);
+    expect((await appPass(w, await codeHash(CODE1))).res.status).toBe(403);
+  });
+
+  it("codes are forgiving about spaces and case, strict about everything else", async () => {
+    const w = await world(GATE);
+    expect((await appPass(w, ` ${CODE1.toLowerCase()} `)).res.status).toBe(200);
+    expect((await appPass(w, CODE1.slice(0, -1))).res.status).toBe(403);
+    expect((await appPass(w, "short")).res.status).toBe(403);
+  });
+
+  it("code attempts are rate limited per IP", async () => {
+    let n = 0;
+    const w = await world({ ...GATE, BETA_LIMITER: { limit: async () => ({ success: ++n <= 5 }) } as unknown as RateLimit });
+    for (let i = 0; i < 5; i++) expect((await appPass(w, "P2F-WRONG-WRONG-WRONG-WRONG")).res.status).toBe(403);
+    expect((await appPass(w, CODE1)).res.status).toBe(429); // even the right code, until the minute is up
+  });
+
+  it("www and the misspelled domain redirect to poe2filters.com", async () => {
+    const w = await world({ ...GATE, PUBLIC_ORIGIN: "https://poe2filters.com", ALIAS_HOSTS: "www.poe2filters.com,poe2filtes.com" });
+    for (const host of ["poe2filtes.com", "www.poe2filters.com"]) {
+      const res = await handleFetch(new Request(`https://${host}/dashboard?x=1`), w.env, w.deps);
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://poe2filters.com/dashboard?x=1");
+    }
+    const other = await handleFetch(new Request("https://evil.example/"), w.env, w.deps);
+    expect(other.status).not.toBe(301);
   });
 
   it("BETA_GATE=off opens everything", async () => {

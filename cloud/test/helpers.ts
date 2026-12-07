@@ -55,6 +55,7 @@ export async function world(overrides: Partial<Env> = {}): Promise<World> {
     ...(baseEnv as unknown as Env),
     SYNC_QUEUE: queue as unknown as Queue<SyncMessage>,
     API_LIMITER: { limit: async () => ({ success: true }) } as unknown as RateLimit,
+    BETA_LIMITER: { limit: async () => ({ success: true }) } as unknown as RateLimit,
     GGG_MIN_GAP_MS: "1500",
     ...overrides,
   } as Env;

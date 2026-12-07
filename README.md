@@ -26,11 +26,18 @@ The app **updates itself**: when a new version is on GitHub Releases, a bar at t
 
 ## Cloud sync (private beta, testers only)
 
-Not open to the public yet. The cloud service and the website only let in testers with a tester
-code, and the app's Cloud Sync panel stays hidden until a tester code is accepted. Testers: click
-the version line at the bottom of the app 5 times, enter your code, then *Connect Path of Exile*.
-The code is checked by the cloud service (nothing in the app unlocks it by itself), and removing a
-tester from the list locks them out at once. See [docs/SECRETS.md](docs/SECRETS.md) for adding testers.
+Not open to the public yet. The website ([poe2filters.com](https://poe2filters.com)), the cloud
+service and the app's **Cloud Sync** panel all ask for a **tester code** first; without one,
+nothing of cloud sync can be used. Testers: enter your code in the app's Cloud Sync panel (or on
+the website), then *Connect Path of Exile*.
+
+- Codes are 150-bit random strings (`P2F-XXXXX-…`), so they can't be guessed, and wrong tries are
+  limited to a few per minute.
+- The cloud service checks the code and stores only its hash; nothing in the app or the pages
+  unlocks anything by itself. The app keeps the resulting pass in the system keychain.
+- Removing a tester from the list locks them out at once.
+
+Making codes and adding testers: [docs/SECRETS.md](docs/SECRETS.md).
 
 Optionally, the app (or the website, for console players) can keep the filters you pick on your
 **Path of Exile account**, so they work on any PC, Xbox and PlayStation, and stay updated even when
@@ -123,9 +130,10 @@ The UI is plain HTML/CSS/JS in `ui/` (no bundler). The update logic is in `src-t
 the per-system folder detection is in `src-tauri/src/paths.rs`, and the cloud sync client is in
 `src-tauri/src/cloud.rs`.
 
-**Cloud service address:** the app offers cloud sync only when it's built with one:
-`POE2FU_CLOUD_ORIGIN=https://<DOMAIN> npm run build` (or set it as a repo variable for the release
-workflow). Setting the same variable when running the app points it at another service, e.g. staging.
+**Cloud service address:** `https://poe2filters.com` is built in. To point a build at another
+service, set `POE2FU_CLOUD_ORIGIN` when building (or as a repo variable for the release workflow).
+Setting it when *running* the app works too, e.g. `https://staging.poe2filters.com` or
+`http://localhost:8787` for a local `npm run dev`.
 The app contains no GGG client ID or secret; a test and the release workflow check that.
 
 ## Releasing

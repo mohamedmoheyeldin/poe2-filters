@@ -9,7 +9,10 @@ import { log } from "./util/log";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
-  const path = new URL(req.url).pathname;
+  const url = new URL(req.url);
+  const path = url.pathname;
+  const alias = aliasRedirect(url, env);
+  if (alias) return withSecurityHeaders(alias);
   let res: Response;
   try {
     const gate = betaOn(env) ? await betaGate(req, env, path) : null;
@@ -30,6 +33,16 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
   return out;
 }
 
+/** www and misspelled domains: permanent redirect to the one public address. */
+function aliasRedirect(url: URL, env: Env): Response | null {
+  if (!env.PUBLIC_ORIGIN) return null;
+  const canonical = new URL(env.PUBLIC_ORIGIN);
+  if (url.host === canonical.host) return null;
+  const aliases = (env.ALIAS_HOSTS || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (!aliases.includes(url.host.toLowerCase())) return null;
+  return new Response(null, { status: 301, headers: { location: canonical.origin + url.pathname + url.search } });
+}
+
 /** Paths anyone may load while the beta gate is on. */
 const OPEN = new Set(["/api/health", "/site.css", "/robots.txt"]);
 
@@ -46,7 +59,9 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
   if (path === "/beta" || path === "/api/beta") {
     if (req.method === "GET" && path === "/beta") return gatePage(false, 200);
     if (req.method !== "POST") return apiError(405, "method", "Method not allowed");
-    if (!(await env.API_LIMITER.limit({ key: `beta:${clientIp(req)}` })).success) {
+    // Strict limit on code attempts (a few per minute per IP), on top of the codes being unguessable.
+    if (!(await env.BETA_LIMITER.limit({ key: `beta:${clientIp(req)}` })).success) {
+      log("beta_rate_limited", {});
       return apiError(429, "rate_limited", "Too many tries. Wait a minute.", { "retry-after": "60" });
     }
     if (path === "/api/beta") {
@@ -55,14 +70,20 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
       try {
         code = String(((await req.json()) as { code?: unknown }).code ?? "");
       } catch { /* empty */ }
-      const hit = await passForCode(env, code.slice(0, 128));
-      if (!hit) return apiError(403, "beta", "That tester code isn't valid");
+      const hit = await passForCode(env, code.slice(0, 200));
+      if (!hit) {
+        log("beta_wrong_code", { via: "app" });
+        return apiError(403, "beta", "That tester code isn't valid");
+      }
       log("beta_unlock", { tester: hit.name, via: "app" });
       return json({ name: hit.name, pass: hit.pass });
     }
     const form = await req.formData().catch(() => null);
-    const hit = await passForCode(env, String(form?.get("code") ?? "").slice(0, 128));
-    if (!hit) return gatePage(true, 403);
+    const hit = await passForCode(env, String(form?.get("code") ?? "").slice(0, 200));
+    if (!hit) {
+      log("beta_wrong_code", { via: "web" });
+      return gatePage(true, 403);
+    }
     log("beta_unlock", { tester: hit.name, via: "web" });
     return new Response(null, { status: 303, headers: { location: "/", "set-cookie": betaCookie(hit.pass) } });
   }

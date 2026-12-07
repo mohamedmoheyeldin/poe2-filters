@@ -74,7 +74,7 @@ jobs:
           # Signs the app updates; the app only installs updates with this signature.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Cloud service address built into the app (repo variable). Empty = cloud sync "coming soon".
+          # Optional override of the cloud service address (repo variable). Empty = https://poe2filters.com.
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}

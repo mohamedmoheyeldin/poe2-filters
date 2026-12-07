@@ -18,10 +18,17 @@ const KEYCHAIN_USER: &str = "cloud-device-token";
 const BETA_USER: &str = "cloud-beta-pass";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
-/// The cloud service address: `POE2FU_CLOUD_ORIGIN` at run time (for testing a staging
-/// service), else the one built into this version. None = cloud sync not offered yet.
+/// The public cloud service.
+const DEFAULT_ORIGIN: &str = "https://poe2filters.com";
+
+/// The cloud service address: `POE2FU_CLOUD_ORIGIN` at run time (for testing staging or a
+/// local server), else one set at build time, else poe2filters.com.
 pub fn origin() -> Option<String> {
-    let v = std::env::var("POE2FU_CLOUD_ORIGIN").ok().or_else(|| option_env!("POE2FU_CLOUD_ORIGIN").map(String::from))?;
+    let v = std::env::var("POE2FU_CLOUD_ORIGIN")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .or_else(|| option_env!("POE2FU_CLOUD_ORIGIN").filter(|v| !v.trim().is_empty()).map(String::from))
+        .unwrap_or_else(|| DEFAULT_ORIGIN.to_string());
     let v = v.trim().trim_end_matches('/').to_string();
     let ok = v.starts_with("https://") || v.starts_with("http://127.0.0.1:") || v.starts_with("http://localhost:");
     (ok && !v.contains('<')).then_some(v)
@@ -363,6 +370,9 @@ mod tests {
         std::env::set_var("POE2FU_CLOUD_ORIGIN", "http://evil.example.com");
         assert_eq!(origin(), None);
         std::env::remove_var("POE2FU_CLOUD_ORIGIN");
+        if option_env!("POE2FU_CLOUD_ORIGIN").is_none() {
+            assert_eq!(origin().as_deref(), Some("https://poe2filters.com"));
+        }
     }
 
     /// Spec §13: the desktop app contains no GGG credentials and never calls GGG.

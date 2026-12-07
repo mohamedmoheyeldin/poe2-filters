@@ -15,7 +15,7 @@ Each one is set by you with a command that reads the value from a file or prompt
 | `SESSION_PEPPER` | Worker secret (staging + prod) | Hashing session/device tokens | Later |
 | `GITHUB_TOKEN` | Worker secret (staging + prod) | Higher GitHub API limit for release checks | Later |
 | `GGG_CLIENT_SECRET` | Worker secret (staging + prod) | GGG OAuth (confidential client) | After GGG approves the app |
-| `BETA_TESTERS` | Worker secret (staging + prod) | Private beta: who may use the cloud site, API and app panel | Later (with the other Worker secrets) |
+| `BETA_TESTERS` | Worker secret (staging + prod) | Private beta: hashes of tester codes (`npm run tester-code`) | Later (with the other Worker secrets) |
 
 ## 1. App update signing (do this before releasing v0.2.0)
 
@@ -64,36 +64,90 @@ npx wrangler secret put GGG_CLIENT_SECRET
 `GGG_CLIENT_ID` isn't secret. It goes in `cloud/wrangler.jsonc` → `vars`.
 
 **Private beta testers (`BETA_TESTERS`).** While `BETA_GATE` is `"on"` in `wrangler.jsonc` (the
-default), only testers get past the "Private beta" page, the API and sign-in; everyone else sees
-nothing. The value is a comma-separated list of `name:code` pairs. Names use letters, digits, `-`
-or `_`; codes must be 12+ characters (use long random ones, a different one per tester):
+default), only testers get past the "Private beta" page, the API, sign-in and the app's Cloud Sync
+panel. Make one code per tester (inside `cloud/`):
 
 ```sh
-# e.g. eldin:<random code>,friend1:<another random code>
-#   PowerShell code generator: -join ((48..57)+(97..122) | Get-Random -Count 20 | % {[char]$_})
-npx wrangler secret put BETA_TESTERS --env staging
-npx wrangler secret put BETA_TESTERS
+npm run tester-code -- eldin
+npm run tester-code -- friend1
 ```
 
-Give each tester their code privately. They enter it once, on the website or in the app (click the
-version line at the bottom 5 times). To remove a tester, put the list again without them: their
-access stops at once. To open cloud sync to everyone, set `BETA_GATE` to `"off"` and deploy.
+Each run prints a **code** (`P2F-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX`, 150 random bits) and an
+**entry** (`eldin:<sha256 hash>`). Give the code to the tester privately. Put all the entries,
+joined with commas, into the secret (it holds only hashes, never the codes):
+
+```sh
+npx wrangler secret put BETA_TESTERS --env staging   # paste: eldin:<hash>,friend1:<hash>
+npx wrangler secret put BETA_TESTERS                 # production
+```
+
+Testers enter the code once, in the app's Cloud Sync panel or on the website. Wrong codes are
+limited to 5 tries a minute per IP. To remove a tester, put the list again without their entry:
+their access stops at once. To open cloud sync to everyone, set `BETA_GATE` to `"off"` and deploy.
+Lost a code? Make a new one for that tester and replace their entry.
 
 **Token key rotation:** add `TOKEN_KEY_V2` and set `TOKEN_KEY_CURRENT` to `"2"` in `wrangler.jsonc`.
 Rows sealed with V1 still open, and are re-sealed with V2 on their next refresh. Remove V1 only once no
 rows use it (`SELECT COUNT(*) FROM tokens WHERE key_version = 1`).
 
-## 3. CI deploy secrets (when you want GitHub to deploy the Worker)
+## 3. Connect the repo to Cloudflare (so deploys are automatic)
 
-Create a Cloudflare API token (dash.cloudflare.com → My Profile → API Tokens) with
-*Workers Scripts: Edit*, *D1: Edit*, *Workers R2 Storage: Edit*, *Queues: Edit*, scoped to your account. Then:
+Do these once, in order. After that, every push to `main` that touches `cloud/` deploys to
+**staging.poe2filters.com**, and a `cloud-v*` tag deploys to **poe2filters.com**.
 
-```sh
-gh secret set CLOUDFLARE_API_TOKEN --repo mohamedmoheyeldin/poe2-filter-updater      # prompts for the value
-gh secret set CLOUDFLARE_ACCOUNT_ID --repo mohamedmoheyeldin/poe2-filter-updater     # prompts for the value
+**Step 1: let Claude create the Cloudflare resources.** On your PC:
+
+```powershell
+cd C:\Projects\poe2-filter-updater\cloud
+npx wrangler login        # opens the browser; allow access for the GamzoTop account
+npx wrangler whoami       # should show your account
 ```
 
-Until these exist, the cloud workflow runs the tests and skips deploying.
+Then tell Claude "wrangler is logged in". Claude creates the D1 databases, R2 buckets and queues
+(staging and production), puts the database IDs into `wrangler.jsonc`, and pushes.
+
+**Step 2: make an API token for GitHub.**
+
+1. dash.cloudflare.com → **Manage account → Account API tokens** → **Create Token**.
+2. Next to **Edit Cloudflare Workers**, select **Use template**.
+3. Under **Permissions**, make sure these rows exist (add the missing ones with **+ Add more**):
+
+   | Type | Permission | Access |
+   |---|---|---|
+   | Account | Workers Scripts | Edit |
+   | Account | D1 | Edit |
+   | Account | Workers R2 Storage | Edit |
+   | Account | Queues | Edit |
+   | Zone | Workers Routes | Edit |
+
+4. **Account Resources:** Include → *GamzoTop* (your account).
+   **Zone Resources:** Include → Specific zone → `poe2filters.com`, and add another → `poe2filtes.com`.
+5. **Continue to summary** → **Create Token**. Copy the token (it's shown once).
+
+**Step 3: give GitHub the token and your account ID.** Your account ID is the long hex part of
+any dashboard address: `dash.cloudflare.com/<account ID>/...` (also on *Account home* → *Account details*).
+
+```powershell
+cd C:\Projects\poe2-filter-updater
+gh secret set CLOUDFLARE_API_TOKEN      # paste the token at the prompt
+gh secret set CLOUDFLARE_ACCOUNT_ID     # paste the account ID at the prompt
+```
+
+**Step 4: set the Worker secrets** (section 2 above): `TOKEN_KEY_V1`, `SESSION_PEPPER`,
+`GITHUB_TOKEN` and `BETA_TESTERS`, for staging and production.
+
+**Step 5: first deploys.** Tell Claude, or do it yourself:
+
+```powershell
+gh workflow run Cloud                                   # staging
+git tag cloud-v0.1.0; git push origin cloud-v0.1.0     # production
+```
+
+Cloudflare attaches the domains and makes their certificates on the first production deploy
+(`poe2filters.com`, `www.`, and `poe2filtes.com` + `www.`, which redirect to poe2filters.com).
+Check `https://poe2filters.com/api/health`.
+
+Until the two GitHub secrets exist, the Cloud workflow runs the tests and skips deploying.
 
 ## Releases: one quirk
 

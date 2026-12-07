@@ -306,21 +306,9 @@ async function installAppUpdate() {
 
 // ---------- Cloud sync (talks only to our cloud service) ----------
 
-// Private beta: clicking the version line 5 times opens the tester-code box. The code is
-// checked by the cloud service, which hands back a pass; nothing in the app unlocks by itself.
+// Private beta: the tester code is checked by the cloud service, which hands back a pass
+// (kept in the system keychain). Nothing in the app unlocks cloud sync by itself.
 function setupBetaUnlock() {
-  let clicks = 0;
-  let timer = null;
-  $("footer").addEventListener("click", () => {
-    clicks += 1;
-    clearTimeout(timer);
-    timer = setTimeout(() => { clicks = 0; }, 1500);
-    if (clicks < 5 || !cloud || !cloud.available || cloud.beta) return;
-    clicks = 0;
-    $("beta-unlock").hidden = false;
-    $("beta-unlock").scrollIntoView({ behavior: "smooth" });
-    $("beta-code").focus();
-  });
   const submit = async () => {
     const code = $("beta-code").value.trim();
     if (!code) return;
@@ -333,7 +321,7 @@ function setupBetaUnlock() {
       $("beta-code").value = "";
       $("beta-status").textContent = "";
       renderCloud();
-      $("cloud-panel").scrollIntoView({ behavior: "smooth" });
+      cloudMsg("Tester code accepted. Connect your Path of Exile account to start.", "ok");
     } catch (e) {
       $("beta-status").textContent = String(e);
       $("beta-status").className = "status bad";
@@ -363,12 +351,11 @@ function adoptCloud(v) {
 
 function renderCloud() {
   const v = cloud;
-  $("cloud-panel").hidden = !(v.available && v.beta);
-  if ($("cloud-panel").hidden) return;
-  $("beta-unlock").hidden = true;
-  $("cloud-signed-out").hidden = v.connected;
-  $("cloud-signed-in").hidden = !v.connected;
-  if (!v.connected) return;
+  $("cloud-panel").hidden = !v.available;
+  $("beta-unlock").hidden = !!v.beta;
+  $("cloud-signed-out").hidden = !v.beta || v.connected;
+  $("cloud-signed-in").hidden = !v.beta || !v.connected;
+  if (!v.beta || !v.connected) return;
 
   const me = v.me || {};
   $("cloud-name").textContent = me.account_name || "Connected";

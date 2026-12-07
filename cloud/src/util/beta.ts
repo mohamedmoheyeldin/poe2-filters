@@ -1,12 +1,16 @@
 /**
- * Closed beta: while BETA_GATE is on, only testers can use the website, the API and sign-in.
+ * Closed beta: while BETA_GATE is on, only testers can use the website, the API, sign-in and
+ * the cloud panel in the desktop app.
  *
- * Testers are listed in the BETA_TESTERS secret as `name:code,name:code` (codes are 12+
- * characters). A tester enters their code once (on the website, or in the desktop app) and
- * gets a pass: `name.HMAC(SESSION_PEPPER, name|code)`. The pass, not the code, is what's
- * stored (HttpOnly cookie on the web, keychain in the app). Removing a tester from the secret
- * revokes their pass at once. The gate is checked on the server, so nothing in the public
- * app or pages unlocks anything by itself.
+ * Tester codes are long random strings made by `npm run tester-code` (150 bits, e.g.
+ * `P2F-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX`); they can't be guessed. The BETA_TESTERS secret
+ * holds only their SHA-256 hashes, as `name:<sha256 hex>,name:<sha256 hex>`, so not even the
+ * secret contains a usable code. Wrong guesses are limited per IP (BETA_LIMITER).
+ *
+ * A tester enters their code once and gets a pass: `name.HMAC(SESSION_PEPPER, name|hash)`.
+ * The pass, not the code, is what's kept (HttpOnly cookie on the web, keychain in the app).
+ * Removing a tester from the secret revokes their pass at once. Everything is checked on the
+ * server, so nothing in the public app or pages unlocks anything by itself.
  */
 import { safeEqual } from "../crypto/tokens";
 import { hex } from "../crypto/encoding";
@@ -17,23 +21,34 @@ export const BETA_COOKIE = "poe2fu_beta";
 export const BETA_HEADER = "x-beta-pass";
 const PASS_MAX_AGE_S = 180 * 24 * 3600;
 const NAME_RE = /^[A-Za-z0-9_-]{1,32}$/;
+const HASH_RE = /^[0-9a-f]{64}$/;
+/** Shortest code accepted at all (generated ones are 39 characters). */
+export const MIN_CODE_LENGTH = 24;
 
 /** On unless explicitly "off" (fail closed). */
 export const betaOn = (env: Env) => (env.BETA_GATE ?? "on").trim().toLowerCase() !== "off";
 
+/** name -> SHA-256 hex of the tester's code. Malformed entries are ignored. */
 function testers(env: Env): Map<string, string> {
   const map = new Map<string, string>();
   for (const item of (env.BETA_TESTERS || "").split(",")) {
     const i = item.indexOf(":");
     if (i < 0) continue;
     const name = item.slice(0, i).trim();
-    const code = item.slice(i + 1).trim();
-    if (NAME_RE.test(name) && code.length >= 12) map.set(name, code);
+    const hash = item.slice(i + 1).trim().toLowerCase();
+    if (NAME_RE.test(name) && HASH_RE.test(hash)) map.set(name, hash);
   }
   return map;
 }
 
-async function sign(env: Env, name: string, code: string): Promise<string | null> {
+/** Codes are compared in a normal form: no spaces, upper case (people retype them). */
+export const normalizeCode = (code: string) => code.replace(/\s+/g, "").toUpperCase();
+
+export async function codeHash(code: string): Promise<string> {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizeCode(code))));
+}
+
+async function sign(env: Env, name: string, hash: string): Promise<string | null> {
   if (!env.SESSION_PEPPER) return null;
   const key = await crypto.subtle.importKey(
     "raw",
@@ -42,18 +57,20 @@ async function sign(env: Env, name: string, code: string): Promise<string | null
     false,
     ["sign"],
   );
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${name}|${code}`));
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${name}|${hash}`));
   return `${name}.${hex(mac)}`;
 }
 
 /** The pass for a tester code, or null if the code isn't on the list. */
 export async function passForCode(env: Env, code: string): Promise<{ name: string; pass: string } | null> {
-  const given = code.trim();
+  const given = normalizeCode(code);
+  if (given.length < MIN_CODE_LENGTH || given.length > 128) return null;
+  const h = await codeHash(given);
   let found: { name: string; pass: string } | null = null;
-  for (const [name, c] of testers(env)) {
+  for (const [name, stored] of testers(env)) {
     // Check every entry (no early exit) so timing doesn't hint at list position.
-    if (safeEqual(given, c)) {
-      const pass = await sign(env, name, c);
+    if (safeEqual(h, stored)) {
+      const pass = await sign(env, name, stored);
       if (pass) found = { name, pass };
     }
   }
@@ -62,13 +79,13 @@ export async function passForCode(env: Env, code: string): Promise<{ name: strin
 
 /** The tester's name if the pass is valid now, else null. */
 export async function checkPass(env: Env, pass: string | null | undefined): Promise<string | null> {
-  if (!pass) return null;
+  if (!pass || pass.length > 200) return null;
   const dot = pass.indexOf(".");
   if (dot < 1) return null;
   const name = pass.slice(0, dot);
-  const code = testers(env).get(name);
-  if (!code) return null;
-  const expected = await sign(env, name, code);
+  const hash = testers(env).get(name);
+  if (!hash) return null;
+  const expected = await sign(env, name, hash);
   return expected && safeEqual(pass, expected) ? name : null;
 }
 

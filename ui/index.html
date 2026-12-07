@@ -113,21 +113,21 @@
       </div>
     </section>
 
-    <!-- Private beta: hidden until a tester code is accepted (click the version line 5 times). -->
-    <section class="panel" id="beta-unlock" hidden>
-      <h2><em>&#9670;</em> Tester Access</h2>
-      <p class="hint">Cloud sync is in a private beta. Enter the tester code you were given.</p>
-      <div class="row">
-        <input type="password" id="beta-code" autocomplete="off" maxlength="128" placeholder="Tester code" aria-label="Tester code">
-        <button class="btn small" id="beta-submit">Unlock</button>
-      </div>
-      <div id="beta-status" class="status"></div>
-    </section>
-
     <section class="panel" id="cloud-panel" hidden>
-      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account &middot; beta</small></h2>
+      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account &middot; private beta</small></h2>
       <p class="hint">Also keep filters on your Path of Exile account, so they work on any PC, Xbox and PlayStation,
         and stay updated even when this computer is off. Optional: local updates above never depend on it.</p>
+
+      <!-- Private beta: testers enter their code first. The cloud service checks it. -->
+      <div id="beta-unlock" hidden>
+        <p class="hint">Cloud sync is being tested and is open to testers only for now. Enter your tester code.</p>
+        <div class="row">
+          <input type="password" id="beta-code" autocomplete="off" spellcheck="false" maxlength="128"
+            placeholder="P2F-XXXXX-XXXXX-…" aria-label="Tester code">
+          <button class="btn small" id="beta-submit">Unlock</button>
+        </div>
+        <div id="beta-status" class="status"></div>
+      </div>
 
       <div id="cloud-signed-out" hidden>
         <button class="btn" id="cloud-connect">Connect Path of Exile&hellip;</button>
