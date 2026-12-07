@@ -10,7 +10,7 @@
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
 import { pricesLabel } from "../../filter/prices";
-import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
+import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { change, niceTier, niceType, S, setStyles } from "../state";
@@ -63,13 +63,15 @@ function themes(): { sig: string; style: Style; keys: string[]; sample: string; 
   return [...by.values()].filter((e) => e.keys.length > 1).sort((a, b) => b.keys.length - a.keys.length);
 }
 
-function setLook(patch: Partial<LookOptions>): void {
+export function setLook(patch: Partial<LookOptions>): void {
   change((r) => {
     const l: LookOptions = { ...(r.look ?? {}), ...patch };
     if (l.id === DEFAULT_TEMPLATE) delete l.id;
     if (l.sounds === "normal") delete l.sounds;
     if (!l.minimal) delete l.minimal;
-    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; }
+    if (!l.pack) delete l.pack;
+    if (l.alerts && !Object.keys(l.alerts).length) delete l.alerts;
+    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; delete l.pack; delete l.alerts; }
     if (Object.keys(l).length) r.look = l;
     else delete r.look;
   });
@@ -84,6 +86,10 @@ export function lookOptions(): HTMLElement {
     choice("Quiet", opts.sounds === "quiet", () => setLook({ sounds: "quiet" })),
     choice("Normal", !opts.sounds || opts.sounds === "normal", () => setLook({ sounds: "normal" })),
     choice("Loud", opts.sounds === "loud", () => setLook({ sounds: "loud" })),
+    h("span", { class: "muted", text: "Sound pack" }),
+    h("select", { attrs: { "aria-label": "Sound pack" }, onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; setLook({ pack: v || undefined }); } },
+      h("option", { value: "", text: "The look's own sounds", selected: !opts.pack }),
+      ...SOUND_PACKS.map((p) => h("option", { value: p.id, text: p.name, title: p.text, selected: opts.pack === p.id }))),
     h("span", { class: "muted", text: "Minimal" }),
     choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal })),
     h("span", { class: "muted", text: "Currency tiers" }),

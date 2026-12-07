@@ -1,7 +1,8 @@
 /** The filter editor at /editor: shell (top bar, tabs, action bar, output dock) and routing. */
 import { $, clear, h, modal, toast } from "./dom";
 import { exportBackup, exportFilterFile, exportFilterSettings, filterFileName, pickBackup } from "./backup";
-import { folderSupported, pickFolder, saveToFolder, savedFolder } from "./folder";
+import { folderSupported, saveToFolder, savedFolder } from "./folder";
+import { chooseGameFolder, savedDialog } from "./gamefolder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
@@ -119,7 +120,14 @@ function topBar(): void {
 
 // ---------- bottom bar ----------
 
-async function saveFile(): Promise<void> {
+/** Save into the game folder, asking for it (with the guide) the first time. */
+async function saveToGame(): Promise<void> {
+  const first = !(await savedFolder());
+  if (first && !(await chooseGameFolder())) return;
+  await saveFile(first);
+}
+
+async function saveFile(explain = false): Promise<void> {
   snapshot("Saved to file");
   if (!folderSupported()) {
     exportFilterFile();
@@ -127,7 +135,8 @@ async function saveFile(): Promise<void> {
   }
   try {
     const where = await saveToFolder(filterFileName(), S.out.text);
-    toast(`Saved ${filterFileName()} in ${where}. In game: Options › Game › Item filter, Refresh.`);
+    if (explain) savedDialog(filterFileName(), where);
+    else toast(`Saved ${filterFileName()} in ${where}. In game: Options › Game › Item Filter, then Refresh.`);
     bottomBar();
   } catch (e) {
     if ((e as Error).name !== "AbortError") toast((e as Error).message, true);
@@ -201,6 +210,7 @@ function exportMenu(dir: "up" | "down"): HTMLElement {
     ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
     ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
+    ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
   ], dir);
 }
 
@@ -215,16 +225,14 @@ async function bottomBar(): Promise<void> {
       h("button", { class: "icon-btn", title: "Redo (Ctrl+Y)", "aria-label": "Redo", disabled: !S.future.length, onclick: redo }, icon("redo", 18))),
     h("div", { class: "grp main" },
       folderSupported()
-        ? h("button", { class: "primary", title: folder ? `Saves into ${folder.name} (Ctrl+S)` : "Pick Documents/My Games/Path of Exile 2 once", onclick: async () => { if (!folder) { try { await pickFolder(); } catch { return; } } await saveFile(); } }, icon(folder ? "download" : "folder"), h("span", { text: folder ? "Save to game folder" : "Select game folder" }))
-        : h("button", { class: "primary", onclick: saveFile }, icon("download"), h("span", { text: "Download .filter" })),
+        ? h("button", { class: "primary", title: folder ? `Saves ${filterFileName()} into ${folder.name} (Ctrl+S)` : "Save the filter straight into Documents › My Games › Path of Exile 2", onclick: saveToGame },
+            icon(folder ? "download" : "folder"), h("span", { text: folder ? "Save to game folder" : "Select game folder" }))
+        : h("button", { class: "primary", title: "Download the .filter file, then put it in Documents › My Games › Path of Exile 2", onclick: () => saveFile() }, icon("download"), h("span", { text: "Download .filter" })),
       S.poeSync ? h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }) : null,
-      h("button", { onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }, icon("copy"), h("span", { text: "Copy filter" })),
-      menu("Share", "share", [
-        ["Share link", "A link that opens a copy of your filter", "share", () => shareLink()],
-        S.doc.updateOf
-          ? [`Update “${S.doc.updateOf.name}”`, "Send your changes to that filter (its creator lets the community update it)", "upload", () => publishDialog()]
-          : ["Publish to the community", "List it on the Filters page for everyone", "upload", () => publishDialog()],
-      ], "up")),
+      h("button", { title: "A link that opens a copy of your filter, for friends", onclick: () => shareLink() }, icon("share"), h("span", { text: "Share link" })),
+      S.doc.updateOf
+        ? h("button", { class: "publish", title: "Send your changes to that filter (its creator lets the community update it)", onclick: () => publishDialog() }, icon("upload"), h("span", { text: `Update “${S.doc.updateOf.name}”` }))
+        : h("button", { class: "publish", title: "List your filter on the Filters page so anyone can use it", onclick: () => publishDialog() }, icon("upload"), h("span", { class: "lbl-long", text: "Publish to the community" }), h("span", { class: "lbl-short", text: "Publish" }))),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
       h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
@@ -304,11 +312,7 @@ function shell(): void {
   $("#dock").classList.toggle("open", dockOpen);
   window.addEventListener("poe2f:output", (e) => openDock((e as CustomEvent<number>).detail));
   // The Presets "Save" step's buttons.
-  window.addEventListener("poe2f:save", async () => {
-    if (!folderSupported()) return saveFile();
-    if (!(await savedFolder())) { try { await pickFolder(); } catch { return; } }
-    await saveFile();
-  });
+  window.addEventListener("poe2f:save", () => (folderSupported() ? saveToGame() : saveFile()));
   window.addEventListener("poe2f:export", () => exportFilterSettings());
 
   document.addEventListener("keydown", (e) => {
@@ -318,7 +322,7 @@ function shell(): void {
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
-      else if (k === "s") { e.preventDefault(); saveFile(); }
+      else if (k === "s") { e.preventDefault(); folderSupported() ? saveToGame() : saveFile(); }
       return;
     }
     if (typing || e.altKey) return;

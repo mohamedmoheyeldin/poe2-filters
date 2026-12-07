@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: 28 app-style looks and sound packs
+
+- 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
+- Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.
+- Ready-made filters: each new look at Strict (168 in all).
+
 ## 2026-12-07: our own rule format in every filter file
 
 - Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colours, size, map icon, beam and sound in a fixed order. The header explains how to read it.

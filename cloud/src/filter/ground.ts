@@ -449,3 +449,59 @@ export function fogTexture(size = 512): string {
   cache.set(ck, url);
   return url;
 }
+
+/**
+ * The minimap's layout: our own drawing of an explored area, in the style of an in-game overlay
+ * map. Walkable ground is a faint fill, walls are thin light-blue lines, and the edges fade into
+ * the unexplored dark. One per ground (each place gets its own shape).
+ */
+export function minimapTexture(key: string, W = 200, H = 120): string {
+  const ck = `map|${key}|${W}x${H}`;
+  if (cache.has(ck) || typeof document === "undefined") return cache.get(ck) ?? "";
+  const dpr = 2, c = document.createElement("canvas");
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext("2d");
+  if (!x) return "";
+  x.scale(dpr, dpr);
+  const seed = (BACKGROUNDS[key] ? key : "cave").split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 100000;
+  const n = noiseField(seed + 5), m = noiseField(seed + 9);
+  const G = 4, cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1;
+  const cx = W / 2, cy = H * 0.55;
+  // Open ground: noise, opened up around the player and along a winding path, closed at the edges.
+  const open = (gx: number, gy: number) => {
+    const px = gx * G, py = gy * G;
+    const u = px / W, v = py / H;
+    const path = Math.abs(v - 0.55 - Math.sin(u * 5.5 + seed) * 0.18) < 0.13 ? 0.22 : 0;
+    const near = Math.max(0, 1 - Math.hypot((px - cx) / 38, (py - cy) / 26)) * 0.6;
+    const val = n(u * 6, v * 4, 64) * 0.7 + m(u * 14, v * 9, 64) * 0.3 + path + near;
+    return val > 0.62;
+  };
+  const grid: boolean[] = [];
+  for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) grid.push(open(gx, gy));
+  const at = (gx: number, gy: number) => gx >= 0 && gy >= 0 && gx < cols && gy < rows && grid[gy * cols + gx];
+  x.fillStyle = "rgba(120, 150, 190, .13)";
+  for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) if (at(gx, gy)) x.fillRect(gx * G, gy * G, G, G);
+  x.strokeStyle = "rgba(170, 205, 245, .85)";
+  x.lineWidth = 1;
+  x.shadowColor = "rgba(120, 170, 230, .9)";
+  x.shadowBlur = 3;
+  x.beginPath();
+  for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+    if (!at(gx, gy)) continue;
+    const X = gx * G, Y = gy * G;
+    if (!at(gx, gy - 1)) { x.moveTo(X, Y); x.lineTo(X + G, Y); }
+    if (!at(gx, gy + 1)) { x.moveTo(X, Y + G); x.lineTo(X + G, Y + G); }
+    if (!at(gx - 1, gy)) { x.moveTo(X, Y); x.lineTo(X, Y + G); }
+    if (!at(gx + 1, gy)) { x.moveTo(X + G, Y); x.lineTo(X + G, Y + G); }
+  }
+  x.stroke();
+  // Fade into the unexplored dark away from the player.
+  x.shadowBlur = 0;
+  x.globalCompositeOperation = "destination-in";
+  const fade = x.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.62);
+  fade.addColorStop(0, "rgba(0,0,0,1)"); fade.addColorStop(0.7, "rgba(0,0,0,.8)"); fade.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = fade; x.fillRect(0, 0, W, H);
+  const url = c.toDataURL("image/png");
+  cache.set(ck, url);
+  return url;
+}

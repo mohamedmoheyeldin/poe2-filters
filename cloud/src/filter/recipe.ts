@@ -8,7 +8,7 @@ import { findLine, listLine, listOf, parse, serialize, type Block, type Node } f
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
-import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
+import { ALERT_KEYS, applyTemplate, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
 import { priceMoves, type PriceSheet } from "./prices";
 
 export interface CustomRule {
@@ -431,7 +431,15 @@ export function recipeProblem(r: unknown): string | null {
     if (id !== undefined && id !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === id)) return "Unknown look";
     if (x.look.sounds !== undefined && !["quiet", "normal", "loud"].includes(x.look.sounds)) return "Sounds must be quiet, normal or loud";
     if (x.look.minimal !== undefined && typeof x.look.minimal !== "boolean") return "Minimal must be on or off";
-    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal"].includes(k)) return `Unknown look option ${k}`;
+    if (x.look.pack !== undefined && !soundPackById(x.look.pack)) return "Unknown sound pack";
+    if (x.look.alerts !== undefined) {
+      if (!x.look.alerts || typeof x.look.alerts !== "object") return "Bad alert sounds";
+      for (const [k, v] of Object.entries(x.look.alerts)) {
+        if (!(ALERT_KEYS as readonly string[]).includes(k)) return `Unknown alert ${k}`;
+        if (typeof v !== "string" || !/^(none|[1-9]|1[0-6])$/.test(v)) return `Alert ${k} must be 1 to 16 or none`;
+      }
+    }
+    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal", "pack", "alerts"].includes(k)) return `Unknown look option ${k}`;
   }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";

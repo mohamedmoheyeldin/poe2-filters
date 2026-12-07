@@ -6,7 +6,7 @@ import { validate } from "../src/filter/validate";
 import { detectBase, diffToRecipe } from "../src/filter/diff";
 import { detectLook, sectionOf } from "../src/filter/layout";
 import { summaryFromRecipe } from "../src/filter/summary";
-import { beamName, contrast, FAMILIES, GROUP_SHAPE, groupOf, lookFor, rankOf, TEMPLATES, type Group, type Rank } from "../src/filter/template";
+import { beamName, contrast, FAMILIES, soundFor, SOUND_PACKS, GROUP_SHAPE, groupOf, lookFor, rankOf, TEMPLATES, type Group, type Rank } from "../src/filter/template";
 import { MINI } from "./fixtures/mini-filter";
 
 const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
@@ -70,6 +70,27 @@ describe("poe2filters.com looks", () => {
       const cond = (b: Block) => b.lines.filter((l) => !/^(Set|Play|Minimap|Custom|Disable|Enable)/.test(l)).sort();
       expect(cond(blocks[i])).toEqual(cond(ns[i]));
     }
+  });
+
+  it("let players pick a sound pack and their own alerts, and keep them through an import", () => {
+    expect(soundFor({ pack: "onetone" }, "currency", "A")).toEqual({ id: "6", vol: 210 });
+    expect(soundFor({ pack: "bigonly" }, "currency", "A")).toBeNull();
+    expect(soundFor({ pack: "bykind" }, "unique", "A")?.id).toBe("13");
+    // A kind beats a rank, "none" silences, and a pick sounds even where the look is silent.
+    expect(soundFor({ alerts: { A: "4", currency: "2" } }, "currency", "A")?.id).toBe("2");
+    expect(soundFor({ alerts: { A: "4" } }, "unique", "A")?.id).toBe("4");
+    expect(soundFor({ alerts: { unique: "none" } }, "unique", "S")).toBeNull();
+    expect(soundFor({ alerts: { B: "5" } }, "gear", "B")?.id).toBe("5");
+    expect(soundFor({}, "gear", "B")).toBeNull();
+    for (const p of SOUND_PACKS) expect(recipeProblem({ ...base, look: { pack: p.id } }), p.id).toBeNull();
+    expect(recipeProblem({ ...base, look: { pack: "nope" } })).toMatch(/sound pack/);
+    expect(recipeProblem({ ...base, look: { alerts: { S: "17" } } })).toMatch(/1 to 16/);
+    const look = { id: "metrodark", pack: "bykind", alerts: { S: "6", currency: "none" } };
+    const out = applyRecipe(MINI, { ...base, look }).text;
+    expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
+    expect(detectLook(out)).toEqual(look);
+    expect(readStyle(blockOf(out, "s")).sound).toBeFalsy();
+    expect(out).toMatch(/Colours from the Tokyo Night theme/);
   });
 
   it("all validate and all look different", () => {
