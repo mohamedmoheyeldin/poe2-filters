@@ -31,7 +31,7 @@ export default function Privacy() {
         <ul>
           <li><b>Cloudflare</b> hosts the website, the database and file storage, and runs the robot check (Turnstile) when you publish.</li>
           <li><b>GitHub</b>: NeverSink's public filters and the desktop app's releases are downloaded from GitHub. No personal data is sent to GitHub.</li>
-          <li><b>the price source</b>: our server downloads public PoE2 trade prices from the price source once an hour. Your browser never contacts the price source, and no personal data is sent.</li>
+          <li><b>Grinding Gear Games</b>: once a day our server reads GGG's public list of item pictures (pathofexile.com). Pages that show item pictures load them from GGG's image server (web.poecdn.com), so your browser asks GGG for those images. No account data is sent.</li>
         </ul>
       </DocBox>
       <DocBox align="start" title="The desktop app">

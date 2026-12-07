@@ -1,8 +1,9 @@
 /**
  * Live currency tiers: re-sorts the value-tiered lists (currency, omens, essences, emotions,
  * catalysts, fragments, runes and soul cores) by today's trade prices, so a currency that just
- * became valuable shows as valuable on the same day. Prices come from the price source's PoE2 exchange
- * data (see prices/ninja.ts), stored by the Worker every hour.
+ * became valuable shows as valuable on the same day. Dormant since 2026-12-07: Eldin removed the
+ * third-party price source, so no sheet is fetched and every filter uses NeverSink's tiers. Kept so
+ * saved recipes with price fields still load, and for a possible official GGG source later.
  *
  * Careful by design:
  *   - only NeverSink's letter tiers (S..E) are re-sorted; what he hides stays hidden and what he
@@ -20,7 +21,7 @@ export interface ItemPrice {
   div: number;
   /** How much of it traded, in Divine Orbs (0 for uniques, which aren't on the exchange). */
   vol: number;
-  /** the price source category, e.g. "Currency", "Runes", "UniqueWeapons". */
+  /** Price category, e.g. "Currency", "Runes", "UniqueWeapons". */
   cat?: string;
   /** Too little trade (or too few listings) to trust: shown with a warning, never used to sort. */
   low?: boolean;
@@ -37,7 +38,7 @@ export interface PriceSheet {
   at: number;
   /** Item name -> price. */
   items: Record<string, ItemPrice>;
-  /** The same for the current Hardcore league, when the price source has it. */
+  /** The same for the current Hardcore league, when the source has it. */
   hardcore?: { league: string; items: Record<string, ItemPrice> };
   /** Added when served (/api/prices): seconds since "at", and true when older than STALE_AFTER. */
   age?: number;
@@ -108,7 +109,7 @@ export function pricesLabel(p: PriceSheet): string {
 /** "Conquerors of Wraeclast, updated 12 min ago" (plus a warning when stale), for every place prices show. */
 export function pricesFreshness(p: PriceSheet, nowSec: number): string {
   const old = nowSec - p.at > STALE_AFTER;
-  return `${p.league}, ${updatedAgo(p.at, nowSec)}${old ? " (the price source hasn't answered since: these may be out of date)" : ""}`;
+  return `${p.league}, ${updatedAgo(p.at, nowSec)}${old ? " (not updated since: these may be out of date)" : ""}`;
 }
 
 /** Checks a price sheet from storage or the network. */

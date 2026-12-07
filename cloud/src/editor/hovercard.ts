@@ -33,8 +33,8 @@ export function ruleWords(b: Block | null): string {
 }
 
 /**
- * GGG's item pictures for the cards: hotlinked from web.poecdn.com by the paths the price source lists
- * (GET /api/icons), never copied. Display only, on the website; a .filter can't carry images.
+ * GGG's item pictures for the cards: hotlinked from web.poecdn.com by the paths GGG's own trade data
+ * lists (GET /api/icons, art/icons.ts), never copied. Display only, on the website; a .filter can't carry images.
  */
 let art: { host: string; items: Record<string, string> } | null = null;
 let artAsked = false;

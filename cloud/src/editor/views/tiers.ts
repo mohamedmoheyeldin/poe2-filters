@@ -84,7 +84,7 @@ function changesPanel(rerender: () => void): HTMLElement | null {
   return h("section", { class: "panel tier-changes" },
     h("div", { class: "tc-head" },
       h("h3", { text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }),
-      h("span", { class: "muted small", text: `${up} up · ${down} down · from NeverSink's updates and today's prices (your own moves aren't counted)` }),
+      h("span", { class: "muted small", text: `${up} up · ${down} down · from NeverSink's updates (your own moves aren't counted)` }),
       h("button", { class: "link", text: "Dismiss", onclick: () => { dismissTierChanges(); rerender(); } })),
     h("ul", { class: "tc-list" }, ...shown.map((x) => h("li", { class: x.dir > 0 ? "up" : x.dir < 0 ? "down" : "" },
       h("span", { class: "tc-dir", "aria-label": x.dir > 0 ? "Up" : x.dir < 0 ? "Down" : "Moved", text: x.dir > 0 ? "▲" : x.dir < 0 ? "▼" : "↔" }),

@@ -1,6 +1,6 @@
 /**
  * Item art for the website only: GGG's own item images, hotlinked from their CDN (web.poecdn.com)
- * by the paths the price source lists (GET /api/icons). Never copied or hosted here. Display only: a
+ * by the paths GGG's own trade data lists (GET /api/icons). Never copied or hosted here. Display only: a
  * .filter can't carry images, so nothing in the game changes. Item art © Grinding Gear Games.
  */
 import { useEffect, useState } from "react";
