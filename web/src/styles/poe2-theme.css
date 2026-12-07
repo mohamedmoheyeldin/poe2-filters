@@ -441,3 +441,7 @@
 .fp-ok { margin-top: .5rem; font-size: var(--p2-fs-hint); color: var(--p2-success-text); }
 .fp-ok::before { content: "● "; }
 .lp2-sample { background: radial-gradient(ellipse at 50% 60%, rgba(60, 52, 42, .9), rgba(14, 12, 10, .95)); border-bottom: 1px solid rgba(181, 139, 70, .2); }
+.p2-reroll { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); background: rgba(181, 139, 70, .1); }
+.p2-reroll:hover { background: rgba(181, 139, 70, .2); }
+.p2-reroll:active svg { transform: rotate(90deg); }
+.p2-reroll svg { transition: transform 160ms ease; }

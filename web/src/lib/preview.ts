@@ -7,6 +7,10 @@ import { tierName, typeTitles } from "@filter/summary";
 import { evaluate, type Item } from "@filter/match";
 import { itemTiers, tierLists, USER_HIDDEN_TIER } from "@filter/recipe";
 import type { PreviewItem, Rarity } from "@/components/poe2/loot-preview";
+import { rollLoot, type Scenario } from "@filter/loot";
+
+/** Which loot to show: every tier of the filter once ("showcase"), or a random drop. */
+export interface Drop { scenario: Scenario | "showcase"; seed: number }
 
 const FAMOUS = ["Mirror of Kalandra", "Divine Orb", "Exalted Orb", "Chaos Orb", "Orb of Alchemy", "Regal Orb", "Orb of Augmentation", "Orb of Transmutation", "Scroll of Wisdom"];
 
@@ -69,15 +73,16 @@ export function ruleWords(nodes: Node[], index: number | null, titles = typeTitl
   return `${verb} ${titles.get(b.type) ?? b.type}${b.tier ? `, ${tierName(b.tier)}` : ""}`;
 }
 
-export function previewFromText(text: string, areaLevel = 80): PreviewItem[] {
+export function previewFromText(text: string, areaLevel = 80, drop?: Drop): PreviewItem[] {
   const nodes = parse(text);
   const titles = typeTitles(nodes);
-  return sampleItems(nodes, areaLevel).map((it, i) => {
+  const items = drop && drop.scenario !== "showcase" ? rollLoot(nodes, { seed: drop.seed, areaLevel, scenario: drop.scenario }) : sampleItems(nodes, areaLevel);
+  return items.map((it, i) => {
     const res = evaluate(nodes, it);
     const rarity: Rarity = /Currency/.test(it.class) ? "Currency" : /Gem/.test(it.class) ? "Gem" : (it.rarity as Rarity);
     return {
       key: `${i}-${it.baseType}`,
-      text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
+      text: it.class === "Gold" ? `${(it.stackSize ?? 1).toLocaleString("en")} Gold` : it.stackSize && it.stackSize > 1 ? `${it.stackSize}x ${it.baseType}` : it.baseType,
       rarity,
       look: res.style,
       info: { subtitle: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""}`, rule: ruleWords(nodes, res.decided, titles) },

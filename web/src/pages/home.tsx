@@ -8,7 +8,7 @@ import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
 import { type PreviewItem } from "@/components/poe2/loot-preview";
-import { FilterPreview, PreviewChoice, StageChoice, stageArea } from "@/components/poe2/preview-panel";
+import { FilterPreview, PreviewChoice, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
 import { Story, type Chapter } from "@/components/poe2/story";
@@ -108,20 +108,26 @@ export default function Home() {
   const [stage, setStage] = useState("endgame");
   const [live, setLive] = useState<boolean | null>(null);
   const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
+  const drop = useDrop();
+  const [built, setBuilt] = useState<{ text: string; toItems: typeof import("@/lib/preview").previewFromText } | null>(null);
   useEffect(() => {
     let gone = false;
-    const area = stageArea(stage);
     fetch(`/api/editor/base?level=${level}&style=NORMAL`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then(async (base) => {
         const [{ previewFromText }, { applyRecipe }] = await Promise.all([import("@/lib/preview"), import("@filter/recipe")]);
         const text = applyRecipe(base, { v: 1, base: { level, style: "NORMAL" }, look: { id: style } }).text;
-        const items = previewFromText(text, area);
-        if (!gone && items.length > 8) { setLoot(items); setLive(true); }
+        if (!gone) setBuilt({ text, toItems: previewFromText });
       })
       .catch(() => { if (!gone) setLive(false); });
     return () => { gone = true; };
-  }, [level, style, stage]);
+  }, [level, style]);
+  // The drop (every tier, or a random one) is rolled again without rebuilding the filter.
+  useEffect(() => {
+    if (!built) return;
+    const items = built.toItems(built.text, stageArea(stage), drop.drop);
+    if (items.length > 8) { setLoot(items); setLive(true); }
+  }, [built, stage, drop.drop]);
   const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
 
   return (
@@ -142,7 +148,7 @@ export default function Home() {
 
       <Section id="preview" title="This is how your loot will look"
         lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
-        <FilterPreview items={loot} controls={live !== false && <>
+        <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
           <PreviewChoice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
             <span className="mr-1">Look</span>

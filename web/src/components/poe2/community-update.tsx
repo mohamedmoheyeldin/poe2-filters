@@ -12,7 +12,7 @@ import type { DiffLine } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { DiffView } from "@/components/poe2/community";
-import { FilterPreview } from "@/components/poe2/preview-panel";
+import { FilterPreview, useDrop } from "@/components/poe2/preview-panel";
 import { KeyBackup, PublisherName, PublisherSetup, Turnstile, turnstileReady } from "@/components/poe2/publisher";
 import { POLICY_TEXT, type UpdatePolicy } from "@/components/poe2/update-policy";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
@@ -67,7 +67,9 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
     if (!base || !t?.recipe) return [];
     return delta(summaryFromRecipe(base, t.recipe), summaryFromRecipe(base, draft.recipe));
   }, [base, t]);
-  const preview = useMemo(() => (base ? previewFromText(applyRecipe(base, draft.recipe, t?.name ?? draft.name, { prices }).text) : []), [base, t, prices]);
+  const drop = useDrop();
+  const previewText = useMemo(() => (base ? applyRecipe(base, draft.recipe, t?.name ?? draft.name, { prices }).text : ""), [base, t, prices]);
+  const preview = useMemo(() => (previewText ? previewFromText(previewText, 80, drop.drop) : []), [previewText, drop.drop]);
   const suggest = t?.canUpdate === "suggest";
 
   async function submit() {
@@ -142,7 +144,7 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
       </Section>
 
       <Section title="2. How it looks" lead="Sample drops through the updated filter.">
-        <FilterPreview items={preview} isLoading={base === null} showHidden />
+        <FilterPreview items={preview} isLoading={base === null} showHidden drop={drop} />
       </Section>
 
       <Section last title={suggest ? "3. Send your suggestion" : "3. Publish your update"} lead="A quick robot check first.">

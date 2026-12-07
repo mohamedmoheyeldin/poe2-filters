@@ -11,7 +11,7 @@ import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES, templateById } f
 import { Button } from "@/components/base/buttons/button";
 import type { FilterCardData } from "@/components/poe2/community";
 import type { PreviewItem } from "@/components/poe2/loot-preview";
-import { FilterPreview, PreviewChoice, StageChoice, stageArea } from "@/components/poe2/preview-panel";
+import { FilterPreview, PreviewChoice, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { Picker, type PickOption } from "@/components/poe2/search-panel";
 import { api, filterHref } from "@/lib/api";
 import { buildFilter, changeCount, fileName, lookName, saveFile, withLook } from "@/lib/filter-build";
@@ -85,16 +85,19 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
   }, [picked, pickedRecipe, doc]);
   const recipe = shown ? withLook(shown.recipe, shown.source, skin) : null;
 
+  const drop = useDrop();
+  const [built, setBuilt] = useState<{ text: string; toItems: typeof import("@/lib/preview").previewFromText } | null>(null);
   useEffect(() => {
     if (picked && pickedRecipe && !pickedRecipe.recipe) { setState("none"); return; }
     if (!recipe) { setState("loading"); return; }
     let gone = false;
     setState("loading");
     Promise.all([buildFilter(recipe), import("@/lib/preview")])
-      .then(([text, { previewFromText }]) => { if (!gone) { setItems(previewFromText(text, stageArea(stage))); setState("ready"); } })
+      .then(([text, { previewFromText }]) => { if (!gone) setBuilt({ text, toItems: previewFromText }); })
       .catch(() => { if (!gone) setState("error"); });
     return () => { gone = true; };
-  }, [JSON.stringify(recipe), stage, picked && pickedRecipe]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(recipe), picked && pickedRecipe]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (built) { setItems(built.toItems(built.text, stageArea(stage), drop.drop)); setState("ready"); } }, [built, stage, drop.drop]);
 
   const download = async () => {
     if (!shown || !recipe) return;
@@ -149,7 +152,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
           </> : <Button size="sm" iconLeading={Edit05} href="/editor">Make your own</Button>}
         </div>
       </div>
-      <FilterPreview items={items} isLoading={state === "loading"} emptyText={state === "none" ? "This filter was uploaded as a file, so it can only be shown on its own page." : state === "error" ? "The preview couldn't load. Try again in a minute." : undefined}
+      <FilterPreview items={items} drop={drop} isLoading={state === "loading"} emptyText={state === "none" ? "This filter was uploaded as a file, so it can only be shown on its own page." : state === "error" ? "The preview couldn't load. Try again in a minute." : undefined}
         controls={<>
           {(doc || picked) && <PreviewChoice label="Showing" value={picked ? "picked" : "mine"} onChange={(v) => v === "mine" && onPick(null)}
             options={[...(doc ? [["mine", "My filter"] as [string, string]] : []), ...(picked ? [["picked", picked.name] as [string, string]] : [])]} />}
