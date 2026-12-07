@@ -237,7 +237,8 @@ function renderRelease() {
   const line = $("release-line");
   line.hidden = false;
   const parts = [];
-  if (r.version) parts.push(el("b", {}, `NeverSink ${r.version}`));
+  parts.push(el("span", {}, "Filters from ", el("a", { href: r.source, rel: "noopener" }, "NeverSink's repository")));
+  if (r.version) parts.push(el("b", {}, `version ${r.version}`));
   if (r.committed_at) parts.push(`published ${when(r.committed_at)}`);
   if (r.checked_at) parts.push(`checked ${when(r.checked_at)}`);
   parts.push(el("a", { href: `${r.source}/blob/main/CHANGELOG.md`, rel: "noopener" }, "full changelog"));

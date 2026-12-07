@@ -50,7 +50,8 @@ fn main() {
             cloud_sync_now,
             cloud_disconnect,
             cloud_open_dashboard,
-            cloud_open_website
+            cloud_open_website,
+            open_filter_source
         ])
         .setup(|_app| {
             // First start: save the defaults (nothing runs automatically until the
@@ -454,6 +455,12 @@ async fn cloud_disconnect(app: tauri::AppHandle) -> Result<CloudView, String> {
         let _ = app.autolaunch().disable();
     }
     blocking(cloud_view_now).await
+}
+
+/// Open NeverSink's filter repository (where today's filters come from) in the browser.
+#[tauri::command]
+fn open_filter_source() -> Result<(), String> {
+    open_url("https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2")
 }
 
 #[tauri::command]

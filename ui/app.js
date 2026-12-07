@@ -66,6 +66,13 @@ function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
 }
 
+/** The "Divine Orb" label in a style's colours: the same everywhere it's shown. */
+function sampleLabel(info) {
+  const s = el("span", "sample", "Divine Orb");
+  Object.assign(s.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+  return s;
+}
+
 function tile(cls, on, onClick, children) {
   const b = document.createElement("button");
   b.className = `tile ${cls}${on ? " on" : ""}`;
@@ -92,8 +99,7 @@ function render() {
   styles.replaceChildren();
   for (const s of view.catalog.styles) {
     const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
-    const sample = el("span", "sample", "Divine Orb");
-    Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    const sample = sampleLabel(info);
     const tag = changeTag(changes.styles[styleId(s.key)]);
     styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
       [el("span", "name", info.name), el("span", "desc", info.desc), ...(tag ? [tag] : []), sample]));
@@ -167,8 +173,7 @@ function renderInGameNames() {
     const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
     const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
-    const sample = el("span", "sample", "Divine Orb");
-    Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    const sample = sampleLabel(info);
     const exact = el("span", "exact", n);
     const hint = el("span", "copy-hint", "click to copy");
     const t = tile("", false, async () => {
@@ -518,4 +523,8 @@ function setupTitlebar() {
 }
 
 setupTitlebar();
+$("source-link").addEventListener("click", (e) => {
+  e.preventDefault(); // open in the browser, not inside the app window
+  invoke("open_filter_source").catch(() => {});
+});
 init();

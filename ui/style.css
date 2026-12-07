@@ -359,3 +359,9 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .schedule { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .schedule .tile { align-items: center; text-align: center; justify-content: center; }
 @media (max-width: 700px) { .schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* where today's filters come from, and what's planned */
+.source-note { text-align: center; color: var(--muted); font-size: 13.5px; margin: -4px 20px 6px; }
+.source-note a { color: var(--gold); }
+/* the same sample label everywhere (Filter Style and the in-game tiles) */
+.styles .tile .sample, .styles.ingame .tile .sample { font-size: 12px; padding: 1px 7px; border-width: 1px; }

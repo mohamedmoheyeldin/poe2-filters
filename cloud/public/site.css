@@ -315,3 +315,5 @@ main.home { max-width: min(1300px, 100%); }
 .testers .beta-form { max-width: 640px; margin: 14px auto; }
 .testers > p:has(.btn) { text-align: center; }
 @media (max-width: 800px) { .shots { grid-template-columns: 1fr; } .shot.main { grid-row: auto; } }
+
+.source-line { color: var(--muted); margin: -6px auto 20px; font-size: 16px; }
