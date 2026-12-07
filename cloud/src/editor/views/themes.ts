@@ -82,18 +82,22 @@ export function setLook(patch: Partial<LookOptions>): void {
 export function lookOptions(): HTMLElement {
   const opts = S.doc.recipe.look ?? {};
   const choice = (label: string, on: boolean, click: () => void) => h("button", { class: on ? "primary" : "", text: label, attrs: { "aria-pressed": String(on) }, onclick: click });
+  const row = (label: string, ...kids: (HTMLElement | null)[]) =>
+    h("div", { class: "look-opt-row" }, h("span", { class: "look-opt-label", text: label }), h("div", { class: "look-opt-ctl" }, ...kids));
   return h("div", { class: "look-opts" },
-    h("span", { class: "muted", text: "Sounds" }),
-    choice("Quiet", opts.sounds === "quiet", () => setLook({ sounds: "quiet" })),
-    choice("Normal", !opts.sounds || opts.sounds === "normal", () => setLook({ sounds: "normal" })),
-    choice("Loud", opts.sounds === "loud", () => setLook({ sounds: "loud" })),
-    h("span", { class: "muted", text: "Sound pack" }),
-    h("select", { attrs: { "aria-label": "Sound pack" }, onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; setLook({ pack: v || undefined }); } },
-      h("option", { value: "", text: "The look's own sounds", selected: !opts.pack }),
-      ...SOUND_PACKS.map((p) => h("option", { value: p.id, text: p.name, title: p.text, selected: opts.pack === p.id }))),
-    h("span", { class: "muted", text: "Minimal" }),
-    choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal })),
-  );
+    row("Sounds",
+      h("div", { class: "seg" },
+        choice("Quiet", opts.sounds === "quiet", () => setLook({ sounds: "quiet" })),
+        choice("Normal", !opts.sounds || opts.sounds === "normal", () => setLook({ sounds: "normal" })),
+        choice("Loud", opts.sounds === "loud", () => setLook({ sounds: "loud" })))),
+    row("Sound pack",
+      h("select", { attrs: { "aria-label": "Sound pack" }, onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; setLook({ pack: v || undefined }); } },
+        h("option", { value: "", text: "The look's own sounds", selected: !opts.pack }),
+        ...SOUND_PACKS.map((p) => h("option", { value: p.id, text: p.name, title: p.text, selected: opts.pack === p.id })))),
+    row("Minimal labels",
+      h("div", { class: "seg" },
+        choice("Off", !opts.minimal, () => opts.minimal && setLook({ minimal: false })),
+        choice("On", !!opts.minimal, () => !opts.minimal && setLook({ minimal: true })))));
 }
 
 /** The current look, with a way to the full picker on the Presets page. */
