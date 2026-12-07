@@ -25,7 +25,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
       <header className="sticky top-0 z-30 border-b border-secondary bg-primary/95 backdrop-blur">
         <div className="flex h-16 w-full items-center gap-6 px-4 md:px-8">
           <a href="/" className="flex items-center gap-2 outline-focus-ring focus-visible:outline-2">
-            <img src="/img/logo.svg" alt="" width={40} height={32} />
+            <img src="/img/logo-emblem.png" alt="" width={36} height={36} className="size-9" />
             <span className="font-display text-lg text-primary">PoE2 Filters</span>
           </a>
           <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">

@@ -6,7 +6,7 @@ import { openSelector } from "./selector";
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
-import { checkFollowUpdate, publishDialog } from "./views/gallery";
+import { checkFollowUpdate, openFork, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
 import { renderPresets } from "./views/presets";
@@ -160,7 +160,7 @@ async function bottomBar(): Promise<void> {
         : h("button", { class: "blue", text: "Download", onclick: saveFile }),
       h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }),
       h("button", { text: "Copy to clipboard", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
-      menu("Share", [["Share link", () => shareLink()], ["Publish to the gallery", () => publishDialog()], ["Download .filter", () => download(fileName(), S.out.text)]])),
+      menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => download(fileName(), S.out.text)]])),
     h("div", { class: "grp" },
       h("button", { text: "↑", title: "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }),
       h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
@@ -245,6 +245,8 @@ async function boot(): Promise<void> {
     onChange(() => { topBar(); bottomBar(); render(); });
     window.addEventListener("hashchange", render);
     render();
+    const fork = /[#&]fork=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
+    if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
     checkFollowUpdate();
   } catch (e) {
     clear($("#view"), h("div", { class: "panel" }, h("h2", { text: "The editor couldn't start" }), h("p", { text: (e as Error).message })));

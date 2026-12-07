@@ -338,3 +338,6 @@ html { scroll-behavior: smooth; }
 .dl-group.recommended { border-color: var(--gold); box-shadow: 0 0 18px rgba(230, 170, 70, .18); }
 .dl-group .btn.recommended::before { content: "★ "; }
 @media (max-width: 600px) { .letter { padding: 18px 16px; } .letter p { font-size: 17px; } .dl-recommended .btn { margin: 8px 0 0; display: block; } }
+
+header.top a.brand { display: inline-flex; align-items: center; gap: 10px; }
+header.top a.brand img { width: 32px; height: 32px; }

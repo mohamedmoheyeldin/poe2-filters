@@ -25,7 +25,11 @@ export interface Doc {
   name: string;
   recipe: Recipe;
   /** Set when this filter follows a shared one: share id + version we last pulled. */
-  follows?: { id: string; version: number; name: string };
+  follows?: { id: string; version: string; name: string };
+  /** Community filter this was forked from (credited when published). */
+  forkOf?: string;
+  /** Community filter id once published (new versions publish onto it). */
+  publishedId?: string;
   /** Gallery share id once published. */
   share?: string;
   /** Saved to the account (server copy) and whether it's kept on the PoE account. */
@@ -293,7 +297,7 @@ export interface Followed {
   id: string;
   name: string;
   kind: string;
-  version: number;
+  version: string;
 }
 export function followed(): Followed[] {
   try {
