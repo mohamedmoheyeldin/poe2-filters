@@ -16,7 +16,7 @@ const ONCE: { title: string; text: ReactNode }[] = [
 ];
 
 const EACH: { title: string; text: ReactNode }[] = [
-  { title: "Copy the filter here", text: <>Open a filter on <a className="underline hover:text-primary" href="/filters">the Filters page</a> or in <a className="underline hover:text-primary" href="/editor">the editor</a>. In the editor, use <b className="text-primary">Export › For console</b> (or Copy filter). On a filter's page, download it and open the file to copy its text.</> },
+  { title: "Copy the filter here", text: <>Open a filter on <a className="underline hover:text-primary" href="/filters">the Filters page</a> or in <a className="underline hover:text-primary" href="/editor">the editor</a>. In the editor, open <b className="text-primary">Export › For Xbox or PlayStation</b> (or <b className="text-primary">Export › Copy the filter text</b>). On a filter's page, download it and open the file to copy its text.</> },
   { title: "Open your Item Filters", text: <>On pathofexile.com, click your account name, then the <b className="text-primary">Item Filters</b> tab on your profile.</> },
   { title: "Make a new filter and paste", text: <>Create a new filter, give it a name you'll recognise (like “poe2filters Strict”), set the game to <b className="text-primary">Path of Exile 2</b>, paste the whole text into the filter box, and save. Keep it private unless you want others to see it.</> },
   { title: "Pick it in game", text: <>On your console, open <b className="text-primary">Options › Game</b>. Under <b className="text-primary">Item Filter</b> at the top, choose the filter by its name and save.</> },
