@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: trade prices are optional
+
+- Filters use NeverSink's own tiers by default, and the site shows nothing about prices unless you ask for it: no prices on filter pages, publish, Find filters or the item preview.
+- Path of Exile 2 filters can't read prices in the game. If you want them, turn on Trade prices (optional) in the editor's Advanced mode: we sort your currency tiers, and apply your hide/highlight lines, when the filter is built, and filters that use prices are rebuilt once a day.
+
 ## 2026-12-07: a guide for every platform, and prices where they're used
 
 - The Guide's install steps now have a tab for each platform: Windows PC, Mac, Linux and Steam Deck, and PlayStation and Xbox, each with three numbered steps, the exact folder, and a Terminal command that finds it. The page opens on the tab for the device you're using.

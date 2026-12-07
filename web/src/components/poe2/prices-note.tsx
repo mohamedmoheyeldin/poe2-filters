@@ -15,15 +15,18 @@ export function pricesInFile(text: string | null | undefined): { league: string;
  * `fileText`: the filter file, when the page has it (its header says which prices it was built with).
  * `daily`: the file is rebuilt with fresh prices every day (the site's own filters), so today's sheet applies.
  */
-export function PricesNote({ economy, prices, className, fileText, daily = true, after }: { economy?: string; prices?: PriceSheet | null; className?: string; fileText?: string | null; daily?: boolean; /** Replaces "The file is rebuilt with fresh prices every day." */ after?: string }) {
+export function PricesNote({ economy, priceRules, prices, className, fileText, daily = true, after }: { economy?: string; priceRules?: unknown; prices?: PriceSheet | null; className?: string; fileText?: string | null; daily?: boolean; /** Replaces "The file is rebuilt with fresh prices every day." */ after?: string }) {
+  // Trade prices are opt-in: nothing is said about prices unless the filter uses them.
+  const uses = economy === "live" || economy === "hardcore" || (!!priceRules && typeof priceRules === "object" && Object.keys(priceRules).length > 0);
   const [loaded, setLoaded] = useState<PriceSheet | null | undefined>(prices);
   useEffect(() => {
-    if (prices !== undefined || economy === "neversink") return;
+    if (prices !== undefined || !uses) return;
     fetch("/api/prices", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => setLoaded(isPriceSheet(p) ? p : null))
       .catch(() => setLoaded(null));
-  }, [prices, economy]);
+  }, [prices, uses]);
+  if (!uses) return null;
   const cls = className ?? "text-sm text-tertiary";
   const built = pricesInFile(fileText);
   if (built && !daily) {
@@ -34,8 +37,7 @@ export function PricesNote({ economy, prices, className, fileText, daily = true,
       </p>
     );
   }
-  if (!daily) return economy === "neversink" ? <p className={cls}>Currency tiers: NeverSink's own, not trade prices (best for Solo Self-Found).</p> : null;
-  if (economy === "neversink") return <p className={cls}>Currency tiers: NeverSink's own, not trade prices (best for Solo Self-Found).</p>;
+  if (!daily) return null;
   const sheet = sheetFor(prices ?? loaded, economy);
   if (!sheet || !Object.keys(sheet.items).length) {
     return loaded === undefined && prices === undefined ? null : <p className={cls}>Currency tiers: trade prices aren't loaded right now, so NeverSink's tiers are used until they are.</p>;

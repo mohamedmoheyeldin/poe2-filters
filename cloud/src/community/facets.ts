@@ -48,7 +48,8 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
   if (pack && SOUND_PACKS.some((s) => s.id === pack)) { where.push("json_extract(f.recipe_json, '$.look.pack') = ?"); args.push(pack); }
   const economy = p.get("economy");
   if (economy === "live" || economy === "hardcore" || economy === "neversink") {
-    where.push(`COALESCE(json_extract(f.recipe_json, '$.economy'), CASE WHEN ${LOOK_SQL} IS NOT NULL AND ${LOOK_SQL} != '${NEVERSINK_LOOK}' THEN 'live' ELSE 'neversink' END) = ?`);
+    // Trade prices are opt-in: no economy means NeverSink's own tiers.
+    where.push("COALESCE(json_extract(f.recipe_json, '$.economy'), 'neversink') = ?");
     args.push(economy);
   }
   if (p.get("priceRules") === "1") where.push("json_extract(f.recipe_json, '$.priceRules') IS NOT NULL");

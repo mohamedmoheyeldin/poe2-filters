@@ -34,7 +34,8 @@ export function withLook(recipe: Recipe, source: string | undefined, look: strin
 
 /** The finished .filter text. */
 export async function buildFilter(recipe: Recipe, name?: string): Promise<string> {
-  const [base, sheet, { applyRecipe }] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), loadPrices(), import("@filter/recipe")]);
+  const wants = recipe.economy === "live" || recipe.economy === "hardcore" || !!(recipe.priceRules && Object.keys(recipe.priceRules).length);
+  const [base, sheet, { applyRecipe }] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), wants ? loadPrices() : null, import("@filter/recipe")]);
   return applyRecipe(base, recipe, name, { prices: sheet }).text;
 }
 

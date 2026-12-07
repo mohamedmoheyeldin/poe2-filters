@@ -61,24 +61,6 @@ export const RARITY_TEXT: Record<Rarity, [number, number, number, number]> = {
 
 const OPTS = "poe2f.preview.options";
 
-// ---------- prices: today's the price source values and the last days' history, loaded once per page ----------
-
-interface PriceData { at: number; items: Record<string, { div: number; vol: number; low?: boolean }>; history: Record<string, number[]> }
-let pricesOnce: Promise<PriceData | null> | null = null;
-function loadPrices(): Promise<PriceData | null> {
-  pricesOnce ??= (async () => {
-    const get = (u: string) => fetch(u, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [now, hist] = await Promise.all([get("/api/prices"), get("/api/prices/history")]);
-    // Prices older than a day and a half aren't shown at all (better none than wrong ones).
-    if (!now?.items || typeof now.at !== "number" || Date.now() / 1000 - now.at > 36 * 3600) return null;
-    // History: { days: [{ day, items: { name: div } }] }, oldest first. Missing until the server has it.
-    const history: Record<string, number[]> = {};
-    const days: { items?: Record<string, number> }[] = Array.isArray(hist?.days) ? hist.days.slice(-14) : [];
-    for (const d of days) for (const [name, v] of Object.entries(d.items ?? {})) if (typeof v === "number") (history[name] ??= []).push(v);
-    return { at: now.at, items: now.items, history };
-  })();
-  return pricesOnce;
-}
 
 // Players could once upload their own screenshot; drop any copy an old visit left behind.
 try { localStorage.removeItem("poe2f.preview.myScreenshot"); } catch { /* private mode */ }
@@ -365,15 +347,6 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const [mode, setMode] = useState<PreviewLayout>(saved.layout === "stacked" ? "stacked" : "pile");
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
   const [sizes, setSizes] = useState<Sizes>({});
-  const [prices, setPrices] = useState<PriceData | null>(null);
-  useEffect(() => { if (!compact) void loadPrices().then(setPrices); }, [compact]);
-  const priceOf = (name: string) => {
-    const p = prices?.items[name];
-    if (!p || !(p.div > 0)) return undefined;
-    const ex = prices!.items["Exalted Orb"]?.div;
-    const trend = prices!.history[name];
-    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined, at: prices!.at, low: !!p.low };
-  };
   const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
     const next = { ...opt, ...p };
@@ -556,7 +529,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <ItemLabel
               text={p.it.text}
               look={p.look}
-              info={{ ...(p.it.info ?? {}), price: p.it.info?.price ?? priceOf(p.it.text), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
+              info={{ ...(p.it.info ?? {}), price: p.it.info?.price, hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
               scale={scale}
               showHidden
               playSound

@@ -147,7 +147,7 @@ export default function Guide() {
           columns={2}
           items={[
             { href: "#hidden", title: "Hold Alt to see hidden loot", text: "Hidden items are still on the ground. Hold Alt (L3 on a controller) to show them while you hold it." },
-            { href: "/editor#themes", title: "Let prices pick your currency tiers", text: "Our filters re-sort currency by today's the price source prices every day. In the editor you can hide what's worth less than a price you choose." },
+            { href: "/editor#presets", title: "Go stricter as you get richer", text: "Start the campaign on Regular, then move up a strictness or two in maps. One click in the editor, and your own changes stay." },
             { href: "/desktop", title: "Keep it up to date", text: "Update after patches and as you get richer. The desktop app does it in the background for free." },
             { href: "/editor", title: "Turn sounds down for cheap drops", text: "Keep loud sounds for drops that matter, so you notice them. The editor changes any sound in one click." },
           ]}

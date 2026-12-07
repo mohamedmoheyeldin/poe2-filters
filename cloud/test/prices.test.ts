@@ -20,8 +20,10 @@ describe("live currency tiers", () => {
     const moves = priceMoves(parse(MINI), p);
     expect(moves.currency).toEqual({ "Exalted Orb": "s", "Chaos Orb": "c" });
     // Orb of Transmutation is hidden by NeverSink: prices don't bring it back.
-    const out = applyRecipe(MINI, base, "x", { prices: p }).text;
+    const out = applyRecipe(MINI, { ...base, economy: "live" }, "x", { prices: p }).text;
     expect(currency(out).get("Exalted Orb")).toBe("s");
+    // Trade prices are opt-in: without economy "live" NeverSink's tiers stay.
+    expect(currency(applyRecipe(MINI, base, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
     expect(currency(out).get("Orb of Transmutation")).toBe("exhide");
     expect(out).toMatch(/^#  currency \.+ sorted by live trade prices \(poe\.ninja, Test League, 7 Dec 2026\)$/m);
     expect(out).toContain("re-sorted by trade prices");
@@ -111,6 +113,12 @@ describe("live currency tiers", () => {
     for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
     await syncListed(w.env, w.deps);
     const id = starters().find((s) => s.recipe.base.level === 3 && !s.recipe.rules && !s.recipe.global)!.id;
+    // Starters use NeverSink's tiers (prices are opt-in): no daily rebuilds for them.
+    w.clock.now += 86400 * 1000;
+    expect(await queueDailyPriceRebuilds(w.env, w.deps)).toBe(0);
+    // A filter that opted in to trade prices is rebuilt.
+    const row = await w.env.DB.prepare("SELECT recipe_json FROM filters WHERE id = ?").bind(id).first<{ recipe_json: string }>();
+    await w.env.DB.prepare("UPDATE filters SET recipe_json = ? WHERE id = ?").bind(JSON.stringify({ ...JSON.parse(row!.recipe_json), economy: "live" }), id).run();
     expect(await rebaseFilter(w.env, w.deps, id)).toBe("rebased to 1.0.0");
     // Same prices tomorrow: nothing moved, no new version.
     w.clock.now += 86400 * 1000;
@@ -119,8 +127,8 @@ describe("live currency tiers", () => {
     expect(await rebaseFilter(w.env, w.deps, id)).toBe("unchanged");
     // Prices move: a patch version that says why.
     const moved = sheet({ "Exalted Orb": 0.7, "Divine Orb": 1, "Chaos Orb": 0.08 });
-    await w.env.FILTERS.put("prices/latest.json", JSON.stringify(moved));
     w.clock.now += 86400 * 1000;
+    await w.env.FILTERS.put("prices/latest.json", JSON.stringify({ ...moved, at: Math.floor(w.clock.now / 1000) }));
     await queueDailyPriceRebuilds(w.env, w.deps);
     expect(await rebaseFilter(w.env, w.deps, id)).toBe("rebased to 1.0.1");
     const d = await (await request(w, `/api/filters/${id}`)).json() as { versions: { version: string; changelog: string }[]; diffSummary: { area: string }[] };

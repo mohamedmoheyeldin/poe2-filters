@@ -60,7 +60,7 @@ export const S = {
   /** type -> item -> tier, in the NeverSink base (to show what moved, and to undo moves). */
   baseItemTiers: new Map<string, Map<string, string>>(),
   baseStyles: new Map<string, Style>(),
-  /** Today's prices (the price source, via /api/prices): currency tiers follow them unless the filter opts out. */
+  /** Today's prices (the price source, via /api/prices): used only when the filter opts in to trade prices. */
   prices: null as PriceSheet | null,
   out: { text: "", nodes: [] as Node[], report: { skipped: [] } as ApplyReport, lists: new Map<string, TierInfo[]>(), lineOf: [] as number[] },
   groups: [] as TypeGroup[],

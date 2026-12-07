@@ -93,7 +93,7 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     });
     if (parts.length) out.unshift({ area: "Price rules", change: parts.join("; ") });
   }
-  if (prices && isOriginalLook(r.look) && r.economy !== "neversink") {
+  if (prices && isOriginalLook(r.look) && (r.economy === "live" || r.economy === "hardcore")) {
     out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices from the price source (${pricesLabel(prices)}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {

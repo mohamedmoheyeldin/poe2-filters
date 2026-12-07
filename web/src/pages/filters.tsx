@@ -213,14 +213,6 @@ export default function Filters() {
                   <Picker label="Sound pack" value={q.pack ?? ""} onChange={(v) => update({ pack: v })} options={PACKS} />
                 </SearchRow>
               </SearchSection>
-              <SearchSection id="prices" title="Prices" count={count("economy", "priceRules")}>
-                <SearchRow label="Currency tiers">
-                  <Picker label="Currency tiers" value={q.economy ?? ""} onChange={(v) => update({ economy: v })} options={ECONOMY} />
-                </SearchRow>
-                <SearchRow label="Price rules">
-                  <Picker label="Price rules" value={q.priceRules ?? ""} onChange={(v) => update({ priceRules: v })} options={[{ value: "1", label: "Hides cheap or highlights valuable drops" }]} />
-                </SearchRow>
-              </SearchSection>
             </div>
             <div className="sp-col">
               <SearchSection id="look" title="Look and mood" defaultOpen count={count("look", "mood")}>
