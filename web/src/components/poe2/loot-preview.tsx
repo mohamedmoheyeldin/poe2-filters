@@ -6,8 +6,8 @@
  * that shows it (and its sound, if turned on), click to hear it, Ctrl+click for the rule text,
  * hold Alt (or tick the box) for hidden items.
  *
- * Grounds are our own canvas art (no game screenshots), the player's own screenshot, or images
- * the site owner placed in /img/grounds.
+ * Grounds are our own canvas art (no game screenshots) or images the site owner placed in
+ * /img/grounds.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Style } from "@filter/style";
@@ -59,28 +59,10 @@ export const RARITY_TEXT: Record<Rarity, [number, number, number, number]> = {
   Quest: [74, 230, 58, 255],
 };
 
-const MY_SHOT = "poe2f.preview.myScreenshot";
 const OPTS = "poe2f.preview.options";
 
-async function shrinkImage(file: File): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, bad) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = () => bad(new Error("That file isn't an image"));
-      i.src = url;
-    });
-    const scale = Math.min(1, 1600 / img.width);
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * scale);
-    c.height = Math.round(img.height * scale);
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.82);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+// Players could once upload their own screenshot; drop any copy an old visit left behind.
+try { localStorage.removeItem("poe2f.preview.myScreenshot"); } catch { /* private mode */ }
 
 let extraGrounds: Promise<{ file: string; name: string }[]> | null = null;
 function loadExtraGrounds() {
@@ -235,10 +217,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     try { return JSON.parse(localStorage.getItem(OPTS) || "{}") as Record<string, boolean | string>; } catch { return {}; }
   }, []);
   const [bgLocal, setBgLocal] = useState((saved.bg as string) || "cave");
-  const [mine, setMine] = useState<string | null>(() => (typeof localStorage !== "undefined" ? localStorage.getItem(MY_SHOT) : null));
   const [extra, setExtra] = useState<{ file: string; name: string }[]>([]);
-  const [shotError, setShotError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [altHeld, setAltHeld] = useState(false);
   const [opt, setOpt] = useState({
@@ -296,7 +275,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const used: PreviewLayout = narrow ? "stacked" : mode;
   const scale = compact ? 0.75 : W < 640 ? 0.62 : 0.72;
 
-  const bg = background ?? bgLocal;
+  const bgRaw = background ?? bgLocal;
+  const bg = bgRaw === "mine" ? "cave" : bgRaw; // "mine" was the removed own-screenshot ground
   const pick = (k: string) => {
     if (onBackgroundChange) onBackgroundChange(k);
     else {
@@ -304,7 +284,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
       try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: k, layout: mode })); } catch { /* private mode */ }
     }
   };
-  const photo = bg === "mine" ? mine : bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
+  const photo = bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
   const tex = useMemo(() => (photo ? "" : groundTexture(bg)), [bg, photo]);
   const revealHidden = opt.hidden || altHeld || forceHidden;
 
@@ -458,26 +438,6 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Preview background">
           {Object.entries(BACKGROUNDS).map(([k, g]) => thumb(k, g.name, groundTexture(k), k === bg, () => pick(k)))}
           {extra.map((g) => thumb(`file:${g.file}`, g.name, `/img/grounds/${g.file}`, bg === `file:${g.file}`, () => pick(`file:${g.file}`)))}
-          {mine && thumb("mine", "My screenshot", mine, bg === "mine", () => pick("mine"))}
-          <button type="button" onClick={() => fileRef.current?.click()} className="flex h-[88px] w-28 items-center justify-center rounded-md border border-dashed border-primary px-2 text-xs font-semibold text-secondary hover:border-brand hover:text-primary">
-            {mine ? "Change my screenshot" : "Use my own screenshot"}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Choose a screenshot from your game"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              try {
-                const data = await shrinkImage(file);
-                setShotError(null);
-                setMine(data);
-                try { localStorage.setItem(MY_SHOT, data); } catch { /* too big to keep: works until reload */ }
-                pick("mine");
-              } catch (err) {
-                setShotError((err as Error).message);
-              }
-            }} />
-          {shotError && <p className="w-full text-sm text-error-primary" role="alert">{shotError}</p>}
         </div>
       )}
 
