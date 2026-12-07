@@ -8,7 +8,7 @@ import { CLASS_WEAPONS } from "../../shared/lists";
 import { applyClassRule, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
-import { clear, h } from "../dom";
+import { h } from "../dom";
 import { labelEl } from "../label";
 import { keysAtRank, PAGES, RANKS, type Rank } from "../ranks";
 import { change, niceTier, S, setPref, snapshot } from "../state";
@@ -16,8 +16,9 @@ import { download } from "../dom";
 import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
-import { DEFAULT_TEMPLATE, FAMILIES, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank, type TemplateLook } from "../../filter/template";
+import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank, type TemplateLook } from "../../filter/template";
 import { lookOptions } from "./themes";
+import { lookScene } from "./preview";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -173,7 +174,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     ],
     look: () => [
     sectionTitle("Filter style", "poe2filters.com's own looks: colours, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick."),
-    styleFeature(level),
+    styleFeature(level, styles),
     ...FAMILIES.map((f) => {
       const looks = TEMPLATES.filter((t) => t.family === f.id);
       return h("div", { class: "style-family" },
@@ -239,37 +240,89 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     save: () => saveStep(),
   };
   const cur = currentStep(arg);
-  clear(root, h("div", { class: "presets" },
+  const tree = h("div", { class: "presets" },
     stepBar(cur, level, r.base.style, prefs),
     h("div", { class: "step-body", id: "step-body" }, ...steps[cur]()),
-    stepNav(cur)));
+    stepNav(cur));
+  // The Filter style drop is a frame: move it into the new page instead of reloading it.
+  const old = [...root.childNodes];
+  root.append(tree);
+  placeLookScene(tree);
+  old.forEach((n) => n.remove());
+}
+
+/** Put the look scene's frame into its slot, keeping it loaded where the browser can (moveBefore). */
+function placeLookScene(tree: HTMLElement): void {
+  const slot = tree.querySelector<HTMLElement>(".look-slot");
+  if (!slot) return;
+  const frame = lookScene();
+  const move = (slot as unknown as { moveBefore?: (n: Node, ref: Node | null) => void }).moveBefore;
+  if (frame.isConnected && move) {
+    try { move.call(slot, frame, null); return; } catch { /* not movable: append below */ }
+  }
+  slot.append(frame);
+}
+
+/** Every look in one dropdown, by family, plus NeverSink's styles: the same choice as the home page's Look. */
+function lookSelect(styles: string[]): HTMLElement {
+  const r = S.doc.recipe;
+  const cur = isOriginalLook(r.look) ? `t:${lookId(r.look)}` : `n:${r.base.style}`;
+  return h("select", {
+    class: "look-select",
+    attrs: { "aria-label": "Look" },
+    onchange: (e: Event) => {
+      const v = (e.target as HTMLSelectElement).value;
+      if (v.startsWith("n:")) change((x) => { x.look = { id: NEVERSINK_LOOK }; x.base = { ...x.base, style: v.slice(2) }; });
+      else pickLook(v.slice(2));
+    },
+  },
+    ...FAMILIES.map((f) => h("optgroup", { attrs: { label: f.name } },
+      ...TEMPLATES.filter((t) => t.family === f.id).map((t) => h("option", { value: `t:${t.id}`, text: t.name, selected: cur === `t:${t.id}` })))),
+    h("optgroup", { attrs: { label: "NeverSink's styles" } },
+      ...styles.map((st) => h("option", { value: `n:${st}`, text: `NeverSink's ${STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase()}`, selected: cur === `n:${st}` }))));
+}
+
+function pickLook(id: string): void {
+  change((x) => {
+    const l: LookOptions = { ...(x.look?.id === NEVERSINK_LOOK ? {} : x.look ?? {}), id };
+    if (l.id === DEFAULT_TEMPLATE) delete l.id;
+    if (Object.keys(l).length) x.look = l; else delete x.look;
+    // NeverSink's styles only matter for his look: ours start from his plain one.
+    x.base = { ...x.base, style: "NORMAL" };
+  });
+}
+
+/** The drop, as on the home page: Look dropdown, a new roll, and the shared scene. */
+function lookStage(styles: string[]): HTMLElement {
+  return h("div", { class: "look-stage" },
+    h("div", { class: "look-stage-bar" },
+      h("label", { class: "look-stage-pick" }, h("span", { class: "feature-label", text: "Look" }), lookSelect(styles)),
+      h("button", { text: "New drop", title: "Roll a new pile of loot", onclick: () => lookScene(true) }),
+      h("span", { class: "look-stage-hint", text: "Hover a label for its rule. Hold Alt to see what's hidden." })),
+    h("div", { class: "look-slot" }));
 }
 
 /** The chosen look, large, with its options (sounds, minimal, currency tiers). */
-function styleFeature(level: number): HTMLElement {
+function styleFeature(_level: number, styles: string[]): HTMLElement {
   const r = S.doc.recipe;
   if (!isOriginalLook(r.look)) {
     const st = r.base.style;
-    const samples = styleSamples.get(`${level}|${st}`) ?? [];
     return feature({
       kicker: "NeverSink's style",
       title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
-      blurb: STYLE_TEXT[st] ?? "NeverSink colour theme",
-      sub: "NeverSink's own look, unchanged. Pick one of our looks above it any time.",
-      art: h("div", { class: "feature-labels" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.95 }))),
-      rings: false,
+      blurb: `${STYLE_TEXT[st] ?? "NeverSink colour theme"}. NeverSink's own look, unchanged.`,
+      extra: lookStage(styles),
     });
   }
   const t = templateById(r.look?.id)!;
   const fam = FAMILIES.find((f) => f.id === t.family)!;
+  const form = formWords(t.form ?? DEFAULT_FORM).filter(Boolean).join(" · ");
   return feature({
     kicker: `poe2filters.com look · ${fam.name}`,
     title: t.name,
-    blurb: t.tagline,
-    sub: t.description,
-    art: h("div", { class: "feature-labels" }, ...LOOK_SAMPLES.map(([g, rank, text]) => labelEl(text, { ...lookFor(t, g, rank, r.look), hide: false }, { scale: 0.95 }))),
-    extra: lookOptions(),
-    rings: false,
+    blurb: t.description || t.tagline,
+    sub: form || undefined,
+    extra: h("div", { class: "feature-stack" }, lookOptions(), lookStage(styles)),
   });
 }
 
@@ -282,18 +335,13 @@ function lookPick(t: TemplateLook): HTMLElement {
   return h("button", {
     class: `style-pick${on ? " on" : ""}`,
     attrs: { role: "radio", "aria-checked": String(on), "aria-label": t.name },
-    onclick: () => change((x) => {
-      const l: LookOptions = { ...(x.look?.id === NEVERSINK_LOOK ? {} : x.look ?? {}), id: t.id };
-      if (l.id === DEFAULT_TEMPLATE) delete l.id;
-      if (Object.keys(l).length) x.look = l; else delete x.look;
-      // NeverSink's styles only matter for his look: ours start from his plain one.
-      x.base = { ...x.base, style: "NORMAL" };
-    }),
+    onclick: () => pickLook(t.id),
   },
     h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
       ...LOOK_SAMPLES.slice(0, 3).map(([g, rank, text]) => labelEl(text, { ...lookFor(t, g, rank, r.look), hide: false }, { scale: 0.7 }))),
     h("span", { class: "style-name" }, h("span", { class: "look-swatch" }, ...t.swatch.map((c) => h("i", { style: { background: c } }))), t.name),
-    h("span", { class: "style-text", text: t.tagline }));
+    h("span", { class: "style-text", text: t.tagline }),
+    (() => { const f = formWords(t.form ?? DEFAULT_FORM).filter(Boolean).join(" · "); return f ? h("span", { class: "style-form", text: f }) : null; })());
 }
 
 /** The Presets tab is five steps, one at a time, in order: #presets/<step>. */
@@ -399,16 +447,17 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
  * The class picker's look, for any choice: a featured panel (small line, big gold title, a line
  * about it, a large emblem in rings) and a row of medallions under it.
  */
-function feature(o: { kicker: string; title: string; blurb: string; sub?: string; art: Element; extra?: HTMLElement; tint?: string; rings?: boolean }): HTMLElement {
+/** The big box at the top of a step: centred kicker, title and line, then its controls (Eldin's layout). */
+function feature(o: { kicker: string; title: string; blurb: string; sub?: string; art?: Element; extra?: HTMLElement; tint?: string; rings?: boolean }): HTMLElement {
   if (o.art instanceof SVGElement) o.art.classList.add("cls-feature-glyph");
-  const el = h("div", { class: "cls-feature" },
+  const el = h("div", { class: "cls-feature centred" },
+    o.art ? h("div", { class: `cls-feature-art${o.rings === false ? " no-rings" : ""}`, attrs: { "aria-hidden": "true" } }, o.rings === false ? null : h("span", { class: "cls-rings" }), o.art as HTMLElement) : null,
     h("div", { class: "cls-feature-text" },
       h("span", { class: "cls-the", text: o.kicker }),
       h("h3", { class: "cls-name", text: o.title }),
       h("p", { class: "cls-blurb", text: o.blurb }),
-      o.sub ? h("p", { class: "cls-weapons", text: o.sub }) : null,
-      o.extra ?? null),
-    h("div", { class: `cls-feature-art${o.rings === false ? " no-rings" : ""}`, attrs: { "aria-hidden": "true" } }, o.rings === false ? null : h("span", { class: "cls-rings" }), o.art as HTMLElement));
+      o.sub ? h("p", { class: "cls-weapons", text: o.sub }) : null),
+    o.extra ? h("div", { class: "cls-feature-extra" }, o.extra) : null);
   if (o.tint) el.style.setProperty("--feature-tint", o.tint);
   return el;
 }

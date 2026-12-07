@@ -180,63 +180,90 @@ function shownItems(): Item[] {
  * /embed/preview. This page picks the items and runs them through the filter; the frame draws
  * them. Ctrl+click in the frame comes back here to open the rule in Filter Output.
  */
-let frame: HTMLIFrameElement | null = null;
-let frameReady = false;
-let pending: unknown = null;
-let ruleOf = new Map<string, number>();
-
-function post(msg: unknown) {
-  if (frame?.isConnected && frameReady && frame.contentWindow) frame.contentWindow.postMessage(msg, location.origin);
-  else pending = msg;
+/** One frame of /embed/preview. The editor has two: the Preview tab and the Filter style step. */
+class Embed {
+  frame: HTMLIFrameElement | null = null;
+  ready = false;
+  pending: unknown = null;
+  ruleOf = new Map<string, number>();
+  constructor(readonly cls: string) {}
+  post(msg: unknown) {
+    if (this.frame?.isConnected && this.ready && this.frame.contentWindow) this.frame.contentWindow.postMessage(msg, location.origin);
+    else this.pending = msg;
+  }
+  /** The frame (made once, kept while it's on the page) showing these items. */
+  show(items: Item[], empty: string, alt = altHeld): HTMLIFrameElement {
+    if (!this.frame?.isConnected) {
+      this.frame = h("iframe", { class: this.cls, attrs: { src: "/embed/preview", title: "Loot preview" } }) as HTMLIFrameElement;
+      this.ready = false;
+    }
+    this.post({ type: "poe2f-preview", items: this.items(items), alt, empty });
+    return this.frame;
+  }
+  private items(list: Item[]) {
+    this.ruleOf = new Map();
+    return list.map((it, i) => {
+      const res = evaluate(S.out.nodes, it);
+      const key = `${i}-${it.baseType}`;
+      if (res.decided !== null) this.ruleOf.set(key, res.decided);
+      const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
+      return {
+        key,
+        text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
+        look: res.style,
+        rarity: rarityOf(it),
+        info: { subtitle: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}`, rule: ruleWords(b) },
+      };
+    });
+  }
 }
+const mainEmbed = new Embed("pv-frame");
+const lookEmbed = new Embed("pv-frame look-frame");
+const EMBEDS = [mainEmbed, lookEmbed];
 
 window.addEventListener("message", (e) => {
-  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
+  if (e.origin !== location.origin) return;
+  const em = EMBEDS.find((x) => x.frame && e.source === x.frame.contentWindow);
+  if (!em || !em.frame) return;
   const d = e.data as { type?: string; height?: number; key?: string };
   if (d.type === "poe2f-ready") {
-    frameReady = true;
-    if (pending) { const m = pending; pending = null; post(m); }
-  } else if (d.type === "poe2f-height" && d.height) frame.style.height = `${Math.min(2000, d.height)}px`;
+    em.ready = true;
+    if (em.pending) { const m = em.pending; em.pending = null; em.post(m); }
+  } else if (d.type === "poe2f-height" && d.height) em.frame.style.height = `${Math.min(2000, d.height)}px`;
   else if (d.type === "poe2f-rule" && d.key) {
-    const i = ruleOf.get(d.key);
+    const i = em.ruleOf.get(d.key);
     if (i !== undefined) showLine(S.out.lineOf[i]);
   } else if (d.type === "poe2f-pick" && d.key) {
-    editPicked(d.key);
+    editPicked(em, d.key);
   }
 });
 
 const rarityOf = (it: Item) => (/Currency/.test(it.class) ? "Currency" : /Gem/.test(it.class) ? "Gem" : it.rarity);
 
-function sceneItems() {
-  ruleOf = new Map();
-  return shownItems().map((it, i) => {
-    const res = evaluate(S.out.nodes, it);
-    const key = `${i}-${it.baseType}`;
-    if (res.decided !== null) ruleOf.set(key, res.decided);
-    const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
-    return {
-      key,
-      text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
-      look: res.style,
-      rarity: rarityOf(it),
-      info: { subtitle: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}`, rule: ruleWords(b) },
-    };
-  });
+function scene(): HTMLElement {
+  return mainEmbed.show(shownItems(), "Nothing to show: turn on Drop Tiers, Random Loot or your Item Library on the left.");
 }
 
-function scene(): HTMLElement {
-  if (!frame?.isConnected) {
-    frame = h("iframe", { class: "pv-frame", attrs: { src: "/embed/preview", title: "Loot preview" } }) as HTMLIFrameElement;
-    frameReady = false;
+/*
+ * The Filter style step's drop: the same scene as the home page, one area's worth of loot (the
+ * best currency and uniques, some gold and a random pile), run through the filter with the
+ * chosen look. "New drop" rolls the pile again.
+ */
+let lookPile: Item[] | null = null;
+export function lookScene(reroll = false): HTMLElement {
+  if (reroll || !lookPile) {
+    const keep = o;
+    o = { ...o, size: 36, areaLevel: "80", identified: false };
+    lookPile = [...tierExamples("currency").slice(0, 6), ...tierExamples("uniques").slice(0, 3), ...tierExamples("gold").slice(0, 2), ...randomPile()];
+    o = keep;
   }
-  post({ type: "poe2f-preview", items: sceneItems(), alt: altHeld, empty: "Nothing to show: turn on Drop Tiers, Random Loot or your Item Library on the left." });
-  return frame;
+  return lookEmbed.show(lookPile, "Loading the drop…");
 }
 
 // ---------- click a drop: edit the rule that shows it ----------
 
-function editPicked(key: string): void {
-  const i = ruleOf.get(key);
+function editPicked(em: Embed, key: string): void {
+  const i = em.ruleOf.get(key);
   const name = key.replace(/^\d+-/, "");
   if (i === undefined) {
     toast(`No rule matches ${name}: the game shows it plainly. Add a custom rule to style it.`);
@@ -325,7 +352,7 @@ export function renderPreview(root: HTMLElement): void {
     check("Use item level as area level", "itemLevelAsArea", root),
     h("span", { class: "muted small", text: "Scene, beams, minimap and sounds: options under the scene. Ctrl+click a label to open its rule." }));
 
-  if (frame?.isConnected && root.contains(frame)) {
+  if (mainEmbed.frame?.isConnected && root.contains(mainEmbed.frame)) {
     root.querySelector(".pv-side")?.replaceWith(side);
     root.querySelector(".pv-options")?.replaceWith(options);
     scene();
@@ -345,6 +372,7 @@ function bindAlt() {
   const set = (v: boolean) => {
     if (altHeld === v || !document.querySelector(".pv-frame")) return;
     altHeld = v;
+    if (lookEmbed.frame?.isConnected && lookPile) lookEmbed.show(lookPile, "", v);
     const root = document.querySelector<HTMLElement>("#view");
     if (root && location.hash.startsWith("#preview")) renderPreview(root);
   };

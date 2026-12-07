@@ -157,7 +157,7 @@ export function renderGallery(root: HTMLElement, openId?: string, embedded = fal
 
   clear(root, h("div", { class: "gallery" },
     h("div", { class: "row" },
-      h("h3", { text: kind === "skin" ? "Skin gallery" : "Filter gallery" }),
+      h("h3", { text: kind === "skin" ? "Shared skins" : "Shared filters" }),
       h("span", { class: "grow" }),
       h("button", { class: "primary", text: "Publish my filter", onclick: publishDialog })),
     h("p", { class: "explain", text: kind === "skin"
