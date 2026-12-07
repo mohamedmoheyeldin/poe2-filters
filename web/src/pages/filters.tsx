@@ -47,6 +47,8 @@ export default function Filters() {
   }, [JSON.stringify(q)]);
 
   const cls = q.class ?? "";
+  const narrowed = ["class", "ascendancy", "purpose", "strictness"].filter((k) => q[k]).length + (q.sort && q.sort !== "top" ? 1 : 0);
+  const [more, setMore] = useState(false);
   return (
     <SiteShell active="/filters">
       <PageHeader
@@ -70,7 +72,7 @@ export default function Filters() {
           <Button type="submit" color="secondary" iconLeading={FilterLines}>Search</Button>
         </form>
         <Panel>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Where from">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible md:pb-0 [&>*]:shrink-0" role="group" aria-label="Where from">
             {[["", "All"], ["neversink", "From NeverSink"], ["poe2filters", "By poe2filters.com"], ["community", "Shared by players"]].map(([v, l]) => (
               <Button key={v || "all"} size="md" color={(q.source ?? "") === v ? "primary" : "secondary"} onClick={() => update({ source: v })} aria-pressed={(q.source ?? "") === v}>{l}</Button>
             ))}
@@ -79,7 +81,12 @@ export default function Filters() {
               <Button key={v} size="md" color={(q.kind ?? "filter") === v ? "primary" : "secondary"} onClick={() => update({ kind: v === "filter" ? "" : v })} aria-pressed={(q.kind ?? "filter") === v}>{l}</Button>
             ))}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <button type="button" aria-expanded={more} aria-controls="filter-options" onClick={() => setMore(!more)}
+            className="flex items-center justify-between rounded-lg border border-secondary px-3 py-2 text-md text-secondary outline-focus-ring focus-visible:outline-2 md:hidden">
+            <span>More options{narrowed ? ` (${narrowed} set)` : ""}</span>
+            <span aria-hidden>{more ? "▴" : "▾"}</span>
+          </button>
+          <div id="filter-options" className={`${more ? "grid" : "hidden"} gap-3 sm:grid-cols-2 md:grid xl:grid-cols-5`}>
             <NativeSelect label="Class" value={cls} onChange={(e) => update({ class: e.target.value, ascendancy: "" })} options={[{ label: "All classes", value: "" }, ...Object.keys(CLASSES).map((c) => ({ label: c, value: c }))]} />
             <NativeSelect label="Ascendancy" disabled={!cls} value={q.ascendancy ?? ""} onChange={(e) => update({ ascendancy: e.target.value })} options={[{ label: "Any", value: "" }, ...(CLASSES[cls] ?? []).map((a) => ({ label: a, value: a }))]} />
             <NativeSelect label="Purpose" value={q.purpose ?? ""} onChange={(e) => update({ purpose: e.target.value })} options={[{ label: "Any purpose", value: "" }, ...Object.entries(PURPOSES).map(([v, l]) => ({ label: l, value: v }))]} />
@@ -96,7 +103,7 @@ export default function Filters() {
             <div><Button size="md" color="secondary" onClick={() => update({})}>Try again</Button></div>
           </Panel>
         )}
-        <div className="flex flex-col gap-4" aria-busy={state.status === "loading"}>
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3" aria-busy={state.status === "loading"}>
           {state.status === "loading" && Array.from({ length: 8 }, (_, i) => <FilterCardSkeleton key={i} />)}
           {state.status === "ready" && state.items.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} onDownload={() => (location.href = `/download/filter/${f.id}`)} />)}
         </div>

@@ -32,7 +32,7 @@ export default function Charts() {
         {!data && !err ? (
           <div className="flex flex-col gap-4">{[0, 1].map((i) => <div key={i} className="h-64 animate-pulse rounded-xl bg-secondary" />)}</div>
         ) : data && (
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
             <TierListBoard title="Top 10 overall" items={c.top ?? []} hrefOf={filterHref} />
             <TierListBoard title="Trending this week" items={c.trending ?? []} hrefOf={filterHref} />
           </div>
@@ -49,10 +49,10 @@ export default function Charts() {
             </Tabs>
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {tab === "class"
-              ? CLASS_NAMES.map((k) => <TierListBoard key={k} title={k} items={c[`class:${k}`] ?? []} hrefOf={filterHref} />)
-              : Object.entries(PURPOSES).map(([k, l]) => <TierListBoard key={k} title={l} items={c[`purpose:${k}`] ?? []} hrefOf={filterHref} />)}
+              ? CLASS_NAMES.map((k) => <TierListBoard key={k} title={k} items={c[`class:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)
+              : Object.entries(PURPOSES).map(([k, l]) => <TierListBoard key={k} title={l} items={c[`purpose:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)}
           </div>
           {data.updatedAt && <p className="text-sm text-tertiary">Last updated {new Date(data.updatedAt * 1000).toLocaleString()}.</p>}
         </Section>

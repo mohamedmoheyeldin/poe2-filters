@@ -19,18 +19,11 @@ const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [
   [/^\/terms(\.html)?\/?$/, lazy(() => import("./pages/terms"))],
   [/^\/embed\/preview\/?$/, lazy(() => import("./pages/embed-preview"))],
 ];
+const NotFound = lazy(() => import("./pages/not-found"));
 
 function App() {
   const path = location.pathname;
-  const Page = routes.find(([re]) => re.test(path))?.[1];
-  if (!Page) {
-    return (
-      <main className="mx-auto max-w-xl px-6 py-24 text-center">
-        <h1 className="font-display text-display-sm text-primary">Page not found</h1>
-        <p className="mt-2 text-tertiary">This page doesn't exist. <a className="text-brand-secondary underline" href="/">Go to the home page</a>.</p>
-      </main>
-    );
-  }
+  const Page = routes.find(([re]) => re.test(path))?.[1] ?? NotFound;
   return (
     <Suspense fallback={<p className="p-10 text-center text-tertiary">Loading…</p>}>
       <Page />
