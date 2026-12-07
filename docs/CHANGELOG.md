@@ -8,6 +8,10 @@ What changed for players. Newest first.
 - The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
 - The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses NeverSink's own tiers).
 
+## 2026-12-07: clearer look family names
+
+- "App and editor themes" is now "Famous colour themes", "Signature" is "Our signature looks" and "Game moods" is "Game genre moods", in the editor and on Find filters.
+
 ## 2026-12-07: more control over what the game really draws
 
 - Every label colour can now be see-through, not just the background: text and border opacity sliders in the editor.
