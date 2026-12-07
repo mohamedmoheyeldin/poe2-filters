@@ -12,7 +12,7 @@
 import { DEFAULT_FILTER_VERSION, neverSinkField, neverSinkHeaderEnd, NEVERSINK_MIT, oneLine, SITE, type FilterMeta } from "./header";
 import type { Node } from "./parse";
 import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
-import { templateById, type LookOptions } from "./template";
+import { ALERT_KEYS, soundPackById, templateById, type LookOptions } from "./template";
 import { pricesLabel, type PriceSheet } from "./prices";
 
 export const BAR = "#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
@@ -170,7 +170,8 @@ export function originalHeader(h: HeaderInfo): Node[] {
   const type = neverSinkField(h.nsHeader, "TYPE");
   const style = neverSinkField(h.nsHeader, "STYLE") || "DEFAULT";
   const nsVersion = neverSinkField(h.nsHeader, "VERSION");
-  const extras = [h.look?.minimal ? "minimal" : "", h.look?.sounds && h.look.sounds !== "normal" ? `${h.look.sounds} sounds` : ""].filter(Boolean).join(", ");
+  const pack = soundPackById(h.look?.pack);
+  const extras = [h.look?.minimal ? "minimal" : "", h.look?.sounds && h.look.sounds !== "normal" ? `${h.look.sounds} sounds` : "", pack ? `${pack.name} sounds` : "", h.look?.alerts && Object.keys(h.look.alerts).length ? "own alert picks" : ""].filter(Boolean).join(", ");
   const lines = [
     BAR,
     "#::",
@@ -182,7 +183,7 @@ export function originalHeader(h: HeaderInfo): Node[] {
     `#  filter ......... ${title}`,
     `#  version ........ ${version}`,
     `#  made by ........ poe2filters.com${coauthor ? ` with ${coauthor}` : ""}`,
-    `#  look ........... ${t.name}${extras ? ` (${extras})` : ""}, an original poe2filters.com look [look:${t.id}${h.look?.minimal ? "+minimal" : ""}${h.look?.sounds && h.look.sounds !== "normal" ? `+${h.look.sounds}` : ""}]`,
+    `#  look ........... ${t.name}${extras ? ` (${extras})` : ""}, an original poe2filters.com look [look:${lookMarker(h.look)}]`,
     ...(type ? [`#  strictness ..... ${strictnessName(type)}`] : []),
     ...(h.prices ? [`#  currency ....... sorted by live trade prices (the price source, ${oneLine(pricesLabel(h.prices), 60)})`] : []),
     `#  item tiers ..... NeverSink's loot filter${nsVersion ? ` ${oneLine(nsVersion, 20)}` : ""} (MIT licence, see CREDITS at the end)`,
@@ -217,7 +218,7 @@ export function credits(h: HeaderInfo): Node[] {
     BAR,
     "#",
     `#  Look, label sizes, beams, map icons, sounds and file layout: poe2filters.com`,
-    `#  (the ${t.name} look).`,
+    `#  (the ${t.name} look).${t.credit ? ` ${t.credit}` : ""}`,
     "#",
     ...(h.prices ? ["#  Currency, omens, essences, fragments, runes and soul cores are re-sorted by trade prices", "#  from the price source ().", "#"] : []),
     `#  Item tiers and the rules that find items come from NeverSink's Indepth Loot Filter`,
@@ -228,14 +229,31 @@ export function credits(h: HeaderInfo): Node[] {
   ].map(raw);
 }
 
+/** "ember+minimal+quiet+pack=bykind+S=6+currency=none": the look and its options, in the header. */
+function lookMarker(o: LookOptions | undefined): string {
+  const t = templateById(o?.id)!;
+  const parts = [t.id];
+  if (o?.minimal) parts.push("minimal");
+  if (o?.sounds && o.sounds !== "normal") parts.push(o.sounds);
+  if (o?.pack) parts.push(`pack=${o.pack}`);
+  for (const [k, v] of Object.entries(o?.alerts ?? {})) if (v) parts.push(`${k}=${v}`);
+  return parts.join("+");
+}
+
 /** The look a filter's header names ("[look:ember+minimal]"), for imports. */
 export function detectLook(text: string): LookOptions | null {
-  const m = /\[look:([a-z]+)((?:\+[a-z]+)*)\]/.exec(text.slice(0, 6000));
+  const m = /\[look:([a-z]+)((?:\+[A-Za-z]+(?:=[a-z0-9]+)?)*)\]/.exec(text.slice(0, 6000));
   if (!m || !templateById(m[1]) || templateById(m[1])!.id !== m[1]) return null;
   const extras = m[2].split("+").filter(Boolean);
   const o: LookOptions = { id: m[1] };
   if (extras.includes("minimal")) o.minimal = true;
   if (extras.includes("quiet")) o.sounds = "quiet";
   if (extras.includes("loud")) o.sounds = "loud";
+  for (const e of extras) {
+    const [k, v] = e.split("=");
+    if (v === undefined) continue;
+    if (k === "pack") { if (soundPackById(v)) o.pack = v; }
+    else if ((ALERT_KEYS as readonly string[]).includes(k) && /^(none|[1-9]|1[0-6])$/.test(v)) (o.alerts ??= {})[k as (typeof ALERT_KEYS)[number]] = v;
+  }
   return o;
 }

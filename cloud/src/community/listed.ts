@@ -97,8 +97,8 @@ export function starters(): Starter[] {
   // 1. Every look at every common strictness.
   for (const t of TEMPLATES) {
     // The signature look at every strictness, the first looks at the five common ones, newer
-    // looks at the three most players use (campaign, maps, late maps).
-    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : [1, 3, 4];
+    // looks at the three most players use (campaign, maps, late maps), app-style themes at Strict.
+    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" ? [3] : [1, 3, 4];
     for (const level of levels) {
       out.push({
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
