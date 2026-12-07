@@ -531,6 +531,14 @@ function setupTitlebar() {
 }
 
 setupTitlebar();
+$("contact-link").addEventListener("click", (e) => {
+  e.preventDefault(); // open the mail app, not a page inside the app window
+  invoke("open_contact_email").catch(() => {});
+});
+$("site-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  invoke("cloud_open_website").catch(() => {});
+});
 $("source-link").addEventListener("click", (e) => {
   e.preventDefault(); // open in the browser, not inside the app window
   invoke("open_filter_source").catch(() => {});

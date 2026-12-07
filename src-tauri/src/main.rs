@@ -51,7 +51,8 @@ fn main() {
             cloud_disconnect,
             cloud_open_dashboard,
             cloud_open_website,
-            open_filter_source
+            open_filter_source,
+            open_contact_email
         ])
         .setup(|_app| {
             // First start: save the defaults (nothing runs automatically until the
@@ -505,6 +506,12 @@ async fn cloud_disconnect(app: tauri::AppHandle) -> Result<CloudView, String> {
         let _ = app.autolaunch().disable();
     }
     blocking(cloud_view_now).await
+}
+
+/// Write to contact@poe2filters.com with the system's mail app.
+#[tauri::command]
+fn open_contact_email() -> Result<(), String> {
+    open_url("mailto:contact@poe2filters.com?subject=PoE2%20Filters")
 }
 
 /// Open NeverSink's filter repository (where today's filters come from) in the browser.

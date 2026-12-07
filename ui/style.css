@@ -365,3 +365,5 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .source-note a { color: var(--gold); }
 /* the same sample label everywhere (Filter Style and the in-game tiles) */
 .styles .tile .sample, .styles.ingame .tile .sample { font-size: 12px; padding: 1px 7px; border-width: 1px; }
+
+.about a { color: var(--gold); }
