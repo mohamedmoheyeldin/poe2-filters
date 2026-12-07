@@ -56,7 +56,9 @@ export default function Filters() {
         title="Filters"
         lead="Every NeverSink filter, custom filters made by poe2filters.com for each class and way of playing, and filters shared by players. All kept up to date automatically, and every one shows exactly what it changes."
         actions={<Button size="lg" href="/editor">Make your own</Button>}
-      />
+      >
+        <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
+      </PageHeader>
       <Section title="Find a filter" lead="Search by name, author, build tag or item, then narrow it down by class, purpose and strictness.">
         <form
           className="flex flex-col gap-3 md:flex-row md:items-end"

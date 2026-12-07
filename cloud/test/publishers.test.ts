@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { latestCatalog } from "../src/github/release";
-import { cleanName } from "../src/community/publishers";
+import { cleanBio, cleanLinks, cleanName } from "../src/community/publishers";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
 import { codeHash } from "../src/util/beta";
@@ -107,6 +107,25 @@ describe("publisher keys", () => {
     expect((await request(w, "/api/publishers/me", as(a))).status).toBe(401);
     expect((await request(w, `/api/filters/${m.id}`, as(a2, { method: "DELETE" }))).status).toBe(200);
     expect((await request(w, `/api/filters/${m.id}`)).status).toBe(404);
+  });
+
+  it("profile: bio and https links, cleaned, shown on the public page", async () => {
+    expect(cleanBio("Hi\r\nthere\u0007")).toEqual({ bio: "Hi\nthere" });
+    expect(cleanBio("x".repeat(281))).toHaveProperty("error");
+    expect(cleanLinks(["twitch.tv/ziggy", "https://youtube.com/@z", "https://youtube.com/@z"])).toEqual({ links: ["https://twitch.tv/ziggy", "https://youtube.com/@z"] });
+    expect(cleanLinks(["javascript:alert(1)"])).toHaveProperty("error");
+    expect(cleanLinks(["http://plain.example"])).toHaveProperty("error");
+    expect(cleanLinks(["https://user:pw@x.example"])).toHaveProperty("error");
+    expect(cleanLinks(["a.io", "b.io", "c.io", "d.io"])).toHaveProperty("error");
+    const w = await ready();
+    const { key, publisher } = await j(await make(w, "Ziggy"));
+    expect(publisher).toMatchObject({ bio: "", links: [] });
+    const res = await request(w, "/api/publishers/me", as(key, { method: "PATCH", body: JSON.stringify({ bio: "Bow filters.", links: ["twitch.tv/ziggy"] }) }));
+    expect(res.status).toBe(200);
+    expect((await j(res)).publisher).toMatchObject({ displayName: "Ziggy", bio: "Bow filters.", links: ["https://twitch.tv/ziggy"] });
+    expect((await request(w, "/api/publishers/me", as(key, { method: "PATCH", body: JSON.stringify({ links: ["ftp://x.io"] }) }))).status).toBe(400);
+    const page = await j(await request(w, `/api/publishers/${publisher.id}`));
+    expect(page.publisher).toMatchObject({ bio: "Bow filters.", links: ["https://twitch.tv/ziggy"] });
   });
 
   it("rating and reporting need no account: one rating per person", async () => {

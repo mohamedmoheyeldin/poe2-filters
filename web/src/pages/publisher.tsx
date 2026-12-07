@@ -1,8 +1,8 @@
-/** /p/<id>: a creator page: avatar, "Name #tag", and their published filters. */
+/** /p/<id>: a creator page: avatar, "Name #tag", bio, links, numbers, and their published filters. */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
-import { PublisherAvatar } from "@/components/poe2/publisher";
+import { PublisherAvatar, PublisherLinks, StatPlates } from "@/components/poe2/publisher";
 import { PageHeader, Section, SiteShell } from "@/components/site-shell";
 import { EmptyPanel, Skeleton } from "@/components/poe2/states";
 import { api, filterHref } from "@/lib/api";
@@ -28,7 +28,10 @@ export default function PublisherPage() {
       </SiteShell>
     );
   }
-  const count = data ? `${data.filters.length} ${data.filters.length === 1 ? "filter" : "filters"}` : "";
+  const fs = data?.filters ?? [];
+  const downloads = fs.reduce((n, f) => n + f.downloads, 0);
+  const votes = fs.reduce((n, f) => n + (f.rating ? f.ratingCount : 0), 0);
+  const avg = votes ? fs.reduce((n, f) => n + (f.rating ?? 0) * (f.rating ? f.ratingCount : 0), 0) / votes : null;
   return (
     <SiteShell active="/filters">
       {data ? (
@@ -36,10 +39,22 @@ export default function PublisherPage() {
           back={{ href: "/filters", label: "Community filters" }}
           kicker="Filter maker"
           title={<span className="flex flex-wrap items-center gap-x-5 gap-y-3"><PublisherAvatar avatar={data.publisher.avatar} seed={data.publisher.id} size={72} /><span>{data.publisher.displayName} <span className="text-tertiary">#{data.publisher.tag}</span></span></span>}
-          lead={`Publishing since ${new Date(data.publisher.since * 1000).toLocaleDateString()} · ${count}`}
-        />
+          lead={data.publisher.bio ? <span className="whitespace-pre-line">{data.publisher.bio}</span> : `Publishing filters on poe2filters.com since ${new Date(data.publisher.since * 1000).toLocaleDateString()}.`}
+        >
+          <PublisherLinks links={data.publisher.links} />
+        </PageHeader>
       ) : (
         <div className="w-full border-b border-secondary px-4 py-12 md:px-8"><Skeleton className="h-28" label="Loading the profile" /></div>
+      )}
+      {data && (
+        <Section label="Numbers">
+          <StatPlates items={[
+            { label: "Filters", value: fs.length.toLocaleString() },
+            { label: "Downloads", value: downloads.toLocaleString() },
+            { label: "Average rating", value: avg ? <span className="flex items-baseline gap-2">{avg.toFixed(1)}<span className="text-sm text-tertiary">from {votes.toLocaleString()}</span></span> : <span className="text-tertiary">None yet</span> },
+            { label: "Publishing since", value: new Date(data.publisher.since * 1000).toLocaleDateString(undefined, { month: "short", year: "numeric" }) },
+          ]} />
+        </Section>
       )}
       <Section last title="Published filters" lead={data ? `Everything ${data.publisher.displayName} has shared here.` : "Loading…"}>
         <div className="flex flex-col gap-4" aria-busy={!data}>
