@@ -1,9 +1,9 @@
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
-import { filterCap, getMeta } from "../db/meta";
+import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
 import { latestCatalog } from "../github/release";
-import { deleteAccount, sendAll } from "../sync/scheduler";
+import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
@@ -23,7 +23,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
 
   // Public routes
   if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
-  if (route === "GET /api/catalog") return catalogRoute(env);
+  if (route === "GET /api/catalog") return catalogRoute(env, deps);
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
 
   const auth = await authenticate(req, env, deps);
@@ -52,9 +52,19 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   return apiError(404, "not_found", "Not found");
 }
 
-async function catalogRoute(env: Env): Promise<Response> {
+/** No release stored yet (fresh deploy): fetch it now instead of waiting for the cron. */
+const KICK_GAP_S = 120;
+
+async function catalogRoute(env: Env, deps: Deps): Promise<Response> {
   const c = await latestCatalog(env);
-  if (!c) return json({ sha: null, filters: [] });
+  if (!c) {
+    const last = Number((await getMeta(env, "release_kick_at")) || 0);
+    if (deps.waitUntil && nowSec(deps) - last > KICK_GAP_S) {
+      await setMeta(env, "release_kick_at", String(nowSec(deps)));
+      deps.waitUntil(releaseCheck(env, deps).catch((e) => log("release_kick_failed", { error: String(e) })));
+    }
+    return json({ sha: null, filters: [] });
+  }
   return json({
     sha: c.sha,
     filters: c.entries.map((e) => ({ key: e.key, strictness: e.strictness, level: e.level, style: e.style, default_name: e.default_name })),

@@ -46,6 +46,8 @@ export interface Deps {
   /** Current time in milliseconds. */
   now: () => number;
   sleep: (ms: number) => Promise<void>;
+  /** Keep the Worker alive for background work after the response (ctx.waitUntil). */
+  waitUntil?: (p: Promise<unknown>) => void;
 }
 
 export const realDeps = (): Deps => ({

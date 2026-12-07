@@ -111,8 +111,8 @@ export function wire(env: Env, deps: Deps = realDeps()): { env: Env; deps: Deps 
 }
 
 export default {
-  fetch(req, env, _ctx) {
-    const w = wire(env);
+  fetch(req, env, ctx) {
+    const w = wire(env, { ...realDeps(), waitUntil: (p) => ctx.waitUntil(p) });
     return handleFetch(req, w.env, w.deps);
   },
   async scheduled(controller, env, _ctx) {
