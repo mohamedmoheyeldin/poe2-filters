@@ -31,7 +31,7 @@
     {
       "binding": "DB",
       "database_name": "poe2fu-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c319ebcb-3e03-40b3-9a96-3e5efdfb5c16",
       "migrations_dir": "migrations"
     }
   ],
@@ -79,7 +79,7 @@
         {
           "binding": "DB",
           "database_name": "poe2fu-db-staging",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "46b6ddb7-0c9e-438a-a8c8-2e149dca3479",
           "migrations_dir": "migrations"
         }
       ],
