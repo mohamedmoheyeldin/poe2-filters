@@ -63,6 +63,12 @@ export function neverSinkHeaderEnd(nodes: Node[]): number {
 export const neverSinkField = (head: string, key: string) => new RegExp(`^#\\s*${key}:\\s*(.+)$`, "m").exec(head)?.[1].trim() ?? "";
 
 /** Replace NeverSink's header with ours. Returns the nodes unchanged if the header isn't his. */
+/** "Original filter by NeverSink, customized by Exile with poe2filters.com": NeverSink's look, with any edits. */
+export function customizedLine(coauthor?: string | null): string {
+  const who = oneLine(coauthor ?? "", 40);
+  return `Original filter by NeverSink, customized ${who ? `by ${who} ` : ""}with poe2filters.com`;
+}
+
 export function brandHeader(nodes: Node[], name: string | undefined, meta: FilterMeta = {}): Node[] {
   const end = neverSinkHeaderEnd(nodes);
   if (end < 0) return nodes;
@@ -74,15 +80,15 @@ export function brandHeader(nodes: Node[], name: string | undefined, meta: Filte
   const nsVersion = neverSinkField(old, "VERSION");
   const lines = [
     LINE,
-    `# ${title} - Path of Exile 2 loot filter, made with PoE2 Filters`,
+    `# ${title} - Path of Exile 2 loot filter`,
+    `# ${customizedLine(coauthor)}`,
     LINE,
     `# NAME:       ${title}`,
     `# VERSION:    ${version}`,
-    `# AUTHOR:     PoE2 Filters (${SITE})`,
-    ...(coauthor ? [`# CO-AUTHOR:  ${coauthor}`] : []),
+    `# ORIGINAL:   NeverSink's Indepth Loot Filter${nsVersion ? ` ${nsVersion}` : ""}, by NeverSink (MIT licence, see the end of this header)`,
+    `# CUSTOMIZED: ${coauthor ? `by ${coauthor} ` : ""}with poe2filters.com (${SITE})`,
     `# TYPE:       ${neverSinkField(old, "TYPE")}`,
     `# STYLE:      ${neverSinkField(old, "STYLE")}`,
-    `# BASED ON:   NeverSink's Indepth Loot Filter${nsVersion ? ` ${nsVersion}` : ""} (see the end of this header)`,
     ...(description ? ["#", `# ${description}`] : []),
     "#",
     SUB,

@@ -9,6 +9,7 @@ import { blockDistance, fingerprint, newBlocks } from "../filter/fingerprint";
 import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
+import { customizedLine } from "../filter/header";
 import { latestPrices } from "../prices/ninja";
 import type { PriceSheet } from "../filter/prices";
 import { detectLook } from "../filter/layout";
@@ -392,7 +393,7 @@ export const rowLists = { list, unlist };
 /** What a filter's credit says: honest about what is ours and what is NeverSink's. */
 export function licenseLine(recipe: Recipe | undefined): string {
   if (!recipe) return "Shared on poe2filters.com.";
-  if (!isOriginalLook(recipe.look)) return "Based on NeverSink's filter (credit NeverSink). Shared on poe2filters.com.";
+  if (!isOriginalLook(recipe.look)) return `${customizedLine(recipe.meta?.coauthor)}.`;
   return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT licence).`;
 }
 

@@ -39,8 +39,9 @@ describe("recipe", () => {
     const head = out.slice(0, out.indexOf("\n\n"));
     expect(head).toMatch(/^# NAME:\s+Ranger league start$/m);
     expect(head).toMatch(/^# VERSION:\s+0\.1\.0$/m);
-    expect(head).toMatch(/^# AUTHOR:\s+PoE2 Filters \(https:\/\/poe2filters\.com\)$/m);
-    expect(head).toMatch(/^# CO-AUTHOR:\s+Exile#1234$/m);
+    expect(head).toMatch(/^# Original filter by NeverSink, customized by Exile#1234 with poe2filters\.com$/m);
+    expect(head).toMatch(/^# ORIGINAL:\s+NeverSink's Indepth Loot Filter.*by NeverSink/m);
+    expect(head).toMatch(/^# CUSTOMIZED: by Exile#1234 with poe2filters\.com \(https:\/\/poe2filters\.com\)$/m);
     expect(head).toMatch(/^# CUSTOMIZE THIS FILTER ON:\s+https:\/\/poe2filters\.com\/editor$/m);
     expect(head).not.toMatch(/AUTHOR:\s+NeverSink|another tool|patreon/i);
     expect(head).toContain("# Copyright (c) 2026 NeverSink");
