@@ -45,7 +45,7 @@ const LOOK_NAME: Record<string, string> = Object.fromEntries(LOOKS.map((l) => [l
 const MOODS: [string, string][] = [
   ["dark", "Dark"], ["bright", "Bright"], ["vivid", "Neon and vivid"], ["natural", "Earthy"], ["quiet", "Calm and quiet"], ["loud", "Loud and bold"],
   ["accessible", "Easy to see"], ["colour-blind", "Colour-blind safe"], ["high-contrast", "High contrast"], ["large labels", "Big labels"],
-  ["minimal", "Minimal"], ["warm", "Warm"], ["cool", "Cool"], ["apps", "App themes"],
+  ["minimal", "Minimal"], ["warm", "Warm"], ["cool", "Cool"], ["apps", "Famous themes"], ["games", "Game genres"],
 ].filter(([m]) => FAMILIES.some((f) => f.id === m) || TEMPLATES.some((t) => t.tags.includes(m))) as [string, string][];
 const MOOD_NAME = Object.fromEntries(MOODS);
 const LOUDNESS: PickOption[] = [{ value: "off", label: "No sounds" }, { value: "quiet", label: "Quiet" }, { value: "normal", label: "Normal" }, { value: "loud", label: "Loud" }];

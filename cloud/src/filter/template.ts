@@ -147,7 +147,7 @@ export interface TemplateLook {
 
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
-  { id: "signature", name: "Signature", text: "The poe2filters.com house looks." },
+  { id: "signature", name: "Our signature looks", text: "The poe2filters.com house looks." },
   { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes (red-green and blue-yellow), no-colour Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
@@ -155,8 +155,8 @@ export const FAMILIES = [
   { id: "vivid", name: "Vivid and neon", text: "Saturated colour for players who want drops to pop." },
   { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colours." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
-  { id: "apps", name: "App and editor themes", text: "Light and dark pairs inspired by the desktop, app and code-editor themes you know." },
-  { id: "games", name: "Game moods", text: "Colour moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
+  { id: "apps", name: "Famous colour themes", text: "Palettes from well-loved desktop and code-editor themes, such as Dracula, Nord, Solarized, Catppuccin and One Dark, most in light and dark." },
+  { id: "games", name: "Game genre moods", text: "Colour moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
 ] as const;
 export type Family = (typeof FAMILIES)[number]["id"];
 
@@ -410,7 +410,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     sounds: { S: ["16", 200], A: ["9", 140], B: null, byGroup: { unique: "13", map: "7", fragment: "14" } },
     sizes: [45, 42, 39, 36, 33, 31], tint: 0, tags: ["quiet", "minimal", "accessible", "colour-blind"],
   },
-  // App and editor themes: light and dark pairs, inspired by apps and code themes players know.
+  // Famous colour themes: light and dark pairs, inspired by apps and code themes players know.
   {
     id: "studiodark", name: "Studio Glass Dark", family: "apps",
     tagline: "Clean desktop greys with bright system-style accents.",
