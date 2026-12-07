@@ -317,3 +317,24 @@ main.home { max-width: min(1300px, 100%); }
 @media (max-width: 800px) { .shots { grid-template-columns: 1fr; } .shot.main { grid-row: auto; } }
 
 .source-line { color: var(--muted); margin: -6px auto 20px; font-size: 16px; }
+
+/* header download button */
+header.top nav a.nav-cta { color: #1a1206; background: linear-gradient(180deg, #f0d79a, #c8a96a); padding: 6px 16px; border: 1px solid #f6e3b0; font-family: var(--title); font-variant: small-caps; letter-spacing: .06em; font-weight: 600; }
+header.top nav a.nav-cta:hover { color: #000; background: #f6e3b0; }
+html { scroll-behavior: smooth; }
+#download, #why, #next { scroll-margin-top: 16px; }
+
+/* the letter */
+.letter { max-width: 860px; margin: 34px auto; padding: 26px 30px; border: 1px solid var(--gold-dim);
+  background: linear-gradient(180deg, rgba(40, 31, 20, .85), rgba(18, 14, 10, .9)); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.letter h2 { text-align: center; font-size: 28px; margin-bottom: 14px; }
+.letter p { font-size: 19px; line-height: 1.7; margin: 0 0 14px; }
+.letter b { color: var(--gold-hi); }
+.letter .sign { text-align: right; font-style: italic; color: var(--gold); margin-top: 18px; }
+
+/* download: recommended file */
+.dl-recommended { text-align: center; margin: 6px 0 16px; color: var(--muted); }
+.dl-recommended .btn { margin-left: 10px; }
+.dl-group.recommended { border-color: var(--gold); box-shadow: 0 0 18px rgba(230, 170, 70, .18); }
+.dl-group .btn.recommended::before { content: "★ "; }
+@media (max-width: 600px) { .letter { padding: 18px 16px; } .letter p { font-size: 17px; } .dl-recommended .btn { margin: 8px 0 0; display: block; } }
