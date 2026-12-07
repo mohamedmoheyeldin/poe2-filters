@@ -140,6 +140,7 @@ export default function FilterPage() {
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
             <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
+            <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
           </>
         }
       >

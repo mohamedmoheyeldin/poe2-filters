@@ -9,6 +9,30 @@ export interface Publisher {
   tag: string;
   avatar: string;
   verified: boolean;
+  createdAt?: number;
+  /** A few lines about them (plain text, at most 280 characters). */
+  bio?: string;
+  /** Up to three https links: a stream, a build guide, a video channel. */
+  links?: string[];
+}
+export const BIO_MAX = 280;
+export const LINKS_MAX = 3;
+
+/** "twitch.tv/ziggy" -> "Twitch": a friendly name for well-known sites, else the bare host. */
+const SITE_NAMES: Record<string, string> = {
+  "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "github.com": "GitHub", "discord.gg": "Discord",
+  "discord.com": "Discord", "x.com": "X", "twitter.com": "X", "reddit.com": "Reddit", "kick.com": "Kick",
+  "a guide": "a guide", "a guide": "a guide", "the price source": "the price source", "pathofexile.com": "pathofexile.com",
+  "bsky.app": "Bluesky", "tiktok.com": "TikTok", "patreon.com": "Patreon", "ko-fi.com": "Ko-fi",
+};
+export function linkLabel(href: string): string {
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    const known = Object.keys(SITE_NAMES).find((h) => host === h || host.endsWith(`.${h}`));
+    return known ? SITE_NAMES[known] : host;
+  } catch {
+    return href;
+  }
 }
 export interface SavedPublisher {
   key: string;
@@ -48,7 +72,8 @@ export function backupFile(v: SavedPublisher): string {
     `Key: ${v.key}`,
     "",
     "Keep this file private. Anyone with the key can publish new versions of your filters or remove them.",
-    "To use it on another browser or in the PoE2 Filters app: open poe2filters.com/publisher and choose \"Use a key I already have\".",
+    "Another browser: open poe2filters.com/publisher and choose \"Use a key I already have\", then paste the key (or this whole file).",
+    "The PoE2 Filters desktop app: paste the key into its Publisher Key panel. The app keeps it in your system keychain.",
     "If you lose it, nobody can give it back: you'd have to make a new publisher profile.",
     "",
   ].join("\n");

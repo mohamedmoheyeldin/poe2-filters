@@ -4,7 +4,7 @@
  * what to do in game once the file is there.
  */
 import { findGameFolder, GAME_FOLDER, pickRaw, useFolder } from "./folder";
-import { h, modal } from "./dom";
+import { h, modal, toast } from "./dom";
 import { icon } from "./icons";
 
 type Dir = Awaited<ReturnType<typeof pickRaw>>;
@@ -69,4 +69,28 @@ export function savedDialog(fileName: string, where: string): void {
     h("h3", { text: "Now, in game" }),
     inGameSteps(fileName),
     h("p", { class: "muted small", text: "Next time, “Save to game folder” (or Ctrl+S) overwrites the file. Press Refresh in game to load your changes." })));
+}
+
+/**
+ * Xbox and PlayStation can't open files: the filter goes onto the player's pathofexile.com
+ * account and the console reads it from there. `sync` is our one-click account sync, when on.
+ */
+export function consoleDialog(fileName: string, text: string, sync?: { label: string; run: () => void }): void {
+  const copy = h("button", { class: "primary", onclick: () => navigator.clipboard?.writeText(text).then(() => { copy.lastChild!.textContent = "Copied"; toast("Filter text copied. Paste it on pathofexile.com."); }) },
+    icon("copy"), h("span", { text: "Copy the filter text" }));
+  const link = (href: string, label: string) => h("a", { href, target: "_blank", rel: "noopener", text: label });
+  const m = modal("Use this filter on Xbox or PlayStation", h("div", { class: "gf" },
+    h("p", { text: "Consoles can't open files. Instead, you put the filter on your Path of Exile account, and the game on your console loads it from there. You need a browser on a computer, tablet or phone." }),
+    sync ? h("div", { class: "gf-sync" },
+      h("p", {}, h("b", { text: "Quickest: " }), "we can put it on your account for you and keep it updated."),
+      h("button", { text: sync.label, onclick: () => { m.close(); sync.run(); } })) : null,
+    h("h3", { text: sync ? "Or do it yourself" : "Steps" }),
+    steps(
+      ["Only once: log in on ", link("https://www.pathofexile.com/my-account", "pathofexile.com"), ", open ", path("Manage Account › Secondary Login"), " and connect your Xbox or PlayStation account."],
+      ["Copy the filter: ", copy, ` (${Math.round(text.length / 1024)} KB of text).`],
+      ["On pathofexile.com, open your account's ", path("Item Filters"), " page and create a new filter. Pick ", path("Path of Exile 2"), ", name it ", path(fileName.replace(/\.filter$/, "")), ", paste the text into the filter box and save."],
+      ["On your console, open ", path("Options › Game › Item Filter"), ", pick the filter and save."]),
+    h("p", { class: "muted small" }, "Changed something? Copy the text again and paste it over the old one on the Item Filters page. The console picks it up the next time you load an area. More help, with pictures: ",
+      h("a", { href: "/console", target: "_blank", text: "How to use it on PlayStation or Xbox" }), ".")),
+    []);
 }

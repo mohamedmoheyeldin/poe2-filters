@@ -187,17 +187,16 @@
 /* Beams: a bright core in a coloured shaft, a haze around it, a flare and ring on the ground, sparks rising. */
 .lp2-beam { position: absolute; width: 0; transform-origin: 50% 100%; pointer-events: none; mix-blend-mode: screen; }
 .lp2-beam > span { position: absolute; bottom: 0; }
-.lp2-beam-core { left: -1.5px; width: 3px; height: 100%; border-radius: 2px;
-  background: linear-gradient(to top, #fff 0%, color-mix(in srgb, var(--beam) 40%, #fff) 10%, var(--beam) 40%, color-mix(in srgb, var(--beam) 60%, transparent) 75%, transparent 100%);
-  animation: lp2-flicker 2.2s ease-in-out infinite alternate; }
-.lp2-beam-glow { left: -9px; width: 18px; height: 100%; filter: blur(5px); opacity: .85;
-  background: linear-gradient(to top, var(--beam), color-mix(in srgb, var(--beam) 55%, transparent) 45%, transparent 95%);
-  animation: lp2-flicker 3s ease-in-out infinite alternate-reverse; }
-.lp2-beam-haze { left: -40px; width: 80px; height: 100%; filter: blur(22px); opacity: .2;
-  background: linear-gradient(to top, var(--beam), color-mix(in srgb, var(--beam) 30%, transparent) 40%, transparent 85%); }
-.lp2-beam-pool { left: -55px; width: 110px; height: 34px; bottom: -17px !important; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--beam) 85%, #fff), color-mix(in srgb, var(--beam) 45%, transparent) 45%, transparent); filter: blur(2px); }
-.lp2-beam-ring { left: -22px; width: 44px; height: 14px; bottom: -7px !important; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--beam) 70%, #fff);
+.lp2-beam-core { left: -1px; width: 2px; height: 100%;
+  background: linear-gradient(to top, #fff, color-mix(in srgb, var(--beam) 35%, #fff) 20%, color-mix(in srgb, var(--beam) 70%, #fff) 70%, color-mix(in srgb, var(--beam) 60%, transparent));
+  box-shadow: 0 0 2px var(--beam), 0 0 6px var(--beam); }
+.lp2-beam-glow { left: -5px; width: 10px; height: 100%; opacity: .75;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--beam) 80%, transparent) 35%, var(--beam) 50%, color-mix(in srgb, var(--beam) 80%, transparent) 65%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 85%, rgba(0, 0, 0, .55)); mask-image: linear-gradient(to top, #000 85%, rgba(0, 0, 0, .55));
+  animation: lp2-flicker 2.6s ease-in-out infinite alternate; }
+.lp2-beam-pool { left: -34px; width: 68px; height: 18px; bottom: -9px !important; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--beam) 70%, #fff), color-mix(in srgb, var(--beam) 50%, transparent) 50%, transparent); }
+.lp2-beam-ring { left: -18px; width: 36px; height: 10px; bottom: -5px !important; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--beam) 70%, #fff);
   opacity: 0; animation: lp2-ring 2.4s ease-out infinite; }
 .lp2-beam > i { position: absolute; bottom: 0; left: -1px; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px var(--beam);
   animation: lp2-spark 3.3s linear infinite; opacity: 0; }
@@ -206,7 +205,7 @@
 .lp2-beam-in { animation: lp2-puff-in 220ms ease-out both; }
 .lp2-beam-out { animation: lp2-puff-out 160ms ease-out forwards; }
 .lp2-beam-temp { animation: lp2-puff-in 220ms ease-out both, lp2-fade 3.2s 1.2s ease-in forwards; }
-@keyframes lp2-flicker { from { opacity: .8; transform: scaleX(.85); } to { opacity: 1; transform: scaleX(1.1); } }
+@keyframes lp2-flicker { from { opacity: .6; } to { opacity: .85; } }
 @keyframes lp2-puff-in { from { transform: scaleX(2.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes lp2-puff-out { from { opacity: 1; } to { transform: scaleX(2); opacity: .12; } }
 @keyframes lp2-fade { to { opacity: 0; } }
@@ -263,7 +262,9 @@
 .medal-name.on { color: #e8c27a; }
 
 /* ---------- Preview: pile layout figure, proximity glow ---------- */
-.lp2-near .lp2-face { filter: brightness(calc(1 + var(--near) * .45)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 calc(4px + var(--near) * 22px) calc(var(--near) * 4px) var(--glow); }
+.lp2-near { transform: scale(calc(1 + var(--near) * .06)); z-index: 25; transition: transform 90ms linear, opacity var(--duration-ui) ease; }
+.lp2-near .lp2-face { filter: brightness(calc(1 + var(--near) * .6)) saturate(calc(1 + var(--near) * .3));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, calc(var(--near) * .7)), 0 0 calc(6px + var(--near) * 26px) calc(1px + var(--near) * 6px) var(--glow); }
 
 /* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */
 .story-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; width: 2px;

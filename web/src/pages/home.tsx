@@ -56,7 +56,7 @@ const CHAPTERS: Chapter[] = [
     id: "ch-updater", kicker: "Chapter one", title: "It started with an updater",
     text: <p>I play Path of Exile 2, and like most players I use NeverSink's filter. Every time it changed, I downloaded it again and copied it into the game folder by hand. So I built a small app to do that for me: pick a style and a strictness once, and it keeps the filter in your game folder up to date in the background.</p>,
     image: { src: "/img/app.png", alt: "The first PoE2 Filters desktop app: filter styles and strictness levels" },
-    action: { label: "Get the desktop app", href: "#download" },
+    action: { label: "Get the desktop app", href: "/desktop" },
   },
   {
     id: "ch-mine", kicker: "Chapter two", title: "Your changes come first",
