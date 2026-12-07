@@ -294,6 +294,33 @@ function applyStyles(nodes: Node[], styles: Recipe["styles"], report: ApplyRepor
 
 const clean = (s: string) => s.replace(/[\r\n#]/g, " ").trim();
 
+/**
+ * Keeps "Class == ..." conditions to item classes the base filter itself names. The game refuses
+ * a filter that names an item class it doesn't know, so classes that are only coming in a later
+ * game version (swords, daggers and traps before PoE2 1.0) are left out until NeverSink's filter
+ * uses them. A rule left with no class at all is left out for now (not reported as a problem: it
+ * comes back by itself when NeverSink's filter names the class).
+ */
+export function fitClasses(rules: CustomRule[] | undefined, base: string): CustomRule[] {
+  const out: CustomRule[] = [];
+  for (const r of rules ?? []) {
+    let empty = false;
+    const conds = r.conds.map((c) => {
+      const m = /^\s*Class\s*==\s*(.+)$/.exec(c);
+      if (!m) return c;
+      const names = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+      if (!names.length) return c;
+      const known = names.filter((n) => base.includes(`"${n}"`));
+      if (known.length === names.length) return c;
+      if (!known.length) empty = true;
+      return `Class == ${known.map((n) => `"${n}"`).join(" ")}`;
+    });
+    if (empty) continue;
+    out.push({ ...r, conds });
+  }
+  return out;
+}
+
 export function ruleNodes(rules: CustomRule[] | undefined, ours = false): Node[] {
   const on = (rules ?? []).filter((r) => r.on);
   if (!on.length) return [];
@@ -349,7 +376,7 @@ const freeText = (t: string | undefined, title: string): Node[] =>
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
-  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, ctx.prices ?? null);
+  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, ctx.prices ?? null, base);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -358,14 +385,14 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: Ap
 
   nodes = brandHeader(nodes, name, recipe.meta);
   const at = firstRuleIndex(nodes);
-  nodes = [...nodes.slice(0, at), ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules), ...nodes.slice(at)];
+  nodes = [...nodes.slice(0, at), ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(fitClasses(recipe.rules, base)), ...nodes.slice(at)];
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
   return { text: serialize(nodes), report };
 }
 
 /** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
-function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, all: PriceSheet | null): { text: string; report: ApplyReport } {
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, all: PriceSheet | null, base: string): { text: string; report: ApplyReport } {
   // The league's prices, or Hardcore's when the filter asks for them.
   const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
@@ -386,7 +413,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
   const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
-  const rules = ruleNodes(recipe.rules, true);
+  const rules = ruleNodes(fitClasses(recipe.rules, base), true);
   // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
   houseFormat(nodes);
   houseFormat(rules);

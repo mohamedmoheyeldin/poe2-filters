@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
-import { isPriceSheet, type PriceSheet } from "@filter/prices";
+import { freshSheet, isPriceSheet, type PriceSheet } from "@filter/prices";
 import { summaryFromRecipe } from "@filter/summary";
 import type { DiffLine } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
@@ -60,7 +60,7 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
     fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : null)).then(setBase).catch(() => setBase(null));
     fetch("/api/prices", { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : null)).then((p) => setPrices(isPriceSheet(p) ? p : null)).catch(() => setPrices(null));
+      .then((r) => (r.ok ? r.json() : null)).then((p) => setPrices(isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null)).catch(() => setPrices(null));
   }, [pub?.key]);
 
   const changes = useMemo(() => {

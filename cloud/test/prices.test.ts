@@ -81,7 +81,7 @@ describe("live currency tiers", () => {
     expect(await refreshPrices(w.env, w.deps)).toBe(false); // not again within the hour
     const p = (await latestPrices(w.env))!;
     expect(p.league).toBe("Test League");
-    expect(p.items["Chaos Orb"]).toEqual({ div: 0.08, vol: 50 });
+    expect(p.items["Chaos Orb"]).toEqual({ div: 0.08, vol: 50, cat: "Currency" });
     const served = await (await request(w, "/api/prices")).json() as PriceSheet;
     expect(served.items["Divine Orb"].div).toBe(1);
   });

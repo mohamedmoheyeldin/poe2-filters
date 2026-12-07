@@ -14,15 +14,52 @@
 import type { Node } from "./parse";
 import { itemTiers, tierLists, type Recipe } from "./recipe";
 
+/** One item's price. */
+export interface ItemPrice {
+  /** Value in Divine Orbs. */
+  div: number;
+  /** How much of it traded, in Divine Orbs (0 for uniques, which aren't on the exchange). */
+  vol: number;
+  /** the price source category, e.g. "Currency", "Runes", "UniqueWeapons". */
+  cat?: string;
+  /** Too little trade (or too few listings) to trust: shown with a warning, never used to sort. */
+  low?: boolean;
+  /** Uniques: how many were listed. */
+  n?: number;
+  /** Today's price looked wrong (a jump on thin trade), so the last good price was kept. */
+  held?: boolean;
+}
+
 export interface PriceSheet {
   /** League the prices are from. */
   league: string;
   /** When they were fetched (unix seconds). */
   at: number;
-  /** Item name -> value in Divine Orbs, and how much of it traded (in Divine Orbs). */
-  items: Record<string, { div: number; vol: number }>;
+  /** Item name -> price. */
+  items: Record<string, ItemPrice>;
   /** The same for the current Hardcore league, when the price source has it. */
-  hardcore?: { league: string; items: Record<string, { div: number; vol: number }> };
+  hardcore?: { league: string; items: Record<string, ItemPrice> };
+  /** Added when served (/api/prices): seconds since "at", and true when older than STALE_AFTER. */
+  age?: number;
+  stale?: boolean;
+}
+
+/** Prices older than this (seconds) are flagged stale; older than MAX_AGE they aren't used at all. */
+export const STALE_AFTER = 3 * 3600;
+export const MAX_AGE = 36 * 3600;
+
+/** The sheet if it is recent enough to build filters with, else null (NeverSink's tiers are kept). */
+export function freshSheet(p: PriceSheet | null | undefined, nowSec: number): PriceSheet | null {
+  return p && nowSec - p.at <= MAX_AGE ? p : null;
+}
+
+/** "updated 12 min ago", "updated 3 h ago", "updated 2 days ago". */
+export function updatedAgo(at: number, nowSec: number): string {
+  const s = Math.max(0, nowSec - at);
+  if (s < 90) return "updated just now";
+  if (s < 3600) return `updated ${Math.round(s / 60)} min ago`;
+  if (s < 48 * 3600) return `updated ${Math.round(s / 3600)} h ago`;
+  return `updated ${Math.round(s / 86400)} days ago`;
 }
 
 /** The prices a filter uses: Hardcore's for economy "hardcore" (when known), else the league's. */
@@ -52,7 +89,7 @@ export function priceMoves(nodes: Node[], prices: PriceSheet): NonNullable<Recip
     for (const [item, tier] of itemTiers(tiers)) {
       if (!LETTERS.includes(tier)) continue; // hidden or special tiers stay NeverSink's
       const p = prices.items[item];
-      if (!p || !(p.div > 0) || p.vol < MIN_VOLUME) continue;
+      if (!p || !(p.div > 0) || p.vol < MIN_VOLUME || p.low) continue;
       // The wanted letter, or the closest one this list has.
       const want = LETTERS.indexOf(letterFor(p.div));
       const target = have.reduce((best, t) => (Math.abs(LETTERS.indexOf(t) - want) < Math.abs(LETTERS.indexOf(best) - want) ? t : best), have[0]);
@@ -66,6 +103,12 @@ export function priceMoves(nodes: Node[], prices: PriceSheet): NonNullable<Recip
 export function pricesLabel(p: PriceSheet): string {
   const d = new Date(p.at * 1000);
   return `${p.league}, ${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** "Conquerors of Wraeclast, updated 12 min ago" (plus a warning when stale), for every place prices show. */
+export function pricesFreshness(p: PriceSheet, nowSec: number): string {
+  const old = nowSec - p.at > STALE_AFTER;
+  return `${p.league}, ${updatedAgo(p.at, nowSec)}${old ? " (the price source hasn't answered since: these may be out of date)" : ""}`;
 }
 
 /** Checks a price sheet from storage or the network. */
@@ -114,14 +157,14 @@ export function exaltInDivine(prices: PriceSheet): number | null {
 export function exaltValue(prices: PriceSheet, item: string): number | null {
   const ex = exaltInDivine(prices);
   const p = prices.items[item];
-  if (!ex || !p || !(p.div > 0) || p.vol < MIN_VOLUME) return null;
+  if (!ex || !p || !(p.div > 0) || p.vol < MIN_VOLUME || p.low) return null;
   return p.div / ex;
 }
 
 /** Value of an item in Divine Orbs, when its price can be trusted. */
 export function divValue(prices: PriceSheet, item: string): number | null {
   const p = prices.items[item];
-  return p && p.div > 0 && p.vol >= MIN_VOLUME ? p.div : null;
+  return p && p.div > 0 && p.vol >= MIN_VOLUME && !p.low ? p.div : null;
 }
 
 /**

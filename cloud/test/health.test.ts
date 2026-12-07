@@ -6,7 +6,7 @@ describe("health", () => {
     const w = await world();
     const res = await request(w, "/api/health");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, latest_sha: null });
+    expect(await res.json()).toMatchObject({ ok: true, latest_sha: null, prices: { league: null, stale: true } });
     expect(res.headers.get("content-security-policy")).toContain("default-src 'self'");
     expect(res.headers.get("content-security-policy")).toContain("script-src 'self'");
     expect(res.headers.get("strict-transport-security")).toContain("max-age=");

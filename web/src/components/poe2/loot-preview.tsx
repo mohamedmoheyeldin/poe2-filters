@@ -63,18 +63,19 @@ const OPTS = "poe2f.preview.options";
 
 // ---------- prices: today's the price source values and the last days' history, loaded once per page ----------
 
-interface PriceData { items: Record<string, { div: number; vol: number }>; history: Record<string, number[]> }
+interface PriceData { at: number; items: Record<string, { div: number; vol: number; low?: boolean }>; history: Record<string, number[]> }
 let pricesOnce: Promise<PriceData | null> | null = null;
 function loadPrices(): Promise<PriceData | null> {
   pricesOnce ??= (async () => {
     const get = (u: string) => fetch(u, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [now, hist] = await Promise.all([get("/api/prices"), get("/api/prices/history")]);
-    if (!now?.items) return null;
+    // Prices older than a day and a half aren't shown at all (better none than wrong ones).
+    if (!now?.items || typeof now.at !== "number" || Date.now() / 1000 - now.at > 36 * 3600) return null;
     // History: { days: [{ day, items: { name: div } }] }, oldest first. Missing until the server has it.
     const history: Record<string, number[]> = {};
     const days: { items?: Record<string, number> }[] = Array.isArray(hist?.days) ? hist.days.slice(-14) : [];
     for (const d of days) for (const [name, v] of Object.entries(d.items ?? {})) if (typeof v === "number") (history[name] ??= []).push(v);
-    return { items: now.items, history };
+    return { at: now.at, items: now.items, history };
   })();
   return pricesOnce;
 }
@@ -370,7 +371,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     if (!p || !(p.div > 0)) return undefined;
     const ex = prices!.items["Exalted Orb"]?.div;
     const trend = prices!.history[name];
-    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined };
+    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined, at: prices!.at, low: !!p.low };
   };
   const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
