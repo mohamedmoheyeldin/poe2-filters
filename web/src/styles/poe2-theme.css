@@ -165,3 +165,18 @@
 .lp2-minimap { border-radius: 10px; border: 1px solid rgba(181, 139, 70, .45); background: radial-gradient(ellipse at 50% 60%, rgba(60, 70, 90, .35), transparent 70%), rgba(8, 10, 14, .66); backdrop-filter: blur(2px); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
 .lp2-player { position: absolute; left: 50%; top: 70%; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 9px solid #e7d7b3; transform: translateY(-9px); }
 @media (prefers-reduced-motion: reduce) { .lp2-beam *, .lp2-beam { animation: none !important; } }
+
+/* ---------- Class medallions (same look as the editor's, cloud/public/editor.css) ---------- */
+.medal { display: grid; place-items: center; border-radius: 50%; cursor: pointer; border: 0;
+  background: radial-gradient(circle at 50% 38%, #2b2620, #15120f 62%, #0c0a08);
+  box-shadow: inset 0 0 0 3px #4a3a22, inset 0 0 0 5px #1a140d, inset 0 0 0 6px #6e5530, inset 0 6px 12px rgba(0, 0, 0, .7), 0 4px 10px rgba(0, 0, 0, .6); transition: box-shadow .2s, transform .2s; }
+.medal-lg { width: 82px; height: 82px; }
+.medal-sm { width: 52px; height: 52px; }
+.medal .medal-glyph path { stroke: #b99558; stroke-width: 5; }
+.medal-glyph { filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .9)); }
+.medal:hover { transform: translateY(-2px); }
+.medal:hover .medal-glyph path { stroke: #e2c27e; }
+.medal.on { box-shadow: inset 0 0 0 3px #c9a058, inset 0 0 0 5px #1a140d, inset 0 0 0 6px #f0d39a, inset 0 6px 12px rgba(0, 0, 0, .6), 0 0 18px rgba(232, 194, 122, .45), 0 4px 10px rgba(0, 0, 0, .6); }
+.medal.on .medal-glyph path { stroke: #f6dfa4; }
+.medal-name { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; color: var(--color-text-tertiary); }
+.medal-name.on { color: #e8c27a; }

@@ -3,6 +3,7 @@
  * is re-applied to every new NeverSink release, so custom filters keep getting NeverSink's
  * economy and game updates without the player redoing anything.
  */
+import { brandHeader, type FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
 
@@ -36,6 +37,8 @@ export interface Recipe {
   /** Free text inserted at the very top / bottom of the filter. */
   top?: string;
   bottom?: string;
+  /** Version, co-author and description for the filter's header (see header.ts). */
+  meta?: FilterMeta;
 }
 
 export const HIDDEN = "hidden";
@@ -245,12 +248,9 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
 
+  nodes = brandHeader(nodes, name, recipe.meta);
   const at = firstRuleIndex(nodes);
-  const head: Node[] = [
-    { kind: "raw", text: `# Customized with PoE2 Filters (https://poe2filters.com)${name ? `: ${clean(name)}` : ""}` },
-    { kind: "raw", text: "" },
-  ];
-  nodes = [...nodes.slice(0, at), ...head, ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules), ...nodes.slice(at)];
+  nodes = [...nodes.slice(0, at), ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules), ...nodes.slice(at)];
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
   return { text: serialize(nodes), report };
@@ -288,5 +288,12 @@ export function recipeProblem(r: unknown): string | null {
     if (!Array.isArray(rule.conds) || rule.conds.some((c) => typeof c !== "string")) return "Bad custom rule conditions";
   }
   for (const k of ["top", "bottom"] as const) if (x[k] !== undefined && typeof x[k] !== "string") return `${k} must be text`;
+  if (x.meta !== undefined) {
+    if (!x.meta || typeof x.meta !== "object") return "Bad filter details";
+    for (const [k, max] of [["version", 20], ["coauthor", 40], ["description", 200]] as const) {
+      const v = x.meta[k];
+      if (v !== undefined && (typeof v !== "string" || v.length > max)) return `The filter's ${k} must be text (${max} characters at most)`;
+    }
+  }
   return null;
 }

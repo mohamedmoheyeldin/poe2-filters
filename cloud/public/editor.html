@@ -6,7 +6,7 @@
   <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Filter editor · PoE2 Filters</title>
+  <title>PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator</title>
   <meta name="description" content="Customize NeverSink's Path of Exile 2 loot filters: presets, rules, tier lists, custom rules, cosmetics, preview and item tester. Free, and your changes stay when NeverSink updates.">
   
   <link rel="stylesheet" href="/site.css">
@@ -14,13 +14,25 @@
   <script src="/editor.js" type="module"></script>
 </head>
 <body class="ed">
-  <div class="ed-backdrop" aria-hidden="true"></div>
+  <a class="skip" href="#view">Skip to content</a>
+  <header class="site-head">
+    <div class="site-head-in">
+      <a class="brand" href="/"><img src="/img/logo-emblem.png" alt="" width="36" height="36"><span>PoE2 Filters</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/filters">Filters</a><a href="/charts">Top lists</a><a href="/editor" class="on" aria-current="page">Editor</a><a href="/#download">Desktop app</a><a href="/about">About</a>
+      </nav>
+      <a class="btn primary head-cta" href="/editor">Get a filter</a>
+    </div>
+  </header>
   <header class="ed-hero">
-    <div class="ed-top">
-      <div id="ed-left" class="ed-left"></div>
+    <div class="ed-title">
+      <div>
+        <h1>Filter editor</h1>
+        <p>Start from NeverSink's filter, change anything, and see it like in game. Your changes stay when NeverSink updates.</p>
+      </div>
       <div id="ed-right" class="ed-right"></div>
     </div>
-    <a class="ed-logo" href="/" aria-label="PoE2 Filters home"><img src="/img/logo.png" alt="PoE2 Filters" width="300" height="300"></a>
+    <div id="ed-left" class="ed-left"></div>
     <nav id="ed-nav" class="ed-nav" aria-label="Editor"></nav>
   </header>
   <main id="view" class="ed-main"><p class="muted center">Loading NeverSink's filter…</p></main>
@@ -28,7 +40,7 @@
     <button id="dock-head" class="dock-head">Filter Output <span class="caret">▾</span></button>
     <div id="dock-body" class="dock-body"></div>
   </section>
-  <footer class="site ed-foot">
+  <footer class="ed-foot">
     <nav class="foot-nav" aria-label="Footer"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a></nav>
     <p>Base filters by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Built with open-source software. <a href="/about#credits">Credits</a></p>
     <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>

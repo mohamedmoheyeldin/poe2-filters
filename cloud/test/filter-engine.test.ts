@@ -28,9 +28,25 @@ describe("parse", () => {
 });
 
 describe("recipe", () => {
-  it("leaves the filter unchanged apart from the header line when there are no changes", () => {
+  it("leaves the rules unchanged apart from the header when there are no changes", () => {
     const out = applyRecipe(MINI, base).text;
-    expect(out.replace(/^# Customized with PoE2 Filters.*\n\n/m, "")).toBe(MINI);
+    const body = (t: string) => t.slice(t.indexOf("\n\n"));
+    expect(body(out)).toBe(body(MINI));
+  });
+  it("puts PoE2 Filters' header on the filter, keeps NeverSink's MIT notice and the base info", () => {
+    const out = applyRecipe(MINI, { ...base, meta: { coauthor: "Exile#1234" } }, "Ranger league start").text;
+    const head = out.slice(0, out.indexOf("\n\n"));
+    expect(head).toMatch(/^# NAME:\s+Ranger league start$/m);
+    expect(head).toMatch(/^# VERSION:\s+0\.1\.0$/m);
+    expect(head).toMatch(/^# AUTHOR:\s+PoE2 Filters \(https:\/\/poe2filters\.com\)$/m);
+    expect(head).toMatch(/^# CO-AUTHOR:\s+Exile#1234$/m);
+    expect(head).toMatch(/^# CUSTOMIZE THIS FILTER ON:\s+https:\/\/poe2filters\.com\/editor$/m);
+    expect(head).not.toMatch(/AUTHOR:\s+NeverSink|another tool|patreon/i);
+    expect(head).toContain("# Copyright (c) 2026 NeverSink");
+    expect(head).toContain("# The above copyright notice and this permission notice shall be included in all");
+    expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
+    // The player's own version number is used as given.
+    expect(applyRecipe(MINI, { ...base, meta: { version: "2.3.1" } }).text).toMatch(/^# VERSION:\s+2\.3\.1$/m);
   });
   it("moves items between tiers and hides items", () => {
     const r: Recipe = { ...base, tiers: { currency: { "Chaos Orb": "s", "Orb of Alchemy": HIDDEN } } };

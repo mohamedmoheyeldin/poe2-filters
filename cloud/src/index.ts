@@ -37,7 +37,14 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
       res = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
       if (res.status === 404) res = await env.ASSETS.fetch(req);
     }
-    else res = await env.ASSETS.fetch(req);
+    else {
+      res = await env.ASSETS.fetch(req);
+      // Unknown page: the site's own "Page not found" (same header and footer), still a 404.
+      if (res.status === 404 && req.method === "GET" && (req.headers.get("accept") || "").includes("text/html")) {
+        const app = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
+        if (app.ok) res = new Response(app.body, { status: 404, headers: app.headers });
+      }
+    }
     if (typeof gate === "string") {
       res = new Response(res.body, res);
       res.headers.append("set-cookie", gate);
@@ -68,7 +75,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|embed\/preview|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];

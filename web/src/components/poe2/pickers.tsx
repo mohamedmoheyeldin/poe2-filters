@@ -1,6 +1,7 @@
 /** StrictnessSelector, ClassAscendancyPicker, GameStagePicker, UpdatePrompt. */
 import { ArrowUpRight } from "@untitledui/icons";
 import { CLASSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { CLASS_GLYPH } from "@shared/class-emblems";
 import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
 
@@ -37,11 +38,12 @@ export function StrictnessSelector({ value, onChange }: { value: Strictness; onC
 export function ClassAscendancyPicker({ cls, ascendancy, onChange }: { cls: string; ascendancy: string | null; onChange: (cls: string, asc: string | null) => void }) {
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Class" className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+      <div role="radiogroup" aria-label="Class" className="flex flex-wrap gap-x-4 gap-y-3">
         {["Any", ...Object.keys(CLASSES)].map((c) => (
-          <button key={c} type="button" role="radio" aria-checked={c === cls} className={tile(c === cls)} onClick={() => onChange(c, null)}>
-            <span className="text-sm font-semibold text-primary">{c === "Any" ? "All classes" : c}</span>
-          </button>
+          <div key={c} className="flex flex-col items-center gap-1.5">
+            <ClassMedal cls={c} on={c === cls} onClick={() => onChange(c, null)} />
+            <span className={cx("medal-name", c === cls && "on")}>{c === "Any" ? "All" : c}</span>
+          </div>
         ))}
       </div>
       {cls !== "Any" && CLASSES[cls] && (
@@ -99,5 +101,18 @@ export function UpdatePrompt({ version, notes, onUpdate, onLater, isUpdating }: 
         <Button onClick={onUpdate} isLoading={isUpdating}>Update now</Button>
       </div>
     </div>
+  );
+}
+
+/** A round class medallion (same look as the editor's class picker). */
+export function ClassMedal({ cls, on, onClick, size = "lg" }: { cls: string; on: boolean; onClick: () => void; size?: "lg" | "sm" }) {
+  const px = size === "lg" ? 46 : 30;
+  return (
+    <button type="button" role="radio" aria-checked={on} aria-label={cls === "Any" ? "Any class" : cls} title={cls} onClick={onClick}
+      className={cx("medal outline-focus-ring focus-visible:outline-2", size === "lg" ? "medal-lg" : "medal-sm", on && "on")}>
+      <svg viewBox="0 0 100 100" width={px} height={px} className="medal-glyph" aria-hidden>
+        <path d={CLASS_GLYPH[cls] ?? CLASS_GLYPH.Any} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
+    </button>
   );
 }

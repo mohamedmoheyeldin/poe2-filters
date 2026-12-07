@@ -66,7 +66,7 @@ export default function FilterPage() {
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
         setF(d);
-        document.title = `${d.name} · PoE2 Filters`;
+        document.title = `${d.name} - PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator`;
         return apiText(`/api/filters/${d.id}/text`).then(setText);
       })
       .catch((e: Error) => setErr(e.message));

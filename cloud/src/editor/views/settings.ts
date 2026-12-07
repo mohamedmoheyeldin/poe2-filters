@@ -1,7 +1,20 @@
 /** Settings: filter name, game folder, account, import/export, help boxes, local data. */
 import { clear, download, h, toast } from "../dom";
 import { folderSupported, forgetFolder, pickFolder, savedFolder } from "../folder";
-import { commit, S } from "../state";
+import { DEFAULT_FILTER_VERSION, type FilterMeta } from "../../filter/header";
+import { change, commit, S } from "../state";
+
+/** One header detail (printable text only); empty removes it. */
+function setMeta(key: keyof FilterMeta, raw: string, max: number) {
+  const v = raw.replace(/[^\x20-\x7E]/g, "").trim().slice(0, max);
+  change((r) => {
+    const m = { ...(r.meta ?? {}) };
+    if (v) m[key] = v;
+    else delete m[key];
+    if (Object.keys(m).length) r.meta = m;
+    else delete r.meta;
+  });
+}
 import { resetExplainers, sectionTitle } from "../ui";
 import { importDialog } from "./start";
 
@@ -11,9 +24,16 @@ export function renderSettings(root: HTMLElement): void {
   clear(root, h("div", { class: "settings" },
     sectionTitle("Settings"),
     h("section", { class: "panel" },
-      h("h3", { text: "Filter name" }),
-      h("p", { class: "muted", text: "The name of the file and of the filter in game (letters, numbers and spaces)." }),
-      h("input", { class: "wide-input", value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").trim().slice(0, 64) || "My filter"; commit(); } })),
+      h("h3", { text: "Filter details" }),
+      h("p", { class: "muted", text: "Shown at the top of your filter file. PoE2 Filters is the author and you're the co-author. Change the version whenever you like; it starts at 0.1.0." }),
+      h("label", { class: "field" }, h("span", { text: "Name (the file and the filter in game)" }),
+        h("input", { class: "wide-input", value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").trim().slice(0, 64) || "My filter"; commit(); } })),
+      h("label", { class: "field" }, h("span", { text: "Version" }),
+        h("input", { class: "wide-input", value: S.doc.recipe.meta?.version ?? DEFAULT_FILTER_VERSION, maxLength: 20, onchange: (e: Event) => setMeta("version", (e.target as HTMLInputElement).value, 20) })),
+      h("label", { class: "field" }, h("span", { text: "Co-author (your name, optional)" }),
+        h("input", { class: "wide-input", value: S.doc.recipe.meta?.coauthor ?? "", maxLength: 40, placeholder: "Your player name", onchange: (e: Event) => setMeta("coauthor", (e.target as HTMLInputElement).value, 40) })),
+      h("label", { class: "field" }, h("span", { text: "Description (optional)" }),
+        h("input", { class: "wide-input", value: S.doc.recipe.meta?.description ?? "", maxLength: 200, placeholder: "What this filter is for", onchange: (e: Event) => setMeta("description", (e.target as HTMLInputElement).value, 200) }))),
     h("section", { class: "panel" },
       h("h3", { text: "Game folder" }),
       folderSupported()

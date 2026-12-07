@@ -5,7 +5,7 @@
 import { CLASS_NAMES } from "../shared/lists";
 import { h, modal } from "./dom";
 import { change, S } from "./state";
-import { applyClassRule, STAGES, STYLE_NAMES } from "./views/presets";
+import { applyClassRule, medal, STAGES, STYLE_NAMES } from "./views/presets";
 
 const LS = "poe2f.editor.onboarded";
 
@@ -23,12 +23,19 @@ export function maybeOnboard(): void {
     draw();
     return wrap;
   };
+  const classRow = () => {
+    const wrap = h("div", { class: "medals ob-medals", attrs: { role: "radiogroup", "aria-label": "Class" } });
+    const draw = () => wrap.replaceChildren(...["Any", ...CLASS_NAMES].map((c) =>
+      h("div", { class: "medal-cell" }, medal(c, cls === c, "sm", () => { cls = c; draw(); }), h("span", { class: `medal-name${cls === c ? " on" : ""}`, text: c === "Any" ? "Not sure" : c }))));
+    draw();
+    return wrap;
+  };
   const body = h("div", { class: "ob" },
     h("p", { class: "muted", text: "Three quick questions and you'll have a filter that fits. You can change everything later." }),
     h("h3", { text: "1. Where are you in the game?" }),
     pick(STAGES.map((s, i): [string, string] => [String(i), `${s.name} (${s.level})`]), () => String(stage), (v) => (stage = Number(v))),
     h("h3", { text: "2. Which class are you playing?" }),
-    pick([["Any", "Any / not sure"], ...CLASS_NAMES.map((c): [string, string] => [c, c])], () => cls, (v) => (cls = v)),
+    classRow(),
     h("h3", { text: "3. Which look do you like?" }),
     pick(styles.map((s): [string, string] => [s, STYLE_NAMES[s] ?? s.charAt(0) + s.slice(1).toLowerCase()]), () => style, (v) => (style = v)));
   const done = (apply: boolean) => {

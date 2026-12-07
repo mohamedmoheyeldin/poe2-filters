@@ -5,6 +5,7 @@
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
 import { CLASS_WEAPONS } from "../../shared/lists";
+import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
@@ -34,16 +35,7 @@ export function applyClassRule(x: Recipe, c: string): void {
   const hide = WEAPONS.filter((w) => !CLASSES[c].includes(w));
   x.rules.unshift({ id: "preset-class", on: true, name: `Levelling: hide weapons a ${c} can't use`, action: "Hide", conds: ["AreaLevel < 65", "Rarity <= Magic", `Class == ${hide.map((w) => `"${w}"`).join(" ")}`], style: {}, cont: false });
 }
-const CLASS_GLYPH: Record<string, string> = {
-  Warrior: "M30 70 L60 40 M56 30 L72 46 L66 52 L50 36 Z M26 66 L34 74",
-  Mercenary: "M24 50 H76 M30 40 Q50 30 70 40 M30 60 Q50 70 70 60 M70 46 L80 50 L70 54",
-  Ranger: "M36 22 Q70 50 36 78 M36 22 V78 M30 50 H78 M72 44 L80 50 L72 56",
-  Huntress: "M28 72 L72 28 M66 24 L76 24 L76 34 M30 66 L36 72",
-  Monk: "M30 76 L70 24 M26 72 L34 80 M66 20 L74 28",
-  Witch: "M50 18 L58 40 L50 82 L42 40 Z M38 30 Q50 22 62 30",
-  Sorceress: "M50 16 V84 M40 26 L50 16 L60 26 M38 46 Q50 34 62 46",
-  Druid: "M50 20 Q74 40 50 80 Q26 40 50 20 M50 30 V72",
-};
+
 
 const TIER_COLORS: Record<string, [RGBA, RGBA]> = {
   S: [[255, 255, 255, 255], [132, 52, 212, 255]],
@@ -200,11 +192,31 @@ export function renderPresets(root: HTMLElement): void {
       : null,
 
     sectionTitle("Select your class", "While levelling, normal and magic weapons your class can't use are hidden."),
-    h("div", { class: "classes" },
-      ...["Any", ...Object.keys(CLASSES)].map((c) =>
-        h("button", { class: `cls${(prefs.cls ?? "Any") === c ? " on" : ""}`, onclick: () => setPref("cls", c === "Any" ? undefined : c, (x) => applyClassRule(x, c)) },
-          h("b", { text: c }),
-          h("div", { class: "cls-art" }, c === "Any" ? glyph("M50 20 A30 30 0 1 1 49.9 20 Z M38 50 H62 M50 38 V62", 56) : glyph(CLASS_GLYPH[c], 56)),
-          h("small", { class: "muted", text: c === "Any" ? "Show all weapons" : CLASSES[c].join(", ") })))),
+    classPicker(prefs.cls as string | undefined),
   ));
+}
+
+/** One round medallion with a class symbol. */
+export function medal(c: string, on: boolean, size: "lg" | "sm", onclick: () => void): HTMLElement {
+  const svg = glyph(CLASS_GLYPH[c] ?? CLASS_GLYPH.Any, size === "lg" ? 46 : 30);
+  svg.classList.add("medal-glyph");
+  return h("button", { class: `medal medal-${size}${on ? " on" : ""}`, title: c, attrs: { role: "radio", "aria-checked": on ? "true" : "false", "aria-label": c === "Any" ? "Any class" : c }, onclick }, svg);
+}
+
+/** Class picker like the game site's: the chosen class large, a row of medallions to pick from. */
+function classPicker(current: string | undefined): HTMLElement {
+  const sel = current && CLASSES[current] ? current : "Any";
+  const pick = (c: string) => setPref("cls", c === "Any" ? undefined : c, (x) => applyClassRule(x, c));
+  const big = glyph(CLASS_GLYPH[sel] ?? CLASS_GLYPH.Any, 150);
+  big.classList.add("cls-feature-glyph");
+  return h("div", { class: "cls-picker" },
+    h("div", { class: "cls-feature" },
+      h("div", { class: "cls-feature-text" },
+        h("span", { class: "cls-the", text: sel === "Any" ? "Any" : "The" }),
+        h("h3", { class: "cls-name", text: sel === "Any" ? "Class" : sel }),
+        h("p", { class: "cls-blurb", text: CLASS_BLURB[sel] ?? "" }),
+        h("p", { class: "cls-weapons", text: sel === "Any" ? "No weapons hidden" : `Shown while levelling: ${CLASSES[sel].join(", ")}` })),
+      h("div", { class: "cls-feature-art", attrs: { "aria-hidden": "true" } }, h("span", { class: "cls-rings" }), big)),
+    h("div", { class: "medals", attrs: { role: "radiogroup", "aria-label": "Class" } },
+      ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c })))));
 }
