@@ -985,3 +985,14 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 .ed .more-panel h3 { margin: 0 0 var(--p2-space-2); }
 @media (max-width: 1000px) { .ed .step-bar ol { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: var(--p2-space-2); } }
 @media (max-width: 600px) { .ed .step-count { display: none; } }
+
+/* Filter Output size: the code (and every span in it) uses the code token, not the dock's 16px
+   UI size; rows are tighter and the panel is shorter, so it sits like the rest of the page. */
+.ed .ed-dock .code, .ed .ed-dock .code span, .ed .ed-dock .code i { font-size: var(--p2-fs-code); }
+.ed .ed-dock .code { font: var(--p2-type-code); line-height: var(--p2-lh-ui); max-height: min(52vh, 560px); padding: var(--p2-space-2) 0; }
+.ed .ed-dock .ln i { width: 56px; }
+.ed .ed-dock .dock-top { padding-top: var(--p2-space-6); padding-bottom: var(--p2-space-3); }
+.ed .ed-dock .dock-lead { font-size: var(--p2-fs-ui); }
+.ed .ed-dock .out-bar { padding: var(--p2-space-2) var(--p2-space-3); }
+.ed .ed-dock .out-bar input[type="search"].out-search, .ed .ed-dock .out-copy { min-height: var(--p2-control-h-sm); }
+body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none; }
