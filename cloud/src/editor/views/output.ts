@@ -209,7 +209,14 @@ export function renderOutput(root: HTMLElement, line = 0): void {
       errors.length
         ? h("span", { class: "out-status bad", role: "status", text: `${errors.length} problem${errors.length === 1 ? "" : "s"}: the game may refuse this filter` })
         : h("span", { class: "out-status ok", role: "status", text: "✓ No syntax problems" }),
-      h("button", { class: "out-copy", text: "Copy", title: "Copy the whole filter", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => { const b = root.querySelector<HTMLButtonElement>(".out-copy"); if (b) { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); } }) })),
+      (() => {
+        // Searching or "Only my changes": copy just the rules on screen. Otherwise the whole file.
+        const label = filtering ? "Copy shown rules" : "Copy all";
+        const text = filtering ? secs.flatMap((x) => x.lines.map((l) => l.text + (l.gap ? "\n" : ""))).join("\n") : S.out.text;
+        const b = h("button", { class: "out-copy", text: label, title: filtering ? "Copy only the rules that match, e.g. to share them" : "Copy the whole .filter file",
+          onclick: () => navigator.clipboard?.writeText(text).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = label), 1500); }) });
+        return b;
+      })()),
     errors.length ? h("ul", { class: "problems" }, ...errors.slice(0, 20).map((p) => h("li", { class: "error" }, h("button", { class: "link", text: `Line ${p.line}`, onclick: () => renderOutput(root, p.line) }), `: ${p.message}`))) : null,
     S.out.report.skipped.length
       ? h("div", { class: "banner", text: `Some changes don't fit the newest NeverSink filter and were left out: ${S.out.report.skipped.join("; ")}` })

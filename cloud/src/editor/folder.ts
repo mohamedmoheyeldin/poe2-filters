@@ -40,12 +40,39 @@ export async function savedFolder(): Promise<DirHandle | null> {
   return cached;
 }
 
-export async function pickFolder(): Promise<DirHandle> {
+/** The browser's folder picker, starting in Documents. Throws AbortError when cancelled. */
+export async function pickRaw(): Promise<DirHandle> {
   const pick = (window as unknown as { showDirectoryPicker: (o: object) => Promise<DirHandle> }).showDirectoryPicker;
-  const dir = await pick({ id: "poe2-filters", mode: "readwrite", startIn: "documents" });
+  return pick({ id: "poe2-filters", mode: "readwrite", startIn: "documents" });
+}
+
+/** Remember a folder for "Save to game folder". */
+export async function useFolder(dir: DirHandle): Promise<DirHandle> {
   cached = dir;
   await kv("put", dir);
   return dir;
+}
+
+/** Pick a folder and remember it as is (no guidance). The guided version is gamefolder.ts. */
+export async function pickFolder(): Promise<DirHandle> {
+  return useFolder(await pickRaw());
+}
+
+export const GAME_FOLDER = "Path of Exile 2";
+
+/**
+ * Players often pick Documents or My Games instead of the game's own folder: walk down to
+ * "Path of Exile 2" when it is inside. `found` says whether we ended in a folder of that name.
+ */
+export async function findGameFolder(dir: DirHandle): Promise<{ dir: DirHandle; found: boolean }> {
+  const child = async (d: DirHandle, name: string) => { try { return (await d.getDirectoryHandle(name)) as DirHandle; } catch { return null; } };
+  if (dir.name === GAME_FOLDER) return { dir, found: true };
+  const direct = await child(dir, GAME_FOLDER);
+  if (direct) return { dir: direct, found: true };
+  const games = dir.name === "My Games" ? dir : await child(dir, "My Games");
+  const inGames = games && (await child(games, GAME_FOLDER));
+  if (inGames) return { dir: inGames, found: true };
+  return { dir, found: false };
 }
 
 export async function forgetFolder(): Promise<void> {

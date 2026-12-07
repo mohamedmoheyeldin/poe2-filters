@@ -1029,3 +1029,23 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .ed-dock .out-fold { min-height: var(--p2-control-h-sm); padding: 0 var(--p2-space-3); font-size: var(--p2-fs-ui); }
 .ed .ed-dock .code .of-head span { font-size: inherit; }
 .ed .ed-dock .code .of-head .of-num { font-size: var(--p2-fs-code); }
+
+/* Bottom bar: Publish stands next to Share link, gold-edged so it reads as the next step after saving. */
+.ed .ed-bar .grp.main .publish { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); }
+.ed .ed-bar .grp.main .publish:hover { border-color: var(--p2-brand); }
+.ed .ed-bar .lbl-short { display: none; }
+@media (max-width: 1200px) and (min-width: 901px) {
+  .ed .ed-bar .lbl-long { display: none; }
+  .ed .ed-bar .lbl-short { display: inline; }
+  .ed .ed-bar .grp.main .publish span { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Game folder guide and "Saved" dialog. */
+.modal .gf { display: flex; flex-direction: column; gap: var(--p2-space-3); }
+.modal .gf h3 { margin: var(--p2-space-2) 0 0; font-size: var(--p2-fs-h4); }
+.modal .gf-steps { margin: 0; padding-left: var(--p2-space-6); display: flex; flex-direction: column; gap: var(--p2-space-2); font-size: var(--p2-fs-body); color: var(--p2-text-2); }
+.modal .gf-steps li::marker { color: var(--p2-brand-text); font-weight: var(--p2-fw-strong); }
+.modal .gf-path { color: var(--p2-text); font-weight: var(--p2-fw-strong); }
+.modal .gf-ok { display: flex; align-items: center; gap: var(--p2-space-2); color: var(--p2-success-text); }
+.modal .gf-ok .gf-path { color: var(--p2-text); }
+.modal .gf .small { font-size: var(--p2-fs-hint); }

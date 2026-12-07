@@ -1,7 +1,8 @@
 /** Settings: filter name, game folder, account, import/export, help boxes, local data. */
 import { clear, h, toast } from "../dom";
 import { exportBackup, exportFilterFile, exportFilterSettings, pickBackup } from "../backup";
-import { folderSupported, forgetFolder, pickFolder, savedFolder } from "../folder";
+import { folderSupported, forgetFolder, savedFolder } from "../folder";
+import { chooseGameFolder } from "../gamefolder";
 import { DEFAULT_FILTER_VERSION, type FilterMeta } from "../../filter/header";
 import { change, commit, S, savedPublisher } from "../state";
 
@@ -40,10 +41,10 @@ export function renderSettings(root: HTMLElement): void {
       h("h3", { text: "Game folder" }),
       folderSupported()
         ? h("div", {},
-            h("p", { class: "muted", text: "Pick Documents › My Games › Path of Exile 2 once. Then “Save to file” writes the filter there directly; in game, press Refresh next to the filter." }),
+            h("p", { class: "muted", text: "Pick Documents › My Games › Path of Exile 2 once. Then “Save to game folder” writes the filter there directly. In game, open Options › Game › Item Filter, pick it, and press Refresh after each save." }),
             h("p", {}, folderLine),
             h("div", { class: "row" },
-              h("button", { text: "Change game folder", onclick: async () => { try { const d = await pickFolder(); toast(`Saving into ${d.name}`); renderSettings(root); } catch { /* cancelled */ } } }),
+              h("button", { text: "Change game folder", onclick: async () => { const d = await chooseGameFolder(); if (d) { toast(`Saving into ${d.name}`); renderSettings(root); } } }),
               h("button", { text: "Forget folder", onclick: async () => { await forgetFolder(); renderSettings(root); } })))
         : h("p", { class: "muted", text: "Your browser can't write to folders. Use Download, then move the file to Documents › My Games › Path of Exile 2 (Chrome and Edge can save there directly)." })),
     publisherPanel(),
