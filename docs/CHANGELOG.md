@@ -2,6 +2,10 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: campaign checklist page removed
+
+- The Campaign checklist page is gone from the site for now. Its list of rewards is kept in the project's docs (`docs/campaign-rewards.md`).
+
 ## 2026-12-07: credits in one place
 
 - Look names and descriptions no longer name the color themes they're based on. Every outside source (NeverSink, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
