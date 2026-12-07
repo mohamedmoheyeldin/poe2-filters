@@ -8,12 +8,15 @@ import { listOf, type Block, type Node } from "./parse";
 import type { Item } from "./match";
 import { itemTiers, tierLists, USER_HIDDEN_TIER } from "./recipe";
 
-export type Scenario = "area" | "boss" | "juiced";
+export type Scenario = "area" | "boss" | "juiced" | "random";
 export const SCENARIOS: { id: Scenario; name: string; text: string }[] = [
   { id: "area", name: "Typical area", text: "What one area drops: mostly gear, some currency" },
   { id: "boss", name: "Boss kill", text: "A boss: rares, uniques and better currency" },
   { id: "juiced", name: "Juiced map", text: "A full map with every mechanic: lots of everything" },
 ];
+
+/** The random loot generator: anything from the whole pool, any tier, any amount. */
+export const RANDOM: { id: Scenario; name: string; text: string } = { id: "random", name: "Random loot", text: "A fully random drop from every kind of item, any tier" };
 
 /** Small seeded random numbers (mulberry32). */
 export function rng(seed: number) {
@@ -53,15 +56,17 @@ const value = (b: Block | undefined, kw: string) => {
 interface Bucket { type: string; tiers: { tier: string; items: string[]; cls: string | null; rarity: Item["rarity"] }[] }
 
 /** How often each kind of drop shows up, per scenario (relative weights). */
-const MIX: Record<Scenario, Record<string, number>> = {
+const MIX: Record<string, Record<string, number>> = {
   area: { gear: 52, currency: 12, gold: 6, "sockets->general": 3, gems: 4, waystone: 4, "currency->splinter": 2, "currency->essence": 2, "currency->omen": 0.4, "currency->catalysts": 0.8, "currency->emotions": 0.8, uniques: 1.6, "fragments->generic": 0.8, "jewels->generic": 0.8, flask: 3, charm: 1.2, "relics->generic": 0.4, "currency->leveling": 2, "gems->lineage": 0.2 },
   boss: { gear: 30, currency: 18, gold: 4, "sockets->general": 4, gems: 5, waystone: 6, "currency->splinter": 2, "currency->essence": 3, "currency->omen": 2, "currency->catalysts": 2, "currency->emotions": 2, uniques: 7, "fragments->generic": 3, "jewels->generic": 2, flask: 1, charm: 1, "relics->generic": 1, "currency->leveling": 1, "gems->lineage": 1, "maplike->special": 0.5 },
   juiced: { gear: 34, currency: 20, gold: 6, "sockets->general": 4, gems: 4, waystone: 8, "currency->splinter": 7, "currency->essence": 4, "currency->omen": 1.5, "currency->catalysts": 3, "currency->emotions": 3, uniques: 4, "fragments->generic": 3, "jewels->generic": 2, flask: 1, charm: 1.5, "relics->generic": 1, "gems->lineage": 0.6, "maplike->special": 0.3 },
 };
-const COUNT: Record<Scenario, number> = { area: 34, boss: 28, juiced: 56 };
+// Random: every kind of drop about as likely (gear a bit more), tiers nearly even, any rarity.
+MIX.random = Object.fromEntries([...new Set([...Object.keys(MIX.area), ...Object.keys(MIX.boss), ...Object.keys(MIX.juiced)])].map((k) => [k, k === "gear" ? 8 : 1]));
+const COUNT: Record<Scenario, number> = { area: 34, boss: 28, juiced: 56, random: 40 };
 /** Tier odds: tier i (0 = best) weighs (i + 1) ^ steep. Lower is kinder. */
-const STEEP: Record<Scenario, number> = { area: 2.4, boss: 1.3, juiced: 1.7 };
-const GEAR_RARITY: Record<Scenario, [number, number, number]> = { area: [45, 40, 15], boss: [10, 30, 60], juiced: [25, 40, 35] };
+const STEEP: Record<Scenario, number> = { area: 2.4, boss: 1.3, juiced: 1.7, random: 0.5 };
+const GEAR_RARITY: Record<Scenario, [number, number, number]> = { area: [45, 40, 15], boss: [10, 30, 60], juiced: [25, 40, 35], random: [34, 33, 33] };
 /** Early bases, for campaign drops (NeverSink's gear lists are endgame bases). */
 const LEVELING_BASES = ["Crude Bow", "Makeshift Crossbow", "Broadhead Quiver", "Hardwood Spear", "Wooden Buckler", "Wrapped Quarterstaff", "Withered Wand", "Rattling Sceptre",
   "Twig Focus", "Wooden Club", "Felled Greatclub", "Splintered Tower Shield", "Wooden Talisman", "Ashen Staff", "Rusted Cuirass", "Leather Vest", "Tattered Robe", "Quilted Vest",
@@ -110,7 +115,7 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
   });
   const lvl = (spread = 2) => Math.max(1, Math.min(86, areaLevel + int(-spread, 1)));
   const out: Item[] = [];
-  const count = campaign ? Math.round(COUNT[scenario] * 0.8) : COUNT[scenario];
+  const count = scenario === "random" ? int(18, 60) : campaign ? Math.round(COUNT[scenario] * 0.8) : COUNT[scenario];
   for (let n = 0; n < count; n++) {
     const [kind] = pickW(mix, ([, w]) => w);
     if (kind === "gear") {

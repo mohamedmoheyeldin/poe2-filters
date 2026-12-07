@@ -4,7 +4,7 @@
  * Used by the home page, filter pages and publish page; the editor can use it too.
  */
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { SCENARIOS } from "@filter/loot";
+import { RANDOM, SCENARIOS } from "@filter/loot";
 import type { Drop } from "@/lib/preview";
 import { LootPreview } from "./loot-preview";
 
@@ -35,30 +35,54 @@ export function StageChoice({ value, onChange }: { value: string; onChange: (v: 
 const DROP_KEY = "poe2f.preview.drop";
 /** Which loot the preview shows (kept between pages), and a new random drop on demand. */
 export function useDrop() {
+  const newSeed = () => 1 + Math.floor(Math.random() * 1e6);
   const [drop, setDrop] = useState<Drop>(() => {
     let scenario: Drop["scenario"] = "area";
-    try { const s = localStorage.getItem(DROP_KEY); if (s === "showcase" || SCENARIOS.some((x) => x.id === s)) scenario = s as Drop["scenario"]; } catch { /* private mode */ }
-    return { scenario, seed: 1 + Math.floor(Math.random() * 1e6) };
+    try { const s = localStorage.getItem(DROP_KEY); if (s === "showcase" || s === RANDOM.id || SCENARIOS.some((x) => x.id === s)) scenario = s as Drop["scenario"]; } catch { /* private mode */ }
+    return { scenario, seed: newSeed() };
   });
-  const set = (scenario: Drop["scenario"]) => {
-    try { localStorage.setItem(DROP_KEY, scenario); } catch { /* private mode */ }
-    setDrop((d) => ({ scenario, seed: scenario === d.scenario ? d.seed : 1 + Math.floor(Math.random() * 1e6) }));
+  const remember = (s: Drop["scenario"]) => { try { localStorage.setItem(DROP_KEY, s); } catch { /* private mode */ } };
+  const set = (scenario: Drop["scenario"]) => { remember(scenario); setDrop((d) => ({ scenario, seed: scenario === d.scenario ? d.seed : newSeed() })); };
+  return {
+    drop,
+    setScenario: set,
+    /** Another drop of the same kind ("Every tier" has only one, so it rolls a typical area). */
+    reroll: () => setDrop((d) => { const scenario = d.scenario === "showcase" ? "area" : d.scenario; remember(scenario); return { scenario, seed: newSeed() }; }),
+    /** The random loot generator: a fresh, fully random pile every press. */
+    random: () => { remember(RANDOM.id); setDrop({ scenario: RANDOM.id, seed: newSeed() }); },
   };
-  return { drop, setScenario: set, reroll: () => setDrop((d) => ({ ...d, seed: 1 + Math.floor(Math.random() * 1e6), scenario: d.scenario === "showcase" ? "area" : d.scenario })) };
 }
 export type DropControl = ReturnType<typeof useDrop>;
 
-/** The loot row: every tier once, or a random drop from a typical area, a boss or a juiced map, and a reroll. */
+const DICE = <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><rect x="3" y="3" width="14" height="14" rx="3" /><circle cx="7" cy="7" r="1" fill="currentColor" /><circle cx="13" cy="13" r="1" fill="currentColor" /><circle cx="13" cy="7" r="1" fill="currentColor" /><circle cx="7" cy="13" r="1" fill="currentColor" /><circle cx="10" cy="10" r="1" fill="currentColor" /></svg>;
+const REROLL = <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5" /></svg>;
+
+/**
+ * The loot row: preset drops (every tier once, a typical area, a boss, a juiced map) with New drop
+ * to roll the preset again, and the Random loot generator: a fully random pile on every press.
+ */
 export function DropChoice({ control }: { control: DropControl }) {
-  const { drop, setScenario, reroll } = control;
+  const { drop, setScenario, reroll, random } = control;
+  const isRandom = drop.scenario === RANDOM.id;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <PreviewChoice label="Loot" value={drop.scenario} onChange={setScenario}
-        options={[["showcase", "Every tier"] as [Drop["scenario"], string], ...SCENARIOS.map((s) => [s.id, s.name] as [Drop["scenario"], string])]} />
-      <button type="button" onClick={reroll} title="Roll a new random drop"
-        className="p2-reroll inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2">
-        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><rect x="3" y="3" width="14" height="14" rx="3" /><circle cx="7" cy="7" r="1" fill="currentColor" /><circle cx="13" cy="13" r="1" fill="currentColor" /><circle cx="13" cy="7" r="1" fill="currentColor" /><circle cx="7" cy="13" r="1" fill="currentColor" /><circle cx="10" cy="10" r="1" fill="currentColor" /></svg>
-        New drop
+      <span className="mr-1 text-sm text-tertiary select-none" aria-hidden>Loot</span>
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Preset loot drops">
+        {[["showcase", "Every tier", "One item from every tier of the filter"] as const, ...SCENARIOS.map((s) => [s.id, s.name, s.text] as const)].map(([v, name, text]) => (
+          <button key={v} type="button" aria-pressed={v === drop.scenario} title={text} onClick={() => setScenario(v)}
+            className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === drop.scenario ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
+            {name}
+          </button>
+        ))}
+        <button type="button" onClick={reroll} title={isRandom ? "Roll another random drop" : "Roll this preset again"}
+          className="inline-flex items-center gap-1.5 rounded-md border border-secondary px-2.5 py-1 text-sm text-tertiary transition outline-focus-ring hover:border-primary hover:text-secondary focus-visible:outline-2">
+          {REROLL}New drop
+        </button>
+      </div>
+      <span className="mx-1 h-6 w-px bg-[var(--p2-panel-border)]" aria-hidden />
+      <button type="button" onClick={random} aria-pressed={isRandom} title={RANDOM.text}
+        className={`p2-random inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-semibold transition outline-focus-ring focus-visible:outline-2 ${isRandom ? "p2-random-on" : ""}`}>
+        {DICE}{isRandom ? "Random loot · roll again" : "Random loot"}
       </button>
     </div>
   );
