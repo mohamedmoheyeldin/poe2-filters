@@ -3,6 +3,7 @@ import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
 import { fillReleaseInfo, latestCatalog } from "../github/release";
+import { renameLegacyDefaults } from "../github/catalog";
 import { changesSummary, ensureChanges } from "../github/changes";
 import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
@@ -139,6 +140,7 @@ async function accountFilters(env: Env, auth: Auth): Promise<Response> {
 
 async function getSelections(env: Env, auth: Auth): Promise<Response> {
   const c = await latestCatalog(env);
+  if (c) await renameLegacyDefaults(env.DB, auth.accountUuid, c);
   const blobs = new Map((c?.entries ?? []).map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
     "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, uploaded_version, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",

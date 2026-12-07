@@ -163,6 +163,12 @@ function renderInGameNames() {
   const list = $("ingame-list");
   list.replaceChildren();
   for (const n of names) {
+    // "NeverSink's filter 2 - 3-STRICT (darkmode)" -> level 3 "Strict", style "Dark Mode"
+    const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
+    const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
+    const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
+    const sample = el("span", "sample", "Divine Orb");
+    Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
     const b = el("button", "name-copy", n);
     b.title = "Copy";
     b.addEventListener("click", async () => {
@@ -172,8 +178,9 @@ function renderInGameNames() {
         setTimeout(() => b.classList.remove("copied"), 1200);
       } catch { /* copying is only a convenience */ }
     });
-    const li = el("li");
-    li.append(b);
+    const li = el("li", "game-card");
+    li.append(el("span", "gc-style", info.name), el("span", "gc-level", m ? `${m[1]} · ${titleCase(m[2])}` : ""), sample,
+      el("span", "gc-label", "Name in game · click to copy"), b);
     list.append(li);
   }
 }
@@ -349,6 +356,7 @@ function setupBetaUnlock() {
     }
   };
   $("beta-submit").addEventListener("click", submit);
+  $("beta-website").addEventListener("click", () => invoke("cloud_open_website").catch(() => {}));
   $("beta-code").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 }
 

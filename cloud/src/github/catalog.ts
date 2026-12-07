@@ -35,8 +35,31 @@ export function styleOf(path: string): string | null {
   return m ? m[1].trim().toUpperCase() : null;
 }
 
-export function defaultName(strictness: string, style: string): string {
+const STYLE_NAMES: Record<string, string> = { CUSTOMSOUNDS: "Custom Sounds", DARKMODE: "Dark Mode" };
+const nice = (x: string) =>
+  x.toLowerCase().split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ").replace(/^Semi Strict$/, "Semi-Strict");
+
+/** The old default ("NS 3-STRICT VAAL"), to recognise names the player never changed. */
+export function legacyDefaultName(strictness: string, style: string): string {
   return `NS ${strictness}${style === "NORMAL" ? "" : ` ${style}`}`.slice(0, 64);
+}
+
+export function defaultName(strictness: string, style: string): string {
+  // "3-STRICT", "VAAL" -> "NeverSink 3 Strict (Vaal)"; Normal has no suffix. Printable ASCII only.
+  const m = /^(\d+)-(.+)$/.exec(strictness);
+  const level = m ? `${m[1]} ${nice(m[2])}` : nice(strictness);
+  return `NeverSink ${level}${style === "NORMAL" ? "" : ` (${STYLE_NAMES[style] ?? nice(style)})`}`.slice(0, 64);
+}
+
+/**
+ * Selections still named with the old default ("NS 3-STRICT VAAL") get the clearer one. Names a
+ * player chose are left alone. Runs on reads and before syncs; a no-op once done.
+ */
+export async function renameLegacyDefaults(db: D1Database, accountUuid: string, catalog: Catalog): Promise<void> {
+  const stmts = catalog.entries.map((e) =>
+    db.prepare("UPDATE selections SET display_name = ? WHERE account_uuid = ? AND filter_key = ? AND display_name = ?")
+      .bind(e.default_name, accountUuid, e.key, legacyDefaultName(e.strictness, e.style)));
+  if (stmts.length) await db.batch(stmts);
 }
 
 export function buildCatalog(sha: string, files: { path: string; sha: string }[]): Catalog {

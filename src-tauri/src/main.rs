@@ -49,7 +49,8 @@ fn main() {
             cloud_set_auto,
             cloud_sync_now,
             cloud_disconnect,
-            cloud_open_dashboard
+            cloud_open_dashboard,
+            cloud_open_website
         ])
         .setup(|_app| {
             // First start: save the defaults (nothing runs automatically until the
@@ -453,6 +454,12 @@ async fn cloud_disconnect(app: tauri::AppHandle) -> Result<CloudView, String> {
         let _ = app.autolaunch().disable();
     }
     blocking(cloud_view_now).await
+}
+
+#[tauri::command]
+fn cloud_open_website() -> Result<(), String> {
+    let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
+    open_url(&format!("{base}/"))
 }
 
 #[tauri::command]

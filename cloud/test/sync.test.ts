@@ -32,9 +32,9 @@ describe("sync job", () => {
     const { w } = await setup();
     await drain(w);
     const f = w.ggg.filters("uuid-1");
-    expect(f.map((x) => x.filter_name).sort()).toEqual(["NS 2-SEMI-STRICT", "NS 3-STRICT DARKMODE"]);
+    expect(f.map((x) => x.filter_name).sort()).toEqual(["NeverSink 2 Semi-Strict", "NeverSink 3 Strict (Dark Mode)"]);
     expect(f.every((x) => x.public === false && x.realm === "poe2" && x.type === "Normal")).toBe(true);
-    expect(f.find((x) => x.filter_name === "NS 3-STRICT DARKMODE")!.filter).toContain("3-STRICT dark");
+    expect(f.find((x) => x.filter_name === "NeverSink 3 Strict (Dark Mode)")!.filter).toContain("3-STRICT dark");
     expect(f[0].version).toBe("0.10.4");
     expect((await sels(w)).every((s: any) => s.ggg_filter_id && s.uploaded_sha && !s.last_error)).toBe(true);
     // every GGG call carried the mandatory User-Agent
@@ -81,7 +81,7 @@ describe("sync job", () => {
     const w = await world();
     await release(w, SHA1, "0.10.4");
     w.ggg.addAccount("uuid-1", "Exile#1234");
-    const existing = w.ggg.addFilter("uuid-1", "NS 2-SEMI-STRICT");
+    const existing = w.ggg.addFilter("uuid-1", "NeverSink 2 Semi-Strict");
     const { sid, csrf } = await signInWeb(w);
     await request(w, "/api/selections", { method: "PUT", cookie: sid, csrf, body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }] }) });
     await drain(w);
@@ -97,7 +97,7 @@ describe("sync job", () => {
       body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL", display_name: "My semi" }, { filter_key: "3-STRICT|DARKMODE" }] }),
     });
     await drain(w);
-    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "NS 3-STRICT DARKMODE"]);
+    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "NeverSink 3 Strict (Dark Mode)"]);
   });
 
   it("stops at the account filter cap with an error, without calling GGG for it", async () => {

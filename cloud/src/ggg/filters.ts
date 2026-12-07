@@ -63,15 +63,18 @@ export async function createFilter(
   return toResult(r.status, r.body);
 }
 
-/** Partial update: content + version, plus the name only when it was renamed. */
+/** Partial update: content + version when they changed, plus the name when it was renamed. */
 export async function updateFilter(
   env: Env,
   deps: Deps,
   token: string,
   id: string,
-  f: { text: string; version: string; rename?: string },
+  f: { text?: string; version?: string; rename?: string },
 ): Promise<FilterResult> {
-  const body: Record<string, unknown> = { filter: f.text, version: f.version };
+  // Partial update: only what changed. A rename alone sends just the new name.
+  const body: Record<string, unknown> = {};
+  if (f.text !== undefined) body.filter = f.text;
+  if (f.version !== undefined) body.version = f.version;
   if (f.rename) body.filter_name = f.rename;
   const r = await gggApi<FilterBody>(env, deps, {
     method: "POST",

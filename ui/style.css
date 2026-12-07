@@ -320,3 +320,21 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .tag { align-self: flex-start; font-size: 12px; padding: 1px 7px; border: 1px solid #3b3226; color: var(--muted); background: #0e0c0a; white-space: nowrap; }
 .tag.fresh { color: #d9f0c4; border-color: #4f7a35; background: #17240f; }
 .tile.level .tag { margin-left: auto; align-self: center; }
+
+/* Filter Style boxes: all the same size, everything centred (same as the website) */
+.styles { grid-auto-rows: 1fr; }
+.styles .tile { align-items: center; text-align: center; min-height: 170px; padding: 12px 8px 10px; }
+.styles .tile .tag { align-self: center; }
+.styles .tile .sample { align-self: center; margin-top: auto; }
+
+/* "Pick one of these in game": cards like the Filter Style boxes */
+#ingame-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); grid-auto-rows: 1fr; }
+.game-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; padding: 12px 10px;
+  background: linear-gradient(180deg, #211c16, #14110d); border: 1px solid var(--gold-dim); }
+.game-card .gc-style { font-family: var(--serif-title); font-variant: small-caps; letter-spacing: .05em; font-size: 17px; color: var(--gold-hi); }
+.game-card .gc-level { color: var(--text); font-size: 14.5px; }
+.game-card .sample { align-self: center; margin: 2px 0 4px; }
+.game-card .gc-label { color: var(--faint); font-size: 12px; font-variant: small-caps; letter-spacing: .05em; margin-top: auto; }
+.game-card .name-copy { width: 100%; text-align: center; font-size: 12.5px; }
+.game-card .name-copy::after { float: none; display: block; }

@@ -258,3 +258,33 @@ footer.site { text-align: center; }
 /* legal / info pages: readable line length */
 main.doc { max-width: 900px; }
 main.doc code { background: #0e0c0a; border: 1px solid var(--line); padding: 0 5px; font-size: .9em; }
+
+/* ---------- Filter Style boxes: all the same size, everything centred ---------- */
+.styles { grid-auto-rows: 1fr; }
+.styles .tile { align-items: center; text-align: center; justify-content: flex-start; min-height: 190px; padding: 14px 10px 12px; }
+.styles .tile .name { font-size: 17px; }
+.styles .tile .desc { margin-bottom: 6px; }
+.styles .tile .tag { align-self: center; }
+.styles .tile .sample { align-self: center; margin-top: auto; }
+
+/* ---------- Selected: cards that look like the Filter Style boxes ---------- */
+.selected { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); grid-auto-rows: 1fr; }
+.selected li.sel-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 14px 12px; background: linear-gradient(180deg, #211c16, #14110d); border: 1px solid var(--gold-dim);
+}
+.sel-card .sel-style { font-family: var(--title); font-variant: small-caps; letter-spacing: .05em; font-size: 19px; color: var(--gold-hi); }
+.sel-card .sel-level { color: var(--text); font-size: 16px; }
+.sel-card .sample { margin: 4px 0 6px; }
+.sel-card .sel-label { color: var(--muted); font-size: 13px; font-variant: small-caps; letter-spacing: .05em; margin-top: auto; }
+.sel-card input[type=text] { text-align: center; }
+.sel-card .status { font-size: 15px; }
+.sel-card .status.up_to_date { color: var(--green); }
+.sel-card .sel-meta { color: var(--muted); font-size: 14px; }
+.sel-card .sel-meta:empty { display: none; }
+
+/* home page */
+.pillars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.pillars li { padding: 14px 16px; border: 1px solid var(--line); background: #110f0c; }
+.pillars b { display: block; color: var(--gold-hi); font-family: var(--title); font-variant: small-caps; letter-spacing: .04em; font-size: 19px; margin-bottom: 4px; }
+.panel.about p { max-width: 90ch; }

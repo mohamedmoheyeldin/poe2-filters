@@ -25,8 +25,8 @@ describe("catalog (built from the repo tree, nothing hard-coded)", () => {
     ]);
     expect(c.entries.map((e) => e.key)).toEqual(["0-SOFT|BRANDNEW", "1-REGULAR|NORMAL", "1-REGULAR|DARKMODE"]);
     const dark = c.entries[2];
-    expect(dark).toMatchObject({ blob: "b2", default_name: "NS 1-REGULAR DARKMODE", r2_key: "filters/abc/1-REGULAR|DARKMODE.filter" });
-    expect(defaultName("1-REGULAR", "NORMAL")).toBe("NS 1-REGULAR");
+    expect(dark).toMatchObject({ blob: "b2", default_name: "NeverSink 1 Regular (Dark Mode)", r2_key: "filters/abc/1-REGULAR|DARKMODE.filter" });
+    expect(defaultName("1-REGULAR", "NORMAL")).toBe("NeverSink 1 Regular");
   });
 
   it("reads NeverSink's version from the filter header, else uses the short SHA", () => {

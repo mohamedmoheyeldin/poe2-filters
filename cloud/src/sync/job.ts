@@ -6,7 +6,7 @@
  * Uploads are sequential and go through the global throttle.
  */
 import { filterCap } from "../db/meta";
-import { filterVersion, type CatalogEntry } from "../github/catalog";
+import { filterVersion, renameLegacyDefaults, type CatalogEntry } from "../github/catalog";
 import { continueRelease, latestCatalog } from "../github/release";
 import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
@@ -46,6 +46,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
   const catalog = await latestCatalog(env);
   if (!catalog) return { kind: "done", summary: "no NeverSink release stored yet" };
   const entries = new Map(catalog.entries.map((e) => [e.key, e]));
+  await renameLegacyDefaults(env.DB, uuid, catalog);
 
   const selections = (
     await env.DB.prepare(
@@ -142,12 +143,12 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
         created++;
       } else {
         if (a.kind === "adopt") await setSel("ggg_filter_id = ?", a.id); // remember it before the upload
-        result = await updateFilter(env, deps, token, a.id, {
-          text,
-          version,
-          rename: a.kind === "update" ? a.rename : undefined,
-        });
-        updated++;
+        // Content already there (only the name changed): send just the new name, never the filter again.
+        const renameOnly = a.kind === "update" && !!a.rename && sel.uploaded_sha === entry.blob;
+        result = await updateFilter(env, deps, token, a.id, renameOnly
+          ? { rename: a.rename }
+          : { text, version, rename: a.kind === "update" ? a.rename : undefined });
+        if (!renameOnly) updated++;
       }
       const finalId = result.id || (a.kind === "create" ? "" : a.id);
       if (finalId) await remember(finalId, sel.display_name, version);

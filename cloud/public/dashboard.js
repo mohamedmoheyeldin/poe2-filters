@@ -208,10 +208,18 @@ function renderSelected() {
               ? `Update pending · last updated ${when(st.uploaded_at)}`
               : "Pending: not on your account yet";
     }
-    const li = el("li", {},
-      el("div", { class: "sel-head" }, el("span", { class: "sel-what" }, label), el("span", { class: `status ${stClass}` }, stText.split(" · ")[0])),
+    const info = f ? STYLE_INFO[f.style] || { name: NICE(f.style), fg: "#ddd", bg: "#222", bd: "#888" } : null;
+    const sample = el("span", { class: "sample" }, "Divine Orb");
+    if (info) Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    const [head, ...rest] = stText.split(" · ");
+    const li = el("li", { class: "sel-card" },
+      el("span", { class: "sel-style" }, info ? info.name : key),
+      el("span", { class: "sel-level" }, f ? `${f.level} · ${NICE(levelLabel(f.strictness))}` : ""),
+      sample,
+      el("label", { class: "sel-label" }, "Name in game"),
       input,
-      el("span", { class: "sel-meta" }, stText.split(" · ").slice(1).join(" · ")));
+      el("span", { class: `status ${stClass}` }, head),
+      el("span", { class: "sel-meta" }, rest.join(" · ")));
     if (st && st.message) li.append(el("span", { class: "msg" }, st.message));
     list.append(li);
   }
