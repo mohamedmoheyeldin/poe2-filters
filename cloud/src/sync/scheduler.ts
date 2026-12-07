@@ -5,6 +5,7 @@
  * No GGG call is made here; GGG is only called from queued sync jobs.
  */
 import { checkForRelease, latestCatalog, pruneReleases } from "../github/release";
+import { ensureChanges } from "../github/changes";
 import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
@@ -19,6 +20,7 @@ export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<
 
 export async function releaseCheck(env: Env, deps: Deps): Promise<number> {
   const sha = await checkForRelease(env, deps);
+  if (!sha) await ensureChanges(env, await latestCatalog(env));
   if (!sha) return 0;
   return enqueueOutdated(env, "release");
 }

@@ -10,6 +10,7 @@ import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
 import { buildCatalog, type Catalog } from "./catalog";
 import { parseChangelog, versionOf } from "./changelog";
+import { recordChanges } from "./changes";
 
 const apiBase = (env: Env) => (env.GITHUB_API_BASE || "https://api.github.com").replace(/\/$/, "");
 const rawBase = (env: Env) => (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com").replace(/\/$/, "");
@@ -134,6 +135,17 @@ export async function continueRelease(env: Env, deps: Deps, sha: string): Promis
     }
   } catch (e) {
     log("changelog_failed", { error: String(e) });
+  }
+
+  // Which filters changed in this release (for the "Updated" tags); look up unknown dates later.
+  try {
+    const rel = await env.DB.prepare("SELECT committed_at, version FROM releases WHERE sha = ?").bind(sha)
+      .first<{ committed_at: number | null; version: string | null }>();
+    if (await recordChanges(env, catalog, rel?.committed_at ?? null, rel?.version ?? null)) {
+      await env.SYNC_QUEUE.send({ kind: "file_dates" });
+    }
+  } catch (e) {
+    log("changes_failed", { error: String(e) });
   }
 
   // Last, so a half-stored release is never used.

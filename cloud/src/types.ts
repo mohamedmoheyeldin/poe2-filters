@@ -66,10 +66,17 @@ export interface ReleasePartMessage {
   sha: string;
 }
 
-export type QueueMessage = SyncMessage | ReleasePartMessage;
+/** Look up when NeverSink last changed each filter file (for the "Updated" tags). */
+export interface FileDatesMessage {
+  kind: "file_dates";
+}
+
+export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage;
 
 export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
   (m as ReleasePartMessage).kind === "release_part";
+export const isFileDates = (m: QueueMessage): m is FileDatesMessage => (m as FileDatesMessage).kind === "file_dates";
+export const isSync = (m: QueueMessage): m is SyncMessage => !("kind" in m);
 
 export interface SyncMessage {
   account_uuid: string;

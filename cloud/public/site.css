@@ -218,3 +218,39 @@ header.top { flex-wrap: wrap; padding-left: clamp(12px, 4vw, 48px); padding-righ
 .changes li { margin: 3px 0; }
 .changes li.sub { list-style: none; margin-left: -20px; color: var(--gold); font-variant: small-caps; }
 .selected .status { font-size: 14px; }
+
+/* ---------- clearer text everywhere ---------- */
+:root { --text: #eae2d2; --muted: #c9bea9; }
+body { font-size: 18px; line-height: 1.6; }
+.small, .muted.small, .notice { font-size: 16px; }
+.tile .desc { font-size: 15px; color: #cfc4ae; }
+.hint, .lead { color: var(--muted); }
+h2 { font-size: 24px; }
+
+/* footer always centred */
+footer.site { text-align: center; }
+
+/* one-line NeverSink release note above the picker */
+.release-line { text-align: center; color: var(--muted); margin: 6px 0 2px; }
+.release-line b { color: var(--gold-hi); }
+
+/* "Updated 3 days ago" tags on style and strictness tiles */
+.tag { align-self: flex-start; font-size: 13px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); background: #0e0c0a; white-space: nowrap; }
+.tag.fresh { color: #d9f0c4; border-color: #4f7a35; background: #17240f; }
+.tile.level .tag { margin-left: auto; align-self: center; }
+
+/* Selected: tidy cards */
+.selected li { display: flex; flex-direction: column; gap: 8px; }
+.selected .sel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.selected .sel-what { color: var(--gold-hi); font-family: var(--title); font-variant: small-caps; letter-spacing: .04em; font-size: 17px; }
+.selected .status { font-size: 15px; }
+.selected .status.up_to_date { color: var(--green); }
+.selected input[type=text] { width: 100%; font-size: 17px; }
+.selected .sel-meta { color: var(--muted); font-size: 15px; }
+.selected .sel-meta:empty { display: none; }
+.selected li { text-align: left; align-items: stretch; }
+.selected .sel-head { width: 100%; }
+/* style tiles: even rows (8, 4 or 2 per row) */
+.styles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1250px) { .styles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

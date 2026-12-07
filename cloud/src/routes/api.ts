@@ -3,6 +3,7 @@ import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
 import { fillReleaseInfo, latestCatalog } from "../github/release";
+import { changesSummary, ensureChanges } from "../github/changes";
 import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
@@ -24,6 +25,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   // Public routes
   if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
+  if (route === "GET /api/filter-changes") {
+    // Public NeverSink info (no account data): also read by the desktop app.
+    if (deps.waitUntil) deps.waitUntil(ensureChanges(env, await latestCatalog(env)).catch(() => {}));
+    return json(await changesSummary(env), 200, { "cache-control": "public, max-age=300" });
+  }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
 
   const auth = await authenticate(req, env, deps);

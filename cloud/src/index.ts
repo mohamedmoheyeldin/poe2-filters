@@ -50,7 +50,10 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * privacy and terms pages (GGG's reviewers and players should be able to read them). Nothing
  * of cloud sync itself is open.
  */
-const OPEN = new Set(["/api/health", "/site.css", "/robots.txt", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
+const OPEN = new Set([
+  "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
+  "/privacy", "/privacy.html", "/terms", "/terms.html",
+]);
 
 /**
  * Closed beta (see util/beta.ts). Returns the response to send instead of the normal one,

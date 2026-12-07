@@ -2,7 +2,8 @@ import { env as baseEnv } from "cloudflare:workers";
 import { vi } from "vitest";
 import { handleFetch } from "../src/index";
 import { runSyncJob, type JobResult } from "../src/sync/job";
-import { isReleasePart, type Deps, type Env, type QueueMessage, type SyncMessage } from "../src/types";
+import { isFileDates, isReleasePart, isSync, type Deps, type Env, type QueueMessage, type SyncMessage } from "../src/types";
+import { lookUpDates } from "../src/github/changes";
 import { continueRelease } from "../src/github/release";
 import { enqueueOutdated } from "../src/sync/scheduler";
 import { MockGgg, type Clock } from "./mocks/ggg";
@@ -13,7 +14,7 @@ export const START = Date.UTC(2026, 11, 6, 12, 0, 0);
 
 export class FakeQueue {
   sent: QueueMessage[] = [];
-  async send(body: QueueMessage) {
+  async send(body: QueueMessage, _opts?: unknown) {
     this.sent.push(body);
   }
   async sendBatch(msgs: Iterable<{ body: QueueMessage }>) {
@@ -21,8 +22,13 @@ export class FakeQueue {
   }
   /** Sync jobs only (release parts are run by `release()` / `drain()`). */
   take(): SyncMessage[] {
-    const s = this.sent.filter((m): m is SyncMessage => !isReleasePart(m));
-    this.sent = this.sent.filter(isReleasePart);
+    const s = this.sent.filter(isSync);
+    this.sent = this.sent.filter((m) => !isSync(m));
+    return s;
+  }
+  takeFileDates() {
+    const s = this.sent.filter(isFileDates);
+    this.sent = this.sent.filter((m) => !isFileDates(m));
     return s;
   }
   takeReleaseParts() {
@@ -44,7 +50,7 @@ export interface World {
 
 export async function resetStorage(env: Env): Promise<void> {
   await env.DB.batch(
-    ["account_filters", "selections", "tokens", "sessions", "oauth_states", "device_codes", "releases", "meta", "users"].map((t) =>
+    ["file_changes", "account_filters", "selections", "tokens", "sessions", "oauth_states", "device_codes", "releases", "meta", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t}`),
     ),
   );
@@ -105,6 +111,9 @@ export async function release(w: World, sha: string, version: string, levels?: n
   // Like the queue consumer: finish a release that's downloaded in parts.
   for (let parts = w.queue.takeReleaseParts(); parts.length; parts = w.queue.takeReleaseParts()) {
     for (const p of parts) if (await continueRelease(w.env, w.deps, p.sha)) queued += await enqueueOutdated(w.env, "release");
+  }
+  for (let d = w.queue.takeFileDates(), i = 0; d.length && i < 20; d = w.queue.takeFileDates(), i++) {
+    if (await lookUpDates(w.env, w.deps)) await w.queue.send({ kind: "file_dates" });
   }
   return queued;
 }

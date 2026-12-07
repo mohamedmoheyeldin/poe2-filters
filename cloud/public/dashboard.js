@@ -91,6 +91,21 @@ let pickStyles = new Set();
 let pickLevels = new Set();
 // filter_key -> name the player gave it (kept while the filter stays picked)
 let customNames = new Map();
+// When NeverSink last changed each style / strictness level (public /api/filter-changes).
+let changes = { styles: {}, levels: {}, released_at: null };
+
+const ago = (sec) => {
+  const d = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 86400));
+  return d === 0 ? "today" : d === 1 ? "yesterday" : d < 45 ? `${d} days ago` : new Date(sec * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+};
+
+/** "Updated 3 days ago" tag; highlighted when it changed in NeverSink's newest release. */
+function changeTag(sec) {
+  if (!sec) return null;
+  const fresh = changes.released_at && sec >= changes.released_at - 3600;
+  return el("span", { class: `tag${fresh ? " fresh" : ""}`, title: new Date(sec * 1000).toLocaleString() },
+    `${fresh ? "Updated" : "Changed"} ${ago(sec)}`);
+}
 
 const levelLabel = (strictness) => strictness.replace(/^\d+-/, "");
 
@@ -132,8 +147,9 @@ function renderPicker() {
     const info = STYLE_INFO[s] || { name: NICE(s), desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = el("span", { class: "sample" }, "Divine Orb");
     Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    const tag = changeTag(changes.styles[s]);
     box.append(tile("", pickStyles.has(s), () => toggle(pickStyles, s),
-      [el("span", { class: "name" }, info.name), el("span", { class: "desc" }, info.desc), sample]));
+      [el("span", { class: "name" }, info.name), el("span", { class: "desc" }, info.desc), ...(tag ? [tag] : []), sample]));
   }
 
   const levels = new Map();
@@ -146,7 +162,8 @@ function renderPicker() {
     const label = levelLabel(strictness);
     const desc = LEVEL_INFO[label] || (i === 0 ? "Shows the most loot." : i === sorted.length - 1 ? "Shows the least loot." : "Stricter than the level above.");
     const txt = el("span", { class: "txt" }, el("span", { class: "name" }, NICE(label)), el("span", { class: "desc" }, desc));
-    lbox.append(tile("level", pickLevels.has(strictness), () => toggle(pickLevels, strictness), [num, txt]));
+    const tag = changeTag(changes.levels[strictness]);
+    lbox.append(tile("level", pickLevels.has(strictness), () => toggle(pickLevels, strictness), [num, txt, ...(tag ? [tag] : [])]));
   });
 
   const n = chosen.size;
@@ -191,7 +208,10 @@ function renderSelected() {
               ? `Update pending · last updated ${when(st.uploaded_at)}`
               : "Pending: not on your account yet";
     }
-    const li = el("li", {}, el("div", {}, el("label", {}, label), input), el("span", { class: `status ${stClass}` }, stText));
+    const li = el("li", {},
+      el("div", { class: "sel-head" }, el("span", { class: "sel-what" }, label), el("span", { class: `status ${stClass}` }, stText.split(" · ")[0])),
+      input,
+      el("span", { class: "sel-meta" }, stText.split(" · ").slice(1).join(" · ")));
     if (st && st.message) li.append(el("span", { class: "msg" }, st.message));
     list.append(li);
   }
@@ -206,26 +226,15 @@ function render() {
 function renderRelease() {
   const r = catalog.release;
   if (!r) return;
-  $("release-panel").hidden = false;
-  if (r.source) $("release-source").href = r.source;
+  const line = $("release-line");
+  line.hidden = false;
   const parts = [];
   if (r.version) parts.push(el("b", {}, `NeverSink ${r.version}`));
   if (r.committed_at) parts.push(`published ${when(r.committed_at)}`);
-  if (r.stored_at) parts.push(`picked up here ${when(r.stored_at)}`);
-  if (r.checked_at) parts.push(`last checked ${when(r.checked_at)}`);
-  const meta = $("release-meta");
-  meta.replaceChildren();
-  parts.forEach((p, i) => { if (i) meta.append(" · "); meta.append(p); });
-  const box = $("changes");
-  box.replaceChildren();
-  if (!r.changes.length) box.append(el("p", { class: "muted" }, "The changelog is loading. Refresh in a minute."));
-  r.changes.forEach((sec, i) => {
-    const d = el("details", { class: "change", open: i === 0 }, el("summary", {}, sec.title));
-    const ul = el("ul", {});
-    for (const line of sec.lines) ul.append(line.endsWith(":") ? el("li", { class: "sub" }, line) : el("li", {}, line));
-    d.append(ul);
-    box.append(d);
-  });
+  if (r.checked_at) parts.push(`checked ${when(r.checked_at)}`);
+  parts.push(el("a", { href: `${r.source}/blob/main/CHANGELOG.md`, rel: "noopener" }, "full changelog"));
+  line.replaceChildren();
+  parts.forEach((p, i) => { if (i) line.append(" · "); line.append(p); });
 }
 
 async function loadAccountFilters() {
@@ -342,6 +351,7 @@ async function init() {
   }
   catalog = await api("/api/catalog");
   await loadSelections();
+  try { changes = await api("/api/filter-changes"); } catch { /* tags are a nice extra */ }
   renderRelease();
   loadAccountFilters();
   $("loading").hidden = true;

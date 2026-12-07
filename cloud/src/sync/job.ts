@@ -12,7 +12,8 @@ import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { isFileDates, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
@@ -57,7 +58,9 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
 
   // Nothing to do if every selection is current and has an ID: no GGG call at all.
   // (A filter deleted on the website is noticed on the next real sync or "Sync now".)
-  if (msg.reason !== "sync_now" && selections.every((s) => s.ggg_filter_id && entries.get(s.filter_key)?.blob === s.uploaded_sha)) {
+  // (The account list for the dashboard is read at least once, even then.)
+  const seen = await env.DB.prepare("SELECT 1 FROM account_filters WHERE account_uuid = ? LIMIT 1").bind(uuid).first();
+  if (seen && msg.reason !== "sync_now" && selections.every((s) => s.ggg_filter_id && entries.get(s.filter_key)?.blob === s.uploaded_sha)) {
     return finish(env, deps, uuid, { kind: "done", summary: "already up to date" });
   }
 
@@ -219,6 +222,16 @@ async function finish(env: Env, deps: Deps, uuid: string, r: JobResult): Promise
 export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env, deps: Deps): Promise<void> {
   for (const msg of batch.messages) {
     const body = msg.body;
+    if (isFileDates(body)) {
+      try {
+        if (await lookUpDates(env, deps)) await env.SYNC_QUEUE.send({ kind: "file_dates" }, { delaySeconds: 5 });
+        msg.ack();
+      } catch (e) {
+        log("file_dates_failed", { error: String(e) });
+        msg.retry({ delaySeconds: 300 });
+      }
+      continue;
+    }
     if (isReleasePart(body)) {
       try {
         if (await continueRelease(env, deps, body.sha)) await enqueueOutdated(env, "release");
