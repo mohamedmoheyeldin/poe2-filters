@@ -64,35 +64,100 @@ function renderAccount() {
   }
 }
 
-function renderPicker() {
-  const box = $("picker");
-  box.replaceChildren();
-  if (!catalog.filters.length) {
-    box.append(el("p", { class: "muted" }, "The filter list isn't available yet. Try again in a few minutes."));
-    return;
-  }
-  const levels = new Map();
+// Same names, text and sample label colours as the desktop app.
+const STYLE_INFO = {
+  NORMAL:       { name: "Normal",        desc: "NeverSink's standard look",                      fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  AURA:         { name: "Aura",          desc: "Alternative colour theme",                       fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
+  COBALT:       { name: "Cobalt",        desc: "Cool blue theme",                                fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
+  CUSTOMSOUNDS: { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  DARKMODE:     { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",                fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
+  MYTHIC:       { name: "Mythic",        desc: "Alternative colour theme",                       fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
+  VAAL:         { name: "Vaal",          desc: "Blood-red Vaal theme",                           fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
+  ZEN:          { name: "Zen",           desc: "Calm, minimal labels",                           fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
+};
+const LEVEL_INFO = {
+  "SOFT": "Shows nearly everything. Very early campaign.",
+  "REGULAR": "The campaign. A good first pick.",
+  "SEMI-STRICT": "Late campaign and first maps.",
+  "STRICT": "Early and mid mapping.",
+  "VERY-STRICT": "Mid to late maps.",
+  "UBER-STRICT": "Late endgame: only valuable items.",
+  "UBER-PLUS-STRICT": "Only the very best drops.",
+};
+
+// Picked styles and strictness levels; the account gets every combination of the two.
+let pickStyles = new Set();
+let pickLevels = new Set();
+// filter_key -> name the player gave it (kept while the filter stays picked)
+let customNames = new Map();
+
+const levelLabel = (strictness) => strictness.replace(/^\d+-/, "");
+
+function tile(cls, on, onClick, children) {
+  const b = el("button", { type: "button", class: `tile ${cls}${on ? " on" : ""}`, "aria-pressed": on ? "true" : "false" });
+  b.addEventListener("click", onClick);
+  for (const c of children) b.append(c);
+  return b;
+}
+
+/** chosen = every picked style × picked level that NeverSink actually has. */
+function recompute() {
+  const next = new Map();
   for (const f of catalog.filters) {
-    if (!levels.has(f.strictness)) levels.set(f.strictness, []);
-    levels.get(f.strictness).push(f);
-  }
-  const full = chosen.size >= me.filter_cap;
-  for (const [strictness, filters] of levels) {
-    const chips = el("div", { class: "chips" });
-    for (const f of filters) {
-      const on = chosen.has(f.key);
-      const disabled = !on && full;
-      const input = el("input", { type: "checkbox", checked: on, disabled });
-      input.addEventListener("change", () => {
-        if (input.checked) chosen.set(f.key, f.default_name);
-        else chosen.delete(f.key);
-        render();
-      });
-      chips.append(el("label", { class: `chip${on ? " on" : ""}${disabled ? " disabled" : ""}` }, input, NICE(f.style)));
+    if (pickStyles.has(f.style) && pickLevels.has(f.strictness)) {
+      next.set(f.key, customNames.get(f.key) ?? chosen.get(f.key) ?? f.default_name);
     }
-    box.append(el("div", { class: "level" }, el("h3", {}, NICE(strictness)), chips));
   }
-  $("cap-counter").textContent = `(${chosen.size} of ${me.filter_cap})`;
+  chosen = next;
+}
+
+function toggle(set, value) {
+  set.has(value) ? set.delete(value) : set.add(value);
+  recompute();
+  render();
+}
+
+function renderPicker() {
+  const has = catalog.filters.length > 0;
+  $("picker").hidden = !has;
+  $("picker-empty").hidden = has;
+  if (!has) return;
+
+  const styles = [...new Set(catalog.filters.map((f) => f.style))].sort((a, b) =>
+    a === "NORMAL" ? -1 : b === "NORMAL" ? 1 : a.localeCompare(b));
+  const box = $("styles");
+  box.replaceChildren();
+  for (const s of styles) {
+    const info = STYLE_INFO[s] || { name: NICE(s), desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
+    const sample = el("span", { class: "sample" }, "Divine Orb");
+    Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    box.append(tile("", pickStyles.has(s), () => toggle(pickStyles, s),
+      [el("span", { class: "name" }, info.name), el("span", { class: "desc" }, info.desc), sample]));
+  }
+
+  const levels = new Map();
+  for (const f of catalog.filters) levels.set(f.strictness, f.level);
+  const lbox = $("levels");
+  lbox.replaceChildren();
+  const sorted = [...levels].sort((a, b) => a[1] - b[1]);
+  sorted.forEach(([strictness, level], i) => {
+    const num = el("span", { class: "num" }, el("b", {}, String(level)));
+    const label = levelLabel(strictness);
+    const desc = LEVEL_INFO[label] || (i === 0 ? "Shows the most loot." : i === sorted.length - 1 ? "Shows the least loot." : "Stricter than the level above.");
+    const txt = el("span", { class: "txt" }, el("span", { class: "name" }, NICE(label)), el("span", { class: "desc" }, desc));
+    lbox.append(tile("level", pickLevels.has(strictness), () => toggle(pickLevels, strictness), [num, txt]));
+  });
+
+  const n = chosen.size;
+  const over = n > me.filter_cap;
+  const c = $("cap-counter");
+  c.className = `counter${over ? " over" : ""}`;
+  c.replaceChildren(
+    el("b", {}, String(n)),
+    ` filter${n === 1 ? "" : "s"} on your account` +
+      (over ? `: too many. An account can keep up to ${me.filter_cap}; pick fewer styles or levels.` : ` (up to ${me.filter_cap}).`),
+  );
+  $("save").disabled = over;
 }
 
 function renderSelected() {
@@ -107,8 +172,11 @@ function renderSelected() {
     const f = byKey.get(key);
     const st = status.get(key);
     const input = el("input", { type: "text", value: name, maxlength: "64", "aria-label": "Name on your account" });
-    input.addEventListener("input", () => chosen.set(key, input.value));
-    const label = f ? `${NICE(f.strictness)} · ${NICE(f.style)}` : key;
+    input.addEventListener("input", () => {
+      chosen.set(key, input.value);
+      customNames.set(key, input.value);
+    });
+    const label = f ? `${NICE(levelLabel(f.strictness))} · ${(STYLE_INFO[f.style] || { name: NICE(f.style) }).name}` : key;
     let stText = "Not saved yet";
     let stClass = "pending";
     if (st) {
@@ -131,6 +199,17 @@ async function loadSelections() {
   const s = await api("/api/selections");
   status = new Map(s.selections.map((x) => [x.filter_key, x]));
   chosen = new Map(s.selections.map((x) => [x.filter_key, x.display_name]));
+  customNames = new Map(chosen);
+  const byKey = new Map(catalog.filters.map((f) => [f.key, f]));
+  pickStyles = new Set();
+  pickLevels = new Set();
+  for (const key of chosen.keys()) {
+    const f = byKey.get(key);
+    if (f) {
+      pickStyles.add(f.style);
+      pickLevels.add(f.strictness);
+    }
+  }
 }
 
 async function save() {

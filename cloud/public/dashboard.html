@@ -41,12 +41,20 @@
         <p id="sync-msg" class="small" role="status"></p>
       </section>
 
-      <section class="panel">
-        <h2>Your filters <span class="muted small" id="cap-counter"></span></h2>
-        <p class="muted small">Tick the filters to keep on your account. Strictness: how much loot is shown (higher hides more).
-          Style: how the labels look.</p>
-        <div id="picker"></div>
-      </section>
+      <p id="picker-empty" class="muted" hidden>The filter list isn't available yet. Try again in a few minutes.</p>
+      <div id="picker">
+        <section class="panel">
+          <h2><em>I</em> Filter Style</h2>
+          <p class="muted small">How the item labels look. Pick one or more.</p>
+          <div id="styles" class="styles"></div>
+        </section>
+        <section class="panel">
+          <h2><em>II</em> Strictness</h2>
+          <p class="muted small">How much loot is shown. Stricter hides more. Pick the ones you switch between.</p>
+          <div id="levels" class="levels"></div>
+        </section>
+        <p id="cap-counter" class="counter" role="status"></p>
+      </div>
 
       <section class="panel">
         <h2>Selected</h2>

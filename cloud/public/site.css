@@ -119,3 +119,35 @@ footer.site p { margin: 6px 0; }
 .beta-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; }
 .beta-form label { width: 100%; }
 .beta-form input { flex: 1; min-width: 200px; padding: 9px 12px; font: inherit; color: inherit; background: #0c0a08; border: 1px solid var(--gold-dim); }
+
+/* ---------- picker: same look as the desktop app ---------- */
+h2 em { font-style: normal; color: var(--gold-dim); margin-right: 8px; }
+.styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.levels { display: grid; gap: 6px; }
+.tile {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px;
+  text-align: left; font: inherit; color: var(--text); letter-spacing: normal; text-transform: none;
+  background: linear-gradient(180deg, #211c16, #14110d); border: 1px solid var(--line); cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.tile:hover { border-color: var(--gold-dim); color: var(--text); }
+.tile .name { font-variant: small-caps; letter-spacing: .05em; color: #d9cdb5; font-size: 16px; }
+.tile .desc { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.tile.on {
+  border-color: var(--gold); background: linear-gradient(180deg, #2e2416, #19130b);
+  box-shadow: 0 0 0 1px #000, 0 0 14px rgba(230, 170, 70, .28), inset 0 0 18px rgba(230, 170, 70, .12);
+}
+.tile.on .name { color: var(--gold-hi); }
+.styles .tile .desc { margin-bottom: 8px; }
+.sample { align-self: center; margin-top: auto; padding: 1px 8px; font-size: 13px; border: 1px solid; white-space: nowrap; }
+.tile.level { flex-direction: row; align-items: center; gap: 14px; }
+.level .num {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center; margin-left: 4px;
+  font: 600 15px var(--title); color: var(--gold); border: 1px solid var(--gold-dim); transform: rotate(45deg);
+}
+.level .num b { transform: rotate(-45deg); }
+.level.on .num { background: #3a2a12; color: var(--gold-hi); border-color: var(--gold); }
+.level .txt { display: flex; flex-direction: column; }
+.counter { text-align: center; margin: 4px 0 16px; color: var(--muted); }
+.counter b { color: var(--gold-hi); }
+.counter.over b { color: var(--red); }
