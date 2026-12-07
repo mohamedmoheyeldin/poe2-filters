@@ -25,9 +25,9 @@ const view = {
     changes: [{ title: "VERSION 0.10.4a", lines: ["New uniques from the latest patch are tiered.", "Fixed: some quest items were hidden on Strict.", "Exalted Orbs now play the louder drop sound."] }] },
 };
 const site = { items: [
-  { id: "flt_1", slug: "emberforge-strict", source: "poe2filters", name: "Emberforge Strict", description: "Warm forge colors, loud drops for currency and uniques.", strictness: "strict", classes: ["Any"] },
-  { id: "flt_2", slug: "deadeye-bow-leveling", source: "community", author: "Ziggy", name: "Deadeye Bow Leveling", description: "Shows every bow and quiver while leveling.", strictness: "regular", classes: ["Ranger"] },
-  { id: "flt_3", slug: "neon-rift-very-strict", source: "poe2filters", name: "Neon Rift Very Strict", description: "Bright neon labels for late maps.", strictness: "very-strict", classes: ["Any"] },
+  { id: "flt_1", slug: "emberforge-strict", source: "poe2filters", name: "Emberforge Strict", description: "Warm forge colors, loud drops for currency and uniques.", strictness: "strict", classes: ["Any"], swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] },
+  { id: "flt_2", slug: "deadeye-bow-leveling", source: "community", author: "Ziggy", name: "Deadeye Bow Leveling", description: "Shows every bow and quiver while leveling.", strictness: "regular", classes: ["Ranger"], swatch: ["#0c1410", "#9be37a", "#e8e2c8", "#f08a3c"] },
+  { id: "flt_3", slug: "neon-rift-very-strict", source: "poe2filters", name: "Neon Rift Very Strict", description: "Bright neon labels for late maps.", strictness: "very-strict", classes: ["Any"], swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] },
 ], more: true };
 (async () => {
   const b = await chromium.launch();
@@ -44,8 +44,10 @@ const site = { items: [
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
   for (const [sel, name, page] of [['#schedule', 'updates', 'settings'], ['#site-grid', 'site', 'filters']]) {
     await p.click(`.nav-btn[data-go=${page}]`);
-    await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); }, sel);
-    await p.waitForTimeout(200);
+    await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); const g = document.getElementById('site-grid'); if (g) g.scrollTop = 0; }, sel);
+    await p.waitForTimeout(400);
+    await p.evaluate(() => { const g = document.getElementById('site-grid'); if (g) g.scrollTop = 0; });
+    await p.waitForTimeout(100);
     await p.screenshot({ path: path.join(OUT, `app-${name}.png`) });
   }
   await b.close();

@@ -788,25 +788,61 @@ function neverSinkTag() {
   return a;
 }
 
-/** One of NeverSink's color styles, as a card like the site's filters. */
+/** The little preview on the left of a row: three sample labels in the look's colors. */
+function swatchBox(bg, rows) {
+  const box = el("span", "look-swatch");
+  box.setAttribute("aria-hidden", "true");
+  box.style.background = bg;
+  for (const [text, color, fill, border] of rows) {
+    const l = el("span", "look-label", text);
+    l.style.color = color;
+    l.style.borderColor = border || color;
+    if (fill) l.style.background = fill;
+    box.append(l);
+  }
+  return box;
+}
+
+/** One row of the Filters list, like the editor's Filter style list. */
+function lookRow({ on, swatch, name, by, desc, meta = [], onToggle, details }) {
+  const row = el("div", `look-row${on ? " on" : ""}`);
+  row.tabIndex = 0;
+  row.setAttribute("role", "checkbox");
+  row.setAttribute("aria-checked", on ? "true" : "false");
+  row.addEventListener("click", onToggle);
+  row.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle(); } });
+  const text = el("span", "look-text");
+  const head = el("span", "look-head");
+  head.append(el("span", "name", name), by);
+  text.append(head);
+  if (desc) text.append(el("span", "desc", desc));
+  const foot = el("span", "look-meta");
+  for (const m of meta) foot.append(m);
+  if (details) {
+    const d = el("button", "btn link small", "Details");
+    d.type = "button";
+    d.title = "Open this filter's page on poe2filters.com";
+    d.addEventListener("click", (e) => { e.stopPropagation(); details(); });
+    foot.append(d);
+  }
+  if (foot.childElementCount) text.append(foot);
+  row.append(swatch, text, el("span", `pick${on ? " on" : ""}`, on ? "✓ Added" : "Add"));
+  return row;
+}
+
+/** One of NeverSink's color styles, as a row with his NEVERSINK tag. */
 function neverSinkCard(s) {
   const info = styleInfo(s);
-  const on = sel.styles.has(s.key);
-  const card = el("div", `site-card ns${on ? " on" : ""}`);
-  card.append(el("span", "name", info.name), neverSinkTag(), el("span", "desc", info.desc));
-  const meta = el("div", "meta");
   const tag = changeTag(changes.styles[styleId(s.key)]);
-  if (tag) meta.append(tag);
-  meta.append(sampleLabel(info));
-  card.append(meta);
-  const acts = el("div", "acts");
-  const add = el("button", `btn small add${on ? " on" : ""}`, on ? "Added" : "Add");
-  add.type = "button";
-  add.setAttribute("aria-pressed", on ? "true" : "false");
-  add.addEventListener("click", () => { toggle(sel.styles, s.key); });
-  acts.append(add);
-  card.append(acts);
-  return card;
+  return lookRow({
+    on: sel.styles.has(s.key),
+    swatch: swatchBox("#0d0b09", ["Divine Orb", "Exalted Orb", "Unique Belt"].map((t) => [t, info.fg, info.bg, info.bd])),
+    name: info.name,
+    by: neverSinkTag(),
+    desc: info.desc,
+    meta: tag ? [tag] : [],
+    onToggle: () => toggle(sel.styles, s.key),
+  });
 }
 
 /** NeverSink's styles that fit the chosen source and the search. */
@@ -822,32 +858,26 @@ function neverSinkMatches() {
 
 function siteCard(f) {
   const on = isChosen(f.id);
-  const card = el("div", `site-card${on ? " on" : ""}`);
   const by = f.source === "poe2filters" ? "poe2filters.com" : (f.author || "A player");
-  card.append(el("span", "name", f.name), el("span", "by", f.source === "poe2filters" ? "Made by poe2filters.com" : `By ${by}`));
-  if (f.description) card.append(el("span", "desc", f.description));
-  const meta = el("div", "meta");
-  if (f.strictness) meta.append(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
-  if (f.rating) meta.append(el("span", "tag", `★ ${f.rating}`));
-  if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.append(el("span", "tag", f.classes.slice(0, 2).join(", ")));
-  card.append(meta);
-  const acts = el("div", "acts");
-  const add = el("button", `btn small add${on ? " on" : ""}`, on ? "Added" : "Add");
-  add.type = "button";
-  add.setAttribute("aria-pressed", on ? "true" : "false");
-  add.addEventListener("click", () => {
-    if (isChosen(f.id)) sel.site = sel.site.filter((c) => c.id !== f.id);
-    else sel.site.push({ id: f.id, name: f.name, by });
-    render();
-    renderSite();
+  const sw = Array.isArray(f.swatch) && f.swatch.length >= 4 ? f.swatch : ["#15120e", "#e9c77b", "#d8d0c0", "#c56a3d"];
+  const meta = [];
+  if (f.strictness) meta.push(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
+  if (f.rating) meta.push(el("span", "tag", `★ ${f.rating}`));
+  if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.push(el("span", "tag", f.classes.slice(0, 2).join(", ")));
+  return lookRow({
+    on,
+    swatch: swatchBox(sw[0], [["Divine Orb", sw[1]], ["Exalted Orb", sw[2]], ["Unique Belt", sw[3]]]),
+    name: f.name,
+    by: el("span", "by", f.source === "poe2filters" ? "Made by poe2filters.com" : `By ${by}`),
+    desc: f.description,
+    meta,
+    onToggle: () => {
+      if (isChosen(f.id)) sel.site = sel.site.filter((c) => c.id !== f.id);
+      else sel.site.push({ id: f.id, name: f.name, by });
+      render();
+    },
+    details: () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}),
   });
-  const look = el("button", "btn small", "Details");
-  look.type = "button";
-  look.title = "Open this filter's page on poe2filters.com";
-  look.addEventListener("click", () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}));
-  acts.append(add, look);
-  card.append(acts);
-  return card;
 }
 
 function renderSite() {
@@ -856,7 +886,11 @@ function renderSite() {
   const ours = site.items.filter((f) => f.source === "poe2filters");
   const players = site.items.filter((f) => f.source !== "poe2filters");
   const ns = neverSinkMatches();
-  grid.replaceChildren(...ours.map(siteCard), ...ns.map(neverSinkCard), ...players.map(siteCard));
+  const group = (title, items, make) => items.length ? [el("h3", "look-group", title), ...items.map(make)] : [];
+  grid.replaceChildren(
+    ...group("Made by poe2filters.com", ours, siteCard),
+    ...group("NeverSink's styles", ns, neverSinkCard),
+    ...group("Shared by players", players, siteCard));
   if (!site.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
     grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
   }
