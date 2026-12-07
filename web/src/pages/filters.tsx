@@ -1,14 +1,18 @@
-/** /filters: browse community filters by class, ascendancy, purpose, strictness; search; sort; pages. */
-import { useEffect, useState } from "react";
-import { FilterLines, SearchLg } from "@untitledui/icons";
+/**
+ * /filters: find a filter. A search box with instant results, then a panel of collapsible groups
+ * (class and purpose; look and mood; sounds; prices; popularity), active choices as removable
+ * chips, a link to share the search and saved searches. Every choice lives in the URL.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link01, SearchLg, Star01, XClose } from "@untitledui/icons";
 import { CLASSES, PURPOSES, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
-import { Input } from "@/components/base/input/input";
-import { NativeSelect } from "@/components/base/select/select-native";
 import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
-import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { PageHeader, Section, SiteShell } from "@/components/site-shell";
+import { ChipChoice, MinMax, Picker, SearchRow, SearchSection, type PickOption } from "@/components/poe2/search-panel";
 import { api, filterHref } from "@/lib/api";
+import { FAMILIES, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES } from "@filter/template";
 
 const SORTS = [
   { label: "Top rated & popular", value: "top" },
@@ -32,23 +36,115 @@ function useQueryState() {
   return [q, update] as const;
 }
 
+const SOURCES: PickOption[] = [{ value: "neversink", label: "NeverSink" }, { value: "poe2filters", label: "By poe2filters.com" }, { value: "community", label: "Shared by players" }];
+const KINDS: PickOption[] = [{ value: "skin", label: "Skins (looks only)" }, { value: "all", label: "Filters and skins" }];
+const FAMILY_NAME = Object.fromEntries(FAMILIES.map((f) => [f.id, f.name]));
+const LOOKS: PickOption[] = [
+  ...TEMPLATES.map((t) => ({ value: t.id, label: t.name, group: FAMILY_NAME[t.family] ?? t.family, hint: t.tags.slice(0, 2).join(", "), swatch: t.swatch })),
+  { value: NEVERSINK_LOOK, label: "NeverSink's own look", group: "NeverSink" },
+];
+const LOOK_NAME: Record<string, string> = Object.fromEntries(LOOKS.map((l) => [l.value, l.label]));
+/** Moods: the look families first, then a few of the looks' own tags. */
+const MOODS: [string, string][] = [
+  ["dark", "Dark"], ["bright", "Bright"], ["vivid", "Neon and vivid"], ["natural", "Earthy"], ["quiet", "Calm and quiet"], ["loud", "Loud and bold"],
+  ["accessible", "Easy to see"], ["colour-blind", "Colour-blind safe"], ["high-contrast", "High contrast"], ["large labels", "Big labels"],
+  ["minimal", "Minimal"], ["warm", "Warm"], ["cool", "Cool"], ["apps", "App themes"],
+].filter(([m]) => FAMILIES.some((f) => f.id === m) || TEMPLATES.some((t) => t.tags.includes(m))) as [string, string][];
+const MOOD_NAME = Object.fromEntries(MOODS);
+const LOUDNESS: PickOption[] = [{ value: "off", label: "No sounds" }, { value: "quiet", label: "Quiet" }, { value: "normal", label: "Normal" }, { value: "loud", label: "Loud" }];
+const PACKS: PickOption[] = SOUND_PACKS.map((p) => ({ value: p.id, label: p.name, hint: p.text }));
+const ECONOMY: PickOption[] = [{ value: "live", label: "Live prices (the price source)" }, { value: "hardcore", label: "Hardcore prices" }, { value: "neversink", label: "NeverSink's tiers" }];
+const RATINGS: PickOption[] = [{ value: "3", label: "3 stars or more" }, { value: "4", label: "4 stars or more" }, { value: "4.5", label: "4.5 stars or more" }];
+const UPDATED: PickOption[] = [{ value: "7", label: "In the last week" }, { value: "30", label: "In the last month" }, { value: "90", label: "In the last 3 months" }];
+
+/** Plain words for each choice, for the chips above the results. */
+function chipLabel(k: string, v: string): string | null {
+  const find = (xs: PickOption[]) => xs.find((x) => x.value === v)?.label ?? v;
+  switch (k) {
+    case "q": return `“${v}”`;
+    case "source": return find(SOURCES);
+    case "kind": return find(KINDS);
+    case "class": return v === "Any" ? "Made for every class" : v;
+    case "ascendancy": return v;
+    case "purpose": return PURPOSES[v] ?? v;
+    case "strictness": return STRICTNESS_NAMES[v as keyof typeof STRICTNESS_NAMES] ?? v;
+    case "style": return `NeverSink style: ${v.charAt(0) + v.slice(1).toLowerCase()}`;
+    case "look": return `Look: ${LOOK_NAME[v] ?? v}`;
+    case "mood": return `Mood: ${MOOD_NAME[v] ?? v}`;
+    case "loudness": return `Sounds: ${find(LOUDNESS)}`;
+    case "pack": return `Sound pack: ${find(PACKS)}`;
+    case "economy": return find(ECONOMY);
+    case "priceRules": return "Has price rules";
+    case "minDownloads": return `${v}+ downloads`;
+    case "maxDownloads": return `Up to ${v} downloads`;
+    case "minRating": return find(RATINGS);
+    case "updatedWithin": return `Updated ${find(UPDATED).toLowerCase()}`;
+    case "sort": return v === "top" ? null : `Sorted: ${SORTS.find((s) => s.value === v)?.label ?? v}`;
+    default: return null;
+  }
+}
+const CHIP_ORDER = ["q", "source", "kind", "class", "ascendancy", "purpose", "strictness", "style", "look", "mood", "loudness", "pack", "economy", "priceRules", "minDownloads", "maxDownloads", "minRating", "updatedWithin", "sort"];
+
+const SAVED = "poe2f.savedSearches";
+type Saved = { name: string; query: string };
+const readSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(SAVED) || "[]"); } catch { return []; } };
+
 export default function Filters() {
   const [q, update] = useQueryState();
   const [search, setSearch] = useState(q.q ?? "");
   const [state, setState] = useState<{ status: "loading" | "ready" | "error"; items: FilterCardData[]; more: boolean; error?: string }>({ status: "loading", items: [], more: false });
   const page = Number(q.page) || 0;
+  const [saved, setSaved] = useState<Saved[]>(readSaved);
+  const [note, setNote] = useState("");
+
+  // Instant results: the search box updates the list a moment after typing stops.
+  const typing = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    window.clearTimeout(typing.current);
+    if ((q.q ?? "") === search.trim()) return;
+    typing.current = window.setTimeout(() => update({ q: search.trim() }), 300);
+    return () => window.clearTimeout(typing.current);
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setState((s) => ({ ...s, status: "loading" }));
     const params = new URLSearchParams({ ...q, kind: q.kind ?? "filter" });
+    let gone = false;
     api<{ items: FilterCardData[]; more: boolean }>(`/api/filters?${params}`)
-      .then((r) => setState({ status: "ready", items: r.items, more: r.more }))
-      .catch((e: Error) => setState({ status: "error", items: [], more: false, error: e.message }));
-  }, [JSON.stringify(q)]);
+      .then((r) => { if (!gone) setState({ status: "ready", items: r.items, more: r.more }); })
+      .catch((e: Error) => { if (!gone) setState({ status: "error", items: [], more: false, error: e.message }); });
+    return () => { gone = true; };
+  }, [JSON.stringify(q)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cls = q.class ?? "";
-  const narrowed = ["class", "ascendancy", "purpose", "strictness", "style"].filter((k) => q[k]).length + (q.sort && q.sort !== "top" ? 1 : 0);
-  const [more, setMore] = useState(false);
+  const count = (...ks: string[]) => ks.filter((k) => q[k]).length;
+  const chips = CHIP_ORDER.filter((k) => q[k]).map((k) => [k, chipLabel(k, q[k])] as const).filter(([, l]) => l);
+  const clearAll = () => { setSearch(""); update(Object.fromEntries(CHIP_ORDER.map((k) => [k, ""]))); };
+  const queryString = useMemo(() => { const x = { ...q }; delete x.page; return new URLSearchParams(x).toString(); }, [q]);
+  const flash = (t: string) => { setNote(t); window.setTimeout(() => setNote(""), 2500); };
+  const share = async () => {
+    const url = `${location.origin}/filters${queryString ? `?${queryString}` : ""}`;
+    try { await navigator.clipboard.writeText(url); flash("Link copied. Anyone who opens it sees this search."); } catch { flash(url); }
+  };
+  const save = () => {
+    if (!queryString) return flash("Pick something first, then save the search.");
+    const name = chips.map(([, l]) => l).slice(0, 3).join(" · ") || "My search";
+    const next = [{ name, query: queryString }, ...saved.filter((s) => s.query !== queryString)].slice(0, 8);
+    setSaved(next);
+    try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch { /* private mode */ }
+    flash("Saved in this browser.");
+  };
+  const unsave = (query: string) => {
+    const next = saved.filter((s) => s.query !== query);
+    setSaved(next);
+    try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch { /* private mode */ }
+  };
+  const open = (query: string) => {
+    const x = Object.fromEntries(new URLSearchParams(query));
+    setSearch(x.q ?? "");
+    update({ ...Object.fromEntries(CHIP_ORDER.map((k) => [k, ""])), ...x });
+  };
+
   return (
     <SiteShell active="/filters">
       <PageHeader
@@ -59,49 +155,111 @@ export default function Filters() {
       >
         <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
       </PageHeader>
-      <Section title="Find a filter" lead="Search by name, author, build tag or item, then narrow it down by class, purpose and strictness.">
-        <form
-          className="flex flex-col gap-3 md:flex-row md:items-end"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            update({ q: search.trim() });
-          }}
-        >
-          <div className="flex-1">
-            <Input label="Search" icon={SearchLg} placeholder="Name, author, build tag or item (e.g. waystone)" value={search} onChange={setSearch} />
+      <Section title="Find a filter" lead="Type to search names, authors, build tags and items. Narrow it down by class, look, mood, sounds, prices and popularity. Results update as you go.">
+        <div className="sp-panel" role="search">
+          <div className="sp-top">
+            <label className="sp-search">
+              <SearchLg className="size-5 shrink-0 text-tertiary" aria-hidden />
+              <input type="search" placeholder="Search filters, e.g. dark, ranger, waystone…" aria-label="Search filters" value={search} onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") update({ q: search.trim() }); }} />
+            </label>
+            <Picker label="Made by" value={q.source ?? ""} options={SOURCES} placeholder="Made by anyone" onChange={(v) => update({ source: v })} />
+            <Picker label="Kind" value={q.kind ?? ""} options={KINDS} placeholder="Filters" onChange={(v) => update({ kind: v })} />
           </div>
-          <Button type="submit" color="secondary" iconLeading={FilterLines}>Search</Button>
-        </form>
-        <Panel>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible md:pb-0 [&>*]:shrink-0" role="group" aria-label="Where from">
-            {[["", "All"], ["neversink", "NeverSink"], ["poe2filters", "By poe2filters.com"], ["community", "Shared by players"]].map(([v, l]) => (
-              <Button key={v || "all"} size="md" color={(q.source ?? "") === v ? "primary" : "secondary"} onClick={() => update({ source: v })} aria-pressed={(q.source ?? "") === v}>{l}</Button>
-            ))}
-            <span className="mx-1 w-px self-stretch bg-[var(--color-border-secondary)]" aria-hidden />
-            {[["filter", "Filters"], ["skin", "Skins (looks only)"]].map(([v, l]) => (
-              <Button key={v} size="md" color={(q.kind ?? "filter") === v ? "primary" : "secondary"} onClick={() => update({ kind: v === "filter" ? "" : v })} aria-pressed={(q.kind ?? "filter") === v}>{l}</Button>
-            ))}
-          </div>
-          {q.style && (
-            <div><Button size="sm" color="secondary" onClick={() => update({ style: "" })} aria-label="Remove the style choice">NeverSink style: {q.style.charAt(0) + q.style.slice(1).toLowerCase()} ✕</Button></div>
+          {saved.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 px-3 pt-3" aria-label="Saved searches">
+              <span className="sp-label-inline">Saved</span>
+              {saved.map((s) => (
+                <span key={s.query} className="sp-saved">
+                  <button type="button" onClick={() => open(s.query)} title="Open this search">{s.name}</button>
+                  <button type="button" onClick={() => unsave(s.query)} aria-label={`Forget the search ${s.name}`}><XClose className="size-3.5" aria-hidden /></button>
+                </span>
+              ))}
+            </div>
           )}
-          <button type="button" aria-expanded={more} aria-controls="filter-options" onClick={() => setMore(!more)}
-            className="flex items-center justify-between rounded-lg border border-secondary px-3 py-2 text-md text-secondary outline-focus-ring focus-visible:outline-2 md:hidden">
-            <span>More options{narrowed ? ` (${narrowed} set)` : ""}</span>
-            <span aria-hidden>{more ? "▴" : "▾"}</span>
-          </button>
-          <div id="filter-options" className={`${more ? "grid" : "hidden"} gap-3 sm:grid-cols-2 md:grid xl:grid-cols-5`}>
-            <NativeSelect label="Class" value={cls} onChange={(e) => update({ class: e.target.value, ascendancy: "" })} options={[{ label: "All classes", value: "" }, { label: "Made for every class", value: "Any" }, ...Object.keys(CLASSES).map((c) => ({ label: c, value: c }))]} />
-            <NativeSelect label="Ascendancy" disabled={!CLASSES[cls]} value={q.ascendancy ?? ""} onChange={(e) => update({ ascendancy: e.target.value })} options={[{ label: "Any", value: "" }, ...(CLASSES[cls] ?? []).map((a) => ({ label: a, value: a }))]} />
-            <NativeSelect label="Purpose" value={q.purpose ?? ""} onChange={(e) => update({ purpose: e.target.value })} options={[{ label: "Any purpose", value: "" }, ...Object.entries(PURPOSES).map(([v, l]) => ({ label: l, value: v }))]} />
-            <NativeSelect label="Strictness" value={q.strictness ?? ""} onChange={(e) => update({ strictness: e.target.value })} options={[{ label: "Any", value: "" }, ...STRICTNESS.map((s) => ({ label: STRICTNESS_NAMES[s], value: s }))]} />
-            <NativeSelect label="Sort by" value={q.sort ?? "top"} onChange={(e) => update({ sort: e.target.value })} options={SORTS} />
+          <div className="sp-groups">
+            <div className="sp-col">
+              <SearchSection id="who" title="Class and purpose" defaultOpen count={count("class", "ascendancy", "purpose", "strictness")}>
+                <SearchRow label="Class">
+                  <Picker label="Class" value={cls} placeholder="All classes" onChange={(v) => update({ class: v, ascendancy: "" })}
+                    options={[{ value: "Any", label: "Made for every class" }, ...Object.keys(CLASSES).map((c) => ({ value: c, label: c }))]} />
+                </SearchRow>
+                <SearchRow label="Ascendancy">
+                  <Picker label="Ascendancy" value={q.ascendancy ?? ""} disabled={!CLASSES[cls]} placeholder={CLASSES[cls] ? "Any" : "Pick a class first"} onChange={(v) => update({ ascendancy: v })}
+                    options={(CLASSES[cls] ?? []).map((a) => ({ value: a, label: a }))} />
+                </SearchRow>
+                <SearchRow label="Purpose">
+                  <Picker label="Purpose" value={q.purpose ?? ""} placeholder="Any purpose" onChange={(v) => update({ purpose: v })} options={Object.entries(PURPOSES).map(([v, l]) => ({ value: v, label: l }))} />
+                </SearchRow>
+                <SearchRow label="Strictness">
+                  <Picker label="Strictness" value={q.strictness ?? ""} onChange={(v) => update({ strictness: v })} options={STRICTNESS.map((s) => ({ value: s, label: STRICTNESS_NAMES[s] }))} />
+                </SearchRow>
+              </SearchSection>
+              <SearchSection id="sounds" title="Sounds" count={count("loudness", "pack")}>
+                <SearchRow label="How loud">
+                  <Picker label="How loud" value={q.loudness ?? ""} onChange={(v) => update({ loudness: v })} options={LOUDNESS} />
+                </SearchRow>
+                <SearchRow label="Sound pack">
+                  <Picker label="Sound pack" value={q.pack ?? ""} onChange={(v) => update({ pack: v })} options={PACKS} />
+                </SearchRow>
+              </SearchSection>
+              <SearchSection id="prices" title="Prices" count={count("economy", "priceRules")}>
+                <SearchRow label="Currency tiers">
+                  <Picker label="Currency tiers" value={q.economy ?? ""} onChange={(v) => update({ economy: v })} options={ECONOMY} />
+                </SearchRow>
+                <SearchRow label="Price rules">
+                  <Picker label="Price rules" value={q.priceRules ?? ""} onChange={(v) => update({ priceRules: v })} options={[{ value: "1", label: "Hides cheap or highlights valuable drops" }]} />
+                </SearchRow>
+              </SearchSection>
+            </div>
+            <div className="sp-col">
+              <SearchSection id="look" title="Look and mood" defaultOpen count={count("look", "mood")}>
+                <SearchRow label="Mood" wide>
+                  <ChipChoice label="Mood" value={q.mood ?? ""} options={MOODS} onChange={(v) => update({ mood: v })} />
+                </SearchRow>
+                <SearchRow label="Look">
+                  <Picker label="Look" value={q.look ?? ""} placeholder="Any look" onChange={(v) => update({ look: v })} options={LOOKS} />
+                </SearchRow>
+              </SearchSection>
+              <SearchSection id="popular" title="Popularity" count={count("minDownloads", "maxDownloads", "minRating", "updatedWithin")}>
+                <SearchRow label="Downloads">
+                  <MinMax label="Downloads" min={q.minDownloads ?? ""} max={q.maxDownloads ?? ""} onChange={(a, b) => update({ minDownloads: a, maxDownloads: b })} />
+                </SearchRow>
+                <SearchRow label="Rating">
+                  <Picker label="Rating" value={q.minRating ?? ""} onChange={(v) => update({ minRating: v })} options={RATINGS} />
+                </SearchRow>
+                <SearchRow label="Updated">
+                  <Picker label="Updated" value={q.updatedWithin ?? ""} placeholder="Any time" onChange={(v) => update({ updatedWithin: v })} options={UPDATED} />
+                </SearchRow>
+              </SearchSection>
+            </div>
           </div>
-        </Panel>
+          <div className="sp-foot">
+            <div className="flex items-center gap-2">
+              <span className="sp-label-inline">Sort by</span>
+              <Picker label="Sort by" value={q.sort === "top" ? "" : (q.sort ?? "")} placeholder="Top rated and popular" onChange={(v) => update({ sort: v })} options={SORTS.filter((s) => s.value !== "top")} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {note && <span className="text-sm text-tertiary" role="status">{note}</span>}
+              <Button size="sm" color="secondary" iconLeading={Star01} onClick={save}>Save search</Button>
+              <Button size="sm" color="secondary" iconLeading={Link01} onClick={share}>Copy link</Button>
+              <Button size="sm" color="tertiary" onClick={clearAll}>Clear</Button>
+            </div>
+          </div>
+        </div>
       </Section>
 
-      <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"} lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length} shown` : ""}.` : "Loading the list…"}>
+      <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"} lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length}${state.more ? "+" : ""} found` : ""}.` : "Loading the list…"}>
+        {chips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Your choices">
+            {chips.map(([k, l]) => (
+              <button key={k} type="button" className="sp-active" onClick={() => { if (k === "q") setSearch(""); update(k === "minDownloads" || k === "maxDownloads" ? { [k]: "" } : { [k]: "", ...(k === "class" ? { ascendancy: "" } : {}) }); }} aria-label={`Remove ${l}`}>
+                {l}<XClose className="size-3.5" aria-hidden />
+              </button>
+            ))}
+            {chips.length > 1 && <button type="button" className="sp-active sp-active-clear" onClick={clearAll}>Clear all</button>}
+          </div>
+        )}
         {state.status === "error" && (
           <ErrorPanel title="The list didn't load" actions={<Button size="md" color="secondary" onClick={() => update({})}>Try again</Button>}>
             <p>{state.error} Nothing you picked is lost; your search and choices are still set.</p>
@@ -115,7 +273,7 @@ export default function Filters() {
           <EmptyPanel
             title="No filters match"
             actions={<>
-              <Button color="secondary" onClick={() => { setSearch(""); update({ q: "", class: "", ascendancy: "", purpose: "", strictness: "", style: "", source: "" }); }}>Clear filters</Button>
+              <Button color="secondary" onClick={clearAll}>Clear filters</Button>
               <Button href="/editor">Make a filter</Button>
             </>}
           >

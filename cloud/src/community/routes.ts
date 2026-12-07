@@ -12,6 +12,7 @@ import { publish, type PublishInput } from "./publish";
 import { getPublisher, raterOf, turnstileOk } from "./publishers";
 import { addChange, changesSince, filterKey } from "./store";
 import { communityPart } from "./updates";
+import { cardFacets, facetWhere } from "./facets";
 
 /** Filter rows with their author's name and, for publishers, tag and avatar. */
 export const FILTER_SELECT = "f.*, u.account_name AS author, p.tag AS author_tag, p.avatar AS author_avatar, p.verified AS author_verified";
@@ -60,6 +61,7 @@ export function card(r: Row) {
     diffSummary: JSON.parse(String(r.diff_json ?? "[]")),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    ...cardFacets(r),
   };
 }
 
@@ -94,6 +96,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     if (purpose && purpose in PURPOSES) { where.push("f.purpose LIKE ?"); args.push(`%,${purpose},%`); }
     const strict = p.get("strictness");
     if (strict && (STRICTNESS as readonly string[]).includes(strict)) { where.push("f.strictness = ?"); args.push(strict); }
+    // Look, mood, loudness, sound pack, economy, price rules, popularity (facets.ts).
+    facetWhere(p, where, args, nowSec(deps));
     const source = p.get("source");
     if (source === "neversink" || source === "poe2filters" || source === "community") { where.push("f.source = ?"); args.push(source); }
     const author = p.get("author");
