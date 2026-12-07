@@ -69,6 +69,8 @@ function PublishOwn() {
   // Today's prices, so the preview sorts currency the way the published file will.
   const [prices, setPrices] = useState<PriceSheet | null>(null);
   const [skin, setSkin] = useState(false);
+  // Shown in the file's header: "customized by <co-author> with poe2filters.com".
+  const [coauthor, setCoauthor] = useState<string>(draft?.recipe.meta?.coauthor ?? "");
   const [f, setF] = useState<PublishFields>(() => ({
     name: draft?.name ?? "",
     description: "",
@@ -112,8 +114,11 @@ function PublishOwn() {
 
   const recipe: Recipe | null = useMemo(() => {
     if (!draft) return null;
-    return skin ? { v: 1, base: draft.recipe.base, styles: draft.recipe.styles, fontShift: draft.recipe.fontShift } : draft.recipe;
-  }, [draft, skin]);
+    const r: Recipe = skin ? { v: 1, base: draft.recipe.base, styles: draft.recipe.styles, fontShift: draft.recipe.fontShift } : draft.recipe;
+    const meta = { ...(r.meta ?? {}) };
+    if (coauthor.trim()) meta.coauthor = coauthor.trim().slice(0, 40); else delete meta.coauthor;
+    return { ...r, ...(Object.keys(meta).length ? { meta } : {}) } as Recipe;
+  }, [draft, skin, coauthor]);
   const summary = useMemo(() => (base && recipe ? summaryFromRecipe(base, recipe) : []), [base, recipe]);
   const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name, { prices }).text) : []), [base, recipe, prices]);
   const problems = checkFields(f);
@@ -202,6 +207,10 @@ function PublishOwn() {
         </Panel>
         <Panel>
           <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? src("name") ?? "Unique among your filters, and not another author's name"} isRequired />
+          <Input label="Co-author (optional)" value={coauthor} onChange={(v) => setCoauthor(v.slice(0, 40))} placeholder="Your player name"
+            hint={recipe && (!recipe.look || recipe.look.id === "neversink")
+              ? `The file will say: "Original filter by NeverSink, customized ${coauthor.trim() ? `by ${coauthor.trim()} ` : ""}with poe2filters.com".`
+              : "Shown in the file's header next to poe2filters.com."} />
           <TextArea label="Description" value={f.description} onChange={(v) => set({ description: v })} rows={3} isRequired
             hint={problem("description") ?? `${f.description.trim().length} characters${src("description") ? ` · ${src("description")}` : ""}`} isInvalid={!!problem("description") && f.description.length > 0}
             placeholder={`What's it for and what's special? At least ${DESCRIPTION_MIN} characters.`} />

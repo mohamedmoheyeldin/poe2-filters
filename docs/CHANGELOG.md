@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: "Original filter by NeverSink, customized with poe2filters.com"
+
+- Filters built on NeverSink's own look now say so at the top of the file: "Original filter by NeverSink, customized with poe2filters.com". The header lists the ORIGINAL (NeverSink's filter and version, MIT) and who CUSTOMIZED it.
+- Add your name as co-author when you publish (or in the editor's Settings) and it reads "customized by <your name> with poe2filters.com". The filter's page shows the same credit line.
+
 ## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer colour-blind looks
 
 - Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".

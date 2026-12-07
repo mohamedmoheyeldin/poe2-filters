@@ -174,7 +174,8 @@ describe("poe2filters.com looks", () => {
     const out = applyRecipe(MINI, { ...base, styles: { "currency|s": { bg: [1, 2, 3, 255] } } }).text;
     expect(readStyle(blockOf(out, "s")).bg).toEqual([1, 2, 3, 255]);
     const ns = applyRecipe(MINI, { ...base, look: { id: "neversink" } }).text;
-    expect(ns).toMatch(/^# BASED ON:\s+NeverSink's Indepth Loot Filter/m);
+    expect(ns).toMatch(/^# Original filter by NeverSink, customized with poe2filters\.com$/m);
+    expect(ns).toMatch(/^# ORIGINAL:\s+NeverSink's Indepth Loot Filter/m);
     expect(readStyle(blockOf(ns, "s")).icon).toEqual({ size: 0, color: "Red", shape: "Star" });
   });
 
