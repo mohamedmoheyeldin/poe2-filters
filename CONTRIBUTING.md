@@ -77,7 +77,7 @@ These come from Grinding Gear Games' developer rules and the project spec (`docs
   CI runs them on every pull request.
 - Explain **what** changed and **why** in the description, with a screenshot for UI changes.
 - Don't bump versions or edit release files; the maintainer does releases.
-- By contributing you agree your work is published under this repository's license.
+- By contributing you agree your work is published under the [MIT License](LICENSE).
 
 ## Code style
 

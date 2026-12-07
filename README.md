@@ -162,3 +162,9 @@ the installers to the release. The cloud service deploys separately (`cloud-v*` 
 
 Help is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (setup, the rules that keep the project safe, pull requests),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) (report security problems privately).
+
+## License
+
+PoE2 Filters is open source under the [MIT License](LICENSE): free to use, copy, change and share.
+The loot filters themselves are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
+and come with their own license; PoE2 Filters downloads them from NeverSink's repository and doesn't include them.
