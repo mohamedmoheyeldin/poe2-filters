@@ -449,7 +449,10 @@
 .fp-ok { margin-top: .5rem; font-size: var(--p2-fs-hint); color: var(--p2-success-text); }
 .fp-ok::before { content: "● "; }
 .lp2-sample { background: radial-gradient(ellipse at 50% 60%, rgba(60, 52, 42, .9), rgba(14, 12, 10, .95)); border-bottom: 1px solid rgba(181, 139, 70, .2); }
-.p2-reroll { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); background: rgba(181, 139, 70, .1); }
-.p2-reroll:hover { background: rgba(181, 139, 70, .2); }
-.p2-reroll:active svg { transform: rotate(90deg); }
-.p2-reroll svg { transition: transform 160ms ease; }
+/* The Random loot generator button: gilded like a primary button, lit when it's the active mode. */
+.p2-random { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); background: linear-gradient(180deg, rgba(212, 168, 92, .22), rgba(181, 139, 70, .1)); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .15); }
+.p2-random:hover { background: linear-gradient(180deg, rgba(212, 168, 92, .32), rgba(181, 139, 70, .16)); }
+.p2-random-on { color: var(--p2-on-brand); background: var(--p2-brand-solid); border-color: var(--p2-brand-solid); box-shadow: 0 0 14px rgba(212, 168, 92, .35); }
+.p2-random-on:hover { background: var(--p2-brand-solid-hover); }
+.p2-random:active svg { transform: rotate(90deg); }
+.p2-random svg { transition: transform 160ms ease; }

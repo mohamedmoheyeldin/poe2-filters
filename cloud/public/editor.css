@@ -1255,7 +1255,7 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .style-family-head { flex-direction: column; align-items: center; text-align: center; }
 .ed .sel-body .sel-intro { font-size: var(--p2-fs-ui); }
 
-/* Box titles and their short lead line centred (as in Panel/DocBox on the site); controls, lists,
+/* Box titles and their short lead line centered (as in Panel/DocBox on the site); controls, lists,
    forms and code inside stay start-aligned. */
 .ed .panel > h3:first-child, .ed .panel > h3:first-child + p, .ed .panel > h3:first-child + .muted,
 .ed .panel > .panel-head:first-child { text-align: center; justify-content: center; margin-inline: auto; }
@@ -1264,7 +1264,7 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .explainer p { max-width: 52rem; margin-inline: auto; }
 .ed .empty-state { text-align: center; }
 .ed .empty-state p { margin-inline: auto; }
-/* Cards with a title and a line (sound packs, looks) and lone lead lines, centred too. */
+/* Cards with a title and a line (sound packs, looks) and lone lead lines, centered too. */
 .ed .snd-pack { text-align: center; }
 .ed .snd-pack-top { position: relative; justify-content: center; padding-inline: calc(var(--p2-control-h-sm) + var(--p2-space-2)); }
 .ed .snd-pack-top > button { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }

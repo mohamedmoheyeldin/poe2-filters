@@ -85,12 +85,12 @@ One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in t
 through `/embed/preview`): pile layout (default, labels clustered around the player like the
 game) or stacked rows (always on phones), beams, minimap, Hold Alt. The scene is one framed unit:
 lit, painted ground (`cloud/src/filter/ground.ts`, a height map lit from the top left plus drawn
-debris) seen at the game's camera angle, lantern light around our own hooded exile, drifting mist,
+debris) seen at the game's camera angle, a pool of light where the loot lies (no character, per Mohamed: labels use the whole middle), drifting mist,
 motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
 it, one bar: area tiles on the left, option chips on the right. Motion stops for
 prefers-reduced-motion.
 
 Loot: a Loot row above the scene (`FilterPreview drop={useDrop()}`) picks "Every tier" (one item
 per tier of the filter) or a random drop (`cloud/src/filter/loot.ts`, `rollLoot`) for a typical area,
-a boss kill or a juiced map, weighted by the stage's area level; **New drop** rolls again. The
+a boss kill or a juiced map, weighted by the stage's area level; **New drop** rolls the preset again. The gilded **Random loot** button is a separate generator: every press gives a fully random pile (any kind of item, any tier, 18 to 60 drops). The
 items are real: the filter's own tier lists, NeverSink's gear bases and early bases for the campaign.

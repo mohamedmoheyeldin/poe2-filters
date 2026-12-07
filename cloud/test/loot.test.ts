@@ -29,6 +29,11 @@ describe("rollLoot", () => {
     expect([...names].some((n) => ["Divine Orb", "Mirror of Kalandra", "Chaos Orb"].includes(n))).toBe(true);
     for (const i of juiced) expect(i.class).toBeTruthy();
   });
+  it("rolls a fully random drop of any size", () => {
+    const sizes = new Set([1, 2, 3, 4, 5].map((seed) => rollLoot(nodes, { seed, areaLevel: 80, scenario: "random" }).length));
+    expect(sizes.size).toBeGreaterThan(1);
+    for (const n of sizes) { expect(n).toBeGreaterThanOrEqual(18); expect(n).toBeLessThanOrEqual(60); }
+  });
   it("leaves waystones out of the campaign", () => {
     const camp = rollLoot(nodes, { seed: 3, areaLevel: 30, scenario: "boss" });
     expect(camp.some((i) => i.class === "Waystones")).toBe(false);
