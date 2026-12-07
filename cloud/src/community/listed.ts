@@ -252,6 +252,15 @@ export function starters(): Starter[] {
       recipe: recipeWith(1, { id: "clear" }, (r) => { r.global = { sizeMin: 34 }; }),
     },
     {
+      id: "flt_p2fcontrollertv",
+      fields: {
+        name: "Controller and TV",
+        description: "For playing from the couch on a TV: the Clear Sight look at Semi-Strict strictness, made minimal, with every label at least size 38, so labels read from across the room and don't cover the fight.",
+        purpose: ["leveling", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("clear"), "minimal", "large labels", "controller"],
+      },
+      recipe: recipeWith(2, { id: "clear", minimal: true }, (r) => { r.global = { sizeMin: 38 }; }),
+    },
+    {
       id: "flt_p2fstreamer",
       fields: {
         name: "Streamer Friendly",
@@ -261,6 +270,8 @@ export function starters(): Starter[] {
       recipe: recipeWith(3, { id: "ember" }, (r) => { r.global = { sizeMin: 34 }; }),
     },
   );
+  // NeverSink is named on every filter that uses his item tiers.
+  for (const s of out) if (!/NeverSink/.test(s.fields.description)) s.fields.description += " Item tiers by NeverSink.";
   return out;
 }
 

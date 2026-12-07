@@ -343,7 +343,8 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
         size: t.sizes[1],
         effect: { color: gl.beam, temp: minimal },
         icon: { size: 0, color: gl.beam, shape },
-        sound: quiet ? null : sound("A"),
+        // Unknown items always alert, even in quiet mode: nobody should miss a new kind of drop.
+        sound: quiet && group !== "unknown" ? null : sound("A"),
       };
     case "B":
       return {
@@ -381,6 +382,16 @@ const STYLE_KWS: Record<keyof Omit<Style, "hide">, string[]> = {
 };
 const has = (b: Block, kws: string[]) => b.lines.some((l) => kws.includes(keyword(l)));
 
+/** The game's rarity text colours. */
+const RARITY_TEXT: Record<string, RGBA> = { Normal: [200, 200, 200, 255], Magic: [136, 136, 255, 255], Rare: [255, 255, 119, 255], Unique: [175, 96, 37, 255] };
+const RARITY_GROUPS = new Set<Group>(["gear", "jewel", "craft", "flask", "misc"]);
+/** The one rarity a rule is for ("Rarity Rare", "Rarity == Magic"), or null. */
+function singleRarity(b: Block): string | null {
+  const line = b.lines.find((l) => keyword(l) === "Rarity");
+  const m = line ? /^Rarity\s+(?:==?\s+)?(Normal|Magic|Rare|Unique)\s*$/.exec(line.trim()) : null;
+  return m ? m[1] : null;
+}
+
 /** Restyle one rule. */
 function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
   const group = groupOf(b);
@@ -415,6 +426,12 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
     } else if (!cont && b.action === "Show" && (rank === "S" || rank === "A") && want && (k === "effect" || k === "icon" || k === "sound")) {
       (change as Record<string, unknown>)[k] = want;
     }
+  }
+  // Players read rarity from the text colour before anything else (the game's own convention),
+  // so gear rules for one rarity keep the game's rarity colour, in the template's brightness.
+  if (change.text && RARITY_GROUPS.has(group)) {
+    const r = singleRarity(b);
+    if (r) change.text = rank === "S" && t.solidTop ? change.text : readable(RARITY_TEXT[r]);
   }
   applyStyle(b, change);
   // Our own tags in place of NeverSink's style and highlight tags. $type/$tier stay: they are how

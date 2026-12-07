@@ -64,6 +64,15 @@ describe("poe2filters.com looks", () => {
     expect(detectLook(out)).toEqual({ id: "frost", minimal: true, sounds: "quiet" });
   });
 
+  it("keep the game's rarity colours on gear text, and always sound for unknown items", () => {
+    const text = `${MINI}\nShow # %D6 $type->rr $tier->x !gear_highlightdrop2\n\tRarity Rare\n\tClass == "Rings"\n\tSetTextColor 10 10 10 255\n\tSetFontSize 40\n`;
+    const t = readStyle(blockOf(applyRecipe(text, base).text, "x")).text!;
+    expect(t[0]).toBeGreaterThan(240);
+    expect(t[1]).toBeGreaterThan(240);
+    expect(t[2]).toBeLessThan(200); // yellow, like the game's rares
+    expect(lookFor(TEMPLATES[0], "unknown", "A", { sounds: "quiet" }).sound).not.toBeNull();
+  });
+
   it("leave rules that only mark items for later rules (Continue) marking, in their own colours", () => {
     const text = `${MINI}\nShow # $type->decorators->rareeg $tier->corrupted !exotics_corrupt\n\tCorrupted True\n\tSetBorderColor 120 0 0 240\n\tContinue\n`;
     const b = blockOf(applyRecipe(text, base).text, "corrupted");
