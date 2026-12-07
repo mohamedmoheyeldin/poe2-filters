@@ -161,6 +161,22 @@ export async function detail(req: Request, env: Env, deps: Deps, idOrSlug: strin
   });
 }
 
+/**
+ * GET /api/filters/versions?ids=a,b: the current version of each listed filter, for the desktop
+ * app's background updates (one small request instead of a detail call per filter). Ids or slugs;
+ * filters that were removed come back with their status, missing ones are left out.
+ */
+export async function filterVersions(url: URL, env: Env): Promise<Response> {
+  const ids = [...new Set((url.searchParams.get("ids") ?? "").split(",").map((x) => x.trim()).filter((x) => /^[\w-]{1,80}$/.test(x)))].slice(0, 50);
+  if (!ids.length) return json({ items: [] });
+  const marks = ids.map(() => "?").join(",");
+  const rows = await env.DB.prepare(`SELECT id, slug, name, version, status, updated_at FROM filters WHERE id IN (${marks}) OR slug IN (${marks})`)
+    .bind(...ids, ...ids).all<Row>();
+  return json({
+    items: rows.results.map((r) => ({ id: r.id, slug: r.slug, name: r.name, version: r.version, status: r.status, updatedAt: r.updated_at })),
+  }, 200, { "cache-control": "public, max-age=60" });
+}
+
 export async function filterText(env: Env, idOrSlug: string, version: string | null): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "Filter not found");

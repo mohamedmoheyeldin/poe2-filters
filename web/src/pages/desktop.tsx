@@ -4,7 +4,7 @@
  * The screenshots are the real app UI (design/app-screenshots.cjs renders them).
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Key01, RefreshCcw01, ShieldTick } from "@untitledui/icons";
+import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Globe01, RefreshCcw01, ShieldTick } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
@@ -17,16 +17,16 @@ const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
 
 const FEATURES: { icon: typeof Download01; title: string; text: ReactNode }[] = [
   { icon: FolderCheck, title: "Finds your game folder", text: "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), and every Steam library on Linux, Proton included. Or pick it yourself." },
-  { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. It downloads only the filters that changed, so a check takes a second." },
+  { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. It downloads only the filters that changed, so a check takes a second. The app updates itself too." },
   { icon: Edit05, title: "Never overwrites your edits", text: "Turn on Keep my edits and any filter file you changed by hand is left alone. It only ever removes files it put there itself." },
   { icon: Bell01, title: "Tells you what changed", text: "A notification when a background update lands, and NeverSink's own changelog inside the app." },
   { icon: CheckVerified01, title: "The exact names to pick in game", text: "Each installed filter shows the name to choose in Options › Game › Item Filter. Click a name to copy it." },
-  { icon: Key01, title: "Keeps your publisher key safe", text: "Publish filters here? Paste your key into the app and it's kept in your system keychain, not in a file." },
+  { icon: Globe01, title: "Every filter on this site", text: "Browse the site's own looks and the filters players share here, or paste a share link from the editor. They install and update just like NeverSink's." },
 ];
 
 const STEPS = [
   { title: "Install and open it", text: "Run the installer. The app finds your Path of Exile 2 folder by itself." },
-  { title: "Pick a look and a strictness", text: "Choose one or more NeverSink styles (Normal, Dark Mode, Vaal…) and the strictness levels you switch between." },
+  { title: "Pick your filters", text: "NeverSink's styles and strictness levels, filters from this site, or your own from the editor's share link." },
   { title: "Choose when to update", text: "Daily is a good default. The app then runs quietly at login, using about 1 to 2 MB of memory." },
   { title: "Select it in game", text: "Options › Game › Item Filter, and pick the name the app shows you. Done: it stays current from now on." },
 ];
@@ -43,7 +43,7 @@ export default function Desktop() {
       <PageHeader
         kicker="Free desktop app"
         title="Your loot filter, always up to date"
-        lead="A small app for Windows and Linux that installs NeverSink's filters straight into your game folder and keeps them current in the background. Pick once, play forever."
+        lead="A small app for Windows and Linux that puts NeverSink's filters, this site's filters and your own straight into your game folder, and keeps them and itself up to date in the background. Pick once, play forever."
         actions={
           dl ? (
             <>
@@ -57,7 +57,7 @@ export default function Desktop() {
 
       <Section label="The app">
         <figure className="p2-plate overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1000} alt="The PoE2 Filters app: Filter Style tiles (Normal, Dark Mode, Aura, Cobalt and more) above the Strictness list, with an update bar at the top." className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filters app: its title band, then Filter style picture cards (Normal, Dark Mode, Aura, Cobalt and more) and the Strictness cards." className="block h-auto w-full" />
         </figure>
       </Section>
 
@@ -93,7 +93,7 @@ export default function Desktop() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="Your filters">
             <ul className="flex list-disc flex-col gap-2 pl-5 text-md text-secondary marker:text-brand-secondary">
-              <li>On your schedule, the app asks GitHub for the newest version of NeverSink's filters (one tiny request).</li>
+              <li>On your schedule, the app asks GitHub for the newest version of NeverSink's filters, and this site for new versions of the filters you added here (one tiny request each).</li>
               <li>It compares each filter you picked with the file in your game folder and downloads only what changed.</li>
               <li>A filter you deleted by mistake comes back. A filter you edited stays as you left it, with Keep my edits on.</li>
               <li>Updated while the game is open? Pick the filter again in the options to load it.</li>
@@ -101,21 +101,21 @@ export default function Desktop() {
           </Panel>
           <Panel title="The app itself">
             <ul className="flex list-disc flex-col gap-2 pl-5 text-md text-secondary marker:text-brand-secondary">
-              <li>The app checks for a new version when it starts and every 24 hours, and tells you once per new version.</li>
-              <li>A bar at the top offers <b className="text-primary">Update &amp; restart</b>. It downloads the new version, checks its signature, installs it and opens again.</li>
+              <li>The app looks for a new version when it opens and once a day in the background, and installs it by itself. You never download it again.</li>
+              <li>Every update is signed: the app checks the signature before it installs anything, then opens again.</li>
               <li>Your settings and the filters in your game folder stay exactly as they are.</li>
-              <li>Works on Windows (installer) and the Linux AppImage. The .deb and .rpm update through a new download from this page.</li>
+              <li>Works on Windows and the Linux AppImage. The .deb and .rpm tell you when a new version is here to download.</li>
             </ul>
           </Panel>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <figure className="flex flex-col gap-2">
-            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Updates panel: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly, with Notify me and Keep my edits ticked, then the names to pick in game." className="p2-plate block h-auto w-full rounded-xl border" />
+            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Updates section: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly, with Notify me and Keep my edits ticked, then the Install button." className="p2-plate block h-auto w-full rounded-xl border" />
             <figcaption className="text-sm text-tertiary">Pick when to update, then the exact names to choose in game.</figcaption>
           </figure>
           <figure className="flex flex-col gap-2">
-            <img src="/img/app/app-publisher.webp" width={1600} height={1152} loading="lazy" alt="The app's Publisher Key panel (Publishing as Ziggy #4f2a) and What's New in the Filters, NeverSink's changelog." className="p2-plate block h-auto w-full rounded-xl border" />
-            <figcaption className="text-sm text-tertiary">Your publisher key, kept in the system keychain, and NeverSink's changelog.</figcaption>
+            <img src="/img/app/app-site.webp" width={1600} height={1152} loading="lazy" alt="The app's Filters from poe2filters.com section: a search box, cards for Emberforge Strict (added), Deadeye Bow Leveling and Neon Rift Very Strict, and a box to paste your own share link." className="p2-plate block h-auto w-full rounded-xl border" />
+            <figcaption className="text-sm text-tertiary">Add filters from this site, or your own from a share link.</figcaption>
           </figure>
         </div>
       </Section>
@@ -162,7 +162,7 @@ export default function Desktop() {
             <p>The app isn't code-signed yet, so SmartScreen doesn't know it. Choose <b>More info</b>, then <b>Run anyway</b>. The source is public and every release is built by GitHub from it.</p>
           </Disclosure>
           <Disclosure title="Can it install filters I made on this site?">
-            <p>Not yet: the app installs NeverSink's filters. For a filter made or found here, press Download on its page (or Download .filter in the editor) and save it into Documents › My Games › Path of Exile 2. The app leaves it alone.</p>
+            <p>Yes. Find it under <b>Filters from poe2filters.com</b> in the app, or press <b>Share link</b> in the editor and paste the link into <b>Your own filter</b>. The app installs it and keeps it updated: when NeverSink updates his filters, your changes are put on top of the new version.</p>
           </Disclosure>
           <Disclosure title="Does it slow down my PC or the game?">
             <p>No. Between checks it sleeps; the background mode uses about 1 to 2 MB of memory and wakes every 15 minutes only to see if an update is due.</p>

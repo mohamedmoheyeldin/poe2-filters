@@ -15,9 +15,9 @@ import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
-import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
+import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
 import type { Catalog, CatalogEntry } from "../github/catalog";
-import { browse, changes, charts, detail, doPublish, filterText, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
+import { browse, changes, charts, detail, doPublish, filterText, filterVersions, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
@@ -70,6 +70,9 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "GET /api/filters") return browse(req, url, env, deps);
   if (route === "GET /api/charts") return charts(req, env, deps);
   if (route === "GET /api/changes") return changes(url, env, deps);
+  // The desktop app: current versions of the site filters it installed, and a share link's filter.
+  if (route === "GET /api/filters/versions") return filterVersions(url, env);
+  if (route === "GET /api/recipe-filter") return recipeFilter(url, env);
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
@@ -368,6 +371,51 @@ async function editorBase(url: URL, env: Env): Promise<Response> {
       "x-filter-key": entry.key,
     },
   });
+}
+
+/**
+ * GET /api/recipe-filter?f=<share code>: the finished .filter for an editor share link or code
+ * (the same build as the editor: the player's changes on top of NeverSink's newest file).
+ * The desktop app installs and keeps it updated; x-filter-rev changes when NeverSink's file does.
+ */
+async function recipeFilter(url: URL, env: Env): Promise<Response> {
+  const code = (url.searchParams.get("f") ?? "").trim();
+  if (!code || code.length > 60_000 || !/^[\w-]+$/.test(code)) return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+  let doc: { name?: unknown; recipe?: unknown };
+  try {
+    doc = await decodeShareCode(code);
+  } catch {
+    return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+  }
+  const problem = recipeProblem(doc.recipe);
+  if (problem) return apiError(400, "bad_recipe", problem);
+  const recipe = doc.recipe as Recipe;
+  const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const entry = c.entries.find((e) => e.level === recipe.base.level && e.style === String(recipe.base.style).toUpperCase());
+  if (!entry) return apiError(404, "unknown_filter", "This filter's NeverSink base no longer exists");
+  const obj = await env.FILTERS.get(entry.r2_key);
+  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  const text = applyRecipe(await obj.text(), recipe, name).text;
+  return new Response(text, {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-filter-name": encodeURIComponent(name),
+      "x-filter-rev": `${c.sha}:${await recipeHash(recipe)}`,
+    },
+  });
+}
+
+/** The editor's share code: base64url of the deflate-raw JSON { name, recipe } (editor/state.ts encodeRecipe). */
+async function decodeShareCode(code: string): Promise<{ name?: unknown; recipe?: unknown }> {
+  const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = Uint8Array.from(b, (ch) => ch.charCodeAt(0));
+  const out = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  const buf = await new Response(out).arrayBuffer();
+  if (buf.byteLength > 400_000) throw new Error("too big");
+  return JSON.parse(new TextDecoder().decode(buf));
 }
 
 /** Tier moves in the newest NeverSink release of one filter, against the release before it (cached in R2). */

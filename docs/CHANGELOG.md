@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: desktop app 0.3.0 (not released yet)
+
+- The app has the website's look: the same fonts, centered sections with a gold rule, gold-bordered boxes and the gilded Install button.
+- It installs filters from poe2filters.com too: the site's own looks, filters players share there, and your own from the editor's share link. They update on the same schedule as NeverSink's, and "Keep my edits" works for them too.
+- The app updates itself: a new version installs when you open the app, or quietly in the background once a day. Every update is signed and checked before it installs.
+
 ## 2026-12-07: credits in one place
 
 - Look names and descriptions no longer name the color themes they're based on. Every outside source (NeverSink, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
