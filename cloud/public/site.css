@@ -288,3 +288,30 @@ main.doc code { background: #0e0c0a; border: 1px solid var(--line); padding: 0 5
 .pillars li { padding: 14px 16px; border: 1px solid var(--line); background: #110f0c; }
 .pillars b { display: block; color: var(--gold-hi); font-family: var(--title); font-variant: small-caps; letter-spacing: .04em; font-size: 19px; margin-bottom: 4px; }
 .panel.about p { max-width: 90ch; }
+
+/* ---------- public home page ---------- */
+main.home { max-width: min(1300px, 100%); }
+.hero { text-align: center; padding: 28px 0 8px; }
+.hero h1 { font-size: clamp(32px, 6vw, 58px); line-height: 1.15; margin: 10px 0 14px; }
+.hero .lead { margin: 0 auto 22px; font-size: 20px; }
+.cta { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.btn.big { font-size: 22px; padding: 16px 34px; }
+.dl-note { color: var(--muted); font-size: 15px; }
+.soon { margin: 22px auto 0; max-width: 60ch; color: var(--muted); border: 1px solid var(--gold-dim); background: #15110c; padding: 10px 16px; }
+.soon b { color: var(--gold-hi); }
+.shots { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin: 30px 0; align-items: start; }
+.shot { margin: 0; border: 1px solid var(--gold-dim); background: #0e0c0a; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.shot.main { grid-row: span 2; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 10px 14px 12px; color: var(--muted); font-size: 16px; }
+.shot figcaption b { color: var(--gold-hi); }
+.downloads { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 10px 0 14px; }
+.dl-group { border: 1px solid var(--line); background: #110f0c; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.dl-group h3 { margin: 0 0 4px; }
+.dl-group .btn { text-align: center; }
+.testers { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); }
+.testers > h2 { text-align: center; }
+.testers > p.muted { text-align: center; }
+.testers .beta-form { max-width: 640px; margin: 14px auto; }
+.testers > p:has(.btn) { text-align: center; }
+@media (max-width: 800px) { .shots { grid-template-columns: 1fr; } .shot.main { grid-row: auto; } }

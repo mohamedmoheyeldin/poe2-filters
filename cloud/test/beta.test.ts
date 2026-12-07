@@ -26,12 +26,12 @@ async function appPass(w: Awaited<ReturnType<typeof world>>, code: string) {
 describe("private beta gate", () => {
   it("is on by default when BETA_GATE is missing (fails closed)", async () => {
     const w = await world({ BETA_GATE: undefined, BETA_TESTERS: GATE.BETA_TESTERS });
-    expect((await request(w, "/")).status).toBe(401);
+    expect((await request(w, "/dashboard")).status).toBe(401);
   });
 
   it("hides every page, the API and sign-in from non-testers; health and CSS stay open", async () => {
     const w = await world(GATE);
-    for (const p of ["/", "/dashboard", "/dashboard.js", "/nope", "/oauth/start?flow=web"]) {
+    for (const p of ["/dashboard", "/dashboard.js", "/nope", "/oauth/start?flow=web"]) {
       const res = await request(w, p);
       expect(res.status, p).toBe(401);
       expect(await res.text()).toContain("Private beta");
@@ -44,6 +44,18 @@ describe("private beta gate", () => {
     }
     expect((await request(w, "/api/health")).status).toBe(200);
     expect((await request(w, "/site.css")).status).toBe(200);
+  });
+
+  it("the home page, its pictures and the app downloads are public; cloud sync isn't", async () => {
+    const w = await world(GATE);
+    const home = await request(w, "/");
+    expect(home.status).toBe(200);
+    const html = await home.text();
+    expect(html).toContain("/download/windows");
+    expect(html).toContain('action="/beta"');
+    expect((await request(w, "/img/app.png")).status).toBe(200);
+    expect((await request(w, "/download/info")).status).not.toBe(401);
+    expect((await request(w, "/api/me")).status).toBe(401);
   });
 
   it("privacy, terms and contact stay public, with the GGG notice", async () => {
@@ -67,9 +79,9 @@ describe("private beta gate", () => {
     expect(cookie).not.toContain(CODE1);
 
     const pass = cookie.split(";")[0];
-    const res = await request(w, "/", { headers: { cookie: pass } });
+    expect(ok.headers.get("location")).toBe("/dashboard");
+    const res = await request(w, "/dashboard", { headers: { cookie: pass } });
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("NeverSink");
   });
 
   it("the desktop app swaps a code for a pass and uses it as a header", async () => {

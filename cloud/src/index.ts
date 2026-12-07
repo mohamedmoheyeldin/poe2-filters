@@ -7,6 +7,7 @@ import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest }
 import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
 import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
+import { handleDownload } from "./routes/download";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -19,6 +20,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
+    else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else res = await env.ASSETS.fetch(req);
@@ -31,7 +33,8 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     res = apiError(500, "internal", "Something went wrong");
   }
   const out = withSecurityHeaders(res);
-  if (betaOn(env)) out.headers.set("x-robots-tag", "noindex, nofollow");
+  const isPublic = OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p));
+  if (betaOn(env) && !isPublic) out.headers.set("x-robots-tag", "noindex, nofollow");
   return out;
 }
 
@@ -50,7 +53,10 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * privacy and terms pages (GGG's reviewers and players should be able to read them). Nothing
  * of cloud sync itself is open.
  */
+/** The public home page's pictures and the app downloads. */
+const OPEN_PREFIXES = ["/img/", "/download/"];
 const OPEN = new Set([
+  "/", "/index.html", "/home.js",
   "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
   "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html",
 ]);
@@ -63,7 +69,7 @@ const OPEN = new Set([
  */
 async function betaGate(req: Request, env: Env, path: string): Promise<Response | string | null> {
   const url = new URL(req.url);
-  if (OPEN.has(path)) return null;
+  if (OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p))) return null;
 
   if (path === "/beta" || path === "/api/beta") {
     if (req.method === "GET" && path === "/beta") return gatePage(false, 200);
@@ -94,7 +100,7 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
       return gatePage(true, 403);
     }
     log("beta_unlock", { tester: hit.name, via: "web" });
-    return new Response(null, { status: 303, headers: { location: "/", "set-cookie": betaCookie(hit.pass) } });
+    return new Response(null, { status: 303, headers: { location: "/dashboard", "set-cookie": betaCookie(hit.pass) } });
   }
 
   const pass = passFromRequest(req, url);

@@ -1,0 +1,92 @@
+/**
+ * /download/<kind>: the newest desktop app straight from this site. The Worker looks up the
+ * latest GitHub release of the app and streams the file back with a download header, so the
+ * player never sees a redirect to GitHub. The release lookup is cached for 10 minutes.
+ */
+import { getMeta, setMeta } from "../db/meta";
+import { nowSec, type Deps, type Env } from "../types";
+import { apiError, clientIp } from "../util/http";
+import { log } from "../util/log";
+
+export const APP_REPO = "mohamedmoheyeldin/poe2-filter-updater";
+const CACHE_S = 600;
+
+/** Which release file each download link serves (matched by the end of its name). */
+const KINDS: Record<string, { suffix: RegExp; type: string }> = {
+  windows: { suffix: /_x64-setup\.exe$/, type: "application/vnd.microsoft.portable-executable" },
+  "windows-msi": { suffix: /_x64_en-US\.msi$/, type: "application/x-msi" },
+  "linux-appimage": { suffix: /_amd64\.AppImage$/, type: "application/octet-stream" },
+  "linux-deb": { suffix: /_amd64\.deb$/, type: "application/vnd.debian.binary-package" },
+  "linux-rpm": { suffix: /\.x86_64\.rpm$/, type: "application/x-rpm" },
+};
+
+interface Asset {
+  name: string;
+  size: number;
+  url: string;
+}
+
+async function latestAssets(env: Env, deps: Deps): Promise<{ tag: string; assets: Asset[] } | null> {
+  const cached = await getMeta(env, "app_release");
+  if (cached) {
+    const c = JSON.parse(cached) as { at: number; tag: string; assets: Asset[] };
+    if (nowSec(deps) - c.at < CACHE_S) return c;
+  }
+  const res = await deps.fetch(`https://api.github.com/repos/${APP_REPO}/releases/latest`, {
+    headers: {
+      "user-agent": `${env.APP_NAME.replace(/[^\w .-]/g, "")}/${env.APP_VERSION}`,
+      accept: "application/vnd.github+json",
+      ...(env.GITHUB_TOKEN ? { authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
+    },
+  });
+  if (!res.ok) {
+    log("app_release_failed", { status: res.status });
+    return cached ? (JSON.parse(cached) as { tag: string; assets: Asset[] }) : null;
+  }
+  const r = (await res.json()) as { tag_name: string; assets: { name: string; size: number; browser_download_url: string }[] };
+  const out = { at: nowSec(deps), tag: r.tag_name, assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+  await setMeta(env, "app_release", JSON.stringify(out));
+  return out;
+}
+
+export async function handleDownload(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(req.url);
+  if (!(await env.API_LIMITER.limit({ key: `dl:${clientIp(req)}` })).success) {
+    return apiError(429, "rate_limited", "Too many downloads. Try again in a minute.", { "retry-after": "60" });
+  }
+  const rel = await latestAssets(env, deps);
+  if (!rel) return apiError(503, "unavailable", "The download isn't available right now. Try again in a minute.");
+
+  // /download/info: what's available (for the home page's download buttons).
+  if (url.pathname === "/download/info") {
+    const files: Record<string, { name: string; size: number }> = {};
+    for (const [kind, k] of Object.entries(KINDS)) {
+      const a = rel.assets.find((x) => k.suffix.test(x.name));
+      if (a) files[kind] = { name: a.name, size: a.size };
+    }
+    return new Response(JSON.stringify({ version: rel.tag.replace(/^v/, ""), files }), {
+      headers: { "content-type": "application/json", "cache-control": "public, max-age=300" },
+    });
+  }
+
+  const kind = url.pathname.slice("/download/".length);
+  const k = KINDS[kind];
+  const asset = k && rel.assets.find((x) => k.suffix.test(x.name));
+  if (!asset) return apiError(404, "not_found", "No download for that system yet.");
+
+  const file = await deps.fetch(asset.url, { redirect: "follow", headers: { "user-agent": "poe2filters.com" } });
+  if (!file.ok || !file.body) {
+    log("app_download_failed", { status: file.status, kind });
+    return apiError(502, "unavailable", "The download failed. Try again in a minute.");
+  }
+  log("app_download", { kind, version: rel.tag });
+  const name = asset.name.replace(/[^\w.\-]/g, "_");
+  return new Response(file.body, {
+    headers: {
+      "content-type": k.type,
+      "content-disposition": `attachment; filename="${name}"`,
+      ...(file.headers.get("content-length") ? { "content-length": file.headers.get("content-length")! } : {}),
+      "cache-control": "no-store",
+    },
+  });
+}

@@ -4,39 +4,110 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PoE2 Filters: every NeverSink filter, always up to date, free</title>
-  <meta name="description" content="Free: keeps NeverSink's Path of Exile 2 loot filters up to date on your Path of Exile account, for PC, Xbox and PlayStation.">
+  <meta name="description" content="Free app that installs NeverSink's Path of Exile 2 loot filters and keeps them up to date. Every style, every strictness, free for every player.">
   <link rel="stylesheet" href="/site.css">
+  <script src="/home.js" defer></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="/">PoE2 Filters</a>
-    <nav><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a></nav>
+    <nav><a href="#download">Download</a><a href="#why">Why</a><a href="/contact">Contact</a></nav>
   </header>
+  <main class="home">
 
-  <main>
-    <h1>Every NeverSink filter. Always up to date. Free.</h1>
-    <p class="lead">PoE2 Filters keeps NeverSink's Path of Exile 2 loot filters current for you, in your game folder
-      with the desktop app, and on your Path of Exile account for PC, Xbox and PlayStation. Pick any style and any
-      strictness, and spend your time playing, not updating filters.</p>
-    <p class="row">
-      <a class="btn primary" href="/oauth/start?flow=web">Connect Path of Exile</a>
-      <a class="btn" href="/dashboard">I'm already connected</a>
-      <a class="btn" href="https://github.com/mohamedmoheyeldin/poe2-filter-updater/releases/latest">Get the desktop app</a>
-    </p>
+    <section class="hero">
+      <h1>Every NeverSink filter.<br>Always up to date. Free.</h1>
+      <p class="lead">PoE2 Filters installs NeverSink's Path of Exile 2 loot filters and keeps them current every
+        time he releases a new version. Pick any style and any strictness, and spend your time playing, not
+        updating filters.</p>
+      <p class="cta">
+        <a class="btn primary big" id="dl-main" href="#download">Download the free app</a>
+        <span class="dl-note" id="dl-note">Windows and Linux · macOS soon</span>
+      </p>
+      <p class="soon">Cloud sync for <b>PC, Xbox and PlayStation</b> through your Path of Exile account is coming to this
+        website as soon as Grinding Gear Games approves it.</p>
+    </section>
 
-    <section class="panel free">
+    <section class="shots">
+      <figure class="shot main">
+        <img src="/img/app.png" alt="The PoE2 Filters desktop app: filter styles with sample labels and the strictness levels" loading="lazy" width="1000" height="1180">
+        <figcaption><b>The desktop app.</b> Pick styles and strictness levels, click Install, and pick the name in game.
+          It keeps your filters updated by itself.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="/img/dashboard-filters.png" alt="Cloud sync on poe2filters.com: the same styles and strictness levels, with update dates" loading="lazy" width="1400" height="1080">
+        <figcaption><b>Cloud sync (coming soon).</b> The same choices on this website, kept on your Path of Exile
+          account for every device.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="/img/dashboard.png" alt="Cloud sync dashboard: your account, sync status and the filters on your account" loading="lazy" width="1400" height="1000">
+        <figcaption><b>Always know what you have.</b> Every filter shows its version and when it was last updated,
+          straight from NeverSink's repository.</figcaption>
+      </figure>
+    </section>
+
+    <section class="panel free" id="free">
       <h2>Free for every PoE2 player</h2>
       <ul class="pillars">
         <li><b>Every filter, free.</b> All of NeverSink's styles and every strictness level, not just one or two.
           No paid tiers, no premium features, no ads.</li>
-        <li><b>Always current.</b> When NeverSink publishes a new version, your filters update by themselves,
-          even when your computer is off.</li>
-        <li><b>On every platform.</b> PC, Xbox and PlayStation through your account, and Windows and Linux with the app.</li>
-        <li><b>Safe and light.</b> Official Path of Exile sign-in, nothing public, nothing tracked, and gentle on
-          Grinding Gear Games' servers: it only uploads when a filter really changed.</li>
+        <li><b>Always current.</b> When NeverSink publishes a new version, your filters update by themselves.
+          You see what changed and when.</li>
+        <li><b>Light and safe.</b> A small app that only touches its own filter files, with nothing tracked. Cloud
+          sync will use the official Path of Exile sign-in and never makes your filters public.</li>
+        <li><b>Made with care.</b> It follows Grinding Gear Games' developer rules to the letter, so it's gentle on
+          their servers too.</li>
       </ul>
     </section>
 
+    <section class="panel about" id="why">
+      <h2>Why PoE2 Filters exists</h2>
+      <p>I'm a Path of Exile 2 player, and I love this game. NeverSink's filters make every map better, but keeping
+        them current every patch and league is one more chore, and on console it's even harder. I built PoE2 Filters
+        so every player can have the best filters, always up to date, on every device, without thinking about it.</p>
+      <p>My goal is simple: help every PoE2 player enjoy the game fully, and give something back to the game and its
+        developers: fewer outdated filters, fewer "where did my drop go?" moments, and a tool that respects their
+        rules and servers. It's free, open source, and will stay that way.</p>
+      <p>All credit for the filters goes to <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.
+        PoE2 Filters just delivers them. The code is on
+        <a href="https://github.com/mohamedmoheyeldin/poe2-filter-updater">GitHub</a>, and help is welcome.</p>
+    </section>
+
+    <section class="panel" id="download">
+      <h2>Download</h2>
+      <p class="muted" id="dl-version">The latest version, straight from this site.</p>
+      <div class="downloads">
+        <div class="dl-group">
+          <h3>Windows</h3>
+          <a class="btn primary" href="/download/windows" data-kind="windows">Installer (.exe)</a>
+          <a class="btn" href="/download/windows-msi" data-kind="windows-msi">MSI package</a>
+        </div>
+        <div class="dl-group">
+          <h3>Linux</h3>
+          <a class="btn primary" href="/download/linux-appimage" data-kind="linux-appimage">AppImage</a>
+          <a class="btn" href="/download/linux-deb" data-kind="linux-deb">Debian / Ubuntu (.deb)</a>
+          <a class="btn" href="/download/linux-rpm" data-kind="linux-rpm">Fedora / openSUSE (.rpm)</a>
+        </div>
+        <div class="dl-group">
+          <h3>macOS</h3>
+          <p class="muted">Coming soon.</p>
+        </div>
+      </div>
+      <p class="muted small">After installing: pick your styles and strictness, click <b>Install</b>, then in game
+        choose the filter in <i>Options → Game → Item Filter</i>. Windows may show a SmartScreen notice for new apps:
+        click <i>More info → Run anyway</i>.</p>
+    </section>
+
+    <section class="testers" id="testers">
+      <h2>Testers and reviewers</h2>
+      <p class="muted">Cloud sync is in a private beta while Grinding Gear Games reviews the app. If you have a tester
+        code, enter it to open the dashboard.</p>
+      <form method="post" action="/beta" class="beta-form">
+        <label for="code">Tester code</label>
+        <input id="code" name="code" type="password" autocomplete="off" required maxlength="128">
+        <button class="btn" type="submit">Enter</button>
+      </form>
+      <p><a class="btn" href="/dashboard">Open the dashboard</a> <a class="btn" href="/oauth/start?flow=web">Connect Path of Exile</a></p>
     <section class="panel">
       <h2>How it works</h2>
       <ol class="steps">
@@ -44,17 +115,6 @@
         <li><b>2. Pick filters.</b> Choose any styles and strictness levels, for example <i>Strict</i> in <i>Dark Mode</i>. Rename them if you like.</li>
         <li><b>3. Play.</b> They appear in your account's filter list in game and stay current with every NeverSink release.</li>
       </ol>
-    </section>
-
-    <section class="panel about">
-      <h2>Made by a PoE2 player, for PoE2 players</h2>
-      <p>I built PoE2 Filters because I love Path of Exile 2 and wanted the best loot filters to just work, every
-        league, on every device, without thinking about it. I hope it helps every player enjoy the game fully, and
-        helps the game itself: fewer outdated filters, fewer questions about missing drops, and an app that follows
-        Grinding Gear Games' developer rules to the letter so it's light on their servers.</p>
-      <p>All credit for the filters goes to <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.
-        PoE2 Filters just delivers them. The project is open source on
-        <a href="https://github.com/mohamedmoheyeldin/poe2-filter-updater">GitHub</a>, and help is welcome.</p>
     </section>
 
     <section class="panel">
@@ -80,13 +140,13 @@
         <p>No, and it never will. Every filter, every style and every strictness level is free for everyone. There are
           no paid tiers, no premium features and no ads.</p></details>
     </section>
+    </section>
   </main>
 
   <footer class="site">
-    <p>The filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.
-      This service only keeps them up to date on your account.</p>
+    <p>The filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.</p>
     <p class="notice">This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
-    <p><a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/mohamedmoheyeldin/poe2-filter-updater">Source code</a></p>
+    <p><a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
   </footer>
 </body>
 </html>

@@ -335,29 +335,7 @@ async function installAppUpdate() {
 // Private beta: the tester code is checked by the cloud service, which hands back a pass
 // (kept in the system keychain). Nothing in the app unlocks cloud sync by itself.
 function setupBetaUnlock() {
-  const submit = async () => {
-    const code = $("beta-code").value.trim();
-    if (!code) return;
-    const btn = $("beta-submit");
-    btn.disabled = true;
-    $("beta-status").textContent = "Checking…";
-    $("beta-status").className = "status";
-    try {
-      adoptCloud(await invoke("cloud_unlock", { code }));
-      $("beta-code").value = "";
-      $("beta-status").textContent = "";
-      renderCloud();
-      cloudMsg("Tester code accepted. Connect your Path of Exile account to start.", "ok");
-    } catch (e) {
-      $("beta-status").textContent = String(e);
-      $("beta-status").className = "status bad";
-    } finally {
-      btn.disabled = false;
-    }
-  };
-  $("beta-submit").addEventListener("click", submit);
   $("beta-website").addEventListener("click", () => invoke("cloud_open_website").catch(() => {}));
-  $("beta-code").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 }
 
 let cloud = null; // last CloudView from Rust

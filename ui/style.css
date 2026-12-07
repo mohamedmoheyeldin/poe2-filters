@@ -338,3 +338,7 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .game-card .gc-label { color: var(--faint); font-size: 12px; font-variant: small-caps; letter-spacing: .05em; margin-top: auto; }
 .game-card .name-copy { width: 100%; text-align: center; font-size: 12.5px; }
 .game-card .name-copy::after { float: none; display: block; }
+/* style boxes in even rows: 4, or 8 on wide windows (same as the website) */
+.styles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1250px) { .styles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
