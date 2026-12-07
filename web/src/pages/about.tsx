@@ -1,5 +1,5 @@
 /** /about: who runs this (one developer), free forever, open to contributors, not affiliated with GGG. Public. */
-import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { Disclosure, LinkCards, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/base/buttons/button";
 import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
@@ -51,24 +51,12 @@ export default function About() {
       </Section>
       <Section title="Questions" lead="The things players ask me most.">
         <div className="flex flex-col gap-3">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group rounded-xl border border-secondary bg-secondary px-5 py-4">
-              <summary className="cursor-pointer font-display text-lg text-primary outline-focus-ring focus-visible:outline-2">{q}</summary>
-              <p className="mt-2 text-md text-secondary">{a}</p>
-            </details>
-          ))}
+          {FAQ.map(([q, a]) => <Disclosure key={q} title={q}><p>{a}</p></Disclosure>)}
         </div>
       </Section>
       <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.">
-        <ul className="flex flex-col divide-y divide-secondary rounded-xl border border-secondary bg-secondary">
-          {CREDITS.map((c) => (
-            <li key={c.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
-              <span className="text-md text-primary"><a className="font-semibold underline-offset-2 hover:underline" href={c.href}>{c.name}</a> <span className="text-secondary">{c.what}</span></span>
-              <span className="text-sm text-tertiary">{c.license}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-sm text-tertiary">
+        <LinkCards items={CREDITS.map((c) => ({ href: c.href, title: c.name, text: c.what.charAt(0).toUpperCase() + c.what.slice(1) + ".", tag: c.license === "service" || c.license === "public API" ? c.license.charAt(0).toUpperCase() + c.license.slice(1) : /licen[cs]e/i.test(c.license) ? c.license : `${c.license} licence` }))} />
+        <p className="max-w-3xl text-md text-tertiary">
           Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games, and
           uses no game art, logos or official fonts.
         </p>

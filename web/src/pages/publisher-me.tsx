@@ -93,7 +93,7 @@ export default function PublisherMe() {
               <div className="flex items-center gap-4">
                 <PublisherAvatar avatar={saved.publisher.avatar} seed={saved.publisher.id} size={64} />
                 <div>
-                  <h3 className="font-display text-xl text-primary">{publisherLabel(saved.publisher)}</h3>
+                  <h3 className="font-display text-lg text-primary">{publisherLabel(saved.publisher)}</h3>
                   <a className="text-md text-brand-secondary underline" href={`/p/${saved.publisher.id}`}>Your public page</a>
                 </div>
               </div>

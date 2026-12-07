@@ -84,7 +84,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     const kind = k === "skin" || k === "module" ? k : k === "all" ? null : "filter";
     if (kind) { where.push("f.kind = ?"); args.push(kind); }
     const cls = p.get("class");
-    if (cls && CLASS_NAMES.includes(cls)) { where.push("(f.classes LIKE ? OR f.classes LIKE '%,Any,%')"); args.push(`%,${cls},%`); }
+    if (cls === "Any") where.push("f.classes LIKE '%,Any,%'");
+    else if (cls && CLASS_NAMES.includes(cls)) { where.push("(f.classes LIKE ? OR f.classes LIKE '%,Any,%')"); args.push(`%,${cls},%`); }
     const asc = p.get("ascendancy");
     if (asc) { where.push("f.ascendancies LIKE ?"); args.push(`%,${asc.replace(/[%_,]/g, "")},%`); }
     const purpose = p.get("purpose");
@@ -103,7 +104,17 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
       where.push("(f.name LIKE ? OR f.description LIKE ? OR u.account_name LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
       args.push(...Array(5).fill(`%${q}%`));
     }
-    const sort = SORTS[p.get("sort") ?? "top"] ?? SORTS.top;
+    // NeverSink publishes each strictness in ~9 colour styles. Unless someone asks for his filters,
+    // a style, or searches, list only his Normal style so the variants don't flood the page.
+    const style = p.get("style");
+    if (style && /^[A-Z]{3,20}$/.test(style)) { where.push("f.base_key LIKE ?"); args.push(`%|${style}`); }
+    else if (source !== "neversink" && !q) where.push("(f.source != 'neversink' OR f.base_key LIKE '%|NORMAL')");
+    const sortKey = p.get("sort") ?? "top";
+    let sort = SORTS[sortKey] ?? SORTS.top;
+    // The default order leads with the site's own filters, then players', then NeverSink's.
+    // Among equals (new filters have no ratings yet), filters for every class come before class ones.
+    if (sortKey === "top" && !source) sort = `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
+    else sort = `${sort}, f.name`;
     const page = Math.max(0, Math.min(100, Number(p.get("page")) || 0));
     const rows = await env.DB.prepare(
       `SELECT ${FILTER_SELECT} ${FILTER_FROM}

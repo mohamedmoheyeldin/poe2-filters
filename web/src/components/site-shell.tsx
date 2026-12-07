@@ -1,6 +1,6 @@
 /** Site header and footer for the React pages (one primary action: Get a filter). */
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu02, XClose } from "@untitledui/icons";
+import { ChevronDown, Menu02, XClose } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
@@ -151,5 +151,36 @@ export function Panel({ title, children, className, tone, role, label }: {
       {title && <h3 className="font-display text-lg text-primary">{title}</h3>}
       {children}
     </div>
+  );
+}
+
+/** A question that opens: the same box as Panel, its title a Cinzel h3 with a chevron. */
+export function Disclosure({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  return (
+    <details className="group rounded-xl border border-secondary bg-secondary p-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-display text-lg text-primary outline-focus-ring focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+        <span>{title}</span>
+        <ChevronDown className="size-5 shrink-0 text-tertiary transition group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="mt-3 flex flex-col gap-3 text-md text-secondary">{children}</div>
+    </details>
+  );
+}
+
+/** A grid of link cards (Panels): title, one line on what it is, an optional small tag. */
+export function LinkCards({ items, columns = 3 }: { items: { href: string; title: ReactNode; text: ReactNode; tag?: ReactNode }[]; columns?: 2 | 3 }) {
+  return (
+    <ul className={cx("grid gap-4 md:grid-cols-2", columns === 3 && "xl:grid-cols-3")}>
+      {items.map((it, i) => (
+        <li key={i}>
+          <a href={it.href} className="block h-full rounded-xl outline-focus-ring focus-visible:outline-2">
+            <Panel title={it.title} className="h-full transition hover:border-primary">
+              <p className="text-md text-tertiary">{it.text}</p>
+              {it.tag && <p className="mt-auto text-sm text-quaternary">{it.tag}</p>}
+            </Panel>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

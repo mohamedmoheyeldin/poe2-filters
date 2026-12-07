@@ -5,9 +5,9 @@ import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
-import { Slider } from "@/components/base/slider/slider";
 import { DiffView, RatingStars, ReportButton, SourceBadge } from "@/components/poe2/community";
-import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
+import { type PreviewItem } from "@/components/poe2/loot-preview";
+import { FilterPreview, StageChoice, stageArea } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { api, apiText, ApiError } from "@/lib/api";
@@ -73,8 +73,8 @@ export default function FilterPage() {
   const [err, setErr] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [textErr, setTextErr] = useState(false);
-  const [area, setArea] = useState(80);
-  const [bg, setBg] = useState("cave");
+  const [stage, setStage] = useState("endgame");
+  const area = stageArea(stage);
   const [rateMsg, setRateMsg] = useState<string | null>(null);
   const [rule, setRule] = useState<PreviewItem | null>(null);
 
@@ -160,18 +160,12 @@ export default function FilterPage() {
 
       <Section
         title="How it looks"
-        lead="Sample drops run through this exact filter. Click a label to hear its sound (approximate)."
-        actions={
-          <div className="flex w-64 flex-col gap-2">
-            <span className="text-sm text-secondary" aria-hidden>Area level <b className="text-primary tabular-nums">{area}</b></span>
-            <Slider aria-label="Area level of the sample drops" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelFormatter={(v) => `Area level ${v}`} />
-          </div>
-        }
+        lead="Loot from one area, through this exact filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides."
       >
         {textErr ? (
           <Panel tone="warning" role="alert"><p className="text-md text-secondary">The preview couldn't load this filter's file right now. Download still works; try the preview again in a minute.</p></Panel>
         ) : (
-          <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
+          <FilterPreview items={preview} isLoading={!text} onRule={setRule} controls={<StageChoice value={stage} onChange={setStage} />} />
         )}
         {rule && (
           <Panel role="region" label={`Rule for ${rule.text}`}>

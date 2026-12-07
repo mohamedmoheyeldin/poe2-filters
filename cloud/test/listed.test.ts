@@ -61,6 +61,21 @@ describe("filters the site lists itself", () => {
     expect(list.items[0]).toMatchObject({ source: "poe2filters", author: "PoE2 Filters", version: "1.0.0" });
     const ranger = await j(await request(w, "/api/filters?source=poe2filters&class=Ranger&q=Ranger"));
     expect(ranger.items.some((f: any) => f.name === "Ranger Mapping")).toBe(true);
+    // The default list leads with the site's own filters and shows only NeverSink's Normal style;
+    // his other styles appear when asked for.
+    const featured = await j(await request(w, "/api/filters"));
+    expect(featured.items[0].source).toBe("poe2filters");
+    const all_ = [...featured.items];
+    for (let p = 1; p < 10 && all_.length % 24 === 0; p++) all_.push(...(await j(await request(w, `/api/filters?page=${p}`))).items);
+    const ns = all_.filter((f: any) => f.source === "neversink");
+    expect(ns.length).toBeGreaterThan(0);
+    expect(ns.every((f: any) => f.baseKey.endsWith("|NORMAL"))).toBe(true);
+    const firstNs = all_.findIndex((f: any) => f.source === "neversink");
+    expect(all_.slice(firstNs).every((f: any) => f.source === "neversink")).toBe(true);
+    const dark = await j(await request(w, "/api/filters?style=DARKMODE"));
+    expect(dark.items.every((f: any) => f.baseKey.endsWith("|DARKMODE"))).toBe(true);
+    const every = await j(await request(w, "/api/filters?class=Any&source=poe2filters"));
+    expect(every.items.every((f: any) => f.classes.includes("Any"))).toBe(true);
     // Drawn with the site's own look: our header, our credits, no NeverSink style tags.
     const built = list.items[0];
     const text = await (await request(w, `/api/filters/${built.id}/text`)).text();

@@ -13,7 +13,11 @@ fonts, type scale, colours and their roles, spacing, radii, control sizes, motio
 `site.css` read the same variables. Change a value there, never in a page.
 
 React pages build with three shared pieces in `web/src/components/site-shell.tsx`: `PageHeader`
-(the title band), `Section` (a full-width section with its h2 and lead) and `Panel` (a box).
+(the title band, also on the home page), `Section` (a full-width section with its h2 and lead), `Panel`
+(a box), `Disclosure` (a question that opens, same box) and `LinkCards` (a grid of link Panels,
+e.g. About › Credits). Every loot preview is `FilterPreview` in
+`web/src/components/poe2/preview-panel.tsx`: optional choice rows (`PreviewChoice`, `StageChoice`)
+in a box above the same `LootPreview` scene, so it looks the same on every page.
 
 NeverSink's own filters always carry the **NEVERSINK** tag (`SourceBadge` in
 `web/src/components/poe2/community.tsx`, colour `--p2-neversink`). It links to

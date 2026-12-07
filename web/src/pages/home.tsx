@@ -7,31 +7,15 @@ import { useEffect, useState } from "react";
 import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
-import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
-import { Panel, Section, SiteShell } from "@/components/site-shell";
+import { type PreviewItem } from "@/components/poe2/loot-preview";
+import { FilterPreview, PreviewChoice, StageChoice, stageArea } from "@/components/poe2/preview-panel";
+import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 
-/** The site's own looks, then NeverSink's original look to compare. */
-const STAGES: [string, string, number][] = [["campaign", "Campaign", 30], ["maps", "Early maps", 68], ["endgame", "Endgame", 82]];
-
-/** A row of small toggle buttons (one choice). */
-function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
-      <span className="mr-1 text-sm text-tertiary" aria-hidden>{label}</span>
-      {options.map(([v, name]) => (
-        <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}
-          className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === value ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
-          {name}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 type RGB = [number, number, number, number];
 const L = (size: number, text: RGB | null, border: RGB | null, bg: RGB | null, extra: Partial<PreviewItem["look"]> = {}): PreviewItem["look"] =>
@@ -125,7 +109,7 @@ export default function Home() {
   const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
   useEffect(() => {
     let gone = false;
-    const area = STAGES.find((x) => x[0] === stage)?.[2] ?? 80;
+    const area = stageArea(stage);
     fetch(`/api/editor/base?level=${level}&style=NORMAL`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then(async (base) => {
@@ -141,52 +125,41 @@ export default function Home() {
 
   return (
     <SiteShell active="/">
-      <section className="flex w-full flex-col items-center gap-6 border-b border-secondary bg-[radial-gradient(ellipse_at_top,rgba(181,139,70,.16),transparent_60%)] px-4 py-16 text-center md:px-8">
-        <p className="story-kicker">From one PoE2 player to another</p>
-        <h1 className="font-display text-display-md text-primary md:text-display-lg">Loot filters, made with you</h1>
-        <p className="max-w-3xl text-lg text-secondary">
-          What started as a small app to keep NeverSink's filter up to date grew into a place to make, preview and share your own.
-          This is how it happened, and where it is today.
-        </p>
-        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
+      <PageHeader
+        kicker="From one PoE2 player to another"
+        title="Loot filters, made with you"
+        lead="What started as a small app to keep NeverSink's filter up to date grew into a place to make, preview and share your own. This is how it happened, and where it is today."
+        actions={<div className="flex flex-wrap gap-3">
+          <Button size="lg" href="/editor">Get your filter</Button>
+          <Button size="lg" color="secondary" href="#story">Start at the beginning</Button>
+        </div>}
+      >
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
           <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Our own filter looks</li>
         </ul>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button size="xl" href="#story">Start at the beginning</Button>
-          <Button size="xl" color="secondary" href="/editor">Get your filter</Button>
-        </div>
-      </section>
+      </PageHeader>
 
       <Section id="preview" title="This is how your loot will look"
         lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
-        {live !== false && (
-          <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">
-            <Choice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
-            <div className="flex flex-wrap gap-x-8 gap-y-2">
-              <label className="flex items-center gap-1.5 text-sm text-tertiary">
-                <span className="mr-1">Look</span>
-                <select value={style} onChange={(e) => setStyle(e.target.value)}
-                  className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
-                  {FAMILIES.map((f) => (
-                    <optgroup key={f.id} label={`poe2filters.com: ${f.name}`}>
-                      {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                    </optgroup>
-                  ))}
-                  <optgroup label="NeverSink's filter"><option value={NEVERSINK_LOOK}>NeverSink's look</option></optgroup>
-                </select>
-              </label>
-              <Choice label="Stage" value={stage} options={STAGES.map(([k, n]) => [k, n] as [string, string])} onChange={setStage} />
-            </div>
-          </div>
-        )}
-        <LootPreview items={loot} />
+        <FilterPreview items={loot} controls={live !== false && <>
+          <PreviewChoice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
+          <label className="flex items-center gap-1.5 text-sm text-tertiary">
+            <span className="mr-1">Look</span>
+            <select value={style} onChange={(e) => setStyle(e.target.value)}
+              className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
+              {FAMILIES.map((f) => (
+                <optgroup key={f.id} label={`poe2filters.com: ${f.name}`}>
+                  {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </optgroup>
+              ))}
+              <optgroup label="NeverSink's filter"><option value={NEVERSINK_LOOK}>NeverSink's look</option></optgroup>
+            </select>
+          </label>
+          <StageChoice value={stage} onChange={setStage} />
+        </>} />
       </Section>
 
-      <section id="story" className="flex w-full scroll-mt-20 flex-col gap-10 border-b border-secondary px-4 py-16 md:px-8">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <h2 className="font-display text-display-sm text-primary">The story so far</h2>
-          <p className="max-w-2xl text-md text-tertiary">Built by one player, one piece at a time.</p>
-        </div>
+      <Section id="story" title="The story so far" lead="Built by one player, one piece at a time.">
         <Story
           chapters={CHAPTERS}
           ending={
@@ -200,7 +173,7 @@ export default function Home() {
             </>
           }
         />
-      </section>
+      </Section>
 
       <Section title="Top community filters" lead="The filters players downloaded and rated most this week."
         actions={<Button color="link-color" href="/charts">All top lists</Button>}>

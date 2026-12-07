@@ -36,7 +36,7 @@ function ChapterRow({ c, i }: { c: Chapter; i: number }) {
   const body = (
     <div className={cx("flex flex-col gap-2", right ? "md:items-start md:text-left" : "md:items-end md:text-right")}>
       <p className="story-kicker">{c.kicker}</p>
-      <h3 className="font-display text-xl text-primary md:text-2xl">{c.title}</h3>
+      <h3 className="font-display text-lg text-primary">{c.title}</h3>
       <div className="text-md leading-relaxed text-secondary">{c.text}</div>
       {c.action && <div className="mt-1"><Button size="sm" color="secondary" href={c.action.href}>{c.action.label}</Button></div>}
     </div>
