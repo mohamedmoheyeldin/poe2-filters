@@ -32,8 +32,8 @@ also set its own `cssName`. The build fails if two tokens would get the same CSS
 ## Types used
 
 `color` (sRGB with `hex`, optional `alpha`), `dimension` (`px` or `em`), `duration`, `number`,
-`fontFamily`, `fontWeight`, `cubicBezier`, `shadow` (one or a list), `gradient` (a radial one sets
-`com.poe2filters.radial`, such as `"ellipse at top"`), and `typography` (written as a CSS `font`
+`fontFamily`, `fontWeight`, `cubicBezier`, `shadow` (one or a list), `gradient` (top to bottom by default; `com.poe2filters.angle` such as `"90deg"` turns it, and
+`com.poe2filters.radial`, such as `"ellipse at top"`, makes it radial), and `typography` (written as a CSS `font`
 shorthand: `font: var(--p2-type-body)`; set `letter-spacing` from the matching `--p2-track-*`).
 
 ## Build

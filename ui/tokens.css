@@ -60,6 +60,14 @@
   /* color: Colour ramps. CSS names drop the word 'color': color.neutral.950 is --p2-neutral-950. */
   --p2-white: #ffffff;
 
+  /* color.ember: Warm ember light: header embers and glow only. */
+  --p2-ember-400: #ffaa5a;
+  --p2-ember-700: #963c1e;
+
+  /* color.stone: Forged plate: the top and bottom of a box's subtle gradient. */
+  --p2-stone-top: #241f1a;
+  --p2-stone-bottom: #181512;
+
   /* typeface */
   --p2-typeface-inter: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --p2-typeface-cinzel: Cinzel, Georgia, "Times New Roman", serif;
@@ -108,8 +116,10 @@
   --p2-corner-lg: 12px;
   --p2-corner-full: 999px;
 
-  /* duration */
-  --p2-duration-fast: 180ms;
+  /* time */
+  --p2-time-fast: 180ms;
+  --p2-time-slow: 700ms;
+  --p2-time-drift: 9000ms;
 
   /* easing */
   --p2-easing-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -171,12 +181,14 @@
   --p2-text-2: var(--p2-neutral-300); /* Body text. */
   --p2-text-3: var(--p2-neutral-400); /* Leads, hints, muted. */
   --p2-brand: var(--p2-brand-500); /* Selected borders. */
-  --p2-brand-solid: var(--p2-brand-600); /* Primary buttons. */
-  --p2-brand-solid-hover: var(--p2-brand-500); /* Primary buttons, hover. */
+  --p2-brand-solid: var(--p2-brand-400); /* Primary buttons (the gilded fill's middle), checked boxes. */
+  --p2-brand-solid-hover: var(--p2-brand-300); /* Primary buttons, hover. */
   --p2-brand-text: var(--p2-brand-300); /* Links, active tabs. */
   --p2-kicker: var(--p2-brand-400); /* Kicker line. */
-  --p2-on-brand: var(--p2-white); /* Text on primary buttons. */
+  --p2-on-brand: var(--p2-neutral-950); /* Dark ink on gold: primary button labels, check marks. */
   --p2-focus: var(--p2-brand-400); /* Focus rings. */
+  --p2-brand-line: rgba(201, 160, 88, 0.16); /* Gold-tinted border of a box. */
+  --p2-brand-line-strong: rgba(201, 160, 88, 0.38); /* Gold-tinted border of a box on hover. */
 
   /* status: Only for success, warnings and errors. Always paired with an icon or words, never colour alone. */
   --p2-success: var(--p2-green-500);
@@ -203,8 +215,19 @@
 
   /* effect */
   --p2-selected-glow: inset 0px 0px 0px 1px var(--p2-brand), 0px 0px 22px 0px rgba(201, 160, 88, 0.25); /* The chosen picture card. */
-  --p2-hero-glow: radial-gradient(ellipse at top, rgba(181, 139, 70, 0.16) 0%, rgba(0, 0, 0, 0) 60%); /* Warm light from above, behind page titles. */
+  --p2-hero-glow: radial-gradient(60% 140% at 25% -10%, rgba(214, 165, 90, 0.3) 0%, rgba(214, 165, 90, 0) 62%); /* Warm light from above, behind page titles. */
   --p2-shadow-pop: 0px 12px 32px 0px rgba(0, 0, 0, 0.55); /* Menus and dialogs. */
+  --p2-ember-glow: radial-gradient(50% 80% at 90% 10%, rgba(150, 60, 30, 0.14) 0%, rgba(150, 60, 30, 0) 70%); /* A second, redder light at the right of a page title. */
+  --p2-page-glow: radial-gradient(1200px 600px at 50% -200px, rgba(201, 160, 88, 0.1) 0%, rgba(201, 160, 88, 0) 70%); /* The faint gold light at the top of every page. */
+  --p2-gild: linear-gradient(var(--p2-brand-200) 0%, var(--p2-brand-400) 45%, var(--p2-brand-500) 100%); /* The gilded fill of the primary button: light gold at the top, deeper at the bottom. */
+  --p2-gild-hover: linear-gradient(var(--p2-brand-100) 0%, var(--p2-brand-300) 45%, var(--p2-brand-400) 100%); /* The gilded fill, hovered. */
+  --p2-shadow-gild: inset 0px 1px 0px 0px rgba(255, 245, 220, 0.6), inset 0px -1px 0px 0px rgba(60, 40, 10, 0.5), 0px 0px 0px 1px var(--p2-brand-700), 0px 6px 18px 0px rgba(201, 160, 88, 0.18); /* Primary button: a lit top edge, a dark bottom edge, a bronze rim and a soft glow. */
+  --p2-shadow-gild-hover: inset 0px 1px 0px 0px rgba(255, 245, 220, 0.7), 0px 0px 0px 1px var(--p2-brand-700), 0px 8px 28px 0px rgba(201, 160, 88, 0.35); /* Primary button, hovered: the glow grows. */
+  --p2-plate: linear-gradient(var(--p2-stone-top) 0%, var(--p2-stone-bottom) 100%); /* A box's surface: lit very slightly from above. */
+  --p2-shadow-plate: inset 0px 1px 0px 0px rgba(255, 225, 170, 0.07), 0px 18px 40px -18px rgba(0, 0, 0, 0.7); /* A box: a faint lit top edge and a soft drop. */
+  --p2-shadow-plate-hover: inset 0px 1px 0px 0px rgba(255, 225, 170, 0.09), 0px 24px 48px -20px rgba(0, 0, 0, 0.8); /* A box that is a link, hovered: lifts a little. */
+  --p2-gilded-rule: linear-gradient(90deg, rgba(201, 160, 88, 0) 0%, rgba(201, 160, 88, 0.5) 30%, var(--p2-brand-200) 50%, rgba(201, 160, 88, 0.5) 70%, rgba(201, 160, 88, 0) 100%); /* A thin gold line that fades at both ends: under the header, between sections. */
+  --p2-ember: var(--p2-ember-400); /* Ember sparks in page headers. */
 
   /* layout */
   --p2-gutter: var(--p2-space-4); /* Page side padding on phones. */
@@ -218,19 +241,24 @@
   --p2-radius-pill: var(--p2-corner-full); /* Badges, avatars. */
 
   /* motion */
-  --p2-duration: var(--p2-duration-fast); /* Every UI transition. */
+  --p2-duration: var(--p2-time-fast); /* Every UI transition (hovers, opens, state changes). */
   --p2-ease: var(--p2-easing-standard);
+  --p2-duration-slow: var(--p2-time-slow); /* Reveals and page-level entrances. */
+  --p2-duration-drift: var(--p2-time-drift); /* One ember's slow rise. Off for reduced motion. */
 
   /* ===== Component ===== */
 
   /* panel */
   --p2-panel-pad: var(--p2-space-5); /* Inside a box. */
-  --p2-panel-bg: var(--p2-surface);
-  --p2-panel-border: var(--p2-line);
+  --p2-panel-bg: var(--p2-plate);
+  --p2-panel-border: var(--p2-brand-line);
   --p2-panel-radius: var(--p2-radius-panel);
+  --p2-panel-border-hover: var(--p2-brand-line-strong);
+  --p2-panel-shadow: var(--p2-shadow-plate);
 
   /* header */
   --p2-header-h: 64px; /* Site header height. */
+  --p2-header-bg: rgba(14, 12, 10, 0.8); /* Site header, see-through over the page. */
 
   /* control */
   --p2-control-h: 40px; /* Buttons and inputs. */
@@ -265,4 +293,8 @@
   --p2-app-green: #7fae5a; /* Success. */
   --p2-app-serif-title: Cinzel, "Trajan Pro", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --p2-app-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+
+  /* title: The PageHeader title band. */
+  --p2-title-size: var(--p2-size-48); /* Page title on the title band, a step up from h1. */
+  --p2-title-pad-y: var(--p2-space-16); /* Space above and below the title band. */
 }

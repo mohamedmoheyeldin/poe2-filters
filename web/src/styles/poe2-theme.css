@@ -136,6 +136,7 @@
   --color-bg-brand-solid_hover: var(--p2-brand-solid-hover);
   --color-border-brand: var(--p2-brand);
   --color-focus-ring: var(--p2-focus);
+  --color-text-primary_on-brand: var(--p2-on-brand);
 }
 
 /* Site rule: every heading has the home hero's look (Cinzel, regular weight, slight tracking),
@@ -239,3 +240,55 @@
   .story-ember, .story-flame { animation: none; }
   .story-ember { display: none; }
 }
+
+/* ---------- "Forged" look (docs/design-system/web.md › The forged look) ----------
+   Every value is a design token. Pieces: the gilded primary button (.p2-gild), forged plates
+   (.p2-plate), the lit title band (.p2-stage with .p2-embers), gold rules (.p2-rule, section
+   ornaments) and the page's own light (.p2-page). */
+.p2-page { background: var(--p2-page-glow), var(--p2-bg); }
+
+.p2-gild { background: var(--p2-gild) !important; color: var(--p2-on-brand) !important; box-shadow: var(--p2-shadow-gild) !important;
+  text-shadow: 0 1px 0 rgb(255 240 210 / .35); transition: box-shadow var(--p2-duration) var(--p2-ease), filter var(--p2-duration) var(--p2-ease); }
+.p2-gild:hover, .p2-gild[data-loading] { background: var(--p2-gild-hover) !important; box-shadow: var(--p2-shadow-gild-hover) !important; }
+.p2-gild :is([data-icon], svg) { color: var(--p2-on-brand) !important; opacity: .8; }
+
+.p2-plate { background: var(--p2-panel-bg); border-color: var(--p2-panel-border); box-shadow: var(--p2-panel-shadow); }
+.p2-plate-link { transition: transform var(--p2-duration) var(--p2-ease), border-color var(--p2-duration) var(--p2-ease), box-shadow var(--p2-duration) var(--p2-ease); }
+.p2-plate-link:hover { transform: translateY(-2px); border-color: var(--p2-panel-border-hover); box-shadow: var(--p2-shadow-plate-hover); }
+@media (prefers-reduced-motion: reduce) { .p2-plate-link:hover { transform: none; } }
+
+.p2-header { background: var(--p2-header-bg); box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+.p2-header::after, .p2-rule-top::before { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--p2-gilded-rule); pointer-events: none; }
+.p2-header::after { bottom: 0; }
+.p2-rule-top::before { top: 0; left: 10%; right: 10%; opacity: .6; }
+
+.p2-stage { position: relative; overflow: hidden; isolation: isolate; background: var(--p2-hero-glow), var(--p2-ember-glow), linear-gradient(transparent, rgb(0 0 0 / .35)); }
+.p2-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--p2-gilded-rule); opacity: .7; }
+.p2-stage-title { font-size: clamp(var(--p2-fs-title), 4.5vw, var(--p2-title-size)); line-height: 1.08; letter-spacing: .03em;
+  background: linear-gradient(180deg, var(--p2-neutral-25) 20%, var(--p2-brand-200) 115%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 12px rgb(201 160 88 / .18)); }
+.p2-ornament { display: inline-flex; align-items: center; gap: 12px; }
+.p2-ornament::before, .p2-ornament::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.p2-ornament::after { transform: scaleX(-1); }
+
+/* Embers: a few warm sparks drifting up through the title band. Decorative, aria-hidden. */
+.p2-embers { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.p2-embers span { position: absolute; bottom: -8px; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%; background: var(--p2-ember);
+  box-shadow: 0 0 6px 1px var(--p2-ember); opacity: 0; animation: p2-ember var(--p2-duration-drift) linear infinite; animation-delay: var(--d, 0s); left: var(--x, 50%); }
+@keyframes p2-ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: .9; }
+  60% { opacity: .6; }
+  100% { transform: translate(var(--dx, 20px), -260px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .p2-embers span { animation: none; opacity: .5; bottom: var(--y, 40%); } }
+
+/* Section heading: a short gold rule under the h2; an ornament between sections. */
+.p2-h2 { font-size: clamp(var(--p2-fs-h2), 2.4vw, 30px); }
+.p2-h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 10px; background: linear-gradient(90deg, var(--p2-kicker), transparent); }
+.p2-section + .p2-section { position: relative; }
+.p2-section + .p2-section::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--p2-gilded-rule); opacity: .35; }
+.p2-section + .p2-section::after { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg);
+  background: var(--p2-bg); border: 1px solid var(--p2-brand-solid); }
+
+.p2-nav-active { color: var(--p2-brand-text) !important; box-shadow: inset 0 -2px 0 var(--p2-kicker); border-radius: 0 !important; background: transparent !important; }

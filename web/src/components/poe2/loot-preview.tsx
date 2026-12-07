@@ -418,7 +418,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
                 {mode === "pile" ? "Switch to stacked layout" : "Switch to pile layout"}
               </span>
             </button>}
-            <span className={cx("rounded-md border px-2 py-1 text-xs font-semibold transition", revealHidden ? "border-brand bg-brand-solid text-white" : "border-primary bg-primary/70 text-tertiary")}>
+            <span className={cx("rounded-md border px-2 py-1 text-xs font-semibold transition", revealHidden ? "border-brand bg-brand-solid text-[var(--p2-on-brand)]" : "border-primary bg-primary/70 text-tertiary")}>
               {revealHidden ? "Showing hidden items" : "Hold Alt"}
             </span>
           </div>

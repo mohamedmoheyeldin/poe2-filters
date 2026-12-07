@@ -2,12 +2,19 @@
   "$description": "Tier 3, components: sizes and looks that belong to one piece. Each points at a semantic token where it can.",
   "panel": {
     "pad": {"$type": "dimension", "$value": "{space.5}", "$description": "Inside a box."},
-    "bg": {"$type": "color", "$value": "{role.surface}"},
-    "border": {"$type": "color", "$value": "{role.line}"},
-    "radius": {"$type": "dimension", "$value": "{radius.panel}"}
+    "bg": {"$type": "gradient", "$value": "{effect.plate}"},
+    "border": {"$type": "color", "$value": "{role.brand-line}"},
+    "radius": {"$type": "dimension", "$value": "{radius.panel}"},
+    "border-hover": {"$type": "color", "$value": "{role.brand-line-strong}"},
+    "shadow": {"$type": "shadow", "$value": "{effect.shadow-plate}"}
   },
   "header": {
-    "h": {"$type": "dimension", "$value": {"value": 64, "unit": "px"}, "$description": "Site header height."}
+    "h": {"$type": "dimension", "$value": {"value": 64, "unit": "px"}, "$description": "Site header height."},
+    "bg": {
+      "$type": "color",
+      "$value": {"colorSpace": "srgb", "components": [0.0549, 0.0471, 0.0392], "alpha": 0.8, "hex": "#0e0c0a"},
+      "$description": "Site header, see-through over the page."
+    }
   },
   "control": {
     "$type": "dimension",
@@ -84,5 +91,14 @@
       "$value": ["Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]
     },
     "serif": {"$type": "fontFamily", "$value": ["Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]}
+  },
+  "title": {
+    "$description": "The PageHeader title band.",
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "Page title on the title band, a step up from h1."
+    },
+    "pad-y": {"$type": "dimension", "$value": "{space.16}", "$description": "Space above and below the title band."}
   }
 }
