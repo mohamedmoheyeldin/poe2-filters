@@ -65,6 +65,17 @@
   --p2-error: #e25848;
   --p2-error-text: #ff8b7b;
   --p2-success-text: #8fd17a;
+  /* Filter text colours (Filter Output and every code view). */
+  --p2-code-comment: #7d7466;
+  --p2-code-rule: #e6dccb;       /* conditions and actions */
+  --p2-code-show: var(--p2-success-text);
+  --p2-code-hide: var(--p2-error-text);
+  --p2-code-minimal: #e8c46a;
+  --p2-code-string: #a9d3ec;
+  --p2-code-number: #d9a6f0;
+  --p2-code-op: var(--p2-text-3);
+  --p2-code-mine: rgba(214, 170, 92, .10);
+  --p2-code-jump: rgba(240, 200, 100, .28);
   /* The NEVERSINK tag on NeverSink's own filters: his name, in a colour of its own. */
   --p2-neversink: #7cc4e8;
   --p2-neversink-bg: rgba(124, 196, 232, .12);

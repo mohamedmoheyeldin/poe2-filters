@@ -183,7 +183,8 @@ let dockSide: DockSide = (localStorage.getItem("poe2f.editor.dockSide") as DockS
 function applyDockSide(): void {
   document.body.classList.remove("dock-left", "dock-right");
   if (dockOpen && dockSide !== "bottom") document.body.classList.add(`dock-${dockSide}`);
-  for (const b of document.querySelectorAll<HTMLButtonElement>(".dock-pos")) b.classList.toggle("on", b.dataset.side === dockSide);
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".dock-pos[data-side]")) { b.classList.toggle("on", b.dataset.side === dockSide); b.setAttribute("aria-pressed", String(b.dataset.side === dockSide)); }
+  document.querySelector("#dock-head")?.setAttribute("aria-expanded", String(dockOpen));
 }
 function openDock(line: number): void {
   dockOpen = true;
@@ -211,12 +212,30 @@ function shell(): void {
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
   $("#dock-head").addEventListener("click", toggleDock);
-  // Dock position buttons (bottom / left / right) and close, like the reference editor.
+  // Where the Filter Output sits (left, right, bottom) and close: one segmented control of icons.
+  const SIDE_ICON: Record<DockSide, string> = {
+    left: "M3 4h14v12H3zM8 4v12", right: "M3 4h14v12H3zM12 4v12", bottom: "M3 4h14v12H3zM3 11h14",
+  };
+  const SIDE_NAME: Record<DockSide, string> = { left: "Show on the left", right: "Show on the right", bottom: "Show at the bottom" };
+  const svg = (d: string): SVGSVGElement => {
+    const NS = "http://www.w3.org/2000/svg";
+    const el = document.createElementNS(NS, "svg");
+    el.setAttribute("viewBox", "0 0 20 20"); el.setAttribute("width", "16"); el.setAttribute("height", "16"); el.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.6"); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("stroke-linecap", "round");
+    el.append(p);
+    return el;
+  };
   const pos = h("div", { class: "dock-tools" },
-    ...(["left", "right", "bottom"] as DockSide[]).map((side) => h("button", { class: "dock-pos", data: { side }, title: `Dock ${side}`, text: side === "left" ? "◧" : side === "right" ? "◨" : "⬓",
-      onclick: (e: MouseEvent) => { e.stopPropagation(); dockSide = side; localStorage.setItem("poe2f.editor.dockSide", side); if (!dockOpen) openDock(0); else applyDockSide(); } })),
-    h("button", { class: "dock-pos", title: "Close", text: "✕", onclick: (e: MouseEvent) => { e.stopPropagation(); if (dockOpen) toggleDock(); } }));
-  $("#dock").prepend(pos);
+    h("div", { class: "dock-seg", role: "group", "aria-label": "Where to show the filter output" },
+      ...(["left", "bottom", "right"] as DockSide[]).map((side) => {
+        const b = h("button", { class: "dock-pos", data: { side }, title: SIDE_NAME[side], "aria-label": SIDE_NAME[side],
+          onclick: (e: MouseEvent) => { e.stopPropagation(); dockSide = side; localStorage.setItem("poe2f.editor.dockSide", side); if (!dockOpen) openDock(0); else applyDockSide(); } });
+        b.append(svg(SIDE_ICON[side]));
+        return b;
+      })),
+    (() => { const b = h("button", { class: "dock-pos dock-close", title: "Close the filter output", "aria-label": "Close the filter output", onclick: (e: MouseEvent) => { e.stopPropagation(); if (dockOpen) toggleDock(); } }); b.append(svg("M5 5l10 10M15 5L5 15")); return b; })());
+  $("#dock .dock-top").append(pos);
   applyDockSide();
   $("#dock").classList.toggle("open", dockOpen);
   window.addEventListener("poe2f:output", (e) => openDock((e as CustomEvent<number>).detail));
