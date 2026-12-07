@@ -21,6 +21,15 @@ export interface PriceSheet {
   at: number;
   /** Item name -> value in Divine Orbs, and how much of it traded (in Divine Orbs). */
   items: Record<string, { div: number; vol: number }>;
+  /** The same for the current Hardcore league, when the price source has it. */
+  hardcore?: { league: string; items: Record<string, { div: number; vol: number }> };
+}
+
+/** The prices a filter uses: Hardcore's for economy "hardcore" (when known), else the league's. */
+export function sheetFor(prices: PriceSheet | null | undefined, economy: string | undefined): PriceSheet | null {
+  if (!prices) return null;
+  if (economy === "hardcore" && prices.hardcore) return { league: prices.hardcore.league, at: prices.at, items: prices.hardcore.items };
+  return prices;
 }
 
 /** Tier lists that NeverSink sorts by value: the ones live prices may re-sort. */
@@ -62,7 +71,7 @@ export function pricesLabel(p: PriceSheet): string {
 /** Checks a price sheet from storage or the network. */
 export function isPriceSheet(x: unknown): x is PriceSheet {
   const p = x as PriceSheet;
-  return !!p && typeof p.league === "string" && typeof p.at === "number" && !!p.items && typeof p.items === "object";
+  return !!p && typeof p.league === "string" && typeof p.at === "number" && !!p.items && typeof p.items === "object" && (p.hardcore === undefined || (!!p.hardcore && typeof p.hardcore.league === "string" && !!p.hardcore.items && typeof p.hardcore.items === "object"));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -80,8 +89,11 @@ export const PRICE_KINDS = [
   { id: "runes", name: "Runes and soul cores", types: /^sockets->general$/ },
 ] as const;
 export type PriceKind = (typeof PRICE_KINDS)[number]["id"];
-/** Values in Exalted Orbs: hide what is worth less than `hide`, show as top tier what is worth `highlight` or more. */
-export interface PriceRule { hide?: number; highlight?: number }
+/**
+ * Hide what is worth less than `hide`, show as top tier what is worth `highlight` or more; values
+ * in Exalted Orbs, or in Divine Orbs with unit "div".
+ */
+export interface PriceRule { hide?: number; highlight?: number; unit?: "ex" | "div" }
 export type PriceRules = Partial<Record<PriceKind, PriceRule>>;
 
 /**
@@ -106,6 +118,12 @@ export function exaltValue(prices: PriceSheet, item: string): number | null {
   return p.div / ex;
 }
 
+/** Value of an item in Divine Orbs, when its price can be trusted. */
+export function divValue(prices: PriceSheet, item: string): number | null {
+  const p = prices.items[item];
+  return p && p.div > 0 && p.vol >= MIN_VOLUME ? p.div : null;
+}
+
 /**
  * Tier moves for the player's price rules: type -> item -> tier. Highlighted items go to the best
  * letter tier their list has (even ones NeverSink hides); items below the hide line go to the
@@ -119,7 +137,7 @@ export function priceRuleMoves(nodes: Node[], prices: PriceSheet, rules: PriceRu
     if (!rule || (rule.hide === undefined && rule.highlight === undefined)) continue;
     const best = LETTERS.find((l) => tiers.some((t) => t.tier === l));
     for (const [item, tier] of itemTiers(tiers)) {
-      const v = exaltValue(prices, item);
+      const v = rule.unit === "div" ? divValue(prices, item) : exaltValue(prices, item);
       if (v === null) continue;
       if (rule.highlight !== undefined && v >= rule.highlight && best && tier !== best) (out[type] ??= {})[item] = best;
       else if (rule.hide !== undefined && v < rule.hide && (rule.highlight === undefined || v < rule.highlight)) (out[type] ??= {})[item] = hiddenTier;

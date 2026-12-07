@@ -35,10 +35,31 @@ export function pickLeague(leagues: { id: string; name: string }[]): string | nu
   return l?.id ?? null;
 }
 
-/** Fetches every category and merges them into one sheet (values in Divine Orbs). */
+/** The current challenge league's Hardcore version ("HC Forbidden Rites"), if listed. */
+export function pickHardcoreLeague(leagues: { id: string; name: string }[], softcore: string): string | null {
+  const l = leagues.find((x) => x.id !== softcore && /^(HC |Hardcore )/i.test(x.id) && x.id.toLowerCase().includes(softcore.toLowerCase()))
+    ?? leagues.find((x) => /^(HC |Hardcore )\S/i.test(x.id) && !/standard/i.test(x.id));
+  return l?.id ?? null;
+}
+
+/** Fetches every category and merges them into one sheet (values in Divine Orbs), with Hardcore's alongside. */
 export async function fetchPrices(deps: Deps): Promise<PriceSheet> {
-  const league = pickLeague(await get<{ id: string; name: string }[]>(deps, `${BASE}/leagues`));
+  const leagues = await get<{ id: string; name: string }[]>(deps, `${BASE}/leagues`);
+  const league = pickLeague(leagues);
   if (!league) throw new Error("the price source lists no league");
+  const items = await leagueItems(deps, league);
+  if (Object.keys(items).length < 10) throw new Error("the price source returned too few prices");
+  const sheet: PriceSheet = { league, at: nowSec(deps), items };
+  const hc = pickHardcoreLeague(leagues, league);
+  if (hc) {
+    const hcItems = await leagueItems(deps, hc).catch(() => ({}));
+    if (Object.keys(hcItems).length >= 10) sheet.hardcore = { league: hc, items: hcItems };
+    else log("prices_hardcore_missing", { league: hc });
+  }
+  return sheet;
+}
+
+async function leagueItems(deps: Deps, league: string): Promise<PriceSheet["items"]> {
   const items: PriceSheet["items"] = {};
   for (const type of TYPES) {
     let o: Overview;
@@ -59,8 +80,7 @@ export async function fetchPrices(deps: Deps): Promise<PriceSheet> {
       items[name] = { div: Number(line.primaryValue) * toDiv, vol: Number(line.volumePrimaryValue ?? 0) * toDiv };
     }
   }
-  if (Object.keys(items).length < 10) throw new Error("the price source returned too few prices");
-  return { league, at: nowSec(deps), items };
+  return items;
 }
 
 /** Refreshes the stored prices when they are an hour old. Returns true when new prices were stored. */
@@ -101,7 +121,7 @@ export async function queueDailyPriceRebuilds(env: Env, deps: Deps): Promise<num
   const day = String(Math.floor(nowSec(deps) / 86400));
   if ((await getMeta(env, "prices_rebuilt_day")) === day) return 0;
   if (!(await latestPrices(env))) return 0;
-  await env.DB.prepare("UPDATE filters SET base_version = 'prices' WHERE source = 'poe2filters' AND status = 'live' AND recipe_json NOT LIKE '%\"economy\":\"neversink\"%'").run();
+  await env.DB.prepare("UPDATE filters SET base_version = 'prices' WHERE source = 'poe2filters' AND status = 'live' AND (recipe_json NOT LIKE '%\"economy\":\"neversink\"%' OR recipe_json LIKE '%\"priceRules\"%')").run();
   const rows = await env.DB.prepare("SELECT id FROM filters WHERE source = 'poe2filters' AND status = 'live' AND base_version = 'prices'").all<{ id: string }>();
   for (let i = 0; i < rows.results.length; i += 100) {
     await env.SYNC_QUEUE.sendBatch(rows.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));

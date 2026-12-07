@@ -42,9 +42,23 @@ describe("live currency tiers", () => {
     // The player's own tier moves still win.
     const mine = applyRecipe(MINI, { ...r, tiers: { currency: { "Orb of Alchemy": "c" } } }, "x", { prices: p }).text;
     expect(currency(mine).get("Orb of Alchemy")).toBe("c");
-    expect(recipeProblem({ ...base, priceRules: { currency: { hide: -1 } } })).toMatch(/Exalted/);
+    expect(recipeProblem({ ...base, priceRules: { currency: { hide: -1 } } })).toMatch(/price/);
     expect(recipeProblem({ ...base, priceRules: { maps: { hide: 1 } } } as never)).toMatch(/Unknown price rule/);
     expect(PRICE_SUGGESTIONS).toHaveLength(7);
+  });
+
+  it("can use Divine Orbs for a price rule, and Hardcore's prices for a filter", () => {
+    const p = sheet({ "Exalted Orb": 0.01, "Chaos Orb": 0.05, "Orb of Alchemy": 0.002, "Divine Orb": 1 });
+    const div = applyRecipe(MINI, { ...base, priceRules: { currency: { highlight: 0.04, unit: "div" } } }, "x", { prices: p }).text;
+    expect(currency(div).get("Chaos Orb")).toBe("s");
+    expect(recipeProblem({ ...base, priceRules: { currency: { unit: "chaos" } } } as never)).toMatch(/unit/);
+    // Hardcore: Exalted is worth a lot there, so it moves to the top tier only with economy "hardcore".
+    const both: PriceSheet = { ...p, hardcore: { league: "HC Test League", items: { ...p.items, "Exalted Orb": { div: 0.9, vol: 50 } } } };
+    expect(currency(applyRecipe(MINI, base, "x", { prices: both }).text).get("Exalted Orb")).not.toBe("s");
+    const hc = applyRecipe(MINI, { ...base, economy: "hardcore" }, "x", { prices: both }).text;
+    expect(currency(hc).get("Exalted Orb")).toBe("s");
+    expect(hc).toMatch(/poe\.ninja, HC Test League/);
+    expect(recipeProblem({ ...base, economy: "hardcore" })).toBeNull();
   });
 
   it("ignore thinly traded prices, let the player's moves win, and can be turned off", () => {
@@ -56,7 +70,7 @@ describe("live currency tiers", () => {
     expect(off).not.toContain("the price source");
     // NeverSink's own look keeps his tiers too.
     expect(currency(applyRecipe(MINI, { ...base, look: { id: "neversink" } }, "x", { prices: p }).text).get("Exalted Orb")).toBe("c");
-    expect(recipeProblem({ ...base, economy: "guess" })).toMatch(/live or neversink/);
+    expect(recipeProblem({ ...base, economy: "guess" })).toMatch(/live, hardcore or neversink/);
   });
 
   it("come from the price source's current league, are stored hourly and served", async () => {

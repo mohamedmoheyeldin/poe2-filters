@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer colour-blind looks
+
+- Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".
+- Currency tiers per filter: this league's prices, Hardcore's prices, or NeverSink's own tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
+- Two new quiet looks: Whisper (almost silent, nearly colourless) and Clear Calm (Clear Sight's colour-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
+
 ## 2026-12-07: price rules and a shorter footer credit
 
 - Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's the price source prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.
