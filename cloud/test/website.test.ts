@@ -12,9 +12,9 @@ describe("website", () => {
       expect(res.status).toBe(200);
       const html = await res.text();
       expect(html.replace(/&#39;/g, "'")).toContain(NOTICE);
-      expect(html).not.toMatch(/<script(?![^>]*\bsrc=")[^>]*>/); // only external same-origin scripts
+      expect(html).not.toMatch(/<script(?![^>]*\bsrc=")(?![^>]*type="application\/ld\+json")[^>]*>/); // only external same-origin scripts (JSON-LD data is not a script)
       expect(html).not.toMatch(/\sstyle="/);
-      expect(html).not.toMatch(/<(script|link)[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts
+      expect(html).not.toMatch(/<(script|link)(?![^>]*rel="canonical")[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts (the canonical link is our own address)
       expect(res.headers.get("content-security-policy")).toContain("script-src 'self'");
     });
   }
