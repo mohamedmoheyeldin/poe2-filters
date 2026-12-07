@@ -1,14 +1,17 @@
 /**
- * Preview grounds, drawn in a canvas (our own art, no game screenshots): dark, bright, snowy and
- * busy scenes. Framework-free, shared by the website (React) and the editor. Browser only.
+ * Preview grounds, drawn in a canvas (our own art, no game screenshots, which Grinding Gear
+ * Games' terms don't let us republish): mine, forest, desert, snow, jungle and burning-village
+ * scenes in PoE2's dark tones. Framework-free, shared by the website (React) and the editor. Browser only.
  */
 export const BACKGROUNDS: Record<string, { name: string; base: string; light: string; dark: string; feature: "stones" | "leaves" | "dunes" | "snow" | "embers" }> = {
-  cave: { name: "Dark cave", base: "#1b1d22", light: "#2d3038", dark: "#0c0d10", feature: "stones" },
-  woods: { name: "Woods", base: "#1f2417", light: "#323a22", dark: "#10130b", feature: "leaves" },
-  desert: { name: "Bright desert", base: "#8f7752", light: "#b39a6e", dark: "#5f4c33", feature: "dunes" },
-  snow: { name: "Snow", base: "#c3cad3", light: "#eef2f6", dark: "#8d97a3", feature: "snow" },
-  jungle: { name: "Jungle", base: "#18321f", light: "#2c5735", dark: "#0b1a10", feature: "leaves" },
-  fight: { name: "Busy fight", base: "#231816", light: "#3c2622", dark: "#0f0908", feature: "embers" },
+  // Named after the kinds of places PoE2's acts take you through, in its dark, washed-out tones.
+  // Keys stay the same so a player's saved choice still works.
+  cave: { name: "Mine depths", base: "#1a1a1c", light: "#2b2a2c", dark: "#08080a", feature: "stones" },
+  woods: { name: "Ogham forest", base: "#1d1f16", light: "#2e3122", dark: "#0b0c08", feature: "leaves" },
+  desert: { name: "Vastiri sands", base: "#6e5b40", light: "#8d7654", dark: "#3d3122", feature: "dunes" },
+  snow: { name: "Frozen peaks", base: "#8c939b", light: "#b9c0c7", dark: "#4d545c", feature: "snow" },
+  jungle: { name: "Jungle ruins", base: "#16251a", light: "#25402b", dark: "#08110b", feature: "leaves" },
+  fight: { name: "Burning village", base: "#1f1513", light: "#33211c", dark: "#0b0606", feature: "embers" },
 };
 
 const cache = new Map<string, string>();

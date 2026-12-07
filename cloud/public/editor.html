@@ -38,12 +38,18 @@
   </header>
   <main id="view" class="ed-main"><p class="muted center">Loading NeverSink's filter…</p></main>
   <section id="dock" class="ed-dock" aria-label="Filter output">
-    <button id="dock-head" class="dock-head">Filter Output <span class="caret">▾</span></button>
+    <div class="dock-top">
+      <button id="dock-head" class="dock-head" aria-expanded="false" aria-controls="dock-body">
+        <span class="dock-title">Filter Output</span>
+        <svg class="caret" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="dock-lead">The finished .filter file, exactly as the game reads it.</p>
+    </div>
     <div id="dock-body" class="dock-body"></div>
   </section>
   <footer class="ed-foot">
     <nav class="foot-nav" aria-label="Footer"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a></nav>
-    <p>Base filters by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Built with open-source software. <a href="/about#credits">Credits</a></p>
+    <p>NeverSink's filters, and the item tiers our own filters use, are by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Our looks are our own. Built with open-source software. <a href="/about#credits">Credits</a></p>
     <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
   </footer>
   <div id="actionbar" class="ed-bar"></div>
