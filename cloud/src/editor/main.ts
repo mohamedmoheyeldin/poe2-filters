@@ -216,8 +216,7 @@ function shell(): void {
     if (testPasted(text)) {
       location.hash = "#preview";
       render();
-      toast("Item pasted: see which rule shows it below");
-      setTimeout(() => document.getElementById("tester")?.scrollIntoView({ behavior: "smooth" }), 50);
+      toast("Item added to your Item Library: hover it on the ground to see which rule shows it");
     }
   });
 }
