@@ -31,6 +31,7 @@ export default function Privacy() {
         <ul>
           <li><b>Cloudflare</b> hosts the website, the database and file storage, and runs the robot check (Turnstile) when you publish.</li>
           <li><b>GitHub</b>: NeverSink's public filters and the desktop app's releases are downloaded from GitHub. No personal data is sent to GitHub.</li>
+          <li><b>the price source</b>: our server downloads public PoE2 trade prices from the price source once an hour. Your browser never contacts the price source, and no personal data is sent.</li>
         </ul>
       </DocBox>
       <DocBox title="The desktop app">

@@ -5,6 +5,7 @@ import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
 const CREDITS = [
   { name: "NeverSink's PoE2 filters", what: "NeverSink's own filters, listed here unchanged, and the item tiers (which items show, and how good they are) under the site's own filters", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { name: "the price source", what: "the trade prices our filters sort currency, omens, essences, fragments, runes and soul cores by", license: "public API", href: "" },
   { name: "Untitled UI React", what: "interface components and icons", license: "MIT", href: "https://github.com/untitleduico/react" },
   { name: "React", what: "website framework", license: "MIT", href: "https://react.dev" },
   { name: "React Aria", what: "accessible interface building blocks", license: "Apache-2.0", href: "https://react-spectrum.adobe.com/react-aria/" },

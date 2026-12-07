@@ -9,6 +9,7 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
+import { pricesLabel } from "../../filter/prices";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
@@ -99,7 +100,11 @@ function lookPanel(): HTMLElement {
           choice("Normal", !opts.sounds || opts.sounds === "normal", () => setLook({ sounds: "normal" })),
           choice("Loud", opts.sounds === "loud", () => setLook({ sounds: "loud" })),
           h("span", { class: "muted", text: "Minimal" }),
-          choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal }))));
+          choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal })),
+          h("span", { class: "muted", text: "Currency tiers" }),
+          choice("Live prices", S.doc.recipe.economy !== "neversink", () => change((r) => { delete r.economy; })),
+          choice("NeverSink's", S.doc.recipe.economy === "neversink", () => change((r) => { r.economy = "neversink"; })),
+          h("span", { class: "muted", text: S.prices ? `Prices: the price source, ${pricesLabel(S.prices)}` : "Prices not loaded yet: NeverSink's tiers are used." })));
 }
 
 export function renderThemes(root: HTMLElement): void {

@@ -9,6 +9,8 @@ import { blockDistance, fingerprint, newBlocks } from "../filter/fingerprint";
 import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
+import { latestPrices } from "../prices/ninja";
+import type { PriceSheet } from "../filter/prices";
 import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
@@ -113,6 +115,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   const catalog = await latestCatalog(env);
   if (!catalog) return fail(409, "no_catalog", "NeverSink's filters aren't loaded yet. Try again in a minute.");
   let recipe: Recipe | undefined;
+  let prices: PriceSheet | null = null;
   let text: string;
   let base: { level: number; style: string } | null;
   if (input.recipe) {
@@ -125,7 +128,8 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");
-    text = applyRecipe(bt, recipe, f.name).text;
+    prices = await latestPrices(env);
+    text = applyRecipe(bt, recipe, f.name, { prices }).text;
   } else if (typeof input.text === "string") {
     text = input.text.replace(/\r\n?/g, "\n");
     base = detectBase(text);
@@ -151,7 +155,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   const baseForCompare = recipe ? await baseText(env, entry) : bt;
   if (baseForCompare !== null && baseForCompare !== undefined) {
     // Unchanged = NeverSink's rules in the same look (ours or his) with nothing else changed.
-    const plain = recipe ? applyRecipe(baseForCompare, { v: 1, base: recipe.base, look: recipe.look }).text : baseForCompare;
+    const plain = recipe ? applyRecipe(baseForCompare, { v: 1, base: recipe.base, look: recipe.look, economy: recipe.economy }, undefined, { prices }).text : baseForCompare;
     const baseFp = await fingerprint(plain);
     if (baseFp.contentHash === fp.contentHash) {
       return fail(409, "no_changes", isOriginalLook(recipe?.look)
@@ -185,7 +189,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   }
 
   // 7. Diff summary.
-  const diffSummary = recipe && baseForCompare ? summaryFromRecipe(baseForCompare, recipe) : baseForCompare ? summaryFromText(baseForCompare, text) : [{ area: "Filter", change: "Made from scratch" }];
+  const diffSummary = recipe && baseForCompare ? summaryFromRecipe(baseForCompare, recipe, prices) : baseForCompare ? summaryFromText(baseForCompare, text) : [{ area: "Filter", change: "Made from scratch" }];
 
   // 8. Write.
   const id = existing?.id ?? newFilterId();
@@ -271,7 +275,8 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its NeverSink base filter is no longer available. Pick another strictness or style.", id).run();
     return "attention: base gone";
   }
-  const applied = applyRecipe(bt, recipe, String(row.name));
+  const prices = await latestPrices(env);
+  const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
       .bind(`NeverSink's update changed rules you edited: ${applied.report.skipped.slice(0, 5).join("; ")}`, id)
@@ -282,8 +287,14 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).
   const first = row.version === "0.0.0";
-  const version = first ? "1.0.0" : bumpVersion(String(row.version), "minor");
-  const diffSummary = summaryFromRecipe(bt, recipe);
+  // The daily price refresh (prices/ninja.ts): a patch version, and none when nothing moved.
+  const priceRefresh = row.base_version === "prices";
+  if (priceRefresh && fp.contentHash === row.content_hash) {
+    await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(catalog.sha.slice(0, 7), id).run();
+    return "unchanged";
+  }
+  const version = first ? "1.0.0" : bumpVersion(String(row.version), priceRefresh ? "patch" : "minor");
+  const diffSummary = summaryFromRecipe(bt, recipe, prices);
   const owner = await env.DB.prepare("SELECT account_name FROM users WHERE account_uuid = ?").bind(row.owner_uuid).first<{ account_name: string }>();
   const manifest: Manifest = {
     schemaVersion: SCHEMA_VERSION,
@@ -300,7 +311,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     gameVersion: String(row.game_version),
     basedOn: { type: row.fork_of ? "community" : "template", source: "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
     version,
-    changelog: first ? "First version" : "Updated to NeverSink's newest release; your changes were applied again.",
+    changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : "Updated to NeverSink's newest release; your changes were applied again.",
     diffSummary,
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,

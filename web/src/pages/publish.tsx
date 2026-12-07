@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
+import { isPriceSheet, type PriceSheet } from "@filter/prices";
 import { summaryFromRecipe } from "@filter/summary";
 import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
@@ -54,6 +55,8 @@ export default function Publish() {
   const [reset, setReset] = useState(0);
   const [draft] = useState<Draft | null>(readDraft);
   const [base, setBase] = useState<string | null>(null);
+  // Today's prices, so the preview sorts currency the way the published file will.
+  const [prices, setPrices] = useState<PriceSheet | null>(null);
   const [skin, setSkin] = useState(false);
   const [f, setF] = useState<PublishFields>(() => ({
     name: draft?.name ?? "",
@@ -75,6 +78,10 @@ export default function Publish() {
         .then((r) => (r.ok ? r.text() : null))
         .then(setBase)
         .catch(() => setBase(null));
+      fetch("/api/prices", { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((p) => setPrices(isPriceSheet(p) ? p : null))
+        .catch(() => setPrices(null));
     }
   }, []);
 
@@ -83,7 +90,7 @@ export default function Publish() {
     return skin ? { v: 1, base: draft.recipe.base, styles: draft.recipe.styles, fontShift: draft.recipe.fontShift } : draft.recipe;
   }, [draft, skin]);
   const summary = useMemo(() => (base && recipe ? summaryFromRecipe(base, recipe) : []), [base, recipe]);
-  const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name).text) : []), [base, recipe]);
+  const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name, { prices }).text) : []), [base, recipe, prices]);
   const problems = checkFields(f);
   const problem = (k: keyof PublishFields) => problems.find((p) => p.field === k)?.message;
   const set = (p: Partial<PublishFields>) => setF((x) => ({ ...x, ...p }));

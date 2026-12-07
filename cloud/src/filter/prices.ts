@@ -1,0 +1,66 @@
+/**
+ * Live currency tiers: re-sorts the value-tiered lists (currency, omens, essences, emotions,
+ * catalysts, fragments, runes and soul cores) by today's trade prices, so a currency that just
+ * became valuable shows as valuable on the same day. Prices come from the price source's PoE2 exchange
+ * data (see prices/ninja.ts), stored by the Worker every hour.
+ *
+ * Careful by design:
+ *   - only NeverSink's letter tiers (S..E) are re-sorted; what he hides stays hidden and what he
+ *     shows stays shown (prices never hide an item);
+ *   - an item is only moved when it trades enough to trust its price;
+ *   - the player's own tier moves win over prices (they are applied afterwards).
+ * Pure: no network, shared by the Worker, the editor and the website.
+ */
+import type { Node } from "./parse";
+import { itemTiers, tierLists, type Recipe } from "./recipe";
+
+export interface PriceSheet {
+  /** League the prices are from. */
+  league: string;
+  /** When they were fetched (unix seconds). */
+  at: number;
+  /** Item name -> value in Divine Orbs, and how much of it traded (in Divine Orbs). */
+  items: Record<string, { div: number; vol: number }>;
+}
+
+/** Tier lists that NeverSink sorts by value: the ones live prices may re-sort. */
+export const PRICED_TYPES = /^(currency(->(omen|essence|emotions|catalysts))?|fragments->generic|sockets->general)$/;
+const LETTERS = ["s", "a", "b", "c", "d", "e"];
+/** Lowest value (in Divine Orbs) for each letter tier. */
+export const THRESHOLDS: [string, number][] = [["s", 0.5], ["a", 0.1], ["b", 0.03], ["c", 0.01], ["d", 0.003], ["e", 0]];
+/** Below this much traded (in Divine Orbs), a price isn't trusted. */
+export const MIN_VOLUME = 2;
+
+const letterFor = (div: number) => THRESHOLDS.find(([, min]) => div >= min)![0];
+
+/** The tier moves today's prices suggest: type -> item -> tier. */
+export function priceMoves(nodes: Node[], prices: PriceSheet): NonNullable<Recipe["tiers"]> {
+  const out: NonNullable<Recipe["tiers"]> = {};
+  for (const [type, tiers] of tierLists(nodes)) {
+    if (!PRICED_TYPES.test(type)) continue;
+    const have = tiers.map((t) => t.tier).filter((t) => LETTERS.includes(t));
+    if (have.length < 2) continue;
+    for (const [item, tier] of itemTiers(tiers)) {
+      if (!LETTERS.includes(tier)) continue; // hidden or special tiers stay NeverSink's
+      const p = prices.items[item];
+      if (!p || !(p.div > 0) || p.vol < MIN_VOLUME) continue;
+      // The wanted letter, or the closest one this list has.
+      const want = LETTERS.indexOf(letterFor(p.div));
+      const target = have.reduce((best, t) => (Math.abs(LETTERS.indexOf(t) - want) < Math.abs(LETTERS.indexOf(best) - want) ? t : best), have[0]);
+      if (target !== tier) (out[type] ??= {})[item] = target;
+    }
+  }
+  return out;
+}
+
+/** Plain words for the filter header: "live prices, Forbidden Rites, 7 Dec 2026". */
+export function pricesLabel(p: PriceSheet): string {
+  const d = new Date(p.at * 1000);
+  return `${p.league}, ${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** Checks a price sheet from storage or the network. */
+export function isPriceSheet(x: unknown): x is PriceSheet {
+  const p = x as PriceSheet;
+  return !!p && typeof p.league === "string" && typeof p.at === "number" && !!p.items && typeof p.items === "object";
+}

@@ -3,6 +3,7 @@ import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
+import { isPriceSheet, type PriceSheet } from "../filter/prices";
 
 export interface CatalogFilter {
   key: string;
@@ -57,6 +58,8 @@ export const S = {
   /** type -> item -> tier, in the NeverSink base (to show what moved, and to undo moves). */
   baseItemTiers: new Map<string, Map<string, string>>(),
   baseStyles: new Map<string, Style>(),
+  /** Today's prices (the price source, via /api/prices): currency tiers follow them unless the filter opts out. */
+  prices: null as PriceSheet | null,
   out: { text: "", nodes: [] as Node[], report: { skipped: [] } as ApplyReport, lists: new Map<string, TierInfo[]>(), lineOf: [] as number[] },
   groups: [] as TypeGroup[],
   history: [] as string[],
@@ -125,11 +128,17 @@ export async function loadBase(level: number, style: string): Promise<void> {
   S.baseText = text;
   S.baseKey = key;
   lookedKey = "";
-  S.baseItemTiers = new Map([...tierLists(parse(text))].map(([t, tiers]) => [t, itemTiers(tiers)]));
+  if (!pricesTried) {
+    pricesTried = true;
+    const res = await fetchRetry("/api/prices", { credentials: "same-origin" }).catch(() => null);
+    const p = res?.ok ? await res.json().catch(() => null) : null;
+    S.prices = isPriceSheet(p) ? p : null;
+  }
   refreshLookedBase();
 }
 
 let lookedKey = "";
+let pricesTried = false;
 /**
  * The base as the player sees it before their own changes: NeverSink's rules drawn with the
  * filter's look (a poe2filters.com template, or NeverSink's own). "What changed" is measured
@@ -137,10 +146,13 @@ let lookedKey = "";
  */
 function refreshLookedBase(): void {
   const look = S.doc?.recipe?.look;
-  const key = `${S.baseKey}|${JSON.stringify(look ?? null)}`;
+  const economy = S.doc?.recipe?.economy;
+  const key = `${S.baseKey}|${JSON.stringify(look ?? null)}|${economy ?? ""}|${S.prices?.at ?? 0}`;
   if (key === lookedKey) return;
   lookedKey = key;
-  S.baseNodes = parse(S.baseText && S.doc?.recipe ? applyRecipe(S.baseText, { v: 1, base: S.doc.recipe.base, look }).text : S.baseText);
+  S.baseNodes = parse(S.baseText && S.doc?.recipe ? applyRecipe(S.baseText, { v: 1, base: S.doc.recipe.base, look, economy }, undefined, { prices: S.prices }).text : S.baseText);
+  // Tiers as the player starts from them (today's prices included), to show what they moved.
+  S.baseItemTiers = new Map([...tierLists(S.baseNodes)].map(([t, tiers]) => [t, itemTiers(tiers)]));
   S.baseStyles = new Map();
   for (const n of S.baseNodes) if (n.kind === "block" && n.type && n.tier && !S.baseStyles.has(`${n.type}|${n.tier}`)) S.baseStyles.set(`${n.type}|${n.tier}`, readStyle(n));
 }
@@ -149,7 +161,7 @@ function refreshLookedBase(): void {
 
 export function recompute(): void {
   refreshLookedBase();
-  const { text, report } = applyRecipe(S.baseText, S.doc.recipe, S.doc.name);
+  const { text, report } = applyRecipe(S.baseText, S.doc.recipe, S.doc.name, { prices: S.prices });
   S.out.text = text;
   S.out.report = report;
   S.out.nodes = parse(text);

@@ -8,6 +8,7 @@ import { findLine, listLine, listOf, parse, serialize, type Block, type Node } f
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
+import { priceMoves, type PriceSheet } from "./prices";
 
 export interface CustomRule {
   id: string;
@@ -49,6 +50,17 @@ export interface Recipe {
    * first, so every other change wins over it.
    */
   look?: LookOptions;
+  /**
+   * Currency, omens, essences, fragments, runes...: "live" re-sorts NeverSink's value tiers by
+   * today's trade prices (prices.ts) when prices are given to applyRecipe; "neversink" keeps his.
+   * Missing = live, for filters with one of our looks.
+   */
+  economy?: "live" | "neversink";
+}
+
+/** What applyRecipe may use besides the recipe: today's prices (optional). */
+export interface ApplyContext {
+  prices?: PriceSheet | null;
 }
 
 /** Whole-filter edits, like another tool's "Global One-Click Edits". */
@@ -327,10 +339,10 @@ const freeText = (t: string | undefined, title: string): Node[] =>
   t && t.trim() ? parse(`# [PoE2 Filters] ${title}\n${t.replace(/\r\n?/g, "\n").trim()}\n`) : [];
 
 /** NeverSink filter text + recipe -> the custom filter text. */
-export function applyRecipe(base: string, recipe: Recipe, name?: string): { text: string; report: ApplyReport } {
+export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
-  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report);
+  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, recipe.economy !== "neversink" ? ctx.prices ?? null : null);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -346,16 +358,19 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
 }
 
 /** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
-function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport): { text: string; report: ApplyReport } {
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, prices: PriceSheet | null): { text: string; report: ApplyReport } {
   applyTemplate(parsed, recipe.look);
   const { body, sections, header } = layoutBody(parsed);
   let nodes = body;
   applyGlobal(nodes, recipe.global);
-  nodes = applyTiers(nodes, recipe.tiers, report);
+  // Today's prices first, then the player's own moves on top (theirs win).
+  const moved = prices ? priceMoves(nodes, prices) : {};
+  for (const [type, items] of Object.entries(recipe.tiers ?? {})) moved[type] = { ...(moved[type] ?? {}), ...items };
+  nodes = applyTiers(nodes, moved, report);
   applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
-  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections };
+  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices };
   const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules, true)];
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   const out: Node[] = [...originalHeader(info), ...top, ...(top.length ? [{ kind: "raw", text: "" } as Node] : []), ...nodes];
@@ -404,6 +419,7 @@ export function recipeProblem(r: unknown): string | null {
       else return `Unknown global edit ${k}`;
     }
   }
+  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "neversink") return "Currency tiers must be live or neversink";
   if (x.look !== undefined) {
     if (!x.look || typeof x.look !== "object") return "Bad look";
     const id = x.look.id;

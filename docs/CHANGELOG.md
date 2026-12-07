@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: live currency prices
+
+- Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from the price source (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only NeverSink's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.
+- The site's own filters are rebuilt once a day with the day's prices (a patch version, only when something moved). Editor › Themes › Currency tiers: live prices or NeverSink's.
+
 ## 2026-12-07: poe2filters.com's own filter looks
 
 - Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for colour-blind players, Ashen Minimal, Blood Moon), with our own colours, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. NeverSink's original look is still one click away.

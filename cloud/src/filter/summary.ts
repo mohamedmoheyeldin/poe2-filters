@@ -10,6 +10,7 @@ import type { Style } from "./style";
 import { normalizeBlock } from "./fingerprint";
 import { ourSectionName, sectionOf } from "./layout";
 import { isOriginalLook, templateById } from "./template";
+import { pricesLabel, type PriceSheet } from "./prices";
 
 
 /** NeverSink's section names for each rule type ("currency->omen" -> "Omens"). */
@@ -51,7 +52,7 @@ function styleWords(s: Style): string {
 }
 
 /** From a recipe (the editor's filters): precise and readable. */
-export function summaryFromRecipe(baseText: string, r: Recipe): DiffLine[] {
+export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceSheet | null): DiffLine[] {
   const nodes = parse(baseText);
   const titles = typeTitles(nodes);
   const lists = tierLists(nodes);
@@ -84,6 +85,9 @@ export function summaryFromRecipe(baseText: string, r: Recipe): DiffLine[] {
       g.bgOpacity !== undefined && g.bgOpacity < 100 && `backgrounds at ${g.bgOpacity}%`,
     ].filter(Boolean);
     if (words.length) out.unshift({ area: "All labels", change: words.join(", ") });
+  }
+  if (prices && isOriginalLook(r.look) && r.economy !== "neversink") {
+    out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices from the price source (${pricesLabel(prices)}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {
     const t = templateById(r.look?.id)!;

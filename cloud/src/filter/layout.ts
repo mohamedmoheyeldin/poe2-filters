@@ -13,6 +13,7 @@ import { DEFAULT_FILTER_VERSION, neverSinkField, neverSinkHeaderEnd, NEVERSINK_M
 import type { Node } from "./parse";
 import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { templateById, type LookOptions } from "./template";
+import { pricesLabel, type PriceSheet } from "./prices";
 
 export const BAR = "#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
 
@@ -149,6 +150,8 @@ export interface HeaderInfo {
   /** NeverSink's header (for his version, strictness and style). */
   nsHeader: string;
   sections: { num: string; title: string }[];
+  /** Live prices used for the currency tiers, if any. */
+  prices?: PriceSheet | null;
 }
 
 const strictnessName = (type: string) => {
@@ -181,6 +184,7 @@ export function originalHeader(h: HeaderInfo): Node[] {
     `#  made by ........ poe2filters.com${coauthor ? ` with ${coauthor}` : ""}`,
     `#  look ........... ${t.name}${extras ? ` (${extras})` : ""}, an original poe2filters.com look [look:${t.id}${h.look?.minimal ? "+minimal" : ""}${h.look?.sounds && h.look.sounds !== "normal" ? `+${h.look.sounds}` : ""}]`,
     ...(type ? [`#  strictness ..... ${strictnessName(type)}`] : []),
+    ...(h.prices ? [`#  currency ....... sorted by live trade prices (the price source, ${oneLine(pricesLabel(h.prices), 60)})`] : []),
     `#  item tiers ..... NeverSink's loot filter${nsVersion ? ` ${oneLine(nsVersion, 20)}` : ""} (MIT licence, see CREDITS at the end)`,
     ...(type ? [`#  base ........... ${oneLine(type, 30)} ${oneLine(style, 20)}`] : []),
     ...(description ? ["#", `#  ${description}`] : []),
@@ -211,6 +215,7 @@ export function credits(h: HeaderInfo): Node[] {
     `#  Look, label sizes, beams, map icons, sounds and file layout: poe2filters.com`,
     `#  (the ${t.name} look).`,
     "#",
+    ...(h.prices ? ["#  Currency, omens, essences, fragments, runes and soul cores are re-sorted by trade prices", "#  from the price source ().", "#"] : []),
     `#  Item tiers and the rules that find items come from NeverSink's Indepth Loot Filter`,
     `#  for Path of Exile 2${nsVersion ? ` (${oneLine(nsVersion, 20)})` : ""}: https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2`,
     "#  used under the MIT licence:",
