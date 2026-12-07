@@ -22,6 +22,7 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { api, ApiError } from "@/lib/api";
 import { savedPublisher, type SavedPublisher } from "@/lib/publisher";
 import { previewFromText } from "@/lib/preview";
+import { suggest, type Field, type Published } from "@/lib/autofill";
 
 interface Draft {
   id: string;
@@ -70,6 +71,10 @@ export default function Publish() {
     changelog: "",
   }));
   const [tags, setTags] = useState("");
+  // Suggestions from the filter: where each came from, and which fields the player has changed (never overwritten).
+  const [from, setFrom] = useState<Partial<Record<Field, string>>>({});
+  const [touched, setTouched] = useState<Set<Field>>(() => new Set());
+  const [published, setPublished] = useState<(Published & { recipe?: Recipe | null }) | null | undefined>(draft?.publishedId ? undefined : null);
   const [out, setOut] = useState<Outcome>({ kind: "none" });
 
   useEffect(() => {
@@ -82,6 +87,12 @@ export default function Publish() {
         .then((r) => (r.ok ? r.json() : null))
         .then((p) => setPrices(isPriceSheet(p) ? p : null))
         .catch(() => setPrices(null));
+      if (draft.publishedId) {
+        fetch(`/api/filters/${encodeURIComponent(draft.publishedId)}`, { credentials: "same-origin" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => setPublished(d ?? null))
+          .catch(() => setPublished(null));
+      }
     }
   }, []);
 
@@ -93,7 +104,25 @@ export default function Publish() {
   const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name, { prices }).text) : []), [base, recipe, prices]);
   const problems = checkFields(f);
   const problem = (k: keyof PublishFields) => problems.find((p) => p.field === k)?.message;
-  const set = (p: Partial<PublishFields>) => setF((x) => ({ ...x, ...p }));
+  const set = (p: Partial<PublishFields>) => {
+    setF((x) => ({ ...x, ...p }));
+    setTouched((t) => new Set([...t, ...(Object.keys(p) as Field[])]));
+  };
+  const before = useMemo(() => (base && published?.recipe ? summaryFromRecipe(base, published.recipe) : null), [base, published]);
+  const ready = base !== null && published !== undefined && !!recipe;
+  function fill(all: boolean) {
+    if (!draft || !recipe) return;
+    const s = suggest(recipe, draft.name, summary, published, before);
+    const keep = all ? new Set<Field>() : touched;
+    const picked = Object.fromEntries(Object.entries(s.fields).filter(([k]) => !keep.has(k as Field))) as Partial<PublishFields>;
+    setF((x) => ({ ...x, ...picked }));
+    if (picked.buildTags) setTags(picked.buildTags.join(", "));
+    setFrom((x) => ({ ...(all ? {} : x), ...Object.fromEntries(Object.entries(s.from).filter(([k]) => !keep.has(k as Field))) }));
+    if (all) setTouched(new Set());
+  }
+  // Fill in once everything it needs has loaded, and again if the skin switch changes the changes.
+  useEffect(() => { if (ready) fill(false); }, [ready, summary]);
+  const src = (k: Field) => (from[k] && !touched.has(k) ? `Filled in from ${from[k]}. Change it if you like.` : undefined);
 
   async function submit(confirmNear = false) {
     if (!draft || !recipe || !pub) return;
@@ -150,9 +179,17 @@ export default function Publish() {
 
       <Section title="1. About your filter" lead="A name, what it's for, and who it's for. Players search by these.">
         <Panel>
-          <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? "Unique among your filters, and not another author's name"} isRequired />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-md text-secondary">
+              {ready ? "I filled in what I could from your filter: its name, stage, class, look and changes. Every field is yours to change, and I never overwrite what you type." : "Reading your filter to fill in the fields…"}
+            </p>
+            <Button color="secondary" size="sm" isDisabled={!ready} onClick={() => fill(true)}>Fill in again from my filter</Button>
+          </div>
+        </Panel>
+        <Panel>
+          <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? src("name") ?? "Unique among your filters, and not another author's name"} isRequired />
           <TextArea label="Description" value={f.description} onChange={(v) => set({ description: v })} rows={3} isRequired
-            hint={problem("description") ?? `${f.description.trim().length} characters`} isInvalid={!!problem("description") && f.description.length > 0}
+            hint={problem("description") ?? `${f.description.trim().length} characters${src("description") ? ` · ${src("description")}` : ""}`} isInvalid={!!problem("description") && f.description.length > 0}
             placeholder={`What's it for and what's special? At least ${DESCRIPTION_MIN} characters.`} />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium text-secondary">Purpose</legend>
@@ -161,21 +198,21 @@ export default function Publish() {
                 <Checkbox key={k} label={l} isSelected={f.purpose.includes(k)} onChange={(v) => set({ purpose: v ? [...f.purpose, k] : f.purpose.filter((p) => p !== k) })} />
               ))}
             </div>
-            {problem("purpose") && <p className="text-sm text-tertiary">{problem("purpose")}</p>}
+            {(problem("purpose") ?? src("purpose")) && <p className="text-sm text-tertiary">{problem("purpose") ?? src("purpose")}</p>}
           </fieldset>
         </Panel>
         <Panel title="Class">
-          <p className="text-md text-tertiary">Pick the class it's made for, or leave it on Any.</p>
+          <p className="text-md text-tertiary">Pick the class it's made for, or leave it on Any.{src("classes") ? ` ${src("classes")}` : ""}</p>
           <ClassAscendancyPicker cls={f.classes[0] ?? "Any"} ascendancy={f.ascendancies[0] ?? null} onChange={(c, a) => set({ classes: [c], ascendancies: a ? [a] : [] })} />
         </Panel>
         <Panel>
-          <Input label="Build tags (optional)" value={tags} placeholder="bow, lightning" hint={problem("buildTags") ?? "Short words, separated by commas"}
+          <Input label="Build tags (optional)" value={tags} placeholder="bow, lightning" hint={problem("buildTags") ?? src("buildTags") ?? "Short words, separated by commas"}
             onChange={(v) => { setTags(v); set({ buildTags: v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) }); }} />
           <div className="flex flex-wrap items-end gap-6">
-            <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion")} />
+            <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion") ?? src("gameVersion")} />
             <p className="pb-2 text-md text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
           </div>
-          {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={2} />}
+          {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={4} hint={src("changelog")} />}
           {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
           {isModule && <p className="text-md text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
         </Panel>

@@ -13,7 +13,6 @@ import { labelEl } from "../label";
 import { keysAtRank, PAGES, RANKS, type Rank } from "../ranks";
 import { change, niceTier, S, setPref, snapshot } from "../state";
 import { download } from "../dom";
-import { icon } from "../icons";
 import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
@@ -119,7 +118,7 @@ async function loadStyleSample(level: number, style: string, onDone: () => void)
   }
 }
 
-export function renderPresets(root: HTMLElement): void {
+export function renderPresets(root: HTMLElement, arg = ""): void {
   const r = S.doc.recipe;
   const prefs = r.prefs ?? {};
   const level = r.base.level;
@@ -141,15 +140,15 @@ export function renderPresets(root: HTMLElement): void {
   const gold = S.groups.find((g) => g.type === "gold");
   gold?.tiers.slice(0, 4).forEach((t) => strip.append(withCard(labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.9 }), { title: t.sample, sub: niceTier(t.tier), nodeIndex: t.blocks[0], block: S.out.nodes[t.blocks[0]] as Block, style: t.style })));
 
-  for (const st of styles) loadStyleSample(level, st, () => renderPresets(root));
+  for (const st of styles) loadStyleSample(level, st, () => renderPresets(root, arg));
   const scheme = (k: string, v: string | number) => {
     const next = { ...prefs, [k]: v };
     setPref(k, v, applyScheme(next));
   };
 
-  clear(root, h("div", { class: "presets" },
-    getStarted(level, r.base.style, prefs),
-    anchor("pre-stage", sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides.")),
+  const steps: Record<StepId, () => (Node | null)[]> = {
+    stage: () => [
+    sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides."),
     feature({
       tint: stage?.tint,
       kicker: stage ? stage.level : "Custom",
@@ -171,7 +170,9 @@ export function renderPresets(root: HTMLElement): void {
     }),
     medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
 
-    anchor("pre-style", sectionTitle("Filter style", "poe2filters.com's own looks: colours, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick.")),
+    ],
+    look: () => [
+    sectionTitle("Filter style", "poe2filters.com's own looks: colours, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick."),
     styleFeature(level),
     ...FAMILIES.map((f) => {
       const looks = TEMPLATES.filter((t) => t.family === f.id);
@@ -196,6 +197,15 @@ export function renderPresets(root: HTMLElement): void {
             h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
         }))),
 
+    ],
+    build: () => [
+    sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
+    classPicker(prefs.cls as string | undefined),
+
+    sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
+    endgamePicker(prefs),
+    ],
+    tune: () => [
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
     h("div", { class: "panel custom-panel" },
     h("div", { class: "chk-row" },
@@ -225,12 +235,14 @@ export function renderPresets(root: HTMLElement): void {
             h("b", { class: "num", text: r.fontShift ? (r.fontShift > 0 ? `+${r.fontShift}` : String(r.fontShift)) : "Default" })))
       : null,
 
-    anchor("pre-build", sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign.")),
-    classPicker(prefs.cls as string | undefined),
-
-    sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
-    endgamePicker(prefs),
-  ));
+    ],
+    save: () => saveStep(),
+  };
+  const cur = currentStep(arg);
+  clear(root, h("div", { class: "presets" },
+    stepBar(cur, level, r.base.style, prefs),
+    h("div", { class: "step-body", id: "step-body" }, ...steps[cur]()),
+    stepNav(cur)));
 }
 
 /** The chosen look, large, with its options (sounds, minimal, currency tiers). */
@@ -284,24 +296,79 @@ function lookPick(t: TemplateLook): HTMLElement {
     h("span", { class: "style-text", text: t.tagline }));
 }
 
-const anchor = (id: string, el: HTMLElement) => { el.id = id; return el; };
-const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+/** The Presets tab is five steps, one at a time, in order: #presets/<step>. */
+type StepId = "stage" | "look" | "build" | "tune" | "save";
+const STEPS: { id: StepId; title: string; text: string }[] = [
+  { id: "stage", title: "Game stage", text: "Where you are in the game, and how strict the filter is." },
+  { id: "look", title: "Filter style", text: "Colours, label sizes, beams and sounds." },
+  { id: "build", title: "Your build", text: "Your class for the campaign, your weapons for maps." },
+  { id: "tune", title: "Fine-tune", text: "Optional: how the most valuable drops look." },
+  { id: "save", title: "Save", text: "Put the filter in your game." },
+];
+const LS_STEP = "poe2f.editor.step";
+function currentStep(arg: string): StepId {
+  const want = arg || localStorage.getItem(LS_STEP) || "stage";
+  const id = (STEPS.find((x) => x.id === want)?.id ?? "stage") as StepId;
+  localStorage.setItem(LS_STEP, id);
+  return id;
+}
+const goStep = (id: StepId) => {
+  location.hash = `#presets/${id}`;
+  requestAnimationFrame(() => document.querySelector(".step-bar")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+};
 
-/** "Get started": the five things most players do, each one click away (like another tool's start page). */
-function getStarted(level: number, style: string, prefs: Record<string, string | number | boolean>): HTMLElement {
-  const card = (ic: string, title: string, value: string, text: string, go: () => void) =>
-    h("button", { class: "gs-card", onclick: go },
-      h("span", { class: "gs-icon" }, icon(ic, 28)),
-      h("span", { class: "gs-title", text: title }),
-      value ? h("span", { class: "gs-value", text: value }) : null,
-      h("span", { class: "gs-text", text }));
+/** The step bar: every step with its number, its current choice, and where you are. */
+function stepBar(cur: StepId, level: number, style: string, prefs: Record<string, string | number | boolean>): HTMLElement {
   const build = [prefs.cls && prefs.cls !== "Any" ? String(prefs.cls) : "", prefs.endgame ? "endgame gear" : ""].filter(Boolean).join(" + ");
-  return h("section", { class: "get-started", attrs: { "aria-label": "Get started" } },
-    card("presets", "Auto-adjust for your build", build || "Not set", "Your class for the campaign, your weapons for maps.", () => jump("pre-build")),
-    card("tiers", "Strictness", STRICT_NAMES[level] + (prefs.ssf ? " · SSF" : ""), "How many items are shown.", () => jump("pre-stage")),
-    card("themes", "Filter style", isOriginalLook(S.doc.recipe.look) ? templateById(S.doc.recipe.look?.id)!.name : `NeverSink's ${STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase()}`, `${TEMPLATES.length} poe2filters.com looks, or NeverSink's styles.`, () => jump("pre-style")),
-    card("rules", "Customize every rule", "", "Show, hide and restyle anything, section by section.", () => { location.hash = "#rules"; }),
-    card("filter", "Save your filter", "", "Download it, or save it straight into your game folder.", () => { snapshot("Downloaded"); download(`${S.doc.name}.filter`, S.out.text); }));
+  const tuned = prefs.tiered || prefs.transparentGold;
+  const value: Record<StepId, string> = {
+    stage: `${(typeof prefs.stage === "number" ? STAGES[prefs.stage]?.name : STAGES.find((x) => x.strict === level)?.name) ?? "Custom"} · ${STRICT_NAMES[level]}${prefs.ssf ? " · SSF" : ""}`,
+    look: isOriginalLook(S.doc.recipe.look) ? templateById(S.doc.recipe.look?.id)!.name : `NeverSink's ${STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase()}`,
+    build: build || "Any class",
+    tune: tuned ? "Changed" : "As the style has it",
+    save: "",
+  };
+  const at = STEPS.findIndex((x) => x.id === cur);
+  return h("nav", { class: "step-bar", attrs: { "aria-label": `Step ${at + 1} of ${STEPS.length}` } },
+    h("ol", {},
+      ...STEPS.map((st, i) => h("li", {},
+        h("button", { class: `step${st.id === cur ? " on" : ""}${i < at ? " done" : ""}`, attrs: st.id === cur ? { "aria-current": "step" } : {}, onclick: () => goStep(st.id) },
+          h("span", { class: "step-num", text: String(i + 1) }),
+          h("span", { class: "step-text" },
+            h("span", { class: "step-title", text: st.title }),
+            value[st.id] ? h("span", { class: "step-value", text: value[st.id] }) : h("span", { class: "step-hint", text: st.text })))))),
+    h("div", { class: "step-progress", attrs: { "aria-hidden": "true" } }, h("i", { style: { width: `${((at + 1) / STEPS.length) * 100}%` } })));
+}
+
+/** Back and Next under every step. */
+function stepNav(cur: StepId): HTMLElement {
+  const at = STEPS.findIndex((x) => x.id === cur);
+  const prev = STEPS[at - 1];
+  const next = STEPS[at + 1];
+  return h("div", { class: "step-nav" },
+    prev ? h("button", { onclick: () => goStep(prev.id) }, h("span", { text: `← Back: ${prev.title}` })) : h("span", {}),
+    h("span", { class: "step-count", text: `Step ${at + 1} of ${STEPS.length}` }),
+    next ? h("button", { class: "primary", onclick: () => goStep(next.id) }, h("span", { text: `Next: ${next.title} →` })) : h("span", {}));
+}
+
+/** The last step: put the filter in the game, keep a copy, or go further in Advanced mode. */
+function saveStep(): (Node | null)[] {
+  const row = (title: string, text: string, btn: HTMLElement) => h("div", { class: "io-row" }, h("div", { class: "io-text" }, h("b", { text: title }), h("span", { text })), btn);
+  return [
+    sectionTitle("Save your filter", "Put it in your game. In game: Options › Game › Item filter, pick it, and press Refresh after every change."),
+    h("div", { class: "panel save-panel" },
+      h("div", { class: "io-col" },
+        row("Save it to your game folder", "Pick Documents › My Games › Path of Exile 2 once; after that one click saves it there. Chrome and Edge only.", h("button", { class: "primary", text: "Save to game folder", onclick: () => window.dispatchEvent(new CustomEvent("poe2f:save")) })),
+        row("Download the .filter file", "Then move it to Documents › My Games › Path of Exile 2.", h("button", { text: "Download .filter", onclick: () => { snapshot("Downloaded"); download(`${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`, S.out.text); } })),
+        row("Keep a copy of your choices", "Export this filter's settings to open them again in any browser.", h("button", { text: "Export settings", onclick: () => window.dispatchEvent(new CustomEvent("poe2f:export")) })))),
+    h("div", { class: "panel more-panel" },
+      h("h3", { text: "Want more control?" }),
+      h("p", { class: "muted", text: "Advanced mode adds every rule of the filter, the tier lists, your own rules and the label looks of every tier." }),
+      h("div", { class: "row" },
+        h("a", { class: "btn", href: "#rules", text: "Customize every rule" }),
+        h("a", { class: "btn", href: "#tiers", text: "Tier lists" }),
+        h("a", { class: "btn", href: "#preview", text: "See your loot" }))),
+  ];
 }
 
 export { ENDGAME_GEAR };

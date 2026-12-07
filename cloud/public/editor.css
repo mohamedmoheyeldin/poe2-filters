@@ -958,3 +958,30 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 .ed .pv-options { align-items: center; }
 .ed .pv-options .muted { font-size: var(--p2-fs-hint); }
 .ed .pv-frame { color-scheme: normal; border-radius: var(--p2-radius-panel); }
+
+/* Presets: five steps, one at a time, with a step bar and Back / Next. */
+.ed .step-bar { scroll-margin-top: calc(var(--site-head-h, 65px) + var(--p2-space-3)); margin-bottom: var(--p2-space-8); }
+.ed .step-bar ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--p2-space-2); }
+.ed .step-bar li { display: flex; }
+.ed .step { flex: 1; display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--p2-space-3); min-height: 0; padding: var(--p2-space-3) var(--p2-space-4); text-align: left;
+  background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); box-shadow: none; color: var(--p2-text-2); }
+.ed .step:hover { background: var(--p2-raised); border-color: var(--p2-line-strong); }
+.ed .step.on { border-color: var(--p2-brand); box-shadow: var(--p2-selected-glow); background: var(--p2-surface); }
+.ed .step-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--p2-radius-pill); border: var(--p2-border) solid var(--p2-line-strong);
+  font: var(--p2-fw-button) var(--p2-fs-hint)/1 var(--p2-font-body); color: var(--p2-text-3); }
+.ed .step.on .step-num { background: var(--p2-brand-solid); border-color: var(--p2-brand-solid); color: var(--p2-on-brand); }
+.ed .step.done .step-num { border-color: var(--p2-brand); color: var(--p2-brand-text); }
+.ed .step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ed .step-title { font: var(--p2-fw-heading) var(--p2-fs-h4)/var(--p2-lh-heading) var(--p2-font-display); letter-spacing: var(--p2-track-heading); color: var(--p2-text); }
+.ed .step-value { font: var(--p2-fw-strong) var(--p2-fs-hint)/var(--p2-lh-ui) var(--p2-font-body); color: var(--p2-brand-text); overflow-wrap: anywhere; }
+.ed .step-hint { font: 400 var(--p2-fs-hint)/var(--p2-lh-ui) var(--p2-font-body); color: var(--p2-text-3); }
+.ed .step-progress { height: 3px; margin-top: var(--p2-space-3); border-radius: var(--p2-radius-pill); background: var(--p2-line); overflow: hidden; }
+.ed .step-progress i { display: block; height: 100%; background: var(--p2-brand); transition: width var(--p2-duration) var(--p2-ease); }
+.ed .step-body > .sec-title:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ed .step-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--p2-space-3); margin-top: var(--p2-space-8); padding-top: var(--p2-space-6); border-top: var(--p2-border) solid var(--p2-line); }
+.ed .step-count { color: var(--p2-text-3); font-size: var(--p2-fs-hint); }
+.ed .save-panel .io-col { gap: var(--p2-space-3); }
+.ed .more-panel { margin-top: var(--p2-space-4); }
+.ed .more-panel h3 { margin: 0 0 var(--p2-space-2); }
+@media (max-width: 1000px) { .ed .step-bar ol { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: var(--p2-space-2); } }
+@media (max-width: 600px) { .ed .step-count { display: none; } }
