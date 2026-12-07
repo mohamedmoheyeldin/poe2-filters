@@ -250,7 +250,7 @@ function authorizePage(url: URL, origin: string, error = ""): Response {
   return htmlPage(
     "Practice sign-in",
     `<h1>Practice sign-in</h1>${DEMO_BADGE}` +
-      `<p><b>PoE2 Filter Updater</b> would like to:</p>` +
+      `<p><b>PoE2 Filters</b> would like to:</p>` +
       `<ul><li>see your account name</li><li>manage your item filters</li></ul>` +
       `<form method="post" action="/demo/authorize" class="beta-form">${hidden}` +
       `<label for="name">Practice account name</label>` +

@@ -9,6 +9,7 @@ import { getMeta, setMeta } from "../db/meta";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
 import { buildCatalog, type Catalog } from "./catalog";
+import { parseChangelog, versionOf } from "./changelog";
 
 const apiBase = (env: Env) => (env.GITHUB_API_BASE || "https://api.github.com").replace(/\/$/, "");
 const rawBase = (env: Env) => (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com").replace(/\/$/, "");
@@ -44,7 +45,9 @@ export async function checkForRelease(env: Env, deps: Deps): Promise<string | nu
     log("github_check_failed", { status: res.status });
     return null;
   }
-  const commit = (await res.json()) as { sha: string };
+  await setMeta(env, "github_checked_at", String(nowSec(deps)));
+  const commit = (await res.json()) as { sha: string; commit?: { committer?: { date?: string }; author?: { date?: string } } };
+  const commitDate = Date.parse(commit.commit?.committer?.date || commit.commit?.author?.date || "");
   const newEtag = res.headers.get("etag");
   const current = await getMeta(env, "latest_sha");
   if ((await getMeta(env, "pending_release")) === commit.sha) {
@@ -74,8 +77,8 @@ export async function checkForRelease(env: Env, deps: Deps): Promise<string | nu
   }
 
   // Remember the catalog now (latest_sha still points at the old release), then download.
-  await env.DB.prepare("INSERT OR REPLACE INTO releases (sha, detected_at, catalog_json) VALUES (?, ?, ?)")
-    .bind(commit.sha, nowSec(deps), JSON.stringify(catalog))
+  await env.DB.prepare("INSERT OR REPLACE INTO releases (sha, detected_at, catalog_json, committed_at) VALUES (?, ?, ?, ?)")
+    .bind(commit.sha, nowSec(deps), JSON.stringify(catalog), Number.isFinite(commitDate) ? Math.floor(commitDate / 1000) : null)
     .run();
   await setMeta(env, "pending_release", commit.sha);
   if (newEtag) await setMeta(env, "pending_etag", newEtag);
@@ -118,6 +121,21 @@ export async function continueRelease(env: Env, deps: Deps, sha: string): Promis
     return false;
   }
 
+  // What changed, from NeverSink's CHANGELOG.md (a nice extra: a failure doesn't stop the release).
+  try {
+    const cl = await deps.fetch(`${rawBase(env)}/${env.NEVERSINK_REPO}/${sha}/CHANGELOG.md`, {
+      headers: { "user-agent": ghHeaders(env)["user-agent"] },
+    });
+    if (cl.ok) {
+      const sections = parseChangelog(await cl.text(), 3);
+      await env.DB.prepare("UPDATE releases SET version = ?, changelog_json = ? WHERE sha = ?")
+        .bind(sections[0] ? versionOf(sections[0].title) : null, JSON.stringify(sections), sha)
+        .run();
+    }
+  } catch (e) {
+    log("changelog_failed", { error: String(e) });
+  }
+
   // Last, so a half-stored release is never used.
   await setMeta(env, "latest_sha", sha);
   const etag = await getMeta(env, "pending_etag");
@@ -125,6 +143,24 @@ export async function continueRelease(env: Env, deps: Deps, sha: string): Promis
   await env.DB.prepare("DELETE FROM meta WHERE k IN ('pending_release', 'pending_etag')").run();
   log("release_stored", { sha, filters: catalog.entries.length });
   return true;
+}
+
+/** Publish date, version and changelog for a stored release (for releases stored before these existed). */
+export async function fillReleaseInfo(env: Env, deps: Deps, sha: string): Promise<void> {
+  const res = await deps.fetch(`${apiBase(env)}/repos/${env.NEVERSINK_REPO}/commits/${sha}`, { headers: ghHeaders(env) });
+  let committedAt: number | null = null;
+  if (res.ok) {
+    const c = (await res.json()) as { commit?: { committer?: { date?: string } } };
+    const t = Date.parse(c.commit?.committer?.date || "");
+    if (Number.isFinite(t)) committedAt = Math.floor(t / 1000);
+  }
+  const cl = await deps.fetch(`${rawBase(env)}/${env.NEVERSINK_REPO}/${sha}/CHANGELOG.md`, {
+    headers: { "user-agent": ghHeaders(env)["user-agent"] },
+  });
+  const sections = cl.ok ? parseChangelog(await cl.text(), 3) : [];
+  await env.DB.prepare("UPDATE releases SET committed_at = COALESCE(?, committed_at), version = ?, changelog_json = ? WHERE sha = ?")
+    .bind(committedAt, sections[0] ? versionOf(sections[0].title) : null, JSON.stringify(sections), sha)
+    .run();
 }
 
 /** Keep the last `keep` releases in R2 and D1. */

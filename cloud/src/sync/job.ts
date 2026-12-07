@@ -150,10 +150,11 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
       if (finalId) await remember(finalId, sel.display_name, version);
       const warning = result.valid === false ? "Warning: GGG reports this filter as not valid for the current game version." : null;
       await setSel(
-        "ggg_filter_id = ?, uploaded_sha = ?, uploaded_at = ?, last_error = ?",
+        "ggg_filter_id = ?, uploaded_sha = ?, uploaded_at = ?, uploaded_version = ?, last_error = ?",
         result.id || (a.kind === "create" ? null : a.id),
         entry.blob,
         nowSec(deps),
+        version,
         warning,
       );
     } catch (e) {

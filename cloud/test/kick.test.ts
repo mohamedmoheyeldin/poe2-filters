@@ -45,3 +45,19 @@ describe("secrets with a trailing line break (piped from the clipboard)", () => 
     expect(w.gh.calls.some((c) => c.auth)).toBe(true);
   });
 });
+
+describe("release info for the dashboard", () => {
+  it("version, publish date and NeverSink's changelog come from the repo", async () => {
+    const { parseChangelog, versionOf } = await import("../src/github/changelog");
+    const text = [
+      "# **CHANGELOG - NeverSink's Filter 2**", "----", "intro",
+      "# **VERSION 0.10.4a** - Clean up", "----", "Some words.", "# CHANGES:", "- Minor style improvements",
+      "# **VERSION 0.10.4** - Event Support", "- Added PoE2 event support",
+      "# **VERSION 0.10.3** - x", "# **VERSION 0.10.2** - y",
+    ].join("\n");
+    const s = parseChangelog(text, 3);
+    expect(s.map((x) => x.title)).toEqual(["VERSION 0.10.4a - Clean up", "VERSION 0.10.4 - Event Support", "VERSION 0.10.3 - x"]);
+    expect(s[0].lines).toEqual(["Some words.", "CHANGES:", "Minor style improvements"]);
+    expect(versionOf(s[0].title)).toBe("0.10.4a");
+  });
+});

@@ -9,6 +9,7 @@ let chosen = new Map();
 let status = new Map();
 
 const NICE = (s) => s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+const when = (sec) => new Date(sec * 1000).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const date = (sec) => new Date(sec * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
 async function api(path, opts = {}) {
@@ -181,7 +182,14 @@ function renderSelected() {
     let stClass = "pending";
     if (st) {
       stClass = st.status;
-      stText = st.status === "up_to_date" ? `Up to date ${st.version || ""}` : st.status === "error" ? "Error" : "Pending";
+      stText =
+        st.status === "up_to_date"
+          ? `Up to date${st.version ? ` · ${st.version}` : ""}${st.uploaded_at ? ` · updated ${when(st.uploaded_at)}` : ""}`
+          : st.status === "error"
+            ? "Error"
+            : st.uploaded_at
+              ? `Update pending · last updated ${when(st.uploaded_at)}`
+              : "Pending: not on your account yet";
     }
     const li = el("li", {}, el("div", {}, el("label", {}, label), input), el("span", { class: `status ${stClass}` }, stText));
     if (st && st.message) li.append(el("span", { class: "msg" }, st.message));
@@ -193,6 +201,31 @@ function render() {
   renderAccount();
   renderPicker();
   renderSelected();
+}
+
+function renderRelease() {
+  const r = catalog.release;
+  if (!r) return;
+  $("release-panel").hidden = false;
+  if (r.source) $("release-source").href = r.source;
+  const parts = [];
+  if (r.version) parts.push(el("b", {}, `NeverSink ${r.version}`));
+  if (r.committed_at) parts.push(`published ${when(r.committed_at)}`);
+  if (r.stored_at) parts.push(`picked up here ${when(r.stored_at)}`);
+  if (r.checked_at) parts.push(`last checked ${when(r.checked_at)}`);
+  const meta = $("release-meta");
+  meta.replaceChildren();
+  parts.forEach((p, i) => { if (i) meta.append(" · "); meta.append(p); });
+  const box = $("changes");
+  box.replaceChildren();
+  if (!r.changes.length) box.append(el("p", { class: "muted" }, "The changelog is loading. Refresh in a minute."));
+  r.changes.forEach((sec, i) => {
+    const d = el("details", { class: "change", open: i === 0 }, el("summary", {}, sec.title));
+    const ul = el("ul", {});
+    for (const line of sec.lines) ul.append(line.endsWith(":") ? el("li", { class: "sub" }, line) : el("li", {}, line));
+    d.append(ul);
+    box.append(d);
+  });
 }
 
 async function loadAccountFilters() {
@@ -213,6 +246,7 @@ async function loadAccountFilters() {
       el("li", {},
         el("span", { class: "fname" }, f.name),
         el("span", { class: "fmeta" }, f.version ? `version ${f.version}` : ""),
+        el("span", { class: "fmeta" }, f.updated_at ? `updated ${when(f.updated_at)}` : ""),
         el("span", { class: `ftag ${f.managed ? "managed" : "yours"}` }, f.managed ? "Kept up to date here" : "Yours, not touched"),
       ),
     );
@@ -308,6 +342,7 @@ async function init() {
   }
   catalog = await api("/api/catalog");
   await loadSelections();
+  renderRelease();
   loadAccountFilters();
   $("loading").hidden = true;
   $("signed-in").hidden = false;

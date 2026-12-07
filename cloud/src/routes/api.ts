@@ -2,7 +2,7 @@
 import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
-import { latestCatalog } from "../github/release";
+import { fillReleaseInfo, latestCatalog } from "../github/release";
 import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
@@ -67,8 +67,27 @@ async function catalogRoute(env: Env, deps: Deps): Promise<Response> {
     }
     return json({ sha: null, filters: [] });
   }
+  const rel = await env.DB.prepare("SELECT detected_at, committed_at, version, changelog_json FROM releases WHERE sha = ?")
+    .bind(c.sha)
+    .first<{ detected_at: number; committed_at: number | null; version: string | null; changelog_json: string | null }>();
+  if (rel && rel.changelog_json === null && deps.waitUntil) {
+    // Stored before release info existed: fill it in once (at most every 2 minutes on failure).
+    const last = Number((await getMeta(env, "info_kick_at")) || 0);
+    if (nowSec(deps) - last > KICK_GAP_S) {
+      await setMeta(env, "info_kick_at", String(nowSec(deps)));
+      deps.waitUntil(fillReleaseInfo(env, deps, c.sha).catch((e) => log("release_info_failed", { error: String(e) })));
+    }
+  }
   return json({
     sha: c.sha,
+    release: {
+      version: rel?.version ?? null,
+      committed_at: rel?.committed_at ?? null, // when NeverSink published it
+      stored_at: rel?.detected_at ?? null, // when this service picked it up
+      checked_at: Number((await getMeta(env, "github_checked_at")) || 0) || null, // last look at the repo
+      changes: rel?.changelog_json ? JSON.parse(rel.changelog_json) : [],
+      source: `https://github.com/${env.NEVERSINK_REPO}`,
+    },
     filters: c.entries.map((e) => ({ key: e.key, strictness: e.strictness, level: e.level, style: e.style, default_name: e.default_name })),
   });
 }
@@ -93,15 +112,22 @@ async function me(env: Env, auth: Auth): Promise<Response> {
 /** PoE2 filters on the account as of the last sync (no GGG call). `managed`: kept up to date by us. */
 async function accountFilters(env: Env, auth: Auth): Promise<Response> {
   const rows = await env.DB.prepare(
-    `SELECT a.id, a.filter_name, a.version, a.seen_at,
-            EXISTS (SELECT 1 FROM selections s WHERE s.account_uuid = a.account_uuid AND s.ggg_filter_id = a.id) AS managed
-     FROM account_filters a WHERE a.account_uuid = ? ORDER BY a.filter_name`,
+    `SELECT a.id, a.filter_name, a.version, a.seen_at, s.uploaded_at, s.filter_key IS NOT NULL AS managed
+     FROM account_filters a
+     LEFT JOIN selections s ON s.account_uuid = a.account_uuid AND s.ggg_filter_id = a.id
+     WHERE a.account_uuid = ? ORDER BY a.filter_name`,
   )
     .bind(auth.accountUuid)
-    .all<{ id: string; filter_name: string; version: string | null; seen_at: number; managed: number }>();
+    .all<{ id: string; filter_name: string; version: string | null; seen_at: number; uploaded_at: number | null; managed: number }>();
   return json({
     seen_at: rows.results.reduce((m, r) => Math.max(m, r.seen_at), 0) || null,
-    filters: rows.results.map((r) => ({ id: r.id, name: r.filter_name, version: r.version, managed: !!r.managed })),
+    filters: rows.results.map((r) => ({
+      id: r.id,
+      name: r.filter_name,
+      version: r.version,
+      managed: !!r.managed,
+      updated_at: r.managed ? r.uploaded_at : null, // when we last uploaded it
+    })),
   });
 }
 
@@ -109,10 +135,10 @@ async function getSelections(env: Env, auth: Auth): Promise<Response> {
   const c = await latestCatalog(env);
   const blobs = new Map((c?.entries ?? []).map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
-    "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",
+    "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, uploaded_version, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",
   )
     .bind(auth.accountUuid)
-    .all<{ filter_key: string; display_name: string; ggg_filter_id: string | null; uploaded_sha: string | null; uploaded_at: number | null; last_error: string | null }>();
+    .all<{ filter_key: string; display_name: string; ggg_filter_id: string | null; uploaded_sha: string | null; uploaded_at: number | null; uploaded_version: string | null; last_error: string | null }>();
   return json({
     sha: c?.sha ?? null,
     selections: rows.results.map((r) => {
@@ -123,7 +149,7 @@ async function getSelections(env: Env, auth: Auth): Promise<Response> {
         display_name: r.display_name,
         status,
         uploaded_at: r.uploaded_at,
-        version: current && c ? c.sha.slice(0, 7) : null,
+        version: r.uploaded_version,
         message: r.last_error,
       };
     }),

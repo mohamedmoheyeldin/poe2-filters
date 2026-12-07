@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · PoE2 Filter Updater</title>
+  <title>Dashboard · PoE2 Filters</title>
   <link rel="stylesheet" href="/site.css">
   <script src="/dashboard.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/">PoE2 Filter Updater</a>
+    <a class="brand" href="/">PoE2 Filters</a>
     <nav><a href="/">Home</a><a href="/privacy">Privacy</a></nav>
   </header>
 
@@ -55,6 +55,15 @@
         </section>
         <p id="cap-counter" class="counter" role="status"></p>
       </div>
+
+      <section class="panel" id="release-panel" hidden>
+        <h2>What's new in the filters</h2>
+        <p class="release-meta" id="release-meta"></p>
+        <div id="changes" class="changes"></div>
+        <p class="muted small">Everything here comes straight from
+          <a id="release-source" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" rel="noopener">NeverSink's repository</a>,
+          checked every 30 minutes.</p>
+      </section>
 
       <section class="panel">
         <h2>On your Path of Exile account</h2>

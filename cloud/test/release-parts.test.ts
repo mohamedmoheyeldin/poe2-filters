@@ -20,7 +20,7 @@ describe("release download in parts (free plan: max 50 subrequests per invocatio
       await continueRelease(w.env, w.deps, p[0].sha);
       parts.push(w.gh.calls.length - calls);
     }
-    expect(parts).toEqual([5, 4]); // 5 + 5 + 4 = 14, each run within the limit
+    expect(parts).toEqual([5, 5]); // 5 + 5 + 4 = 14 files (+ CHANGELOG.md in the last run), each run within the limit
     const c = await latestCatalog(w.env);
     expect(c?.sha).toBe("d4d4d4");
     expect(c?.entries).toHaveLength(14);

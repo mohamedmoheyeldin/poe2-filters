@@ -142,12 +142,12 @@ fn check_cloud_status() {
         if (status == "expiring" || status == "needs_reconnect") && c.notified_day != today {
             c.notified_day = today;
             let body = if status == "expiring" {
-                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filter Updater and click Reconnect."
+                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filters and click Reconnect."
             } else {
-                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filter Updater and click Reconnect. Local filters keep updating."
+                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filters and click Reconnect. Local filters keep updating."
             };
             let mut n = notify_rust::Notification::new();
-            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filter Updater");
+            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filters");
             #[cfg(windows)]
             n.app_id("io.github.mohamedmoheyeldin.poe2filters");
             let _ = n.show();
@@ -165,7 +165,7 @@ fn notify_updated(r: &filters::Report, state: &State) {
 If Path of Exile 2 is open, select the filter again in Options to load it."
     );
     let mut n = notify_rust::Notification::new();
-    n.summary("Loot filters updated").body(&body).appname("PoE2 Filter Updater");
+    n.summary("Loot filters updated").body(&body).appname("PoE2 Filters");
     // Windows shows toasts under the app's Start-menu shortcut, which the installer
     // registers with the bundle identifier.
     #[cfg(windows)]

@@ -91,9 +91,9 @@ So for each app version, push the tag, then create the release with your own log
 The build takes several minutes before it uploads, so the release is there in time:
 
 ```sh
-git tag -a v0.2.0 -m "PoE2 Filter Updater 0.2.0"
+git tag -a v0.2.0 -m "PoE2 Filters 0.2.0"
 git push origin v0.2.0
-gh release create v0.2.0 --verify-tag --title "PoE2 Filter Updater 0.2.0" --notes "..."
+gh release create v0.2.0 --verify-tag --title "PoE2 Filters 0.2.0" --notes "..."
 ```
 
 If the build finishes first and fails at "create a release", create the release and re-run the failed jobs:

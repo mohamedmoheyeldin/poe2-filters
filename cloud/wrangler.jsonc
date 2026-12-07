@@ -1,4 +1,4 @@
-// Cloudflare Worker: website + API + background sync for PoE2 Filter Updater.
+// Cloudflare Worker: website + API + background sync for PoE2 Filters.
 // Keys checked against the Cloudflare docs (Dec 2026). Resource IDs are filled in
 // when the resources are created (`wrangler d1 create` etc., see README.md).
 {
@@ -55,7 +55,7 @@
   ],
 
   "vars": {
-    "APP_NAME": "PoE2 Filter Updater",
+    "APP_NAME": "PoE2 Filters",
     "APP_VERSION": "1.0.0",
     "PUBLIC_ORIGIN": "https://poe2filters.com",
     "ALIAS_HOSTS": "www.poe2filters.com,poe2filtes.com,www.poe2filtes.com",

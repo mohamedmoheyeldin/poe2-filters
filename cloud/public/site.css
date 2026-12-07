@@ -208,3 +208,13 @@ header.top { flex-wrap: wrap; padding-left: clamp(12px, 4vw, 48px); padding-righ
 .account-filters .ftag { margin-left: auto; font-size: 13px; font-variant: small-caps; letter-spacing: .04em; }
 .account-filters .ftag.managed { color: var(--green); }
 .account-filters .ftag.yours { color: var(--muted); }
+
+/* What's new in the filters */
+.release-meta { color: var(--muted); margin: 0 0 10px; }
+.release-meta b { color: var(--gold-hi); }
+.changes .change { border: 1px solid var(--line); background: #110f0c; margin: 6px 0; padding: 8px 12px; }
+.changes summary { cursor: pointer; color: var(--gold); font-family: var(--title); font-variant: small-caps; letter-spacing: .04em; }
+.changes ul { margin: 8px 0 4px; padding-left: 20px; }
+.changes li { margin: 3px 0; }
+.changes li.sub { list-style: none; margin-left: -20px; color: var(--gold); font-variant: small-caps; }
+.selected .status { font-size: 14px; }

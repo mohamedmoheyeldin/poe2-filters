@@ -58,7 +58,7 @@ describe("API", () => {
     expect(before.selections[0].status).toBe("pending");
     await drain(w);
     const after = (await (await request(w, "/api/selections", { cookie: sid })).json()) as any;
-    expect(after.selections[0]).toMatchObject({ status: "up_to_date", version: "aaaaaaa" });
+    expect(after.selections[0]).toMatchObject({ status: "up_to_date", version: "0.10.4" });
   });
 
   it("Sync now: at most once per 10 minutes", async () => {
