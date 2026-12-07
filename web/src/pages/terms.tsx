@@ -13,6 +13,7 @@ export default function Terms() {
       </DocBox>
       <DocBox title="Filters you make and share">
         <p>Filters made here name PoE2 Filters as the author and you as the co-author, and credit the base filter they're built on. Only share filters you made yourself or have the right to share, keep names and descriptions respectful, and credit what you built on. I may remove shared filters that break these rules or that players report as copied, broken or abusive.</p>
+        <p>Publishing needs a publisher profile: a display name and a private key. Your key is yours to keep safe. It's the only way to update or remove your filters, and I can't recover a lost key. Published filters are public: anyone may download, use and fork them on PoE2 Filters, with credit to you.</p>
       </DocBox>
       <DocBox title="No guarantee">
         <p>PoE2 Filters is provided "as is", without warranty. I'm not responsible for problems caused by filters (for example a hidden item), or by the service changing or stopping. Path of Exile's own terms always apply.</p>

@@ -78,8 +78,20 @@ export function blankRecipe(level = 2, style = "NORMAL"): Recipe {
 
 // ---------- server ----------
 
+/** The publisher key and profile saved by the website (/publisher), shared through localStorage. */
+export function savedPublisher(): { key: string; publisher: { id: string; displayName: string; tag: string }; backedUp?: boolean } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem("poe2f.publisher") || "null");
+    return v && /^p2fk_[A-Za-z0-9_-]{43}$/.test(v.key) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
+  const key = savedPublisher()?.key;
+  if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET" && S.me?.csrf) headers["x-csrf-token"] = S.me.csrf;
   const res = await fetch(path, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), credentials: "same-origin" });

@@ -114,7 +114,8 @@ export async function deleteAccount(env: Env, accountUuid: string): Promise<void
     env.DB.prepare("DELETE FROM ratings WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
     env.DB.prepare("DELETE FROM filter_versions WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
     env.DB.prepare("DELETE FROM filters WHERE owner_uuid = ?").bind(accountUuid),
-    ...["ratings", "selections", "custom_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
+    env.DB.prepare("DELETE FROM ratings WHERE rater = ?").bind(accountUuid),
+    ...["selections", "custom_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t} WHERE account_uuid = ?`).bind(accountUuid),
     ),
   ]);

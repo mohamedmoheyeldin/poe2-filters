@@ -16,8 +16,10 @@ import { TextArea } from "@/components/base/textarea/textarea";
 import { DiffView } from "@/components/poe2/community";
 import { LootPreview } from "@/components/poe2/loot-preview";
 import { ClassAscendancyPicker } from "@/components/poe2/pickers";
+import { KeyBackup, PublisherName, PublisherSetup, Turnstile, turnstileReady } from "@/components/poe2/publisher";
 import { PageHeader, SiteShell } from "@/components/site-shell";
-import { api, ApiError, getFeatures, getMe, type Me } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { savedPublisher, type SavedPublisher } from "@/lib/publisher";
 import { previewFromText } from "@/lib/preview";
 
 interface Draft {
@@ -43,8 +45,10 @@ type Outcome =
   | { kind: "near"; message: string; similar: { id: string; name: string; author: string }[] };
 
 export default function Publish() {
-  const [me, setMe] = useState<Me | null | undefined>(undefined);
-  const [poeSync, setPoeSync] = useState(false);
+  const [pub, setPub] = useState<SavedPublisher | null>(savedPublisher);
+  const [fresh, setFresh] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [reset, setReset] = useState(0);
   const [draft] = useState<Draft | null>(readDraft);
   const [base, setBase] = useState<string | null>(null);
   const [skin, setSkin] = useState(false);
@@ -63,8 +67,6 @@ export default function Publish() {
   const [out, setOut] = useState<Outcome>({ kind: "none" });
 
   useEffect(() => {
-    getMe().then(setMe);
-    getFeatures().then((f) => setPoeSync(f.poeSync));
     if (draft) {
       fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
         .then((r) => (r.ok ? r.text() : null))
@@ -84,12 +86,13 @@ export default function Publish() {
   const set = (p: Partial<PublishFields>) => setF((x) => ({ ...x, ...p }));
 
   async function submit(confirmNear = false) {
-    if (!draft || !recipe) return;
+    if (!draft || !recipe || !pub) return;
+    if (!(await turnstileReady(token))) { setOut({ kind: "error", message: "Finish the robot check first." }); return; }
     setOut({ kind: "sending" });
     try {
       const r = await api<{ manifest: { id: string } }>("/api/publish", {
         method: "POST",
-        body: { filterId: draft.publishedId, kind: skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear },
+        body: { filterId: draft.publishedId, kind: skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear, turnstile: token },
       });
       localStorage.setItem(LS, JSON.stringify({ ...draft, publishedId: r.manifest.id }));
       location.href = `/f/${r.manifest.id}`;
@@ -98,6 +101,7 @@ export default function Publish() {
       const data = (err.data ?? {}) as { problems?: { line: number; message: string }[]; similar?: { id: string; name: string; author: string }[]; existing?: { id: string; name: string } };
       if (err.code === "near_duplicate" && data.similar) setOut({ kind: "near", message: err.message, similar: data.similar });
       else setOut({ kind: "error", message: err.message, problems: data.problems, existing: data.existing });
+      setReset((n) => n + 1);
     }
   }
 
@@ -121,17 +125,20 @@ export default function Publish() {
           actions={<Button color="secondary" href="/editor">Back to the editor</Button>}
         />
 
-        {me === null && (poeSync ? (
-          <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand bg-secondary p-5">
-            <p className="text-md text-primary">Sign in to publish. Your filter stays saved in this browser.</p>
-            <div><Button href="/oauth/start?flow=web">Sign in</Button></div>
-          </div>
-        ) : (
-          <div role="status" className="flex flex-col gap-2 rounded-xl border border-brand bg-secondary p-5">
-            <p className="text-md text-primary">Publishing isn't open yet. I'm setting it up so you won't need any account to share a filter.</p>
-            <p className="text-sm text-tertiary">Your filter stays saved in this browser. Until then, share it with a link from the editor (Share › Share link), or download the file.</p>
-          </div>
-        ))}
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl text-primary">Publishing as</h2>
+          {pub ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-secondary bg-secondary p-4">
+                <PublisherName p={{ ...pub.publisher }} size={36} />
+                <a className="text-sm text-brand-secondary underline" href="/publisher">Change name, avatar or key</a>
+              </div>
+              {(fresh || !pub.backedUp) && <KeyBackup saved={pub} fresh onBackedUp={() => { setFresh(false); setPub({ ...pub, backedUp: true }); }} />}
+            </>
+          ) : (
+            <PublisherSetup onReady={(v, isNew) => { setPub(v); setFresh(isNew); }} />
+          )}
+        </section>
 
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-xl text-primary">1. About your filter</h2>
@@ -192,8 +199,9 @@ export default function Publish() {
               <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
             </div>
           )}
+          <Turnstile onToken={setToken} resetSignal={reset} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" isDisabled={!me || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
+            <Button size="lg" isDisabled={!pub || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
               {draft.publishedId ? "Publish new version" : "Publish"}
             </Button>
             {problems.length > 0 && <p className="text-sm text-tertiary">To publish: {problems.map((p) => p.message.toLowerCase()).join("; ")}.</p>}

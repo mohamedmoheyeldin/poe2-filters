@@ -11,6 +11,7 @@ Every library, data source and asset in use, with its licence and why. Versions 
 | Untitled UI free React components (copied into `web/src/components`) | MIT | Website UI. |
 | Logo and app icons | Mohamed's own | Branding. |
 | Preview grounds and sounds | Our own (canvas drawing, WebAudio synthesis) | No game art or audio is shipped. |
+| Cloudflare Turnstile (service, free) | Cloudflare terms | Robot check when making a publisher profile and when publishing. Off until `TURNSTILE_SITE_KEY` and the `TURNSTILE_SECRET` secret are set. Its script loads only on those pages. |
 
 ## Website (`web/package.json`)
 

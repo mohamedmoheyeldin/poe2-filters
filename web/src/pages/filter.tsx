@@ -9,7 +9,8 @@ import { Slider } from "@/components/base/slider/slider";
 import { DiffView, RatingStars, ReportButton } from "@/components/poe2/community";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
 import { SiteShell } from "@/components/site-shell";
-import { getFeatures, api, apiText, ApiError, getMe, type Me } from "@/lib/api";
+import { PublisherName } from "@/components/poe2/publisher";
+import { api, apiText, ApiError } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
 
 interface Detail {
@@ -19,6 +20,10 @@ interface Detail {
   name: string;
   description: string;
   author: string;
+  authorTag: string | null;
+  authorAvatar: string | null;
+  authorId: string | null;
+  authorVerified: boolean;
   classes: string[];
   ascendancies: string[];
   purpose: string[];
@@ -53,16 +58,12 @@ export default function FilterPage() {
   const [f, setF] = useState<Detail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
-  const [me, setMe] = useState<Me | null>(null);
-  const [poeSync, setPoeSync] = useState(false);
   const [area, setArea] = useState(80);
   const [bg, setBg] = useState("cave");
   const [rateMsg, setRateMsg] = useState<string | null>(null);
   const [rule, setRule] = useState<PreviewItem | null>(null);
 
   useEffect(() => {
-    getMe().then(setMe);
-    getFeatures().then((f) => setPoeSync(f.poeSync));
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
         setF(d);
@@ -98,7 +99,7 @@ export default function FilterPage() {
                 <a href="/filters" className="text-sm text-tertiary hover:text-secondary">← Community filters</a>
                 <h1 className="font-display text-display-sm text-primary">{f.name}</h1>
                 <p className="text-md text-tertiary">
-                  by <a className="font-semibold text-secondary hover:underline" href={`/filters?q=${encodeURIComponent(f.author)}`}>{f.author}</a> · version {f.version} · based on {baseName(f.baseKey)}
+                  by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · based on {baseName(f.baseKey)}
                   {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -157,7 +158,7 @@ export default function FilterPage() {
                   <div className="mt-2"><RatingStars value={f.rating} count={f.ratingCount} /></div>
                   {f.owned ? (
                     <p className="mt-2 text-sm text-tertiary">You can't rate your own filter.</p>
-                  ) : me ? (
+                  ) : (
                     <div className="mt-3 flex flex-col gap-1">
                       <p className="text-sm text-tertiary">Your rating</p>
                       <RatingStars
@@ -173,10 +174,8 @@ export default function FilterPage() {
                         }}
                       />
                       {rateMsg && <p className="text-sm text-tertiary" role="status">{rateMsg}</p>}
+                      <p className="text-xs text-tertiary">No account needed. Rate again any time to change your stars.</p>
                     </div>
-                  ) : (
-                    poeSync ? <p className="mt-2 text-sm text-tertiary"><a className="underline" href="/oauth/start?flow=web">Sign in</a> to rate this filter.</p>
-                      : <p className="mt-2 text-sm text-tertiary">Rating opens soon, with no account needed.</p>
                   )}
                 </section>
                 <section className="rounded-xl border border-secondary bg-secondary p-4">
@@ -190,7 +189,20 @@ export default function FilterPage() {
                     ))}
                   </ol>
                 </section>
-                {me && !f.owned && <ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} />}
+                {f.owned && (
+                  <section className="flex flex-col gap-2 rounded-xl border border-secondary bg-secondary p-4">
+                    <h2 className="text-md font-semibold text-primary">Your filter</h2>
+                    <p className="text-sm text-tertiary">To publish a new version, open it in the editor, change it, and press Publish.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" color="secondary" href={`/editor#fork=${f.id}`}>Open in the editor</Button>
+                      <Button size="sm" color="secondary" onClick={async () => {
+                        if (!confirm("Remove this filter from the site? People who downloaded it keep their copy.")) return;
+                        try { await api(`/api/filters/${f.id}`, { method: "DELETE" }); location.href = "/publisher"; } catch (e) { alert((e as ApiError).message); }
+                      }}>Remove from the site</Button>
+                    </div>
+                  </section>
+                )}
+                {!f.owned && <ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} />}
                 <p className="text-xs text-tertiary">Built on NeverSink's filter. All credit for the base goes to NeverSink.</p>
               </div>
             </div>

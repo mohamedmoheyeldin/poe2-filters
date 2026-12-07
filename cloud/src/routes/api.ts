@@ -15,7 +15,9 @@ import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
 import type { Catalog, CatalogEntry } from "../github/catalog";
-import { browse, changes, charts, detail, doPublish, filterText, mine, rate, removeOwn, report } from "../community/routes";
+import { browse, changes, charts, detail, doPublish, filterText, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
+import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
+import { poeSyncOn } from "../index";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -47,8 +49,15 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
-    return detail(env, one[1], await authenticate(req, env, deps));
+    return detail(req, env, one[1], await communityAuth(req, env, deps));
   }
+  const pubPage = /^\/api\/publishers\/(pub_[a-z0-9]{10})$/.exec(url.pathname);
+  if (pubPage && req.method === "GET") return publisherPage(env, pubPage[1]);
+
+  // Community writes: a publisher key (or, while it's on, the parked sign-in). Rating and
+  // reporting need neither; they come from this site's pages (Origin check).
+  const community = await communityWrite(req, url, env, deps);
+  if (community) return community;
 
   if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, url, env, deps);
 
@@ -78,15 +87,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       return disconnect(env, auth);
     case "GET /api/custom-filters":
       return listCustom(env, auth);
-    case "POST /api/publish":
-      return doPublish(req, env, deps, auth);
-    case "GET /api/my-filters":
-      return mine(env, auth);
   }
-  const act = /^\/api\/filters\/(flt_[a-z0-9]{10})(\/rate|\/report)?$/.exec(url.pathname);
-  if (act && act[2] === "/rate" && req.method === "POST") return rate(req, env, deps, auth, act[1]);
-  if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
-  if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
   const custom = /^\/api\/custom-filters\/([\w-]{1,40})$/.exec(url.pathname);
   if (custom && req.method === "PUT") return putCustom(req, env, deps, auth, custom[1]);
   if (custom && req.method === "DELETE") return deleteCustom(env, auth, custom[1]);
@@ -452,4 +453,40 @@ async function deleteCustom(env: Env, auth: Auth, id: string): Promise<Response>
     env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(auth.accountUuid, CUSTOM_PREFIX + id),
   ]);
   return listCustom(env, auth);
+}
+
+/** Who's acting on the community: the publisher key first, else the parked sign-in when it's on. */
+async function communityAuth(req: Request, env: Env, deps: Deps): Promise<Auth | null> {
+  return (await publisherAuth(req, env, deps)) ?? (poeSyncOn(env) ? await authenticate(req, env, deps) : null);
+}
+
+/** Publisher and community routes; null when the path is something else. */
+async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Promise<Response | null> {
+  const route = `${req.method} ${url.pathname}`;
+  const act = /^\/api\/filters\/(flt_[a-z0-9]{10})(\/rate|\/report)?$/.exec(url.pathname);
+  const mineRoute = url.pathname === "/api/publish" || url.pathname === "/api/my-filters" || url.pathname.startsWith("/api/publishers/me");
+  if (!(route === "POST /api/publishers" || mineRoute || (act && req.method !== "GET"))) return null;
+
+  // Browsers send Origin on every cross-site POST/DELETE: only this site's pages (and the
+  // desktop app, which sends a key and no browser Origin) may change things.
+  const origin = req.headers.get("origin");
+  if (origin && origin.replace(/\/$/, "") !== publicOrigin(env, req) && !origin.startsWith("tauri:") && origin !== "http://tauri.localhost") {
+    return apiError(403, "origin", "Changes must come from poe2filters.com");
+  }
+  if (route === "POST /api/publishers") return createPublisher(req, env, deps);
+
+  const auth = await communityAuth(req, env, deps);
+  if (auth && auth.kind === "web" && req.method !== "GET" && !(await checkCsrf(req, env, auth, publicOrigin(env, req)))) return apiError(403, "csrf", "Missing or wrong CSRF token");
+  if (!(await env.API_LIMITER.limit({ key: auth ? `acct:${auth.accountUuid}` : `ip:${clientIp(req)}` })).success) {
+    return apiError(429, "rate_limited", "Too many requests", { "retry-after": "60" });
+  }
+  if (act && act[2] === "/rate" && req.method === "POST") return rate(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
+  if (!auth) return apiError(401, "unauthorized", "This needs your publisher key. Make a publisher profile on the Publish page, or import your key.");
+  if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
+  if (route === "POST /api/publish") return doPublish(req, env, deps, auth);
+  if (route === "GET /api/my-filters") return mine(env, auth);
+  if (route === "POST /api/publishers/me/rotate") return rotateKey(env, auth);
+  if (url.pathname === "/api/publishers/me") return selfRoute(req, env, deps, auth);
+  return apiError(404, "not_found", "Not found");
 }

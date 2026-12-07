@@ -5,7 +5,7 @@
  */
 import { CLASS_NAMES, PURPOSES } from "../shared/lists";
 import { nowSec, type Deps, type Env } from "../types";
-import { card } from "./routes";
+import { card, FILTER_FROM, FILTER_SELECT } from "./routes";
 
 export const MIN_RATINGS = 3;
 const PRIOR_MEAN = 3.5;
@@ -32,7 +32,7 @@ export async function rebuildCharts(env: Env, deps: Deps): Promise<number> {
 
   const top = async (where: string, args: unknown[], order = "score DESC") =>
     (await env.DB.prepare(
-      `SELECT f.*, u.account_name AS author FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
+      `SELECT ${FILTER_SELECT} ${FILTER_FROM}
        WHERE f.status = 'live' AND f.kind = 'filter' ${where} ORDER BY ${order} LIMIT 10`,
     ).bind(...args).all<Record<string, string | number | null>>()).results.map(card);
 

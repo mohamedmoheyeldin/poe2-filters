@@ -1,6 +1,7 @@
 /**
- * Community API. Public: browse, filter pages, filter text, charts, changes feed, downloads.
- * Signed in: publish, rate, report, remove your own, list your own.
+ * Community API. Public: browse, filter pages, filter text, charts, changes feed, downloads,
+ * publisher pages, rating and reporting (no account needed: one rating per person).
+ * Publisher key (or the parked sign-in): publish, remove your own, list your own.
  * Lists and charts are cached at the edge for a minute; charts are computed by the cron.
  */
 import type { Auth } from "../db/sessions";
@@ -8,7 +9,12 @@ import { CLASS_NAMES, PURPOSES, STRICTNESS } from "../shared/lists";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json } from "../util/http";
 import { publish, type PublishInput } from "./publish";
+import { getPublisher, raterOf, turnstileOk } from "./publishers";
 import { addChange, changesSince, filterKey } from "./store";
+
+/** Filter rows with their author's name and, for publishers, tag and avatar. */
+export const FILTER_SELECT = "f.*, u.account_name AS author, p.tag AS author_tag, p.avatar AS author_avatar, p.verified AS author_verified";
+export const FILTER_FROM = "FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid LEFT JOIN publishers p ON p.id = f.owner_uuid";
 
 const PAGE = 24;
 const SORTS: Record<string, string> = {
@@ -31,6 +37,10 @@ export function card(r: Row) {
     name: r.name,
     description: r.description,
     author: r.author,
+    authorTag: r.author_tag ?? null,
+    authorAvatar: r.author_avatar ?? null,
+    authorId: String(r.owner_uuid ?? "").startsWith("pub_") ? r.owner_uuid : null,
+    authorVerified: !!r.author_verified,
     purpose: unlist(r.purpose),
     classes: unlist(r.classes),
     ascendancies: unlist(r.ascendancies),
@@ -80,6 +90,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     if (strict && (STRICTNESS as readonly string[]).includes(strict)) { where.push("f.strictness = ?"); args.push(strict); }
     const author = p.get("author");
     if (author) { where.push("u.account_name = ?"); args.push(author.slice(0, 64)); }
+    const publisher = p.get("publisher");
+    if (publisher && /^pub_[a-z0-9]{10}$/.test(publisher)) { where.push("f.owner_uuid = ?"); args.push(publisher); }
     const q = (p.get("q") ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
     if (q) {
       // Name, description, author, build tags, or an item the filter's changes mention.
@@ -89,7 +101,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     const sort = SORTS[p.get("sort") ?? "top"] ?? SORTS.top;
     const page = Math.max(0, Math.min(100, Number(p.get("page")) || 0));
     const rows = await env.DB.prepare(
-      `SELECT f.*, u.account_name AS author FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
+      `SELECT ${FILTER_SELECT} ${FILTER_FROM}
        WHERE ${where.join(" AND ")} ORDER BY ${sort} LIMIT ${PAGE + 1} OFFSET ${page * PAGE}`,
     ).bind(...args).all<Row>();
     const items = rows.results.slice(0, PAGE).map(card);
@@ -99,17 +111,17 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
 
 async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {
   return env.DB.prepare(
-    `SELECT f.*, u.account_name AS author FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
-     WHERE (f.id = ?1 OR f.slug = ?1) AND f.status != 'removed' ORDER BY f.score DESC LIMIT 1`,
+    `SELECT ${FILTER_SELECT} ${FILTER_FROM}
+     WHERE (f.id = ?1 OR f.slug = ?1) AND f.status NOT IN ('removed', 'hidden') ORDER BY f.score DESC LIMIT 1`,
   ).bind(idOrSlug).first<Row>();
 }
 
-export async function detail(env: Env, idOrSlug: string, auth: Auth | null): Promise<Response> {
+export async function detail(req: Request, env: Env, idOrSlug: string, auth: Auth | null): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "This filter doesn't exist or was removed by its author");
   const versions = await env.DB.prepare("SELECT version, changelog, base_version, created_at FROM filter_versions WHERE filter_id = ? ORDER BY created_at DESC LIMIT 50")
     .bind(r.id).all<Row>();
-  const mine = auth ? await env.DB.prepare("SELECT stars FROM ratings WHERE filter_id = ? AND account_uuid = ?").bind(r.id, auth.accountUuid).first<{ stars: number }>() : null;
+  const mine = await env.DB.prepare("SELECT stars FROM ratings WHERE filter_id = ? AND rater = ?").bind(r.id, await raterOf(env, req, auth)).first<{ stars: number }>();
   const fork = r.fork_of ? await env.DB.prepare("SELECT id, slug, name FROM filters WHERE id = ?").bind(r.fork_of).first<Row>() : null;
   return json({
     ...card(r),
@@ -152,20 +164,21 @@ export async function downloadFilter(req: Request, env: Env, deps: Deps, idOrSlu
   });
 }
 
-export async function rate(req: Request, env: Env, deps: Deps, auth: Auth, id: string): Promise<Response> {
+export async function rate(req: Request, env: Env, deps: Deps, auth: Auth | null, id: string): Promise<Response> {
   const body = (await req.json().catch(() => ({}))) as { stars?: unknown };
   const stars = Number(body.stars);
   const r = await env.DB.prepare("SELECT owner_uuid FROM filters WHERE id = ? AND status = 'live'").bind(id).first<{ owner_uuid: string }>();
   if (!r) return apiError(404, "not_found", "Filter not found");
-  if (r.owner_uuid === auth.accountUuid) return apiError(400, "own_filter", "You can't rate your own filter");
+  if (auth && r.owner_uuid === auth.accountUuid) return apiError(400, "own_filter", "You can't rate your own filter");
+  const rater = await raterOf(env, req, auth);
   if (body.stars === null) {
-    await env.DB.prepare("DELETE FROM ratings WHERE filter_id = ? AND account_uuid = ?").bind(id, auth.accountUuid).run();
+    await env.DB.prepare("DELETE FROM ratings WHERE filter_id = ? AND rater = ?").bind(id, rater).run();
   } else {
     if (!Number.isInteger(stars) || stars < 1 || stars > 5) return apiError(400, "bad_stars", "Rate from 1 to 5 stars");
     await env.DB.prepare(
-      `INSERT INTO ratings (filter_id, account_uuid, stars, updated_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(filter_id, account_uuid) DO UPDATE SET stars = excluded.stars, updated_at = excluded.updated_at`,
-    ).bind(id, auth.accountUuid, stars, nowSec(deps)).run();
+      `INSERT INTO ratings (filter_id, rater, stars, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(filter_id, rater) DO UPDATE SET stars = excluded.stars, updated_at = excluded.updated_at`,
+    ).bind(id, rater, stars, nowSec(deps)).run();
   }
   const agg = await env.DB.prepare("SELECT COALESCE(SUM(stars), 0) AS s, COUNT(*) AS n FROM ratings WHERE filter_id = ?").bind(id).first<{ s: number; n: number }>();
   await env.DB.prepare("UPDATE filters SET rating_sum = ?, rating_count = ? WHERE id = ?").bind(agg?.s ?? 0, agg?.n ?? 0, id).run();
@@ -173,16 +186,19 @@ export async function rate(req: Request, env: Env, deps: Deps, auth: Auth, id: s
 }
 
 const REASONS = ["broken", "copied", "abusive", "other"];
-export async function report(req: Request, env: Env, deps: Deps, auth: Auth, id: string): Promise<Response> {
+export async function report(req: Request, env: Env, deps: Deps, auth: Auth | null, id: string): Promise<Response> {
   const body = (await req.json().catch(() => ({}))) as { reason?: unknown; note?: unknown };
   const reason = String(body.reason ?? "");
   if (!REASONS.includes(reason)) return apiError(400, "bad_reason", "Pick a reason: broken, copied, abusive or other");
   const exists = await env.DB.prepare("SELECT 1 FROM filters WHERE id = ?").bind(id).first();
   if (!exists) return apiError(404, "not_found", "Filter not found");
-  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE account_uuid = ? AND created_at > ?").bind(auth.accountUuid, nowSec(deps) - 86400).first<{ n: number }>();
+  const reporter = await raterOf(env, req, auth);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND created_at > ?").bind(reporter, nowSec(deps) - 86400).first<{ n: number }>();
   if ((recent?.n ?? 0) >= 10) return apiError(429, "too_many", "You've sent a lot of reports today. Thank you; try again tomorrow.");
-  await env.DB.prepare("INSERT INTO reports (filter_id, account_uuid, reason, note, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, auth.accountUuid, reason, String(body.note ?? "").replace(/[\x00-\x09\x0b-\x1f]/g, "").slice(0, 500), nowSec(deps)).run();
+  const dup = await env.DB.prepare("SELECT 1 FROM reports WHERE reporter = ? AND filter_id = ? AND status = 'open'").bind(reporter, id).first();
+  if (dup) return json({ reported: true });
+  await env.DB.prepare("INSERT INTO reports (filter_id, reporter, reason, note, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(id, reporter, reason, String(body.note ?? "").replace(/[\x00-\x09\x0b-\x1f]/g, "").slice(0, 500), nowSec(deps)).run();
   return json({ reported: true });
 }
 
@@ -196,19 +212,20 @@ export async function removeOwn(env: Env, deps: Deps, auth: Auth, id: string): P
 
 export async function mine(env: Env, auth: Auth): Promise<Response> {
   const rows = await env.DB.prepare(
-    `SELECT f.*, u.account_name AS author FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
+    `SELECT ${FILTER_SELECT} ${FILTER_FROM}
      WHERE f.owner_uuid = ? AND f.status != 'removed' ORDER BY f.updated_at DESC`,
   ).bind(auth.accountUuid).all<Row>();
   return json({ items: rows.results.map((r) => ({ ...card(r), attention: r.attention, recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null })) });
 }
 
 export async function doPublish(req: Request, env: Env, deps: Deps, auth: Auth): Promise<Response> {
-  let body: PublishInput;
+  let body: PublishInput & { turnstile?: unknown };
   try {
     body = (await req.json()) as PublishInput;
   } catch {
     return apiError(400, "bad_json", "Body must be JSON");
   }
+  if (!(await turnstileOk(env, req, body.turnstile))) return apiError(403, "turnstile", "The robot check didn't pass. Try it again.");
   const r = await publish(env, deps, auth.accountUuid, body);
   if (r.ok) return json({ manifest: r.manifest });
   return json({ error: { code: r.code, message: r.message }, fields: r.fields, problems: r.problems, similar: r.similar, existing: r.existing }, r.status);
@@ -230,4 +247,15 @@ export async function charts(req: Request, env: Env, deps: Deps): Promise<Respon
 export async function changes(url: URL, env: Env, deps: Deps): Promise<Response> {
   const since = Math.max(0, Number(url.searchParams.get("since")) || 0);
   return json(await changesSince(env, deps.now(), since), 200, { "cache-control": "public, max-age=60" });
+}
+
+/** GET /api/publishers/<id>: a creator page (name, tag, avatar and their live filters). */
+export async function publisherPage(env: Env, id: string): Promise<Response> {
+  const p = await getPublisher(env, id);
+  if (!p) return apiError(404, "not_found", "No such publisher");
+  const rows = await env.DB.prepare(
+    `SELECT ${FILTER_SELECT} ${FILTER_FROM} WHERE f.owner_uuid = ? AND f.status = 'live' ORDER BY f.score DESC LIMIT 100`,
+  ).bind(id).all<Row>();
+  const { createdAt, ...pub } = p;
+  return json({ publisher: { ...pub, since: createdAt }, filters: rows.results.map(card) }, 200, { "cache-control": "public, max-age=60" });
 }

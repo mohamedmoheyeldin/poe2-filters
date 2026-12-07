@@ -1,10 +1,10 @@
-/** /privacy: what the site and app keep today (no Path of Exile sign-in while it's parked). */
+/** /privacy: what the site and app keep today (publisher keys; no Path of Exile sign-in while it's parked). */
 import { DocBox, DocPage } from "@/components/doc-page";
 
 export default function Privacy() {
   return (
     <DocPage title="Privacy policy" lead="In short: I keep only what's needed to run PoE2 Filters, there are no accounts, I don't track you, and your filters stay on your own computer.">
-      <p className="text-sm text-tertiary">Last updated: December 7, 2026.</p>
+      <p className="text-sm text-tertiary">Last updated: December 7, 2026 (publisher profiles, ratings and reports).</p>
       <DocBox title="Who runs PoE2 Filters">
         <p>PoE2 Filters (poe2filters.com and the PoE2 Filters desktop app) is a free fan project, built and run by one developer. For anything about your privacy, email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a>.</p>
       </DocBox>
@@ -14,20 +14,22 @@ export default function Privacy() {
       <DocBox title="What the servers store">
         <ul>
           <li><b>Download counts</b> for community filters: to count each download once per person per day, a one-way hash made from your IP address is kept for 8 days. It can't be turned back into your IP address.</li>
+          <li><b>Publisher profiles</b> (only if you publish a filter): the display name and avatar you pick, a random tag, and a one-way hash of your publisher key. The key itself is never stored on the servers, so it can't be recovered. A one-way hash of the IP address the profile was made from is kept, to limit how many profiles one connection can make. The filters you publish are public, with your display name.</li>
+          <li><b>Ratings and reports</b>: kept with your publisher profile if you have one, otherwise with a one-way hash made from your IP address, so each person rates a filter once. Report notes you write are read only by me, to moderate.</li>
           <li><b>Tester pass</b> (private beta only): a code-derived pass in a cookie, or in the desktop app's system keychain.</li>
           <li><b>Log data</b>: like any website, the servers see your IP address and browser details when you visit. They're used only to keep the service running (for example to stop abusive request rates) and in short-lived error logs.</li>
         </ul>
       </DocBox>
       <DocBox title="What I never do">
         <ul>
-          <li>No analytics, no ads, no tracking cookies and no third-party scripts.</li>
+          <li>No analytics, no ads, no tracking cookies. The only third-party script is Cloudflare's robot check (Turnstile), and only on the pages where you make a publisher profile or publish, when it's switched on.</li>
           <li>I never sell or share your data.</li>
           <li>I never ask for your Path of Exile password or account.</li>
         </ul>
       </DocBox>
       <DocBox title="Services that handle data for PoE2 Filters">
         <ul>
-          <li><b>Cloudflare</b> hosts the website, the database and file storage.</li>
+          <li><b>Cloudflare</b> hosts the website, the database and file storage, and runs the robot check (Turnstile) when you publish.</li>
           <li><b>GitHub</b>: NeverSink's public filters and the desktop app's releases are downloaded from GitHub. No personal data is sent to GitHub.</li>
         </ul>
       </DocBox>
@@ -35,7 +37,7 @@ export default function Privacy() {
         <p>The app runs on your computer. It downloads filters, writes them into your Path of Exile 2 filter folder, and keeps its settings on your computer. It talks only to poe2filters.com and GitHub.</p>
       </DocBox>
       <DocBox title="Your rights">
-        <p>Email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a> for a copy of any data about you, a correction or deletion. If you're in the European Economic Area or the UK, you have these rights under the GDPR and can complain to your data protection authority. If you're a California resident: I don't sell or share personal information, and using your rights won't change how you're treated.</p>
+        <p>Email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a> for a copy of any data about you, a correction or deletion. You can delete your publisher profile yourself on your profile page (poe2filters.com/publisher); its filters are taken down with it. If you're in the European Economic Area or the UK, you have these rights under the GDPR and can complain to your data protection authority. If you're a California resident: I don't sell or share personal information, and using your rights won't change how you're treated.</p>
       </DocBox>
       <DocBox title="Children">
         <p>PoE2 Filters isn't meant for children under 13 (or the minimum age in your country). I don't knowingly store data about children; if you think I have, email me and I'll delete it.</p>

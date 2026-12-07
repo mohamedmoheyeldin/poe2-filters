@@ -22,6 +22,8 @@ interface Card {
 }
 interface Detail extends Card {
   recipe: Recipe | null;
+  /** Published with the publisher key saved in this browser. */
+  owned?: boolean;
 }
 
 let kind: "filter" | "skin" = "filter";
@@ -62,6 +64,10 @@ export async function useShared(id: string, follow: boolean): Promise<void> {
     change((r) => { r.styles = { ...(r.styles ?? {}), ...(s.recipe!.styles ?? {}) }; });
     if (follow) S.doc.follows = { id: s.id, version: s.version, name: s.name };
     toast(`Skin “${s.name}” applied to your filter`);
+  } else if (s.owned && !follow) {
+    // Your own filter: editing it and pressing Publish makes a new version of it.
+    openDoc({ id: newId(), name: `${s.name}`.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "My filter", recipe: s.recipe, publishedId: s.id });
+    toast(`Opened your filter “${s.name}”. Publish to release a new version.`);
   } else {
     openDoc({ id: newId(), name: `${s.name}`.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "Shared filter", recipe: s.recipe, follows: follow ? { id: s.id, version: s.version, name: s.name } : undefined, forkOf: s.id });
     toast(`Opened “${s.name}” as your own copy`);

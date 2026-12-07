@@ -2,7 +2,7 @@
 import { clear, download, h, toast } from "../dom";
 import { folderSupported, forgetFolder, pickFolder, savedFolder } from "../folder";
 import { DEFAULT_FILTER_VERSION, type FilterMeta } from "../../filter/header";
-import { change, commit, S } from "../state";
+import { change, commit, S, savedPublisher } from "../state";
 
 /** One header detail (printable text only); empty removes it. */
 function setMeta(key: keyof FilterMeta, raw: string, max: number) {
@@ -44,6 +44,7 @@ export function renderSettings(root: HTMLElement): void {
               h("button", { text: "Change game folder", onclick: async () => { try { const d = await pickFolder(); toast(`Saving into ${d.name}`); renderSettings(root); } catch { /* cancelled */ } } }),
               h("button", { text: "Forget folder", onclick: async () => { await forgetFolder(); renderSettings(root); } })))
         : h("p", { class: "muted", text: "Your browser can't write to folders. Use Download, then move the file to Documents › My Games › Path of Exile 2 (Chrome and Edge can save there directly)." })),
+    publisherPanel(),
     !S.poeSync ? null : h("section", { class: "panel" },
       h("h3", { text: "Account" }),
       S.me
@@ -59,11 +60,28 @@ export function renderSettings(root: HTMLElement): void {
       h("button", { text: "Show all explainers again", onclick: () => { resetExplainers(); toast("Explainers are back"); } })),
     h("section", { class: "panel" },
       h("h3", { text: "Data in this browser" }),
-      h("p", { class: "muted", text: "Your filters are saved in this browser. Clearing removes them here (filters saved to your account stay there)." }),
+      h("p", { class: "muted", text: "Your filters are saved in this browser. Clearing removes them here. Your publisher key stays (remove it on your publisher profile page)." }),
       h("button", { class: "danger", text: "Clear everything in this browser", onclick: () => {
         if (!confirm("Remove all your filters and settings from this browser?")) return;
-        Object.keys(localStorage).filter((k) => k.startsWith("poe2f.")).forEach((k) => localStorage.removeItem(k));
+        Object.keys(localStorage).filter((k) => k.startsWith("poe2f.") && k !== "poe2f.publisher").forEach((k) => localStorage.removeItem(k));
         location.reload();
       } })),
   ));
+}
+
+/** Publisher profile (made and managed on /publisher; the key is shared with the website). */
+function publisherPanel(): HTMLElement {
+  const p = savedPublisher();
+  return h("section", { class: "panel" },
+    h("h3", { text: "Publisher profile" }),
+    p
+      ? h("div", {},
+          h("p", {}, "Publishing as ", h("b", { text: `${p.publisher.displayName} #${p.publisher.tag}` }), p.backedUp ? "." : ". Your key isn't backed up yet: without it you can't update your filters later."),
+          h("div", { class: "row" },
+            h("a", { class: "btn", href: "/publisher", text: p.backedUp ? "Manage profile and key" : "Back up my key" }),
+            h("a", { class: "btn", href: `/p/${p.publisher.id}`, text: "My public page" })))
+      : h("div", {},
+          h("p", { class: "muted", text: "To share filters with everyone you need a publisher profile: a name, an avatar and a private key. No account, email or password." }),
+          h("div", { class: "row" },
+            h("a", { class: "btn", href: "/publisher", text: "Make a profile or use my key" }))));
 }

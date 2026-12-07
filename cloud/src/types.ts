@@ -36,6 +36,10 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** Cloudflare Turnstile secret. When set, new publishers and publishes need a passed check. */
+  TURNSTILE_SECRET?: string;
+  /** Turnstile site key (public, a var). Sent to pages through /api/features. */
+  TURNSTILE_SITE_KEY?: string;
   /** Filter files downloaded per Worker invocation (default 40; the free plan allows 50 subrequests). */
   RELEASE_FILES_PER_RUN?: string;
   /** Private beta testers: "name:<sha256 of code>,..." (made by `npm run tester-code`). */

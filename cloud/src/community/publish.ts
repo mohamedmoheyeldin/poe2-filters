@@ -88,7 +88,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   const now = nowSec(deps);
 
   const owner = await env.DB.prepare("SELECT account_name FROM users WHERE account_uuid = ?").bind(ownerUuid).first<{ account_name: string }>();
-  if (!owner) return fail(401, "unauthorized", "Sign in to publish");
+  if (!owner) return fail(401, "unauthorized", "Make a publisher profile to publish");
   const today = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM filter_versions v JOIN filters f ON f.id = v.filter_id WHERE f.owner_uuid = ? AND v.created_at > ?",
   ).bind(ownerUuid, now - 86400).first<{ n: number }>();
@@ -156,7 +156,8 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   }
   if (!input.confirmNear) {
     const rows = await env.DB.prepare(
-      `SELECT f.id, f.slug, f.name, f.block_hashes, u.account_name AS author FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
+      `SELECT f.id, f.slug, f.name, f.block_hashes, u.account_name || COALESCE(' #' || p.tag, '') AS author
+       FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid LEFT JOIN publishers p ON p.id = f.owner_uuid
        WHERE f.base_key = ? AND f.status = 'live' AND f.id != ? ORDER BY f.score DESC LIMIT 300`,
     ).bind(entry?.key ?? "scratch", existing?.id ?? "").all<{ id: string; slug: string; name: string; block_hashes: string; author: string }>();
     const similar = rows.results

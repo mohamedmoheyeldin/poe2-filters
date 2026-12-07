@@ -26,7 +26,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
-    else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env) }, 200, { "cache-control": "public, max-age=300" });
+    else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || null }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
@@ -53,7 +53,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     log("request_failed", { path, error: String(e) });
     res = apiError(500, "internal", "Something went wrong");
   }
-  const out = withSecurityHeaders(res, path.startsWith("/embed/"));
+  const out = withSecurityHeaders(res, path.startsWith("/embed/"), !!env.TURNSTILE_SITE_KEY);
   const isPublic = OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p));
   if (betaOn(env) && !isPublic) out.headers.set("x-robots-tag", "noindex, nofollow");
   return out;
@@ -75,7 +75,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];

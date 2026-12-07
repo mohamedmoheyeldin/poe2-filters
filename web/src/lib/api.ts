@@ -1,4 +1,5 @@
-/** Talking to the Worker API from the React pages: JSON, sign-in state, CSRF for changes. */
+/** Talking to the Worker API from the React pages: JSON, publisher key, sign-in state (parked), CSRF. */
+import { savedPublisher } from "./publisher";
 
 export interface Me {
   account_name: string;
@@ -19,11 +20,14 @@ export class ApiError extends Error {
 }
 
 /** Optional parts of the site, set on the server. poeSync: pathofexile.com sign-in (parked until GGG approves). */
-let featuresPromise: Promise<{ poeSync: boolean }> | null = null;
-export function getFeatures(): Promise<{ poeSync: boolean }> {
+/** turnstileSiteKey: Cloudflare Turnstile robot check (null when it isn't set up). */
+export interface Features { poeSync: boolean; turnstileSiteKey: string | null }
+let featuresPromise: Promise<Features> | null = null;
+export function getFeatures(): Promise<Features> {
+  const none: Features = { poeSync: false, turnstileSiteKey: null };
   featuresPromise ??= fetch("/api/features", { credentials: "same-origin" })
-    .then((r) => (r.ok ? (r.json() as Promise<{ poeSync: boolean }>) : { poeSync: false }))
-    .catch(() => ({ poeSync: false }));
+    .then((r) => (r.ok ? (r.json() as Promise<Features>) : none))
+    .catch(() => none);
   return featuresPromise;
 }
 
@@ -38,8 +42,11 @@ export function getMe(): Promise<Me | null> {
   return mePromise;
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, opts: { method?: string; body?: unknown; key?: string | null } = {}): Promise<T> {
   const headers: Record<string, string> = {};
+  // The publisher key goes with every API call from this site (it's what makes a filter "yours").
+  const key = opts.key === undefined ? savedPublisher()?.key : opts.key;
+  if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET") {
     const me = await getMe();

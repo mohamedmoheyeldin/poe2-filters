@@ -56,8 +56,8 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
   let body: Record<string, unknown> = {};
   if (req.method === "POST" || req.method === "PATCH") body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const path = url.pathname.slice("/api/admin".length);
-  const route = `${req.method} ${path.replace(/^\/sources\/[\w-]+/, "/sources/:id").replace(/^\/reports\/\d+/, "/reports/:id")}`;
-  const id = /^\/(?:sources|reports)\/([\w-]+)/.exec(path)?.[1] ?? "";
+  const route = `${req.method} ${path.replace(/^\/sources\/[\w-]+/, "/sources/:id").replace(/^\/reports\/\d+/, "/reports/:id").replace(/^\/filters\/flt_[a-z0-9]{10}$/, "/filters/:id")}`;
+  const id = /^\/(?:sources|reports|filters)\/([\w-]+)/.exec(path)?.[1] ?? "";
   const now = nowSec(deps);
 
   switch (route) {
@@ -73,7 +73,9 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
           downloads_today: await n("SELECT COUNT(*) AS n FROM download_days WHERE day = ?", day),
           ratings: await n("SELECT COUNT(*) AS n FROM ratings"),
           open_reports: await n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"),
-          accounts: await n("SELECT COUNT(*) AS n FROM users"),
+          publishers: await n("SELECT COUNT(*) AS n FROM publishers"),
+          hidden: await n("SELECT COUNT(*) AS n FROM filters WHERE status = 'hidden'"),
+          accounts: await n("SELECT COUNT(*) AS n FROM users WHERE status != 'publisher'"),
         },
         sources: (await env.DB.prepare("SELECT * FROM sources ORDER BY created_at").all<Source>()).results,
       });
@@ -137,6 +139,30 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
         ).results,
       });
     }
+    case "GET /filters": {
+      // Moderation list: newest first, or only hidden ones; search by name or author.
+      const where = [url.searchParams.get("status") === "hidden" ? "f.status = 'hidden'" : "f.status IN ('live', 'attention', 'hidden')"];
+      const args: unknown[] = [];
+      const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
+      if (q) { where.push("(f.name LIKE ? OR u.account_name LIKE ? OR f.id = ?)"); args.push(`%${q}%`, `%${q}%`, q); }
+      return json({
+        filters: (await env.DB.prepare(
+          `SELECT f.id, f.name, f.status, f.version, f.downloads, f.created_at, f.updated_at, u.account_name AS author, p.tag AS author_tag,
+                  (SELECT COUNT(*) FROM reports x WHERE x.filter_id = f.id AND x.status = 'open') AS open_reports
+           FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid LEFT JOIN publishers p ON p.id = f.owner_uuid
+           WHERE ${where.join(" AND ")} ORDER BY f.updated_at DESC LIMIT 100`,
+        ).bind(...args).all()).results,
+      });
+    }
+    case "POST /filters/:id": {
+      // Hide (off every list and page, reversible) or show again.
+      const status = body.status;
+      if (status !== "hidden" && status !== "live") return apiError(400, "invalid", "Status is hidden or live");
+      const r = await env.DB.prepare("UPDATE filters SET status = ? WHERE id = ? AND status IN ('live', 'attention', 'hidden')").bind(status, id).run();
+      if (!r.meta.changes) return apiError(404, "not_found", "No such filter (or it was removed by its author)");
+      log("admin_filter_status", { admin: name, filter: id, status });
+      return json({ ok: true });
+    }
     case "POST /reports/:id": {
       const action = body.action;
       const r = await env.DB.prepare("SELECT filter_id FROM reports WHERE id = ?").bind(Number(id)).first<{ filter_id: string }>();
@@ -149,7 +175,12 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
           env.DB.prepare("UPDATE filters SET status = 'removed' WHERE id = ?").bind(r.filter_id),
           env.DB.prepare("UPDATE reports SET status = 'actioned' WHERE filter_id = ? AND status = 'open'").bind(r.filter_id),
         ]);
-      } else return apiError(400, "invalid", "Action is dismiss or remove");
+      } else if (action === "hide") {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE filters SET status = 'hidden' WHERE id = ? AND status IN ('live', 'attention')").bind(r.filter_id),
+          env.DB.prepare("UPDATE reports SET status = 'actioned' WHERE filter_id = ? AND status = 'open'").bind(r.filter_id),
+        ]);
+      } else return apiError(400, "invalid", "Action is dismiss, hide or remove");
       log("admin_report", { admin: name, report: id, action: String(action) });
       return json({ ok: true });
     }

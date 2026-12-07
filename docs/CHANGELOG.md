@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (publishing)
+- **Publish filters without an account.** The first time you publish, pick a display name and an avatar: you get a private publisher key, saved in your browser. Back it up (download or copy); it's the only way to update or remove your filters. Use it in another browser with "Use a key I already have". Your filters show your name with a short tag, like Ziggy #4f2a, so nobody can pass as you.
+- **Your publisher page** (poe2filters.com/publisher): change your name or avatar, back up or replace your key, see and remove your filters, or delete your profile. Everyone has a public page listing their filters.
+- **Rate and report any filter**, no account needed (one rating per person; rate again to change it).
+- Open your own filter in the editor from its page, and Publish makes a new version of it.
+- Privacy policy and terms updated for publisher profiles.
+
 ## 2026-12-07 (later)
 - **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. NeverSink is credited at the end of the header, with his MIT licence notice, as his licence requires. NeverSink's own links (another tool, Patreon, Discord) are no longer in filters made here.
 - **One look everywhere.** The editor now has the same header, fonts, colours, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own "Page not found".

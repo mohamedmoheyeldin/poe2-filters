@@ -21,7 +21,7 @@ interface Import { at: number; result: string; version: string | null; detail: s
 const when = (t: number | null) => (t ? new Date(t * 1000).toLocaleString() : "never");
 const STAT_NAMES: Record<string, string> = {
   filters: "Community filters", attention: "Need their author's attention", versions: "Versions stored", downloads_today: "Downloads today",
-  ratings: "Ratings", open_reports: "Open reports", accounts: "Signed-in accounts",
+  ratings: "Ratings", open_reports: "Open reports", publishers: "Publishers", hidden: "Hidden filters", accounts: "Signed-in accounts (parked)",
 };
 const box = "flex flex-col gap-4 rounded-xl bg-primary p-5 ring-1 ring-secondary";
 const STATUS_TINT: Record<string, string> = { active: "text-success-primary", paused: "text-warning-primary", failed: "text-error-primary" };
@@ -109,7 +109,7 @@ function Reports() {
   const [list, setList] = useState<Report[] | null>(null);
   const load = useCallback(() => { api<{ reports: Report[] }>("/api/admin/reports?status=open").then((r) => setList(r.reports)).catch(() => setList([])); }, []);
   useEffect(load, [load]);
-  const act = async (id: number, action: "dismiss" | "remove") => {
+  const act = async (id: number, action: "dismiss" | "hide" | "remove") => {
     if (action === "remove" && !confirm("Take this filter down? Every open report about it is closed too.")) return;
     await api(`/api/admin/reports/${id}`, { method: "POST", body: { action } });
     load();
@@ -126,8 +126,48 @@ function Reports() {
           </div>
           <div className="flex gap-2">
             <Button size="sm" color="secondary" onClick={() => act(r.id, "dismiss")}>Dismiss</Button>
+            <Button size="sm" color="secondary" onClick={() => act(r.id, "hide")}>Hide</Button>
             <Button size="sm" color="primary-destructive" onClick={() => act(r.id, "remove")}>Take down</Button>
           </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+interface ModFilter { id: string; name: string; status: string; version: string; downloads: number; updated_at: number; author: string; author_tag: string | null; open_reports: number }
+
+/** Every published filter, newest first: hide one (reversible) or show it again. */
+function Moderation() {
+  const [q, setQ] = useState("");
+  const [onlyHidden, setOnlyHidden] = useState(false);
+  const [list, setList] = useState<ModFilter[] | null>(null);
+  const load = useCallback(() => {
+    api<{ filters: ModFilter[] }>(`/api/admin/filters?q=${encodeURIComponent(q)}${onlyHidden ? "&status=hidden" : ""}`).then((r) => setList(r.filters)).catch(() => setList([]));
+  }, [q, onlyHidden]);
+  useEffect(load, [load]);
+  const setStatus = async (id: string, status: "hidden" | "live") => {
+    await api(`/api/admin/filters/${id}`, { method: "POST", body: { status } });
+    load();
+  };
+  return (
+    <section className={box}>
+      <h3 className="text-lg font-semibold text-primary">Published filters</h3>
+      <p className="text-sm text-tertiary">Hidden filters disappear from lists, pages and downloads until shown again. Their author can still see them in their own list.</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-72"><Input label="Search name, author or id" value={q} onChange={setQ} /></div>
+        <Button size="sm" color={onlyHidden ? "primary" : "secondary"} onClick={() => setOnlyHidden(!onlyHidden)}>{onlyHidden ? "Showing hidden only" : "Show hidden only"}</Button>
+      </div>
+      {!list ? <p className="text-sm text-tertiary">Loading…</p> : !list.length ? <p className="text-sm text-tertiary">No filters.</p> : list.map((f) => (
+        <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-secondary pt-3">
+          <div>
+            <a className="font-medium text-brand-secondary underline" href={`/f/${f.id}`}>{f.name}</a>
+            <span className="text-sm text-tertiary"> · {f.author}{f.author_tag ? ` #${f.author_tag}` : ""} · v{f.version} · {f.downloads} downloads · {when(f.updated_at)}{f.open_reports ? ` · ${f.open_reports} open reports` : ""}</span>
+            {f.status === "hidden" && <span className="ml-2 text-sm font-semibold text-warning-primary">Hidden</span>}
+          </div>
+          {f.status === "hidden"
+            ? <Button size="sm" color="secondary" onClick={() => setStatus(f.id, "live")}>Show again</Button>
+            : <Button size="sm" color="secondary" onClick={() => setStatus(f.id, "hidden")}>Hide</Button>}
         </div>
       ))}
     </section>
@@ -157,6 +197,7 @@ export default function Admin() {
               </div>
             </section>
             <Reports />
+            <Moderation />
             {data.sources.map((s) => <SourceRow key={s.id} s={s} reload={load} />)}
             <AddSource reload={load} />
           </>

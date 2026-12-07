@@ -11,6 +11,7 @@ import { TextArea } from "@/components/base/textarea/textarea";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
+import { PublisherName } from "./publisher";
 
 /** Stars 1-5. Read-only shows the average; interactive lets a signed-in player rate. */
 export function RatingStars({ value, count, onRate, isDisabled, size = 16 }: { value: number | null; count?: number; onRate?: (n: number) => void; isDisabled?: boolean; size?: number }) {
@@ -122,6 +123,9 @@ export interface FilterCardData {
   name: string;
   description: string;
   author: string;
+  authorTag?: string | null;
+  authorAvatar?: string | null;
+  authorId?: string | null;
   classes: string[];
   ascendancies: string[];
   purpose: string[];
@@ -146,7 +150,7 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
           <a href={href} className="text-md font-semibold text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">{f.name}</a>
-          <p className="text-sm text-tertiary">by {f.author}</p>
+          <p className="text-sm text-tertiary">by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar }} size={20} /></p>
         </div>
         <p className="line-clamp-2 text-sm text-secondary">{f.description}</p>
         <div className="flex flex-wrap gap-1.5">
