@@ -3,6 +3,7 @@
  * each alert number (1-16) gets its own short synthesized chime: same number, same chime, every
  * time, on the website and in the app. Volume follows the filter's 0-300 scale. Browser only.
  */
+import { dropAlerts, DROP_SOUNDS_MAX, DROP_SOUND_GAP } from "./drop-sound";
 
 /** Chime recipe per alert id: notes (Hz), note length (s), waveform. */
 const CHIMES: Record<string, { notes: number[]; len: number; wave: OscillatorType }> = {
@@ -49,6 +50,15 @@ export function playAlert(id: string, volume = 300, master = 1): void {
     osc.start(t);
     osc.stop(t + chime.len * 1.7);
   });
+}
+
+export { dropAlerts, DROP_SOUNDS_MAX, DROP_SOUND_GAP };
+
+let dropTimers: ReturnType<typeof setTimeout>[] = [];
+/** Play a drop's alerts one after another. A newer drop cuts off the one before. */
+export function playDrop(looks: Parameters<typeof dropAlerts>[0]): void {
+  dropTimers.forEach(clearTimeout);
+  dropTimers = dropAlerts(looks).map((a, i) => setTimeout(() => playAlert(a.id, a.vol), i * DROP_SOUND_GAP));
 }
 
 export const ALERT_IDS = Object.keys(CHIMES);

@@ -9,7 +9,6 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { HIDDEN } from "../../filter/recipe";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
@@ -116,7 +115,6 @@ function lookPanel(): HTMLElement {
     t ? lookOptions() : h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." }));
 }
 
-const STRICT_WORDS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 
 export function renderThemes(root: HTMLElement): void {
   const g = S.doc.recipe.global ?? {};

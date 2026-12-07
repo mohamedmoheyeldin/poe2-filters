@@ -3,7 +3,7 @@
  * the LootPreview scene, with the same size, scene, background picker and label sizes everywhere.
  * Used by the home page, filter pages and publish page; the editor can use it too.
  */
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { RANDOM, SCENARIOS } from "@filter/loot";
 import type { Drop } from "@/lib/preview";
 import { LootPreview } from "./loot-preview";
@@ -90,6 +90,18 @@ export function DropChoice({ control }: { control: DropControl }) {
 
 /** Choice rows (in a box) above the preview scene; with drop, the loot row and New drop button too. */
 export function FilterPreview({ controls, drop, ...preview }: { controls?: ReactNode; drop?: DropControl } & ComponentProps<typeof LootPreview>) {
+  // New drop / Random loot: hear the alerts of the pile that was just rolled. Not on first load
+  // (browsers only allow sound after a press), and a touch later so the new items are in.
+  const seed = drop?.drop.seed;
+  const lastSeed = useRef(seed);
+  const items = useRef(preview.items);
+  items.current = preview.items;
+  useEffect(() => {
+    if (seed === lastSeed.current) return;
+    lastSeed.current = seed;
+    const t = setTimeout(() => void import("@filter/sound").then((m) => m.playDrop((items.current ?? []).map((i) => i.look))), 150);
+    return () => clearTimeout(t);
+  }, [seed]);
   if (drop) controls = <>{controls}<DropChoice control={drop} /></>;
   return (
     <div className="flex flex-col gap-4">

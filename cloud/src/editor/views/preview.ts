@@ -13,6 +13,7 @@ import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
 import { groundTexture } from "../../filter/ground";
 import { rollLoot } from "../../filter/loot";
+import { playDrop } from "../../filter/sound";
 import { ruleWords } from "../hovercard";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
@@ -261,6 +262,8 @@ function liveArea(): number {
 export function lookScene(reroll = false): HTMLElement {
   if (reroll) liveSeed = 1 + Math.floor(Math.random() * 1e6);
   const items = rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "area" });
+  // New drop: hear what this pile would sound like in game (nothing when the filter has sounds off).
+  if (reroll) playDrop(items.map((it) => evaluate(S.out.nodes, it).style));
   return lookEmbed.show(items, "Nothing drops here with this filter. Try New drop.");
 }
 

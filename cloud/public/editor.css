@@ -842,13 +842,14 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 /* Active filter card (top right of the header). */
 .ed .fcard { display: flex; flex-direction: column; gap: var(--p2-space-2); min-width: min(380px, 100%); padding: var(--p2-space-4) var(--p2-panel-pad);
   background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); }
-.ed .fcard-top { display: flex; align-items: center; justify-content: space-between; gap: var(--p2-space-3); }
+.ed .fcard { align-items: center; text-align: center; }
+.ed .fcard-top { display: flex; flex-direction: column; align-items: center; gap: var(--p2-space-1); }
 .ed .fcard-kicker { font: var(--p2-fw-heading) var(--p2-fs-kicker)/1 var(--p2-font-display); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; color: var(--p2-kicker); }
 .ed .fcard .link { font-size: var(--p2-fs-hint); }
-.ed .fcard-name { display: flex; align-items: center; gap: var(--p2-space-2); color: var(--p2-brand-text); }
+.ed .fcard-name { display: flex; align-items: center; justify-content: center; gap: var(--p2-space-2); color: var(--p2-brand-text); }
 .ed .fcard-name b { font: var(--p2-fw-heading) var(--p2-fs-h3)/var(--p2-lh-heading) var(--p2-font-display); letter-spacing: var(--p2-track-heading); color: var(--p2-text); overflow-wrap: anywhere; }
 .ed .fcard-meta { font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
-.ed .fcard-acts { display: flex; flex-wrap: wrap; gap: var(--p2-space-2); margin-top: var(--p2-space-2); }
+.ed .fcard-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--p2-space-2); margin-top: var(--p2-space-2); }
 .ed .fcard-acts button { min-height: var(--p2-control-h-sm); }
 
 /* Menus (Import, Export, Share): a popover list, each choice with one line on what it does. */
