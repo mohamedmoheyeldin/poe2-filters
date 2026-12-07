@@ -24,7 +24,7 @@ export function StrictnessSelector({ value, onChange }: { value: Strictness; onC
   return (
     <div role="radiogroup" aria-label="Strictness" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
       {STRICTNESS.map((s, i) => (
-        <button key={s} type="button" role="radio" aria-checked={s === value} className={tile(s === value)} onClick={() => onChange(s)}>
+        <button key={s} type="button" role="radio" aria-checked={s === value} aria-label={`${STRICTNESS_NAMES[s]}: ${STRICT_NOTES[s]}`} className={tile(s === value)} onClick={() => onChange(s)}>
           <span className="text-xs text-tertiary">Level {i}</span>
           <span className="text-sm font-semibold text-primary">{STRICTNESS_NAMES[s]}</span>
           <span className="text-xs text-tertiary">{STRICT_NOTES[s]}</span>
@@ -70,7 +70,7 @@ export function GameStagePicker({ value, onChange }: { value: string; onChange: 
   return (
     <div role="radiogroup" aria-label="Where are you in the game?" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {GAME_STAGES.map((s) => (
-        <button key={s.id} type="button" role="radio" aria-checked={s.id === value} className={cx(tile(s.id === value), "min-h-24")} onClick={() => onChange(s.id, s.strictness)}>
+        <button key={s.id} type="button" role="radio" aria-checked={s.id === value} aria-label={`${s.name}, ${s.level}: ${s.note}`} className={cx(tile(s.id === value), "min-h-24")} onClick={() => onChange(s.id, s.strictness)}>
           <span className="font-display text-md text-primary">{s.name}</span>
           <span className="text-xs text-tertiary">{s.level}</span>
           <span className="mt-auto text-xs text-secondary">{s.note}</span>

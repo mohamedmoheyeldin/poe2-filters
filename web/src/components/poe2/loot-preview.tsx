@@ -23,7 +23,8 @@ export function groundTexture(key: string): string {
   const g = BACKGROUNDS[key] ?? BACKGROUNDS.cave;
   const c = document.createElement("canvas");
   c.width = c.height = 256;
-  const x = c.getContext("2d")!;
+  const x = c.getContext("2d");
+  if (!x) return ""; // no canvas (old or locked-down browsers): plain colour background
   x.fillStyle = g.base;
   x.fillRect(0, 0, 256, 256);
   let seed = key.length * 977 + key.charCodeAt(0);
@@ -100,7 +101,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
           "relative flex flex-wrap content-start justify-center gap-x-3 gap-y-7 overflow-hidden rounded-lg border border-secondary bg-cover shadow-[inset_0_0_70px_rgba(0,0,0,.85)]",
           compact ? "min-h-28 px-4 pt-14 pb-4" : "min-h-80 px-8 pt-16 pb-8",
         )}
-        style={{ backgroundImage: tex ? `url(${tex})` : undefined }}
+        style={{ backgroundImage: tex ? `url(${tex})` : undefined, backgroundColor: (BACKGROUNDS[bg] ?? BACKGROUNDS.cave).base }}
         aria-busy={isLoading}
       >
         {isLoading && <p className="m-auto text-sm text-secondary">Loading the preview…</p>}
