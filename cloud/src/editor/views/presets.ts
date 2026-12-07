@@ -182,10 +182,18 @@ export function renderPresets(root: HTMLElement): void {
         rings: false,
       });
     })(),
-    medalRow("Filter style", styles.map((st) => {
-      const top = (styleSamples.get(`${level}|${st}`) ?? [])[2] ?? {}; // Regal Orb: the label that differs most between styles
-      return { name: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(), art: swatch(top), on: st === r.base.style, pick: () => change((x) => { x.base = { ...x.base, style: st }; }) };
-    })),
+    // Picture cards (design rules): a patch of ground with the style's own top labels, its name, one line.
+    h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } },
+      ...styles.map((st) => {
+        const samples = styleSamples.get(`${level}|${st}`) ?? [];
+        const on = st === r.base.style;
+        const name = STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase();
+        return h("button", { class: `style-pick${on ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(on), "aria-label": name }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
+          h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
+            ...STYLE_SAMPLES.slice(0, 3).map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.7 }))),
+          h("span", { class: "style-name", text: name }),
+          h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
+      })),
 
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
     h("div", { class: "panel custom-panel" },
@@ -295,22 +303,6 @@ function medalRow(label: string, items: { name: string; sub?: string; art: Eleme
         h("span", { class: `medal-name${it.on ? " on" : ""}`, text: it.name }),
         it.sub ? h("span", { class: "medal-sub", text: it.sub }) : null);
     }));
-}
-
-/** A style's top-tier colours as a small round swatch (background, border and text colour). */
-function swatch(s: Style): SVGSVGElement {
-  const NS = "http://www.w3.org/2000/svg";
-  const c = (v: RGBA | null | undefined, d: string) => (v ? `rgba(${v[0]},${v[1]},${v[2]},${(v[3] ?? 255) / 255})` : d);
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 40 40");
-  svg.setAttribute("width", "44");
-  svg.setAttribute("height", "44");
-  const r = document.createElementNS(NS, "rect");
-  Object.entries({ x: "6", y: "12", width: "28", height: "16", rx: "2", fill: c(s.bg, "#000"), stroke: c(s.border, "#555"), "stroke-width": "2" }).forEach(([k, v]) => r.setAttribute(k, v));
-  const t = document.createElementNS(NS, "rect");
-  Object.entries({ x: "11", y: "18.5", width: "18", height: "3", rx: "1.5", fill: c(s.text, "#c8c8c8") }).forEach(([k, v]) => t.setAttribute(k, v));
-  svg.append(r, t);
-  return svg;
 }
 
 /** One round medallion with a class symbol. */

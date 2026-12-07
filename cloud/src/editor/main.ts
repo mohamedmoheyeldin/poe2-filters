@@ -279,7 +279,7 @@ async function boot(): Promise<void> {
   } catch (e) {
     clear($("#view"), h("div", { class: "panel" },
       h("h2", { text: "The editor couldn't start" }),
-      h("p", { text: `${(e as Error).message}. Your filters are safe in this browser.` }),
+      h("p", { text: `${(e as Error).message.replace(/\.+$/, "")}. Your filters are safe in this browser.` }),
       h("button", { class: "primary", text: "Try again", onclick: () => location.reload() })));
   }
 }

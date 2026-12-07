@@ -1,18 +1,19 @@
 /* Dark, mobile-first, no third-party fonts or scripts. Same feel as the desktop app. */
 :root {
-  --bg: #0a0908;
-  --stone: #15120f;
-  --stone-2: #1d1914;
-  --line: #3b3226;
-  --gold: #c8a96a;
-  --gold-hi: #f0d79a;
-  --gold-dim: #6e5a38;
-  --text: #ddd3c1;
-  --muted: #b0a48f;
-  --red: #d0574a;
-  --green: #8fbf68;
-  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  --title: "Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  /* From the site's design tokens (/tokens.css). */
+  --bg: var(--p2-bg);
+  --stone: var(--p2-surface);
+  --stone-2: var(--p2-raised);
+  --line: var(--p2-line-strong);
+  --gold: var(--p2-brand-300);
+  --gold-hi: var(--p2-brand-200);
+  --gold-dim: var(--p2-brand-800);
+  --text: var(--p2-text-2);
+  --muted: var(--p2-text-3);
+  --red: var(--p2-error);
+  --green: var(--p2-success);
+  --serif: var(--p2-font-body);
+  --title: var(--p2-font-display);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -21,7 +22,7 @@ body {
   min-height: 100vh;
   background: radial-gradient(ellipse at 50% -10%, rgba(176, 110, 40, .16), transparent 55%), var(--bg);
   color: var(--text);
-  font: 17px/1.55 var(--serif);
+  font: var(--p2-fs-body)/var(--p2-lh-body) var(--serif);
 }
 a { color: var(--gold-hi); }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }

@@ -63,7 +63,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
   let body: Record<string, unknown> = {};
   if (req.method === "POST" || req.method === "PATCH") body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const path = url.pathname.slice("/api/admin".length);
-  const route = `${req.method} ${path.replace(/^\/sources\/[\w-]+/, "/sources/:id").replace(/^\/reports\/\d+/, "/reports/:id").replace(/^\/filters\/flt_[a-z0-9]{10}$/, "/filters/:id")}`;
+  const route = `${req.method} ${path.replace(/^\/sources\/[\w-]+/, "/sources/:id").replace(/^\/reports\/\d+/, "/reports/:id").replace(/^\/filters\/flt_[a-z0-9]{6,40}$/, "/filters/:id")}`;
   const id = /^\/(?:sources|reports|filters)\/([\w-]+)/.exec(path)?.[1] ?? "";
   const now = nowSec(deps);
 

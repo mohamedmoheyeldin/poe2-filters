@@ -83,7 +83,9 @@ export function summaryFromRecipe(baseText: string, r: Recipe): DiffLine[] {
     if (!rule.on) continue;
     const base = rule.conds.find((c) => c.startsWith("BaseType"));
     const what = base ? listOf(base).values.slice(0, 3).join(", ") : rule.conds.join("; ").slice(0, 80);
-    out.push({ area: "Custom rules", change: `${rule.action === "Hide" ? "Hides" : "Shows"} ${what || "items"}${rule.name ? ` (“${rule.name}”)` : ""}` });
+    // A named rule without a base type list reads better by its name than by its raw conditions.
+    const change = !base && rule.name ? rule.name : `${rule.action === "Hide" ? "Hides" : "Shows"} ${what || "items"}${rule.name ? ` (“${rule.name}”)` : ""}`;
+    out.push({ area: "Custom rules", change });
   }
   if (r.top?.trim()) out.push({ area: "Custom rules", change: "Hand-written rules at the top" });
   if (r.bottom?.trim()) out.push({ area: "Custom rules", change: "Hand-written rules at the bottom" });

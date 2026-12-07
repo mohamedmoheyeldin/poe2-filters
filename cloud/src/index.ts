@@ -81,7 +81,7 @@ const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publis
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
-  "/api/health", "/api/features", "/api/filter-changes", "/site.css", "/robots.txt",
+  "/api/health", "/api/features", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
   "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);
 

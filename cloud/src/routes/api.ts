@@ -463,7 +463,7 @@ async function communityAuth(req: Request, env: Env, deps: Deps): Promise<Auth |
 /** Publisher and community routes; null when the path is something else. */
 async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Promise<Response | null> {
   const route = `${req.method} ${url.pathname}`;
-  const act = /^\/api\/filters\/(flt_[a-z0-9]{10})(\/rate|\/report)?$/.exec(url.pathname);
+  const act = /^\/api\/filters\/(flt_[a-z0-9]{6,40})(\/rate|\/report)?$/.exec(url.pathname);
   const mineRoute = url.pathname === "/api/publish" || url.pathname === "/api/my-filters" || url.pathname.startsWith("/api/publishers/me");
   if (!(route === "POST /api/publishers" || mineRoute || (act && req.method !== "GET"))) return null;
 
