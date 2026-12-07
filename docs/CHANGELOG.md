@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: price rules and a shorter footer credit
+
+- Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's the price source prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.
+- Footer: "NeverSink's filters on this site are by NeverSink, used as-is. Everything else is made by poe2filters.com." The full credits stay on the Credits page and inside every filter file.
+
 ## 2026-12-07: 28 app-style looks and sound packs
 
 - 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.

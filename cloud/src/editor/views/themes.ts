@@ -9,7 +9,8 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { pricesLabel } from "../../filter/prices";
+import { exaltInDivine, PRICE_KINDS, PRICE_SUGGESTIONS, priceRuleCounts, pricesLabel, type PriceKind, type PriceRule } from "../../filter/prices";
+import { HIDDEN } from "../../filter/recipe";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
@@ -115,6 +116,47 @@ function lookPanel(): HTMLElement {
     t ? lookOptions() : h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." }));
 }
 
+const STRICT_WORDS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+
+function setPriceRule(kind: PriceKind, patch: PriceRule): void {
+  change((r) => {
+    const rules = { ...(r.priceRules ?? {}) };
+    const rule: PriceRule = { ...(rules[kind] ?? {}), ...patch };
+    for (const k of ["hide", "highlight"] as const) if (rule[k] === undefined || Number.isNaN(rule[k])) delete rule[k];
+    if (Object.keys(rule).length) rules[kind] = rule; else delete rules[kind];
+    if (Object.keys(rules).length) r.priceRules = rules; else delete r.priceRules;
+  });
+}
+
+/** Price rules: hide below / highlight from a price, per kind of priced item, in Exalted Orbs. */
+function priceRulesPanel(): HTMLElement {
+  const r = S.doc.recipe;
+  if (lookId(r.look) === NEVERSINK_LOOK) return h("div", { class: "panel" }, h("p", { class: "muted", text: "Price rules work with poe2filters.com's looks. Pick one of our looks to use them." }));
+  if (!S.prices || !exaltInDivine(S.prices)) return h("div", { class: "panel" }, h("p", { class: "muted", text: "Today's prices haven't loaded yet, so price rules can't be shown. Try again in a moment." }));
+  const rules = r.priceRules ?? {};
+  const counts = priceRuleCounts(S.baseNodes, S.prices, rules, HIDDEN);
+  const level = r.base.level;
+  const num = (kind: PriceKind, field: "hide" | "highlight", label: string) =>
+    h("label", { class: "oc-num" }, h("span", { class: "muted", text: label }),
+      h("input", { type: "number", min: "0", step: "any", placeholder: "off", value: rules[kind]?.[field] === undefined ? "" : String(rules[kind]![field]),
+        attrs: { "aria-label": `${label} (Exalted Orbs)` },
+        onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); setPriceRule(kind, { [field]: v === "" ? undefined : Math.max(0, Number(v)) }); } }),
+      h("span", { class: "muted", text: "ex" }));
+  return h("div", { class: "panel price-rules" },
+    h("p", { class: "muted", text: `Prices from the price source (${pricesLabel(S.prices)}), in Exalted Orbs. Items whose price isn't reliable (rarely traded) are left alone. Your own tier moves still win.` }),
+    h("div", { class: "look-opts" },
+      h("button", { class: "primary", text: `Use suggested for ${STRICT_WORDS[level] ?? "this strictness"}`, onclick: () => change((x) => { const s = PRICE_SUGGESTIONS[level] ?? {}; x.priceRules = Object.fromEntries(PRICE_KINDS.map((k) => [k.id, { ...s }])); }) }),
+      h("button", { text: "Clear all", onclick: () => change((x) => { delete x.priceRules; }) })),
+    ...PRICE_KINDS.map((k) => {
+      const c = counts[k.id];
+      return h("div", { class: "oc-row price-row" },
+        h("div", { class: "oc-text" }, h("b", { text: k.name }),
+          h("span", { class: "muted", text: c ? ` Hides ${c.hidden}, highlights ${c.highlighted} right now.` : rules[k.id] ? " Nothing to change at today's prices." : "" })),
+        num(k.id, "hide", "Hide below"),
+        num(k.id, "highlight", "Highlight from"));
+    }));
+}
+
 export function renderThemes(root: HTMLElement): void {
   const g = S.doc.recipe.global ?? {};
   const flag = (k: Flag) => !!g[k];
@@ -131,6 +173,8 @@ export function renderThemes(root: HTMLElement): void {
   clear(root, h("div", { class: "themes" },
     sectionTitle("Filter look", "Colours, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
     lookPanel(),
+    sectionTitle("Price rules", "Hide cheap items and make valuable ones stand out, by today's trade price. Leave a box empty to keep the filter's own choice."),
+    priceRulesPanel(),
     sectionTitle("Global one-click edits", "Quick edits for the whole filter. They're applied before your other changes, so your own looks still win. Click again to turn one off."),
     h("div", { class: "panel oc" },
       h("h3", { text: "Back to the game's defaults" }),
