@@ -10,9 +10,10 @@ import { log } from "./util/log";
 /** pathofexile.com sign-in and account sync (parked until GGG approves). */
 export const poeSyncOn = (env: Env) => env.FEATURE_POE_SYNC === "on";
 import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
-import { handleDownload } from "./routes/download";
+import { handleDownload, updatesInfo } from "./routes/download";
 import { downloadFilter } from "./community/routes";
 import { authenticate } from "./db/sessions";
+import { robots, sitemap, withPageMeta } from "./seo";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -26,10 +27,13 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
+    else if (path === "/api/updates" && req.method === "GET") res = await updatesInfo(env, deps);
     else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || null }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
+    else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
+    else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else if (REACT_ROUTES.test(path) && req.method === "GET") {
@@ -45,6 +49,8 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
         if (app.ok) res = new Response(app.body, { status: 404, headers: app.headers });
       }
     }
+    // Page title, description and share cards for crawlers and chat apps (cloud/src/seo.ts).
+    if (req.method === "GET" && res.status === 200) res = await withPageMeta(res, env, path, url.origin);
     if (typeof gate === "string") {
       res = new Response(res.body, res);
       res.headers.append("set-cookie", gate);
@@ -75,13 +81,13 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|design|design-system|desktop|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|guide|prices|campaign|design|design-system|desktop|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
-  "/api/health", "/api/features", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
+  "/api/health", "/api/features", "/api/updates", "/footer-updates.js", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
   "/desktop", "/console", "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);
 

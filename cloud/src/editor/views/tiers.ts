@@ -12,6 +12,8 @@ import { change, moveItem, niceTier, S } from "../state";
 import { explainer } from "../ui";
 import { withCard } from "../hovercard";
 import { showRuleOf } from "./output";
+import { dismissTierChanges, tierChanges, when } from "../tierchanges";
+import { itemLinks } from "../find";
 
 let pageId = "currency";
 let category = "";
@@ -68,6 +70,28 @@ function renderMods(root: HTMLElement, tabs: HTMLElement): void {
     explainer("tiers-mods", "Mods", "Each card is one kind of item. An identified item of that kind is highlighted when it has at least one of these mods (prefix or suffix names, as shown in game). Hover the label to see the rule; Ctrl+click it to see it in the Filter Output."),
     h("datalist", { id: "dl-mods" }, ...[...all].sort().map((m) => h("option", { value: m }))),
     cards.length ? h("div", { class: "mod-grid" }, ...cards) : h("p", { class: "muted", text: "This filter has no mod-based rules." })));
+}
+
+let changesOpen = false;
+
+/** Items that changed tier since the last visit (NeverSink updates and price moves). */
+function changesPanel(rerender: () => void): HTMLElement | null {
+  const c = tierChanges();
+  if (!c) return null;
+  const up = c.list.filter((x) => x.dir > 0).length;
+  const down = c.list.filter((x) => x.dir < 0).length;
+  const shown = changesOpen ? c.list : c.list.slice(0, 8);
+  return h("section", { class: "panel tier-changes" },
+    h("div", { class: "tc-head" },
+      h("h3", { text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }),
+      h("span", { class: "muted small", text: `${up} up · ${down} down · from NeverSink's updates and today's prices (your own moves aren't counted)` }),
+      h("button", { class: "link", text: "Dismiss", onclick: () => { dismissTierChanges(); rerender(); } })),
+    h("ul", { class: "tc-list" }, ...shown.map((x) => h("li", { class: x.dir > 0 ? "up" : x.dir < 0 ? "down" : "" },
+      h("span", { class: "tc-dir", "aria-label": x.dir > 0 ? "Up" : x.dir < 0 ? "Down" : "Moved", text: x.dir > 0 ? "▲" : x.dir < 0 ? "▼" : "↔" }),
+      h("button", { class: "link tc-item", text: x.item, title: "Open its tier list", onclick: () => { openTier(x.type); search = x.item; rerender(); } }),
+      h("span", { class: "muted", text: `${x.section}: ${x.from} → ${x.to}` }),
+      itemLinks(x.item)))),
+    c.list.length > 8 ? h("button", { class: "link", text: changesOpen ? "Show fewer" : `Show all ${c.list.length}`, onclick: () => { changesOpen = !changesOpen; rerender(); } }) : null);
 }
 
 export function renderTiers(root: HTMLElement): void {
@@ -148,6 +172,7 @@ export function renderTiers(root: HTMLElement): void {
   };
 
   clear(root, h("div", { class: "tiers" },
+    changesPanel(() => renderTiers(root)),
     h("div", { class: "page-intro" },
       h("p", { text: "Drag & drop items to the tier you want. Items keep the tier you give them when NeverSink updates; ↺ puts one back. Ctrl+click an item to see its rule." }),
       h("div", { class: "intro-btns" },

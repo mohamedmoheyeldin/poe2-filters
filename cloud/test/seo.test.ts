@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { syncListed } from "../src/community/listed";
+import { latestCatalog } from "../src/github/release";
+import { MINI } from "./fixtures/mini-filter";
+import { release, request, world } from "./helpers";
+
+describe("search and sharing", () => {
+  it("robots.txt is closed during the beta and points to the sitemap after", async () => {
+    const closed = await world({ BETA_GATE: "on" } as never);
+    expect(await (await request(closed, "/robots.txt")).text()).toContain("Disallow: /\n");
+    const w = await world();
+    const txt = await (await request(w, "/robots.txt")).text();
+    expect(txt).toContain("Sitemap: https://poe2fu.test/sitemap.xml");
+    expect(txt).toContain("Disallow: /api/");
+  });
+
+  it("the sitemap lists the public pages and every live filter", async () => {
+    const w = await world();
+    await release(w, "a".repeat(40), "0.10.4");
+    for (const e of (await latestCatalog(w.env))!.entries) await w.env.FILTERS.put(e.r2_key, MINI);
+    await syncListed(w.env, w.deps);
+    const res = await request(w, "/sitemap.xml");
+    expect(res.headers.get("content-type")).toContain("application/xml");
+    const xml = await res.text();
+    expect(xml).toContain("<loc>https://poe2fu.test/guide</loc>");
+    expect(xml).toContain("<loc>https://poe2fu.test/prices</loc>");
+    expect(xml).not.toContain("/admin");
+    const row = await w.env.DB.prepare("SELECT slug, id FROM filters WHERE status = 'live' LIMIT 1").first<{ slug: string; id: string }>();
+    expect(xml).toContain(`/f/${encodeURIComponent(row!.id)}</loc>`);
+  });
+
+  it("pages get their own title, description and share card", async () => {
+    const w = await world();
+    const html = await (await request(w, "/", { headers: { accept: "text/html" } })).text();
+    expect(html).toContain('property="og:image" content="https://poe2fu.test/img/share-card.png"');
+    expect(html).toContain('<link rel="canonical" href="https://poe2fu.test/">');
+    expect(html).toContain('"@type":"WebSite"');
+    expect(html.match(/<meta name="description"/g)).toHaveLength(1);
+  });
+
+  it("a filter page's card names the filter", async () => {
+    const w = await world();
+    await release(w, "a".repeat(40), "0.10.4");
+    for (const e of (await latestCatalog(w.env))!.entries) await w.env.FILTERS.put(e.r2_key, MINI);
+    await syncListed(w.env, w.deps);
+    const row = await w.env.DB.prepare("SELECT id, name FROM filters WHERE status = 'live' LIMIT 1").first<{ id: string; name: string }>();
+    const { pageMeta, headTags } = await import("../src/seo");
+    const meta = (await pageMeta(w.env, `/f/${row!.id}`))!;
+    expect(meta.title).toContain(row!.name);
+    const tags = headTags(w.env, meta);
+    expect(tags).toContain('og:type" content="article"');
+    expect(tags).toContain('"@type":"CreativeWork"');
+    expect(await pageMeta(w.env, "/f/does-not-exist")).toBeNull();
+    expect((await pageMeta(w.env, "/admin"))!.noindex).toBe(true);
+  });
+});
