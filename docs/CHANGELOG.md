@@ -2,6 +2,20 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: a guide for every platform, and prices where they're used
+
+- The Guide's install steps now have a tab for each platform: Windows PC, Mac, Linux and Steam Deck, and PlayStation and Xbox, each with three numbered steps, the exact folder, and a Terminal command that finds it. The page opens on the tab for the device you're using.
+- The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
+- The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses NeverSink's own tiers).
+
+## 2026-12-07: ready for PoE2 1.0, and prices you can trust
+
+- PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once NeverSink's 1.0 filter has them.
+- Prices follow the new league (Conquerors of Wraeclast) by themselves, with its Hardcore version. Last league's prices are dropped the moment the league changes, and filters keep NeverSink's tiers until the new league has enough trade.
+- More prices from the price source: uncut gems, lineage support gems, idols and every kind of unique.
+- Safer prices: the price source is retried when it hiccups, broken or half-empty answers are refused, a wild jump on thin trade keeps the last good price, and rarely traded items say their price is rough. Prices older than a day and a half aren't used at all.
+- Every place that shows prices now says how fresh they are ("updated 12 min ago"), and warns when the price source hasn't answered for a while.
+
 ## 2026-12-07: "Original filter by NeverSink, customized with poe2filters.com"
 
 - Filters built on NeverSink's own look now say so at the top of the file: "Original filter by NeverSink, customized with poe2filters.com". The header lists the ORIGINAL (NeverSink's filter and version, MIT) and who CUSTOMIZED it.

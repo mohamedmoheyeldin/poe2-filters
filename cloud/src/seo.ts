@@ -38,12 +38,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   },
   "/guide": {
     title: `How to install a Path of Exile 2 loot filter, and which strictness to pick - ${SITE_NAME}`,
-    description: "Install a PoE2 loot filter in two minutes, pick the right strictness for your wealth, show hidden loot, and keep your filter up to date. Plain steps and answers.",
-    priority: 0.8,
-  },
-  "/prices": {
-    title: `Path of Exile 2 currency prices today - ${SITE_NAME}`,
-    description: "Today's PoE2 currency, rune, essence and fragment prices in Divine Orbs, from the price source, with two weeks of history and what changed loot filter tier today.",
+    description: "Install a PoE2 loot filter on Windows, Mac, Linux, Steam Deck, PlayStation or Xbox, pick the right strictness for your wealth, and keep your filter up to date. Plain steps and answers.",
     priority: 0.8,
   },
   "/campaign": {

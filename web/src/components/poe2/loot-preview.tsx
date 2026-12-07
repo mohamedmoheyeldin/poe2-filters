@@ -63,18 +63,19 @@ const OPTS = "poe2f.preview.options";
 
 // ---------- prices: today's the price source values and the last days' history, loaded once per page ----------
 
-interface PriceData { items: Record<string, { div: number; vol: number }>; history: Record<string, number[]> }
+interface PriceData { at: number; items: Record<string, { div: number; vol: number; low?: boolean }>; history: Record<string, number[]> }
 let pricesOnce: Promise<PriceData | null> | null = null;
 function loadPrices(): Promise<PriceData | null> {
   pricesOnce ??= (async () => {
     const get = (u: string) => fetch(u, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [now, hist] = await Promise.all([get("/api/prices"), get("/api/prices/history")]);
-    if (!now?.items) return null;
+    // Prices older than a day and a half aren't shown at all (better none than wrong ones).
+    if (!now?.items || typeof now.at !== "number" || Date.now() / 1000 - now.at > 36 * 3600) return null;
     // History: { days: [{ day, items: { name: div } }] }, oldest first. Missing until the server has it.
     const history: Record<string, number[]> = {};
     const days: { items?: Record<string, number> }[] = Array.isArray(hist?.days) ? hist.days.slice(-14) : [];
     for (const d of days) for (const [name, v] of Object.entries(d.items ?? {})) if (typeof v === "number") (history[name] ??= []).push(v);
-    return { items: now.items, history };
+    return { at: now.at, items: now.items, history };
   })();
   return pricesOnce;
 }
@@ -370,7 +371,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     if (!p || !(p.div > 0)) return undefined;
     const ex = prices!.items["Exalted Orb"]?.div;
     const trend = prices!.history[name];
-    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined };
+    return { div: p.div, exPerDiv: ex && ex > 0 ? 1 / ex : undefined, trend: trend && trend.length > 2 ? trend : undefined, at: prices!.at, low: !!p.low };
   };
   const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
@@ -461,6 +462,11 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed]);
   const player = playerAt(W, H);
+  // Each label glows in its own border colour (text colour if it has no border), like the game's lit labels.
+  const glowOf = (p: Placed, a: number) => {
+    const c = p.look.border ?? p.look.text;
+    return c ? `rgba(${c[0]},${c[1]},${c[2]},${a})` : `rgba(230,220,200,${a * 0.7})`;
+  };
   // Label glow: labels light up the closer the mouse is, like the game's proximity glow.
   const nearness = (p: Placed) => {
     if (!mouse || !opt.glow) return 0;
@@ -530,7 +536,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             key={p.it.key}
             ref={(el) => { if (el) labelEls.current.set(p.it.key, el); else labelEls.current.delete(p.it.key); }}
             className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", opt.glow && "lp2-glow", nearness(p) > 0 && "lp2-near")}
-            style={{ left: p.x, top: p.y, zIndex: hovered === p.it.key ? 40 : undefined, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.95)` : "rgba(230,220,200,.7)" } as CSSProperties}
+            style={{ left: p.x, top: p.y, zIndex: hovered === p.it.key ? 40 : undefined, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: glowOf(p, .95), ["--glow-soft" as string]: glowOf(p, .55) } as CSSProperties}
             onMouseEnter={() => {
               setHovered(p.it.key);
               if (opt.sound && p.look.sound && !p.look.hide) void import("@filter/sound").then((m) => m.playAlert(p.look.sound!.id, p.look.sound!.vol));
@@ -617,7 +623,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
             {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
             {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
-            {chip("Label glow", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "Labels near the mouse light up, like in game")}
+            {chip("Label glow", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "Labels glow in their own colour, and light up more as the mouse gets close, like in game")}
           </div>
         </div>
       )}

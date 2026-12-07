@@ -76,6 +76,26 @@ describe("filters the site lists itself", () => {
     expect(dark.items.every((f: any) => f.baseKey.endsWith("|DARKMODE"))).toBe(true);
     const every = await j(await request(w, "/api/filters?class=Any&source=poe2filters"));
     expect(every.items.every((f: any) => f.classes.includes("Any"))).toBe(true);
+    // Search facets: look, mood, loudness, economy, popularity.
+    const pick = list.items.find((f: any) => f.look && f.look !== "neversink");
+    expect(pick).toBeTruthy();
+    const byLook = await j(await request(w, `/api/filters?look=${pick.look}`));
+    expect(byLook.items.length).toBeGreaterThan(0);
+    expect(byLook.items.every((f: any) => f.look === pick.look)).toBe(true);
+    const { TEMPLATES } = await import("../src/filter/template");
+    const darkLooks = TEMPLATES.filter((t) => t.family === "dark" || t.tags.includes("dark")).map((t) => t.id);
+    const moody = await j(await request(w, "/api/filters?mood=dark&source=poe2filters"));
+    expect(moody.items.every((f: any) => darkLooks.includes(f.look))).toBe(true);
+    const quiet = await j(await request(w, "/api/filters?loudness=quiet&source=poe2filters"));
+    expect(quiet.items.every((f: any) => f.loudness === "quiet")).toBe(true);
+    const nsLook = await j(await request(w, "/api/filters?look=neversink"));
+    expect(nsLook.items.every((f: any) => f.source === "neversink")).toBe(true);
+    const live = await j(await request(w, "/api/filters?economy=live&source=neversink"));
+    expect(live.items).toEqual([]);
+    const popular = await j(await request(w, "/api/filters?minDownloads=1"));
+    expect(popular.items).toEqual([]);
+    const fresh = await j(await request(w, "/api/filters?updatedWithin=7&source=poe2filters"));
+    expect(fresh.items.length).toBeGreaterThan(0);
     // Drawn with the site's own look: our header, our credits, no NeverSink style tags.
     const built = list.items[0];
     const text = await (await request(w, `/api/filters/${built.id}/text`)).text();

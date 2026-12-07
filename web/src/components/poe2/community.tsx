@@ -9,6 +9,7 @@ import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
+import { templateById } from "@filter/template";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
 import { PublisherName } from "./publisher";
@@ -140,6 +141,9 @@ export interface FilterCardData {
   source?: "community" | "neversink" | "poe2filters";
   /** NeverSink rows: "3-STRICT|NORMAL" (strictness | colour style). */
   baseKey?: string;
+  /** The look it's drawn with (a template id, or "neversink"), and how loud it is. */
+  look?: string | null;
+  loudness?: string | null;
   /** A few labels to preview (computed by the page from the filter's looks). */
   preview?: { text: string; look: Style }[];
 }
@@ -207,6 +211,14 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
             ? f.ascendancies.slice(0, 2).map((a) => <TagLink key={a} q={{ ascendancy: a }} color="brand" title={`Filters for ${a}`}>{a}</TagLink>)
             : f.classes.slice(0, 2).map((c) => <TagLink key={c} q={{ class: c }} color="brand" title={c === "Any" ? "Filters for every class" : `Filters for ${c}`}>{c === "Any" ? "All classes" : c}</TagLink>)}
           {f.purpose.slice(0, 2).map((p) => <TagLink key={p} q={{ purpose: p }} title={`Filters for ${PURPOSES[p] ?? p}`}>{PURPOSES[p] ?? p}</TagLink>)}
+          {f.look && f.look !== "neversink" && templateById(f.look) && (
+            <TagLink q={{ look: f.look }} title="Every filter in this look">
+              <span className="inline-flex items-center gap-1">
+                <span className="inline-flex overflow-hidden rounded-sm" aria-hidden>{templateById(f.look)!.swatch.slice(0, 3).map((c, i) => <i key={i} className="block size-2.5" style={{ background: c }} />)}</span>
+                {templateById(f.look)!.name}
+              </span>
+            </TagLink>
+          )}
           <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
           {f.source === "neversink" && styleOf(f.baseKey) && (
             <TagLink q={{ source: "neversink", strictness: f.strictness }} title="NeverSink's other colour styles at this strictness">
