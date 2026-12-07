@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: 25 poe2filters.com looks, first in the editor
+
+- The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. NeverSink's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.
+- 18 new looks: Obsidian Edge, Abyssal Tide, Gravelight, Royal Court, Solar Crown, Parchment (our only light look), Petalfall, Neon Rift, Toxic Bloom, Stormcall, Desert Saffron, Harvest Moon, Clear Sight Blue-Yellow (tritanopia), Monochrome, Big Print, Moonlit Hush, Warhorn and Broadcast.
+- Every label in every look passes the 4.5:1 text contrast check (WCAG AA) against its own background.
+- 140 ready-made filters: each new look at Regular, Strict and Very Strict.
+
 ## 2026-12-07: live currency prices
 
 - Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from the price source (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only NeverSink's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.

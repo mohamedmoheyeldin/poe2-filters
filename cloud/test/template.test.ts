@@ -6,7 +6,7 @@ import { validate } from "../src/filter/validate";
 import { detectBase, diffToRecipe } from "../src/filter/diff";
 import { detectLook, sectionOf } from "../src/filter/layout";
 import { summaryFromRecipe } from "../src/filter/summary";
-import { groupOf, lookFor, rankOf, TEMPLATES } from "../src/filter/template";
+import { beamName, contrast, FAMILIES, GROUP_SHAPE, groupOf, lookFor, rankOf, TEMPLATES, type Group, type Rank } from "../src/filter/template";
 import { MINI } from "./fixtures/mini-filter";
 
 const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
@@ -53,6 +53,48 @@ describe("poe2filters.com looks", () => {
       seen.add(JSON.stringify(readStyle(blockOf(out, "s"))));
     }
     expect(seen.size).toBe(TEMPLATES.length);
+  });
+
+  it("are many, each in a family, with unique ids and names", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(25);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
+    expect(new Set(TEMPLATES.map((t) => t.name)).size).toBe(TEMPLATES.length);
+    const fams = new Set<string>(FAMILIES.map((f) => f.id));
+    for (const t of TEMPLATES) expect(fams.has(t.family), t.id).toBe(true);
+    for (const f of FAMILIES) expect(TEMPLATES.some((t) => t.family === f.id), f.id).toBe(true);
+  });
+
+  it("keep every label's text readable: at least 4.5:1 against its label on a dark ground", () => {
+    const bad: string[] = [];
+    for (const t of TEMPLATES) {
+      for (const g of Object.keys(GROUP_SHAPE) as Group[]) {
+        for (const r of ["S", "A", "B", "C", "D", "E"] as Rank[]) {
+          const s = lookFor(t, g, r);
+          const a = s.bg![3] / 255;
+          const bg = [0, 1, 2].map((i) => Math.round(s.bg![i] * a + 30 * (1 - a))).concat(255) as [number, number, number, number];
+          const cr = contrast(s.text!, bg);
+          if (cr < 4.45) bad.push(`${t.id} ${g} ${r} ${cr.toFixed(2)}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("Parchment has light, solid labels with dark text", () => {
+    const p = TEMPLATES.find((t) => t.id === "parchment")!;
+    const c = lookFor(p, "currency", "C");
+    expect(c.bg![3]).toBe(255);
+    expect(c.bg![0] + c.bg![1] + c.bg![2]).toBeGreaterThan(500);
+    expect(c.text![0] + c.text![1] + c.text![2]).toBeLessThan(300);
+  });
+
+  it("pick the nearest beam colour name", () => {
+    expect(beamName([255, 40, 40])).toBe("Red");
+    expect(beamName([255, 170, 0])).toBe("Orange");
+    expect(beamName([60, 230, 255])).toBe("Cyan");
+    expect(beamName([250, 250, 255])).toBe("White");
+    expect(beamName([120, 120, 120])).toBe("Grey");
+    expect(beamName([255, 60, 200])).toBe("Pink");
   });
 
   it("quiet, loud and minimal options change sounds and beams", () => {

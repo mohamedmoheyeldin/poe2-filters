@@ -66,7 +66,7 @@ const lookName = (id: string) => TEMPLATES.find((t) => t.id === id)!.name;
 const lookTag = (id: string) => slugPart(lookName(id)).replace(/-/g, " ");
 const levelName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level]];
 /** Extra build tags per look, so lists can filter by kind of look. */
-const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "colour-blind", "high-contrast"].includes(t))];
+const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "colour-blind", "high-contrast", "monochrome", "large labels", "streaming", "light"].includes(t))];
 
 /** The look each class and ascendancy filter is drawn with (just a matching mood). */
 const CLASS_LOOK: Record<string, string> = { Warrior: "ember", Mercenary: "frost", Ranger: "verdant", Huntress: "bloodmoon", Monk: "arcane", Witch: "ember", Sorceress: "frost", Druid: "verdant" };
@@ -89,12 +89,16 @@ const LEVEL_WORDS = [
   "for the very end: almost everything is hidden",
 ];
 
+const FIRST_LOOKS = ["arcane", "frost", "verdant", "clear", "ashen", "bloodmoon"];
+
 export function starters(): Starter[] {
   const out: Starter[] = [];
 
   // 1. Every look at every common strictness.
   for (const t of TEMPLATES) {
-    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+    // The signature look at every strictness, the first looks at the five common ones, newer
+    // looks at the three most players use (campaign, maps, late maps).
+    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : [1, 3, 4];
     for (const level of levels) {
       out.push({
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
@@ -333,7 +337,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
     stmts.push(env.DB.prepare("INSERT OR IGNORE INTO filter_versions (filter_id, version, content_hash, changelog, base_version, created_at) VALUES (?, ?, '', ?, ?, ?)")
       .bind(id, version, "NeverSink's release, unchanged.", sha7, now));
   }
-  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'neversink' AND status = 'live' AND id NOT IN (${keep.map(() => "?").join(",") || "''"})`).bind(...keep));
+  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'neversink' AND status = 'live' AND id NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(keep)));
 
   // The site's own filters: added as 'pending' and built by the usual rebase. When a recipe here
   // changes, the filter is rebuilt (base_version cleared); ones taken out of the list are retired.
@@ -356,7 +360,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
     ));
   }
   const ids = list.map((s) => s.id);
-  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'poe2filters' AND status != 'removed' AND id NOT IN (${ids.map(() => "?").join(",")})`).bind(...ids));
+  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'poe2filters' AND status != 'removed' AND id NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)));
   const res = await env.DB.batch(stmts);
   const changed = res.reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
   // New starters are built right away (queued: applying a recipe is real work).
