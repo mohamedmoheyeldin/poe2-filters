@@ -6,6 +6,8 @@
 import { brandHeader, type FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
+import { credits, layoutBody, originalHeader } from "./layout";
+import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
 
 export interface CustomRule {
   id: string;
@@ -41,6 +43,12 @@ export interface Recipe {
   meta?: FilterMeta;
   /** Global one-click edits (Themes tab). Applied before every other change, so those win. */
   global?: GlobalEdits;
+  /**
+   * The look the filter is drawn with: one of poe2filters.com's own templates (template.ts, the
+   * default when this is missing) or { id: "neversink" } for NeverSink's original look. Applied
+   * first, so every other change wins over it.
+   */
+  look?: LookOptions;
 }
 
 /** Whole-filter edits, like another tool's "Global One-Click Edits". */
@@ -320,6 +328,7 @@ const freeText = (t: string | undefined, title: string): Node[] =>
 export function applyRecipe(base: string, recipe: Recipe, name?: string): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
+  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -332,6 +341,25 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string): { text
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
   return { text: serialize(nodes), report };
+}
+
+/** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport): { text: string; report: ApplyReport } {
+  applyTemplate(parsed, recipe.look);
+  const { body, sections, header } = layoutBody(parsed);
+  let nodes = body;
+  applyGlobal(nodes, recipe.global);
+  nodes = applyTiers(nodes, recipe.tiers, report);
+  applyMods(nodes, recipe.mods, report);
+  applyStyles(nodes, recipe.styles, report);
+  if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
+  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections };
+  const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules)];
+  const bottom = freeText(recipe.bottom, "Your rules (bottom)");
+  const out: Node[] = [...originalHeader(info), ...top, ...(top.length ? [{ kind: "raw", text: "" } as Node] : []), ...nodes];
+  if (bottom.length) out.push({ kind: "raw", text: "" }, ...bottom);
+  out.push(...credits(info));
+  return { text: serialize(out) + "\n", report };
 }
 
 /** Stable short hash of a recipe (decides whether a custom filter needs uploading again). */
@@ -373,6 +401,14 @@ export function recipeProblem(r: unknown): string | null {
       else if (k === "sizeShift" || k === "sizeMin" || k === "bgOpacity") { if (typeof v !== "number" || !Number.isFinite(v)) return `Global edit ${k} must be a number`; }
       else return `Unknown global edit ${k}`;
     }
+  }
+  if (x.look !== undefined) {
+    if (!x.look || typeof x.look !== "object") return "Bad look";
+    const id = x.look.id;
+    if (id !== undefined && id !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === id)) return "Unknown look";
+    if (x.look.sounds !== undefined && !["quiet", "normal", "loud"].includes(x.look.sounds)) return "Sounds must be quiet, normal or loud";
+    if (x.look.minimal !== undefined && typeof x.look.minimal !== "boolean") return "Minimal must be on or off";
+    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal"].includes(k)) return `Unknown look option ${k}`;
   }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";

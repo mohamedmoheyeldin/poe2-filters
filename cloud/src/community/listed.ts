@@ -12,7 +12,8 @@ import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
 import { latestCatalog } from "../github/release";
-import { CLASS_NAMES, CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { TEMPLATES, type LookOptions } from "../filter/template";
 import { makeSlug, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
@@ -22,7 +23,7 @@ export const SITE_OWNER = "src_poe2filters";
 /** Same default as the publish form. */
 const GAME_VERSION = "0.5";
 
-const list = (a: string[]) => `,${a.join(",")},`;
+const list_ = (a: string[]) => `,${a.join(",")},`;
 const idPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export const neverSinkId = (key: string) => `flt_ns${idPart(key)}`;
 
@@ -39,109 +40,235 @@ function neverSinkRow(e: CatalogEntry) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Starter filters. Every description says plainly what the filter changes; nothing is invented.
+// The site's own filters ("Made by PoE2 Filters"). Every one is drawn with an original
+// poe2filters.com look (filter/template.ts); the item tiers under it are NeverSink's, at the
+// strictness named, re-applied on every NeverSink release. Every description says plainly what the
+// filter changes; nothing is invented. Ids are stable: changing a recipe here rebuilds that filter.
 
 export interface Starter {
   id: string;
-  fields: Omit<PublishFields, "ascendancies" | "buildTags" | "gameVersion" | "changelog"> & { buildTags?: string[] };
+  fields: Omit<PublishFields, "ascendancies" | "buildTags" | "gameVersion" | "changelog"> & { buildTags?: string[]; ascendancies?: string[] };
   recipe: Recipe;
 }
 
 const GOLD: RGBA = [232, 194, 122, 255];
 const WHITE: RGBA = [255, 255, 255, 255];
 const rule = (id: string, name: string, action: "Show" | "Hide", conds: string[], style: CustomRule["style"] = {}): CustomRule => ({ id, on: true, name, action, conds, style, cont: false });
-const recipeWith = (level: number, style: string, edit: (r: Recipe) => void = () => {}): Recipe => {
-  const r: Recipe = { v: 1, base: { level, style } };
+const recipeWith = (level: number, look: LookOptions, edit: (r: Recipe) => void = () => {}): Recipe => {
+  const r: Recipe = { v: 1, base: { level, style: "NORMAL" }, look };
   edit(r);
   return r;
 };
 const ARMOUR = ["Body Armours", "Helmets", "Gloves", "Boots"];
 const JEWELLERY = ["Rings", "Amulets", "Belts"];
 const q = (xs: string[]) => xs.map((x) => `"${x}"`).join(" ");
+const lookName = (id: string) => TEMPLATES.find((t) => t.id === id)!.name;
+const lookTag = (id: string) => slugPart(lookName(id)).replace(/-/g, " ");
+const levelName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level]];
+/** Extra build tags per look, so lists can filter by kind of look. */
+const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "colour-blind", "high-contrast"].includes(t))];
+
+/** The look each class and ascendancy filter is drawn with (just a matching mood). */
+const CLASS_LOOK: Record<string, string> = { Warrior: "ember", Mercenary: "frost", Ranger: "verdant", Huntress: "bloodmoon", Monk: "arcane", Witch: "ember", Sorceress: "frost", Druid: "verdant" };
+const ASC_LOOK: Record<string, string> = {
+  Titan: "verdant", Warbringer: "bloodmoon", "Smith of Kitava": "ember", Witchhunter: "frost", "Gemling Legionnaire": "arcane", Tactician: "ashen",
+  Deadeye: "frost", Pathfinder: "verdant", Amazon: "verdant", Ritualist: "bloodmoon", Invoker: "frost", "Acolyte of Chayula": "arcane",
+  Infernalist: "ember", "Blood Mage": "bloodmoon", Lich: "arcane", Stormweaver: "frost", Chronomancer: "arcane", "Disciple of Varashta": "ashen",
+  Oracle: "arcane", Shaman: "verdant",
+};
+
+/** What each strictness level is for. */
+const LEVEL_PURPOSE: string[][] = [["leveling"], ["leveling", "mapping"], ["leveling", "mapping"], ["mapping", "endgame"], ["endgame", "farming"], ["endgame", "bossing"], ["endgame", "farming"]];
+const LEVEL_WORDS = [
+  "shows almost everything: good for the first days of a league",
+  "for the campaign: shows plenty, hides the junk",
+  "for late campaign and early maps: a little stricter than Regular",
+  "for maps: hides most normal and magic gear",
+  "for late maps: only drops with real value show",
+  "for juiced maps and bossing: only the very best shows",
+  "for the very end: almost everything is hidden",
+];
 
 export function starters(): Starter[] {
   const out: Starter[] = [];
+
+  // 1. Every look at every common strictness.
+  for (const t of TEMPLATES) {
+    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+    for (const level of levels) {
+      out.push({
+        id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
+        fields: {
+          name: `${t.name} ${levelName(level)}`,
+          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. Item tiers from NeverSink's filter at that strictness, kept up to date automatically.`,
+          purpose: LEVEL_PURPOSE[level], classes: ["Any"], strictness: STRICTNESS[level], buildTags: lookTags(t.id),
+        },
+        recipe: recipeWith(level, { id: t.id }),
+      });
+    }
+  }
+
+  // 2. Every class: a campaign filter and a mapping filter.
   for (const c of CLASS_NAMES) {
     const weapons = CLASS_WEAPONS[c] ?? [];
+    const look = CLASS_LOOK[c] ?? "ember";
     out.push({
       id: `flt_p2f${idPart(c)}campaign`,
       fields: {
-        name: `${c} Campaign Starter`,
-        description: `NeverSink's Regular filter for levelling a ${c}. Until area level 65, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
-        purpose: ["leveling"], classes: [c], strictness: "regular",
+        name: `${c} Campaign`,
+        description: `Levelling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level 65, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
+        purpose: ["leveling"], classes: [c], strictness: "regular", buildTags: lookTags(look),
       },
-      recipe: recipeWith(1, "NORMAL", (r) => { applyClassRule(r, c); r.prefs = { cls: c }; }),
+      recipe: recipeWith(1, { id: look }, (r) => { applyClassRule(r, c); r.prefs = { cls: c }; }),
     });
     out.push({
       id: `flt_p2f${idPart(c)}maps`,
       fields: {
-        name: `${c} Mapping Starter`,
-        description: `NeverSink's Strict filter for a ${c} in maps. From area level 65, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
-        purpose: ["mapping", "endgame"], classes: [c], strictness: "strict",
+        name: `${c} Mapping`,
+        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level 65, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+        purpose: ["mapping", "endgame"], classes: [c], strictness: "strict", buildTags: lookTags(look),
       },
-      recipe: recipeWith(3, "NORMAL", (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
+      recipe: recipeWith(3, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
     });
   }
+
+  // 3. Every ascendancy: an endgame filter.
+  for (const c of CLASS_NAMES) {
+    const weapons = CLASS_WEAPONS[c] ?? [];
+    for (const a of CLASSES[c]) {
+      const look = ASC_LOOK[a] ?? CLASS_LOOK[c] ?? "ember";
+      out.push({
+        id: `flt_p2f${idPart(a)}endgame`,
+        fields: {
+          name: `${a} Endgame`,
+          description: `For a ${a} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level 65, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+          purpose: ["endgame", "farming"], classes: [c], ascendancies: [a], strictness: "very-strict", buildTags: lookTags(look),
+        },
+        recipe: recipeWith(4, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
+      });
+    }
+  }
+
+  // 4. Ways of playing and looks for particular needs.
+  const gear = [...new Set([...Object.values(CLASS_WEAPONS).flat(), ...ARMOUR])];
   out.push(
     {
       id: "flt_p2fssfjewellery",
       fields: {
-        name: "Solo Self-Found Starter",
-        description: "NeverSink's Semi-Strict filter for solo self-found play: one step softer than Strict, and every rare ring, amulet and belt shows with a gold border, so you can check them for upgrades.",
-        purpose: ["ssf", "leveling", "mapping"], classes: ["Any"], strictness: "semi-strict",
+        name: "Solo Self-Found",
+        description: "For solo self-found play, in the Wildwood look at Semi-Strict strictness: every rare ring, amulet and belt shows with a gold border, so you can check them for upgrades.",
+        purpose: ["ssf", "leveling", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: lookTags("verdant"),
       },
-      recipe: recipeWith(2, "NORMAL", (r) => { r.rules = [rule("p2f-ssf-jewellery", "Show every rare ring, amulet and belt", "Show", ["Rarity == Rare", `Class == ${q(JEWELLERY)}`], { border: GOLD, size: 38 })]; }),
+      recipe: recipeWith(2, { id: "verdant" }, (r) => { r.rules = [rule("p2f-ssf-jewellery", "Show every rare ring, amulet and belt", "Show", ["Rarity == Rare", `Class == ${q(JEWELLERY)}`], { border: GOLD, size: 40 })]; }),
     },
     {
       id: "flt_p2fracing",
       fields: {
-        name: "Campaign Racing Starter",
-        description: "NeverSink's Semi-Strict filter for racing through the campaign: until area level 65, normal and magic weapons and armour are hidden, so only rares, uniques, currency and gems catch your eye.",
-        purpose: ["racing", "leveling"], classes: ["Any"], strictness: "semi-strict",
+        name: "Campaign Racing",
+        description: "For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level 65, normal and magic weapons and armour are hidden, so only rares, uniques, currency and gems catch your eye.",
+        purpose: ["racing", "leveling"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("ashen"), "racing"],
       },
-      recipe: recipeWith(2, "NORMAL", (r) => {
-        const gear = [...new Set([...Object.values(CLASS_WEAPONS).flat(), ...ARMOUR])];
-        r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armour", "Hide", ["AreaLevel < 65", "Rarity <= Magic", `Class == ${q(gear)}`])];
-      }),
+      recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armour", "Hide", ["AreaLevel < 65", "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
     },
     {
       id: "flt_p2fcrafting",
       fields: {
-        name: "Crafting Bases Starter",
-        description: "NeverSink's Semi-Strict filter for crafters: every normal ring, amulet and belt shows with a white border at every area level, so you always have bases to craft on.",
-        purpose: ["crafting", "mapping"], classes: ["Any"], strictness: "semi-strict",
+        name: "Crafting Bases",
+        description: "For crafters, in the Frostbound look at Semi-Strict strictness: every normal ring, amulet and belt shows with a white border at every area level, so you always have bases to craft on.",
+        purpose: ["crafting", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: lookTags("frost"),
       },
-      recipe: recipeWith(2, "NORMAL", (r) => { r.rules = [rule("p2f-craft-bases", "Show every normal ring, amulet and belt", "Show", ["Rarity == Normal", `Class == ${q(JEWELLERY)}`], { border: WHITE, size: 36 })]; }),
+      recipe: recipeWith(2, { id: "frost" }, (r) => { r.rules = [rule("p2f-craft-bases", "Show every normal ring, amulet and belt", "Show", ["Rarity == Normal", `Class == ${q(JEWELLERY)}`], { border: WHITE, size: 38 })]; }),
     },
     {
       id: "flt_p2flargelabels",
       fields: {
-        name: "Large Labels Strict",
-        description: "NeverSink's Strict filter with bigger labels: every label is at least size 30, keeping NeverSink's order from small to large. Easier to read on big or far-away screens.",
-        purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict",
+        name: "Large Labels",
+        description: "Big, easy-to-read labels for big or far-away screens: the Clear Sight look at Strict strictness, with every label at least size 36, keeping their order from small to large.",
+        purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("clear"), "large labels"],
       },
-      recipe: recipeWith(3, "NORMAL", (r) => { r.global = { sizeMin: 30 }; }),
+      recipe: recipeWith(3, { id: "clear" }, (r) => { r.global = { sizeMin: 36 }; }),
     },
     {
       id: "flt_p2fdarkendgame",
       fields: {
-        name: "Dark Endgame Very Strict",
-        description: "NeverSink's Very Strict filter in the Dark Mode style, with every label two sizes larger. For late maps, when only valuable drops should show.",
-        purpose: ["endgame", "farming"], classes: ["Any"], strictness: "very-strict",
+        name: "Arcane Endgame, Bigger Labels",
+        description: "The Arcane Night look at Very Strict strictness, with every label two sizes larger. For late maps, when only valuable drops should show.",
+        purpose: ["endgame", "farming"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("arcane"), "large labels"],
       },
-      recipe: recipeWith(4, "DARKMODE", (r) => { r.fontShift = 2; }),
+      recipe: recipeWith(4, { id: "arcane" }, (r) => { r.fontShift = 2; }),
     },
     {
       id: "flt_p2fbossing",
       fields: {
-        name: "Bossing Uber Strict",
-        description: "NeverSink's Uber Strict filter with every shown label at the largest size, so the few drops worth picking up stand out in a busy boss fight.",
-        purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict",
+        name: "Bossing",
+        description: "For boss fights: the Blood Moon look at Uber Strict strictness, with every shown label at the largest size and loud alerts, so the few drops worth picking up stand out in the chaos.",
+        purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict", buildTags: [...lookTags("bloodmoon"), "loud"],
       },
-      recipe: recipeWith(5, "NORMAL", (r) => { r.global = { maxSize: true }; }),
+      recipe: recipeWith(5, { id: "bloodmoon", sounds: "loud" }, (r) => { r.global = { maxSize: true }; }),
+    },
+    {
+      id: "flt_p2fquietfarming",
+      fields: {
+        name: "Quiet Farming",
+        description: "For long farming sessions: the Emberforge look at Very Strict strictness with quiet sounds. Only the very best drops make a sound, and softer than usual.",
+        purpose: ["farming", "endgame"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("ember"), "quiet"],
+      },
+      recipe: recipeWith(4, { id: "ember", sounds: "quiet" }),
+    },
+    {
+      id: "flt_p2fquietcampaign",
+      fields: {
+        name: "Quiet Campaign",
+        description: "Levelling without the noise: the Frostbound look at Regular strictness with quiet sounds and minimal labels. Beams only for the best drops, soft backgrounds on everything else.",
+        purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("frost"), "quiet", "minimal"],
+      },
+      recipe: recipeWith(1, { id: "frost", sounds: "quiet", minimal: true }),
+    },
+    {
+      id: "flt_p2floudmapping",
+      fields: {
+        name: "Loud Mapping",
+        description: "Never miss a good drop: the Blood Moon look at Strict strictness with loud sounds on the top three ranks, at full volume.",
+        purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("bloodmoon"), "loud"],
+      },
+      recipe: recipeWith(3, { id: "bloodmoon", sounds: "loud" }),
+    },
+    {
+      id: "flt_p2fminimalmapping",
+      fields: {
+        name: "Minimal Mapping",
+        description: "A calm screen in maps: the Arcane Night look at Strict strictness, made minimal. Beams only on the top two ranks, see-through backgrounds below.",
+        purpose: ["mapping"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("arcane"), "minimal"],
+      },
+      recipe: recipeWith(3, { id: "arcane", minimal: true }),
+    },
+    {
+      id: "flt_p2fcolourblindcampaign",
+      fields: {
+        name: "Colour-Blind Campaign",
+        description: "Levelling with a colour-blind-safe palette: the Clear Sight look at Regular strictness. Every kind of drop has its own map icon shape, and sizes show how good it is.",
+        purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("clear"), "levelling"],
+      },
+      recipe: recipeWith(1, { id: "clear" }, (r) => { r.global = { sizeMin: 34 }; }),
+    },
+    {
+      id: "flt_p2fstreamer",
+      fields: {
+        name: "Streamer Friendly",
+        description: "Labels that read well on a compressed stream: the Emberforge look at Strict strictness, with labels at least size 34 and no see-through backgrounds.",
+        purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "streaming"],
+      },
+      recipe: recipeWith(3, { id: "ember" }, (r) => { r.global = { sizeMin: 34 }; }),
     },
   );
   return out;
+}
+
+/** Short non-cryptographic hash (FNV-1a), to notice that the starter list changed. */
+function hashOf(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
 }
 
 /** Brings the listed filters in line with the latest NeverSink release. Returns how many rows changed. */
@@ -156,7 +283,8 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
     if (v && v !== catalog.sha.slice(0, 7)) relVersion = v;
   }
   const listed = await getMeta(env, "listed_sha");
-  const done = `${catalog.sha}|${relVersion ?? ""}`;
+  // The list of the site's own filters is part of the marker, so a code change re-syncs them.
+  const done = `${catalog.sha}|${relVersion ?? ""}|${hashOf(JSON.stringify(starters()))}`;
   if (!force && listed === done) return 0;
   const now = nowSec(deps);
   const sha7 = catalog.sha.slice(0, 7);
@@ -181,7 +309,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
          updated_at = CASE WHEN filters.version = excluded.version THEN filters.updated_at ELSE excluded.updated_at END, version = excluded.version`,
     ).bind(
       r.id, `neversink-${makeSlug({ classes: ["Any"], ascendancies: [], buildTags: [], purpose: r.purpose, strictness: r.strictness })}-${idPart(e.style)}`, NEVERSINK_OWNER,
-      r.name, r.description, list(r.purpose), r.strictness, GAME_VERSION, e.key, sha7, version, `blob:${e.blob}`, e.r2_key, now, now,
+      r.name, r.description, list_(r.purpose), r.strictness, GAME_VERSION, e.key, sha7, version, `blob:${e.blob}`, e.r2_key, now, now,
     ));
   }
   if (version !== sha7) stmts.push(env.DB.prepare("DELETE FROM filter_versions WHERE version = ? AND filter_id IN (SELECT id FROM filters WHERE source = 'neversink')").bind(sha7));
@@ -191,24 +319,35 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   }
   stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'neversink' AND status = 'live' AND id NOT IN (${keep.map(() => "?").join(",") || "''"})`).bind(...keep));
 
-  // Starter filters: added once (status 'pending' until the first rebase builds them), then
-  // rebuilt on every release by the usual rebase of recipe filters.
-  for (const s of starters()) {
+  // The site's own filters: added as 'pending' and built by the usual rebase. When a recipe here
+  // changes, the filter is rebuilt (base_version cleared); ones taken out of the list are retired.
+  const list = starters();
+  for (const s of list) {
     const f = s.fields;
+    const recipe = JSON.stringify(s.recipe);
     stmts.push(env.DB.prepare(
-      `INSERT OR IGNORE INTO filters (id, slug, kind, owner_uuid, name, description, purpose, classes, ascendancies, build_tags, strictness, game_version,
+      `INSERT INTO filters (id, slug, kind, owner_uuid, name, description, purpose, classes, ascendancies, build_tags, strictness, game_version,
          base_key, version, content_hash, block_hashes, diff_json, recipe_json, source, status, created_at, updated_at)
-       VALUES (?, ?, 'filter', ?, ?, ?, ?, ?, ',,', ?, ?, ?, 'pending', '0.0.0', '', '[]', '[]', ?, 'poe2filters', 'pending', ?, ?)`,
+       VALUES (?, ?, 'filter', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '0.0.0', '', '[]', '[]', ?, 'poe2filters', 'pending', ?, ?)
+       ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, name = excluded.name, description = excluded.description, purpose = excluded.purpose,
+         classes = excluded.classes, ascendancies = excluded.ascendancies, build_tags = excluded.build_tags, strictness = excluded.strictness,
+         recipe_json = excluded.recipe_json,
+         base_version = CASE WHEN filters.recipe_json IS excluded.recipe_json THEN filters.base_version ELSE NULL END,
+         status = CASE WHEN filters.status = 'removed' THEN 'pending' ELSE filters.status END`,
     ).bind(
-      s.id, makeSlug({ ...f, ascendancies: [], buildTags: f.buildTags ?? [] }), SITE_OWNER, f.name, f.description, list(f.purpose), list(f.classes),
-      list(f.buildTags ?? []), f.strictness, GAME_VERSION, JSON.stringify(s.recipe), now, now,
+      s.id, `p2f-${slugPart(f.name)}`, SITE_OWNER, f.name, f.description, list_(f.purpose), list_(f.classes), list_(f.ascendancies ?? []),
+      list_(f.buildTags ?? []), f.strictness, GAME_VERSION, recipe, now, now,
     ));
   }
+  const ids = list.map((s) => s.id);
+  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'poe2filters' AND status != 'removed' AND id NOT IN (${ids.map(() => "?").join(",")})`).bind(...ids));
   const res = await env.DB.batch(stmts);
   const changed = res.reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
   // New starters are built right away (queued: applying a recipe is real work).
-  const pending = await env.DB.prepare("SELECT id FROM filters WHERE source = 'poe2filters' AND status = 'pending'").all<{ id: string }>();
-  if (pending.results.length) await env.SYNC_QUEUE.sendBatch(pending.results.map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
+  const pending = await env.DB.prepare("SELECT id FROM filters WHERE source = 'poe2filters' AND status != 'removed' AND (status = 'pending' OR base_version IS NULL)").all<{ id: string }>();
+  for (let i = 0; i < pending.results.length; i += 100) {
+    await env.SYNC_QUEUE.sendBatch(pending.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
+  }
   await setMeta(env, "listed_sha", done);
   log("listed_synced", { sha: sha7, neversink: catalog.entries.length, pending: pending.results.length });
   return changed;

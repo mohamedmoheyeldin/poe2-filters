@@ -8,9 +8,9 @@ import { listOf, parse, type Block, type Node } from "./parse";
 import { HIDDEN, itemTiers, tierLists, type Recipe } from "./recipe";
 import type { Style } from "./style";
 import { normalizeBlock } from "./fingerprint";
+import { ourSectionName, sectionOf } from "./layout";
+import { isOriginalLook, templateById } from "./template";
 
-const SECTION = /^#\s*\[\[\d+\]\]\s*(.+)$/;
-const SUB = /^#\s*\[\d+\]\s*(.+)$/;
 
 /** NeverSink's section names for each rule type ("currency->omen" -> "Omens"). */
 export function typeTitles(nodes: Node[]): Map<string, string> {
@@ -19,14 +19,11 @@ export function typeTitles(nodes: Node[]): Map<string, string> {
   let sub = "";
   for (const n of nodes) {
     if (n.kind === "raw") {
-      const s = SECTION.exec(n.text);
-      if (s) {
-        section = s[1].trim();
+      const s = sectionOf(n.text);
+      if (s?.level === 1) {
+        section = ourSectionName(s.title);
         sub = "";
-      } else {
-        const t = SUB.exec(n.text);
-        if (t) sub = t[1].trim();
-      }
+      } else if (s) sub = s.title;
     } else if (n.type && !m.has(n.type)) m.set(n.type, sub || section || n.type);
   }
   return m;
@@ -77,6 +74,21 @@ export function summaryFromRecipe(baseText: string, r: Recipe): DiffLine[] {
   for (const [key, list] of Object.entries(r.mods ?? {})) {
     const [type, tier] = key.split("|");
     out.push({ area: titles.get(type) ?? type, change: `${tierName(tier)}: mods changed (${list.length} mod${list.length === 1 ? "" : "s"})` });
+  }
+  const g = r.global;
+  if (g) {
+    const words = [
+      g.noSizes && "game's default sizes", g.noBg && "no backgrounds", g.noBorder && "no borders", g.noText && "game's text colours",
+      g.noSounds && "no sounds", g.noIcons && "no map icons", g.noBeams && "no beams", g.maxSize && "every shown label at the largest size",
+      g.sizeShift && `sizes ${g.sizeShift > 0 ? "+" : ""}${g.sizeShift}`, g.sizeMin && `sizes from ${g.sizeMin} up`,
+      g.bgOpacity !== undefined && g.bgOpacity < 100 && `backgrounds at ${g.bgOpacity}%`,
+    ].filter(Boolean);
+    if (words.length) out.unshift({ area: "All labels", change: words.join(", ") });
+  }
+  if (isOriginalLook(r.look)) {
+    const t = templateById(r.look?.id)!;
+    const extras = [r.look?.minimal && "minimal", r.look?.sounds && r.look.sounds !== "normal" && `${r.look.sounds} sounds`].filter(Boolean).join(", ");
+    out.unshift({ area: "Look", change: `${t.name}${extras ? ` (${extras})` : ""}: poe2filters.com's own colours, sizes, beams, map icons and sounds` });
   }
   if (r.fontShift) out.push({ area: "All labels", change: `Text ${r.fontShift > 0 ? "bigger" : "smaller"} by ${Math.abs(r.fontShift)}` });
   for (const rule of r.rules ?? []) {

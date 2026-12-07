@@ -51,7 +51,8 @@ describe("publish pipeline", () => {
     expect(res.status).toBe(200);
     const m = (await j(res)).manifest;
     expect(m).toMatchObject({ schemaVersion: 1, slug: "deadeye-bow-leveling-strict", version: "1.0.0", author: { displayName: "Alice#1" } });
-    expect(m.diffSummary[0].change).toContain("Chaos Orb moved from A tier to S tier");
+    expect(m.diffSummary[0]).toMatchObject({ area: "Look", change: expect.stringContaining("Emberforge") });
+    expect(m.diffSummary.map((l: any) => l.change).join("\n")).toContain("Chaos Orb moved from A tier to S tier");
     expect(m.contentHash).toMatch(/^sha256:/);
     expect(await w.env.FILTERS.get(`filters/${m.id}/versions/1.0.0/filter.filter`)).not.toBeNull();
     expect(await (await w.env.FILTERS.get(`filters/${m.id}/latest.json`))!.json()).toMatchObject({ version: "1.0.0" });

@@ -9,7 +9,8 @@ import { blockDistance, fingerprint, newBlocks, normalize } from "../src/filter/
 import { summaryFromRecipe, summaryFromText, typeTitles } from "../src/filter/summary";
 import { BROKEN, MINI } from "./fixtures/mini-filter";
 
-const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
+/** NeverSink's own look: these tests check the recipe mechanics on his layout. Our looks: see template.test.ts. */
+const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "neversink" } };
 const currency = (text: string) => itemTiers(tierLists(parse(text)).get("currency")!);
 const item = { class: "Stackable Currency", rarity: "Normal" as const, areaLevel: 80, stackSize: 1 };
 
@@ -209,12 +210,12 @@ describe("summary", () => {
     expect(text).toContain("Orb of Alchemy hidden (was C tier)");
     expect(text).toContain("S tier: sound changed, light beam removed");
     expect(text).toContain("Hides Scroll of Wisdom");
-    expect(lines[0].area).toBe("Currency - REGULAR CURRENCY TIERING");
+    expect(lines[0].area).toBe("Currency");
   });
   it("counts rule changes between two texts", () => {
     const changed = applyRecipe(MINI, { ...base, styles: { "currency|s": { size: 30 } }, top: "Hide\n\tAreaLevel < 2" }).text;
     const s = summaryFromText(MINI, changed);
-    expect(s).toContainEqual({ area: "Currency - REGULAR CURRENCY TIERING", change: "1 rule changed" });
+    expect(s).toContainEqual({ area: "Currency", change: "1 rule changed" });
     expect(s).toContainEqual({ area: "New rules", change: "1 rule added" });
   });
   it("names sections", () => {

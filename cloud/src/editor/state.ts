@@ -2,6 +2,7 @@
 import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
+import { sectionOf } from "../filter/layout";
 
 export interface CatalogFilter {
   key: string;
@@ -123,8 +124,23 @@ export async function loadBase(level: number, style: string): Promise<void> {
   }
   S.baseText = text;
   S.baseKey = key;
-  S.baseNodes = parse(text);
-  S.baseItemTiers = new Map([...tierLists(S.baseNodes)].map(([t, tiers]) => [t, itemTiers(tiers)]));
+  lookedKey = "";
+  S.baseItemTiers = new Map([...tierLists(parse(text))].map(([t, tiers]) => [t, itemTiers(tiers)]));
+  refreshLookedBase();
+}
+
+let lookedKey = "";
+/**
+ * The base as the player sees it before their own changes: NeverSink's rules drawn with the
+ * filter's look (a poe2filters.com template, or NeverSink's own). "What changed" is measured
+ * against this, so picking a look doesn't count as changing every rule.
+ */
+function refreshLookedBase(): void {
+  const look = S.doc?.recipe?.look;
+  const key = `${S.baseKey}|${JSON.stringify(look ?? null)}`;
+  if (key === lookedKey) return;
+  lookedKey = key;
+  S.baseNodes = parse(S.baseText && S.doc?.recipe ? applyRecipe(S.baseText, { v: 1, base: S.doc.recipe.base, look }).text : S.baseText);
   S.baseStyles = new Map();
   for (const n of S.baseNodes) if (n.kind === "block" && n.type && n.tier && !S.baseStyles.has(`${n.type}|${n.tier}`)) S.baseStyles.set(`${n.type}|${n.tier}`, readStyle(n));
 }
@@ -132,6 +148,7 @@ export async function loadBase(level: number, style: string): Promise<void> {
 // ---------- computing ----------
 
 export function recompute(): void {
+  refreshLookedBase();
   const { text, report } = applyRecipe(S.baseText, S.doc.recipe, S.doc.name);
   S.out.text = text;
   S.out.report = report;
@@ -147,8 +164,6 @@ export function recompute(): void {
   S.groups = groupsOf(S.out.nodes);
 }
 
-const SECTION = /^#\s*\[\[(\d+)\]\]\s*(.+)$/;
-const SUB = /^#\s*\[(\d+)\]\s*(.+)$/;
 
 export function groupsOf(nodes: Node[]): TypeGroup[] {
   const byType = new Map<string, TypeGroup>();
@@ -156,14 +171,11 @@ export function groupsOf(nodes: Node[]): TypeGroup[] {
   let sub = "";
   nodes.forEach((n, i) => {
     if (n.kind === "raw") {
-      const m = SECTION.exec(n.text);
-      if (m) {
-        section = m[2].trim();
+      const m = sectionOf(n.text);
+      if (m?.level === 1) {
+        section = m.title;
         sub = "";
-      } else {
-        const s = SUB.exec(n.text);
-        if (s) sub = s[2].trim();
-      }
+      } else if (m) sub = m.title;
       return;
     }
     if (!n.type || !n.tier || n.type === "custom" || n.disabled) return;

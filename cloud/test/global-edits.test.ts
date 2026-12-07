@@ -20,7 +20,7 @@ Hide # $type->gear $tier->rest
 \tRarity Normal
 \tSetFontSize 30
 `;
-const run = (global: Recipe["global"]) => applyRecipe(BASE, { v: 1, base: { level: 3, style: "NORMAL" }, global }).text;
+const run = (global: Recipe["global"]) => applyRecipe(BASE, { v: 1, base: { level: 3, style: "NORMAL" }, global, look: { id: "neversink" } }).text;
 
 describe("modules", () => {
   it("add their changes on top, and win where both change the same thing", () => {

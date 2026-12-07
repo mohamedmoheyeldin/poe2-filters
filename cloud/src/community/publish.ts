@@ -8,6 +8,8 @@ import { detectBase } from "../filter/diff";
 import { blockDistance, fingerprint, newBlocks } from "../filter/fingerprint";
 import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
+import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
+import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
 import type { Catalog, CatalogEntry } from "../github/catalog";
@@ -148,8 +150,14 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   // 6. Duplicates.
   const baseForCompare = recipe ? await baseText(env, entry) : bt;
   if (baseForCompare !== null && baseForCompare !== undefined) {
-    const baseFp = await fingerprint(baseForCompare);
-    if (baseFp.contentHash === fp.contentHash) return fail(409, "no_changes", "This is the same as NeverSink's filter. Change at least one rule before publishing; the original is already listed.");
+    // Unchanged = NeverSink's rules in the same look (ours or his) with nothing else changed.
+    const plain = recipe ? applyRecipe(baseForCompare, { v: 1, base: recipe.base, look: recipe.look }).text : baseForCompare;
+    const baseFp = await fingerprint(plain);
+    if (baseFp.contentHash === fp.contentHash) {
+      return fail(409, "no_changes", isOriginalLook(recipe?.look)
+        ? "This is the same as the site's own filter for that strictness and look. Change at least one rule before publishing; that one is already listed."
+        : "This is the same as NeverSink's filter. Change at least one rule before publishing; the original is already listed.");
+    }
   }
   if (existing && existing.content_hash === fp.contentHash) return fail(409, "unchanged", `Nothing changed since version ${existing.version}`);
   const dup = await env.DB.prepare("SELECT h.filter_id, f.slug, f.name FROM content_hashes h JOIN filters f ON f.id = h.filter_id WHERE h.hash = ? AND f.status != 'removed'")
@@ -205,7 +213,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,
     customSounds: [],
-    license: entry ? "Based on NeverSink's filter (credit NeverSink). Shared on poe2filters.com." : "Shared on poe2filters.com.",
+    license: licenseLine(entry ? recipe ?? (base ? { v: 1, base, look: detectLook(text) ?? { id: NEVERSINK_LOOK } } : undefined) : undefined),
     createdAt: existing ? new Date(existing.created_at * 1000).toISOString() : iso,
     updatedAt: iso,
     stats: { downloads: existing?.downloads ?? 0, ratingAvg: existing?.rating_count ? existing.rating_sum / existing.rating_count : 0, ratingCount: existing?.rating_count ?? 0 },
@@ -241,6 +249,13 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
 }
 
 export const rowLists = { list, unlist };
+
+/** What a filter's credit says: honest about what is ours and what is NeverSink's. */
+export function licenseLine(recipe: Recipe | undefined): string {
+  if (!recipe) return "Shared on poe2filters.com.";
+  if (!isOriginalLook(recipe.look)) return "Based on NeverSink's filter (credit NeverSink). Shared on poe2filters.com.";
+  return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT licence).`;
+}
 
 /** After a NeverSink release: re-apply one filter's recipe to the new base and publish a new version. */
 export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<string> {
@@ -290,7 +305,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,
     customSounds: [],
-    license: "Based on NeverSink's filter (credit NeverSink). Shared on poe2filters.com.",
+    license: licenseLine(recipe),
     createdAt: new Date(Number(row.created_at) * 1000).toISOString(),
     updatedAt: new Date(now * 1000).toISOString(),
     stats: { downloads: Number(row.downloads), ratingAvg: Number(row.rating_count) ? Number(row.rating_sum) / Number(row.rating_count) : 0, ratingCount: Number(row.rating_count) },
