@@ -266,6 +266,11 @@ async function install() {
       ...r.kept.map((f) => `Kept your edited ${f}`),
     ];
     for (const l of lines) $("log").append(el("li", null, l));
+    // The game only reads a filter file when it's picked or reloaded: say how, with the exact chat command.
+    if (r.updated.length) {
+      const name = String(r.updated[0]).split(/[\\/]/).pop().replace(/\.filter$/i, "");
+      $("log").append(el("li", null, `In the game, type /itemfilter ${name} in chat (or press reload in Options › Game › Item Filter) to load it now.`));
+    }
     const summary = r.updated.length || r.removed.length
       ? `Done: ${r.updated.length} installed or updated, ${r.removed.length} removed, ${r.unchanged} already current.`
       : `Everything is already up to date (${r.unchanged} files).`;

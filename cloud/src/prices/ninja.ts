@@ -12,6 +12,9 @@ import { log } from "../util/log";
 
 const BASE = "";
 export const PRICES_KEY = "prices/latest.json";
+/** One price per item per UTC day (the day's last fetch), up to HISTORY_DAYS days, oldest first. */
+export const HISTORY_KEY = "prices/history.json";
+export const HISTORY_DAYS = 14;
 const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
 /** Exchange categories whose items NeverSink tiers by value. */
 const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Ritual", "Delirium", "Breach", "Abyss", "Expedition", "Verisium"];
@@ -77,7 +80,7 @@ async function leagueItems(deps: Deps, league: string): Promise<PriceSheet["item
     for (const line of o.lines ?? []) {
       const name = names.get(line.id);
       if (!name || !(Number(line.primaryValue) > 0)) continue;
-      items[name] = { div: Number(line.primaryValue) * toDiv, vol: Number(line.volumePrimaryValue ?? 0) * toDiv };
+      items[name] = { div: Number(line.primaryValue) * toDiv, vol: Number(line.volumePrimaryValue ?? 0) * toDiv, cat: type };
     }
   }
   return items;
@@ -91,6 +94,7 @@ export async function refreshPrices(env: Env, deps: Deps, force = false): Promis
     const sheet = await fetchPrices(deps);
     await env.FILTERS.put(PRICES_KEY, JSON.stringify(sheet), { httpMetadata: { contentType: "application/json" } });
     await setMeta(env, "prices_at", String(sheet.at));
+    await recordHistory(env, sheet);
     log("prices_stored", { league: sheet.league, items: Object.keys(sheet.items).length });
     return true;
   } catch (e) {
@@ -128,4 +132,42 @@ export async function queueDailyPriceRebuilds(env: Env, deps: Deps): Promise<num
   }
   await setMeta(env, "prices_rebuilt_day", day);
   return rows.results.length;
+}
+
+export interface PriceHistory {
+  league: string;
+  days: { day: string; items: Record<string, number> }[];
+}
+
+const dayOf = (sec: number) => new Date(sec * 1000).toISOString().slice(0, 10);
+
+/** Adds the sheet to the daily history (replacing today's entry). A new league starts a new history. */
+export function addToHistory(h: PriceHistory | null, sheet: PriceSheet): PriceHistory {
+  const day = dayOf(sheet.at);
+  const items: Record<string, number> = {};
+  for (const [name, p] of Object.entries(sheet.items)) items[name] = Math.round(p.div * 1e6) / 1e6;
+  const days = h && h.league === sheet.league ? h.days.filter((d) => d.day !== day) : [];
+  days.push({ day, items });
+  days.sort((a, b) => a.day.localeCompare(b.day));
+  return { league: sheet.league, days: days.slice(-HISTORY_DAYS) };
+}
+
+export async function priceHistory(env: Env): Promise<PriceHistory | null> {
+  const obj = await env.FILTERS.get(HISTORY_KEY);
+  if (!obj) return null;
+  try {
+    const h = (await obj.json()) as PriceHistory;
+    return h && typeof h.league === "string" && Array.isArray(h.days) ? h : null;
+  } catch {
+    return null;
+  }
+}
+
+async function recordHistory(env: Env, sheet: PriceSheet): Promise<void> {
+  try {
+    const next = addToHistory(await priceHistory(env), sheet);
+    await env.FILTERS.put(HISTORY_KEY, JSON.stringify(next), { httpMetadata: { contentType: "application/json" } });
+  } catch (e) {
+    log("prices_history_failed", { error: String(e) });
+  }
 }
