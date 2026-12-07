@@ -164,7 +164,7 @@ fn check_cloud_status() {
 /// System notification after a background update changed files.
 /// How often the windowless checker looks for a new version of this app.
 const APP_UPDATE_EVERY: u64 = 24 * 3600;
-const LATEST_JSON: &str = "https://github.com/mohamedmoheyeldin/poe2-filter-updater/releases/latest/download/latest.json";
+const LATEST_JSON: &str = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json";
 
 #[derive(Serialize, Deserialize, Default)]
 struct AppUpdateCheck {

@@ -8,7 +8,7 @@ import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp } from "../util/http";
 import { log } from "../util/log";
 
-export const APP_REPO = "mohamedmoheyeldin/poe2-filter-updater";
+export const APP_REPO = "mohamedmoheyeldin/poe2-filters";
 const CACHE_S = 600;
 
 /** Which release file each download link serves (matched by the end of its name). */

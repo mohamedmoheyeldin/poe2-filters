@@ -54,7 +54,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwOEFDNUIzN0Q3MUE0NzgKUldSNHBIRjlzOFdLMEM0ZTdMV0hGeEROdXdXQng5ZGQwTVFHUzIvcHRBRUYvZzQ2OENHclNzSjgK",
       "endpoints": [
-        "https://github.com/mohamedmoheyeldin/poe2-filter-updater/releases/latest/download/latest.json"
+        "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
