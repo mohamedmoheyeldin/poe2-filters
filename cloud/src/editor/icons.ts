@@ -15,6 +15,17 @@ const P: Record<string, string> = {
   catCurrency: "M10 2a8 8 0 1 0 .01 0zM10 5a5 5 0 1 0 .01 0zM8 8.5h4M8 11.5h4",
   catEndgame: "M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12",
   catCampaign: "M4 16l9-9M11 3l6 6-2 2-6-6zM3 13l4 4M2 18l2-2",
+  download: "M10 3v10M6 9l4 4 4-4M3 15v2h14v-2",
+  upload: "M10 13V3M6 7l4-4 4 4M3 15v2h14v-2",
+  undo: "M7 5L3 9l4 4M3 9h9a5 5 0 0 1 0 10h-2",
+  redo: "M13 5l4 4-4 4M17 9H8a5 5 0 0 0 0 10h2",
+  chevron: "M5 8l5 5 5-5",
+  copy: "M7 7h10v10H7zM13 7V3H3v10h4",
+  share: "M15 6a2.5 2.5 0 1 0 0-.01zM5 12.5a2.5 2.5 0 1 0 0-.01zM15 18a2.5 2.5 0 1 0 0-.01zM7.2 11.3l5.6-3.6M7.2 13.7l5.6 3.6",
+  up: "M10 16V4M5 9l5-5 5 5",
+  reset: "M3 10a7 7 0 1 0 2-5M3 3v4h4",
+  folder: "M2 5h6l2 2h8v9H2z",
+  output: "M5 2h7l4 4v12H5zM12 2v4h4M8 10h6M8 13h6",
   catMisc: "M5 10h.01M10 10h.01M15 10h.01M2 3h16v14H2z",
 };
 export function icon(name: string, size = 16): SVGSVGElement {

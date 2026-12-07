@@ -20,7 +20,7 @@ import { niceTier, niceType, resetStyle, S, setStyle } from "../state";
 import { readStyle } from "../../filter/style";
 import { styleControls } from "./looks";
 import { isCatchAll } from "../ranks";
-import { explainer } from "../ui";
+import { explainer, sectionTitle } from "../ui";
 import { showLine } from "./output";
 
 const LS_LIB = "poe2f.editor.items";
@@ -307,7 +307,6 @@ export function renderPreview(root: HTMLElement): void {
   const side = h("aside", { class: "pv-side" },
     h("section", { class: "sb" },
       check("Item Library", "library", root, "Items you pasted from the game or designed"),
-      explainer("pv-library", "Item Library", "Hover over any item in game, press Ctrl+C, then Ctrl+V anywhere here to add it to your Item Library. Or design your own item."),
       h("button", { class: "sb-btn", text: "Design item", onclick: () => designItem(root) }),
       h("button", { class: "sb-btn", text: `Clear Item Library${lib.length ? ` (${lib.length})` : ""}`, disabled: !lib.length, onclick: () => { saveLibrary([]); renderPreview(root); } })),
     h("section", { class: "sb" },
@@ -332,7 +331,10 @@ export function renderPreview(root: HTMLElement): void {
     scene();
     return;
   }
-  clear(root, h("div", { class: "pv" }, side, h("div", { class: "pv-main" }, options, scene())));
+  clear(root,
+    sectionTitle("This is how your loot will look", "Loot through your filter, like in game. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides."),
+    explainer("pv-library", "Item Library", "Hover over any item in game, press Ctrl+C, then Ctrl+V anywhere here to add it to your Item Library. Or design your own item."),
+    h("div", { class: "pv" }, side, h("div", { class: "pv-main" }, options, scene())));
 }
 
 // Hold Alt anywhere: show hidden items (like in game).
