@@ -155,15 +155,12 @@ function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number,
   let a = Math.sqrt((area * 0.42 * aspect) / Math.PI) + 30;
   a = Math.max(40, Math.min(a, W / 2 - 30));
   const b = a / aspect;
-  // The player's body stays clear of labels.
-  const body = { x: p.x - 20, y: p.y - 88, w: 40, h: 96 };
   const hits = (x: number, y: number, w: number, h: number) =>
-    (x < body.x + body.w && x + w > body.x && y < body.y + body.h && y + h > body.y) ||
     placed.some((q) => x < q.x + q.w + gap && x + w + gap > q.x && y < q.y + q.h + gap && y + h + gap > q.y);
   const n = sorted.length;
   sorted.forEach((x, i) => {
     // A sunflower spiral spreads drops evenly; a little jitter keeps it from looking drawn.
-    const r = 0.22 + 0.78 * Math.sqrt((i + 0.6) / (n + 0.6));
+    const r = 0.04 + 0.96 * Math.sqrt((i + 0.6) / (n + 0.6));
     const ang = i * 2.39996 + rnd() * 0.5;
     const dropX = p.x + Math.cos(ang) * r * a + (rnd() - 0.5) * 10;
     const dropY = p.y - 8 + Math.sin(ang) * r * b + (rnd() - 0.5) * 6;
@@ -208,41 +205,6 @@ function Beam({ p, on, temp }: { p: Placed; on: boolean; temp: boolean }) {
       <span className="lp2-beam-ring" />
       <i style={{ animationDelay: "0s" }} /><i style={{ animationDelay: "-1.1s", marginLeft: -4 }} /><i style={{ animationDelay: "-2.2s", marginLeft: 3 }} />
     </div>
-  );
-}
-
-// ---------- the player: our own hooded exile with a lantern, so the pile has someone to lie next to ----------
-
-function PlayerFigure({ x, y, light }: { x: number; y: number; light: string }) {
-  return (
-    <svg aria-hidden className="lp2-figure absolute" width="56" height="96" viewBox="0 0 56 96" style={{ left: x - 28, top: y - 88 }}>
-      <defs>
-        <linearGradient id="lp2-cloak" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0d0b09" /><stop offset=".55" stopColor="#2a2119" /><stop offset="1" stopColor="#4a3824" />
-        </linearGradient>
-        <linearGradient id="lp2-hood" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3a2e22" /><stop offset="1" stopColor="#120e0b" />
-        </linearGradient>
-        <radialGradient id="lp2-lamp"><stop offset="0" stopColor={`rgb(${light})`} stopOpacity=".95" /><stop offset=".4" stopColor={`rgb(${light})`} stopOpacity=".35" /><stop offset="1" stopColor={`rgb(${light})`} stopOpacity="0" /></radialGradient>
-      </defs>
-      <ellipse cx="28" cy="89" rx="20" ry="5.5" fill="rgba(0,0,0,.65)" />
-      {/* Spear, held upright behind the right shoulder. */}
-      <path d="M41 6 L43.5 14 L42.2 14 L42.2 86 L40.6 86 L40.6 14 L39.4 14Z" fill="#6b5a44" />
-      <path d="M41 4 L44 13 L38 13Z" fill="#b8b2a6" />
-      {/* Cloak and body. */}
-      <path d="M28 20c-7 0-11 4-13 10-3 9-5 22-7 36-1 8 0 14 2 18 5 2 11 3 18 3s13-1 18-3c2-4 3-10 2-18-2-14-4-27-7-36-2-6-6-10-13-10z" fill="url(#lp2-cloak)" stroke="#5a442a" strokeWidth=".8" />
-      <path d="M20 40c3 14 4 30 3 44M35 40c-2 14-3 30-2 44" stroke="rgba(0,0,0,.45)" strokeWidth="1.2" fill="none" />
-      <path d="M17 38c7 4 15 4 22 0" stroke="#7a5c34" strokeWidth="1.2" fill="none" />
-      <rect x="22" y="50" width="12" height="3" rx="1" fill="#3e2e1d" stroke="#8a6a3c" strokeWidth=".6" />
-      {/* Hood. */}
-      <path d="M28 6c-6 0-10 5-10 11 0 4 1 7 3 9 2 1 4 2 7 2s5-1 7-2c2-2 3-5 3-9 0-6-4-11-10-11z" fill="url(#lp2-hood)" stroke="#6a5030" strokeWidth=".8" />
-      <path d="M23 16c1-3 3-5 5-5s4 2 5 5c-1 4-3 7-5 7s-4-3-5-7z" fill="#050403" />
-      {/* Arm and lantern on the left. */}
-      <path d="M17 34c-3 6-5 12-6 18" stroke="#2a2119" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <line x1="11" y1="52" x2="11" y2="57" stroke="#5a442a" strokeWidth="1" />
-      <circle className="lp2-lamp" cx="11" cy="61" r="14" fill="url(#lp2-lamp)" />
-      <rect x="8.5" y="57" width="5" height="7" rx="1" fill={`rgb(${light})`} stroke="#3a2a18" strokeWidth="1" />
-    </svg>
   );
 }
 
@@ -488,7 +450,6 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             const on = hovered ? hovered === p.it.key : true;
             return <Beam key={`b-${p.it.key}-${temp}`} p={p} on={on} temp={temp} />;
           })}
-          {used === "pile" && !compact && <PlayerFigure x={player.x} y={player.y} light={theme.light} />}
           {fog && (
             <>
               <div className="lp2-fog lp2-fog-a" style={{ backgroundColor: `rgba(${theme.fog},${theme.fogAmount * 0.55})`, maskImage: `url(${fog})`, WebkitMaskImage: `url(${fog})` }} />

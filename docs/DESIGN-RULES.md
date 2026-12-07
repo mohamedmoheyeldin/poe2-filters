@@ -85,7 +85,7 @@ One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in t
 through `/embed/preview`): pile layout (default, labels clustered around the player like the
 game) or stacked rows (always on phones), beams, minimap, Hold Alt. The scene is one framed unit:
 lit, painted ground (`cloud/src/filter/ground.ts`, a height map lit from the top left plus drawn
-debris) seen at the game's camera angle, lantern light around our own hooded exile, drifting mist,
+debris) seen at the game's camera angle, a pool of light where the loot lies (no character, per Mohamed: labels use the whole middle), drifting mist,
 motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
 it, one bar: area tiles on the left, option chips on the right. Motion stops for
 prefers-reduced-motion.
