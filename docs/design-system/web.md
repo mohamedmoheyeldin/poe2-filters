@@ -22,6 +22,25 @@ Every page is built the same way (wireframe: [flows.md](flows.md#page-anatomy)):
    `surface` background, 20px padding.
 5. **Footer**: the same everywhere, with NeverSink's credit and the not-affiliated line.
 
+## The forged look
+
+The site's mood: dark stone and worn gold, lit from above, like a good piece of loot on the ground.
+All of it is tokens (`effect.*`, `panel.*`, `title.*`) and classes in
+`web/src/styles/poe2-theme.css`, applied by the shared components, so a page gets it for free:
+
+| Piece | Class | Where | What it does |
+|---|---|---|---|
+| Gilded button | `.p2-gild` | `Button` primary | Gold gradient (`--p2-gild`), dark ink, lit top edge, bronze rim, soft glow that grows on hover |
+| Forged plate | `.p2-plate` (+ `.p2-plate-link`) | `Panel`, `Disclosure`, `LinkCards`, `FilterCard` | Surface lit slightly from above, gold-tinted 1px border, faint top highlight, soft drop; links lift 2px on hover |
+| Lit title band | `.p2-stage`, `.p2-stage-title`, `Embers` | `PageHeader` | Warm light from the top left and a redder one at the right, drifting embers, a gilded title, a gold rule under the band |
+| Ornament kicker | `.p2-ornament` | `PageHeader` kicker | The kicker between two short gold rules |
+| Section rule | `.p2-h2`, `.p2-section` | `Section` | A short gold rule under each h2; a fading gold line with a small diamond between sections |
+| Gilded header | `.p2-header`, `.p2-nav-active` | `SiteShell` | See-through header with a gold hairline; the current page underlined in gold |
+| Page light | `.p2-page` | `SiteShell` | A faint gold light at the top of every page |
+
+Rules: atmosphere (embers, glows) only in the title band, the home hero and empty states; never
+behind body text. One gilded button per view. Embers stop for reduced motion.
+
 ## Components
 
 Use the shared pieces before making anything new:
@@ -52,7 +71,8 @@ Every view that loads or lists something designs all four:
 ## Motion
 
 - One timing: `--p2-duration` (180ms) with `--p2-ease` (a quick start, gentle stop) for hovers,
-  opens and state changes. Larger reveals (story rows on the home page) may take up to 700ms.
+  opens and state changes. Larger reveals use `--p2-duration-slow` (700ms). Embers drift over
+  `--p2-duration-drift` (9s).
 - Motion explains: a panel opens from where it was clicked, a moved tier item slides to its row.
   Nothing loops behind text.
 - **Reduced motion**: everything that moves checks `prefers-reduced-motion` (`motion-reduce:` in

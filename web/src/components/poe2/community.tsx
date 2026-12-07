@@ -187,7 +187,7 @@ const styleName = (s: string) => STYLE_LABEL[s] ?? s.charAt(0) + s.slice(1).toLo
 
 export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
   return (
-    <article className="flex w-full flex-col overflow-hidden rounded-xl border border-secondary bg-secondary transition hover:border-primary">
+    <article className="p2-plate p2-plate-link flex w-full flex-col overflow-hidden rounded-xl border bg-secondary">
       {f.preview?.length ? (
         <div className="flex min-h-20 flex-wrap items-center justify-center gap-2 bg-[#1b1d22] px-3 py-4" aria-hidden>
           {f.preview.slice(0, 4).map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.65} />)}
@@ -226,7 +226,7 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
 
 export function FilterCardSkeleton() {
   return (
-    <div className="flex animate-pulse flex-col gap-3 rounded-xl border border-secondary bg-secondary p-4" aria-hidden>
+    <div className="p2-plate flex animate-pulse flex-col gap-3 rounded-xl border bg-secondary p-4" aria-hidden>
       <div className="h-16 rounded-md bg-tertiary" />
       <div className="h-4 w-2/3 rounded bg-tertiary" />
       <div className="h-3 w-1/3 rounded bg-tertiary" />
@@ -242,7 +242,7 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
   quietEmpty?: boolean;
 }) {
   return (
-    <section className="rounded-xl border border-secondary bg-secondary p-5">
+    <section className="p2-plate rounded-xl border bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
       {items.length === 0 && quietEmpty ? (
         <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
