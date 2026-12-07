@@ -94,12 +94,17 @@ function toggle(set, value) {
   render();
 }
 
+// The Filter Style sample label for each style, reused (copied) in the in-game tiles.
+const sampleByStyle = new Map();
+
 function render() {
   const styles = $("styles");
   styles.replaceChildren();
+  sampleByStyle.clear();
   for (const s of view.catalog.styles) {
     const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = sampleLabel(info);
+    sampleByStyle.set(s.key, sample);
     const tag = changeTag(changes.styles[styleId(s.key)]);
     styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
       [el("span", "name", info.name), el("span", "desc", info.desc), ...(tag ? [tag] : []), sample]));
@@ -173,7 +178,8 @@ function renderInGameNames() {
     const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
     const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
-    const sample = sampleLabel(info);
+    // An exact copy of this style's label from Filter Style above.
+    const sample = sampleByStyle.has(styleKey) ? sampleByStyle.get(styleKey).cloneNode(true) : sampleLabel(info);
     const exact = el("span", "exact", n);
     const hint = el("span", "copy-hint", "click to copy");
     // Installed = picked: same gold "selected" frame as the chosen Filter Style box.
