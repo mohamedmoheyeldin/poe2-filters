@@ -163,37 +163,86 @@
 @keyframes lp-puff-out { from { transform: scale(1); opacity: 1; } to { transform: scale(2); filter: blur(4px); opacity: 0; } }
 
 /* ---------- Loot preview scene (components/poe2/loot-preview.tsx) ---------- */
-.lp2-light { background:
-  radial-gradient(ellipse 55% 60% at 50% 58%, rgba(255, 196, 120, .10), transparent 70%),
-  linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 30%); mix-blend-mode: screen; }
-.lp2-vignette { background: radial-gradient(ellipse at 50% 55%, transparent 50%, rgba(0, 0, 0, .55) 85%, rgba(0, 0, 0, .9)); }
-.lp2-drop { position: absolute; width: 26px; height: 9px; margin: -4px 0 0 -13px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .7), transparent 70%); }
-.lp2-beam { position: absolute; width: 0; transform-origin: 50% 100%; pointer-events: none; }
+/* The scene: ground seen from the game's angled camera, lantern light, mist, motes, beams. */
+.lp2-scene { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .9); }
+.lp2-ground { position: absolute; left: -35%; right: -35%; top: -55%; bottom: -6%; background-position: center bottom;
+  transform: perspective(900px) rotateX(34deg); transform-origin: 50% 100%; filter: saturate(.92) brightness(.9); }
+.lp2-patches { mix-blend-mode: multiply; }
+.lp2-patches, .lp2-dark { pointer-events: none; }
+.lp2-torch { mix-blend-mode: screen; animation: lp2-torch 3.2s ease-in-out infinite alternate; }
+@keyframes lp2-torch { 0% { opacity: .85; } 40% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: 1; } }
+.lp2-vignette { background:
+  linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 22%),
+  radial-gradient(ellipse 75% 80% at 50% 58%, transparent 55%, rgba(0, 0, 0, .55) 85%, rgba(0, 0, 0, .9)); }
+.lp2-frame { box-shadow: inset 0 0 0 1px rgba(181, 139, 70, .38), inset 0 0 0 2px rgba(0, 0, 0, .7), inset 0 0 50px rgba(0, 0, 0, .6); }
+.lp2-frame::before, .lp2-frame::after { content: ""; position: absolute; top: 6px; width: 22px; height: 22px; border: 1px solid rgba(218, 183, 115, .55); }
+.lp2-frame::before { left: 6px; border-right: 0; border-bottom: 0; }
+.lp2-frame::after { right: 6px; border-left: 0; border-bottom: 0; }
+.lp2-fog { position: absolute; top: -10%; bottom: -10%; left: -512px; right: -512px; mask-size: 512px; -webkit-mask-size: 512px; mix-blend-mode: screen; pointer-events: none; }
+.lp2-fog-a { animation: lp2-drift 70s linear infinite; }
+.lp2-fog-b { mask-size: 760px; -webkit-mask-size: 760px; animation: lp2-drift-b 110s linear infinite; opacity: .8; }
+@keyframes lp2-drift { from { transform: translateX(0); } to { transform: translateX(512px); } }
+@keyframes lp2-drift-b { from { transform: translate(0, 0); } to { transform: translate(-760px, 0); } }
+.lp2-drop { position: absolute; width: 22px; height: 7px; margin: -3px 0 0 -11px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .75), transparent 70%); }
+.lp2-figure { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(-2px 0 6px rgba(0, 0, 0, .6)); }
+.lp2-figure .lp2-lamp { animation: lp2-torch 1.6s ease-in-out infinite alternate; }
+
+/* Beams: a bright core in a coloured shaft, a haze around it, a flare and ring on the ground, sparks rising. */
+.lp2-beam { position: absolute; width: 0; transform-origin: 50% 100%; pointer-events: none; mix-blend-mode: screen; }
 .lp2-beam > span { position: absolute; bottom: 0; }
-.lp2-beam-core { left: -3px; width: 6px; height: 100%; border-radius: 3px;
-  background: linear-gradient(to top, #fff 0%, var(--beam) 6%, color-mix(in srgb, var(--beam) 80%, transparent) 45%, transparent 100%);
-  filter: blur(1px); animation: lp2-flicker 2.6s ease-in-out infinite alternate; }
-.lp2-beam-glow { left: -22px; width: 44px; height: 100%;
-  background: linear-gradient(to top, color-mix(in srgb, var(--beam) 70%, transparent), color-mix(in srgb, var(--beam) 25%, transparent) 50%, transparent);
-  filter: blur(12px); opacity: .55; animation: lp2-flicker 3.4s ease-in-out infinite alternate-reverse; }
-.lp2-beam-pool { left: -40px; width: 80px; height: 26px; bottom: -13px !important; border-radius: 50%;
-  background: radial-gradient(color-mix(in srgb, var(--beam) 75%, transparent), transparent 70%); filter: blur(3px); }
-.lp2-beam-in { animation: lp2-puff-in 180ms ease-out both; }
-.lp2-beam-out { animation: lp2-puff-out 120ms ease-out forwards; }
-.lp2-beam-temp { animation: lp2-puff-in 180ms ease-out both, lp2-fade 3.2s 1.2s ease-in forwards; }
-@keyframes lp2-flicker { from { opacity: .82; transform: scaleX(.9); } to { opacity: 1; transform: scaleX(1.08); } }
-@keyframes lp2-puff-in { from { transform: scale(1.8); filter: blur(5px); opacity: 0; } to { transform: scale(1); filter: none; opacity: 1; } }
-@keyframes lp2-puff-out { from { opacity: 1; } to { transform: scale(1.8); filter: blur(5px); opacity: 0; } }
+.lp2-beam-core { left: -1.5px; width: 3px; height: 100%; border-radius: 2px;
+  background: linear-gradient(to top, #fff 0%, color-mix(in srgb, var(--beam) 40%, #fff) 10%, var(--beam) 40%, color-mix(in srgb, var(--beam) 60%, transparent) 75%, transparent 100%);
+  animation: lp2-flicker 2.2s ease-in-out infinite alternate; }
+.lp2-beam-glow { left: -9px; width: 18px; height: 100%; filter: blur(5px); opacity: .85;
+  background: linear-gradient(to top, var(--beam), color-mix(in srgb, var(--beam) 55%, transparent) 45%, transparent 95%);
+  animation: lp2-flicker 3s ease-in-out infinite alternate-reverse; }
+.lp2-beam-haze { left: -40px; width: 80px; height: 100%; filter: blur(22px); opacity: .2;
+  background: linear-gradient(to top, var(--beam), color-mix(in srgb, var(--beam) 30%, transparent) 40%, transparent 85%); }
+.lp2-beam-pool { left: -55px; width: 110px; height: 34px; bottom: -17px !important; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--beam) 85%, #fff), color-mix(in srgb, var(--beam) 45%, transparent) 45%, transparent); filter: blur(2px); }
+.lp2-beam-ring { left: -22px; width: 44px; height: 14px; bottom: -7px !important; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--beam) 70%, #fff);
+  opacity: 0; animation: lp2-ring 2.4s ease-out infinite; }
+.lp2-beam > i { position: absolute; bottom: 0; left: -1px; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px var(--beam);
+  animation: lp2-spark 3.3s linear infinite; opacity: 0; }
+@keyframes lp2-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes lp2-spark { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-140px); opacity: 0; } }
+.lp2-beam-in { animation: lp2-puff-in 220ms ease-out both; }
+.lp2-beam-out { animation: lp2-puff-out 160ms ease-out forwards; }
+.lp2-beam-temp { animation: lp2-puff-in 220ms ease-out both, lp2-fade 3.2s 1.2s ease-in forwards; }
+@keyframes lp2-flicker { from { opacity: .8; transform: scaleX(.85); } to { opacity: 1; transform: scaleX(1.1); } }
+@keyframes lp2-puff-in { from { transform: scaleX(2.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes lp2-puff-out { from { opacity: 1; } to { transform: scaleX(2); opacity: .12; } }
 @keyframes lp2-fade { to { opacity: 0; } }
+
+/* Labels: crisp like the game's, lifted off the ground by a short shadow. */
 .lp2-label { transition: opacity var(--duration-ui) ease, filter var(--duration-ui) ease; }
-.lp2-label.lp2-dim { opacity: .62; filter: saturate(.75); }
-.lp2-face { letter-spacing: .01em; line-height: 1.22; padding: 1px .5em 0; border-width: 1.5px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
-.lp2-label:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.18); box-shadow: 0 0 16px 3px var(--glow), 0 2px 4px rgba(0, 0, 0, .55); }
+.lp2-label.lp2-dim { opacity: .6; filter: saturate(.7); }
+.lp2-face { letter-spacing: .01em; line-height: 1.2; padding: 1px .5em 0; border-width: 1.5px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 6px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
+.lp2-label:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 18px 3px var(--glow); }
 .lp2-face.lp2-hidden { opacity: .5; filter: grayscale(.7); }
-.lp2-minimap { border-radius: 10px; border: 1px solid rgba(181, 139, 70, .45); background: radial-gradient(ellipse at 50% 60%, rgba(60, 70, 90, .35), transparent 70%), rgba(8, 10, 14, .66); backdrop-filter: blur(2px); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
-.lp2-player { position: absolute; left: 50%; top: 70%; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 9px solid #e7d7b3; transform: translateY(-9px); }
-@media (prefers-reduced-motion: reduce) { .lp2-beam *, .lp2-beam { animation: none !important; } }
+
+/* Overlay controls and the bar under the scene. */
+.lp2-toolbar { gap: 0; border-radius: var(--p2-radius-control); border: 1px solid rgba(181, 139, 70, .4); background: rgba(10, 9, 8, .72); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); overflow: hidden; }
+.lp2-tool { color: var(--p2-text-2); border-right: 1px solid rgba(181, 139, 70, .3); }
+.lp2-tool:hover { color: var(--p2-brand-text); background: rgba(181, 139, 70, .12); }
+.lp2-alt { color: var(--p2-text-3); line-height: 32px; }
+.lp2-alt kbd { font: inherit; padding: 0 5px; border: 1px solid rgba(181, 139, 70, .5); border-radius: 4px; color: var(--p2-brand-text); }
+.lp2-alt-on { color: var(--p2-on-brand); background: var(--p2-brand-solid); }
+.lp2-minimap { border-radius: 10px; border: 1px solid rgba(181, 139, 70, .45); background: radial-gradient(ellipse at 50% 60%, rgba(60, 70, 90, .35), transparent 70%), rgba(8, 10, 14, .7); backdrop-filter: blur(3px); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.lp2-player { position: absolute; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 9px solid #e7d7b3; transform: translateY(-9px); }
+.lp2-bar { border: 1px solid var(--p2-line); border-top: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 40%), var(--p2-surface); }
+.lp2-tile { box-shadow: inset 0 0 12px rgba(0, 0, 0, .6); transition: transform var(--p2-duration) var(--p2-ease), box-shadow var(--p2-duration) var(--p2-ease); }
+.lp2-tile:hover { transform: translateY(-1px); border-color: var(--p2-line-strong); }
+.lp2-tile-on { border-color: var(--p2-brand); box-shadow: var(--p2-selected-glow), inset 0 0 12px rgba(0, 0, 0, .4); }
+.lp2-tile-name { color: var(--p2-text); text-shadow: 0 1px 2px #000; background: linear-gradient(to top, rgba(0, 0, 0, .9), rgba(0, 0, 0, .35) 70%, transparent); }
+.lp2-tile-on .lp2-tile-name { color: var(--p2-brand-text); }
+.lp2-chip-on { border-color: var(--p2-brand); color: var(--p2-text); background: rgba(181, 139, 70, .14); }
+@media (prefers-reduced-motion: reduce) {
+  .lp2-beam *, .lp2-beam, .lp2-fog, .lp2-torch, .lp2-lamp { animation: none !important; }
+  .lp2-beam > i, .lp2-beam-ring { display: none; }
+}
 
 /* ---------- Class medallions (same look as the editor's, cloud/public/editor.css) ---------- */
 .medal { display: grid; place-items: center; border-radius: 50%; cursor: pointer; border: 0;
@@ -211,7 +260,6 @@
 .medal-name.on { color: #e8c27a; }
 
 /* ---------- Preview: pile layout figure, proximity glow ---------- */
-.lp2-figure { filter: drop-shadow(0 0 6px rgba(0, 0, 0, .8)); }
 .lp2-near .lp2-face { filter: brightness(1.14); box-shadow: 0 0 10px 1px var(--glow), 0 2px 4px rgba(0, 0, 0, .55); }
 
 /* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */

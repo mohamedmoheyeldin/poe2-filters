@@ -71,6 +71,7 @@ export function ReportButton({ onReport, isDisabled }: { onReport: (reason: stri
                       { label: "It's broken (doesn't load in game)", value: "broken" },
                       { label: "It's copied from someone else", value: "copied" },
                       { label: "Abusive name or description", value: "abusive" },
+                      { label: "Someone vandalised it (a bad community update)", value: "vandalism" },
                       { label: "Something else", value: "other" },
                     ]} />
                     <TextArea label="Details (optional)" value={note} onChange={setNote} maxLength={500} rows={3} />

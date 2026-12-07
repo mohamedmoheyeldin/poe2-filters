@@ -73,5 +73,10 @@ game art or game audio without permission.
 ## Preview scene
 
 One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in the editor
-through `/embed/preview`): pile layout (default) or stacked rows, beams, minimap, Hold Alt,
-options under the scene, ground tiles under the options.
+through `/embed/preview`): pile layout (default, labels clustered around the player like the
+game) or stacked rows (always on phones), beams, minimap, Hold Alt. The scene is one framed unit:
+lit, painted ground (`cloud/src/filter/ground.ts`, a height map lit from the top left plus drawn
+debris) seen at the game's camera angle, lantern light around our own hooded exile, drifting mist,
+motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
+it, one bar: area tiles on the left, option chips on the right. Motion stops for
+prefers-reduced-motion.

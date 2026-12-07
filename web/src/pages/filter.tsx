@@ -10,11 +10,13 @@ import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, StageChoice, stageArea } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
+import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
 import { api, apiText, ApiError } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
 import { isOriginalLook, templateById, type LookOptions } from "@filter/template";
 
-interface Detail {
+interface Detail extends Omit<UpdatesPart, "versions"> {
+  versions: UpdatesPart["versions"];
   id: string;
   slug: string;
   kind: string;
@@ -39,7 +41,6 @@ interface Detail {
   ratingCount: number;
   myRating: number | null;
   diffSummary: DiffLine[];
-  versions: { version: string; changelog: string; created_at: number }[];
   forkOf: { id: string; name: string } | null;
   owned: boolean;
   attention: string | null;
@@ -78,6 +79,7 @@ export default function FilterPage() {
   const [rateMsg, setRateMsg] = useState<string | null>(null);
   const [rule, setRule] = useState<PreviewItem | null>(null);
 
+  const reload = () => api<Detail>(`/api/filters/${encodeURIComponent(id)}`).then(setF).catch(() => {});
   useEffect(() => {
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
@@ -126,12 +128,15 @@ export default function FilterPage() {
             {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
             by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · item tiers from {baseName(f.baseKey)}</> : <>based on {baseName(f.baseKey)}</>}</>}
             {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
+            {f.latestBy && f.latestBy.id !== f.authorId && <> · latest version by <PublisherName p={f.latestBy} size={20} /></>}
+            {!isNeverSink && f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
           </>
         }
         actions={
           <>
             <div className="flex flex-wrap gap-2">
               <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`}>Download</Button>
+              {(f.canUpdate === "direct" || f.canUpdate === "suggest") && <Button size="lg" color="secondary" href={`/editor#update=${f.id}`}>{f.canUpdate === "direct" ? "Update this filter" : "Suggest an update"}</Button>}
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
             <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
@@ -142,6 +147,7 @@ export default function FilterPage() {
           <SourceBadge source={f.source} />
           {f.kind === "skin" && <Badge color="purple">Skin</Badge>}
           {f.kind === "module" && <Badge color="purple">Module</Badge>}
+          {f.updatePolicy !== "owner" && <Badge color="success">Community-updated</Badge>}
           {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
           {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
           <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
@@ -189,7 +195,7 @@ export default function FilterPage() {
         </Section>
       )}
 
-      <Section last title="Ratings and versions" lead="What players think of it, and how it changed over time.">
+      <Section last={isNeverSink} title="Ratings" lead="What players think of it.">
         <Panel title="Rating">
           <RatingStars value={f.rating} count={f.ratingCount} />
           {f.owned ? (
@@ -214,16 +220,6 @@ export default function FilterPage() {
             </div>
           )}
         </Panel>
-        <Panel title="Versions">
-          <ol className="flex flex-col gap-2">
-            {f.versions.map((v) => (
-              <li key={v.version} className="text-md">
-                <span className="font-semibold text-secondary">{v.version}</span> <span className="text-tertiary">· {new Date(v.created_at * 1000).toLocaleDateString()}</span>
-                {v.changelog && <p className="text-tertiary">{v.changelog}</p>}
-              </li>
-            ))}
-          </ol>
-        </Panel>
         {f.owned && (
           <Panel title="Your filter">
             <p className="text-md text-tertiary">To publish a new version, open it in the editor, change it, and press Publish.</p>
@@ -239,6 +235,8 @@ export default function FilterPage() {
         {!f.owned && <div><ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} /></div>}
         <p className="text-sm text-tertiary">{creditLine(f, look?.name ?? null)}</p>
       </Section>
+
+      {!isNeverSink && <FilterUpdates f={f} onChange={reload} />}
     </SiteShell>
   );
 }
