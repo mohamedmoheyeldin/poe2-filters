@@ -6,6 +6,7 @@ import { TierListBoard, type FilterCardData } from "@/components/poe2/community"
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
 import { SiteShell } from "@/components/site-shell";
 import { api, filterHref } from "@/lib/api";
+import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
 const DEMO: PreviewItem[] = [
   { key: "1", text: "Mirror of Kalandra", look: { size: 45, text: [255, 0, 0, 255], border: [255, 0, 0, 255], bg: [255, 255, 255, 255], sound: { id: "6", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } } },
@@ -21,9 +22,9 @@ const FEATURES = [
   { icon: Eye, title: "See it before you play", text: "Every filter is previewed on in-game style scenes: labels, beams, map icons and sounds. Paste an item from the game and see exactly which rule shows it." },
   { icon: Tool02, title: "Customize every rule", text: "Start from a game stage, move items between tiers, restyle labels, add your own rules. Simple for new players, deep for experts." },
   { icon: RefreshCw01, title: "Always up to date, free", text: "Your changes sit on top of NeverSink's filter. Every new release, they're applied again automatically. No subscription, no Patreon." },
-  { icon: Share07, title: "Shared by the community", text: "Publish your filter, rate others, follow the ones you like. Every filter shows in plain words what it changes." },
+  { icon: Share07, title: "Shared by the community", text: "Publish your filter, rate others and follow the ones you like. Every filter says in plain words what it changes." },
   { icon: LayersThree01, title: "Desktop app", text: "Installs your filters into the game folder and keeps them current in the background, on Windows and Linux." },
-  { icon: Star01, title: "Top lists", text: "The best filters by class, ascendancy and purpose, ranked by players, not by who shouts loudest." },
+  { icon: Star01, title: "Top lists", text: "The best filters by class, ascendancy and purpose, ranked by what players download and rate." },
 ];
 
 interface DownloadInfo {
@@ -105,14 +106,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="flex w-full flex-col gap-3 px-4 py-12 md:px-8">
+      <section className="flex w-full flex-col gap-4 px-4 py-12 md:px-8">
+        <div className="flex w-full flex-col gap-2 rounded-xl border border-secondary bg-secondary p-6">
+          <h2 className="text-lg font-semibold text-primary">{SOLO_TITLE}</h2>
+          <p className="text-md text-secondary">{SOLO_TEXT}</p>
+        </div>
         <div className="flex w-full flex-col gap-2 rounded-xl border border-brand bg-secondary p-6">
-          <h2 className="text-lg font-semibold text-primary">Account sync is coming</h2>
-          <p className="text-md text-secondary">
-            We're working with Grinding Gear Games' official API rules to let you sync filters straight to your Path of Exile account,
-            including on console. Our goal is to offer it free for everyone. Until then, download filters here or keep them updated with
-            the PoE2 Filters app.
-          </p>
+          <h2 className="text-lg font-semibold text-primary">{SYNC_TITLE}</h2>
+          <p className="text-md text-secondary">{SYNC_TEXT}</p>
           <div><Button color="link-color" href="/about">About this project</Button></div>
         </div>
       </section>

@@ -60,9 +60,16 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
       </header>
       <main id="main" className="flex-1">{children}</main>
       <footer className="border-t border-secondary">
-        <div className="flex w-full flex-col gap-2 px-4 py-8 text-center text-sm text-tertiary md:px-8">
-          <p>Free for everyone, always. No ads, no paid tiers. Built by one player for the community. <a className="underline hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Open source</a>.</p>
-          <p>This site is fan-made and not affiliated with Grinding Gear Games in any way. · <a className="underline hover:text-secondary" href="/privacy">Privacy</a> · <a className="underline hover:text-secondary" href="/terms">Terms</a> · <a className="underline hover:text-secondary" href="mailto:contact@poe2filters.com">contact@poe2filters.com</a></p>
+        <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
+            <a className="hover:text-primary" href="/about">About</a>
+            <a className="hover:text-primary" href="/privacy">Privacy</a>
+            <a className="hover:text-primary" href="/terms">Terms</a>
+            <a className="hover:text-primary" href="/contact">Contact</a>
+            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
+          </nav>
+          <p>Base filters by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
+          <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
         </div>
       </footer>
     </div>

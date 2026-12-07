@@ -397,7 +397,7 @@ async function putCustom(req: Request, env: Env, deps: Deps, auth: Auth, id: str
   if (body.sync === true && !selected) {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM selections WHERE account_uuid = ?").bind(uuid).first<{ n: number }>();
     const cap = await filterCap(env);
-    if ((n?.n ?? 0) >= cap) return apiError(400, "cap", `Your account can hold ${cap} filters from us. Unselect one on the dashboard first.`);
+    if ((n?.n ?? 0) >= cap) return apiError(400, "cap", `Your account can hold ${cap} filters from PoE2 Filters. Unselect one on the dashboard first.`);
     stmts.push(env.DB.prepare("INSERT INTO selections (account_uuid, filter_key, display_name) VALUES (?, ?, ?)").bind(uuid, key, name));
     wantSync = true;
   } else if (body.sync === false && selected) {

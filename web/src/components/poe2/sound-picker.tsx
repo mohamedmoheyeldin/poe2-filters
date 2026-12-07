@@ -52,7 +52,7 @@ export function SoundPicker({ value, onChange, isDisabled }: { value: Sound | nu
         />
       </div>
       <SoundPlayButton sound={value} />
-      <p className="w-full text-xs text-tertiary">Previews are our own approximate chimes, one per sound number. The game plays its own sounds.</p>
+      <p className="w-full text-xs text-tertiary">Preview sounds are close stand-ins, one per sound number. In game you hear the real alert sounds.</p>
     </div>
   );
 }

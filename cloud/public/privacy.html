@@ -13,92 +13,103 @@
   <header class="top"><a class="brand" href="/"><img src="/img/logo-emblem.png" alt="" width="32" height="32">PoE2 Filters</a><nav><a href="/dashboard">Dashboard</a><a href="/contact">Contact</a></nav></header>
   <main class="doc">
     <h1>Privacy policy</h1>
-    <p class="lead">In short: we store only what's needed to keep your filters updated, we never see your password,
-      we don't track you, and everything is deleted when you disconnect.</p>
+    <p class="lead">In short: I keep only what's needed to run PoE2 Filters, I never see your password, I don't track
+      you, and you can delete everything about you at any time.</p>
     <p class="muted small">Last updated: December 7, 2026.</p>
 
     <section class="panel">
-      <h2>Who we are</h2>
-      <p>PoE2 Filters (poe2filters.com and the PoE2 Filters desktop app) is a free fan project. Contact for privacy
-        matters: <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a>.</p>
+      <h2>Who runs PoE2 Filters</h2>
+      <p>PoE2 Filters (poe2filters.com and the PoE2 Filters desktop app) is a free fan project, built and run by one
+        developer. For anything about your privacy, email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a>.</p>
 
-      <h2>What we store, and why</h2>
+      <h2>What I store, and why</h2>
       <ul>
         <li><b>Your Path of Exile account ID and account name</b>, from Path of Exile's profile API: to know whose
-          filters to update and to show your account name on the dashboard.</li>
-        <li><b>The access Path of Exile grants when you connect</b>, encrypted (AES-GCM). Used only to read and update
-          your item filters. It's never sent to your browser or the desktop app.</li>
-        <li><b>Your filter choices</b>: which filters you picked, the names you gave them, and their sync status
-          (when each was last updated, which version, any error).</li>
-        <li><b>A list of the PoE2 item filters on your account</b> (names, IDs and versions) as of the last sync, to
-          show it on the dashboard.</li>
-        <li><b>Sign-in sessions</b> for the website and, if you connect it, the desktop app. We store only a one-way
-          hash of each session.</li>
+          filters to update, and to show your name on your dashboard and on filters you publish.</li>
+        <li><b>The access Path of Exile grants when you connect</b>, encrypted (AES-GCM). It's used only to read and
+          update your item filters, and it's never sent to your browser or the desktop app.</li>
+        <li><b>Your filter choices</b>: which filters you picked, the names you gave them, and their sync status.</li>
+        <li><b>A list of the PoE2 item filters on your account</b> (names, IDs and versions) from the last sync, to show
+          on your dashboard.</li>
+        <li><b>Filters you save or publish</b>: your changes, the details you fill in (name, description, class,
+          purpose), and their versions. <b>Published filters are public</b> and show your account name as the author.</li>
+        <li><b>Ratings and reports</b> you send: one rating per filter, and any report with the reason you chose.</li>
+        <li><b>Download counts</b>: to count each download once per person per day, I store a one-way hash made from your
+          IP address (or your account, if you're signed in). It can't be turned back into your IP address, and it's
+          deleted after 8 days.</li>
+        <li><b>Sign-in sessions</b> for the website and, if you connect it, the desktop app. Only a one-way hash of each
+          session is stored.</li>
         <li><b>Tester pass</b> (private beta only): a code-derived pass in a cookie or in the app's system keychain.</li>
       </ul>
 
-      <h2>What we don't do</h2>
+      <h2>What I never do</h2>
       <ul>
-        <li>We never see or store your Path of Exile password. You sign in on pathofexile.com.</li>
-        <li>We only ask for your profile and your item filters (scopes <code>account:profile</code> and
+        <li>I never see or store your Path of Exile password. You sign in on pathofexile.com.</li>
+        <li>I only ask for your profile and your item filters (scopes <code>account:profile</code> and
           <code>account:item_filter</code>), nothing else.</li>
-        <li>We never make your filters public, and never delete filters on your account.</li>
-        <li>No analytics, no ads, no tracking cookies, no third-party scripts, and we never sell or share your data
-          for advertising.</li>
+        <li>I never make the filters on your Path of Exile account public, and never delete them.</li>
+        <li>No analytics, no ads, no tracking cookies and no third-party scripts. I never sell or share your data.</li>
       </ul>
 
+      <h2>Your browser</h2>
+      <p>The editor saves your filters in your own browser (local storage) so your work isn't lost. A screenshot you
+        choose as a preview background stays in your browser too and is never uploaded.</p>
+
       <h2>Log data</h2>
-      <p>Like any website, the servers see your IP address and browser details when you visit. We use them only to
-        keep the service running (for example to limit abusive request rates) and in short-lived error logs. Logs never
+      <p>Like any website, the servers see your IP address and browser details when you visit. I use them only to keep
+        the service running (for example to stop abusive request rates) and in short-lived error logs. Logs never
         contain passwords, access tokens or session cookies.</p>
 
       <h2>Cookies</h2>
-      <p>Only two first-party cookies, both needed for the site to work: <code>sid</code> (your dashboard sign-in) and
+      <p>Only two first-party cookies, both needed for the site to work: <code>sid</code> (your sign-in) and
         <code>poe2fu_beta</code> (your tester access during the private beta). No advertising or analytics cookies.</p>
 
-      <h2>Who processes data for us</h2>
+      <h2>Services that handle data for PoE2 Filters</h2>
       <ul>
-        <li><b>Cloudflare</b> hosts the website, database and file storage.</li>
-        <li><b>Grinding Gear Games</b> (pathofexile.com): your sign-in and your item filters live on their side; their
-          own privacy policy applies there.</li>
-        <li><b>GitHub</b>: we download NeverSink's public filters from GitHub. No personal data is sent to GitHub.</li>
+        <li><b>Cloudflare</b> hosts the website, the database and file storage.</li>
+        <li><b>Grinding Gear Games</b> (pathofexile.com): your sign-in and your item filters live on their side, and
+          their own privacy policy applies there.</li>
+        <li><b>GitHub</b>: NeverSink's public filters and the desktop app's releases are downloaded from GitHub. No
+          personal data is sent to GitHub.</li>
       </ul>
 
-      <h2>How long we keep it</h2>
+      <h2>How long data is kept</h2>
       <ul>
-        <li>Everything about your account is deleted <b>immediately</b> when you click <b>Disconnect</b>.</li>
-        <li>Otherwise, automatically <b>30 days</b> after your Path of Exile sign-in ends if you don't reconnect.</li>
-        <li>The filters already on your Path of Exile account stay there; they're yours. You can delete them on
+        <li>Everything about your account, including filters you published and your ratings, is deleted
+          <b>immediately</b> when you click <b>Disconnect</b>.</li>
+        <li>Otherwise it's deleted automatically <b>30 days</b> after your Path of Exile sign-in ends, if you don't
+          reconnect.</li>
+        <li>Filters already on your Path of Exile account stay there; they're yours. You can delete them on
           <a href="https://www.pathofexile.com/item-filter">pathofexile.com</a>.</li>
       </ul>
 
       <h2>The desktop app</h2>
-      <p>The app works on your computer. It downloads NeverSink's filters from GitHub and writes them into your
-        Path of Exile 2 filter folder. Its settings stay on your computer. If you use cloud sync in the app, it talks
-        only to poe2filters.com, and keeps its sign-in in your system keychain (Windows Credential Manager, macOS
-        Keychain or the Linux Secret Service).</p>
+      <p>The app runs on your computer. It downloads filters and writes them into your Path of Exile 2 filter folder,
+        and its settings stay on your computer. If you use cloud features in the app, it talks only to poe2filters.com
+        and keeps its sign-in in your system keychain (Windows Credential Manager, macOS Keychain or the Linux Secret
+        Service).</p>
 
       <h2>Your rights</h2>
-      <p>You can see what we store on the dashboard, and delete all of it at any time with <b>Disconnect</b>. You can
-        also email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a> to ask for a copy of your data,
-        a correction, or deletion; we may ask you to confirm it's your account. If you're in the European Economic
-        Area or the UK, you have these rights under the GDPR, and you can complain to your data protection authority.
-        If you're a California resident: we don't sell or share personal information, and we won't treat you
-        differently for using your rights.</p>
+      <p>You can see what's stored about you on your dashboard and delete all of it at any time with <b>Disconnect</b>.
+        You can also email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a> for a copy of your data,
+        a correction or deletion; I may ask you to confirm the account is yours. If you're in the European Economic
+        Area or the UK, you have these rights under the GDPR and can complain to your data protection authority. If
+        you're a California resident: I don't sell or share personal information, and using your rights won't change
+        how you're treated.</p>
 
       <h2>Children</h2>
-      <p>This service isn't meant for children under 13 (or the minimum age in your country). We don't knowingly
-        store data about children; if you think we have, email us and we'll delete it.</p>
+      <p>PoE2 Filters isn't meant for children under 13 (or the minimum age in your country). I don't knowingly store
+        data about children; if you think I have, email me and I'll delete it.</p>
 
       <h2>Changes</h2>
-      <p>If this policy changes, we'll update it here and change the date at the top. Important changes will also be
-        shown on the dashboard.</p>
+      <p>If this policy changes, I'll update it here and change the date at the top. Important changes will also be
+        shown on the site.</p>
     </section>
   </main>
   <footer class="site">
-    <p>The filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>.</p>
-    <p class="notice">This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
-    <p><a href="/">Home</a> · <a href="/contact">Contact</a> · <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+    <nav class="foot-nav" aria-label="Footer"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a></nav>
+    <p>Base filters by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Built with open-source software. <a href="/about#credits">Credits</a></p>
+    <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
   </footer>
 </body>
 </html>

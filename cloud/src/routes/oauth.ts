@@ -42,7 +42,7 @@ async function start(url: URL, req: Request, env: Env, deps: Deps): Promise<Resp
   if (!env.GGG_CLIENT_ID || !env.GGG_CLIENT_SECRET) {
     return page(
       "Cloud sync isn't open yet",
-      "We're waiting for Grinding Gear Games to approve this app. Local filter updates in the desktop app work already.",
+      "Account sync is coming: it needs Grinding Gear Games to approve this app first. Local filter updates in the desktop app work already.",
       503,
     );
   }
