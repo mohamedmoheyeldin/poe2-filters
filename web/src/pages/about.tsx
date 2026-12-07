@@ -33,12 +33,12 @@ export default function About() {
         lead="PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize, share and keep your filters up to date, on this website and in the desktop app."
       />
       <Section title="Built by one player, for everyone" lead="Not a company, not a business: free, and open to anyone who wants to help.">
-        <p className="max-w-3xl text-md text-secondary">
+        <p className="mx-auto max-w-3xl text-center text-md text-secondary">
           I'm a Path of Exile 2 player, and I built PoE2 Filters because great loot filters should be easy to get, easy to
           understand and always current, on every device. It isn't a company and it isn't a business. It's free, it will stay
           free, and it's open to anyone who wants to help.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" href="/filters">Browse filters</Button>
           <Button size="lg" color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Contribute on GitHub</Button>
         </div>
@@ -56,7 +56,7 @@ export default function About() {
       </Section>
       <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.">
         <LinkCards items={CREDITS.map((c) => ({ href: c.href, title: c.name, text: c.what.charAt(0).toUpperCase() + c.what.slice(1) + ".", tag: c.license === "service" || c.license === "public API" ? c.license.charAt(0).toUpperCase() + c.license.slice(1) : /licen[cs]e/i.test(c.license) ? c.license : `${c.license} licence` }))} />
-        <p className="max-w-3xl text-md text-tertiary">
+        <p className="mx-auto max-w-3xl text-center text-md text-tertiary">
           Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games, and
           uses no game art, logos or official fonts.
         </p>

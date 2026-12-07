@@ -183,7 +183,7 @@ export default function Home() {
 
       <Section id="download" title="The desktop app"
         lead="Installs your filters straight into the game's filter folder and keeps them updated in the background. It checks for its own updates too, and never touches filters you edited yourself without asking.">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {dl ? (
             <>
               <Button size="lg" iconLeading={Download01} href={isLinux ? "/download/linux-appimage" : "/download/windows"}>

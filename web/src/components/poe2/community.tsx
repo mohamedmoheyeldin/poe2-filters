@@ -241,9 +241,13 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
   /** In a grid of many small lists: rows stack, and an empty list says so in one line, with no button. */
   quietEmpty?: boolean;
 }) {
+  // A new list nobody has downloaded from or rated yet: say so, instead of a column of zeros.
+  const fresh = (f: FilterCardData) => !f.downloads && !f.ratingCount;
+  const allFresh = items.length > 0 && items.every(fresh);
   return (
     <section className="p2-plate rounded-xl border bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
+      {allFresh && !quietEmpty && <p className="mt-1 text-sm text-tertiary">Too early to rank: nobody has downloaded or rated these yet, so they're the newest first. The order changes as players do.</p>}
       {items.length === 0 && quietEmpty ? (
         <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
       ) : items.length === 0 ? (
@@ -260,10 +264,14 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
                   i < 3 ? "border-brand bg-brand-primary/15 text-brand-secondary" : "border-secondary text-tertiary")}>{i + 1}</span>
               <div className={cx("flex min-w-0 flex-1 flex-col gap-1", !quietEmpty && "sm:flex-row sm:items-center sm:gap-3")}>
                 <a href={hrefOf(f)} className={cx("min-w-0 truncate text-md font-medium text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2", !quietEmpty && "sm:flex-1")}>{f.name}</a>
-                <div className="flex items-center gap-3">
-                  <RatingStars value={f.rating} size={14} />
-                  <span className="text-sm text-tertiary tabular-nums">{f.downloads.toLocaleString()} {f.downloads === 1 ? "download" : "downloads"}</span>
-                </div>
+                {fresh(f) ? (
+                  <span className="w-fit shrink-0 rounded-full border border-brand px-2 py-0.5 text-xs font-semibold text-brand-secondary">New</span>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <RatingStars value={f.rating} size={14} />
+                    <span className="text-sm text-tertiary tabular-nums">{f.downloads.toLocaleString()} {f.downloads === 1 ? "download" : "downloads"}</span>
+                  </div>
+                )}
               </div>
             </li>
           ))}

@@ -34,7 +34,7 @@ NeverSink's own filters always carry the **NEVERSINK** tag (`SourceBadge` in
 | Use | Font | Size | Notes |
 |---|---|---|---|
 | Page title (h1) | Cinzel, weight 500 | 36px (48px for the home hero) | One per page. Same look as the home hero. |
-| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Left-aligned, with a lead line under it. |
+| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Centred, with a short gold rule and a lead line under it (Eldin, 2026-12-07). |
 | Card / box heading (h3, h4) | Cinzel, weight 500 | 18 to 20px | |
 | Kicker (small line above a heading) | Cinzel, caps, tracked | 12px | Gold (#c9a058). |
 | **Body text** | Inter | **18px**, line height 1.6 | The size of the home page's lead paragraph. Every paragraph, list and lead line. |
@@ -50,7 +50,7 @@ the end of `cloud/public/editor.css`.
 ## Layout
 
 - Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
-- Every section starts with a left-aligned heading and a one-line lead (18px, tertiary colour).
+- Every section starts with a centred heading, a short centred gold rule and a one-line lead (18px, tertiary colour). The page title band is centred too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
 - Boxes ("panels") are rounded (12px), with a 1px border in the line colour, on the surface colour.
 - Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
   short line. The chosen one has a gold border and glow.

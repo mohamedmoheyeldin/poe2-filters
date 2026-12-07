@@ -38,7 +38,7 @@ export default function PublisherPage() {
         <PageHeader
           back={{ href: "/filters", label: "Community filters" }}
           kicker="Filter maker"
-          title={<span className="flex flex-wrap items-center gap-x-5 gap-y-3"><PublisherAvatar avatar={data.publisher.avatar} seed={data.publisher.id} size={72} /><span>{data.publisher.displayName} <span className="text-tertiary">#{data.publisher.tag}</span></span></span>}
+          title={<span className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3"><PublisherAvatar avatar={data.publisher.avatar} seed={data.publisher.id} size={72} /><span>{data.publisher.displayName} <span className="text-tertiary">#{data.publisher.tag}</span></span></span>}
           lead={data.publisher.bio ? <span className="whitespace-pre-line">{data.publisher.bio}</span> : `Publishing filters on poe2filters.com since ${new Date(data.publisher.since * 1000).toLocaleDateString()}.`}
         >
           <PublisherLinks links={data.publisher.links} />

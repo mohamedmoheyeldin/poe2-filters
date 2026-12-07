@@ -337,7 +337,7 @@
 
 /* Section heading: a short gold rule under the h2; an ornament between sections. */
 .p2-h2 { font-size: clamp(var(--p2-fs-h2), 2.4vw, 30px); }
-.p2-h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 10px; background: linear-gradient(90deg, var(--p2-kicker), transparent); }
+.p2-h2::after { content: ""; display: block; width: 72px; height: 2px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 .p2-section + .p2-section { position: relative; }
 .p2-section + .p2-section::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--p2-gilded-rule); opacity: .35; }
 .p2-section + .p2-section::after { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg);

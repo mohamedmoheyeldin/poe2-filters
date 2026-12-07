@@ -23,12 +23,14 @@ const day = (d)=>({ kind: "updated", at: now - d*86400 });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(([view]) => {
-    const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, check_app_update: { version: "0.3.0" }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null };
+    const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} },  publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null };
     window.__TAURI__ = { core: { invoke: async (c) => { if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
   }, [view]);
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + path.join(__dirname, '..', 'ui', 'index.html'));
   await p.waitForTimeout(800);
+  // No version numbers in the pictures: they'd go stale next to the real download version.
+  await p.addStyleTag({ content: '#footer { visibility: hidden; }' });
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
   for (const [sel, name] of [['#schedule', 'updates'], ['#publisher-panel', 'publisher']]) {
     await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); }, sel);

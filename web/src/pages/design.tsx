@@ -435,7 +435,7 @@ export default function Design() {
 
       <Section id="app" title="Desktop app" lead="Same family, a game-menu mood: darker stone, brighter gold and a serif voice, so it feels at home next to the game.">
         <div className="flex flex-wrap gap-4">{TOKENS.filter((t) => t.app && t.type === "color").map((t) => <Swatch key={t.path} path={t.path} />)}</div>
-        <p className="max-w-3xl text-md text-tertiary">The app reads <code className="font-mono text-sm">ui/tokens.css</code>, built from the same source as this site. Its own tier lives under <code className="font-mono text-sm">app</code> in the component tokens; moving it onto the site's roles is the next step.</p>
+        <p className="mx-auto max-w-3xl text-center text-md text-tertiary">The app reads <code className="font-mono text-sm">ui/tokens.css</code>, built from the same source as this site. Its own tier lives under <code className="font-mono text-sm">app</code> in the component tokens; moving it onto the site's roles is the next step.</p>
       </Section>
 
       <Section id="tokens" title="Every token" lead={`${TOKENS.length} tokens in three tiers. Search by name, value or use; click a name to copy it.`} last>

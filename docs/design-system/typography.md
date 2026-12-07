@@ -17,7 +17,7 @@ All three are self-hosted (`cloud/public/fonts/`, SIL Open Font License) with `f
 |---|---|---|---|---|
 | Hero | `--p2-type-hero` | 48 / 1.15 | 500 | Home page only. Tracking `--p2-track-heading` (0.02em) |
 | Page title (h1) | `--p2-type-title` | 36 / 1.15 | 500 | One per page, in the PageHeader |
-| Section heading (h2) | `--p2-type-h2` | 24 / 1.3 | 500 | Left-aligned, with a lead line under it |
+| Section heading (h2) | `--p2-type-h2` | 24 / 1.3 | 500 | Centred, with a lead line under it |
 | Box heading (h3) | `--p2-type-h3` | 20 / 1.3 | 500 | In a Panel |
 | Body | `--p2-type-body` | **18** / 1.6 | 400 | Every paragraph, list and lead line |
 | Interface | `--p2-type-ui` / `--p2-type-button` | 16 / 1.4 | 400 / 600 | Buttons, tabs, inputs, menus |
