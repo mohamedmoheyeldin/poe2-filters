@@ -62,6 +62,7 @@ export function describeLook(s: Style): string {
   if (s.size) parts.push(`size ${s.size}`);
   if (s.effect) parts.push(`${s.effect.color.toLowerCase()} ${s.effect.temp ? "short " : ""}beam`);
   if (s.icon) parts.push(`${s.icon.color.toLowerCase()} ${s.icon.shape.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()} map icon`);
-  if (s.sound) parts.push(`sound ${s.sound.id}`);
+  if (s.sound) parts.push(s.sound.file ? `own sound file ${s.sound.file}` : `${s.sound.positional ? "3D " : ""}sound ${s.sound.id}`);
+  if (s.dropSound === false) parts.push("no drop sound");
   return parts.join(", ") || "plain label";
 }

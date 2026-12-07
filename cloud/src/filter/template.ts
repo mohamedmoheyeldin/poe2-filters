@@ -1394,7 +1394,7 @@ function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions):
 const SOUND_KWS = ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSound", "CustomAlertSoundOptional"];
 const STYLE_KWS: Record<keyof Omit<Style, "hide">, string[]> = {
   text: ["SetTextColor"], border: ["SetBorderColor"], bg: ["SetBackgroundColor"], size: ["SetFontSize"],
-  sound: SOUND_KWS, effect: ["PlayEffect"], icon: ["MinimapIcon"],
+  sound: SOUND_KWS, effect: ["PlayEffect"], icon: ["MinimapIcon"], dropSound: ["EnableDropSound", "DisableDropSound"],
 };
 const has = (b: Block, kws: string[]) => b.lines.some((l) => kws.includes(keyword(l)));
 

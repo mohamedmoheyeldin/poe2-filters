@@ -6,6 +6,10 @@ export type RGBA = [number, number, number, number];
 export interface Sound {
   id: string; // 1..16 or a named sound (ShAlchemy ...)
   vol: number; // 0..300
+  /** Played from where the item dropped (PlayAlertSoundPositional), not at the player. */
+  positional?: boolean;
+  /** The player's own sound file, next to the filter (CustomAlertSoundOptional): then id is ignored. */
+  file?: string;
 }
 export interface Effect {
   color: string;
@@ -29,6 +33,8 @@ export interface Style {
   sound?: Sound | null;
   effect?: Effect | null;
   icon?: Icon | null;
+  /** The game's own drop sound: true EnableDropSound, false DisableDropSound, null the game's default. */
+  dropSound?: boolean | null;
   hide?: boolean;
 }
 
@@ -65,7 +71,19 @@ export function readStyle(b: Block): Style {
         break;
       case "PlayAlertSound":
       case "PlayAlertSoundPositional":
-        s.sound = { id: t[1] ?? "1", vol: t[2] !== undefined ? Number(t[2]) : 100 };
+        s.sound = { id: t[1] ?? "1", vol: t[2] !== undefined ? Number(t[2]) : 100, ...(t[0] === "PlayAlertSoundPositional" ? { positional: true } : {}) };
+        break;
+      case "CustomAlertSound":
+      case "CustomAlertSoundOptional": {
+        const m = /"([^"]+)"\s*(\d+)?/.exec(line);
+        if (m) s.sound = { id: "file", vol: m[2] !== undefined ? Number(m[2]) : 100, file: m[1] };
+        break;
+      }
+      case "EnableDropSound":
+        s.dropSound = t[1] !== "False";
+        break;
+      case "DisableDropSound":
+        s.dropSound = t[1] === "False";
         break;
       case "PlayEffect":
         s.effect = t[1] === "None" ? null : { color: t[1], temp: t[2] === "Temp" };
@@ -109,11 +127,26 @@ export function applyStyle(b: Block, s: Style): void {
     setLine(
       b,
       ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSound", "CustomAlertSoundOptional"],
-      s.sound && `PlayAlertSound ${s.sound.id} ${Math.round(s.sound.vol)}`,
+      s.sound && soundLine(s.sound),
     );
   }
+  if (s.dropSound !== undefined) setLine(b, ["EnableDropSound", "DisableDropSound"], s.dropSound === null ? null : s.dropSound ? "EnableDropSound" : "DisableDropSound");
   if (s.effect !== undefined) setLine(b, ["PlayEffect"], s.effect && `PlayEffect ${s.effect.color}${s.effect.temp ? " Temp" : ""}`);
   if (s.icon !== undefined) setLine(b, ["MinimapIcon"], s.icon && `MinimapIcon ${s.icon.size} ${s.icon.color} ${s.icon.shape}`);
+}
+
+/** A safe sound file name: no quotes or line breaks, a sound extension, at most 120 characters. */
+export function cleanSoundFile(f: string): string | null {
+  const v = f.replace(/["\r\n]/g, "").trim().slice(0, 120);
+  return /\.(mp3|wav|ogg)$/i.test(v) ? v : null;
+}
+
+function soundLine(x: Sound): string {
+  const vol = Math.max(0, Math.min(300, Math.round(x.vol)));
+  const file = x.file ? cleanSoundFile(x.file) : null;
+  // Optional: the filter still loads when the player doesn't have the file.
+  if (file) return `CustomAlertSoundOptional "${file}" ${vol}`;
+  return `${x.positional ? "PlayAlertSoundPositional" : "PlayAlertSound"} ${x.id} ${vol}`;
 }
 
 /** Style lines for a new rule (custom rules). */

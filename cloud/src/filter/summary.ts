@@ -38,7 +38,7 @@ export function tierName(t: string): string {
 }
 
 const WHAT: Record<keyof Style, string> = {
-  text: "text colour", border: "border colour", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", hide: "visibility",
+  text: "text colour", border: "border colour", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", dropSound: "game drop sound", hide: "visibility",
 };
 
 function styleWords(s: Style): string {

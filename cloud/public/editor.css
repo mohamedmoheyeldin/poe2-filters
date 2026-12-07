@@ -191,6 +191,7 @@
 .ed .ctl select { padding: 2px 4px; font-size: 14px; }
 .ed .ctl input[type=range] { width: 100px; }
 .ed .ctl input.alpha { width: 70px; }
+.ed .ctl input.sound-file { width: 9em; font: inherit; font-size: var(--p2-size-14); }
 @media (max-width: 760px) { .ed .rule-row { grid-template-columns: 60px 1fr 30px; } .ed .style-ctls { grid-column: 1 / -1; } }
 
 /* Custom rules */
