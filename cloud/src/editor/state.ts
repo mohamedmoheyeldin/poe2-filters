@@ -47,6 +47,8 @@ export interface TypeGroup {
 export const S = {
   catalog: null as Catalog | null,
   me: null as Me | null,
+  /** pathofexile.com sign-in and sync offered (off until GGG approves). */
+  poeSync: false,
   doc: null as unknown as Doc,
   baseText: "",
   baseKey: "",

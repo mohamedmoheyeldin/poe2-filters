@@ -6,7 +6,7 @@ import { blockText, listOf, parse, type Block, type Node } from "@filter/parse";
 import { tierName, typeTitles } from "@filter/summary";
 import { evaluate, type Item } from "@filter/match";
 import { itemTiers, tierLists, USER_HIDDEN_TIER } from "@filter/recipe";
-import type { PreviewItem } from "@/components/poe2/loot-preview";
+import type { PreviewItem, Rarity } from "@/components/poe2/loot-preview";
 
 const FAMOUS = ["Mirror of Kalandra", "Divine Orb", "Exalted Orb", "Chaos Orb", "Orb of Alchemy", "Regal Orb", "Orb of Augmentation", "Orb of Transmutation", "Scroll of Wisdom"];
 
@@ -15,7 +15,7 @@ function firstValue(b: Block | undefined, kw: string): string | undefined {
   return l ? listOf(l).values[0] : undefined;
 }
 
-export function sampleItems(nodes: Node[], areaLevel = 80, max = 18): Item[] {
+export function sampleItems(nodes: Node[], areaLevel = 80, max = 40): Item[] {
   const lists = tierLists(nodes);
   const items: Item[] = [];
   const add = (type: string, pick?: (t: string[]) => string | undefined) => {
@@ -36,10 +36,25 @@ export function sampleItems(nodes: Node[], areaLevel = 80, max = 18): Item[] {
   add("uniques");
   add("gold");
   add("sockets->general");
+  // A typical fight's worth of gear: some good, mostly junk the filter should hide.
+  const g = (baseType: string, cls: string, rarity: Item["rarity"], itemLevel = 80, extra: Partial<Item> = {}): Item => ({ baseType, class: cls, rarity, areaLevel, itemLevel, ...extra });
   const gear: Item[] = [
-    { baseType: "Ruby Ring", class: "Rings", rarity: "Rare", areaLevel, itemLevel: 82, identified: false },
-    { baseType: "Iron Ring", class: "Rings", rarity: "Magic", areaLevel, itemLevel: 75 },
-    { baseType: "Rusted Spear", class: "Spears", rarity: "Normal", areaLevel, itemLevel: 70 },
+    g("Sapphire Ring", "Rings", "Rare", 82, { identified: false }),
+    g("Gold Amulet", "Amulets", "Rare", 81, { identified: false }),
+    g("Heavy Belt", "Belts", "Rare", 79, { identified: false }),
+    g("Prismatic Ring", "Rings", "Magic", 78),
+    g("Ruby Ring", "Rings", "Magic", 74),
+    g("Jade Amulet", "Amulets", "Normal", 82),
+    g("Waystone (Tier 15)", "Waystones", "Normal", 80, { waystoneTier: 15 }),
+    g("Waystone (Tier 11)", "Waystones", "Magic", 76, { waystoneTier: 11 }),
+    g("Uncut Skill Gem", "Uncut Skill Gems", "Normal", 19, { gemLevel: 19 }),
+    g("Uncut Support Gem", "Uncut Support Gems", "Normal", 4, { gemLevel: 4 }),
+    g("Ultimate Life Flask", "Life Flasks", "Normal", 70),
+    g("Ultimate Mana Flask", "Mana Flasks", "Magic", 70),
+    g("Iron Ring", "Rings", "Normal", 60),
+    g("Leather Belt", "Belts", "Magic", 66),
+    g("Crude Bow", "Bows", "Normal", 40),
+    g("Wooden Club", "One Hand Maces", "Magic", 45),
   ];
   return [...items, ...gear].slice(0, max);
 }
@@ -59,9 +74,11 @@ export function previewFromText(text: string, areaLevel = 80): PreviewItem[] {
   const titles = typeTitles(nodes);
   return sampleItems(nodes, areaLevel).map((it, i) => {
     const res = evaluate(nodes, it);
+    const rarity: Rarity = /Currency/.test(it.class) ? "Currency" : /Gem/.test(it.class) ? "Gem" : (it.rarity as Rarity);
     return {
       key: `${i}-${it.baseType}`,
-      text: it.baseType,
+      text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
+      rarity,
       look: res.style,
       info: { subtitle: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""}`, rule: ruleWords(nodes, res.decided, titles) },
       ruleText: res.decided !== null ? blockText(nodes[res.decided] as Block) : undefined,

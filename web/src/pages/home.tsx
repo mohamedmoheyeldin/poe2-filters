@@ -8,15 +8,37 @@ import { SiteShell } from "@/components/site-shell";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
-const DEMO: PreviewItem[] = [
-  { key: "1", text: "Mirror of Kalandra", look: { size: 45, text: [255, 0, 0, 255], border: [255, 0, 0, 255], bg: [255, 255, 255, 255], sound: { id: "6", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } } },
-  { key: "2", text: "Divine Orb", look: { size: 45, text: [255, 0, 0, 255], border: [255, 0, 0, 255], bg: [255, 255, 255, 255], sound: { id: "6", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } } },
-  { key: "3", text: "Chaos Orb", look: { size: 45, text: [255, 255, 255, 255], border: [255, 255, 255, 255], bg: [245, 105, 90, 255], sound: { id: "1", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Circle" } } },
-  { key: "4", text: "Exalted Orb", look: { size: 42, text: [0, 0, 0, 255], border: [0, 0, 0, 255], bg: [245, 139, 87, 255], sound: { id: "2", vol: 300 }, effect: { color: "White", temp: false }, icon: { size: 1, color: "Yellow", shape: "Circle" } } },
-  { key: "5", text: "Heavy Belt", look: { size: 45, text: [255, 255, 255, 255], border: [255, 255, 255, 255], bg: [188, 96, 37, 255], effect: { color: "Brown", temp: false }, icon: { size: 0, color: "Brown", shape: "Star" } } },
-  { key: "6", text: "Ruby Ring", look: { size: 36, text: [255, 255, 119, 255], border: [255, 255, 119, 200], bg: [0, 0, 0, 220] } },
-  { key: "7", text: "Scroll of Wisdom", look: { size: 32 } },
-];
+type RGB = [number, number, number, number];
+const L = (size: number, text: RGB | null, border: RGB | null, bg: RGB | null, extra: Partial<PreviewItem["look"]> = {}): PreviewItem["look"] =>
+  ({ size, ...(text ? { text } : {}), ...(border ? { border } : {}), ...(bg ? { bg } : {}), ...extra });
+const RED: RGB = [255, 0, 0, 255], WHITE: RGB = [255, 255, 255, 255], BLACK: RGB = [0, 0, 0, 255];
+const S_TIER = L(45, RED, RED, WHITE, { sound: { id: "6", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } });
+const A_TIER = L(45, WHITE, WHITE, [240, 90, 35, 255], { sound: { id: "1", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Circle" } });
+const B_TIER = L(42, BLACK, BLACK, [249, 150, 25, 255], { sound: { id: "2", vol: 250 }, effect: { color: "Yellow", temp: false }, icon: { size: 1, color: "Yellow", shape: "Circle" } });
+const C_TIER = L(38, [255, 207, 132, 255], [255, 207, 132, 255], [30, 22, 10, 240], { effect: { color: "Yellow", temp: true }, icon: { size: 2, color: "Yellow", shape: "Circle" } });
+const UNIQUE_TOP = L(45, WHITE, WHITE, [175, 96, 37, 255], { sound: { id: "3", vol: 300 }, effect: { color: "Brown", temp: false }, icon: { size: 0, color: "Brown", shape: "Star" } });
+const UNIQUE = L(38, [175, 96, 37, 255], [175, 96, 37, 255], [20, 10, 4, 235], { effect: { color: "Brown", temp: true }, icon: { size: 2, color: "Brown", shape: "Pentagon" } });
+const RARE_GOOD = L(38, [255, 255, 119, 255], [255, 255, 119, 255], [10, 10, 10, 235], { icon: { size: 2, color: "Yellow", shape: "Diamond" } });
+const WAYSTONE = L(40, BLACK, BLACK, [235, 235, 235, 255], { sound: { id: "4", vol: 250 }, effect: { color: "White", temp: false }, icon: { size: 1, color: "White", shape: "Square" } });
+const GEM = L(38, [27, 162, 155, 255], [27, 162, 155, 255], [8, 20, 20, 235], { effect: { color: "Cyan", temp: true }, icon: { size: 2, color: "Cyan", shape: "Triangle" } });
+const HIDE = { hide: true } as PreviewItem["look"];
+
+/** Shown when the live NeverSink filter can't be loaded: a typical map's drops, styled like it. */
+const DEMO: PreviewItem[] = ([
+  ["Mirror of Kalandra", S_TIER, "Currency"], ["Divine Orb", S_TIER, "Currency"], ["Exalted Orb", A_TIER, "Currency"], ["Orb of Annulment", A_TIER, "Currency"],
+  ["Chaos Orb", B_TIER, "Currency"], ["Vaal Orb", B_TIER, "Currency"], ["Regal Orb", C_TIER, "Currency"], ["Orb of Alchemy", C_TIER, "Currency"],
+  ["Orb of Augmentation", L(36, null, [190, 178, 135, 255], null), "Currency"], ["Orb of Transmutation", L(36, null, [190, 178, 135, 255], null), "Currency"],
+  ["Scroll of Wisdom", L(30, null, null, null), "Currency"], ["2,450 Gold", L(32, [220, 190, 110, 255], null, null), "Currency"], ["Gold", L(26, [200, 175, 105, 255], null, null), "Currency"],
+  ["Heavy Belt", UNIQUE_TOP, "Unique"], ["Leather Belt", UNIQUE, "Unique"], ["Waystone (Tier 15)", WAYSTONE, "Normal"], ["Waystone (Tier 12)", L(38, BLACK, BLACK, [200, 200, 200, 255], { icon: { size: 2, color: "White", shape: "Square" } }), "Normal"],
+  ["Uncut Skill Gem", GEM, "Gem"], ["Uncut Support Gem", L(34, null, [27, 162, 155, 255], null), "Gem"],
+  ["Sapphire Ring", RARE_GOOD, "Rare"], ["Gold Amulet", RARE_GOOD, "Rare"], ["Prismatic Ring", L(34, null, null, null), "Rare"], ["Utility Belt", L(32, null, null, null), "Rare"],
+  ["Ruby Ring", L(32, null, null, null), "Magic"], ["Ultimate Life Flask", L(32, null, null, null), "Magic"], ["Ultimate Mana Flask", L(30, null, null, null), "Normal"],
+  ["Iron Ring", HIDE, "Normal"], ["Crude Bow", HIDE, "Normal"], ["Wooden Club", HIDE, "Magic"], ["Leather Vest", HIDE, "Normal"],
+] as [string, PreviewItem["look"], PreviewItem["rarity"]][]).map(([text, look, rarity], i) => ({
+  key: `d${i}`, text, look, rarity,
+  info: { subtitle: rarity === "Currency" ? "Currency" : `${rarity} item`, rule: look.hide ? "Hidden by the filter" : "Example look, like NeverSink's filter" },
+}));
+
 
 const FEATURES = [
   { icon: Eye, title: "See it before you play", text: "Every filter is previewed on in-game style scenes: labels, beams, map icons and sounds. Paste an item from the game and see exactly which rule shows it." },
@@ -39,6 +61,18 @@ export default function Home() {
     api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
     api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
   }, []);
+  // The real thing when it's available: NeverSink's strict filter run on a sample of drops.
+  const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
+  useEffect(() => {
+    fetch("/api/editor/base?level=3&style=NORMAL", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then(async (text) => {
+        const { previewFromText } = await import("@/lib/preview");
+        const items = previewFromText(text, 80);
+        if (items.length > 8) setLoot(items);
+      })
+      .catch(() => {});
+  }, []);
   const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
 
   return (
@@ -58,8 +92,8 @@ export default function Home() {
 
       <section className="flex w-full flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
         <h2 className="font-display text-display-xs text-primary">This is how your loot will look</h2>
-        <p className="text-md text-tertiary">Click a label to hear its alert (approximate sound). Switch the scene to check labels stay readable everywhere.</p>
-        <LootPreview items={DEMO} />
+        <p className="text-md text-tertiary">Loot from one map, through NeverSink's strict filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.</p>
+        <LootPreview items={loot} />
       </section>
 
       <section className="flex w-full flex-col gap-6 border-b border-secondary px-4 py-12 md:px-8">

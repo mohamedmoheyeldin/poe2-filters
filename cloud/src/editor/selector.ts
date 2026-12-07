@@ -68,7 +68,7 @@ function mine(root: HTMLElement, again: () => void) {
       h("button", { class: "primary", text: "Create new filter", onclick: () => { openDoc({ id: newId(), name: "My filter", recipe: blankRecipe(S.doc.recipe.base.level, S.doc.recipe.base.style) }); closeSelector(); } }),
       h("button", { text: "Create new skin", title: "A filter where you only change looks; share it as a skin", onclick: () => { openDoc({ id: newId(), name: "My skin", recipe: blankRecipe(S.doc.recipe.base.level, S.doc.recipe.base.style) }); closeSelector(); location.hash = "#cosmetic"; } }),
       h("button", { text: "Import…", onclick: () => { closeSelector(); importDialog(); } })),
-    S.me ? null : h("p", { class: "muted" }, h("a", { href: "/oauth/start?flow=web", text: "Log in" }), " with your Path of Exile account to keep your filters online and on your account."));
+    S.me || !S.poeSync ? null : h("p", { class: "muted" }, h("a", { href: "/oauth/start?flow=web", text: "Log in" }), " with your Path of Exile account to keep your filters online and on your account."));
 }
 
 function follows(root: HTMLElement, again: () => void) {

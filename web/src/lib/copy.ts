@@ -12,6 +12,6 @@ export const SYNC_TEXT =
 
 export const SOLO_TITLE = "One developer, no price tag";
 export const SOLO_TEXT =
-  "PoE2 Filters is built and run by one developer: me. Doing everything alone means some features take a little longer, " +
+  "PoE2 Filters is built and run by one developer. Doing everything alone means some features take a little longer, " +
   "and every running cost has to stay low, because I don't want any player to ever pay for anything here. " +
   "I'd rather you spend your time enjoying Path of Exile 2.";

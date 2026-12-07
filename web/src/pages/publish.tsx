@@ -17,7 +17,7 @@ import { DiffView } from "@/components/poe2/community";
 import { LootPreview } from "@/components/poe2/loot-preview";
 import { ClassAscendancyPicker } from "@/components/poe2/pickers";
 import { PageHeader, SiteShell } from "@/components/site-shell";
-import { api, ApiError, getMe, type Me } from "@/lib/api";
+import { api, ApiError, getFeatures, getMe, type Me } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
 
 interface Draft {
@@ -44,6 +44,7 @@ type Outcome =
 
 export default function Publish() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [poeSync, setPoeSync] = useState(false);
   const [draft] = useState<Draft | null>(readDraft);
   const [base, setBase] = useState<string | null>(null);
   const [skin, setSkin] = useState(false);
@@ -63,6 +64,7 @@ export default function Publish() {
 
   useEffect(() => {
     getMe().then(setMe);
+    getFeatures().then((f) => setPoeSync(f.poeSync));
     if (draft) {
       fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
         .then((r) => (r.ok ? r.text() : null))
@@ -119,12 +121,17 @@ export default function Publish() {
           actions={<Button color="secondary" href="/editor">Back to the editor</Button>}
         />
 
-        {me === null && (
+        {me === null && (poeSync ? (
           <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand bg-secondary p-5">
             <p className="text-md text-primary">Sign in to publish. Your filter stays saved in this browser.</p>
             <div><Button href="/oauth/start?flow=web">Sign in</Button></div>
           </div>
-        )}
+        ) : (
+          <div role="status" className="flex flex-col gap-2 rounded-xl border border-brand bg-secondary p-5">
+            <p className="text-md text-primary">Publishing isn't open yet. I'm setting it up so you won't need any account to share a filter.</p>
+            <p className="text-sm text-tertiary">Your filter stays saved in this browser. Until then, share it with a link from the editor (Share › Share link), or download the file.</p>
+          </div>
+        ))}
 
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-xl text-primary">1. About your filter</h2>

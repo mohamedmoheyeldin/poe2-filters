@@ -11,10 +11,8 @@
 import { blockText, listOf, type Block } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
-import { BACKGROUNDS, groundTexture } from "../../filter/ground";
-import { describeLook } from "../../filter/look";
-import { card, ruleWords } from "../hovercard";
-import { playAlert } from "../../filter/sound";
+import { groundTexture } from "../../filter/ground";
+import { ruleWords } from "../hovercard";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
 import { labelEl } from "../label";
@@ -175,61 +173,60 @@ function shownItems(): Item[] {
 
 // ---------- the ground ----------
 
-function hoverCard(it: Item, res: ReturnType<typeof evaluate>): HTMLElement {
-  const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
-  const sub = `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}`;
-  return card(it.name ? `${it.name} ${it.baseType}` : it.baseType, sub, ruleWords(b), res.style, `${res.style.sound && !res.style.hide ? "Click: hear its sound · " : ""}Ctrl+click: go to the rule`);
+/*
+ * The scene is the website's own preview (one component everywhere), shown in a frame from
+ * /embed/preview. This page picks the items and runs them through the filter; the frame draws
+ * them. Ctrl+click in the frame comes back here to open the rule in Filter Output.
+ */
+let frame: HTMLIFrameElement | null = null;
+let frameReady = false;
+let pending: unknown = null;
+let ruleOf = new Map<string, number>();
+
+function post(msg: unknown) {
+  if (frame?.isConnected && frameReady && frame.contentWindow) frame.contentWindow.postMessage(msg, location.origin);
+  else pending = msg;
 }
 
-function slot(it: Item, index: number, last: number, dir: number): HTMLElement {
-  const res = evaluate(S.out.nodes, it);
-  const lab = labelEl(it.baseType, res.style, { beam: true, showHidden: altHeld, scale: 0.85 });
-  const el = h("div", {
-    class: `lp-slot${o.glow ? " lp-glow" : ""}${o.alwaysBeams || !res.style.effect?.temp ? " lp-beam-in" : " lp-beam-out"}`,
-    attrs: { tabindex: "0", "aria-label": `${it.baseType}: ${describeLook(res.style)}` },
-    style: { left: `${dir * (last - index) * 10 - (dir * last * 10) / 2}px` },
-  }, lab, hoverCard(it, res));
-  el.dataset.temp = res.style.effect?.temp ? "1" : "0";
-  if (res.style.text) el.style.setProperty("--glow", `rgba(${res.style.text[0]},${res.style.text[1]},${res.style.text[2]},.55)`);
-  el.addEventListener("mouseenter", () => {
-    focusOn(el);
-    if (o.soundOnHover && res.style.sound && !res.style.hide) playAlert(res.style.sound.id, res.style.sound.vol);
-  });
-  el.addEventListener("focus", () => focusOn(el));
-  el.addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey) {
-      if (res.decided !== null) showLine(S.out.lineOf[res.decided]);
-      return;
-    }
-    if (res.style.sound && !res.style.hide) playAlert(res.style.sound.id, res.style.sound.vol);
-  });
-  if (res.style.hide && !altHeld) el.hidden = true;
-  return el;
-}
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
+  const d = e.data as { type?: string; height?: number; key?: string };
+  if (d.type === "poe2f-ready") {
+    frameReady = true;
+    if (pending) { const m = pending; pending = null; post(m); }
+  } else if (d.type === "poe2f-height" && d.height) frame.style.height = `${Math.min(2000, d.height)}px`;
+  else if (d.type === "poe2f-rule" && d.key) {
+    const i = ruleOf.get(d.key);
+    if (i !== undefined) showLine(S.out.lineOf[i]);
+  }
+});
 
-/** Hovering one label: other beams puff out and their labels step back. */
-function focusOn(el: HTMLElement | null) {
-  const scene = el?.closest(".lp-scene") ?? document.querySelector(".lp-scene");
-  scene?.querySelectorAll<HTMLElement>(".lp-slot").forEach((s) => {
-    s.classList.toggle("lp-dim", !!el && s !== el);
-    s.classList.toggle("lp-beam-in", el ? s === el : o.alwaysBeams || s.dataset.temp !== "1");
-    s.classList.toggle("lp-beam-out", el ? s !== el : !(o.alwaysBeams || s.dataset.temp !== "1"));
+const rarityOf = (it: Item) => (/Currency/.test(it.class) ? "Currency" : /Gem/.test(it.class) ? "Gem" : it.rarity);
+
+function sceneItems() {
+  ruleOf = new Map();
+  return shownItems().map((it, i) => {
+    const res = evaluate(S.out.nodes, it);
+    const key = `${i}-${it.baseType}`;
+    if (res.decided !== null) ruleOf.set(key, res.decided);
+    const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
+    return {
+      key,
+      text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
+      look: res.style,
+      rarity: rarityOf(it),
+      info: { subtitle: `${it.rarity} · ${it.class}${it.stackSize && it.stackSize > 1 ? ` · stack of ${it.stackSize}` : ""} · area level ${it.areaLevel}`, rule: ruleWords(b) },
+    };
   });
 }
 
 function scene(): HTMLElement {
-  const items = shownItems();
-  const piles: Item[][] = [];
-  for (let i = 0; i < items.length; i += 6) piles.push(items.slice(i, i + 6));
-  const tex = groundTexture(o.ground);
-  const el = h("div", { class: "lp-scene", style: { backgroundImage: tex ? `url(${tex})` : "", backgroundColor: (BACKGROUNDS[o.ground] ?? BACKGROUNDS.cave).base } },
-    h("div", { class: "lp-vignette" }),
-    h("span", { class: `lp-alt${altHeld ? " on" : ""}`, text: altHeld ? "Showing hidden" : "Hold Alt" }),
-    items.length
-      ? h("div", { class: "lp-piles" }, ...piles.map((p, i) => h("div", { class: `lp-pile${i % 2 ? " low" : ""}` }, ...p.map((it, k) => slot(it, k, p.length - 1, i % 2 ? -1 : 1)))))
-      : h("p", { class: "lp-empty", text: "Nothing to show: turn on Drop Tiers, Random Loot or your Item Library on the left." }));
-  el.addEventListener("mouseleave", () => focusOn(null));
-  return el;
+  if (!frame?.isConnected) {
+    frame = h("iframe", { class: "pv-frame", attrs: { src: "/embed/preview", title: "Loot preview" } }) as HTMLIFrameElement;
+    frameReady = false;
+  }
+  post({ type: "poe2f-preview", items: sceneItems(), alt: altHeld, empty: "Nothing to show: turn on Drop Tiers, Random Loot or your Item Library on the left." });
+  return frame;
 }
 
 // ---------- design an item ----------
@@ -290,17 +287,17 @@ export function renderPreview(root: HTMLElement): void {
     h("section", { class: "sb" }, check("Levelling examples", "leveling", root, "Weapons for your class (Presets) while levelling")),
     h("section", { class: "sb" }, check("Custom rules", "custom", root, "One example per custom rule of yours")));
 
-  const thumbs = h("div", { class: "pv-grounds" }, ...Object.entries(BACKGROUNDS).map(([k, g]) =>
-    h("button", { class: `pv-ground${k === o.ground ? " on" : ""}`, onclick: () => { o.ground = k; save(); renderPreview(root); } },
-      h("span", { class: "pv-ground-img", style: { backgroundImage: `url(${groundTexture(k)})` } }), h("span", { text: g.name }))));
-
   const options = h("div", { class: "pv-options" },
     check("Use item level as area level", "itemLevelAsArea", root),
-    check("Always show beams", "alwaysBeams", root),
-    check("Alert sounds on hover", "soundOnHover", root, "Approximate chimes: the game's own sounds can't be shipped"),
-    check("Label glow on hover", "glow", root));
+    h("span", { class: "muted small", text: "Scene, beams, minimap and sounds: options under the scene. Ctrl+click a label to open its rule." }));
 
-  clear(root, h("div", { class: "pv" }, side, h("div", { class: "pv-main" }, scene(), options, thumbs)));
+  if (frame?.isConnected && root.contains(frame)) {
+    root.querySelector(".pv-side")?.replaceWith(side);
+    root.querySelector(".pv-options")?.replaceWith(options);
+    scene();
+    return;
+  }
+  clear(root, h("div", { class: "pv" }, side, h("div", { class: "pv-main" }, options, scene())));
 }
 
 // Hold Alt anywhere: show hidden items (like in game).
@@ -309,7 +306,7 @@ function bindAlt() {
   if (altBound) return;
   altBound = true;
   const set = (v: boolean) => {
-    if (altHeld === v || !document.querySelector(".lp-scene")) return;
+    if (altHeld === v || !document.querySelector(".pv-frame")) return;
     altHeld = v;
     const root = document.querySelector<HTMLElement>("#view");
     if (root && location.hash.startsWith("#preview")) renderPreview(root);

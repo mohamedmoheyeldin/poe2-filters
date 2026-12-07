@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu02, XClose } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
-import { getMe, type Me } from "@/lib/api";
+import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
 
 const NAV = [
@@ -15,9 +15,11 @@ const NAV = [
 
 export function SiteShell({ children, active }: { children: ReactNode; active?: string }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [poeSync, setPoeSync] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     getMe().then(setMe);
+    getFeatures().then((f) => setPoeSync(f.poeSync));
   }, []);
   return (
     <div className="flex min-h-dvh flex-col bg-primary">
@@ -44,7 +46,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             ))}
           </nav>
           <div className="ml-auto hidden items-center gap-3 md:flex">
-            {me ? <span className="text-sm text-tertiary">Signed in as <b className="text-secondary">{me.account_name}</b></span> : <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">Sign in</a>}
+            {me ? <span className="text-sm text-tertiary">Signed in as <b className="text-secondary">{me.account_name}</b></span> : poeSync ? <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">Sign in</a> : null}
             <Button size="sm" href="/editor">Get a filter</Button>
           </div>
           <button type="button" className="ml-auto rounded-md p-2 text-secondary md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>

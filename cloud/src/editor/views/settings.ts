@@ -24,7 +24,7 @@ export function renderSettings(root: HTMLElement): void {
               h("button", { text: "Change game folder", onclick: async () => { try { const d = await pickFolder(); toast(`Saving into ${d.name}`); renderSettings(root); } catch { /* cancelled */ } } }),
               h("button", { text: "Forget folder", onclick: async () => { await forgetFolder(); renderSettings(root); } })))
         : h("p", { class: "muted", text: "Your browser can't write to folders. Use Download, then move the file to Documents › My Games › Path of Exile 2 (Chrome and Edge can save there directly)." })),
-    h("section", { class: "panel" },
+    !S.poeSync ? null : h("section", { class: "panel" },
       h("h3", { text: "Account" }),
       S.me
         ? h("p", {}, `Signed in as ${S.me.account_name}${S.me.demo ? " (practice account)" : ""}. `, h("a", { href: "/dashboard", text: "Manage on the dashboard" }))

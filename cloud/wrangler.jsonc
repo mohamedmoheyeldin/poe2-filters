@@ -72,6 +72,8 @@
     "BETA_GATE": "on",
     // Testers (by name from BETA_TESTERS) who may open /admin. They still need their tester code.
     "ADMIN_TESTERS": "eldin",
+    // pathofexile.com sign-in and account sync: parked until GGG approves (docs/FUTURE-GGG.md).
+    "FEATURE_POE_SYNC": "off",
     // Demo mode: practice sign-in + simulated GGG API, so the whole flow can be tried until
     // GGG approves the app. Turn OFF (and set GGG_CLIENT_ID + the GGG_CLIENT_SECRET secret)
     // to switch to the real Path of Exile sign-in.

@@ -18,11 +18,23 @@ export class ApiError extends Error {
   }
 }
 
+/** Optional parts of the site, set on the server. poeSync: pathofexile.com sign-in (parked until GGG approves). */
+let featuresPromise: Promise<{ poeSync: boolean }> | null = null;
+export function getFeatures(): Promise<{ poeSync: boolean }> {
+  featuresPromise ??= fetch("/api/features", { credentials: "same-origin" })
+    .then((r) => (r.ok ? (r.json() as Promise<{ poeSync: boolean }>) : { poeSync: false }))
+    .catch(() => ({ poeSync: false }));
+  return featuresPromise;
+}
+
 let mePromise: Promise<Me | null> | null = null;
+/** The signed-in account, or null (always null while pathofexile.com sign-in is parked). */
 export function getMe(): Promise<Me | null> {
-  mePromise ??= fetch("/api/me", { credentials: "same-origin" })
-    .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
-    .catch(() => null);
+  mePromise ??= getFeatures().then(async (f) => {
+    if (!f.poeSync) return null;
+    const r = await fetch("/api/me", { credentials: "same-origin" }).catch(() => null);
+    return r?.ok ? ((await r.json()) as Me) : null;
+  });
   return mePromise;
 }
 

@@ -6,6 +6,9 @@ import { realDeps, type Deps, type Env, type QueueMessage } from "./types";
 import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
 import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
+
+/** pathofexile.com sign-in and account sync (parked until GGG approves). */
+export const poeSyncOn = (env: Env) => env.FEATURE_POE_SYNC === "on";
 import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 import { handleDownload } from "./routes/download";
 import { downloadFilter } from "./community/routes";
@@ -22,6 +25,8 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     // /beta also works with the gate off: admins unlock the admin panel with their tester code there.
     const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
+    else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
+    else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env) }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
@@ -41,7 +46,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     log("request_failed", { path, error: String(e) });
     res = apiError(500, "internal", "Something went wrong");
   }
-  const out = withSecurityHeaders(res);
+  const out = withSecurityHeaders(res, path.startsWith("/embed/"));
   const isPublic = OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p));
   if (betaOn(env) && !isPublic) out.headers.set("x-robots-tag", "noindex, nofollow");
   return out;
@@ -63,13 +68,13 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|embed\/preview|f\/[^/]+)\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
-  "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
+  "/api/health", "/api/features", "/api/filter-changes", "/site.css", "/robots.txt",
   "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);
 

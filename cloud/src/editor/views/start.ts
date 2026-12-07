@@ -78,7 +78,7 @@ export function renderStart(root: HTMLElement): void {
 
   const mine = h("section", { class: "panel" },
     h("h2", { text: "My filters" }),
-    h("p", { class: "muted small", text: "Saved in this browser automatically." + (S.me ? " Save to your account to use them anywhere and keep them on your Path of Exile account." : " Sign in to save them to your account.") }),
+    h("p", { class: "muted small", text: "Saved in this browser automatically." + (!S.poeSync ? " Download them or save them straight into your game folder." : S.me ? " Save to your account to use them anywhere and keep them on your Path of Exile account." : " Sign in to save them to your account.") }),
     h("table", { class: "list" }, ...lib.map((d) =>
       h("tr", { class: d.id === S.doc.id ? "on" : "" },
         h("td", {}, h("b", { text: d.name }), h("div", { class: "muted small", text: `${baseLabel(d.recipe)} · ${changeCount(d.recipe)} changes · ${ago(d.updated)}` })),

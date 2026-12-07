@@ -42,6 +42,11 @@ export interface Env {
   BETA_TESTERS?: string;
   /** Testers (names from BETA_TESTERS) who may use the admin panel: "name1,name2". */
   ADMIN_TESTERS?: string;
+  /**
+   * pathofexile.com sign-in and account sync (GGG OAuth, demo sign-in): "on" or off (default).
+   * Parked until GGG approves API access: off closes /oauth and /demo and hides every way in.
+   */
+  FEATURE_POE_SYNC?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */

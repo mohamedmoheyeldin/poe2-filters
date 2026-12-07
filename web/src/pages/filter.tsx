@@ -9,7 +9,7 @@ import { Slider } from "@/components/base/slider/slider";
 import { DiffView, RatingStars, ReportButton } from "@/components/poe2/community";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
 import { SiteShell } from "@/components/site-shell";
-import { api, apiText, ApiError, getMe, type Me } from "@/lib/api";
+import { getFeatures, api, apiText, ApiError, getMe, type Me } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
 
 interface Detail {
@@ -54,6 +54,7 @@ export default function FilterPage() {
   const [err, setErr] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
+  const [poeSync, setPoeSync] = useState(false);
   const [area, setArea] = useState(80);
   const [bg, setBg] = useState("cave");
   const [rateMsg, setRateMsg] = useState<string | null>(null);
@@ -61,6 +62,7 @@ export default function FilterPage() {
 
   useEffect(() => {
     getMe().then(setMe);
+    getFeatures().then((f) => setPoeSync(f.poeSync));
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
         setF(d);
@@ -173,7 +175,8 @@ export default function FilterPage() {
                       {rateMsg && <p className="text-sm text-tertiary" role="status">{rateMsg}</p>}
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm text-tertiary"><a className="underline" href="/oauth/start?flow=web">Sign in</a> to rate this filter.</p>
+                    poeSync ? <p className="mt-2 text-sm text-tertiary"><a className="underline" href="/oauth/start?flow=web">Sign in</a> to rate this filter.</p>
+                      : <p className="mt-2 text-sm text-tertiary">Rating opens soon, with no account needed.</p>
                   )}
                 </section>
                 <section className="rounded-xl border border-secondary bg-secondary p-4">

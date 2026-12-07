@@ -379,3 +379,6 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 .ed .ob-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .ed .ob-opt { min-height: 0; padding: 6px 12px; }
 .ed .ob-opt.on { color: #fff1d2; border-color: #8f6a30; background: #5c3d14; }
+
+/* Preview tab: the shared scene from /embed/preview */
+.ed .pv-frame { display: block; width: 100%; min-height: 700px; border: 0; background: transparent; }

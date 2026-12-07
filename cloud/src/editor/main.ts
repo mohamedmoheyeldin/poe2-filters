@@ -72,7 +72,7 @@ function topBar(): void {
   clear($("#ed-left"),
     S.me
       ? h("div", { class: "who" }, h("span", { text: `Logged in as ${S.me.account_name}` }), S.me.demo ? h("span", { class: "muted", text: " (practice account)" }) : null)
-      : h("a", { class: "login", href: "/oauth/start?flow=web", text: "Log in on pathofexile.com" }),
+      : S.poeSync ? h("a", { class: "login", href: "/oauth/start?flow=web", text: "Log in on pathofexile.com" }) : null,
     h("div", { class: "toplinks" },
       h("button", { class: "link", text: "Output", onclick: () => openDock(0) }), " · ",
       h("a", { href: "#preview", text: "Examples" }), " · ",
@@ -161,7 +161,7 @@ async function bottomBar(): Promise<void> {
       folderSupported()
         ? h("button", { class: "blue", text: folder ? "Save to file" : "Select game folder", title: folder ? `Saves into ${folder.name} (Ctrl+S)` : "Pick Documents/My Games/Path of Exile 2 once", onclick: async () => { if (!folder) { try { await pickFolder(); } catch { return; } } await saveFile(); } })
         : h("button", { class: "blue", text: "Download", onclick: saveFile }),
-      h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }),
+      S.poeSync ? h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }) : null,
       h("button", { text: "Copy to clipboard", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
       menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => { snapshot("Downloaded"); download(fileName(), S.out.text); }]])),
     h("div", { class: "grp" },
@@ -242,7 +242,9 @@ function shell(): void {
 
 async function boot(): Promise<void> {
   try {
-    const [catalog, me] = await Promise.all([api<Catalog>("/api/catalog"), api<Me>("/api/me").catch(() => null)]);
+    const features = await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false }));
+    S.poeSync = features.poeSync;
+    const [catalog, me] = await Promise.all([api<Catalog>("/api/catalog"), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
     S.catalog = catalog;
     S.me = me;
     if (!catalog.filters.length) throw new Error("NeverSink's filters are still loading on the server. Try again in a minute.");

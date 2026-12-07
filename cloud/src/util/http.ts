@@ -16,13 +16,14 @@ export function publicOrigin(env: Env, req: Request): string {
 }
 
 /** Strict security headers for every response (spec §11). No third-party anything. */
-export function withSecurityHeaders(res: Response): Response {
+/** `frameable`: pages under /embed/ may be shown in a frame on this same site (never elsewhere). */
+export function withSecurityHeaders(res: Response, frameable = false): Response {
   const r = new Response(res.body, res);
   const h = r.headers;
   h.set(
     "content-security-policy",
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
-      "font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+      `font-src 'self'; frame-ancestors ${frameable ? "'self'" : "'none'"}; base-uri 'none'; form-action 'self'; object-src 'none'`,
   );
   h.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   h.set("x-content-type-options", "nosniff");
