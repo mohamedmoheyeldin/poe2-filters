@@ -12,6 +12,7 @@ import { blockText, listOf, type Block } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
 import { groundTexture } from "../../filter/ground";
+import { rollLoot } from "../../filter/loot";
 import { ruleWords } from "../hovercard";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
@@ -245,19 +246,22 @@ function scene(): HTMLElement {
 }
 
 /*
- * The Filter style step's drop: the same scene as the home page, one area's worth of loot (the
- * best currency and uniques, some gold and a random pile), run through the filter with the
- * chosen look. "New drop" rolls the pile again.
+ * The live preview beside the editor's controls: a random drop from one area, rolled the same way
+ * as the home page's (shared rollLoot), for the area level of the chosen game stage. The seed only
+ * changes on "New drop", so every change you make is shown on the same pile of loot.
  */
-let lookPile: Item[] | null = null;
+let liveSeed = 1 + Math.floor(Math.random() * 1e6);
+const STAGE_AREA = [12, 55, 70, 79, 82, 83];
+const LEVEL_AREA = [8, 12, 55, 70, 79, 82, 83];
+function liveArea(): number {
+  const r = S.doc.recipe;
+  const st = r.prefs?.stage;
+  return typeof st === "number" && STAGE_AREA[st] ? STAGE_AREA[st] : LEVEL_AREA[r.base.level] ?? 80;
+}
 export function lookScene(reroll = false): HTMLElement {
-  if (reroll || !lookPile) {
-    const keep = o;
-    o = { ...o, size: 36, areaLevel: "80", identified: false };
-    lookPile = [...tierExamples("currency").slice(0, 6), ...tierExamples("uniques").slice(0, 3), ...tierExamples("gold").slice(0, 2), ...randomPile()];
-    o = keep;
-  }
-  return lookEmbed.show(lookPile, "Loading the drop…");
+  if (reroll) liveSeed = 1 + Math.floor(Math.random() * 1e6);
+  const items = rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "area" });
+  return lookEmbed.show(items, "Nothing drops here with this filter. Try New drop.");
 }
 
 // ---------- click a drop: edit the rule that shows it ----------
@@ -372,7 +376,7 @@ function bindAlt() {
   const set = (v: boolean) => {
     if (altHeld === v || !document.querySelector(".pv-frame")) return;
     altHeld = v;
-    if (lookEmbed.frame?.isConnected && lookPile) lookEmbed.show(lookPile, "", v);
+    if (lookEmbed.frame?.isConnected) lookEmbed.show(rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "area" }), "", v);
     const root = document.querySelector<HTMLElement>("#view");
     if (root && location.hash.startsWith("#preview")) renderPreview(root);
   };
