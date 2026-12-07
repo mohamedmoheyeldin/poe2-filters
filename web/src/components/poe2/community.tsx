@@ -137,6 +137,8 @@ export interface FilterCardData {
   kind?: string;
   /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
   source?: "community" | "neversink" | "poe2filters";
+  /** NeverSink rows: "3-STRICT|NORMAL" (strictness | colour style). */
+  baseKey?: string;
   /** A few labels to preview (computed by the page from the filter's looks). */
   preview?: { text: string; look: Style }[];
 }
@@ -160,8 +162,27 @@ export function SourceBadge({ source, size = "md" }: { source?: string; size?: "
       </a>
     );
   }
-  return <Badge size={size} color={s === "poe2filters" ? "brand" : "gray"}>{SOURCE_LABEL[s] ?? SOURCE_LABEL.community}</Badge>;
+  const src = s in SOURCE_LABEL ? s : "community";
+  return (
+    <a href={`/filters?source=${src}`} title={src === "poe2filters" ? "Every filter made by poe2filters.com" : "Every filter shared by players"}
+      className="rounded-full outline-focus-ring transition hover:brightness-125 focus-visible:outline-2">
+      <Badge size={size} color={src === "poe2filters" ? "brand" : "gray"}>{SOURCE_LABEL[src]}</Badge>
+    </a>
+  );
 }
+
+/** A tag that lists every filter sharing it: /filters with that one choice set. */
+function TagLink({ q, color = "gray", title, children }: { q: Record<string, string>; color?: "gray" | "brand" | "purple"; title?: string; children: React.ReactNode }) {
+  return (
+    <a href={`/filters?${new URLSearchParams(q)}`} title={title} className="rounded-full outline-focus-ring transition hover:brightness-125 focus-visible:outline-2">
+      <Badge size="sm" color={color}>{children}</Badge>
+    </a>
+  );
+}
+
+const STYLE_LABEL: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
+const styleOf = (baseKey?: string) => /\|(\w+)$/.exec(baseKey ?? "")?.[1];
+const styleName = (s: string) => STYLE_LABEL[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
 
 export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
   return (
@@ -179,11 +200,18 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
         <p className="line-clamp-2 text-md text-secondary">{f.description}</p>
         <div className="flex flex-wrap gap-1.5">
           <SourceBadge source={f.source} size="sm" />
-          {f.kind === "skin" && <Badge size="sm" color="purple">Skin</Badge>}
+          {f.kind === "skin" && <TagLink q={{ kind: "skin" }} color="purple" title="Every skin">Skin</TagLink>}
           {f.kind === "module" && <Badge size="sm" color="purple">Module</Badge>}
-          {(f.ascendancies.length ? f.ascendancies : f.classes).slice(0, 2).map((c) => <Badge key={c} size="sm" color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
-          {f.purpose.slice(0, 2).map((p) => <Badge key={p} size="sm" color="gray">{PURPOSES[p] ?? p}</Badge>)}
-          <Badge size="sm" color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
+          {f.ascendancies.length
+            ? f.ascendancies.slice(0, 2).map((a) => <TagLink key={a} q={{ ascendancy: a }} color="brand" title={`Filters for ${a}`}>{a}</TagLink>)
+            : f.classes.slice(0, 2).map((c) => <TagLink key={c} q={{ class: c }} color="brand" title={c === "Any" ? "Filters for every class" : `Filters for ${c}`}>{c === "Any" ? "All classes" : c}</TagLink>)}
+          {f.purpose.slice(0, 2).map((p) => <TagLink key={p} q={{ purpose: p }} title={`Filters for ${PURPOSES[p] ?? p}`}>{PURPOSES[p] ?? p}</TagLink>)}
+          <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
+          {f.source === "neversink" && styleOf(f.baseKey) && (
+            <TagLink q={{ source: "neversink", strictness: f.strictness }} title="NeverSink's other colour styles at this strictness">
+              {styleName(styleOf(f.baseKey)!)} style · see all
+            </TagLink>
+          )}
         </div>
         <div className="mt-auto flex items-center justify-between gap-2">
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />

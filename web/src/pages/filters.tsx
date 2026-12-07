@@ -47,7 +47,7 @@ export default function Filters() {
   }, [JSON.stringify(q)]);
 
   const cls = q.class ?? "";
-  const narrowed = ["class", "ascendancy", "purpose", "strictness"].filter((k) => q[k]).length + (q.sort && q.sort !== "top" ? 1 : 0);
+  const narrowed = ["class", "ascendancy", "purpose", "strictness", "style"].filter((k) => q[k]).length + (q.sort && q.sort !== "top" ? 1 : 0);
   const [more, setMore] = useState(false);
   return (
     <SiteShell active="/filters">
@@ -81,14 +81,17 @@ export default function Filters() {
               <Button key={v} size="md" color={(q.kind ?? "filter") === v ? "primary" : "secondary"} onClick={() => update({ kind: v === "filter" ? "" : v })} aria-pressed={(q.kind ?? "filter") === v}>{l}</Button>
             ))}
           </div>
+          {q.style && (
+            <div><Button size="sm" color="secondary" onClick={() => update({ style: "" })} aria-label="Remove the style choice">NeverSink style: {q.style.charAt(0) + q.style.slice(1).toLowerCase()} ✕</Button></div>
+          )}
           <button type="button" aria-expanded={more} aria-controls="filter-options" onClick={() => setMore(!more)}
             className="flex items-center justify-between rounded-lg border border-secondary px-3 py-2 text-md text-secondary outline-focus-ring focus-visible:outline-2 md:hidden">
             <span>More options{narrowed ? ` (${narrowed} set)` : ""}</span>
             <span aria-hidden>{more ? "▴" : "▾"}</span>
           </button>
           <div id="filter-options" className={`${more ? "grid" : "hidden"} gap-3 sm:grid-cols-2 md:grid xl:grid-cols-5`}>
-            <NativeSelect label="Class" value={cls} onChange={(e) => update({ class: e.target.value, ascendancy: "" })} options={[{ label: "All classes", value: "" }, ...Object.keys(CLASSES).map((c) => ({ label: c, value: c }))]} />
-            <NativeSelect label="Ascendancy" disabled={!cls} value={q.ascendancy ?? ""} onChange={(e) => update({ ascendancy: e.target.value })} options={[{ label: "Any", value: "" }, ...(CLASSES[cls] ?? []).map((a) => ({ label: a, value: a }))]} />
+            <NativeSelect label="Class" value={cls} onChange={(e) => update({ class: e.target.value, ascendancy: "" })} options={[{ label: "All classes", value: "" }, { label: "Made for every class", value: "Any" }, ...Object.keys(CLASSES).map((c) => ({ label: c, value: c }))]} />
+            <NativeSelect label="Ascendancy" disabled={!CLASSES[cls]} value={q.ascendancy ?? ""} onChange={(e) => update({ ascendancy: e.target.value })} options={[{ label: "Any", value: "" }, ...(CLASSES[cls] ?? []).map((a) => ({ label: a, value: a }))]} />
             <NativeSelect label="Purpose" value={q.purpose ?? ""} onChange={(e) => update({ purpose: e.target.value })} options={[{ label: "Any purpose", value: "" }, ...Object.entries(PURPOSES).map(([v, l]) => ({ label: l, value: v }))]} />
             <NativeSelect label="Strictness" value={q.strictness ?? ""} onChange={(e) => update({ strictness: e.target.value })} options={[{ label: "Any", value: "" }, ...STRICTNESS.map((s) => ({ label: STRICTNESS_NAMES[s], value: s }))]} />
             <NativeSelect label="Sort by" value={q.sort ?? "top"} onChange={(e) => update({ sort: e.target.value })} options={SORTS} />
@@ -117,7 +120,7 @@ export default function Filters() {
               <EmptyState.Description>Try fewer filters or another search. Or make the first one and share it.</EmptyState.Description>
             </EmptyState.Content>
             <EmptyState.Footer>
-              <Button color="secondary" onClick={() => { setSearch(""); update({ q: "", class: "", ascendancy: "", purpose: "", strictness: "" }); }}>Clear filters</Button>
+              <Button color="secondary" onClick={() => { setSearch(""); update({ q: "", class: "", ascendancy: "", purpose: "", strictness: "", style: "", source: "" }); }}>Clear filters</Button>
               <Button href="/editor">Make a filter</Button>
             </EmptyState.Footer>
           </EmptyState>
