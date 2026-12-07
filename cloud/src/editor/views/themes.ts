@@ -161,7 +161,7 @@ function priceRulesPanel(): HTMLElement {
       h("span", { class: "muted", text: "Prices from" }),
       choice("This league", r.economy !== "hardcore", () => change((x) => { x.economy = "live"; })),
       S.prices.hardcore || r.economy === "hardcore" ? choice("Hardcore", r.economy === "hardcore", () => change((x) => { x.economy = "hardcore"; })) : null,
-      h("span", { class: "muted", text: `the price source: ${pricesFreshness(sheet, Date.now() / 1000)}` }),
+      h("span", { class: "muted", text: `Prices: ${pricesFreshness(sheet, Date.now() / 1000)}` }),
       h("button", { text: "Turn off trade prices", onclick: () => change((x) => { delete x.economy; delete x.priceRules; }) })),
     h("p", { class: "muted", text: "Currency, omens, essences, fragments, runes and soul cores move to the tier their price earns. Rarely traded items are left alone, and your own tier moves still win. Add your own lines below: hide what's worth less, highlight what's worth more." }),
     h("div", { class: "look-opts" },

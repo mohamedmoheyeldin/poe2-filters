@@ -64,7 +64,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "ch-web", kicker: "Chapter three", title: "A home on the web",
-    text: <p>Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT licence). No ads, no paid tiers, no Patreon.</p>,
+    text: <p>Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT license). No ads, no paid tiers, no Patreon.</p>,
   },
   {
     id: "ch-ggg", kicker: "Chapter four", title: "Waiting on Grinding Gear Games",

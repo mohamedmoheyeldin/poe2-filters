@@ -1,6 +1,6 @@
 /**
  * One line saying where a filter's currency tiers come from: which league's prices, the source
- * (the price source, credited) and when they were last updated. Shown wherever prices feed a .filter.
+ * (sources are credited on /about#credits) and when they were last updated. Shown wherever prices feed a .filter.
  */
 import { useEffect, useState } from "react";
 import { isPriceSheet, sheetFor, STALE_AFTER, updatedAgo, type PriceSheet } from "@filter/prices";
@@ -32,8 +32,7 @@ export function PricesNote({ economy, priceRules, prices, className, fileText, d
   if (built && !daily) {
     return (
       <p className={cls}>
-        Currency tiers follow trade prices for the <b className="text-secondary">{built.league}</b> league from{" "}
-        <a className="underline" href="">the price source</a>, as of {built.date}, when this version was built.
+        Currency tiers follow trade prices for the <b className="text-secondary">{built.league}</b> league, as of {built.date}, when this version was built.
       </p>
     );
   }
@@ -45,9 +44,8 @@ export function PricesNote({ economy, priceRules, prices, className, fileText, d
   const now = Date.now() / 1000;
   return (
     <p className={cls}>
-      Currency tiers follow trade prices for the <b className="text-secondary">{sheet.league}</b> league from{" "}
-      <a className="underline" href="">the price source</a>, {updatedAgo(sheet.at, now)}. {after ?? "The file is rebuilt with fresh prices every day."}
-      {now - sheet.at > STALE_AFTER && <> the price source hasn't answered for a while, so these may be out of date.</>}
+      Currency tiers follow trade prices for the <b className="text-secondary">{sheet.league}</b> league, {updatedAgo(sheet.at, now)}. {after ?? "The file is rebuilt with fresh prices every day."}
+      {now - sheet.at > STALE_AFTER && <> Prices haven't updated for a while, so these may be out of date.</>}
     </p>
   );
 }

@@ -50,7 +50,7 @@ const MOODS: [string, string][] = [
 const MOOD_NAME = Object.fromEntries(MOODS);
 const LOUDNESS: PickOption[] = [{ value: "off", label: "No sounds" }, { value: "quiet", label: "Quiet" }, { value: "normal", label: "Normal" }, { value: "loud", label: "Loud" }];
 const PACKS: PickOption[] = SOUND_PACKS.map((p) => ({ value: p.id, label: p.name, hint: p.text }));
-const ECONOMY: PickOption[] = [{ value: "live", label: "Live prices (the price source)" }, { value: "hardcore", label: "Hardcore prices" }, { value: "neversink", label: "NeverSink's tiers" }];
+const ECONOMY: PickOption[] = [{ value: "live", label: "Live prices" }, { value: "hardcore", label: "Hardcore prices" }, { value: "neversink", label: "NeverSink's tiers" }];
 const RATINGS: PickOption[] = [{ value: "3", label: "3 stars or more" }, { value: "4", label: "4 stars or more" }, { value: "4.5", label: "4.5 stars or more" }];
 const UPDATED: PickOption[] = [{ value: "7", label: "In the last week" }, { value: "30", label: "In the last month" }, { value: "90", label: "In the last 3 months" }];
 

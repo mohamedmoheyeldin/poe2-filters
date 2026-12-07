@@ -2,6 +2,10 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: credits in one place
+
+- Look names and descriptions no longer name the color themes they're based on. Every outside source (NeverSink, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
+
 ## 2026-12-07: trade prices are optional
 
 - Filters use NeverSink's own tiers by default, and the site shows nothing about prices unless you ask for it: no prices on filter pages, publish, Find filters or the item preview.
