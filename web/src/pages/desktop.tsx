@@ -1,0 +1,187 @@
+/**
+ * /desktop: the desktop app's product page. What it does, how it keeps filters and itself up to
+ * date, what it needs, and the downloads (Windows and Linux; macOS builds are paused).
+ * The screenshots are the real app UI (design/app-screenshots.cjs renders them).
+ */
+import { useEffect, useState, type ReactNode } from "react";
+import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Key01, RefreshCcw01, ShieldTick } from "@untitledui/icons";
+import { Button } from "@/components/base/buttons/button";
+import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { Skeleton } from "@/components/poe2/states";
+import { api } from "@/lib/api";
+
+interface DownloadInfo { version: string; files: Record<string, { name: string; size: number }> }
+
+const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest";
+const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
+
+const FEATURES: { icon: typeof Download01; title: string; text: ReactNode }[] = [
+  { icon: FolderCheck, title: "Finds your game folder", text: "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), and every Steam library on Linux, Proton included. Or pick it yourself." },
+  { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. It downloads only the filters that changed, so a check takes a second." },
+  { icon: Edit05, title: "Never overwrites your edits", text: "Turn on Keep my edits and any filter file you changed by hand is left alone. It only ever removes files it put there itself." },
+  { icon: Bell01, title: "Tells you what changed", text: "A notification when a background update lands, and NeverSink's own changelog inside the app." },
+  { icon: CheckVerified01, title: "The exact names to pick in game", text: "Each installed filter shows the name to choose in Options › Game › Item Filter. Click a name to copy it." },
+  { icon: Key01, title: "Keeps your publisher key safe", text: "Publish filters here? Paste your key into the app and it's kept in your system keychain, not in a file." },
+];
+
+const STEPS = [
+  { title: "Install and open it", text: "Run the installer. The app finds your Path of Exile 2 folder by itself." },
+  { title: "Pick a look and a strictness", text: "Choose one or more NeverSink styles (Normal, Dark Mode, Vaal…) and the strictness levels you switch between." },
+  { title: "Choose when to update", text: "Daily is a good default. The app then runs quietly at login, using about 1 to 2 MB of memory." },
+  { title: "Select it in game", text: "Options › Game › Item Filter, and pick the name the app shows you. Done: it stays current from now on." },
+];
+
+export default function Desktop() {
+  // undefined while loading, null when the download server can't be reached.
+  const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
+  useEffect(() => { api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null)); }, []);
+  const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  const main = isLinux ? "linux-appimage" : "windows";
+
+  return (
+    <SiteShell active="/desktop">
+      <PageHeader
+        kicker="Free desktop app"
+        title="Your loot filter, always up to date"
+        lead="A small app for Windows and Linux that installs NeverSink's filters straight into your game folder and keeps them current in the background. Pick once, play forever."
+        actions={
+          dl ? (
+            <>
+              <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {isLinux ? "Linux" : "Windows"}</Button>
+              <p className="text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
+            </>
+          ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
+            : <Button size="xl" iconLeading={Download01} href={RELEASES}>Get it from GitHub</Button>
+        }
+      />
+
+      <Section label="The app">
+        <figure className="p2-plate overflow-hidden rounded-xl border">
+          <img src="/img/app/app-top.webp" width={1600} height={1090} alt="The PoE2 Filters app: Filter Style tiles (Normal, Dark Mode, Aura, Cobalt and more) above the Strictness list, with an update bar at the top." className="block h-auto w-full" />
+        </figure>
+      </Section>
+
+      <Section title="What it does" lead="Everything NeverSink's filters need on your PC, and nothing else.">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {FEATURES.map((f) => (
+            <li key={f.title}>
+              <Panel className="h-full">
+                <span className="grid size-10 place-items-center rounded-lg border border-brand bg-primary text-brand-secondary" aria-hidden><f.icon className="size-5" /></span>
+                <h3 className="font-display text-lg text-primary">{f.title}</h3>
+                <p className="text-md text-secondary">{f.text}</p>
+              </Panel>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Set up in a minute" lead="Four steps, once.">
+        <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="p2-plate flex flex-col gap-2 rounded-xl border p-5">
+              <span className="flex items-center gap-3">
+                <span className="grid size-8 shrink-0 rotate-45 place-items-center border border-brand bg-primary" aria-hidden><b className="-rotate-45 font-display text-sm text-brand-secondary">{i + 1}</b></span>
+                <h3 className="font-display text-lg text-primary">{s.title}</h3>
+              </span>
+              <p className="text-md text-secondary">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section title="How updating works" lead="Two kinds of updates, both automatic, both safe to leave alone.">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Your filters">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-md text-secondary marker:text-brand-secondary">
+              <li>On your schedule, the app asks GitHub for the newest version of NeverSink's filters (one tiny request).</li>
+              <li>It compares each filter you picked with the file in your game folder and downloads only what changed.</li>
+              <li>A filter you deleted by mistake comes back. A filter you edited stays as you left it, with Keep my edits on.</li>
+              <li>Updated while the game is open? Pick the filter again in the options to load it.</li>
+            </ul>
+          </Panel>
+          <Panel title="The app itself">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-md text-secondary marker:text-brand-secondary">
+              <li>The app checks for a new version when it starts and every 24 hours, and tells you once per new version.</li>
+              <li>A bar at the top offers <b className="text-primary">Update &amp; restart</b>. It downloads the new version, checks its signature, installs it and opens again.</li>
+              <li>Your settings and the filters in your game folder stay exactly as they are.</li>
+              <li>Works on Windows (installer) and the Linux AppImage. The .deb and .rpm update through a new download from this page.</li>
+            </ul>
+          </Panel>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <figure className="flex flex-col gap-2">
+            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Updates panel: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly, with Notify me and Keep my edits ticked, then the names to pick in game." className="p2-plate block h-auto w-full rounded-xl border" />
+            <figcaption className="text-sm text-tertiary">Pick when to update, then the exact names to choose in game.</figcaption>
+          </figure>
+          <figure className="flex flex-col gap-2">
+            <img src="/img/app/app-publisher.webp" width={1600} height={1152} loading="lazy" alt="The app's Publisher Key panel (Publishing as Ziggy #4f2a) and What's New in the Filters, NeverSink's changelog." className="p2-plate block h-auto w-full rounded-xl border" />
+            <figcaption className="text-sm text-tertiary">Your publisher key, kept in the system keychain, and NeverSink's changelog.</figcaption>
+          </figure>
+        </div>
+      </Section>
+
+      <Section id="download" title="Download" lead={dl ? `Version ${dl.version}. Free, open source, no account needed.` : "Free, open source, no account needed."}>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Panel title="Windows">
+            <p className="text-md text-secondary">Windows 10 or 11, 64-bit. Updates itself.</p>
+            <div className="mt-auto flex flex-wrap gap-2">
+              <DlButton dl={dl} kind="windows" label="Installer (.exe)" primary={!isLinux} />
+              <DlButton dl={dl} kind="windows-msi" label=".msi" />
+            </div>
+          </Panel>
+          <Panel title="Linux">
+            <p className="text-md text-secondary">64-bit desktops with WebKitGTK 4.1 (preinstalled on most). The AppImage updates itself; make it executable first.</p>
+            <div className="mt-auto flex flex-wrap gap-2">
+              <DlButton dl={dl} kind="linux-appimage" label="AppImage" primary={isLinux} />
+              <DlButton dl={dl} kind="linux-deb" label=".deb" />
+              <DlButton dl={dl} kind="linux-rpm" label=".rpm" />
+            </div>
+          </Panel>
+          <Panel title="macOS">
+            <p className="text-md text-secondary">Mac builds are paused for now. On a Mac, use the <a className="underline hover:text-primary" href="/editor">editor</a> and save the .filter file into your game folder.</p>
+            <p className="mt-auto text-sm text-tertiary">Playing on PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Here's how to get a filter onto your account</a>.</p>
+          </Panel>
+        </div>
+        {dl === null && <p className="text-md text-tertiary">The download server didn't answer. Every version is also on <a className="underline hover:text-secondary" href={RELEASES}>GitHub</a>.</p>}
+      </Section>
+
+      <Section title="Good to know">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Panel title="Private by design">
+            <p className="flex gap-2 text-md text-secondary"><ShieldTick className="mt-0.5 size-5 shrink-0 text-brand-secondary" aria-hidden />The app talks only to GitHub (for NeverSink's filters and its own updates) and to poe2filters.com. It never talks to Grinding Gear Games, and it has no ads or trackers.</p>
+          </Panel>
+          <Panel title="Open source">
+            <p className="text-md text-secondary">Every line is on <a className="underline hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>. The filters are NeverSink's own, straight from <a className="underline hover:text-primary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink's repository</a>.</p>
+          </Panel>
+        </div>
+      </Section>
+
+      <Section last title="Questions">
+        <div className="flex flex-col gap-3">
+          <Disclosure title="Windows says “Windows protected your PC”. Is it safe?">
+            <p>The app isn't code-signed yet, so SmartScreen doesn't know it. Choose <b>More info</b>, then <b>Run anyway</b>. The source is public and every release is built by GitHub from it.</p>
+          </Disclosure>
+          <Disclosure title="Can it install filters I made on this site?">
+            <p>Not yet: the app installs NeverSink's filters. For a filter made or found here, press Download on its page (or Download .filter in the editor) and save it into Documents › My Games › Path of Exile 2. The app leaves it alone.</p>
+          </Disclosure>
+          <Disclosure title="Does it slow down my PC or the game?">
+            <p>No. Between checks it sleeps; the background mode uses about 1 to 2 MB of memory and wakes every 15 minutes only to see if an update is due.</p>
+          </Disclosure>
+          <Disclosure title="How do I remove it?">
+            <p>Press <b>Remove everything…</b> at the bottom of the app first: it deletes the filters it installed, stops background updates and clears its settings. Then uninstall it as usual.</p>
+          </Disclosure>
+        </div>
+      </Section>
+    </SiteShell>
+  );
+}
+
+function DlButton({ dl, kind, label, primary }: { dl: DownloadInfo | null | undefined; kind: string; label: string; primary?: boolean }) {
+  if (dl === undefined) return <Skeleton className="h-10 w-32 rounded-lg" label="Loading" />;
+  if (dl && !dl.files[kind]) return null;
+  return (
+    <Button size="md" color={primary ? "primary" : "secondary"} iconLeading={primary ? Download01 : undefined} href={dl ? `/download/${kind}` : RELEASES}>
+      {label}{dl ? <span className="font-normal opacity-75"> · {mb(dl.files[kind].size)}</span> : null}
+    </Button>
+  );
+}

@@ -9,7 +9,7 @@ const NAV = [
   { href: "/filters", label: "Filters" },
   { href: "/charts", label: "Top lists" },
   { href: "/editor", label: "Editor" },
-  { href: "/#download", label: "Desktop app" },
+  { href: "/desktop", label: "Desktop app" },
   { href: "/about", label: "About" },
 ];
 

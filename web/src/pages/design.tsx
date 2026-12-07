@@ -396,7 +396,7 @@ export default function Design() {
           {[
             ["get-a-filter", "Get a filter", "/editor"],
             ["browse-and-share", "Find, customise and share", "/filters"],
-            ["desktop-app", "Stay up to date with the app", "/#download"],
+            ["desktop-app", "Stay up to date with the app", "/desktop"],
             ["page-anatomy", "Page anatomy", "/about"],
           ].map(([id, name, live]) => (
             <figure key={id} className="flex flex-col gap-2">
