@@ -263,7 +263,7 @@ async function boot(): Promise<void> {
     } else {
       const saved = currentLocal();
       S.doc = saved ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
-      if (!saved && !/fork=/.test(location.hash)) setTimeout(maybeOnboard, 300);
+      if (!saved && !/fork=/.test(location.hash) && new URLSearchParams(location.search).get("tour") !== "0") setTimeout(maybeOnboard, 300);
     }
     shell();
     await commit(true);
@@ -277,7 +277,10 @@ async function boot(): Promise<void> {
     if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
     checkFollowUpdate();
   } catch (e) {
-    clear($("#view"), h("div", { class: "panel" }, h("h2", { text: "The editor couldn't start" }), h("p", { text: (e as Error).message })));
+    clear($("#view"), h("div", { class: "panel" },
+      h("h2", { text: "The editor couldn't start" }),
+      h("p", { text: `${(e as Error).message}. Your filters are safe in this browser.` }),
+      h("button", { class: "primary", text: "Try again", onclick: () => location.reload() })));
   }
 }
 

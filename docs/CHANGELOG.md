@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (every editor tab in the site's look)
+- **Tier Lists:** tier columns are dark panels with a coloured edge instead of solid colour bars; group names are small gold titles, so items stand out.
+- **Custom Rules:** examples of what a rule can do when you have none yet; the free-text boxes are framed.
+- **Cosmetic, Changelog, Settings:** a heading and a short explanation at the top of each, framed panels, no repeated headings, readable input widths.
+- **The editor waits and tries again** when the server is busy, instead of stopping with "couldn't start". If it still can't, a Try again button appears.
+
 ## 2026-12-07 (pickers and shared modules)
 - **"Where are you in the game?" and "Filter style" look like the class picker:** the chosen stage or style large in gold, with what it does, and a row of medallions to pick from. Strictness and game mode sit right in the stage panel.
 - **Share your modules:** publish a module from the Advanced tab (with your publisher profile). Other players add it to their filter from Advanced › Community modules, or with "Add to my filter" on its page.

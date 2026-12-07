@@ -694,3 +694,30 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .group-medal { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; color: #d9b36d;
   background: radial-gradient(circle at 50% 38%, #2b2620, #15120f 62%, #0c0a08); box-shadow: inset 0 0 0 2px #4a3a22, inset 0 0 0 3px #1a140d, inset 0 0 0 4px #6e5530, 0 2px 6px rgba(0, 0, 0, .6); }
 .ed .group-icon { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .9)); }
+
+/* Empty states, examples and free-text boxes. */
+.ed .empty-state { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.ed .empty-state h3 { margin: 0; font-size: 20px; }
+.ed .empty-state p { margin: 0; }
+.ed .examples { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.ed .examples li { font-size: 16px; color: var(--text-2); }
+.ed .examples code { font: 14px ui-monospace, Consolas, monospace; color: #e8c27a; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.ed .free-text > * { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.ed .free-text h3 { margin-top: 0; font-size: 20px; }
+.ed .page-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.ed .page-intro p { margin: 0; }
+
+/* Tier Lists board: site panels with a coloured edge per tier (no solid colour bars). */
+.ed .rank-board { gap: 10px; border-left: 0; }
+.ed .rank-col { border-right: 0; display: flex; flex-direction: column; gap: 10px; }
+.ed .rank { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: visible; }
+.ed .rank-head { font: 500 17px var(--display); letter-spacing: .03em; padding: 10px 8px 4px; background: none !important; border-top: 3px solid var(--tier, #6e5530); border-radius: 12px 12px 0 0; color: var(--tier-text, var(--text)); }
+.ed .rank-s { --tier: #9b59d0; --tier-text: #d7b3f5; } .ed .rank-a { --tier: #d0453b; --tier-text: #f4a59a; } .ed .rank-b { --tier: #e0862a; --tier-text: #f5c08a; }
+.ed .rank-c { --tier: #c9c23a; --tier-text: #ece58c; } .ed .rank-d { --tier: #cfcfcf; --tier-text: #eeeeee; } .ed .rank-e { --tier: #5d6b78; --tier-text: #b8c3cc; } .ed .rank-f { --tier: #3a332b; --tier-text: #a09481; }
+.ed .rank-sub { font-size: 13px; }
+.ed .cat-title { font: 500 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #c9a058; margin: 12px 8px 4px; }
+
+/* Settings: readable input widths. */
+.ed .settings .wide-input { max-width: 640px; }
+/* The first heading of a tab never gets the divider (even with hidden lists before it). */
+.ed .ed-main > * > .sec-title:first-of-type { border-top: 0; margin-top: 4px; padding-top: 0; }

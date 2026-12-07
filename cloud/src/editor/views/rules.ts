@@ -6,6 +6,7 @@ import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { change, newId, S } from "../state";
 import { styleControls } from "./looks";
+import { sectionTitle } from "../ui";
 
 const HINTS: Record<string, string> = {
   BaseType: '== "Divine Orb" "Mirror of Kalandra"',
@@ -113,15 +114,20 @@ export function renderRules(root: HTMLElement): void {
   clear(root, h("div", { class: "rules" },
     h("datalist", { id: "dl-bases" }, ...bases.map((b) => h("option", { value: `"${b}"` }))),
     h("datalist", { id: "dl-classes" }, ...classes.map((b) => h("option", { value: `"${b}"` }))),
-    h("h2", { text: "Custom rules" }),
-    h("p", { class: "explain", text: "Your own rules go first in the filter, so they win over NeverSink's. Build them below; every line is checked as you type. They stay when NeverSink updates." }),
+    sectionTitle("Custom rules", "Your own rules go first in the filter, so they win over NeverSink's. Every line is checked as you type, and they stay when NeverSink updates."),
+    rules.length ? null : h("div", { class: "panel empty-state" },
+      h("h3", { text: "No custom rules yet" }),
+      h("p", { class: "muted", text: "A rule picks items with conditions and gives them a look, or hides them. For example:" }),
+      h("ul", { class: "examples" },
+        h("li", {}, h("b", { text: "Show every Divine Orb huge and red: " }), h("code", { text: 'BaseType == "Divine Orb"' })),
+        h("li", {}, h("b", { text: "Hide normal rings in maps: " }), h("code", { text: "AreaLevel >= 65 · Class == \"Rings\" · Rarity == Normal" })),
+        h("li", {}, h("b", { text: "Highlight high-tier waystones: " }), h("code", { text: "WaystoneTier >= 15" })))),
     h("div", { class: "row" },
       h("button", { class: "primary", text: "+ Add a rule", onclick: () => change((r) => { (r.rules ??= []).push({ id: newId().slice(0, 10), on: true, name: "My rule", action: "Show", conds: ['BaseType == ""'], style: { size: 45, text: [255, 255, 255, 255], border: [255, 255, 255, 255], bg: [180, 40, 40, 255], effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } }, cont: false }); }) }),
       h("button", { text: "+ Hide something", onclick: () => change((r) => { (r.rules ??= []).push({ id: newId().slice(0, 10), on: true, name: "Hide", action: "Hide", conds: ['BaseType == ""'], style: {}, cont: false }); }) })),
     ...rules.map((r, i) => ruleCard(r, i, rules.length)),
-    h("h2", { text: "Free-text rules" }),
-    h("p", { class: "explain", text: "For filter experts: write rules by hand. They're checked line by line; a broken filter won't load in game." }),
-    h("div", { class: "stack" },
+    sectionTitle("Free-text rules", "For filter experts: write rules by hand. They're checked line by line; a broken filter won't load in game."),
+    h("div", { class: "stack free-text" },
       freeText("top", "At the very top", "Before everything, including your custom rules."),
       freeText("bottom", "At the very bottom", "After all of NeverSink's rules: only items nothing else matched reach these.")),
   ));

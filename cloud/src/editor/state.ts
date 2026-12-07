@@ -88,13 +88,24 @@ export function savedPublisher(): { key: string; publisher: { id: string; displa
   }
 }
 
+/** GET with patience: when the server says "too many requests" (or is briefly down), wait and try again (up to 4 times). */
+export async function fetchRetry(url: string, init: RequestInit = {}): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    if ((res.status !== 429 && res.status !== 503) || attempt >= 3) return res;
+    const wait = Math.min(15, Number(res.headers.get("retry-after")) || 2 ** (attempt + 1));
+    await new Promise((ok) => setTimeout(ok, wait * 1000));
+  }
+}
+
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
   const key = savedPublisher()?.key;
   if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET" && S.me?.csrf) headers["x-csrf-token"] = S.me.csrf;
-  const res = await fetch(path, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), credentials: "same-origin" });
+  const send = !opts.method || opts.method === "GET" ? fetchRetry : fetch;
+  const res = await send(path, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), credentials: "same-origin" });
   const data = (await res.json().catch(() => ({}))) as T & { error?: { message: string } };
   if (!res.ok) throw new Error(data.error?.message ?? `Request failed (${res.status})`);
   return data;
@@ -105,7 +116,7 @@ export async function loadBase(level: number, style: string): Promise<void> {
   const key = `${level}|${style}`;
   let text = baseCache.get(key);
   if (text === undefined) {
-    const res = await fetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, { credentials: "same-origin" });
+    const res = await fetchRetry(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, { credentials: "same-origin" });
     if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: { message: string } }).error?.message ?? "Couldn't load the NeverSink filter");
     text = await res.text();
     baseCache.set(key, text);

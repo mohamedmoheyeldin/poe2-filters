@@ -11,7 +11,7 @@ const GLOBAL_NAMES: Record<string, string> = {
 };
 const WHAT: Record<keyof Style, string> = { text: "text colour", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility" };
 
-export function renderChanges(root: HTMLElement): void {
+export function renderChanges(root: HTMLElement, embedded = false): void {
   const r = S.doc.recipe;
   const groupTitle = (type: string) => S.groups.find((g) => g.type === type)?.title.replace(/^\[\d+\]\s*/, "") ?? type;
   const moves = Object.entries(r.tiers ?? {}).flatMap(([type, m]) => Object.entries(m).map(([item, tier]) => ({ type, item, tier })));
@@ -19,9 +19,9 @@ export function renderChanges(root: HTMLElement): void {
   const total = changeCount(r);
 
   clear(root, h("div", { class: "changes" },
-    h("h2", { text: `My changes (${total})` }),
-    h("p", { class: "explain", text: "Your filter is NeverSink's filter plus these changes. When NeverSink releases a new version, the changes are applied to it again, so your filter stays current without redoing anything." }),
-    total === 0 ? h("p", { class: "muted", text: "No changes yet: this is NeverSink's filter as it is." }) : null,
+    embedded ? null : h("h2", { text: `My changes (${total})` }),
+    embedded ? null : h("p", { class: "explain", text: "Your filter is NeverSink's filter plus these changes. When NeverSink releases a new version, the changes are applied to it again, so your filter stays current without redoing anything." }),
+    total === 0 ? h("div", { class: "panel empty-state" }, h("p", { class: "muted", text: "No changes yet: this is NeverSink's filter as it is. Everything you change on the other tabs shows up here, each with its own Undo." })) : null,
     S.out.report.skipped.length ? h("div", { class: "banner", text: `Left out (they don't fit the newest NeverSink filter): ${S.out.report.skipped.join("; ")}` }) : null,
     moves.length
       ? h("section", { class: "panel" }, h("h3", { text: `Tier moves (${moves.length})` }),

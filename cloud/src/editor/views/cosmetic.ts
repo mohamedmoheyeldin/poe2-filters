@@ -90,8 +90,9 @@ export function renderCosmetic(root: HTMLElement): void {
     }, "Hidden items show (with Alt) small and see-through");
 
   clear(root, h("div", { class: "cosmetic" },
-    h("div", { class: "page-intro" },
-      h("p", { text: "These settings never change which items are shown or hidden, only how they look." }),
+    sectionTitle("Cosmetic", "How items look, never whether they show: label size, drop tier styles, hidden items and your own cosmetic rules."),
+    h("div", { class: "panel page-intro" },
+      h("p", { class: "muted", text: "For the whole filter:" }),
       h("div", { class: "intro-btns" },
         h("label", { class: "inline" }, h("span", { text: "Label size" }),
           h("input", { type: "range", min: "-10", max: "10", value: String(shift), onchange: (e: Event) => change((r) => { const v = Number((e.target as HTMLInputElement).value); if (v) r.fontShift = v; else delete r.fontShift; }) }),

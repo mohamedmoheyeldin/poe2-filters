@@ -22,7 +22,7 @@ export function renderSettings(root: HTMLElement): void {
   const folderLine = h("span", { class: "muted", text: "…" });
   savedFolder().then((d) => (folderLine.textContent = d ? `Saving into: ${d.name}` : "No folder selected yet"));
   clear(root, h("div", { class: "settings" },
-    sectionTitle("Settings"),
+    sectionTitle("Settings", "Your filter's name and details, where it's saved, your publisher profile, and data kept in this browser."),
     h("section", { class: "panel" },
       h("h3", { text: "Filter details" }),
       h("p", { class: "muted", text: "Shown at the top of your filter file. PoE2 Filters is the author and you're the co-author. Change the version whenever you like; it starts at 0.1.0." }),
