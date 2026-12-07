@@ -58,14 +58,14 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(design-system)\/?$/;
+const REACT_ROUTES = /^\/(design-system|filters|charts|about|f\/[^/]+)\/?$/;
 
 /** The public home page's pictures and the app downloads. */
-const OPEN_PREFIXES = ["/img/", "/download/", "/fonts/"];
+const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
   "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
-  "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html",
+  "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);
 
 /**

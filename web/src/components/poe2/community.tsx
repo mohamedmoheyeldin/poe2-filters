@@ -137,7 +137,7 @@ export interface FilterCardData {
 
 export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-secondary bg-secondary transition hover:border-primary">
+    <article className="flex w-full flex-col overflow-hidden rounded-xl border border-secondary bg-secondary transition hover:border-primary">
       {f.preview?.length ? (
         <div className="flex min-h-20 flex-wrap items-center justify-center gap-2 bg-[#1b1d22] px-3 py-4" aria-hidden>
           {f.preview.slice(0, 4).map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.65} />)}

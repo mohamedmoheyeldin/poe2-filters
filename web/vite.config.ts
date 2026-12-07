@@ -15,6 +15,7 @@ export default defineConfig({
       "@shared": fileURLToPath(new URL("../cloud/src/shared", import.meta.url)),
     },
   },
-  build: { outDir: "../cloud/public/app", emptyOutDir: true },
+  // While watching (local dev) keep the folder, so wrangler dev keeps serving it; one-off builds clean it.
+  build: { outDir: "../cloud/public/app", emptyOutDir: !process.argv.includes("--watch") },
   server: { port: 5173, proxy: { "/api": "http://localhost:8788", "/download": "http://localhost:8788", "/oauth": "http://localhost:8788" } },
 });
