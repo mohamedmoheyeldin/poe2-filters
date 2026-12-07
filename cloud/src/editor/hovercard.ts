@@ -12,6 +12,7 @@ import { h } from "./dom";
 import { iconEl } from "./label";
 import { S } from "./state";
 import { showLine } from "./views/output";
+import { wikiUrl } from "./find";
 
 let titles: Map<string, string> | null = null;
 let titlesFor: unknown = null;
@@ -51,9 +52,16 @@ export function card(title: string, sub: string, rule: string, s: Style, hint: s
 export function withCard(label: HTMLElement, opts: { title: string; sub?: string; block: Block | null; nodeIndex?: number | null; style: Style; clickSound?: boolean }): HTMLElement {
   const index = opts.nodeIndex ?? (opts.block ? S.out.nodes.indexOf(opts.block) : -1);
   const canJump = index !== null && index >= 0;
-  const hint = [opts.clickSound !== false && opts.style.sound && !opts.style.hide ? "Click: hear its sound" : "", canJump ? "Ctrl+click: go to the rule" : ""].filter(Boolean).join(" · ");
+  const wiki = /^[A-Z][\w' -]+$/.test(opts.title) && opts.title !== "Example";
+  const hint = [opts.clickSound !== false && opts.style.sound && !opts.style.hide ? "Click: hear its sound" : "", canJump ? "Ctrl+click: go to the rule" : "", wiki ? "Alt+click: open in the wiki" : ""].filter(Boolean).join(" · ");
   const wrap = h("span", { class: "hc", attrs: { tabindex: "0" } }, label, card(opts.title, opts.sub ?? "", ruleWords(opts.block), opts.style, hint));
   wrap.addEventListener("click", (e) => {
+    if (e.altKey && wiki) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.open(wikiUrl(opts.title), "_blank", "noopener");
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && canJump) {
       e.preventDefault();
       e.stopPropagation();
