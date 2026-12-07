@@ -15,7 +15,7 @@ import { EFFECT_CSS, labelPx } from "@filter/look";
 import { cx } from "@/utils/cx";
 import { ItemLabel, MinimapIcon, type LabelInfo } from "./item-label";
 
-import { BACKGROUNDS, fogTexture, groundTexture } from "@filter/ground";
+import { BACKGROUNDS, fogTexture, groundTexture, minimapTexture } from "@filter/ground";
 export { BACKGROUNDS, groundTexture };
 
 export type Rarity = "Normal" | "Magic" | "Rare" | "Unique" | "Currency" | "Gem" | "Quest";
@@ -433,7 +433,12 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed]);
   const player = playerAt(W, H);
-  const near = (p: Placed) => !!mouse && opt.glow && Math.hypot(mouse.x - (p.x + p.w / 2), mouse.y - (p.y + p.h / 2)) < 110;
+  // Label glow: labels light up the closer the mouse is, like the game's proximity glow.
+  const nearness = (p: Placed) => {
+    if (!mouse || !opt.glow) return 0;
+    const dx = Math.max(0, Math.abs(mouse.x - (p.x + p.w / 2)) - p.w / 2), dy = Math.max(0, Math.abs(mouse.y - (p.y + p.h / 2)) - p.h / 2);
+    return Math.max(0, 1 - Math.hypot(dx, dy) / 150);
+  };
 
   const shade = useMemo(() => patches(hashSeed(bg + W)), [bg, W]);
   const iconItems = placed.filter((p) => p.look.icon && !p.look.hide);
@@ -469,6 +474,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <span key={`s-${p.it.key}`} className="lp2-drop" style={{ left: p.dropX, top: p.dropY }} />
           ))}
           {placed.filter((p) => p.look.effect && !p.look.hide).map((p) => {
+            // Beams off: only the label under the mouse shows its beam. Short beams fade unless beams are on.
+            if (!opt.beams && hovered !== p.it.key) return null;
             const temp = !!p.look.effect!.temp && !opt.beams;
             const on = hovered ? hovered === p.it.key : true;
             return <Beam key={`b-${p.it.key}-${temp}`} p={p} on={on} temp={temp} />;
@@ -494,8 +501,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
           <div
             key={p.it.key}
             ref={(el) => { if (el) labelEls.current.set(p.it.key, el); else labelEls.current.delete(p.it.key); }}
-            className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", near(p) && "lp2-near")}
-            style={{ left: p.x, top: p.y, ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.6)` : "rgba(230,220,200,.45)" } as CSSProperties}
+            className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", opt.glow && "lp2-glow", nearness(p) > 0 && "lp2-near")}
+            style={{ left: p.x, top: p.y, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.6)` : "rgba(230,220,200,.45)" } as CSSProperties}
             onMouseEnter={() => {
               setHovered(p.it.key);
               if (opt.sound && p.look.sound && !p.look.hide) void import("@filter/sound").then((m) => m.playAlert(p.look.sound!.id, p.look.sound!.vol));
@@ -525,13 +532,18 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         ))}
 
         {opt.minimap && !compact && !narrow && placed.length > 0 && W > 0 && (
-          <div aria-label="Minimap" role="img" className="lp2-minimap absolute top-3 right-3 z-20 overflow-hidden" style={{ width: MAP_W, height: MAP_H }}>
-            <span className="lp2-player" style={{ left: "50%", top: "55%" }} />
+          <div aria-label="Minimap" role="img" className="lp2-minimap absolute top-3 right-3 z-20" style={{ width: MAP_W + 8, height: MAP_H + 8 }}>
+            <div className="lp2-map-inner absolute inset-1 overflow-hidden" style={{ backgroundImage: `url(${minimapTexture(bg, MAP_W, MAP_H)})` }}>
+            <svg className="lp2-player absolute" width="14" height="16" viewBox="0 0 14 16" style={{ left: MAP_W / 2 - 7, top: MAP_H * 0.55 - 8 }} aria-hidden>
+              <path d="M7 0 L13 15 L7 11 L1 15 Z" fill="#f4ead2" stroke="#1a1208" strokeWidth="1.2" strokeLinejoin="round" />
+            </svg>
             {iconItems.map((p) => (
               <span key={`m-${p.it.key}`} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: MAP_W / 2 + (p.dropX - player.x) * zoom, top: MAP_H * 0.55 + (p.dropY - player.y) * zoom }}>
                 <MinimapIcon icon={p.look.icon!} px={[15, 12, 9][p.look.icon!.size] ?? 12} />
               </span>
             ))}
+            </div>
+            <span className="lp2-map-name">{theme.name}</span>
           </div>
         )}
         {!compact && !narrow && (
@@ -573,7 +585,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             </div>
           )}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Preview options">
-            {chip("Beams", opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, "Always show beams (short beams stay on)")}
+            {chip("Beams", opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, "Light beams on every drop. Off: only the label under the mouse shows its beam")}
             {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
             {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
             {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
