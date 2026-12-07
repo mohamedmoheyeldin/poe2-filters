@@ -9,7 +9,7 @@ import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { DiffView, RatingStars, ReportButton, SourceBadge } from "@/components/poe2/community";
 import { type PreviewItem } from "@/components/poe2/loot-preview";
-import { FilterPreview, StageChoice, stageArea } from "@/components/poe2/preview-panel";
+import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
@@ -95,7 +95,8 @@ export default function FilterPage() {
       .catch((e: Error) => setErr(e.message));
   }, [id]);
 
-  const preview: PreviewItem[] = useMemo(() => (text ? previewFromText(text, area) : []), [text, area]);
+  const drop = useDrop();
+  const preview: PreviewItem[] = useMemo(() => (text ? previewFromText(text, area, drop.drop) : []), [text, area, drop.drop]);
 
   if (err) {
     return (
@@ -196,7 +197,7 @@ export default function FilterPage() {
         {textErr ? (
           <Panel tone="warning" role="alert"><p className="text-md text-secondary">The preview couldn't load this filter's file right now. Download still works; try the preview again in a minute.</p></Panel>
         ) : (
-          <FilterPreview items={preview} isLoading={!text} onRule={setRule} controls={<StageChoice value={stage} onChange={setStage} />} />
+          <FilterPreview items={preview} isLoading={!text} onRule={setRule} drop={drop} controls={<StageChoice value={stage} onChange={setStage} />} />
         )}
         {rule && (
           <Panel role="region" label={`Rule for ${rule.text}`}>

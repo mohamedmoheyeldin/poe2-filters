@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Input } from "@/components/base/input/input";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { DiffView } from "@/components/poe2/community";
-import { FilterPreview } from "@/components/poe2/preview-panel";
+import { FilterPreview, useDrop } from "@/components/poe2/preview-panel";
 import { ClassAscendancyPicker } from "@/components/poe2/pickers";
 import { KeyBackup, PublisherName, PublisherSetup, Turnstile, turnstileReady } from "@/components/poe2/publisher";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
@@ -121,7 +121,9 @@ function PublishOwn() {
     return { ...r, ...(Object.keys(meta).length ? { meta } : {}) } as Recipe;
   }, [draft, skin, coauthor]);
   const summary = useMemo(() => (base && recipe ? summaryFromRecipe(base, recipe) : []), [base, recipe]);
-  const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name, { prices }).text) : []), [base, recipe, prices]);
+  const drop = useDrop();
+  const previewText = useMemo(() => (base && recipe ? applyRecipe(base, recipe, f.name, { prices }).text : ""), [base, recipe, prices]);
+  const preview = useMemo(() => (previewText ? previewFromText(previewText, 80, drop.drop) : []), [previewText, drop.drop]);
   const problems = checkFields(f);
   const problem = (k: keyof PublishFields) => problems.find((p) => p.field === k)?.message;
   const set = (p: Partial<PublishFields>) => {
@@ -254,7 +256,7 @@ function PublishOwn() {
       </Section>
 
       <Section title="3. How it looks" lead="Sample drops through your filter, hidden items included.">
-        <FilterPreview items={preview} isLoading={base === null} showHidden />
+        <FilterPreview items={preview} isLoading={base === null} showHidden drop={drop} />
       </Section>
 
       <Section last title="4. Publish" lead="A quick robot check, then it's live for everyone.">
