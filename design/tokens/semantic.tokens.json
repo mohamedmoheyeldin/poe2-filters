@@ -29,7 +29,14 @@
         ["role.on-brand", "color.brand.200", 4.5, "Primary button label, top of the gild"],
         ["role.on-brand", "color.brand.500", 4.5, "Primary button label, bottom of the gild"],
         ["role.text", "color.stone.top", 4.5, "Headings on a plate"],
-        ["role.text-3", "color.stone.top", 4.5, "Hints on a plate"]
+        ["role.text-3", "color.stone.top", 4.5, "Hints on a plate"],
+        ["app.text", "app.stone", 4.5, "App body text"],
+        ["app.muted", "app.stone", 4.5, "App hints"],
+        ["app.faint", "app.bg", 4.5, "App fine print"],
+        ["app.gold", "app.stone", 4.5, "App headings"],
+        ["app.red-text", "app.stone", 4.5, "App errors"],
+        ["app.green", "app.stone", 4.5, "App success"],
+        ["role.on-brand", "color.brand.500", 4.5, "App Install button (gilded)"]
       ]
     }
   },

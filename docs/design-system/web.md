@@ -58,7 +58,10 @@ All of them in every state: `/design-system`. The reusable ones with guidance: `
 
 ## States
 
-Every view that loads or lists something designs all four:
+Every view that loads or lists something designs all four. The pieces are in
+`web/src/components/poe2/states.tsx`: `EmptyPanel` (with our drawn ember sigil), `ErrorPanel` and
+`Skeleton` (a slow gold sweep, still for reduced motion).
+
 
 - **Loading**: a skeleton in the shape of what's coming (`FilterCardSkeleton`), never a bare spinner
   for more than a moment. No layout jump when content arrives.

@@ -40,7 +40,7 @@
     "h": {"$type": "dimension", "$value": {"value": 630, "unit": "px"}}
   },
   "app": {
-    "$description": "The desktop app's game-menu theme (ui/style.css). Its own warmer stone and gold, from the same family as the site. Converging it onto the site roles is planned; see docs/design-system/app.md.",
+    "$description": "The desktop app's game-menu theme (ui/style.css): darker stone and a brighter, worn gold. Text, status and the primary button share the site's roles; only the stone and gold stay its own.",
     "$type": "color",
     "bg": {
       "$value": {"colorSpace": "srgb", "components": [0.0392, 0.0353, 0.0314], "hex": "#0a0908"},
@@ -58,39 +58,31 @@
       "$value": {"colorSpace": "srgb", "components": [0.7843, 0.6627, 0.4157], "hex": "#c8a96a"},
       "$description": "Frames and headings."
     },
-    "gold-hi": {
-      "$value": {"colorSpace": "srgb", "components": [0.9412, 0.8431, 0.6039], "hex": "#f0d79a"},
-      "$description": "Hover gold."
-    },
+    "gold-hi": {"$value": "{color.brand.200}", "$description": "Hover gold."},
     "gold-dim": {
       "$value": {"colorSpace": "srgb", "components": [0.4314, 0.3529, 0.2196], "hex": "#6e5a38"},
       "$description": "Window frame and dividers."
     },
     "text": {
-      "$value": {"colorSpace": "srgb", "components": [0.8392, 0.8, 0.7255], "hex": "#d6ccb9"},
-      "$description": "Body text."
+      "$value": "{color.neutral.200}",
+      "$description": "Body text (the site's parchment, one step warmer than text-2)."
     },
-    "muted": {
-      "$value": {"colorSpace": "srgb", "components": [0.6627, 0.6157, 0.5373], "hex": "#a99d89"},
-      "$description": "Secondary text."
-    },
+    "muted": {"$value": "{color.neutral.400}", "$description": "Secondary text."},
     "faint": {
       "$value": {"colorSpace": "srgb", "components": [0.5216, 0.4784, 0.4196], "hex": "#857a6b"},
       "$description": "Hints."
     },
     "red": {
       "$value": {"colorSpace": "srgb", "components": [0.698, 0.2196, 0.1686], "hex": "#b2382b"},
-      "$description": "Errors."
+      "$description": "Error borders and the close button's hover (not text: use red-text)."
     },
-    "green": {
-      "$value": {"colorSpace": "srgb", "components": [0.498, 0.6824, 0.3529], "hex": "#7fae5a"},
-      "$description": "Success."
-    },
+    "green": {"$value": "{status.success-text}", "$description": "Success text."},
     "serif-title": {
       "$type": "fontFamily",
       "$value": ["Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]
     },
-    "serif": {"$type": "fontFamily", "$value": ["Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]}
+    "serif": {"$type": "fontFamily", "$value": ["Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]},
+    "red-text": {"$value": "{status.error-text}", "$description": "Error text."}
   },
   "title": {
     "$description": "The PageHeader title band.",

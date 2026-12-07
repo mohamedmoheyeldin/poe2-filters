@@ -5,7 +5,7 @@ import { CLASSES, PURPOSES, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
-import { EmptyState } from "@/components/application/empty-state/empty-state";
+import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { api, filterHref } from "@/lib/api";
@@ -101,29 +101,24 @@ export default function Filters() {
 
       <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"} lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length} shown` : ""}.` : "Loading the list…"}>
         {state.status === "error" && (
-          <Panel tone="error" role="alert">
-            <p className="text-md text-secondary">{state.error}</p>
-            <div><Button size="md" color="secondary" onClick={() => update({})}>Try again</Button></div>
-          </Panel>
+          <ErrorPanel title="The list didn't load" actions={<Button size="md" color="secondary" onClick={() => update({})}>Try again</Button>}>
+            <p>{state.error} Nothing you picked is lost; your search and choices are still set.</p>
+          </ErrorPanel>
         )}
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3" aria-busy={state.status === "loading"}>
           {state.status === "loading" && Array.from({ length: 8 }, (_, i) => <FilterCardSkeleton key={i} />)}
           {state.status === "ready" && state.items.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} onDownload={() => (location.href = `/download/filter/${f.id}`)} />)}
         </div>
         {state.status === "ready" && state.items.length === 0 && (
-          <EmptyState size="md">
-            <EmptyState.Header>
-              <EmptyState.FeaturedIcon icon={SearchLg} color="gray" />
-            </EmptyState.Header>
-            <EmptyState.Content>
-              <EmptyState.Title>No filters match</EmptyState.Title>
-              <EmptyState.Description>Try fewer filters or another search. Or make the first one and share it.</EmptyState.Description>
-            </EmptyState.Content>
-            <EmptyState.Footer>
+          <EmptyPanel
+            title="No filters match"
+            actions={<>
               <Button color="secondary" onClick={() => { setSearch(""); update({ q: "", class: "", ascendancy: "", purpose: "", strictness: "", style: "", source: "" }); }}>Clear filters</Button>
               <Button href="/editor">Make a filter</Button>
-            </EmptyState.Footer>
-          </EmptyState>
+            </>}
+          >
+            <p>Try fewer choices or another search. Or make the first one and share it.</p>
+          </EmptyPanel>
         )}
         {state.status === "ready" && (page > 0 || state.more) && (
           <nav aria-label="Pages" className="flex items-center justify-between border-t border-secondary pt-4">

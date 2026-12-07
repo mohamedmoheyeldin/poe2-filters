@@ -12,6 +12,7 @@
   --muted: var(--p2-app-muted);
   --faint: var(--p2-app-faint);
   --red: var(--p2-app-red);
+  --red-text: var(--p2-app-red-text);
   --green: var(--p2-app-green);
   --serif-title: var(--p2-app-serif-title);
   --serif: var(--p2-app-serif);
@@ -174,7 +175,7 @@ code {
 }
 .tag { font-size: 13px; font-variant: small-caps; letter-spacing: .05em; white-space: nowrap; }
 .tag.ok { color: var(--green); }
-.tag.bad { color: var(--red); }
+.tag.bad { color: var(--red-text); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- buttons ---------- */
@@ -194,17 +195,20 @@ code {
 .btn:disabled { opacity: .5; cursor: wait; }
 .btn.small { padding: 5px 12px; font-size: 13px; }
 .btn.primary {
+  /* The gilded button, the same as the site's primary (design tokens --p2-gild, --p2-on-brand). */
   display: block; width: 100%; margin: 14px 0 8px; padding: 12px; font-size: 18px;
-  color: var(--gold-hi);
-  background: linear-gradient(180deg, #5a3412 0%, #2b170a 55%, #1b0f07 100%);
-  border-color: var(--gold);
-  text-shadow: 0 0 10px rgba(255, 180, 80, .45);
+  color: var(--p2-on-brand);
+  background: var(--p2-gild);
+  border-color: var(--p2-brand-700);
+  box-shadow: var(--p2-shadow-gild);
+  text-shadow: 0 1px 0 rgba(255, 240, 210, .35);
 }
+.btn.primary:hover { color: var(--p2-on-brand); background: var(--p2-gild-hover); border-color: var(--p2-brand-700); box-shadow: var(--p2-shadow-gild-hover); }
 
 /* ---------- status ---------- */
 .status { min-height: 20px; font-size: 14px; color: var(--muted); }
 .status.ok { color: var(--green); }
-.status.bad { color: var(--red); }
+.status.bad { color: var(--red-text); }
 .log { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); max-height: 120px; overflow: auto; }
 .log li::before { content: "\25C6  "; color: var(--gold-dim); }
 
@@ -298,7 +302,7 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .cloud-selected .st { font-size: 13px; white-space: nowrap; }
 .cloud-selected .st.up_to_date { color: var(--green); }
 .cloud-selected .st.pending { color: var(--gold); }
-.cloud-selected .st.error { color: var(--red); }
+.cloud-selected .st.error { color: var(--red-text); }
 .cloud-selected .msg { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
 .about { text-align: center; color: var(--faint); font-size: 12.5px; margin: 0 16px 16px; }
 

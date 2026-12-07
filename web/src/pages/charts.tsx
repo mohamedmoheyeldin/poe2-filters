@@ -4,6 +4,7 @@ import { CLASS_NAMES, PURPOSES } from "@shared/lists";
 import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
 import { Button } from "@/components/base/buttons/button";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { Skeleton } from "@/components/poe2/states";
 import { Tab, TabList, Tabs } from "@/components/application/tabs/tabs";
 import { api, filterHref } from "@/lib/api";
 
@@ -30,7 +31,7 @@ export default function Charts() {
       )}
       <Section title="Overall" lead="The ten filters players pick most, and the ones climbing fastest this week.">
         {!data && !err ? (
-          <div className="flex flex-col gap-4">{[0, 1].map((i) => <div key={i} className="h-64 animate-pulse rounded-xl bg-secondary" />)}</div>
+          <div className="flex flex-col gap-4">{[0, 1].map((i) => <Skeleton key={i} className="h-64" label={i === 0 ? "Loading the lists" : undefined} />)}</div>
         ) : data && (
           <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
             <TierListBoard title="Top 10 overall" items={c.top ?? []} hrefOf={filterHref} />

@@ -10,6 +10,7 @@ import { TierListBoard, type FilterCardData } from "@/components/poe2/community"
 import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, PreviewChoice, StageChoice, stageArea } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { Skeleton } from "@/components/poe2/states";
 import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
@@ -177,7 +178,7 @@ export default function Home() {
 
       <Section title="Top community filters" lead="The filters players downloaded and rated most this week."
         actions={<Button color="link-color" href="/charts">All top lists</Button>}>
-        {charts === null ? <div className="h-48 animate-pulse rounded-xl bg-secondary" /> : <TierListBoard title="Top 10 this week" items={charts.top ?? []} hrefOf={filterHref} />}
+        {charts === null ? <Skeleton className="h-48" label="Loading the top filters" /> : <TierListBoard title="Top 10 this week" items={charts.top ?? []} hrefOf={filterHref} />}
       </Section>
 
       <Section id="download" title="The desktop app"
@@ -192,7 +193,7 @@ export default function Home() {
               {dl.files["linux-deb"] && <Button size="lg" color="secondary" href="/download/linux-deb">Linux (.deb)</Button>}
             </>
           ) : dl === undefined ? (
-            <div className="h-12 w-72 animate-pulse rounded-lg bg-secondary" aria-label="Loading downloads" />
+            <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
           ) : (
             <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">Get it from GitHub</Button>
           )}
