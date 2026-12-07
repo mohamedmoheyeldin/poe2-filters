@@ -1,5 +1,6 @@
 /** Start: pick the NeverSink base (strictness + style), manage my filters, import and export. */
-import { ago, clear, download, h, modal, toast } from "../dom";
+import { ago, clear, h, modal, toast } from "../dom";
+import { exportBackup, exportFilterSettings, isBackup, pickBackup, restoreBackup } from "../backup";
 import { detectBase, diffToRecipe } from "../../filter/diff";
 import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, followed, library, newId, removeLocal, S, setFollowed, type Doc } from "../state";
 
@@ -113,8 +114,10 @@ export function renderStart(root: HTMLElement): void {
   const io = h("section", { class: "panel" },
     h("h2", { text: "Import and export" }),
     h("div", { class: "row" },
-      h("button", { text: "Import a share code or file", onclick: () => importDialog() }),
-      h("button", { text: "Export my changes (.json)", onclick: () => download(`${S.doc.name}.poe2filters.json`, JSON.stringify({ name: S.doc.name, recipe: S.doc.recipe }, null, 2), "application/json") })));
+      h("button", { text: "Import a filter", onclick: () => importDialog() }),
+      h("button", { text: "Export settings (.json)", onclick: exportFilterSettings }),
+      h("button", { text: "Back up everything", onclick: exportBackup }),
+      h("button", { text: "Restore a backup", onclick: pickBackup })));
 
   const rel = S.catalog?.release;
   const notes = rel?.changes?.length
@@ -127,23 +130,41 @@ export function renderStart(root: HTMLElement): void {
 }
 
 export function importDialog(prefill = ""): void {
-  const input = h("textarea", { rows: 5, value: prefill, placeholder: "Paste a share code, a link, or a whole .filter here…" });
-  const file = h("input", { type: "file", accept: ".filter,.json,application/json,text/plain" });
+  const input = h("textarea", { rows: 5, value: prefill, placeholder: "Paste a share link or code, a whole .filter file, or a .json export here" });
+  const file = h("input", { type: "file", accept: ".filter,.json,application/json,text/plain", class: "hidden-file" });
   const go = async (text: string) => {
     try {
       if (/^(Show|Hide|Minimal)\b/m.test(text)) return await importFilterText(text);
       const code = /[#&]f=([\w-]+)/.exec(text)?.[1] ?? text.trim();
       const data = code.startsWith("{") ? JSON.parse(code) : await decodeRecipe(code);
+      if (isBackup(data)) {
+        document.querySelector(".modal-wrap")?.remove();
+        return restoreBackup(data);
+      }
       if (!data?.recipe?.base) throw new Error("bad");
       openDoc({ id: newId(), name: String(data.name || "Imported filter").slice(0, 64), recipe: data.recipe });
       document.querySelector(".modal-wrap")?.remove();
       toast("Imported as a new filter");
     } catch {
-      toast("That isn't a valid share code or file", true);
+      toast("That isn't a share code, a .filter file or a PoE2 Filters export", true);
     }
   };
   file.addEventListener("change", async () => file.files?.[0] && go(await file.files[0].text()));
-  const box = h("div", {}, h("p", { class: "muted small", text: "A share code or link, an exported .json, or a .filter file made from NeverSink's filter (also from another tool or another site). It opens as a new filter; yours stays as it is." }), input, h("p", {}, file));
+  const drop = h("button", { class: "io-drop", onclick: () => file.click() },
+    h("b", { text: "Choose a file" }),
+    h("span", { text: "or drop it here: a .filter file, or a .json you exported" }));
+  for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    const f = (e as DragEvent).dataTransfer?.files?.[0];
+    if (f) go(await f.text());
+  });
+  const box = h("div", { class: "stack" },
+    h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made from NeverSink's filter (also from another tool or another site), share links, and exports from this editor, including a full backup." }),
+    drop, file,
+    h("label", { class: "field" }, h("span", { text: "Or paste it" }), input));
   modal("Import a filter", box, [h("button", { class: "primary", text: "Import", onclick: () => go((input as HTMLTextAreaElement).value) })]);
 }
 

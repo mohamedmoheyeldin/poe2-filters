@@ -1,5 +1,6 @@
 /** The filter editor at /editor: shell (top bar, tabs, action bar, output dock) and routing. */
-import { $, clear, download, h, modal, toast } from "./dom";
+import { $, clear, h, modal, toast } from "./dom";
+import { exportBackup, exportFilterFile, exportFilterSettings, filterFileName, pickBackup } from "./backup";
 import { folderSupported, pickFolder, saveToFolder, savedFolder } from "./folder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
@@ -34,6 +35,26 @@ const RIGHT: [string, string, string][] = [
   ["changelog", "Changelog", "changelog"],
   ["settings", "Settings", "settings"],
 ];
+/** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
+const SIMPLE = new Set(["presets", "themes", "preview", "settings"]);
+type Mode = "simple" | "advanced";
+const LS_MODE = "poe2f.editor.mode";
+let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
+function setMode(m: Mode): void {
+  mode = m;
+  localStorage.setItem(LS_MODE, m);
+  applyMode();
+}
+function applyMode(): void {
+  document.body.classList.toggle("mode-simple", mode === "simple");
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".mode-seg button")) {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(".ed-nav a[data-tab]")) a.hidden = mode === "simple" && !SIMPLE.has(a.dataset.tab ?? "");
+}
+
 const ALIAS: Record<string, string> = { start: "presets", looks: "rules", changes: "changelog" };
 
 function route(): { tab: string; arg: string } {
@@ -52,6 +73,10 @@ function render(): void {
   if (location.hash.startsWith("#gallery")) {
     openSelector("filters", arg || undefined);
     history.replaceState(null, "", "#presets");
+  }
+  if (mode === "simple" && !SIMPLE.has(tab)) {
+    setMode("advanced");
+    toast("Switched to Advanced mode to show every tool");
   }
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".ed-nav a[data-tab]")) a.classList.toggle("on", a.dataset.tab === tab);
   const root = $("#view");
@@ -78,35 +103,31 @@ function topBar(): void {
   clear($("#ed-left"),
     S.me
       ? h("div", { class: "who" }, h("span", { text: `Logged in as ${S.me.account_name}` }), S.me.demo ? h("span", { class: "muted", text: " (practice account)" }) : null)
-      : S.poeSync ? h("a", { class: "login", href: "/oauth/start?flow=web", text: "Log in on pathofexile.com" }) : null,
-    h("div", { class: "toplinks" },
-      h("button", { class: "link", text: "Output", onclick: () => openDock(0) }), " · ",
-      h("a", { href: "#preview", text: "Examples" }), " · ",
-      h("a", { href: "/", text: "About" }), " · ",
-      h("a", { href: "/contact", text: "Help" }), " · ",
-      h("a", { href: "mailto:contact@poe2filters.com?subject=Editor%20feedback", text: "Feedback" })));
+      : S.poeSync ? h("a", { class: "login", href: "/oauth/start?flow=web", text: "Log in on pathofexile.com" }) : null);
   clear($("#ed-right"),
-    h("div", { class: "active" },
-      h("span", { class: "muted", text: "Active filter: " }), icon("filter", 14),
-      h("b", { text: ` ${S.doc.name} ` }),
-      h("button", { class: "link", text: "(Change)", onclick: () => openSelector("mine") })),
-    h("div", { class: "muted small", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }));
+    h("div", { class: "fcard" },
+      h("div", { class: "fcard-top" },
+        h("span", { class: "fcard-kicker", text: "Active filter" }),
+        h("button", { class: "link", text: "Change", title: "Open another filter or start a new one", onclick: () => openSelector("mine") })),
+      h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name })),
+      h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
+      h("div", { class: "fcard-acts" },
+        importMenu("down"),
+        exportMenu("down"),
+        h("button", { title: "See the finished .filter file", onclick: () => openDock(0) }, icon("output"), h("span", { text: "Filter Output" })))));
 }
 
 // ---------- bottom bar ----------
 
-const fileName = () => `${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`;
-
 async function saveFile(): Promise<void> {
   snapshot("Saved to file");
   if (!folderSupported()) {
-    download(fileName(), S.out.text);
-    toast("Downloaded. Put it in Documents/My Games/Path of Exile 2");
+    exportFilterFile();
     return;
   }
   try {
-    const where = await saveToFolder(fileName(), S.out.text);
-    toast(`Saved ${fileName()} in ${where}. In game: Options › Game › Item filter, Refresh.`);
+    const where = await saveToFolder(filterFileName(), S.out.text);
+    toast(`Saved ${filterFileName()} in ${where}. In game: Options › Game › Item filter, Refresh.`);
     bottomBar();
   } catch (e) {
     if ((e as Error).name !== "AbortError") toast((e as Error).message, true);
@@ -146,33 +167,65 @@ function syncDialog(): void {
     } })]);
 }
 
-function menu(label: string, items: [string, () => void][]): HTMLElement {
-  const list = h("div", { class: "menu-list", hidden: true }, ...items.map(([t, fn]) => h("button", { text: t, onclick: () => { list.hidden = true; fn(); } })));
-  const btn = h("button", { class: "menu-btn", text: `${label} ▾`, onclick: (e: MouseEvent) => { e.stopPropagation(); list.hidden = !list.hidden; } });
-  document.addEventListener("click", () => (list.hidden = true));
+type MenuItem = [label: string, hint: string, ic: string, run: () => void];
+let openMenu: HTMLElement | null = null;
+document.addEventListener("click", () => { if (openMenu) openMenu.hidden = true; openMenu = null; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openMenu) { openMenu.hidden = true; openMenu = null; } });
+
+/** A button that opens a list of choices, each with one line on what it does. */
+function menu(label: string, ic: string, items: MenuItem[], dir: "up" | "down", cls = ""): HTMLElement {
+  const list = h("div", { class: `menu-list ${dir}`, role: "menu", hidden: true },
+    ...items.map(([t, hint, i, fn]) => h("button", { role: "menuitem", class: "menu-item", onclick: () => { list.hidden = true; openMenu = null; fn(); } },
+      icon(i, 18), h("span", { class: "menu-text" }, h("b", { text: t }), h("span", { text: hint })))));
+  const btn = h("button", { class: `menu-btn ${cls}`.trim(), "aria-haspopup": "menu", onclick: (e: MouseEvent) => {
+    e.stopPropagation();
+    const show = list.hidden;
+    if (openMenu && openMenu !== list) openMenu.hidden = true;
+    list.hidden = !show;
+    openMenu = show ? list : null;
+    btn.setAttribute("aria-expanded", String(show));
+  } }, icon(ic), h("span", { text: label }), icon("chevron", 14));
   return h("div", { class: "menu" }, btn, list);
+}
+
+function importMenu(dir: "up" | "down"): HTMLElement {
+  return menu("Import", "upload", [
+    ["Open a filter", "A .filter file, share link or code, or a settings .json", "upload", () => importDialog()],
+    ["Paste from clipboard", "A copied share link, code or whole filter", "copy", async () => { const t = await navigator.clipboard?.readText().catch(() => ""); if (t) importDialog(t); else toast("The clipboard is empty", true); }],
+    ["Restore a backup", "Every filter and setting from a backup .json", "reset", pickBackup],
+  ], dir);
+}
+
+function exportMenu(dir: "up" | "down"): HTMLElement {
+  return menu("Export", "download", [
+    ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
+    ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
+    ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
+  ], dir);
 }
 
 async function bottomBar(): Promise<void> {
   const folder = folderSupported() ? await savedFolder() : null;
   clear($("#actionbar"),
     h("div", { class: "grp" },
-      menu("Import", [
-        ["Import a .filter, share code or file…", () => importDialog()],
-        ["Import from clipboard", async () => { const t = await navigator.clipboard?.readText().catch(() => ""); if (t) importDialog(t); else toast("The clipboard is empty", true); }],
-      ]),
-      h("button", { text: "↶", title: "Undo (Ctrl+Z)", disabled: !S.history.length, onclick: undo }),
-      h("button", { text: "↷", title: "Redo (Ctrl+Y)", disabled: !S.future.length, onclick: redo })),
+      importMenu("up"),
+      exportMenu("up"),
+      h("span", { class: "bar-sep", "aria-hidden": "true" }),
+      h("button", { class: "icon-btn", title: "Undo (Ctrl+Z)", "aria-label": "Undo", disabled: !S.history.length, onclick: undo }, icon("undo", 18)),
+      h("button", { class: "icon-btn", title: "Redo (Ctrl+Y)", "aria-label": "Redo", disabled: !S.future.length, onclick: redo }, icon("redo", 18))),
     h("div", { class: "grp main" },
       folderSupported()
-        ? h("button", { class: "blue", text: folder ? "Save to file" : "Select game folder", title: folder ? `Saves into ${folder.name} (Ctrl+S)` : "Pick Documents/My Games/Path of Exile 2 once", onclick: async () => { if (!folder) { try { await pickFolder(); } catch { return; } } await saveFile(); } })
-        : h("button", { class: "blue", text: "Download", onclick: saveFile }),
+        ? h("button", { class: "primary", title: folder ? `Saves into ${folder.name} (Ctrl+S)` : "Pick Documents/My Games/Path of Exile 2 once", onclick: async () => { if (!folder) { try { await pickFolder(); } catch { return; } } await saveFile(); } }, icon(folder ? "download" : "folder"), h("span", { text: folder ? "Save to game folder" : "Select game folder" }))
+        : h("button", { class: "primary", onclick: saveFile }, icon("download"), h("span", { text: "Download .filter" })),
       S.poeSync ? h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }) : null,
-      h("button", { text: "Copy to clipboard", onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }),
-      menu("Share", [["Share link", () => shareLink()], ["Publish to the community", () => publishDialog()], ["Download .filter", () => { snapshot("Downloaded"); download(fileName(), S.out.text); }]])),
+      h("button", { onclick: () => navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter copied")) }, icon("copy"), h("span", { text: "Copy filter" })),
+      menu("Share", "share", [
+        ["Share link", "A link that opens a copy of your filter", "share", () => shareLink()],
+        ["Publish to the community", "List it on the Filters page for everyone", "upload", () => publishDialog()],
+      ], "up")),
     h("div", { class: "grp" },
-      h("button", { text: "↑", title: "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }),
-      h("button", { text: "Reset", title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } })));
+      h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
+      h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
 }
 
 // ---------- output dock ----------
@@ -206,11 +259,20 @@ function toggleDock(): void {
 // ---------- boot ----------
 
 function shell(): void {
+  const modeBtn = (m: Mode, label: string, hint: string) =>
+    h("button", { data: { mode: m }, title: hint, onclick: () => {
+      setMode(m);
+      if (m === "simple" && !SIMPLE.has(route().tab)) location.hash = "#presets";
+    } }, h("span", { text: label }));
   clear($("#ed-nav"),
+    h("div", { class: "mode-seg", role: "group", "aria-label": "Editor mode" },
+      modeBtn("simple", "Simple", "The essentials: presets, looks, preview and saving"),
+      modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
+  applyMode();
   $("#dock-head").addEventListener("click", toggleDock);
   // Where the Filter Output sits (left, right, bottom) and close: one segmented control of icons.
   const SIDE_ICON: Record<DockSide, string> = {

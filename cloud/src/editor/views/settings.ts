@@ -1,5 +1,6 @@
 /** Settings: filter name, game folder, account, import/export, help boxes, local data. */
-import { clear, download, h, toast } from "../dom";
+import { clear, h, toast } from "../dom";
+import { exportBackup, exportFilterFile, exportFilterSettings, pickBackup } from "../backup";
 import { folderSupported, forgetFolder, pickFolder, savedFolder } from "../folder";
 import { DEFAULT_FILTER_VERSION, type FilterMeta } from "../../filter/header";
 import { change, commit, S, savedPublisher } from "../state";
@@ -22,7 +23,7 @@ export function renderSettings(root: HTMLElement): void {
   const folderLine = h("span", { class: "muted", text: "…" });
   savedFolder().then((d) => (folderLine.textContent = d ? `Saving into: ${d.name}` : "No folder selected yet"));
   clear(root, h("div", { class: "settings" },
-    sectionTitle("Settings", "Your filter's name and details, where it's saved, your publisher profile, and data kept in this browser."),
+    sectionTitle("Settings", "Your filter's name and details, where it's saved, export and import, your publisher profile, and data kept in this browser."),
     h("section", { class: "panel" },
       h("h3", { text: "Filter details" }),
       h("p", { class: "muted", text: "Shown at the top of your filter file. PoE2 Filters is the author and you're the co-author. Change the version whenever you like; it starts at 0.1.0." }),
@@ -34,6 +35,7 @@ export function renderSettings(root: HTMLElement): void {
         h("input", { class: "wide-input", value: S.doc.recipe.meta?.coauthor ?? "", maxLength: 40, placeholder: "Your player name", onchange: (e: Event) => setMeta("coauthor", (e.target as HTMLInputElement).value, 40) })),
       h("label", { class: "field" }, h("span", { text: "Description (optional)" }),
         h("input", { class: "wide-input", value: S.doc.recipe.meta?.description ?? "", maxLength: 200, placeholder: "What this filter is for", onchange: (e: Event) => setMeta("description", (e.target as HTMLInputElement).value, 200) }))),
+    ioPanel(),
     h("section", { class: "panel" },
       h("h3", { text: "Game folder" }),
       folderSupported()
@@ -50,11 +52,6 @@ export function renderSettings(root: HTMLElement): void {
       S.me
         ? h("p", {}, `Signed in as ${S.me.account_name}${S.me.demo ? " (practice account)" : ""}. `, h("a", { href: "/dashboard", text: "Manage on the dashboard" }))
         : h("p", {}, h("a", { href: "/oauth/start?flow=web", text: "Log in with Path of Exile" }), " to save filters online and keep them on your account (PC, Xbox, PlayStation).")),
-    h("section", { class: "panel" },
-      h("h3", { text: "Import and export" }),
-      h("div", { class: "row" },
-        h("button", { text: "Import (.filter, share code or file)", onclick: () => importDialog() }),
-        h("button", { text: "Export my changes (.json)", onclick: () => download(`${S.doc.name}.poe2filters.json`, JSON.stringify({ name: S.doc.name, recipe: S.doc.recipe }, null, 2), "application/json") }))),
     h("section", { class: "panel" },
       h("h3", { text: "Help boxes" }),
       h("button", { text: "Show all explainers again", onclick: () => { resetExplainers(); toast("Explainers are back"); } })),
@@ -84,4 +81,23 @@ function publisherPanel(): HTMLElement {
           h("p", { class: "muted", text: "To share filters with everyone you need a publisher profile: a name, an avatar and a private key. No account, email or password." }),
           h("div", { class: "row" },
             h("a", { class: "btn", href: "/publisher", text: "Make a profile or use my key" }))));
+}
+
+/** Export and import, in one place: each choice with one line on what it's for. */
+export function ioPanel(): HTMLElement {
+  const row = (title: string, text: string, btn: HTMLElement) =>
+    h("div", { class: "io-row" }, h("div", { class: "io-text" }, h("b", { text: title }), h("span", { text })), btn);
+  return h("section", { class: "panel io-panel", id: "export" },
+    h("h3", { text: "Export and import" }),
+    h("p", { class: "muted", text: "Your filters are saved in this browser. Export them to keep a copy, or to move them to another browser or computer." }),
+    h("div", { class: "io-grid" },
+      h("div", { class: "io-col" },
+        h("h4", { text: "Export" }),
+        row("Filter file (.filter)", "The finished filter, ready to put in your game folder.", h("button", { class: "primary", text: "Download .filter", onclick: exportFilterFile })),
+        row("This filter's settings (.json)", "Your choices and changes for this filter. Import it anywhere to keep editing.", h("button", { text: "Export settings", onclick: exportFilterSettings })),
+        row("Everything in this browser (.json)", "Every filter, followed filters, saved versions and editor preferences, in one backup.", h("button", { text: "Back up everything", onclick: exportBackup }))),
+      h("div", { class: "io-col" },
+        h("h4", { text: "Import" }),
+        row("A filter", "A .filter file, a share link or code, or a settings .json. It opens as a new filter.", h("button", { class: "primary", text: "Import a filter", onclick: () => importDialog() })),
+        row("A backup (.json)", "Brings back every filter and setting from a backup. Filters already here stay.", h("button", { text: "Restore a backup", onclick: pickBackup })))));
 }
