@@ -985,3 +985,47 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 .ed .more-panel h3 { margin: 0 0 var(--p2-space-2); }
 @media (max-width: 1000px) { .ed .step-bar ol { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: var(--p2-space-2); } }
 @media (max-width: 600px) { .ed .step-count { display: none; } }
+
+/* Filter Output size: the code (and every span in it) uses the code token, not the dock's 16px
+   UI size; rows are tighter and the panel is shorter, so it sits like the rest of the page. */
+.ed .ed-dock .code, .ed .ed-dock .code span, .ed .ed-dock .code i { font-size: var(--p2-fs-code); }
+.ed .ed-dock .code { font: var(--p2-type-code); line-height: var(--p2-lh-ui); max-height: min(52vh, 560px); padding: var(--p2-space-2) 0; }
+.ed .ed-dock .ln i { width: 56px; }
+.ed .ed-dock .dock-top { padding-top: var(--p2-space-6); padding-bottom: var(--p2-space-3); }
+.ed .ed-dock .dock-lead { font-size: var(--p2-fs-ui); }
+.ed .ed-dock .out-bar { padding: var(--p2-space-2) var(--p2-space-3); }
+.ed .ed-dock .out-bar input[type="search"].out-search, .ed .ed-dock .out-copy { min-height: var(--p2-control-h-sm); }
+body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none; }
+
+/* Filter Output syntax colours and folding sections (2026-12). Every colour is a --p2-code-* token. */
+.ed .ln .if { color: var(--p2-code-condition); font-weight: var(--p2-fw-strong); }
+.ed .ln .do { color: var(--p2-code-action); font-weight: var(--p2-fw-strong); }
+.ed .ln .cont { color: var(--p2-code-continue); font-weight: 700; }
+.ed .ln .cm .of-tag { color: var(--p2-code-tag); }
+.ed .ln.h1, .ed .ln.h2 { font-weight: var(--p2-fw-strong); }
+.ed .ln.h1 .of-title, .ed .ln.h2 .of-title { color: var(--p2-code-section); }
+.ed .ln .of-mark { color: var(--p2-code-comment); }
+.ed .ln .swatch { margin-left: var(--p2-space-1); }
+.ed .code .of-sec { border-top: var(--p2-border) solid var(--p2-line); }
+.ed .code .of-sec:first-child { border-top: 0; }
+.ed .code .of-head { display: flex; align-items: center; gap: var(--p2-space-2); width: 100%; min-height: var(--p2-control-h-sm);
+  padding: var(--p2-space-1) var(--p2-space-3); border: 0; border-radius: 0; background: var(--p2-bg);
+  color: var(--p2-code-section); font: var(--p2-fw-strong) var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-body); text-align: left; cursor: pointer;
+  position: sticky; top: 0; z-index: 1; box-shadow: none; }
+.ed .code .of-head:hover { color: var(--p2-brand-text); background: var(--p2-code-mine); }
+.ed .code .of-head:focus-visible { outline: 2px solid var(--p2-focus); outline-offset: -2px; }
+.ed .code .of-head .of-num { font: var(--p2-type-code); color: var(--p2-code-condition); }
+.ed .code .of-head .of-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed .code .of-head .of-count { color: var(--p2-text-3); font-weight: 400; font-size: var(--p2-fs-hint); }
+.ed .code .of-head .of-mine { color: var(--p2-brand-text); font-weight: 400; font-size: var(--p2-fs-hint); }
+.ed .code .of-caret { width: 0; height: 0; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform var(--p2-duration) var(--p2-ease); flex: none; }
+.ed .code .of-sec.open .of-caret { transform: rotate(90deg); }
+.ed .code .of-sec:not(.open) .of-body { display: none; }
+.ed .code .of-body { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.ed .code .of-header .of-title { color: var(--p2-text-2); font-weight: 400; }
+.ed .ed-dock .out-jump { min-height: var(--p2-control-h-sm); max-width: 18rem; font-size: var(--p2-fs-ui); }
+.ed .ed-dock .out-folds { display: inline-flex; gap: var(--p2-space-1); }
+.ed .ed-dock .out-fold { min-height: var(--p2-control-h-sm); padding: 0 var(--p2-space-3); font-size: var(--p2-fs-ui); }
+.ed .ed-dock .code .of-head span { font-size: inherit; }
+.ed .ed-dock .code .of-head .of-num { font-size: var(--p2-fs-code); }

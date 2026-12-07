@@ -57,6 +57,10 @@
       "400": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.7686, 0.9098], "hex": "#7cc4e8"}},
       "$type": "color"
     },
+    "teal": {
+      "300": {"$value": {"colorSpace": "srgb", "components": [0.5255, 0.8314, 0.7529], "hex": "#86d4c0"}},
+      "$type": "color"
+    },
     "violet": {
       "300": {"$value": {"colorSpace": "srgb", "components": [0.851, 0.651, 0.9412], "hex": "#d9a6f0"}},
       "$type": "color"

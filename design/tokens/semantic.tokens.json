@@ -26,6 +26,11 @@
         ["code.string", "role.surface", 4.5, "Filter strings"],
         ["code.number", "role.surface", 4.5, "Filter numbers"],
         ["code.minimal", "role.surface", 4.5, "Filter Minimal keyword"],
+        ["code.condition", "role.surface", 4.5, "Filter conditions (Class, BaseType, AreaLevel)"],
+        ["code.action", "role.surface", 4.5, "Filter actions (SetTextColor, PlayAlertSound)"],
+        ["code.continue", "role.surface", 4.5, "Filter Continue keyword"],
+        ["code.section", "role.surface", 4.5, "Filter section headings"],
+        ["code.tag", "role.surface", 3, "NeverSink's $type and $tier tags"],
         ["role.on-brand", "color.brand.200", 4.5, "Primary button label, top of the gild"],
         ["role.on-brand", "color.brand.500", 4.5, "Primary button label, bottom of the gild"],
         ["role.text", "color.stone.top", 4.5, "Headings on a plate"],
@@ -225,6 +230,11 @@
     "string": {"$value": "{color.sky.300}"},
     "number": {"$value": "{color.violet.300}"},
     "op": {"$value": "{role.text-3}"},
+    "condition": {"$value": "{color.brand.300}", "$description": "Conditions: Class, BaseType, AreaLevel, Rarity."},
+    "action": {"$value": "{color.teal.300}", "$description": "Actions: SetTextColor, PlayAlertSound, MinimapIcon."},
+    "continue": {"$value": "{color.ember.400}", "$description": "The Continue keyword."},
+    "section": {"$value": "{role.text}", "$description": "Section headings such as [[0100]] Gold."},
+    "tag": {"$value": "{color.brand.500}", "$description": "NeverSink's $type->x and $tier->y tags in comments."},
     "mine": {
       "$value": {"colorSpace": "srgb", "components": [0.8392, 0.6667, 0.3608], "alpha": 0.1, "hex": "#d6aa5c"},
       "$description": "Highlight for the player's own lines."
