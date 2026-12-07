@@ -94,21 +94,14 @@ function toggle(set, value) {
   render();
 }
 
-// The Filter Style sample label for each style, reused (copied) in the in-game tiles.
+// The sample label for each style, reused (copied) in the in-game tiles.
 const sampleByStyle = new Map();
 
 function render() {
-  const styles = $("styles");
-  styles.replaceChildren();
+  if (view.catalog.styles.length) $("styles").replaceChildren();
   sampleByStyle.clear();
-  for (const s of view.catalog.styles) {
-    const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
-    const sample = sampleLabel(info);
-    sampleByStyle.set(s.key, sample);
-    const tag = changeTag(changes.styles[styleId(s.key)]);
-    styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
-      [el("span", "name", info.name), el("span", "desc", info.desc), ...(tag ? [tag] : []), sample]));
-  }
+  for (const s of view.catalog.styles) sampleByStyle.set(s.key, sampleLabel(styleInfo(s)));
+  renderSite();
 
   const levels = $("levels");
   levels.replaceChildren();
@@ -184,7 +177,7 @@ function renderInGameNames() {
     const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
     const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
-    // An exact copy of this style's label from Filter Style above.
+    // An exact copy of this style's label from the Filters list above.
     const sample = sampleByStyle.has(styleKey) ? sampleByStyle.get(styleKey).cloneNode(true) : sampleLabel(info);
     list.append(copyTile(n, [
       el("span", "name", info.name),
@@ -228,7 +221,7 @@ function renderChanges() {
 /** No list of NeverSink's styles yet (first start, offline): say so in their boxes. */
 function emptyCatalog(text, bad = false) {
   for (const id of ["styles", "levels"]) {
-    const p = el("p", `status${bad ? " bad" : ""}`, text);
+    const p = el("p", `status${bad ? " bad" : ""}`, id === "styles" ? text.replace("filter list", "filters") : text);
     p.style.margin = "0 auto";
     p.style.gridColumn = "1 / -1";
     p.style.flexBasis = "100%";
@@ -509,7 +502,7 @@ function setupAbout() {
   showLastCheck();
   showAppState();
   $("about-check").addEventListener("click", checkNow);
-  $("about-notes").addEventListener("click", () => invoke("open_link", { which: "releases" }).catch(() => {}));
+  $("about-notes").addEventListener("click", () => invoke("open_link", { which: "/desktop/whats-new" }).catch(() => {}));
   $("tb-version").addEventListener("click", () => showPage("about"));
   $("save-settings").addEventListener("click", install);
   $("about-install").addEventListener("click", installAppUpdate);
@@ -752,7 +745,6 @@ for (const a of document.querySelectorAll("a[data-link]")) {
     invoke("open_link", { which: a.dataset.link }).catch(() => {});
   });
 }
-init();
 
 // ---------- Filters from poe2filters.com ----------
 
@@ -769,6 +761,7 @@ async function loadSite(reset) {
   if (site.loading) return;
   site.loading = true;
   if (reset) { site.page = 0; site.items = []; }
+  if (site.source === "neversink") { site.more = false; siteMsg("site-status", ""); site.loading = false; renderSite(); return; }
   siteMsg("site-status", reset ? "Loading filters from poe2filters.com…" : "");
   try {
     const r = await invoke("site_browse", { q: site.q, source: site.source, sort: "top", page: site.page });
@@ -782,6 +775,49 @@ async function loadSite(reset) {
     site.loading = false;
     renderSite();
   }
+}
+
+const styleInfo = (s) => STYLE_INFO[s.key] || { name: s.name, desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
+
+/** NeverSink's name as a tag of its own, like on the website. Opens his filters on poe2filters.com. */
+function neverSinkTag() {
+  const a = el("button", "ns-tag", "NeverSink");
+  a.type = "button";
+  a.title = "Made by NeverSink. Show all of NeverSink's filters on poe2filters.com";
+  a.addEventListener("click", (e) => { e.stopPropagation(); invoke("open_link", { which: "/filters?source=neversink" }).catch(() => {}); });
+  return a;
+}
+
+/** One of NeverSink's color styles, as a card like the site's filters. */
+function neverSinkCard(s) {
+  const info = styleInfo(s);
+  const on = sel.styles.has(s.key);
+  const card = el("div", `site-card ns${on ? " on" : ""}`);
+  card.append(el("span", "name", info.name), neverSinkTag(), el("span", "desc", info.desc));
+  const meta = el("div", "meta");
+  const tag = changeTag(changes.styles[styleId(s.key)]);
+  if (tag) meta.append(tag);
+  meta.append(sampleLabel(info));
+  card.append(meta);
+  const acts = el("div", "acts");
+  const add = el("button", `btn small add${on ? " on" : ""}`, on ? "Added" : "Add");
+  add.type = "button";
+  add.setAttribute("aria-pressed", on ? "true" : "false");
+  add.addEventListener("click", () => { toggle(sel.styles, s.key); });
+  acts.append(add);
+  card.append(acts);
+  return card;
+}
+
+/** NeverSink's styles that fit the chosen source and the search. */
+function neverSinkMatches() {
+  if (site.source && site.source !== "neversink") return [];
+  const q = site.q.trim().toLowerCase();
+  return view.catalog.styles.filter((s) => {
+    if (!q) return true;
+    const i = styleInfo(s);
+    return `${i.name} ${i.desc} neversink`.toLowerCase().includes(q);
+  });
 }
 
 function siteCard(f) {
@@ -816,8 +852,12 @@ function siteCard(f) {
 
 function renderSite() {
   const grid = $("site-grid");
-  grid.replaceChildren(...site.items.map(siteCard));
-  if (!site.items.length && !site.loading && !$("site-status").textContent) {
+  // The site's own filters first, then NeverSink's, then the ones players share.
+  const ours = site.items.filter((f) => f.source === "poe2filters");
+  const players = site.items.filter((f) => f.source !== "poe2filters");
+  const ns = neverSinkMatches();
+  grid.replaceChildren(...ours.map(siteCard), ...ns.map(neverSinkCard), ...players.map(siteCard));
+  if (!site.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
     grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
   }
   $("site-more").hidden = !site.more;
@@ -880,3 +920,4 @@ function setupSite() {
   $("own-input").addEventListener("keydown", (e) => { if (e.key === "Enter") addOwn(); });
   loadSite(true);
 }
+init();

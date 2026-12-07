@@ -71,7 +71,8 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 
 - [ ] Add the site to Google Search Console and Bing Webmaster Tools and submit `https://poe2filters.com/sitemap.xml`.
 - [ ] Tell Claude to point the /design page's GitHub links at `main` (they point at `website-v2` today).
-- [ ] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1), then tag and release v0.2.0.
+- [ ] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1), then tag and release v0.3.0 (Beta V1). Without the secrets the release job fails on purpose.
+- [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
 - [ ] PoE2 1.0 (December 11): follow [LAUNCH-1.0.md](LAUNCH-1.0.md).
 - [ ] Watch the Worker's logs for a day (Cloudflare › Workers › Logs) and `/api/health`.
 

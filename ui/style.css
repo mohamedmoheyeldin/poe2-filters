@@ -377,3 +377,15 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
   .tile:hover { transform: none; }
 }
 .row .btn.primary { min-width: 0; min-height: 40px; font-size: var(--p2-fs-ui); }
+
+/* NeverSink's own filters carry his name as a tag of its own, like on the website (--p2-neversink). */
+.ns-tag {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; cursor: pointer;
+  font: 700 11px var(--body, inherit); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--p2-neversink); background: var(--p2-neversink-bg); border: 1px solid var(--p2-neversink);
+}
+.ns-tag:hover { background: var(--p2-neversink); color: var(--p2-bg); }
+.ns-tag:focus-visible { outline: 2px solid var(--p2-neversink); outline-offset: 2px; }
+.site-card .meta .sample { margin-top: 0; }
+.ns-note:empty { display: none; }
+.ns-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }

@@ -445,7 +445,13 @@ struct AppUpdate {
 /// Is a newer version of this app on GitHub Releases?
 #[tauri::command]
 async fn check_app_update(app: tauri::AppHandle) -> Result<Option<AppUpdate>, String> {
-    let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+    let update = match app.updater().map_err(|e| e.to_string())?.check().await {
+        Ok(update) => update,
+        // The update file isn't there (404): no signed release has been published yet, so there
+        // is nothing newer than this copy. Only a real network error is shown as an error.
+        Err(tauri_plugin_updater::Error::ReleaseNotFound) => None,
+        Err(e) => return Err(e.to_string()),
+    };
     Ok(update.map(|u| AppUpdate { version: u.version.clone(), notes: u.body.clone(), can_install: self_updates() }))
 }
 
@@ -644,7 +650,7 @@ fn open_link(which: String) -> Result<(), String> {
         "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
         "neversink" => "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2".to_string(),
         "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
-        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/publisher" => format!("{site}{which}"),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" | "/filters?source=neversink" => format!("{site}{which}"),
         _ => return Err("Unknown link".into()),
     };
     open_url(&url)

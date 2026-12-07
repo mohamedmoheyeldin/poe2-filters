@@ -49,34 +49,20 @@
   </header>
 
   <main>
-    <section data-page="filters" class="sec">
-      <h2>Filter style</h2>
-      <p class="lead">How NeverSink's item labels look. Pick one or more.</p>
-      <div class="panel brand">
-        <div id="styles" class="styles"></div>
-      </div>
-    </section>
-
-    <section data-page="filters" class="sec">
-      <h2>Strictness</h2>
-      <p class="lead">How much loot NeverSink's filters show. Stricter hides more. Pick the ones you switch between.</p>
-      <div class="panel brand">
-        <div id="levels" class="levels"></div>
-      </div>
-    </section>
-
     <section data-page="filters" class="sec" id="site-section">
-      <h2>Filters from poe2filters.com</h2>
-      <p class="lead">The site's own looks and the filters players share there. Add any of them: they update by themselves, like NeverSink's.</p>
+      <h2>Filters</h2>
+      <p class="lead">Every filter: NeverSink's, poe2filters.com's own and the ones players share. Pick one or more. They all update by themselves.</p>
       <div class="panel brand">
         <div class="site-bar">
           <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
           <div class="seg" role="radiogroup" aria-label="Made by" id="site-source">
             <button type="button" class="seg-btn on" data-source="" role="radio" aria-checked="true">All</button>
             <button type="button" class="seg-btn" data-source="poe2filters" role="radio" aria-checked="false">poe2filters.com</button>
+            <button type="button" class="seg-btn" data-source="neversink" role="radio" aria-checked="false">NeverSink</button>
             <button type="button" class="seg-btn" data-source="community" role="radio" aria-checked="false">Players</button>
           </div>
         </div>
+        <div id="styles" class="ns-note"></div>
         <div id="site-grid" class="site-grid" aria-live="polite"></div>
         <div class="row center">
           <button class="btn small" id="site-more" type="button" hidden>Show more</button>
@@ -98,6 +84,14 @@
           <h3>Added <small id="site-count" class="hint"></small></h3>
           <ul id="site-chosen" class="chosen"></ul>
         </div>
+      </div>
+    </section>
+
+    <section data-page="filters" class="sec">
+      <h2>Strictness</h2>
+      <p class="lead">For the NeverSink filters you picked: how much loot they show. Stricter hides more. Pick the ones you switch between.</p>
+      <div class="panel brand">
+        <div id="levels" class="levels"></div>
       </div>
     </section>
 

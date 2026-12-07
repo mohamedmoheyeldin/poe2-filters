@@ -57,7 +57,7 @@ export default function Desktop() {
 
       <Section label="The app">
         <figure className="p2-plate overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filters app: its title band, then Filter style picture cards (Normal, Dark Mode, Aura, Cobalt and more) and the Strictness cards." className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filters app: its title band, then one Filters list with poe2filters.com filters and NeverSink's styles, each NeverSink one with its NEVERSINK tag." className="block h-auto w-full" />
         </figure>
       </Section>
 

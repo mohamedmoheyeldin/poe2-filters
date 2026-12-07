@@ -78,7 +78,7 @@ jobs:
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: 'PoE2 Filter Updater __VERSION__'
+          releaseName: 'PoE2 Filters __VERSION__'
           releaseBody: |
             Download the file for your system:
             - **Windows**: the `-setup.exe` (or `.msi`)
