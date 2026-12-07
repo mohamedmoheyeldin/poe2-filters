@@ -315,3 +315,8 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .explain p, .explain ul { margin: 6px 0; }
 .explain ul { padding-left: 18px; }
 .explain b { color: var(--text); font-weight: 600; }
+
+/* "Updated 3 days ago" tags (from NeverSink's repo history) */
+.tag { align-self: flex-start; font-size: 12px; padding: 1px 7px; border: 1px solid #3b3226; color: var(--muted); background: #0e0c0a; white-space: nowrap; }
+.tag.fresh { color: #d9f0c4; border-color: #4f7a35; background: #17240f; }
+.tile.level .tag { margin-left: auto; align-self: center; }

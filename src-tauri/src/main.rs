@@ -42,6 +42,7 @@ fn main() {
             check_app_update,
             install_app_update,
             cloud_view,
+            filter_changes,
             cloud_unlock,
             cloud_connect,
             cloud_save,
@@ -397,6 +398,12 @@ fn open_url(url: &str) -> Result<(), String> {
         "xdg-open"
     };
     std::process::Command::new(opener).arg(url).spawn().map(|_| ()).map_err(|e| format!("Couldn't open the browser: {e}"))
+}
+
+/// "Updated" tags for the style and strictness tiles. A nice extra: errors just mean no tags.
+#[tauri::command]
+async fn filter_changes() -> Result<Value, String> {
+    blocking(|| cloud::filter_changes().map_err(|e| e.message)).await?
 }
 
 #[tauri::command]

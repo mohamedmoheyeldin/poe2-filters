@@ -44,6 +44,22 @@ const SCHEDULES = [
 ];
 
 let view = null;
+// When NeverSink last changed each style / strictness level (from poe2filters.com, read from his repo).
+let changes = { styles: {}, levels: {}, released_at: null };
+
+const ago = (sec) => {
+  const d = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 86400));
+  return d === 0 ? "today" : d === 1 ? "yesterday" : d < 45 ? `${d} days ago` : new Date(sec * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+};
+function changeTag(sec) {
+  if (!sec) return null;
+  const fresh = changes.released_at && sec >= changes.released_at - 3600;
+  const t = el("span", `tag${fresh ? " fresh" : ""}`, `${fresh ? "Updated" : "Changed"} ${ago(sec)}`);
+  t.title = new Date(sec * 1000).toLocaleString();
+  return t;
+}
+// App style keys are folder names ("" = Normal, "(STYLE) DARKMODE"); the website uses "NORMAL", "DARKMODE".
+const styleId = (key) => (key ? key.replace("(STYLE)", "").trim() : "NORMAL");
 const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false };
 
 function titleCase(s) {
@@ -78,8 +94,9 @@ function render() {
     const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = el("span", "sample", "Divine Orb");
     Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
+    const tag = changeTag(changes.styles[styleId(s.key)]);
     styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
-      [el("span", "name", info.name), el("span", "desc", info.desc), sample]));
+      [el("span", "name", info.name), el("span", "desc", info.desc), ...(tag ? [tag] : []), sample]));
   }
 
   const levels = $("levels");
@@ -88,7 +105,8 @@ function render() {
     const num = el("span", "num"); num.append(el("b", null, String(l.level)));
     const txt = el("span", "txt");
     txt.append(el("span", "name", titleCase(l.name)), el("span", "desc", levelDesc(l, view.catalog.levels)));
-    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), [num, txt]));
+    const tag = changeTag(changes.levels[`${l.level}-${l.name}`]);
+    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), [num, txt, ...(tag ? [tag] : [])]));
   }
 
   // folder
@@ -253,6 +271,7 @@ async function init() {
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   checkAppUpdate();
   setupCloud();
+  invoke("filter_changes").then((c) => { changes = c; render(); }).catch(() => { /* offline: no tags */ });
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
     if (p) { sel.folder = p; render(); }
