@@ -82,7 +82,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
           open_reports: await n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"),
           publishers: await n("SELECT COUNT(*) AS n FROM publishers"),
           hidden: await n("SELECT COUNT(*) AS n FROM filters WHERE status = 'hidden'"),
-          accounts: await n("SELECT COUNT(*) AS n FROM users WHERE status != 'publisher'"),
+          accounts: await n("SELECT COUNT(*) AS n FROM users WHERE status NOT IN ('publisher', 'listed')"),
         },
         sources: (await env.DB.prepare("SELECT * FROM sources ORDER BY created_at").all<Source>()).results,
       });
@@ -148,7 +148,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     }
     case "GET /filters": {
       // Moderation list: newest first, or only hidden ones; search by name or author.
-      const where = [url.searchParams.get("status") === "hidden" ? "f.status = 'hidden'" : "f.status IN ('live', 'attention', 'hidden')"];
+      const where = [url.searchParams.get("status") === "hidden" ? "f.status = 'hidden'" : "f.status IN ('live', 'attention', 'hidden')", "f.source != 'neversink'"];
       const args: unknown[] = [];
       const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
       if (q) { where.push("(f.name LIKE ? OR u.account_name LIKE ? OR f.id = ?)"); args.push(`%${q}%`, `%${q}%`, q); }

@@ -6,14 +6,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { AVATAR_CHOICES, KeyBackup, PublisherAvatar, PublisherSetup } from "@/components/poe2/publisher";
-import { PageHeader, SiteShell } from "@/components/site-shell";
+import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { api, ApiError, filterHref } from "@/lib/api";
 import { forgetPublisher, publisherLabel, savedPublisher, savePublisher, type Publisher, type SavedPublisher } from "@/lib/publisher";
 import { cx } from "@/utils/cx";
 
 interface Mine { id: string; slug: string; name: string; version: string; status: string; downloads: number; attention: string | null; updatedAt: number }
-
-const box = "flex flex-col gap-4 rounded-xl border border-secondary bg-secondary p-5";
 
 export default function PublisherMe() {
   const [saved, setSaved] = useState<SavedPublisher | null>(savedPublisher);
@@ -76,26 +74,30 @@ export default function PublisherMe() {
 
   return (
     <SiteShell active="/publish">
-      <div className="flex w-full flex-col gap-6 px-4 py-8 md:px-8">
-        <PageHeader title="Your publisher profile" lead="How your name shows on the filters you publish, and the key that lets you update them. No account needed." />
-        {!saved ? (
+      <PageHeader kicker="No account needed" title="Your publisher profile" lead="How your name shows on the filters you publish, and the key that lets you update them." />
+      {!saved ? (
+        <Section last title="Get started" lead="Make a profile, or bring in a key you made in another browser or the app.">
           <PublisherSetup onReady={(v, isNew) => { setSaved(v); setFresh(isNew); setName(v.publisher.displayName); setAvatar(v.publisher.avatar); }} />
-        ) : (
-          <>
-            {gone && (
-              <div role="alert" className="rounded-xl border border-error bg-secondary p-4 text-sm text-secondary">
-                The key saved in this browser no longer works (it was replaced with a new one, or the profile was deleted). Remove it here and use your newest key.
-              </div>
-            )}
-            <section className={box}>
+        </Section>
+      ) : (
+        <>
+          {gone && (
+            <Section label="Key problem">
+              <Panel tone="error" role="alert">
+                <p className="text-md text-secondary">The key saved in this browser no longer works (it was replaced with a new one, or the profile was deleted). Remove it here and use your newest key.</p>
+              </Panel>
+            </Section>
+          )}
+          <Section title="Your name and avatar" lead="Shown next to every filter you publish.">
+            <Panel>
               <div className="flex items-center gap-4">
                 <PublisherAvatar avatar={saved.publisher.avatar} seed={saved.publisher.id} size={64} />
                 <div>
-                  <p className="font-display text-xl text-primary">{publisherLabel(saved.publisher)}</p>
-                  <a className="text-sm text-brand-secondary underline" href={`/p/${saved.publisher.id}`}>Your public page</a>
+                  <h3 className="font-display text-xl text-primary">{publisherLabel(saved.publisher)}</h3>
+                  <a className="text-md text-brand-secondary underline" href={`/p/${saved.publisher.id}`}>Your public page</a>
                 </div>
               </div>
-              <p className="text-sm text-tertiary">Names aren't reserved: the tag after # is yours alone, so players can tell you apart from someone with the same name.</p>
+              <p className="text-md text-tertiary">Names aren't reserved: the tag after # is yours alone, so players can tell you apart from someone with the same name.</p>
               <div className="max-w-sm"><Input label="Display name" value={name} onChange={setName} /></div>
               <div role="radiogroup" aria-label="Avatar" className="flex flex-wrap gap-2">
                 {AVATAR_CHOICES.map((a) => (
@@ -107,40 +109,45 @@ export default function PublisherMe() {
               </div>
               <div className="flex items-center gap-3">
                 <Button onClick={saveProfile} isDisabled={name.trim() === saved.publisher.displayName && avatar === saved.publisher.avatar}>Save</Button>
-                {msg && <span role="status" className="text-sm text-secondary">{msg}</span>}
+                {msg && <span role="status" className="text-md text-secondary">{msg}</span>}
               </div>
-            </section>
+            </Panel>
+          </Section>
 
+          <Section title="Your key" lead="The only way to update or remove your filters. Keep a copy somewhere safe.">
             <KeyBackup saved={saved} fresh={fresh || !saved.backedUp} onBackedUp={() => { setFresh(false); setSaved({ ...saved, backedUp: true }); }} />
-
-            <section className={box}>
-              <h2 className="text-lg font-semibold text-primary">Your filters</h2>
-              {!mine ? <p className="text-sm text-tertiary">Loading…</p> : !mine.length ? (
-                <p className="text-sm text-tertiary">Nothing published yet. <a className="underline" href="/editor">Make a filter in the editor</a>, then press Publish.</p>
-              ) : mine.map((f) => (
-                <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-secondary pt-3">
-                  <div>
-                    <a className="font-medium text-brand-secondary underline" href={filterHref(f)}>{f.name}</a>
-                    <span className="text-sm text-tertiary"> · version {f.version} · {f.downloads} downloads{f.status === "hidden" ? " · hidden by a moderator" : ""}</span>
-                    {f.attention && <p className="text-sm text-warning-primary">Needs your attention: {f.attention}</p>}
-                  </div>
-                  <Button size="sm" color="secondary" onClick={() => removeFilter(f)}>Remove</Button>
-                </div>
-              ))}
-            </section>
-
-            <section className={box}>
-              <h2 className="text-lg font-semibold text-primary">Key safety</h2>
-              <p className="text-sm text-secondary">If someone else may have seen your key, make a new one. The old key stops working at once.</p>
+            <Panel title="Key safety">
+              <p className="text-md text-secondary">If someone else may have seen your key, make a new one. The old key stops working at once.</p>
               <div className="flex flex-wrap gap-2">
                 <Button color="secondary" onClick={rotate}>Make a new key</Button>
                 <Button color="secondary" onClick={forget}>Remove the key from this browser</Button>
                 <Button color="primary-destructive" onClick={deleteProfile}>Delete my profile</Button>
               </div>
-            </section>
-          </>
-        )}
-      </div>
+            </Panel>
+          </Section>
+
+          <Section last title="Your filters" lead="Everything you've published, with its downloads." actions={<Button color="secondary" href="/editor">Make another</Button>}>
+            <Panel>
+              {!mine ? <p className="text-md text-tertiary">Loading…</p> : !mine.length ? (
+                <p className="text-md text-tertiary">Nothing published yet. <a className="underline" href="/editor">Make a filter in the editor</a>, then press Publish.</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-secondary">
+                  {mine.map((f) => (
+                    <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                      <div>
+                        <a className="font-display text-lg text-primary hover:text-brand-secondary" href={filterHref(f)}>{f.name}</a>
+                        <p className="text-sm text-tertiary">Version {f.version} · {f.downloads} downloads{f.status === "hidden" ? " · hidden by a moderator" : ""}</p>
+                        {f.attention && <p className="text-md text-warning-primary">Needs your attention: {f.attention}</p>}
+                      </div>
+                      <Button size="md" color="secondary" onClick={() => removeFilter(f)}>Remove</Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </Section>
+        </>
+      )}
     </SiteShell>
   );
 }

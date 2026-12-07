@@ -163,7 +163,7 @@ describe("sync job", () => {
     const { w } = await setup();
     w.ggg.force(401, { method: "GET", path: /^\/item-filter$/ });
     await drain(w);
-    const u = await w.env.DB.prepare("SELECT status FROM users").first<any>();
+    const u = await w.env.DB.prepare("SELECT status FROM users WHERE status != 'listed'").first<any>();
     expect(u.status).toBe("needs_reconnect");
     expect(await w.env.DB.prepare("SELECT COUNT(*) n FROM tokens").first("n")).toBe(0);
   });
@@ -214,7 +214,7 @@ describe("tokens", () => {
     await release(w, SHA2, "0.10.5");
     await drain(w);
     expect(w.ggg.calls).toHaveLength(0);
-    expect((await w.env.DB.prepare("SELECT status FROM users").first<any>()).status).toBe("needs_reconnect");
+    expect((await w.env.DB.prepare("SELECT status FROM users WHERE status != 'listed'").first<any>()).status).toBe("needs_reconnect");
   });
 
   it("invalid_grant on refresh: needs_reconnect", async () => {
@@ -224,7 +224,7 @@ describe("tokens", () => {
     w.clock.now += 28 * 24 * 3600 * 1000;
     await release(w, SHA2, "0.10.5");
     await drain(w);
-    expect((await w.env.DB.prepare("SELECT status FROM users").first<any>()).status).toBe("needs_reconnect");
+    expect((await w.env.DB.prepare("SELECT status FROM users WHERE status != 'listed'").first<any>()).status).toBe("needs_reconnect");
     expect(w.ggg.apiCalls()).toHaveLength(4); // only the earlier profile + list + 2 creates
   });
 });

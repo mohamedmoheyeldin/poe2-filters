@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/base/buttons/button";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { PublisherAvatar } from "@/components/poe2/publisher";
-import { SiteShell } from "@/components/site-shell";
+import { PageHeader, Section, SiteShell } from "@/components/site-shell";
 import { api, filterHref } from "@/lib/api";
 import type { Publisher } from "@/lib/publisher";
 
@@ -23,35 +23,30 @@ export default function PublisherPage() {
   if (err) {
     return (
       <SiteShell active="/filters">
-        <div className="mx-auto max-w-xl px-6 py-24 text-center">
-          <h1 className="font-display text-display-xs text-primary">Publisher not found</h1>
-          <p className="mt-2 text-tertiary">{err}</p>
-          <Button className="mt-6" href="/filters">Browse filters</Button>
-        </div>
+        <PageHeader back={{ href: "/filters", label: "Community filters" }} title="Publisher not found" lead={err} actions={<Button size="lg" href="/filters">Browse filters</Button>} />
       </SiteShell>
     );
   }
+  const count = data ? `${data.filters.length} ${data.filters.length === 1 ? "filter" : "filters"}` : "";
   return (
     <SiteShell active="/filters">
-      <div className="flex w-full flex-col gap-8 px-4 py-8 md:px-8" aria-busy={!data}>
-        <a href="/filters" className="text-sm text-tertiary hover:text-secondary">← Community filters</a>
-        {data && (
-          <div className="flex items-center gap-5 border-b border-secondary pb-6">
-            <PublisherAvatar avatar={data.publisher.avatar} seed={data.publisher.id} size={84} />
-            <div>
-              <h1 className="font-display text-display-sm text-primary">{data.publisher.displayName} <span className="text-tertiary">#{data.publisher.tag}</span></h1>
-              <p className="text-md text-tertiary">
-                Publishing since {new Date(data.publisher.since * 1000).toLocaleDateString()} · {data.filters.length} {data.filters.length === 1 ? "filter" : "filters"}
-              </p>
-            </div>
-          </div>
-        )}
-        <div className="flex flex-col gap-4">
+      {data ? (
+        <PageHeader
+          back={{ href: "/filters", label: "Community filters" }}
+          kicker="Filter maker"
+          title={<span className="flex flex-wrap items-center gap-x-5 gap-y-3"><PublisherAvatar avatar={data.publisher.avatar} seed={data.publisher.id} size={72} /><span>{data.publisher.displayName} <span className="text-tertiary">#{data.publisher.tag}</span></span></span>}
+          lead={`Publishing since ${new Date(data.publisher.since * 1000).toLocaleDateString()} · ${count}`}
+        />
+      ) : (
+        <div className="w-full border-b border-secondary px-4 py-12 md:px-8"><div className="h-28 animate-pulse rounded-xl bg-secondary" /></div>
+      )}
+      <Section last title="Published filters" lead={data ? `Everything ${data.publisher.displayName} has shared here.` : "Loading…"}>
+        <div className="flex flex-col gap-4" aria-busy={!data}>
           {!data ? Array.from({ length: 3 }, (_, i) => <FilterCardSkeleton key={i} />)
             : data.filters.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} />)}
         </div>
-        {data && !data.filters.length && <p className="text-tertiary">No filters published yet.</p>}
-      </div>
+        {data && !data.filters.length && <p className="text-md text-tertiary">No filters published yet.</p>}
+      </Section>
     </SiteShell>
   );
 }

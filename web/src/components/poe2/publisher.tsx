@@ -115,8 +115,8 @@ export function KeyBackup({ saved, onBackedUp, fresh }: { saved: SavedPublisher;
   };
   return (
     <div className={cx("flex flex-col gap-3 rounded-xl border bg-secondary p-5", fresh ? "border-brand" : "border-secondary")}>
-      <h3 className="text-md font-semibold text-primary">{fresh ? "Back up your publisher key now" : "Your publisher key"}</h3>
-      <p className="text-sm text-secondary">
+      <h3 className="font-display text-lg text-primary">{fresh ? "Back up your publisher key now" : "Your publisher key"}</h3>
+      <p className="text-md text-secondary">
         This key is the only way to publish new versions of your filters or remove them. It's saved in this browser.
         <b className="text-primary"> If you lose it, nobody can give it back</b>, not even me, because I don't keep a copy. Keep it private: anyone with it can change your filters.
       </p>
@@ -129,7 +129,7 @@ export function KeyBackup({ saved, onBackedUp, fresh }: { saved: SavedPublisher;
         <Button size="sm" color="tertiary" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</Button>
         {msg && <span role="status" className="text-sm text-tertiary">{msg}</span>}
       </div>
-      <p className="text-xs text-tertiary">To use it in another browser or in the PoE2 Filters app, choose "Use a key I already have" there and paste it (or the whole backup file).</p>
+      <p className="text-sm text-tertiary">To use it in another browser or in the PoE2 Filters app, choose "Use a key I already have" there and paste it (or the whole backup file).</p>
     </div>
   );
 }
@@ -194,12 +194,12 @@ export function PublisherSetup({ onReady }: { onReady: (v: SavedPublisher, fresh
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-brand bg-secondary p-5">
       <div className="flex flex-wrap gap-2" role="tablist">
-        <Button size="sm" color={mode === "make" ? "primary" : "secondary"} onClick={() => setMode("make")}>Make a publisher profile</Button>
-        <Button size="sm" color={mode === "import" ? "primary" : "secondary"} onClick={() => setMode("import")}>Use a key I already have</Button>
+        <Button size="md" color={mode === "make" ? "primary" : "secondary"} onClick={() => setMode("make")}>Make a publisher profile</Button>
+        <Button size="md" color={mode === "import" ? "primary" : "secondary"} onClick={() => setMode("import")}>Use a key I already have</Button>
       </div>
       {mode === "make" ? (
         <>
-          <p className="text-sm text-secondary">No account, no email, no password. Pick a name and an avatar, and you get a private key that lets you update your filters later.</p>
+          <p className="text-md text-secondary">No account, no email, no password. Pick a name and an avatar, and you get a private key that lets you update your filters later.</p>
           <Input label="Display name" value={name} onChange={setName} placeholder="Ziggy" hint={`Shown on your filters with a short tag, like ${name.trim() || "Ziggy"} #4f2a. 2 to 24 letters.`} isRequired />
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium text-secondary">Avatar</p>
@@ -210,12 +210,12 @@ export function PublisherSetup({ onReady }: { onReady: (v: SavedPublisher, fresh
         </>
       ) : (
         <>
-          <p className="text-sm text-secondary">Paste your key, or the whole backup file you downloaded.</p>
+          <p className="text-md text-secondary">Paste your key, or the whole backup file you downloaded.</p>
           <Input label="Publisher key" value={pasted} onChange={setPasted} placeholder="p2fk_…" />
           <div><Button isLoading={busy} isDisabled={!pasted.trim()} onClick={bring}>Use this key</Button></div>
         </>
       )}
-      {err && <p role="alert" className="text-sm text-error-primary">{err}</p>}
+      {err && <p role="alert" className="text-md text-error-primary">{err}</p>}
     </div>
   );
 }

@@ -78,7 +78,7 @@ describe("publisher keys", () => {
     const m = (await j(res)).manifest;
     expect(m.author.displayName).toBe("Ziggy");
 
-    const card = (await j(await request(w, "/api/filters"))).items[0];
+    const card = (await j(await request(w, "/api/filters?source=community"))).items[0];
     expect(card).toMatchObject({ author: "Ziggy", authorAvatar: "class:Ranger" });
     expect(card.authorTag).toMatch(/^[0-9a-f]{4}$/);
     expect(card.authorId).toMatch(/^pub_/);
@@ -141,8 +141,8 @@ describe("publisher keys", () => {
     expect(d.recipe).toMatchObject({ tiers: recipe.tiers, global: { noBeams: true } });
     expect(d.recipe.prefs).toBeUndefined();
     expect(d.recipe.top).toBeUndefined();
-    expect((await j(await request(w, "/api/filters?kind=module"))).items.map((x: any) => x.id)).toEqual([m.id]);
-    expect((await j(await request(w, "/api/filters"))).items).toHaveLength(0); // not among whole filters
+    expect((await j(await request(w, "/api/filters?source=community&kind=module"))).items.map((x: any) => x.id)).toEqual([m.id]);
+    expect((await j(await request(w, "/api/filters?source=community"))).items).toHaveLength(0); // not among whole filters
   });
 
   it("admin hides and shows a filter", async () => {
@@ -155,7 +155,7 @@ describe("publisher keys", () => {
     expect(list.filters[0]).toMatchObject({ id: m.id, author: "Ziggy" });
     expect((await request(w, `/api/admin/filters/${m.id}`, { method: "POST", headers: { cookie }, body: JSON.stringify({ status: "hidden" }) })).status).toBe(200);
     expect((await request(w, `/api/filters/${m.id}`)).status).toBe(404);
-    expect((await j(await request(w, "/api/filters"))).items).toHaveLength(0);
+    expect((await j(await request(w, "/api/filters?source=community"))).items).toHaveLength(0);
     expect((await j(await request(w, "/api/admin/overview", { headers: { cookie } }))).stats).toMatchObject({ publishers: 1, hidden: 1 });
     await request(w, `/api/admin/filters/${m.id}`, { method: "POST", headers: { cookie }, body: JSON.stringify({ status: "live" }) });
     expect((await request(w, `/api/filters/${m.id}`)).status).toBe(200);

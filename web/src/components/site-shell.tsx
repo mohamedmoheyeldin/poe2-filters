@@ -78,14 +78,78 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   );
 }
 
-export function PageHeader({ title, lead, actions }: { title: string; lead?: string; actions?: ReactNode }) {
+/**
+ * The page title band (DESIGN-RULES "Text" and "Layout"): full width, the home hero's glow, an
+ * optional gold kicker, one Cinzel h1 at 36px and an 18px lead line. `back` is a small link above
+ * the title; `children` sit under the lead (badges, meta lines).
+ */
+export function PageHeader({ title, lead, actions, kicker, back, children }: {
+  title: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+  kicker?: string;
+  back?: { href: string; label: string };
+  children?: ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-4 border-b border-secondary pb-6 md:flex-row md:items-end md:justify-between">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-display-sm text-primary">{title}</h1>
-        {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
+    <header className="w-full border-b border-secondary bg-[radial-gradient(ellipse_at_top,rgba(181,139,70,.16),transparent_60%)] px-4 py-12 md:px-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          {back && <a href={back.href} className="text-sm text-tertiary outline-focus-ring hover:text-secondary focus-visible:outline-2">← {back.label}</a>}
+          {kicker && <p className="story-kicker">{kicker}</p>}
+          <h1 className="font-display text-display-md text-primary">{title}</h1>
+          {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
+          {children}
+        </div>
+        {actions && <div className="flex shrink-0 flex-col gap-3 lg:items-end">{actions}</div>}
       </div>
-      {actions && <div className="flex gap-3">{actions}</div>}
+    </header>
+  );
+}
+
+/** A full-width section: left-aligned Cinzel h2 (24px), a one-line lead, then its content. */
+export function Section({ id, title, lead, actions, children, last, label }: {
+  id?: string;
+  title?: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+  /** The last section on the page has no line under it. */
+  last?: boolean;
+  /** For a section without a visible heading. */
+  label?: string;
+}) {
+  return (
+    <section id={id} aria-label={label} className={cx("flex w-full scroll-mt-20 flex-col gap-4 px-4 py-12 md:px-8", !last && "border-b border-secondary")}>
+      {(title || lead || actions) && (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            {title && <h2 className="font-display text-display-xs text-primary">{title}</h2>}
+            {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** A box: 12px corners, a 1px line-colour border, on the surface colour; optional Cinzel h3. */
+export function Panel({ title, children, className, tone, role, label }: {
+  title?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  /** A coloured border for alerts and notices. */
+  tone?: "brand" | "error" | "warning";
+  role?: string;
+  label?: string;
+}) {
+  const border = tone === "brand" ? "border-brand" : tone === "error" ? "border-error" : tone === "warning" ? "border-warning" : "border-secondary";
+  return (
+    <div role={role} aria-label={label} className={cx("flex flex-col gap-3 rounded-xl border bg-secondary p-5", border, className)}>
+      {title && <h3 className="font-display text-lg text-primary">{title}</h3>}
+      {children}
     </div>
   );
 }

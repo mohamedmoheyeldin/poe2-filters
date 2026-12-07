@@ -162,7 +162,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
     const rows = await env.DB.prepare(
       `SELECT f.id, f.slug, f.name, f.block_hashes, u.account_name || COALESCE(' #' || p.tag, '') AS author
        FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid LEFT JOIN publishers p ON p.id = f.owner_uuid
-       WHERE f.base_key = ? AND f.status = 'live' AND f.id != ? ORDER BY f.score DESC LIMIT 300`,
+       WHERE f.base_key = ? AND f.status = 'live' AND f.source != 'neversink' AND f.id != ? ORDER BY f.score DESC LIMIT 300`,
     ).bind(entry?.key ?? "scratch", existing?.id ?? "").all<{ id: string; slug: string; name: string; block_hashes: string; author: string }>();
     const similar = rows.results
       .filter((r) => {
@@ -265,7 +265,9 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
   }
   const fp = await fingerprint(applied.text);
   const now = nowSec(deps);
-  const version = bumpVersion(String(row.version), "minor");
+  // A starter filter the site lists itself is built for the first time here (see listed.ts).
+  const first = row.version === "0.0.0";
+  const version = first ? "1.0.0" : bumpVersion(String(row.version), "minor");
   const diffSummary = summaryFromRecipe(bt, recipe);
   const owner = await env.DB.prepare("SELECT account_name FROM users WHERE account_uuid = ?").bind(row.owner_uuid).first<{ account_name: string }>();
   const manifest: Manifest = {
@@ -283,7 +285,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     gameVersion: String(row.game_version),
     basedOn: { type: row.fork_of ? "community" : "template", source: "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
     version,
-    changelog: "Updated to NeverSink's newest release; your changes were applied again.",
+    changelog: first ? "First version" : "Updated to NeverSink's newest release; your changes were applied again.",
     diffSummary,
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,

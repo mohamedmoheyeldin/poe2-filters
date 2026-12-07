@@ -6,9 +6,9 @@ import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { Slider } from "@/components/base/slider/slider";
-import { DiffView, RatingStars, ReportButton } from "@/components/poe2/community";
+import { DiffView, RatingStars, ReportButton, SourceBadge } from "@/components/poe2/community";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
-import { SiteShell } from "@/components/site-shell";
+import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { api, apiText, ApiError } from "@/lib/api";
 import { previewFromText } from "@/lib/preview";
@@ -17,6 +17,7 @@ interface Detail {
   id: string;
   slug: string;
   kind: string;
+  source?: "community" | "neversink" | "poe2filters";
   name: string;
   description: string;
   author: string;
@@ -78,138 +79,145 @@ export default function FilterPage() {
   if (err) {
     return (
       <SiteShell active="/filters">
-        <div className="mx-auto max-w-xl px-6 py-24 text-center">
-          <h1 className="font-display text-display-xs text-primary">Filter not found</h1>
-          <p className="mt-2 text-tertiary">{err}</p>
-          <Button className="mt-6" href="/filters">Browse filters</Button>
+        <PageHeader back={{ href: "/filters", label: "All filters" }} title="Filter not found" lead={err} actions={<Button size="lg" href="/filters">Browse filters</Button>} />
+      </SiteShell>
+    );
+  }
+
+  if (!f) {
+    return (
+      <SiteShell active="/filters">
+        <div className="flex w-full flex-col gap-4 px-4 py-12 md:px-8" aria-busy>
+          <div className="h-40 animate-pulse rounded-xl bg-secondary" />
+          <div className="h-96 animate-pulse rounded-xl bg-secondary" />
         </div>
       </SiteShell>
     );
   }
 
+  const kindName = f.source === "neversink" ? "NeverSink's filter" : f.source === "poe2filters" ? "Custom filter by poe2filters.com" : f.kind === "skin" ? "Community skin" : f.kind === "module" ? "Community module" : "Community filter";
+  const isNeverSink = f.source === "neversink";
   return (
     <SiteShell active="/filters">
-      <div className="flex w-full flex-col gap-8 px-4 py-8 md:px-8" aria-busy={!f}>
-        {!f ? (
-          <div className="h-40 animate-pulse rounded-xl bg-secondary" />
-        ) : (
+      <PageHeader
+        back={{ href: "/filters", label: "All filters" }}
+        kicker={kindName}
+        title={f.name}
+        lead={
           <>
-            <div className="flex flex-col gap-4 border-b border-secondary pb-6 lg:flex-row lg:items-start lg:justify-between">
-              <div className="flex flex-col gap-2">
-                <a href="/filters" className="text-sm text-tertiary hover:text-secondary">← Community filters</a>
-                <h1 className="font-display text-display-sm text-primary">{f.name}</h1>
-                <p className="text-md text-tertiary">
-                  by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · based on {baseName(f.baseKey)}
-                  {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {f.kind === "skin" && <Badge color="purple">Skin</Badge>}
-                  {f.kind === "module" && <Badge color="purple">Module</Badge>}
-                  {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
-                  {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
-                  <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
-                  <Badge color="gray">PoE2 {f.gameVersion}</Badge>
-                  {f.buildTags.map((t) => <Badge key={t} color="gray">#{t}</Badge>)}
-                </div>
-              </div>
-              <div className="flex flex-col gap-3 lg:items-end">
-                <div className="flex flex-wrap gap-2">
-                  <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`}>Download</Button>
-                  <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : "Fork and customize"}</Button>
-                </div>
-                <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
-              </div>
-            </div>
-
-            {f.owned && f.attention && (
-              <div role="alert" className="rounded-lg border border-warning bg-secondary p-4 text-sm text-secondary">
-                <b className="text-primary">Needs your attention:</b> {f.attention} <a className="underline" href={`/editor#fork=${f.id}`}>Open it in the editor</a>
-              </div>
-            )}
-
-            <section className="flex flex-col gap-3" aria-label="Preview">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-xl text-primary">How it looks</h2>
-                  <p className="text-sm text-tertiary">Sample drops run through this exact filter. Click a label to hear its sound (approximate).</p>
-                </div>
-                <div className="w-56"><Slider aria-label="Area level" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelPosition="bottom" labelFormatter={(v) => `Area level ${v}`} /></div>
-              </div>
-              <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
-              {rule && (
-                <div className="flex flex-col gap-2 rounded-xl border border-secondary bg-secondary p-4" role="region" aria-label={`Rule for ${rule.text}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm text-secondary"><b className="text-primary">{rule.text}</b>: {rule.info?.rule}</p>
-                    <Button size="sm" color="tertiary" onClick={() => setRule(null)}>Close</Button>
-                  </div>
-                  <pre className="max-h-64 overflow-auto rounded-md bg-primary p-3 font-mono text-xs text-secondary">{rule.ruleText ?? "No rule matched this item: the game shows it plainly."}</pre>
-                </div>
-              )}
-            </section>
-
-            <div className="flex flex-col gap-8">
-              <section className="flex flex-col gap-3">
-                <h2 className="font-display text-xl text-primary">What it changes</h2>
-                <p className="text-md text-secondary">{f.description}</p>
-                <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={f.diffSummary} base={baseName(f.baseKey)} limit={12} /></div>
-              </section>
-              <div className="flex flex-col gap-6">
-                <section className="rounded-xl border border-secondary bg-secondary p-4">
-                  <h2 className="text-md font-semibold text-primary">Rating</h2>
-                  <div className="mt-2"><RatingStars value={f.rating} count={f.ratingCount} /></div>
-                  {f.owned ? (
-                    <p className="mt-2 text-sm text-tertiary">You can't rate your own filter.</p>
-                  ) : (
-                    <div className="mt-3 flex flex-col gap-1">
-                      <p className="text-sm text-tertiary">Your rating</p>
-                      <RatingStars
-                        value={f.myRating}
-                        onRate={async (n) => {
-                          try {
-                            const r = await api<{ rating: number; ratingCount: number; myRating: number }>(`/api/filters/${f.id}/rate`, { method: "POST", body: { stars: n } });
-                            setF({ ...f, rating: r.rating, ratingCount: r.ratingCount, myRating: r.myRating });
-                            setRateMsg("Thanks for rating!");
-                          } catch (e) {
-                            setRateMsg((e as ApiError).message);
-                          }
-                        }}
-                      />
-                      {rateMsg && <p className="text-sm text-tertiary" role="status">{rateMsg}</p>}
-                      <p className="text-xs text-tertiary">No account needed. Rate again any time to change your stars.</p>
-                    </div>
-                  )}
-                </section>
-                <section className="rounded-xl border border-secondary bg-secondary p-4">
-                  <h2 className="text-md font-semibold text-primary">Versions</h2>
-                  <ol className="mt-2 flex flex-col gap-2">
-                    {f.versions.map((v) => (
-                      <li key={v.version} className="text-sm">
-                        <span className="font-semibold text-secondary">{v.version}</span> <span className="text-tertiary">· {new Date(v.created_at * 1000).toLocaleDateString()}</span>
-                        {v.changelog && <p className="text-tertiary">{v.changelog}</p>}
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-                {f.owned && (
-                  <section className="flex flex-col gap-2 rounded-xl border border-secondary bg-secondary p-4">
-                    <h2 className="text-md font-semibold text-primary">Your filter</h2>
-                    <p className="text-sm text-tertiary">To publish a new version, open it in the editor, change it, and press Publish.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Button size="sm" color="secondary" href={`/editor#fork=${f.id}`}>Open in the editor</Button>
-                      <Button size="sm" color="secondary" onClick={async () => {
-                        if (!confirm("Remove this filter from the site? People who downloaded it keep their copy.")) return;
-                        try { await api(`/api/filters/${f.id}`, { method: "DELETE" }); location.href = "/publisher"; } catch (e) { alert((e as ApiError).message); }
-                      }}>Remove from the site</Button>
-                    </div>
-                  </section>
-                )}
-                {!f.owned && <ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} />}
-                <p className="text-xs text-tertiary">Built on NeverSink's filter. All credit for the base goes to NeverSink.</p>
-              </div>
-            </div>
+            {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
+            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · based on {baseName(f.baseKey)}</>}
+            {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
           </>
+        }
+        actions={
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`}>Download</Button>
+              <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
+            </div>
+            <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-1.5">
+          <SourceBadge source={f.source} />
+          {f.kind === "skin" && <Badge color="purple">Skin</Badge>}
+          {f.kind === "module" && <Badge color="purple">Module</Badge>}
+          {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
+          {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
+          <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
+          <Badge color="gray">PoE2 {f.gameVersion}</Badge>
+          {f.buildTags.map((t) => <Badge key={t} color="gray">#{t}</Badge>)}
+        </div>
+      </PageHeader>
+
+      {f.owned && f.attention && (
+        <Section label="Needs your attention">
+          <Panel tone="warning" role="alert">
+            <p className="text-md text-secondary"><b className="text-primary">Needs your attention:</b> {f.attention} <a className="underline" href={`/editor#fork=${f.id}`}>Open it in the editor</a></p>
+          </Panel>
+        </Section>
+      )}
+
+      <Section
+        title="How it looks"
+        lead="Sample drops run through this exact filter. Click a label to hear its sound (approximate)."
+        actions={<div className="w-56"><Slider aria-label="Area level" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelPosition="bottom" labelFormatter={(v) => `Area level ${v}`} /></div>}
+      >
+        <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
+        {rule && (
+          <Panel role="region" label={`Rule for ${rule.text}`}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-md text-secondary"><b className="text-primary">{rule.text}</b>: {rule.info?.rule}</p>
+              <Button size="md" color="tertiary" onClick={() => setRule(null)}>Close</Button>
+            </div>
+            <pre className="max-h-64 overflow-auto rounded-md bg-primary p-3 font-mono text-xs text-secondary">{rule.ruleText ?? "No rule matched this item: the game shows it plainly."}</pre>
+          </Panel>
         )}
-      </div>
+      </Section>
+
+      {isNeverSink ? (
+        <Section title="About this filter" lead="NeverSink's own filter, unchanged. Every other filter on this site is built on one of these.">
+          <p className="max-w-3xl text-md text-secondary">{f.description}</p>
+        </Section>
+      ) : (
+        <Section title="What it changes" lead={`Everything this filter does differently from ${baseName(f.baseKey)}.`}>
+          <p className="max-w-3xl text-md text-secondary">{f.description}</p>
+          <Panel><DiffView lines={f.diffSummary} base={baseName(f.baseKey)} limit={12} /></Panel>
+        </Section>
+      )}
+
+      <Section last title="Ratings and versions" lead="What players think of it, and how it changed over time.">
+        <Panel title="Rating">
+          <RatingStars value={f.rating} count={f.ratingCount} />
+          {f.owned ? (
+            <p className="text-md text-tertiary">You can't rate your own filter.</p>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <p className="text-md text-secondary">Your rating</p>
+              <RatingStars
+                value={f.myRating}
+                onRate={async (n) => {
+                  try {
+                    const r = await api<{ rating: number; ratingCount: number; myRating: number }>(`/api/filters/${f.id}/rate`, { method: "POST", body: { stars: n } });
+                    setF({ ...f, rating: r.rating, ratingCount: r.ratingCount, myRating: r.myRating });
+                    setRateMsg("Thanks for rating!");
+                  } catch (e) {
+                    setRateMsg((e as ApiError).message);
+                  }
+                }}
+              />
+              {rateMsg && <p className="text-md text-tertiary" role="status">{rateMsg}</p>}
+              <p className="text-sm text-tertiary">No account needed. Rate again any time to change your stars.</p>
+            </div>
+          )}
+        </Panel>
+        <Panel title="Versions">
+          <ol className="flex flex-col gap-2">
+            {f.versions.map((v) => (
+              <li key={v.version} className="text-md">
+                <span className="font-semibold text-secondary">{v.version}</span> <span className="text-tertiary">· {new Date(v.created_at * 1000).toLocaleDateString()}</span>
+                {v.changelog && <p className="text-tertiary">{v.changelog}</p>}
+              </li>
+            ))}
+          </ol>
+        </Panel>
+        {f.owned && (
+          <Panel title="Your filter">
+            <p className="text-md text-tertiary">To publish a new version, open it in the editor, change it, and press Publish.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="md" color="secondary" href={`/editor#fork=${f.id}`}>Open in the editor</Button>
+              <Button size="md" color="secondary" onClick={async () => {
+                if (!confirm("Remove this filter from the site? People who downloaded it keep their copy.")) return;
+                try { await api(`/api/filters/${f.id}`, { method: "DELETE" }); location.href = "/publisher"; } catch (e) { alert((e as ApiError).message); }
+              }}>Remove from the site</Button>
+            </div>
+          </Panel>
+        )}
+        {!f.owned && <div><ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} /></div>}
+        <p className="text-sm text-tertiary">Built on NeverSink's filter. All credit for the base goes to NeverSink.</p>
+      </Section>
     </SiteShell>
   );
 }

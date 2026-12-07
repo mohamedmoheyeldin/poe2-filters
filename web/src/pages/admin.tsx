@@ -181,8 +181,8 @@ export default function Admin() {
   useEffect(load, [load]);
   return (
     <SiteShell active="/admin">
-      <div className="flex w-full flex-col gap-6 px-4 py-8 md:px-8">
-        <PageHeader title="Admin" lead={data ? `Signed in as ${data.admin}. Filter sources, reports and numbers.` : "Filter sources, reports and numbers."} />
+      <PageHeader title="Admin" lead={data ? `Signed in as ${data.admin}. Filter sources, reports and numbers.` : "Filter sources, reports and numbers."} />
+      <div className="flex w-full flex-col gap-6 px-4 py-12 md:px-8">
         {err && (err.status === 403
           ? <section className={box}><p className="text-secondary">This page is for admins. Enter your tester code first.</p><div><Button href="/beta?next=/admin">Enter tester code</Button></div></section>
           : <p role="alert" className="text-sm text-error-primary">{err.message}</p>)}
