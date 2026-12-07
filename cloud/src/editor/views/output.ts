@@ -49,15 +49,15 @@ function restEls(rest: string): (string | HTMLElement)[] {
   return out;
 }
 
-/** A trailing comment. NeverSink's $type->x and $tier->y tags read as small labels. */
+/** A trailing comment. Rule tags (NeverSink's $type->x and $tier->y, our [kind rank]) get their own colour. */
 function commentEl(comment: string): HTMLElement {
   if (/^#\s*[=:-]{6,}/.test(comment)) return h("span", { class: "cm rule-line", text: comment });
   const el = h("span", { class: "cm" });
-  const re = /\$(\w+)->(\S+)/g;
+  const re = /\$(\w+)->(\S+)|\[([a-z][\w -]*) ([SA-F])\]/g;
   let at = 0;
   for (let m = re.exec(comment); m; m = re.exec(comment)) {
     if (m.index > at) el.append(comment.slice(at, m.index));
-    el.append(h("span", { class: "of-tag", title: m[1], text: m[0] }));
+    el.append(h("span", { class: "of-tag", title: m[1] ?? `${m[3]}, rank ${m[4]}`, text: m[0] }));
     at = m.index + m[0].length;
   }
   if (at < comment.length) el.append(comment.slice(at));
