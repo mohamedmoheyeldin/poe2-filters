@@ -1,0 +1,20 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath, URL } from "node:url";
+
+// The React pages build into the Worker's static assets (cloud/public/app). The Worker serves
+// app/index.html for the React routes (see cloud/src/index.ts).
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  base: "/app/",
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@filter": fileURLToPath(new URL("../cloud/src/filter", import.meta.url)),
+      "@shared": fileURLToPath(new URL("../cloud/src/shared", import.meta.url)),
+    },
+  },
+  build: { outDir: "../cloud/public/app", emptyOutDir: true },
+  server: { port: 5173, proxy: { "/api": "http://localhost:8788", "/download": "http://localhost:8788", "/oauth": "http://localhost:8788" } },
+});

@@ -26,6 +26,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
+    else if (REACT_ROUTES.test(path) && req.method === "GET") res = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
     else res = await env.ASSETS.fetch(req);
     if (typeof gate === "string") {
       res = new Response(res.body, res);
@@ -56,6 +57,9 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * privacy and terms pages (GGG's reviewers and players should be able to read them). Nothing
  * of cloud sync itself is open.
  */
+/** Pages rendered by the React app (web/, built into public/app). */
+const REACT_ROUTES = /^\/(design-system)\/?$/;
+
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/", "/fonts/"];
 const OPEN = new Set([

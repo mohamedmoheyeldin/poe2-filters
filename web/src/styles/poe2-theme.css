@@ -1,0 +1,124 @@
+/*
+ * PoE2 Filters theme: the ONE token file (spec "PoE2 theme (design tokens)").
+ * Loaded after Untitled UI's theme.css and overrides its scales, so every Untitled UI and custom
+ * component is styled from these values. No hard-coded colours anywhere else.
+ *
+ * - Near-black with a warm tint (never pure black), in layers: page 950, surface 900, raised 800.
+ * - Muted PoE2 bronze/gold accent, used sparingly (primary buttons, focus rings, active tabs).
+ * - Parchment text; muted warm grey for secondary text (WCAG AA on the dark layers).
+ * - Game colours only where they mean something (rarity, labels, beams, map icons).
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/cinzel.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya SC";
+  src: url("/fonts/alegreya-sc.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@theme static {
+  /* Fonts: Inter for UI text, Cinzel for page titles and section headings only,
+     Alegreya SC (closest openly licensed match) for in-game label previews. */
+  --font-body: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-label: "Alegreya SC", Georgia, serif;
+
+  /* Warm neutrals: parchment (50) to warm near-black (950). */
+  --color-neutral-25: rgb(251 248 243);
+  --color-neutral-50: rgb(244 238 227);
+  --color-neutral-100: rgb(232 224 210);
+  --color-neutral-200: rgb(214 203 184);
+  --color-neutral-300: rgb(190 178 158);
+  --color-neutral-400: rgb(160 148 129);
+  --color-neutral-500: rgb(124 114 99);
+  --color-neutral-600: rgb(92 84 73);
+  --color-neutral-700: rgb(64 58 51);
+  --color-neutral-800: rgb(42 38 34);
+  --color-neutral-900: rgb(28 25 22);
+  --color-neutral-950: rgb(17 15 13);
+
+  /* Muted bronze / gold accent. */
+  --color-brand-25: rgb(253 250 243);
+  --color-brand-50: rgb(250 243 228);
+  --color-brand-100: rgb(243 228 196);
+  --color-brand-200: rgb(232 207 154);
+  --color-brand-300: rgb(218 183 115);
+  --color-brand-400: rgb(201 160 88);
+  --color-brand-500: rgb(181 139 70);
+  --color-brand-600: rgb(152 113 54);
+  --color-brand-700: rgb(122 89 43);
+  --color-brand-800: rgb(92 67 34);
+  --color-brand-900: rgb(64 47 25);
+  --color-brand-950: rgb(40 29 16);
+
+  /* Status colours, tuned for the warm dark layers. */
+  --color-success-500: rgb(86 186 118);
+  --color-warning-500: rgb(226 165 58);
+  --color-error-500: rgb(226 88 72);
+  --color-info-500: rgb(96 156 226);
+
+  /* Game colours: meaning only. */
+  --color-rarity-normal: rgb(200 200 200);
+  --color-rarity-magic: rgb(136 136 255);
+  --color-rarity-rare: rgb(255 255 119);
+  --color-rarity-unique: rgb(175 96 37);
+  --color-rarity-currency: rgb(170 158 130);
+  --color-rarity-gem: rgb(27 162 155);
+  --color-beam-red: rgb(255 74 61);
+  --color-beam-green: rgb(91 227 107);
+  --color-beam-blue: rgb(79 141 255);
+  --color-beam-brown: rgb(176 106 53);
+  --color-beam-white: rgb(244 244 244);
+  --color-beam-yellow: rgb(255 225 77);
+  --color-beam-cyan: rgb(79 240 255);
+  --color-beam-grey: rgb(154 154 154);
+  --color-beam-orange: rgb(255 154 59);
+  --color-beam-pink: rgb(255 106 213);
+  --color-beam-purple: rgb(184 116 255);
+
+  /* One corner radius for the UI (8px grid). */
+  --radius-ui: 0.5rem;
+
+  /* Motion: short and subtle. */
+  --duration-ui: 180ms;
+}
+
+/* Dark is the default and only theme for now (light is optional, low priority). */
+.dark-mode {
+  --color-bg-primary: var(--color-neutral-950);
+  --color-bg-secondary: var(--color-neutral-900);
+  --color-bg-tertiary: var(--color-neutral-800);
+  --color-bg-primary_alt: var(--color-neutral-900);
+  --color-bg-secondary_alt: var(--color-neutral-950);
+  --color-border-primary: var(--color-neutral-700);
+  --color-border-secondary: var(--color-neutral-800);
+  --color-text-primary: var(--color-neutral-50);
+  --color-text-secondary: var(--color-neutral-300);
+  --color-text-tertiary: var(--color-neutral-400);
+  --color-text-brand-secondary: var(--color-brand-300);
+  --color-text-brand-tertiary: var(--color-brand-400);
+  --color-fg-brand-primary: var(--color-brand-400);
+  --color-bg-brand-solid: var(--color-brand-600);
+  --color-bg-brand-solid_hover: var(--color-brand-500);
+  --color-border-brand: var(--color-brand-500);
+  --color-focus-ring: var(--color-brand-400);
+}
+
+/* Section headings use the display font; body copy stays Inter. */
+.font-display, h1.font-display, h2.font-display { letter-spacing: 0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

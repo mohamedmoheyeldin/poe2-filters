@@ -1,0 +1,200 @@
+/** FilterCard, RatingStars, ReportButton, DiffView, TierListBoard: community pieces. */
+import { useState } from "react";
+import { Download01, Flag01, Star01 } from "@untitledui/icons";
+import type { DiffLine } from "@shared/manifest";
+import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import type { Style } from "@filter/style";
+import { Badge } from "@/components/base/badges/badges";
+import { Button } from "@/components/base/buttons/button";
+import { NativeSelect } from "@/components/base/select/select-native";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
+import { cx } from "@/utils/cx";
+import { ItemLabel } from "./item-label";
+
+/** Stars 1-5. Read-only shows the average; interactive lets a signed-in player rate. */
+export function RatingStars({ value, count, onRate, isDisabled, size = 16 }: { value: number | null; count?: number; onRate?: (n: number) => void; isDisabled?: boolean; size?: number }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover ?? value ?? 0;
+  const label = value ? `${value.toFixed(1)} out of 5${count !== undefined ? `, ${count} rating${count === 1 ? "" : "s"}` : ""}` : "Not rated yet";
+  return (
+    <div className="inline-flex items-center gap-1" role={onRate ? "radiogroup" : "img"} aria-label={onRate ? "Rate this filter" : label}>
+      {[1, 2, 3, 4, 5].map((n) => {
+        const filled = n <= Math.round(shown);
+        const star = <Star01 width={size} height={size} className={filled ? "fill-current text-warning-500" : "text-quaternary"} aria-hidden />;
+        return onRate ? (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={Math.round(value ?? 0) === n}
+            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            disabled={isDisabled}
+            onMouseEnter={() => setHover(n)}
+            onMouseLeave={() => setHover(null)}
+            onClick={() => onRate(n)}
+            className="rounded outline-focus-ring focus-visible:outline-2 disabled:opacity-50"
+          >
+            {star}
+          </button>
+        ) : (
+          <span key={n}>{star}</span>
+        );
+      })}
+      <span className="ml-1 text-xs text-tertiary tabular-nums">{value ? `${value.toFixed(1)}${count !== undefined ? ` (${count})` : ""}` : "No ratings"}</span>
+    </div>
+  );
+}
+
+export function ReportButton({ onReport, isDisabled }: { onReport: (reason: string, note: string) => Promise<void>; isDisabled?: boolean }) {
+  const [reason, setReason] = useState("broken");
+  const [note, setNote] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  return (
+    <DialogTrigger>
+      <Button size="sm" color="tertiary" iconLeading={Flag01} isDisabled={isDisabled}>Report</Button>
+      <ModalOverlay isDismissable>
+        <Modal>
+          <Dialog>
+            {({ close }) => (
+              <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-primary p-6 shadow-xl ring-1 ring-secondary">
+                <h2 className="text-lg font-semibold text-primary">Report this filter</h2>
+                {state === "sent" ? (
+                  <>
+                    <p className="text-sm text-secondary">Thanks. The report is in the review queue.</p>
+                    <Button onClick={close}>Close</Button>
+                  </>
+                ) : (
+                  <>
+                    <NativeSelect label="What's wrong?" value={reason} onChange={(e) => setReason(e.target.value)} options={[
+                      { label: "It's broken (doesn't load in game)", value: "broken" },
+                      { label: "It's copied from someone else", value: "copied" },
+                      { label: "Abusive name or description", value: "abusive" },
+                      { label: "Something else", value: "other" },
+                    ]} />
+                    <TextArea label="Details (optional)" value={note} onChange={setNote} maxLength={500} rows={3} />
+                    {state === "error" && <p className="text-sm text-error-primary" role="alert">The report couldn't be sent. Try again in a minute.</p>}
+                    <div className="flex justify-end gap-2">
+                      <Button color="secondary" onClick={close}>Cancel</Button>
+                      <Button isLoading={state === "sending"} onClick={async () => {
+                        setState("sending");
+                        try { await onReport(reason, note); setState("sent"); } catch { setState("error"); }
+                      }}>Send report</Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </Dialog>
+        </Modal>
+      </ModalOverlay>
+    </DialogTrigger>
+  );
+}
+
+export function DiffView({ lines, base, limit = 8 }: { lines: DiffLine[]; base?: string; limit?: number }) {
+  const [all, setAll] = useState(false);
+  if (!lines.length) return <p className="text-sm text-tertiary">No changes from {base ?? "its base"}.</p>;
+  const shown = all ? lines : lines.slice(0, limit);
+  const groups = new Map<string, string[]>();
+  for (const l of shown) groups.set(l.area, [...(groups.get(l.area) ?? []), l.change]);
+  return (
+    <div className="flex flex-col gap-3">
+      {base && <p className="text-sm text-tertiary">Changes compared with {base}:</p>}
+      {[...groups].map(([area, changes]) => (
+        <div key={area}>
+          <p className="text-sm font-semibold text-primary">{area}</p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-secondary">
+            {changes.map((c, i) => <li key={i}>{c}</li>)}
+          </ul>
+        </div>
+      ))}
+      {lines.length > limit && (
+        <div><Button size="sm" color="link-color" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${lines.length} changes`}</Button></div>
+      )}
+    </div>
+  );
+}
+
+export interface FilterCardData {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  author: string;
+  classes: string[];
+  ascendancies: string[];
+  purpose: string[];
+  strictness: string;
+  downloads: number;
+  rating: number | null;
+  ratingCount: number;
+  diffSummary: DiffLine[];
+  kind?: string;
+  /** A few labels to preview (computed by the page from the filter's looks). */
+  preview?: { text: string; look: Style }[];
+}
+
+export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-xl border border-secondary bg-secondary transition hover:border-primary">
+      {f.preview?.length ? (
+        <div className="flex min-h-20 flex-wrap items-center justify-center gap-2 bg-[#1b1d22] px-3 py-4" aria-hidden>
+          {f.preview.slice(0, 4).map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.65} />)}
+        </div>
+      ) : null}
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <a href={href} className="text-md font-semibold text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">{f.name}</a>
+          <p className="text-sm text-tertiary">by {f.author}</p>
+        </div>
+        <p className="line-clamp-2 text-sm text-secondary">{f.description}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {f.kind === "skin" && <Badge size="sm" color="purple">Skin</Badge>}
+          {(f.ascendancies.length ? f.ascendancies : f.classes).slice(0, 2).map((c) => <Badge key={c} size="sm" color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
+          {f.purpose.slice(0, 2).map((p) => <Badge key={p} size="sm" color="gray">{PURPOSES[p] ?? p}</Badge>)}
+          <Badge size="sm" color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <RatingStars value={f.rating} count={f.ratingCount} size={14} />
+          <span className="inline-flex items-center gap-1 text-xs text-tertiary tabular-nums"><Download01 className="size-3.5" aria-hidden />{f.downloads.toLocaleString()}</span>
+        </div>
+        {onDownload && <Button size="sm" color="secondary" iconLeading={Download01} onClick={onDownload}>Download</Button>}
+      </div>
+    </article>
+  );
+}
+
+export function FilterCardSkeleton() {
+  return (
+    <div className="flex animate-pulse flex-col gap-3 rounded-xl border border-secondary bg-secondary p-4" aria-hidden>
+      <div className="h-16 rounded-md bg-tertiary" />
+      <div className="h-4 w-2/3 rounded bg-tertiary" />
+      <div className="h-3 w-1/3 rounded bg-tertiary" />
+      <div className="h-8 rounded bg-tertiary" />
+    </div>
+  );
+}
+
+/** TierListBoard: ranked top lists (charts). */
+export function TierListBoard({ title, items, hrefOf }: { title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string }) {
+  return (
+    <section className="rounded-xl border border-secondary bg-secondary p-4">
+      <h3 className="font-display text-lg text-primary">{title}</h3>
+      {items.length === 0 ? (
+        <p className="mt-3 text-sm text-tertiary">No filters here yet. Be the first to publish one.</p>
+      ) : (
+        <ol className="mt-3 flex flex-col divide-y divide-secondary">
+          {items.map((f, i) => (
+            <li key={f.id} className="flex items-center gap-3 py-2">
+              <span className={cx("w-6 text-center text-sm font-semibold tabular-nums", i < 3 ? "text-brand-secondary" : "text-tertiary")}>{i + 1}</span>
+              <a href={hrefOf(f)} className="min-w-0 flex-1 truncate text-sm font-medium text-primary hover:text-brand-secondary">{f.name}</a>
+              <RatingStars value={f.rating} size={12} />
+              <span className="w-14 text-right text-xs text-tertiary tabular-nums">{f.downloads.toLocaleString()} dl</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
