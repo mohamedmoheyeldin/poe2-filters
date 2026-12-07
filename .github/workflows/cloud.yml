@@ -33,6 +33,9 @@ jobs:
           cache-dependency-path: |
             cloud/package-lock.json
             web/package-lock.json
+      - name: Design tokens are built and pass contrast
+        working-directory: .
+        run: node design/build-tokens.mjs --check
       - run: npm ci
       - name: Typecheck
         run: npx tsc --noEmit
