@@ -216,6 +216,10 @@
 .lp2-face { letter-spacing: .01em; line-height: 1.2; padding: 1px .5em 0; border-width: 1.5px;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 6px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
+/* Label glow on: every label carries a soft halo in its own colour; off: flat labels. */
+.lp2-glow .lp2-face { filter: brightness(1.18) saturate(1.15);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 0 10px var(--glow-soft);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 6px 1px var(--glow), 0 0 22px 6px var(--glow-soft), 0 3px 6px rgba(0, 0, 0, .55); }
 .lp2-glow:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 18px 3px var(--glow); }
 .lp2-face.lp2-hidden { opacity: .5; filter: grayscale(.7); }
 
