@@ -1,10 +1,11 @@
 /** ItemLabel, MinimapIcon, BeamEffect: an in-game loot label drawn from a filter rule's look. */
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Icon, Style } from "@filter/style";
 import { describeLook, EFFECT_CSS, ICON_PATH, labelLook } from "@filter/look";
 import { playAlert } from "@filter/sound";
 import { updatedAgo } from "@filter/prices";
 import { cx } from "@/utils/cx";
+import { artUrl, useArt } from "@/lib/item-art";
 
 export function MinimapIcon({ icon, px = 14, className }: { icon: Icon; px?: number; className?: string }) {
   return (
@@ -61,12 +62,22 @@ function Trend({ values }: { values: number[] }) {
   );
 }
 
+/** GGG's item image (hotlinked), hidden when there's none or it fails to load; the label itself is our own drawing. */
+function ItemArt({ name }: { name: string }) {
+  useArt();
+  const [failed, setFailed] = useState(false);
+  const url = artUrl(name);
+  if (!url || failed) return null;
+  return <img src={url} alt="" width={48} height={48} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="float-right ml-2 size-12 object-contain" />;
+}
+
 function HoverCard({ text, look, info }: { text: string; look: Style; info: LabelInfo }) {
   return (
     <span
       role="tooltip"
       className="pointer-events-none invisible absolute top-full left-1/2 z-40 mt-2 w-72 -translate-x-1/2 rounded-lg border border-primary bg-primary p-3 text-left font-body text-sm leading-snug text-secondary opacity-0 shadow-xl transition duration-150 group-hover/label:visible group-hover/label:opacity-100 group-focus-within/label:visible group-focus-within/label:opacity-100"
     >
+      <ItemArt name={text} />
       <span className="block font-label text-md text-primary">{text}</span>
       {info.subtitle && <span className="block text-xs text-tertiary">{info.subtitle}</span>}
       {info.rule && <span className={cx("mt-2 block font-medium", look.hide ? "text-error-primary" : "text-primary")}>{info.rule}</span>}

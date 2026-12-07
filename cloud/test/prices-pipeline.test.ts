@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freshSheet, MAX_AGE, pricesFreshness, updatedAgo, type PriceSheet } from "../src/filter/prices";
-import { checkSheet, fetchPrices, latestPrices, pickHardcoreLeague, pickLeague, refreshPrices } from "../src/prices/ninja";
+import { checkSheet, fetchPrices, iconPath, ICONS_KEY, latestPrices, pickHardcoreLeague, pickLeague, refreshPrices } from "../src/prices/ninja";
 import { request, world } from "./helpers";
 
 type Line = [name: string, div: number, vol?: number];
@@ -20,7 +20,7 @@ function fakeNinja(f: Fake) {
     const type = url.searchParams.get("type");
     if (url.pathname.includes("/stash/")) return Response.json({ lines: f.uniques?.[`${league}|${type}`] ?? [] });
     const lines = type === "Currency" ? f.currency[league] ?? [] : [];
-    return Response.json({ core: { primary: "divine", rates: {} }, lines: lines.map(([, div, vol], i) => ({ id: `i${i}`, primaryValue: div, volumePrimaryValue: vol ?? 50 })), items: lines.map(([name], i) => ({ id: `i${i}`, name })) });
+    return Response.json({ core: { primary: "divine", rates: {} }, lines: lines.map(([, div, vol], i) => ({ id: `i${i}`, primaryValue: div, volumePrimaryValue: vol ?? 50 })), items: lines.map(([name], i) => ({ id: `i${i}`, name, image: `/gen/image/W${i}/a.png` })) });
   };
   return { fetch, calls };
 }
@@ -31,6 +31,20 @@ const currency = (extra: Line[] = []): Line[] => [
 ];
 
 describe("the price pipeline", () => {
+  it("collects item art paths on GGG's CDN, and serves them for the website only", async () => {
+    const ninja = fakeNinja({ leagues: ["Test League"], currency: { "Test League": currency() }, uniques: { "Test League|UniqueAccessories": [{ name: "Andvarius", primaryValue: 1, listingCount: 20, icon: "https://web.poecdn.com/gen/image/Wz/u.png" } as never] } });
+    const icons: Record<string, string> = {};
+    await fetchPrices({ ...(await world()).deps, fetch: ninja.fetch as never, sleep: async () => {} }, null, icons);
+    expect(icons["Divine Orb"]).toBe("/gen/image/W0/a.png");
+    expect(icons["Andvarius"]).toBe("/gen/image/Wz/u.png");
+    expect(iconPath("https://evil.example/gen/image/x.png")).toBeNull();
+    expect(iconPath("/gen/image/<script>")).toBeNull();
+    const w = await world();
+    expect((await request(w, "/api/icons")).status).toBe(404);
+    await w.env.FILTERS.put(ICONS_KEY, JSON.stringify({ "Divine Orb": "/gen/image/W0/a.png", Bad: "javascript:alert(1)" }));
+    const served = await (await request(w, "/api/icons")).json() as { host: string; items: Record<string, string> };
+    expect(served).toEqual({ host: "https://web.poecdn.com", items: { "Divine Orb": "/gen/image/W0/a.png" } });
+  });
   it("picks the new league by itself, with its Hardcore version, skipping Early Access, SSF and Standard", () => {
     const at1 = ["Early Access", "Early Access Hardcore", "Conquerors of Wraeclast", "Hardcore Conquerors of Wraeclast", "SSF Conquerors of Wraeclast", "HC SSF Conquerors of Wraeclast", "Standard", "Hardcore"].map((id) => ({ id, name: id }));
     expect(pickLeague(at1)).toBe("Conquerors of Wraeclast");

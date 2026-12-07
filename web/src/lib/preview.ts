@@ -33,7 +33,9 @@ export function sampleItems(nodes: Node[], areaLevel = 80, max = 40): Item[] {
       if (!name) continue;
       const b = t.blocks[0];
       const rarity = (firstValue(b, "Rarity") as Item["rarity"]) ?? (type === "uniques" ? "Unique" : "Normal");
-      items.push({ baseType: name, class: firstValue(b, "Class") ?? (type === "gold" ? "Gold" : "Stackable Currency"), rarity, areaLevel, itemLevel: 82, stackSize: type === "gold" ? 500 : 1 });
+      const classes = b?.lines.find((x) => x.startsWith("Class"));
+      const cls = classes ? listOf(classes).values : [];
+      items.push({ baseType: name, class: (cls.includes("Stackable Currency") ? "Stackable Currency" : cls[0]) ?? (type === "gold" ? "Gold" : "Stackable Currency"), rarity, areaLevel, itemLevel: 82, stackSize: type === "gold" ? 500 : 1 });
     }
   };
   add("currency");

@@ -24,7 +24,7 @@ export function withSecurityHeaders(res: Response, frameable = false, turnstile 
   const cf = turnstile ? " https://challenges.cloudflare.com" : "";
   h.set(
     "content-security-policy",
-    `default-src 'self'; script-src 'self'${cf}; frame-src 'self'${cf}; style-src 'self'; img-src 'self' data:; connect-src 'self'; ` +
+    `default-src 'self'; script-src 'self'${cf}; frame-src 'self'${cf}; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self'; ` +
       `font-src 'self'; frame-ancestors ${frameable ? "'self'" : "'none'"}; base-uri 'none'; form-action 'self'; object-src 'none'`,
   );
   h.set("strict-transport-security", "max-age=31536000; includeSubDomains");
