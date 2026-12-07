@@ -31,7 +31,7 @@ describe("private beta gate", () => {
 
   it("hides every page, the API and sign-in from non-testers; health and CSS stay open", async () => {
     const w = await world(GATE);
-    for (const p of ["/", "/dashboard", "/privacy", "/nope", "/oauth/start?flow=web"]) {
+    for (const p of ["/", "/dashboard", "/dashboard.js", "/nope", "/oauth/start?flow=web"]) {
       const res = await request(w, p);
       expect(res.status, p).toBe(401);
       expect(await res.text()).toContain("Private beta");
@@ -44,6 +44,15 @@ describe("private beta gate", () => {
     }
     expect((await request(w, "/api/health")).status).toBe(200);
     expect((await request(w, "/site.css")).status).toBe(200);
+  });
+
+  it("privacy and terms stay public, with the GGG notice", async () => {
+    const w = await world(GATE);
+    for (const p of ["/privacy", "/terms"]) {
+      const res = await request(w, p);
+      expect(res.status, p).toBe(200);
+      expect((await res.text()).replace(/&#39;/g, "'")).toContain("isn't affiliated with or endorsed by Grinding Gear Games");
+    }
   });
 
   it("a wrong code is refused; a right one sets a pass cookie (not the code) that opens the site", async () => {

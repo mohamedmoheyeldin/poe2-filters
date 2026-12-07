@@ -43,8 +43,12 @@ function aliasRedirect(url: URL, env: Env): Response | null {
   return new Response(null, { status: 301, headers: { location: canonical.origin + url.pathname + url.search } });
 }
 
-/** Paths anyone may load while the beta gate is on. */
-const OPEN = new Set(["/api/health", "/site.css", "/robots.txt"]);
+/**
+ * Paths anyone may load while the beta gate is on: the health check, the stylesheet, and the
+ * privacy and terms pages (GGG's reviewers and players should be able to read them). Nothing
+ * of cloud sync itself is open.
+ */
+const OPEN = new Set(["/api/health", "/site.css", "/robots.txt", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
 
 /**
  * Closed beta (see util/beta.ts). Returns the response to send instead of the normal one,
