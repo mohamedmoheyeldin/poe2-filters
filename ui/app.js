@@ -160,7 +160,7 @@ function render() {
     const when = new Date(st.last_check * 1000).toLocaleString();
     setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
   }
-  $("footer").textContent = `Version ${view.version}` + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  $("footer").textContent = `${versionName(view.version)} (${view.version})` + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
   renderSiteChosen();
 }
 
@@ -378,6 +378,10 @@ async function removeEverything() {
 // it so nothing restarts under your hands. Where the app can't replace itself (a .deb or .rpm
 // install), the bar points to the download page instead.
 let appUpdate = null;
+/** The name players see for this version (Eldin: "Beta V1"). The updater keeps comparing the real
+    version number (tauri.conf.json); set the name for each release here. */
+const RELEASE_NAMES = { "0.3.0": "Beta V1" };
+const versionName = (v) => RELEASE_NAMES[v] || `Version ${v}`;
 const LAST_APP_CHECK = "poe2f.app.lastCheck";
 
 function aboutStatus(text, cls = "") {
@@ -400,7 +404,7 @@ function showAppState() {
     state.textContent = `${appUpdate.version} is available`;
     state.className = "tag fresh";
   } else {
-    tb.textContent = view ? `v${view.version}` : "";
+    tb.textContent = view ? versionName(view.version) : "";
     tb.classList.remove("new");
     state.textContent = localStorage.getItem(LAST_APP_CHECK) ? "Up to date" : "";
     state.className = "tag ok";
@@ -441,7 +445,7 @@ async function checkNow() {
   try {
     const u = await findAppUpdate();
     if (!u) {
-      aboutStatus(`You have the newest version (${view.version}).`, "ok");
+      aboutStatus(`You have the newest version (${versionName(view.version)}).`, "ok");
     } else if (!u.can_install) {
       aboutStatus(`Version ${u.version} is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
       $("appupdate").hidden = false;
@@ -479,7 +483,8 @@ async function installAppUpdate() {
 }
 
 function setupAbout() {
-  $("about-version").textContent = view ? view.version : "";
+  $("about-version").textContent = view ? versionName(view.version) : "";
+  $("about-semver").textContent = view && RELEASE_NAMES[view.version] ? `Version number ${view.version}` : "";
   showLastCheck();
   showAppState();
   $("about-check").addEventListener("click", checkNow);
