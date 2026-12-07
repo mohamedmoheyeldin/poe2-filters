@@ -6,6 +6,7 @@ import { realDeps, type Deps, type Env, type SyncMessage } from "./types";
 import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
 import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
+import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -17,6 +18,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
   try {
     const gate = betaOn(env) ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
+    else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else res = await env.ASSETS.fetch(req);
@@ -101,14 +103,24 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
   return gatePage(false, 401);
 }
 
+/** Production: real GGG. Demo mode (staging): "GGG" is the simulated API in src/demo/ggg.ts. */
+export function wire(env: Env, deps: Deps = realDeps()): { env: Env; deps: Deps } {
+  if (!demoOn(env)) return { env, deps };
+  const e = demoEnv(env);
+  return { env: e, deps: demoDeps(e, deps) };
+}
+
 export default {
   fetch(req, env, _ctx) {
-    return handleFetch(req, env, realDeps());
+    const w = wire(env);
+    return handleFetch(req, w.env, w.deps);
   },
   async scheduled(controller, env, _ctx) {
-    await runScheduled(controller.cron, env, realDeps());
+    const w = wire(env);
+    await runScheduled(controller.cron, w.env, w.deps);
   },
   async queue(batch, env, _ctx) {
-    await runQueueBatch(batch, env, realDeps());
+    const w = wire(env);
+    await runQueueBatch(batch, w.env, w.deps);
   },
 } satisfies ExportedHandler<Env, SyncMessage>;

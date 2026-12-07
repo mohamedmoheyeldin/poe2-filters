@@ -7,6 +7,7 @@ import { deleteAccount, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
+import { demoInfo } from "../demo/ggg";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -72,6 +73,7 @@ async function me(env: Env, auth: Auth): Promise<Response> {
     auto_update: !!u.auto_update,
     filter_cap: await filterCap(env),
     session: auth.kind,
+    ...demoInfo(env),
     ...(auth.kind === "web" ? { csrf: await csrfToken(env, auth.rawToken) } : {}),
   });
 }

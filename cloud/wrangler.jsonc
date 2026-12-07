@@ -67,7 +67,9 @@
     "ACCOUNT_FILTER_CAP_DEFAULT": "10",
     "TOKEN_KEY_CURRENT": "1",
     // Private beta: only testers listed in the BETA_TESTERS secret get in. "off" opens the site.
-    "BETA_GATE": "on"
+    "BETA_GATE": "on",
+    // Demo mode: practice sign-in + simulated GGG API. Never on in production.
+    "GGG_DEMO": "off"
   },
 
   "env": {
@@ -112,7 +114,9 @@
         "GGG_MIN_GAP_MS": "1500",
         "ACCOUNT_FILTER_CAP_DEFAULT": "10",
         "TOKEN_KEY_CURRENT": "1",
-        "BETA_GATE": "on"
+        "BETA_GATE": "on",
+        // Staging runs the whole flow against a simulated GGG until GGG approves the app.
+        "GGG_DEMO": "on"
       }
     }
   }

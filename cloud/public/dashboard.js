@@ -49,6 +49,7 @@ function renderAccount() {
     `Sign-in valid until ${date(me.signin_expires_at)}` +
     (me.last_sync_at ? ` · Last sync ${new Date(me.last_sync_at * 1000).toLocaleString()}: ${me.last_sync_result || ""}` : "");
   $("auto").checked = !!me.auto_update;
+  $("demo-note").hidden = !me.demo;
 
   const b = $("banner");
   b.hidden = true;

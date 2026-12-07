@@ -12,6 +12,7 @@ import { sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, publicOrigin } from "../util/http";
 import { log } from "../util/log";
+import { demoAuthorizeUrl, demoOn } from "../demo/ggg";
 
 const STATE_TTL_S = 600;
 const NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
@@ -61,8 +62,10 @@ async function start(url: URL, req: Request, env: Env, deps: Deps): Promise<Resp
   )
     .bind(state, verifier, flow, port, nonce, nowSec(deps))
     .run();
-  const redirectUri = `${publicOrigin(env, req)}/oauth/callback`;
-  return Response.redirect(authorizeUrl(env, { state, challenge: await pkceChallenge(verifier), redirectUri }), 302);
+  const origin = publicOrigin(env, req);
+  const redirectUri = `${origin}/oauth/callback`;
+  const target = authorizeUrl(env, { state, challenge: await pkceChallenge(verifier), redirectUri });
+  return Response.redirect(demoOn(env) ? demoAuthorizeUrl(target, origin) : target, 302);
 }
 
 async function callback(url: URL, req: Request, env: Env, deps: Deps): Promise<Response> {

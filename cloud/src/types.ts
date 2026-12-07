@@ -17,6 +17,8 @@ export interface Env {
   GGG_MIN_GAP_MS: string;
   ACCOUNT_FILTER_CAP_DEFAULT: string;
   TOKEN_KEY_CURRENT: string;
+  /** "on" = demo mode: practice sign-in + simulated GGG API (staging only). */
+  GGG_DEMO?: string;
   /** "on" (default if missing) = private beta: testers only. "off" = open to everyone. */
   BETA_GATE?: string;
   /** Other hosts of this Worker (e.g. a misspelled domain) that redirect to PUBLIC_ORIGIN. */
