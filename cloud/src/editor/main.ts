@@ -19,7 +19,7 @@ import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
 import { renderPresets } from "./views/presets";
-import { renderPreview, testPasted } from "./views/preview";
+import { lookScene, renderPreview, testPasted } from "./views/preview";
 import { renderRules } from "./views/rules";
 import { renderSettings } from "./views/settings";
 import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
@@ -84,7 +84,7 @@ function render(): void {
     toast("Switched to Advanced mode to show every tool");
   }
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".ed-nav a[data-tab]")) a.classList.toggle("on", a.dataset.tab === tab);
-  const root = $("#view");
+  const root = studio(tab);
   switch (tab) {
     case "presets": renderPresets(root, arg); break;
     case "rules": if (arg) openLooks(arg); renderLooks(root); break;
@@ -99,6 +99,47 @@ function render(): void {
     case "settings": renderSettings(root); break;
   }
   if (dockOpen) renderOutput($("#dock-body"), 0);
+  if (root !== $("#view") && livePaneOpen(tab)) lookScene();
+}
+
+// ---------- studio: controls beside a live preview ----------
+
+/** Tabs whose controls sit beside the live drop (Eldin: see every change as you make it). */
+const STUDIO = new Set(["presets", "themes", "sounds"]);
+/** Full-width tabs with a mini preview that can be hidden. */
+const STUDIO_WIDE = new Set(["rules", "tiers", "custom", "cosmetic"]);
+const LS_LIVE = "poe2f.editor.livePreview";
+const livePaneOpen = (tab: string) => STUDIO.has(tab) || (STUDIO_WIDE.has(tab) && localStorage.getItem(LS_LIVE) !== "0");
+
+/**
+ * The element a tab renders into. Studio tabs get #view > .studio > [.studio-panel, .studio-live];
+ * the live pane (and its frame) is made once and kept, so the drop never reloads between tabs.
+ */
+function studio(tab: string): HTMLElement {
+  const view = $("#view");
+  if (!STUDIO.has(tab) && !STUDIO_WIDE.has(tab)) {
+    if (view.querySelector(":scope > .studio")) view.replaceChildren();
+    return view;
+  }
+  let box = view.querySelector<HTMLElement>(":scope > .studio");
+  if (!box) {
+    box = h("div", { class: "studio" },
+      h("div", { class: "studio-panel", id: "studio-panel" }),
+      h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview" } },
+        h("div", { class: "live-head" },
+          h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, hold Alt for hidden items." })),
+          h("div", { class: "live-acts" },
+            h("button", { text: "New drop", title: "Roll a new pile of loot", onclick: () => lookScene(true) }),
+            h("button", { class: "live-hide", title: "Hide the preview", "aria-label": "Hide the preview", onclick: () => { localStorage.setItem(LS_LIVE, "0"); render(); } }, icon("close", 16)))),
+        h("div", { class: "live-slot" })),
+      h("button", { class: "live-show", onclick: () => { localStorage.setItem(LS_LIVE, "1"); render(); } }, icon("preview"), h("span", { text: "Show live preview" })));
+    view.replaceChildren(box);
+    box.querySelector(".live-slot")!.append(lookScene());
+  }
+  box.classList.toggle("wide", STUDIO_WIDE.has(tab));
+  box.classList.toggle("live-off", !livePaneOpen(tab));
+  box.dataset.tab = tab;
+  return box.querySelector<HTMLElement>(".studio-panel")!;
 }
 
 // ---------- top bar ----------
@@ -119,8 +160,6 @@ function topBar(): void {
       h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
       (() => { const c = tierChanges(); return c ? h("a", { class: "fcard-news", href: "#tiers", text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }) : null; })(),
       h("div", { class: "fcard-acts" },
-        importMenu("down"),
-        exportMenu("down"),
         h("button", { title: "See the finished .filter file", onclick: () => openDock(0) }, icon("output"), h("span", { text: "Filter Output" })))));
 }
 
