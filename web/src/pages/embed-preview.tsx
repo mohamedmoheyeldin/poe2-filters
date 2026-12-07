@@ -26,9 +26,11 @@ export default function EmbedPreview() {
     };
     window.addEventListener("message", onMsg);
     window.parent.postMessage({ type: "poe2f-ready" }, location.origin);
-    // Tell the host how tall we are, so the frame never scrolls.
-    const ro = new ResizeObserver(() => window.parent.postMessage({ type: "poe2f-height", height: document.documentElement.scrollHeight }, location.origin));
-    ro.observe(document.body);
+    // Tell the host how tall the content is, so the frame never scrolls. Measure <main>, not the
+    // document: the document is at least as tall as the frame, so it could never shrink again.
+    const main = document.querySelector("main");
+    const ro = new ResizeObserver(() => window.parent.postMessage({ type: "poe2f-height", height: Math.ceil((main ?? document.body).getBoundingClientRect().height) }, location.origin));
+    ro.observe(main ?? document.body);
     return () => { window.removeEventListener("message", onMsg); ro.disconnect(); };
   }, []);
   return (
