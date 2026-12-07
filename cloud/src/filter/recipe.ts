@@ -55,8 +55,8 @@ export interface Recipe {
   look?: LookOptions;
   /**
    * Currency, omens, essences, fragments, runes...: "live" re-sorts NeverSink's value tiers by
-   * today's trade prices (prices.ts) when prices are given to applyRecipe; "neversink" keeps his.
-   * Missing = live, for filters with one of our looks.
+   * today's trade prices (prices.ts) when prices are given to applyRecipe ("hardcore": Hardcore's
+   * prices). Missing or "neversink" = NeverSink's own tiers: trade prices are opt-in.
    */
   economy?: "live" | "hardcore" | "neversink";
   /**
@@ -375,6 +375,15 @@ const freeText = (t: string | undefined, title: string): Node[] =>
   t && t.trim() ? parse(`# [PoE2 Filters] ${title}\n${t.replace(/\r\n?/g, "\n").trim()}\n`) : [];
 
 /** NeverSink filter text + recipe -> the custom filter text. */
+/** True when the filter has opted in to trade prices: live tier sorting or price rules. */
+export function usesPrices(r: Pick<Recipe, "economy" | "priceRules">): boolean {
+  return usesLivePrices(r) || !!(r.priceRules && Object.keys(r.priceRules).length);
+}
+/** True when currency tiers are re-sorted by trade prices (economy "live" or "hardcore"). */
+export function usesLivePrices(r: Pick<Recipe, "economy">): boolean {
+  return r.economy === "live" || r.economy === "hardcore";
+}
+
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
@@ -398,7 +407,8 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   // The league's prices, or Hardcore's when the filter asks for them.
   const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
-  const prices = recipe.economy !== "neversink" ? sheet : null;
+  // Trade prices are opt-in (Eldin, 2026-12-07): only "live" or "hardcore" re-sort tiers.
+  const prices = usesLivePrices(recipe) ? sheet : null;
   applyTemplate(parsed, recipe.look);
   const { body, sections, header } = layoutBody(parsed);
   let nodes = body;

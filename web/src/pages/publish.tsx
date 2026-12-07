@@ -276,7 +276,7 @@ function PublishOwn() {
             <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
           </Panel>
         )}
-        {recipe && <PricesNote economy={recipe.economy} prices={prices} after="Publishing builds the file with these prices." />}
+        {recipe && <PricesNote economy={recipe.economy} priceRules={recipe.priceRules} prices={prices} after="Publishing builds the file with these prices." />}
         <Turnstile onToken={setToken} resetSignal={reset} />
         <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" isDisabled={!pub || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>

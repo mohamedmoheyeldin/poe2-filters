@@ -83,7 +83,7 @@ function HoverCard({ text, look, info }: { text: string; look: Style; info: Labe
       {info.rule && <span className={cx("mt-2 block font-medium", look.hide ? "text-error-primary" : "text-primary")}>{info.rule}</span>}
       {info.price && (
         <span className="mt-2 block rounded-md border border-secondary bg-secondary px-2 py-1.5">
-          <span className="block text-xs text-tertiary">Worth today (the price source{info.price.at ? `, ${updatedAgo(info.price.at, Date.now() / 1000)}` : ""})</span>
+          <span className="block text-xs text-tertiary">Worth today{info.price.at ? ` (${updatedAgo(info.price.at, Date.now() / 1000)})` : ""}</span>
           <span className="block font-medium text-primary">{info.price.low ? "about " : ""}{priceWords(info.price.div, info.price.exPerDiv)}</span>
           {info.price.low && <span className="block text-xs text-tertiary">Rarely traded, so this price is rough.</span>}
           {info.price.trend && info.price.trend.length > 2 && <Trend values={info.price.trend} />}

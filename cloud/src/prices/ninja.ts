@@ -302,7 +302,7 @@ export async function queueDailyPriceRebuilds(env: Env, deps: Deps): Promise<num
   const day = String(Math.floor(nowSec(deps) / 86400));
   if ((await getMeta(env, "prices_rebuilt_day")) === day) return 0;
   if (!(await latestPrices(env))) return 0;
-  await env.DB.prepare("UPDATE filters SET base_version = 'prices' WHERE source = 'poe2filters' AND status = 'live' AND (recipe_json NOT LIKE '%\"economy\":\"neversink\"%' OR recipe_json LIKE '%\"priceRules\"%')").run();
+  await env.DB.prepare("UPDATE filters SET base_version = 'prices' WHERE source = 'poe2filters' AND status = 'live' AND (recipe_json LIKE '%\"economy\":\"live\"%' OR recipe_json LIKE '%\"economy\":\"hardcore\"%' OR recipe_json LIKE '%\"priceRules\"%')").run();
   const rows = await env.DB.prepare("SELECT id FROM filters WHERE source = 'poe2filters' AND status = 'live' AND base_version = 'prices'").all<{ id: string }>();
   for (let i = 0; i < rows.results.length; i += 100) {
     await env.SYNC_QUEUE.sendBatch(rows.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));

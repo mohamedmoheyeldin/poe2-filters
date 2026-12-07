@@ -1162,6 +1162,7 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .sec-title h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 .ed .sec-title p { margin-inline: auto; max-width: 48rem; }
 .ed .ed-title .ed-right .fcard { width: 100%; }
+body.mode-simple .ed .adv-only { display: none; }
 
 /* Dropdown menus: always a solid panel above the page (the hero's menus open over the tab bar). */
 .ed .ed-hero { position: relative; z-index: 5; } /* above the tab bar, below the sticky site head (40) */
