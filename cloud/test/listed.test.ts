@@ -59,7 +59,7 @@ describe("filters the site lists itself", () => {
     const list = await j(await request(w, "/api/filters?source=poe2filters"));
     expect(list.items.length).toBeGreaterThan(0);
     expect(list.items[0]).toMatchObject({ source: "poe2filters", author: "PoE2 Filters", version: "1.0.0" });
-    const ranger = await j(await request(w, "/api/filters?source=poe2filters&class=Ranger"));
+    const ranger = await j(await request(w, "/api/filters?source=poe2filters&class=Ranger&q=Ranger"));
     expect(ranger.items.some((f: any) => f.name === "Ranger Mapping")).toBe(true);
     // Drawn with the site's own look: our header, our credits, no NeverSink style tags.
     const built = list.items[0];

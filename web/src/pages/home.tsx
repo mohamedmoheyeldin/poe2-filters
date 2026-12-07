@@ -13,10 +13,9 @@ import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
-import { DEFAULT_TEMPLATE, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
+import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 
 /** The site's own looks, then NeverSink's original look to compare. */
-const LOOKS: [string, string][] = [...TEMPLATES.map((t) => [t.id, t.name] as [string, string]), [NEVERSINK_LOOK, "NeverSink's look"]];
 const STAGES: [string, string, number][] = [["campaign", "Campaign", 30], ["maps", "Early maps", 68], ["endgame", "Endgame", 82]];
 
 /** A row of small toggle buttons (one choice). */
@@ -164,7 +163,18 @@ export default function Home() {
           <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">
             <Choice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
             <div className="flex flex-wrap gap-x-8 gap-y-2">
-              <Choice label="Look" value={style} options={LOOKS} onChange={setStyle} />
+              <label className="flex items-center gap-1.5 text-sm text-tertiary">
+                <span className="mr-1">Look</span>
+                <select value={style} onChange={(e) => setStyle(e.target.value)}
+                  className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
+                  {FAMILIES.map((f) => (
+                    <optgroup key={f.id} label={`poe2filters.com: ${f.name}`}>
+                      {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </optgroup>
+                  ))}
+                  <optgroup label="NeverSink's filter"><option value={NEVERSINK_LOOK}>NeverSink's look</option></optgroup>
+                </select>
+              </label>
               <Choice label="Stage" value={stage} options={STAGES.map(([k, n]) => [k, n] as [string, string])} onChange={setStage} />
             </div>
           </div>
