@@ -202,6 +202,14 @@
     "brand-line-strong": {
       "$value": {"colorSpace": "srgb", "components": [0.7882, 0.6275, 0.3451], "alpha": 0.38, "hex": "#c9a058"},
       "$description": "Gold-tinted border of a box on hover."
+    },
+    "panel-line": {
+      "$value": {"colorSpace": "srgb", "components": [0.7882, 0.6275, 0.3451], "alpha": 0.55, "hex": "#c9a058"},
+      "$description": "Gold border of every panel (Eldin: every box looks like the strictness picker)."
+    },
+    "panel-line-strong": {
+      "$value": {"colorSpace": "srgb", "components": [0.7882, 0.6275, 0.3451], "alpha": 0.85, "hex": "#c9a058"},
+      "$description": "Gold border of a panel on hover."
     }
   },
   "status": {

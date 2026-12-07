@@ -10,6 +10,7 @@ import tokenData from "@/generated/tokens.json";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import { NativeSelect } from "@/components/base/select/select-native";
 import { ItemLabel } from "@/components/poe2/item-label";
 import { SourceBadge } from "@/components/poe2/community";
 import { FilterPrintCard } from "@/components/poe2/filter-print-card";
@@ -335,6 +336,20 @@ export default function Design() {
       </Section>
 
       <Section id="components" title="Components" lead="The shared pieces. Build a page from these before making anything new." actions={<Button color="secondary" size="sm" href="/design-system">Open the full workbench</Button>}>
+        <h3 className="font-display text-xl text-primary">The standard section</h3>
+        <p className="max-w-3xl text-md text-tertiary">Every section looks like the guide's strictness picker: a centered heading with its gold rule and lead, then a gold-bordered Panel. Inside it, labeled controls sit in an even grid, the result line is centered and the buttons are centered under it. Section and Panel do this by themselves; a form that needs a straight edge uses <code>align="start"</code>.</p>
+        <Panel tone="brand">
+          <div className="grid gap-4 md:grid-cols-3">
+            <NativeSelect label="Where are you?" value="maps" onChange={() => {}} options={[{ label: "Early maps", value: "maps" }]} />
+            <NativeSelect label="Roughly how much are your items worth?" value="2" onChange={() => {}} options={[{ label: "1 to 5 Divine Orbs", value: "2" }]} />
+            <NativeSelect label="Strictness" value="" onChange={() => {}} options={[{ label: "Recommended: Semi-Strict", value: "" }]} />
+          </div>
+          <p className="mt-4 text-md text-secondary">Start with <b className="text-primary">Semi-Strict</b>. The result of the controls, in one centered line.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button size="md">The one main action</Button>
+            <Button size="md" color="secondary">Another way</Button>
+          </div>
+        </Panel>
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="Buttons: one gilded primary per view">
             <div className="flex flex-wrap items-center gap-3">
@@ -354,7 +369,7 @@ export default function Design() {
             </div>
           </Panel>
           <Panel title="Panel: a forged plate" tone="brand">
-            <p className="text-md text-secondary">12px corners, a gold-tinted 1px border, lit slightly from above with a soft drop. A tone (brand, warning, error) only for notices; boxes that are links lift on hover.</p>
+            <p className="text-md text-secondary">12px corners, a gold 1px border, lit slightly from above with a soft drop. A tone (brand, warning, error) only for notices; boxes that are links lift on hover.</p>
           </Panel>
           <Disclosure title="Disclosure: a question that opens">
             <p>Same box as a Panel, for FAQs and details most players don't need.</p>
