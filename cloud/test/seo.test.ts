@@ -53,4 +53,21 @@ describe("search and sharing", () => {
     expect(await pageMeta(w.env, "/f/does-not-exist")).toBeNull();
     expect((await pageMeta(w.env, "/admin"))!.noindex).toBe(true);
   });
+
+  it("missing pages are real 404s with their own title and no index", async () => {
+    const w = await world();
+    const html = { headers: { accept: "text/html" } };
+    for (const path of ["/no-such-page", "/f/does-not-exist", "/p/pub_aaaaaaaaaa"]) {
+      const res = await request(w, path, html);
+      expect(res.status, path).toBe(404);
+      const body = await res.text();
+      if (body.includes("<head>")) {
+        expect(body).toContain("<title>Page not found - PoE2 Filters</title>");
+        expect(body).toContain('<meta name="robots" content="noindex">');
+        expect(body).not.toContain('rel="canonical"');
+      }
+    }
+    const { pageMeta } = await import("../src/seo");
+    expect((await pageMeta(w.env, "/publish"))!.title).toBe("Publish a filter - PoE2 Filters");
+  });
 });

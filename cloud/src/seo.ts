@@ -74,6 +74,24 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
 /** Pages that work but shouldn't show up in search. */
 const PRIVATE = /^\/(admin|publisher|publish|embed\/|design|design-system|beta|dashboard)(\/|$|\.html$)/;
 
+/** Browser-tab titles for those pages (they stay out of search). */
+const PRIVATE_TITLES: Record<string, string> = {
+  "/publish": `Publish a filter - ${SITE_NAME}`,
+  "/publisher": `Your publisher profile - ${SITE_NAME}`,
+  "/admin": `Admin - ${SITE_NAME}`,
+  "/design": `Design - ${SITE_NAME}`,
+  "/design-system": `Design system - ${SITE_NAME}`,
+  "/beta": `Private beta - ${SITE_NAME}`,
+};
+
+/** The site's "Page not found" (unknown addresses, and filters or creators that don't exist). */
+export const NOT_FOUND_META: PageMeta = {
+  title: `Page not found - ${SITE_NAME}`,
+  description: "This page doesn't exist. Find a Path of Exile 2 loot filter on PoE2 Filters instead.",
+  canonical: "/",
+  noindex: true,
+};
+
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();
   return t.length <= n ? t : t.slice(0, n - 1).replace(/\s\S*$/, "") + "…";
@@ -96,7 +114,7 @@ export async function pageMeta(env: Env, path: string): Promise<PageMeta | null>
     if (p === "/guide") meta.jsonLd = [faqLd()];
     return meta;
   }
-  if (PRIVATE.test(p)) return { title: SITE_NAME, description: DEFAULT_DESC, canonical: p, noindex: true };
+  if (PRIVATE.test(p)) return { title: PRIVATE_TITLES[p] ?? SITE_NAME, description: DEFAULT_DESC, canonical: p, noindex: true };
   const f = /^\/f\/([^/]+)$/.exec(p);
   if (f) return filterMeta(env, decodeURIComponent(f[1]));
   const pub = /^\/p\/(pub_[a-z0-9]{10})$/.exec(p);
@@ -201,6 +219,7 @@ export function headTags(env: Env, meta: PageMeta, reqOrigin?: string): string {
     `<meta name="theme-color" content="#0c0a09">`,
   ];
   if (meta.noindex) tags.push(`<meta name="robots" content="noindex">`);
+  if (meta === NOT_FOUND_META) return tags.filter((t) => !t.includes('rel="canonical"') && !t.includes("og:url")).join("");
   for (const ld of meta.jsonLd ?? []) tags.push(`<script type="application/ld+json">${ldJson(ld)}</script>`);
   return tags.join("");
 }
@@ -208,7 +227,7 @@ export function headTags(env: Env, meta: PageMeta, reqOrigin?: string): string {
 /** Writes the page's title and tags into an HTML response. Other responses pass through. */
 export async function withPageMeta(res: Response, env: Env, path: string, reqOrigin: string): Promise<Response> {
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
-  const meta = await pageMeta(env, path);
+  const meta = res.status === 404 ? NOT_FOUND_META : await pageMeta(env, path);
   if (!meta) return res;
   return new HTMLRewriter()
     .on("head > title", { element: (el) => void el.setInnerContent(meta.title) })

@@ -9,8 +9,8 @@ Each one is set by you with a command that reads the value from a file or prompt
 |---|---|---|---|
 | `TAURI_SIGNING_PRIVATE_KEY` | GitHub repo secret | Signing app updates (v0.2.0+) | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | GitHub repo secret | Same | **To do** |
-| `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Later (after `wrangler login` / account setup) |
-| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same | Later |
+| `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Set (2026-12-07) |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same | Set (2026-12-07) |
 | `TOKEN_KEY_V1` | Worker secret | Encrypting GGG tokens at rest | Set |
 | `SESSION_PEPPER` | Worker secret | Hashing session/device tokens, tester passes | Set |
 | `GITHUB_TOKEN` | Worker secret | Required: GitHub refuses anonymous requests from Cloudflare | Set (renew yearly) |

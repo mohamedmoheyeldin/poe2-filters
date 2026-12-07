@@ -5,7 +5,7 @@ import { TierListBoard, type FilterCardData } from "@/components/poe2/community"
 import { Button } from "@/components/base/buttons/button";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
-import { Tab, TabList, Tabs } from "@/components/application/tabs/tabs";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/application/tabs/tabs";
 import { api, filterHref } from "@/lib/api";
 
 export default function Charts() {
@@ -44,17 +44,15 @@ export default function Charts() {
           last
           title={tab === "class" ? "By class" : "By purpose"}
           lead={tab === "class" ? "The best filters made for each class." : "The best filters for each way of playing."}
-          actions={
-            <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as "class" | "purpose")}>
-              <TabList type="button-border" items={[{ id: "class", label: "By class" }, { id: "purpose", label: "By purpose" }]}>{(t) => <Tab {...t} />}</TabList>
-            </Tabs>
-          }
         >
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <Tabs className="items-center gap-4" selectedKey={tab} onSelectionChange={(k) => setTab(k as "class" | "purpose")}>
+            <TabList type="button-border" className="flex-wrap justify-center" items={[{ id: "class", label: "By class" }, { id: "purpose", label: "By purpose" }]}>{(t) => <Tab {...t} />}</TabList>
+          <TabPanel id={tab} className="grid w-full gap-4 md:grid-cols-2 xl:grid-cols-3">
             {tab === "class"
               ? CLASS_NAMES.map((k) => <TierListBoard key={k} title={k} items={c[`class:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)
               : Object.entries(PURPOSES).map(([k, l]) => <TierListBoard key={k} title={l} items={c[`purpose:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)}
-          </div>
+          </TabPanel>
+          </Tabs>
           {data.updatedAt && <p className="text-center text-sm text-tertiary">Last updated {new Date(data.updatedAt * 1000).toLocaleString()}.</p>}
         </Section>
       )}
