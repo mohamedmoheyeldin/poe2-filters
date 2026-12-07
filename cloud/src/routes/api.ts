@@ -1,3 +1,4 @@
+import { handleAdmin } from "../admin/routes";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
@@ -48,6 +49,8 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
     return detail(env, one[1], await authenticate(req, env, deps));
   }
+
+  if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, url, env, deps);
 
   const auth = await authenticate(req, env, deps);
   if (!auth) return apiError(401, "unauthorized", "Not signed in");

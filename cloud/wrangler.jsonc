@@ -70,6 +70,8 @@
     "TOKEN_KEY_CURRENT": "1",
     // Private beta: only testers listed in the BETA_TESTERS secret get in. "off" opens the site.
     "BETA_GATE": "on",
+    // Testers (by name from BETA_TESTERS) who may open /admin. They still need their tester code.
+    "ADMIN_TESTERS": "eldin",
     // Demo mode: practice sign-in + simulated GGG API, so the whole flow can be tried until
     // GGG approves the app. Turn OFF (and set GGG_CLIENT_ID + the GGG_CLIENT_SECRET secret)
     // to switch to the real Path of Exile sign-in.

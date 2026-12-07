@@ -1,3 +1,4 @@
+import { importDueSources, sourcePaused } from "../admin/sources";
 /**
  * Cron work (spec §6.1, §6.3):
  *   every 30 min -> check NeverSink for a release; if one is stored, queue the users it affects
@@ -21,10 +22,14 @@ export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<
   else await releaseCheck(env, deps);
 }
 
-export async function releaseCheck(env: Env, deps: Deps): Promise<number> {
+export async function releaseCheck(env: Env, deps: Deps, force = false): Promise<number> {
   // Community charts: cheap D1 queries, refreshed every run (about every 30 minutes).
   await rebuildCharts(env, deps).catch((e) => log("charts_failed", { error: String(e) }));
+  // Other filter sources added in the admin panel (each on its own interval).
+  await importDueSources(env, deps).catch((e) => log("sources_failed", { error: String(e) }));
+  if (!force && (await sourcePaused(env, "neversink"))) return 0;
   const sha = await checkForRelease(env, deps);
+  if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});
   if (!sha) await ensureChanges(env, await latestCatalog(env));
   if (!sha) return 0;
   await enqueueRebases(env);
@@ -61,6 +66,9 @@ export async function sendAll(env: Env, accounts: string[], reason: SyncReason):
 
 export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
   const now = nowSec(deps);
+
+  // Admin panel import history: keep 90 days.
+  await env.DB.prepare("DELETE FROM source_imports WHERE at < ?").bind(now - 90 * DAY).run().catch(() => {});
 
   // Sign-in expiry (90 days, not extendable): warn a week ahead, then require reconnect.
   await env.DB.prepare(

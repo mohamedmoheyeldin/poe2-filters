@@ -40,6 +40,8 @@ export interface Env {
   RELEASE_FILES_PER_RUN?: string;
   /** Private beta testers: "name:<sha256 of code>,..." (made by `npm run tester-code`). */
   BETA_TESTERS?: string;
+  /** Testers (names from BETA_TESTERS) who may use the admin panel: "name1,name2". */
+  ADMIN_TESTERS?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */

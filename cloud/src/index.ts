@@ -19,7 +19,8 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
   if (alias) return withSecurityHeaders(alias);
   let res: Response;
   try {
-    const gate = betaOn(env) ? await betaGate(req, env, path) : null;
+    // /beta also works with the gate off: admins unlock the admin panel with their tester code there.
+    const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
@@ -62,7 +63,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|design-system|filters|charts|about|publish|admin|f\/[^/]+)\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
@@ -83,7 +84,7 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
   if (OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p))) return null;
 
   if (path === "/beta" || path === "/api/beta") {
-    if (req.method === "GET" && path === "/beta") return gatePage(false, 200);
+    if (req.method === "GET" && path === "/beta") return gatePage(false, 200, url.searchParams.get("next"));
     if (req.method !== "POST") return apiError(405, "method", "Method not allowed");
     // Strict limit on code attempts (a few per minute per IP), on top of the codes being unguessable.
     if (!(await env.BETA_LIMITER.limit({ key: `beta:${clientIp(req)}` })).success) {
@@ -108,10 +109,11 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
     const hit = await passForCode(env, String(form?.get("code") ?? "").slice(0, 200));
     if (!hit) {
       log("beta_wrong_code", { via: "web" });
-      return gatePage(true, 403);
+      return gatePage(true, 403, String(form?.get("next") ?? ""));
     }
     log("beta_unlock", { tester: hit.name, via: "web" });
-    return new Response(null, { status: 303, headers: { location: "/dashboard", "set-cookie": betaCookie(hit.pass) } });
+    const next = form?.get("next") === "/admin" ? "/admin" : "/dashboard";
+    return new Response(null, { status: 303, headers: { location: next, "set-cookie": betaCookie(hit.pass) } });
   }
 
   const pass = passFromRequest(req, url);
