@@ -22,6 +22,8 @@ export default defineConfig(async () => {
             PUBLIC_ORIGIN: "https://poe2fu.test",
             // Most tests exercise the open service; test/beta.test.ts turns the gate on.
             BETA_GATE: "off",
+            // Tests exercise the real GGG path against the mock; test/demo.test.ts turns demo mode on.
+            GGG_DEMO: "off",
           },
         },
       }),

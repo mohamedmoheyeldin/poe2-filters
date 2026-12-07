@@ -35,7 +35,7 @@ async function demoSignIn(w: World, name = "DemoExile", decision = "allow") {
   return request(w, back.pathname + back.search);
 }
 
-describe("demo mode (staging): full flow against the simulated GGG", () => {
+describe("demo mode: full flow against the simulated GGG", () => {
   it("sign in, pick filters, sync, see them on the practice account; a new release updates by ID", async () => {
     const w = await demoWorld();
     await release(w, "a1a1a1", "1.0.0");

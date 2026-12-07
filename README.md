@@ -132,8 +132,7 @@ the per-system folder detection is in `src-tauri/src/paths.rs`, and the cloud sy
 
 **Cloud service address:** `https://poe2filters.com` is built in. To point a build at another
 service, set `POE2FU_CLOUD_ORIGIN` when building (or as a repo variable for the release workflow).
-Setting it when *running* the app works too, e.g. `https://staging.poe2filters.com` or
-`http://localhost:8787` for a local `npm run dev`.
+Setting it when *running* the app works too, e.g. `http://localhost:8787` for a local `npm run dev`.
 The app contains no GGG client ID or secret; a test and the release workflow check that.
 
 ## Releasing

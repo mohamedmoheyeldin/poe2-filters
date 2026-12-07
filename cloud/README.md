@@ -10,7 +10,7 @@ Design and rules: [../docs/CLOUD_SYNC_SPEC.md](../docs/CLOUD_SYNC_SPEC.md). Secr
 
 | Path | What |
 |---|---|
-| `wrangler.jsonc` | Worker config: assets, D1, R2, queue + DLQ, crons, rate limiter, `staging` env |
+| `wrangler.jsonc` | Worker config: assets, D1, R2, queue + DLQ, crons, rate limiters |
 | `migrations/` | D1 schema |
 | `public/` | Website: landing, dashboard, privacy, terms (plain HTML/CSS/JS, no build step) |
 | `src/index.ts` | fetch / scheduled / queue entry points, security headers |
@@ -37,42 +37,35 @@ Local secrets go in `cloud/.dev.vars` (git-ignored), e.g. `TOKEN_KEY_V1=...`, `S
 The test setup uses `@cloudflare/vitest-plugin` (the successor of `@cloudflare/vitest-pool-workers`).
 All outbound HTTP goes through `deps.fetch`, so tests run against the mocks with a fake clock.
 
-## First deploy (staging)
+## Deploy
 
-Needs a Cloudflare account and `npx wrangler login` (once, on your PC).
+Everything lives on one site, **https://poe2filters.com** (Cloudflare account "GamzoTop"):
+D1 `poe2fu-db`, R2 `poe2fu-filters`, queues `poe2fu-sync` + `poe2fu-sync-dlq`.
 
-1. Create the resources:
-   ```sh
-   cd cloud
-   npx wrangler d1 create poe2fu-db-staging
-   npx wrangler r2 bucket create poe2fu-filters-staging
-   npx wrangler queues create poe2fu-sync-staging
-   npx wrangler queues create poe2fu-sync-staging-dlq
-   ```
-2. Put the `database_id` printed by `d1 create` into `wrangler.jsonc` → `env.staging.d1_databases[0].database_id`.
-3. Set the secrets (`TOKEN_KEY_V1`, `SESSION_PEPPER`, `GITHUB_TOKEN`, and `BETA_TESTERS` for the private beta), see [docs/SECRETS.md](../docs/SECRETS.md) §2.
-4. Deploy: `npm run deploy:staging` (applies the migrations, then deploys).
-5. Check `https://staging.poe2filters.com/api/health`.
-   Within 30 minutes the release cron stores NeverSink's current filters and `latest_sha` shows up there.
+- **Automatic:** every push to `main` that touches `cloud/` runs the tests and, if they pass,
+  applies the D1 migrations and deploys (`.github/workflows/cloud.yml`).
+- **By hand:** `npm run deploy` (migrations, then deploy). Needs `npx wrangler login`.
+- Check `https://poe2filters.com/api/health` → `{ ok, latest_sha }`.
 
-Sign-in stays closed ("Cloud sync isn't open yet") until `GGG_CLIENT_ID` (in `vars`) and the
-`GGG_CLIENT_SECRET` secret are set, after GGG approves the application.
-
-Production is the same without `--env staging`, with the `poe2fu-db`, `poe2fu-filters` and `poe2fu-sync` names.
+**Demo mode** (`GGG_DEMO = "on"` in `wrangler.jsonc`, the setting until GGG approves the app):
+"Connect Path of Exile" goes to a clearly labelled practice sign-in, and all GGG calls go to a
+simulated GGG API inside the Worker (`src/demo/ggg.ts`). Everything else is the real code. When
+GGG approves: set `GGG_DEMO` to `"off"`, put the client ID in `GGG_CLIENT_ID`, run
+`npx wrangler secret put GGG_CLIENT_SECRET`, and push.
 
 ## Domains
 
-`poe2filters.com` is the public address (`staging.poe2filters.com` for staging). `www.poe2filters.com`,
+`poe2filters.com` is the public address. `www.poe2filters.com`,
 `poe2filtes.com` and `www.poe2filtes.com` are attached too and redirect to it (`ALIAS_HOSTS`).
 All are `custom_domain` routes in `wrangler.jsonc`, so Cloudflare creates the DNS records and
-certificates on deploy. Register `https://poe2filters.com/oauth/callback` (and the staging one) with GGG.
+certificates on deploy. Register `https://poe2filters.com/oauth/callback` with GGG.
 The desktop app has `https://poe2filters.com` built in.
 
 ## CI
 
-`.github/workflows/cloud.yml`: tests on every push that touches `cloud/`. A push to `main` deploys
-to staging, and a `cloud-v*` tag deploys to production. Deploys are skipped until the repo secrets
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist.
+`.github/workflows/cloud.yml`: tests on every push that touches `cloud/`; on `main` (or a
+`cloud-v*` tag) it then deploys to poe2filters.com. Deploys need the repo secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Operating
 

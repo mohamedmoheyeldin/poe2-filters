@@ -7,7 +7,7 @@
 //
 // The code is printed once: give it to the tester privately. Only its SHA-256 hash is kept,
 // in cloud/.testers.local (git-ignored, one `name:hash` per line), and the whole list is
-// uploaded as the BETA_TESTERS secret to staging and production with wrangler, so nothing
+// uploaded as the BETA_TESTERS secret with wrangler, so nothing
 // has to be copied by hand. 30 random characters from a 32-letter alphabet = 150 bits.
 import { spawnSync } from "node:child_process";
 import { createHash, randomInt } from "node:crypto";
@@ -43,10 +43,9 @@ function upload(map) {
     process.exit(1);
   }
   const value = [...map].map(([n, h]) => `${n}:${h}`).join(",");
-  for (const env of ["staging", ""]) {
-    const label = env || "production";
-    process.stdout.write(`Uploading BETA_TESTERS to ${label}... `);
-    const r = spawnSync("npx", ["wrangler", "secret", "put", "BETA_TESTERS", `--env=${env}`], {
+  {
+    process.stdout.write("Uploading BETA_TESTERS to poe2filters.com... ");
+    const r = spawnSync("npx", ["wrangler", "secret", "put", "BETA_TESTERS"], {
       input: value,
       encoding: "utf8",
       shell: process.platform === "win32",

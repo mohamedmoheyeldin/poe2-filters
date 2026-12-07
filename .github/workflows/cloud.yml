@@ -1,8 +1,7 @@
 name: Cloud
 
-# Tests the cloud Worker on every push that touches it.
-# main          -> tests, then deploy to staging
-# tag cloud-v*  -> tests, then deploy to production
+# Tests the cloud Worker on every push that touches it, then deploys it to
+# https://poe2filters.com (push to main, or a cloud-v* tag). Nothing deploys if a test fails.
 # Deploys are skipped until the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 # exist (see docs/SECRETS.md) and the resource IDs are filled in cloud/wrangler.jsonc.
 on:
@@ -41,13 +40,10 @@ jobs:
     needs: test
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: ${{ startsWith(github.ref, 'refs/tags/cloud-v') && 'production' || 'staging' }}
+    environment: production
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # Production = no --env flag. (An expression can't return '' from `cond && '' || x`:
-      # '' is falsy, so it would fall through to x. Hence the inverted condition.)
-      ENV_FLAG: ${{ !startsWith(github.ref, 'refs/tags/cloud-v') && '--env staging' || '' }}
     steps:
       - name: Check for Cloudflare credentials
         id: creds
@@ -65,7 +61,7 @@ jobs:
         if: steps.creds.outputs.ok == 'true'
       - name: Apply D1 migrations
         if: steps.creds.outputs.ok == 'true'
-        run: npx wrangler d1 migrations apply DB --remote $ENV_FLAG
+        run: npx wrangler d1 migrations apply DB --remote
       - name: Deploy
         if: steps.creds.outputs.ok == 'true'
-        run: npx wrangler deploy $ENV_FLAG
+        run: npx wrangler deploy
