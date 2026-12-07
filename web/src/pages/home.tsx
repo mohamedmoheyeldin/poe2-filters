@@ -14,10 +14,8 @@ import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
-import { DEFAULT_TEMPLATE, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
+import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 
-/** The site's own looks, then NeverSink's original look to compare. */
-const LOOKS: [string, string][] = [...TEMPLATES.map((t) => [t.id, t.name] as [string, string]), [NEVERSINK_LOOK, "NeverSink's look"]];
 
 type RGB = [number, number, number, number];
 const L = (size: number, text: RGB | null, border: RGB | null, bg: RGB | null, extra: Partial<PreviewItem["look"]> = {}): PreviewItem["look"] =>
@@ -145,7 +143,18 @@ export default function Home() {
         lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
         <FilterPreview items={loot} controls={live !== false && <>
           <PreviewChoice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
-          <PreviewChoice label="Look" value={style} options={LOOKS} onChange={setStyle} />
+          <label className="flex items-center gap-1.5 text-sm text-tertiary">
+            <span className="mr-1">Look</span>
+            <select value={style} onChange={(e) => setStyle(e.target.value)}
+              className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
+              {FAMILIES.map((f) => (
+                <optgroup key={f.id} label={`poe2filters.com: ${f.name}`}>
+                  {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </optgroup>
+              ))}
+              <optgroup label="NeverSink's filter"><option value={NEVERSINK_LOOK}>NeverSink's look</option></optgroup>
+            </select>
+          </label>
           <StageChoice value={stage} onChange={setStage} />
         </>} />
       </Section>

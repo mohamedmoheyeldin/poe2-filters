@@ -1,5 +1,5 @@
 /**
- * Presets: where you are in the game (-> NeverSink strictness), NeverSink style, label style
+ * Presets: where you are in the game (-> NeverSink strictness), the filter's look (ours, or NeverSink's styles), label style
  * presets (tiered colours and sizes), and class (hides weapons you can't use while levelling).
  */
 import { parse } from "../../filter/parse";
@@ -17,6 +17,8 @@ import { icon } from "../icons";
 import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
+import { DEFAULT_TEMPLATE, FAMILIES, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank, type TemplateLook } from "../../filter/template";
+import { lookOptions } from "./themes";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -169,31 +171,30 @@ export function renderPresets(root: HTMLElement): void {
     }),
     medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
 
-    anchor("pre-style", sectionTitle("Filter style", "NeverSink's colour themes. Your own changes stay on top of the one you pick.")),
-    (() => {
-      const st = r.base.style;
-      const samples = styleSamples.get(`${level}|${st}`) ?? [];
-      return feature({
-        kicker: "NeverSink's",
-        title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
-        blurb: STYLE_TEXT[st] ?? "NeverSink colour theme",
-        sub: "Pick one below. Your own looks stay on top of it.",
-        art: h("div", { class: "feature-labels" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.95 }))),
-        rings: false,
-      });
-    })(),
-    // Picture cards (design rules): a patch of ground with the style's own top labels, its name, one line.
-    h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } },
-      ...styles.map((st) => {
-        const samples = styleSamples.get(`${level}|${st}`) ?? [];
-        const on = st === r.base.style;
-        const name = STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase();
-        return h("button", { class: `style-pick${on ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(on), "aria-label": name }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
-          h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
-            ...STYLE_SAMPLES.slice(0, 3).map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.7 }))),
-          h("span", { class: "style-name", text: name }),
-          h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
-      })),
+    anchor("pre-style", sectionTitle("Filter style", "poe2filters.com's own looks: colours, label sizes, beams, map icons and sounds, made for this site. NeverSink's styles are further down. Your own changes stay on top of the one you pick.")),
+    styleFeature(level),
+    ...FAMILIES.map((f) => {
+      const looks = TEMPLATES.filter((t) => t.family === f.id);
+      return h("div", { class: "style-family" },
+        h("div", { class: "style-family-head" }, h("h3", { text: f.name }), h("span", { class: "muted", text: f.text })),
+        h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": `${f.name} looks` } }, ...looks.map((t) => lookPick(t))));
+    }),
+    h("div", { class: "style-family neversink-styles" },
+      h("div", { class: "style-family-head" },
+        h("h3", { text: "NeverSink's styles" }),
+        h("span", { class: "muted", text: "NeverSink's own colour themes and sounds, unchanged. Picking one switches the filter to NeverSink's look." })),
+      // Picture cards (design rules): a patch of ground with the style's own top labels, its name, one line.
+      h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "NeverSink's styles" } },
+        ...styles.map((st) => {
+          const samples = styleSamples.get(`${level}|${st}`) ?? [];
+          const on = !isOriginalLook(r.look) && st === r.base.style;
+          const name = STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase();
+          return h("button", { class: `style-pick${on ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(on), "aria-label": `NeverSink's ${name}` }, onclick: () => change((x) => { x.look = { id: NEVERSINK_LOOK }; x.base = { ...x.base, style: st }; }) },
+            h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
+              ...STYLE_SAMPLES.slice(0, 3).map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.7 }))),
+            h("span", { class: "style-name", text: name }),
+            h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
+        }))),
 
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
     h("div", { class: "panel custom-panel" },
@@ -232,6 +233,57 @@ export function renderPresets(root: HTMLElement): void {
   ));
 }
 
+/** The chosen look, large, with its options (sounds, minimal, currency tiers). */
+function styleFeature(level: number): HTMLElement {
+  const r = S.doc.recipe;
+  if (!isOriginalLook(r.look)) {
+    const st = r.base.style;
+    const samples = styleSamples.get(`${level}|${st}`) ?? [];
+    return feature({
+      kicker: "NeverSink's style",
+      title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
+      blurb: STYLE_TEXT[st] ?? "NeverSink colour theme",
+      sub: "NeverSink's own look, unchanged. Pick one of our looks above it any time.",
+      art: h("div", { class: "feature-labels" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.95 }))),
+      rings: false,
+    });
+  }
+  const t = templateById(r.look?.id)!;
+  const fam = FAMILIES.find((f) => f.id === t.family)!;
+  return feature({
+    kicker: `poe2filters.com look · ${fam.name}`,
+    title: t.name,
+    blurb: t.tagline,
+    sub: t.description,
+    art: h("div", { class: "feature-labels" }, ...LOOK_SAMPLES.map(([g, rank, text]) => labelEl(text, { ...lookFor(t, g, rank, r.look), hide: false }, { scale: 0.95 }))),
+    extra: lookOptions(),
+    rings: false,
+  });
+}
+
+/** Sample drops on every look card: the best currency, a good unique, a map, a lesser currency. */
+const LOOK_SAMPLES: [Group, TRank, string][] = [["currency", "S", "Divine Orb"], ["currency", "A", "Exalted Orb"], ["unique", "A", "Unique Belt"], ["map", "B", "Waystone (Tier 15)"]];
+
+function lookPick(t: TemplateLook): HTMLElement {
+  const r = S.doc.recipe;
+  const on = isOriginalLook(r.look) && lookId(r.look) === t.id;
+  return h("button", {
+    class: `style-pick${on ? " on" : ""}`,
+    attrs: { role: "radio", "aria-checked": String(on), "aria-label": t.name },
+    onclick: () => change((x) => {
+      const l: LookOptions = { ...(x.look?.id === NEVERSINK_LOOK ? {} : x.look ?? {}), id: t.id };
+      if (l.id === DEFAULT_TEMPLATE) delete l.id;
+      if (Object.keys(l).length) x.look = l; else delete x.look;
+      // NeverSink's styles only matter for his look: ours start from his plain one.
+      x.base = { ...x.base, style: "NORMAL" };
+    }),
+  },
+    h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
+      ...LOOK_SAMPLES.slice(0, 3).map(([g, rank, text]) => labelEl(text, { ...lookFor(t, g, rank, r.look), hide: false }, { scale: 0.7 }))),
+    h("span", { class: "style-name" }, h("span", { class: "look-swatch" }, ...t.swatch.map((c) => h("i", { style: { background: c } }))), t.name),
+    h("span", { class: "style-text", text: t.tagline }));
+}
+
 const anchor = (id: string, el: HTMLElement) => { el.id = id; return el; };
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -247,7 +299,7 @@ function getStarted(level: number, style: string, prefs: Record<string, string |
   return h("section", { class: "get-started", attrs: { "aria-label": "Get started" } },
     card("presets", "Auto-adjust for your build", build || "Not set", "Your class for the campaign, your weapons for maps.", () => jump("pre-build")),
     card("tiers", "Strictness", STRICT_NAMES[level] + (prefs.ssf ? " · SSF" : ""), "How many items are shown.", () => jump("pre-stage")),
-    card("themes", "Filter style", STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase(), "NeverSink's colour themes.", () => jump("pre-style")),
+    card("themes", "Filter style", isOriginalLook(S.doc.recipe.look) ? templateById(S.doc.recipe.look?.id)!.name : `NeverSink's ${STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase()}`, `${TEMPLATES.length} poe2filters.com looks, or NeverSink's styles.`, () => jump("pre-style")),
     card("rules", "Customize every rule", "", "Show, hide and restyle anything, section by section.", () => { location.hash = "#rules"; }),
     card("filter", "Save your filter", "", "Download it, or save it straight into your game folder.", () => { snapshot("Downloaded"); download(`${S.doc.name}.filter`, S.out.text); }));
 }

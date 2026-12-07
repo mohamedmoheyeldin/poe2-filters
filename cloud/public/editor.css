@@ -735,6 +735,18 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .look-samples { display: flex; flex-wrap: wrap; gap: 4px; }
 .ed .look-opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-2); margin-top: var(--p2-space-3); }
 
+/* Filter style (Presets): our looks grouped by family, then NeverSink's styles as their own group. */
+.ed .style-family { display: flex; flex-direction: column; gap: var(--p2-space-3); margin-top: var(--p2-space-6); }
+.ed .style-family-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--p2-space-1) var(--p2-space-3); }
+.ed .style-family-head h3 { margin: 0; font-family: var(--p2-font-display); font-weight: var(--p2-fw-heading); color: var(--p2-text); }
+.ed .style-family-head .muted { font-size: var(--p2-fs-hint); }
+.ed .neversink-styles { margin-top: var(--p2-space-8); padding-top: var(--p2-space-6); border-top: 1px solid var(--p2-line); }
+.ed .style-name { display: flex; align-items: center; gap: var(--p2-space-2); }
+.ed .style-name .look-swatch i { width: 10px; height: 10px; border-radius: 50%; }
+.ed .look-current { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-3); }
+.ed .look-current > div { flex: 1 1 240px; }
+.ed .cls-feature .look-opts { margin-top: var(--p2-space-4); }
+
 /* Filter Output, v2: the site's section heading with a lead line, one tidy toolbar, and the
    filter text in the site's code colours (tokens --p2-code-*). Dark scrollbars everywhere. */
 .ed, .ed .code { color-scheme: dark; }
