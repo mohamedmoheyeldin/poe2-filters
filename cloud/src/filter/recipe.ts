@@ -7,6 +7,7 @@ import { brandHeader, type FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
+import { houseFormat } from "./house";
 import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
 import { priceMoves, type PriceSheet } from "./prices";
 
@@ -371,7 +372,11 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
   const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices };
-  const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules, true)];
+  const rules = ruleNodes(recipe.rules, true);
+  // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
+  houseFormat(nodes);
+  houseFormat(rules);
+  const top = [...freeText(recipe.top, "Your rules (top)"), ...rules];
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   const out: Node[] = [...originalHeader(info), ...top, ...(top.length ? [{ kind: "raw", text: "" } as Node] : []), ...nodes];
   if (bottom.length) out.push({ kind: "raw", text: "" }, ...bottom);

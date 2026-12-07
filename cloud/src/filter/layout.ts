@@ -196,6 +196,10 @@ export function originalHeader(h: HeaderInfo): Node[] {
     `#  more     ${SITE}/filters`,
     `#  help     ${SITE}/contact`,
     "#",
+    "#  reading  Every rule starts with  # [kind rank] type / tier  e.g.  # [currency A] currency / a",
+    "#           Rank S is the best drop, then A to E; F is hidden. Inside a rule: what it",
+    "#           matches first, then colours, size, map icon, beam and sound.",
+    "#",
     ...(h.sections.length ? ["#  CONTENTS", ...h.sections.map((s) => `#    ${s.num}  ${s.title}`), "#"] : []),
     "",
   ];

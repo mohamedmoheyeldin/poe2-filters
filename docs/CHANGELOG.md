@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: our own rule format in every filter file
+
+- Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colours, size, map icon, beam and sound in a fixed order. The header explains how to read it.
+- Rules stay in the same order and match exactly the same items (conditions are only reordered inside a rule, where order makes no difference). The editor and imports read both our format and NeverSink's. Filters in NeverSink's own look keep his format.
+
 ## 2026-12-07: 25 poe2filters.com looks, first in the editor
 
 - The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. NeverSink's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.

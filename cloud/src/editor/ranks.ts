@@ -3,6 +3,7 @@
  * Cosmetic can show columns S (best) .. E (visible) and F (hidden) for whole pages of lists.
  */
 import { rankOf } from "../filter/template";
+import { HOUSE_HEADER } from "../filter/parse";
 import { USER_HIDDEN_TIER, HIDDEN, itemTiers, type TierInfo } from "../filter/recipe";
 import { S, niceType } from "./state";
 
@@ -63,7 +64,7 @@ export function rankOfTier(t: TierInfo): Rank {
   if (t.tier === USER_HIDDEN_TIER || !b || b.action === "Hide") return "F";
   if (/^[sabcde]$/.test(t.tier)) return t.tier.toUpperCase() as Rank;
   // Our own tag (filters drawn with a poe2filters.com look) or NeverSink's tags.
-  if (/\+rank:[A-F]\b/.test(b.rest)) return rankOf(b) as Rank;
+  if (/\+rank:[A-F]\b/.test(b.rest) || HOUSE_HEADER.exec(b.rest)?.[2]) return rankOf(b) as Rank;
   if (/!apex_stier\b/.test(b.rest)) return "S";
   const m = /%[HD](\d)/.exec(b.rest);
   const n = m ? Number(m[1]) : 0;

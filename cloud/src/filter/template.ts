@@ -18,7 +18,7 @@
  *
  * Pure: no DOM, shared by the Worker, the editor and the website.
  */
-import { findLine, keyword, type Block, type Node } from "./parse";
+import { findLine, HOUSE_HEADER, keyword, type Block, type Node } from "./parse";
 import { applyStyle, type RGBA, type Style } from "./style";
 
 export const NEVERSINK_LOOK = "neversink";
@@ -489,8 +489,8 @@ export const isOriginalLook = (o: LookOptions | undefined) => lookId(o) !== NEVE
 const styleTag = (rest: string) => /!([a-z]+)_([a-z0-9]+)/.exec(rest);
 
 export function groupOf(b: Block): Group {
-  const own = /\+group:([a-z]+)/.exec(b.rest);
-  if (own && own[1] in GROUP_SHAPE) return own[1] as Group;
+  const own = /\+group:([a-z]+)/.exec(b.rest) ?? HOUSE_HEADER.exec(b.rest);
+  if (own?.[1] && own[1] in GROUP_SHAPE) return own[1] as Group;
   const st = styleTag(b.rest);
   const type = (b.type ?? "").toLowerCase();
   if (st?.[1] === "utility" && st[2] === "unknownitem") return "unknown";
@@ -516,8 +516,8 @@ export function groupOf(b: Block): Group {
  * "!apex_stier" is S; otherwise his highlight level ("%D7", "%H8") gives the rank.
  */
 export function rankOf(b: Block): Rank {
-  const own = /\+rank:([SABCDEF])\b/.exec(b.rest);
-  if (own) return own[1] as Rank;
+  const own = /\+rank:([SABCDEF])\b/.exec(b.rest)?.[1] ?? HOUSE_HEADER.exec(b.rest)?.[2];
+  if (own) return own as Rank;
   if (b.action === "Hide") return "F";
   if (b.tier && /^[sabcde]$/.test(b.tier)) return b.tier.toUpperCase() as Rank;
   if (/!apex_stier\b/.test(b.rest)) return "S";
@@ -726,7 +726,7 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
   applyStyle(b, change);
   // Our own tags in place of NeverSink's style and highlight tags. $type/$tier stay: they are how
   // the editor, imports and other tools find a rule again.
-  const comment = b.rest.replace(/\s*%[HD]\d\b/g, "").replace(/\s*![a-z]+_[a-z0-9]+\b/g, "").replace(/\s*\+(rank|group):\S+/g, "");
+  const comment = b.rest.replace(HOUSE_HEADER, () => ` # $type->${b.type ?? ""} $tier->${b.tier ?? ""}`).replace(/\s*%[HD]\d\b/g, "").replace(/\s*![a-z]+_[a-z0-9]+\b/g, "").replace(/\s*\+(rank|group):\S+/g, "");
   b.rest = `${comment.trimEnd()} +rank:${rank} +group:${group}`;
   if (!/#/.test(b.rest)) b.rest = ` #${b.rest}`;
 }
