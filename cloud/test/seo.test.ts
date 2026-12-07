@@ -23,7 +23,7 @@ describe("search and sharing", () => {
     expect(res.headers.get("content-type")).toContain("application/xml");
     const xml = await res.text();
     expect(xml).toContain("<loc>https://poe2fu.test/guide</loc>");
-    expect(xml).toContain("<loc>https://poe2fu.test/prices</loc>");
+    expect(xml).not.toContain("/prices");
     expect(xml).not.toContain("/admin");
     const row = await w.env.DB.prepare("SELECT slug, id FROM filters WHERE status = 'live' LIMIT 1").first<{ slug: string; id: string }>();
     expect(xml).toContain(`/f/${encodeURIComponent(row!.id)}</loc>`);

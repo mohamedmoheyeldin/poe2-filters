@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download01, FolderCheck, GitBranch01 } from "@untitledui/icons";
 import { filterFileName, folderSupported, saveToGameFolder } from "@/lib/game-folder";
+import { PricesNote } from "@/components/poe2/prices-note";
 import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
@@ -161,6 +162,7 @@ export default function FilterPage() {
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
             {saveMsg && <p role="status" className={`text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
+            {!isNeverSink && !!f.recipe && <PricesNote economy={(f.recipe as { economy?: string }).economy} fileText={text} daily={f.source === "poe2filters"} />}
             <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
             <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
           </>
