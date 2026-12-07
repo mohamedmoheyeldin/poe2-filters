@@ -39,7 +39,75 @@ export interface Recipe {
   bottom?: string;
   /** Version, co-author and description for the filter's header (see header.ts). */
   meta?: FilterMeta;
+  /** Global one-click edits (Themes tab). Applied before every other change, so those win. */
+  global?: GlobalEdits;
 }
+
+/** Whole-filter edits, like another tool's "Global One-Click Edits". */
+export interface GlobalEdits {
+  /** Back to the game's defaults: remove these from every rule. */
+  noSizes?: boolean;
+  noBg?: boolean;
+  noBorder?: boolean;
+  noText?: boolean;
+  noSounds?: boolean;
+  noIcons?: boolean;
+  noBeams?: boolean;
+  /** Every shown label at the largest size (45). */
+  maxSize?: boolean;
+  /** Every size moved by this much (-20..20). */
+  sizeShift?: number;
+  /** Squeeze the sizes into [sizeMin..45], keeping their order (e.g. 18-45 becomes 30-45). */
+  sizeMin?: number;
+  /** Background opacity, in percent of what each rule sets (10..100). */
+  bgOpacity?: number;
+}
+
+const GLOBAL_FLAGS = ["noSizes", "noBg", "noBorder", "noText", "noSounds", "noIcons", "noBeams", "maxSize"] as const;
+
+/** Applies the global edits to every rule. */
+export function applyGlobal(nodes: Node[], g: GlobalEdits | undefined): void {
+  if (!g) return;
+  const drop = new Set<string>();
+  if (g.noSizes) drop.add("SetFontSize");
+  if (g.noBg) drop.add("SetBackgroundColor");
+  if (g.noBorder) drop.add("SetBorderColor");
+  if (g.noText) drop.add("SetTextColor");
+  if (g.noSounds) ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSound", "CustomAlertSoundOptional"].forEach((k) => drop.add(k));
+  if (g.noIcons) drop.add("MinimapIcon");
+  if (g.noBeams) drop.add("PlayEffect");
+  const blocks = nodes.filter((n): n is Block => n.kind === "block");
+  const sizes = blocks.map((b) => Number(b.lines[findLine(b, "SetFontSize")]?.split(/\s+/)[1])).filter((v) => Number.isFinite(v) && v > 0);
+  const lo = sizes.length ? Math.min(...sizes) : 18;
+  for (const b of blocks) {
+    if (drop.size) b.lines = b.lines.filter((l) => !drop.has(l.trim().split(/\s+/)[0]));
+    const i = findLine(b, "SetFontSize");
+    if (i >= 0 && !g.noSizes) {
+      let v = Number(b.lines[i].split(/\s+/)[1]);
+      if (Number.isFinite(v)) {
+        if (g.sizeMin && g.sizeMin > lo && lo < 45) v = g.sizeMin + ((v - lo) * (45 - g.sizeMin)) / (45 - lo);
+        if (g.sizeShift) v += Math.max(-20, Math.min(20, g.sizeShift));
+        if (g.maxSize && b.action === "Show") v = 45;
+        b.lines[i] = `SetFontSize ${Math.max(1, Math.min(45, Math.round(v)))}`;
+      }
+    } else if (i < 0 && g.maxSize && b.action === "Show" && !g.noSizes) {
+      applyStyle(b, { size: 45 });
+    }
+    if (g.bgOpacity !== undefined && g.bgOpacity < 100 && !g.noBg) {
+      const j = findLine(b, "SetBackgroundColor");
+      if (j >= 0) {
+        const t = b.lines[j].trim().split(/\s+/);
+        const a = t[4] !== undefined ? Number(t[4]) : 255;
+        const pct = Math.max(10, Math.min(100, g.bgOpacity));
+        b.lines[j] = `SetBackgroundColor ${t[1]} ${t[2]} ${t[3]} ${Math.round((a * pct) / 100)}`;
+      }
+    }
+  }
+}
+
+/** True when the global edits change anything. */
+export const hasGlobal = (g: GlobalEdits | undefined) =>
+  !!g && (GLOBAL_FLAGS.some((k) => g[k]) || !!g.sizeShift || !!g.sizeMin || (g.bgOpacity !== undefined && g.bgOpacity < 100));
 
 export const HIDDEN = "hidden";
 export const USER_HIDDEN_TIER = "poe2filters_hidden";
@@ -243,6 +311,7 @@ const freeText = (t: string | undefined, title: string): Node[] =>
 export function applyRecipe(base: string, recipe: Recipe, name?: string): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
   let nodes = parse(base);
+  applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
@@ -288,6 +357,14 @@ export function recipeProblem(r: unknown): string | null {
     if (!Array.isArray(rule.conds) || rule.conds.some((c) => typeof c !== "string")) return "Bad custom rule conditions";
   }
   for (const k of ["top", "bottom"] as const) if (x[k] !== undefined && typeof x[k] !== "string") return `${k} must be text`;
+  if (x.global !== undefined) {
+    if (!x.global || typeof x.global !== "object") return "Bad global edits";
+    for (const [k, v] of Object.entries(x.global)) {
+      if ((GLOBAL_FLAGS as readonly string[]).includes(k)) { if (typeof v !== "boolean") return `Global edit ${k} must be on or off`; }
+      else if (k === "sizeShift" || k === "sizeMin" || k === "bgOpacity") { if (typeof v !== "number" || !Number.isFinite(v)) return `Global edit ${k} must be a number`; }
+      else return `Unknown global edit ${k}`;
+    }
+  }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";
     for (const [k, max] of [["version", 20], ["coauthor", 40], ["description", 200]] as const) {

@@ -8,6 +8,7 @@ import { maybeOnboard } from "./onboarding";
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
+import { renderThemes } from "./views/themes";
 import { checkFollowUpdate, openFork, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
@@ -24,6 +25,7 @@ const LEFT: [string, string, string, string][] = [
   ["tiers", "Tier Lists", "tiers", "t"],
   ["custom", "Custom Rules", "custom", "c"],
   ["cosmetic", "Cosmetic", "cosmetic", "o"],
+  ["themes", "Themes", "themes", "h"],
   ["preview", "Preview", "preview", "v"],
 ];
 const RIGHT: [string, string, string][] = [
@@ -57,6 +59,7 @@ function render(): void {
     case "tiers": if (arg) openTier(arg); renderTiers(root); break;
     case "custom": renderRules(root); break;
     case "cosmetic": renderCosmetic(root); break;
+    case "themes": renderThemes(root); break;
     case "preview": renderPreview(root); break;
     case "changelog": renderChangelog(root); break;
     case "settings": renderSettings(root); break;

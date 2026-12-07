@@ -1,0 +1,106 @@
+/**
+ * Themes: whole-filter changes.
+ *  - Global one-click edits (recipe.global): back to game defaults, sizes, transparency. They're
+ *    applied before every other change, so your own looks still win.
+ *  - Global filter themes: every look the filter uses more than once (e.g. "currency A tier" is
+ *    used by 6 rules). Change it here and every rule with that look changes with it.
+ */
+import type { GlobalEdits } from "../../filter/recipe";
+import type { Style } from "../../filter/style";
+import { clear, h } from "../dom";
+import { labelEl } from "../label";
+import { change, niceTier, niceType, S, setStyles } from "../state";
+import { sectionTitle } from "../ui";
+import { styleControls } from "./looks";
+
+type Flag = "noSizes" | "noBg" | "noBorder" | "noText" | "noSounds" | "noIcons" | "noBeams" | "maxSize";
+
+const REMOVE: [Flag, string, string][] = [
+  ["noSizes", "Remove all sizes", "Every label at the game's default size (32)."],
+  ["noBg", "Remove all background colours", "Labels use the game's default background."],
+  ["noBorder", "Remove all border colours", "No coloured borders."],
+  ["noText", "Remove all text colours", "Names in the game's own rarity colours."],
+  ["noSounds", "Remove all sounds", "No drop sounds (light beams stay)."],
+  ["noIcons", "Remove all map icons", "Nothing on the minimap."],
+  ["noBeams", "Remove all beams", "No light beams."],
+];
+
+let openSig: string | null = null;
+
+function setGlobal(patch: Partial<GlobalEdits>): void {
+  change((r) => {
+    const g: GlobalEdits = { ...(r.global ?? {}), ...patch };
+    for (const k of Object.keys(g) as (keyof GlobalEdits)[]) {
+      const v = g[k];
+      if (v === false || v === undefined || v === 0 || (k === "bgOpacity" && v === 100)) delete g[k];
+    }
+    if (Object.keys(g).length) r.global = g;
+    else delete r.global;
+  });
+}
+
+/** Looks shared by more than one rule: signature -> the rule keys that use it. */
+function themes(): { sig: string; style: Style; keys: string[]; sample: string; names: string[] }[] {
+  const by = new Map<string, { sig: string; style: Style; keys: string[]; sample: string; names: string[] }>();
+  for (const g of S.groups) {
+    for (const t of g.tiers) {
+      if (t.action === "Hide") continue;
+      const s = t.style;
+      if (!s.text && !s.border && !s.bg && !s.effect && !s.icon) continue; // plain labels aren't a theme
+      const { hide: _h, ...look } = s;
+      const sig = JSON.stringify(look);
+      let e = by.get(sig);
+      if (!e) by.set(sig, (e = { sig, style: look, keys: [], sample: t.sample, names: [] }));
+      e.keys.push(`${g.type}|${t.tier}`);
+      const name = /^[a-z]$|^t\d+$/i.test(t.tier) ? `${niceType(g)} ${niceTier(t.tier)}` : niceType(g);
+      if (!e.names.includes(name)) e.names.push(name);
+    }
+  }
+  return [...by.values()].filter((e) => e.keys.length > 1).sort((a, b) => b.keys.length - a.keys.length);
+}
+
+export function renderThemes(root: HTMLElement): void {
+  const g = S.doc.recipe.global ?? {};
+  const flag = (k: Flag) => !!g[k];
+  const row = (title: string, text: string, on: boolean, toggle: () => void, extra?: HTMLElement | null) =>
+    h("div", { class: `oc-row${on ? " on" : ""}` },
+      h("button", { class: on ? "primary" : "", text: on ? "Active" : "Activate", attrs: { "aria-pressed": String(on) }, onclick: toggle }),
+      h("div", { class: "oc-text" }, h("b", { text: title }), h("span", { class: "muted", text: ` ${text}` })),
+      extra ?? null);
+  const num = (value: number, min: number, max: number, step: number, on: (v: number) => void, label: string) =>
+    h("label", { class: "oc-num" }, h("span", { class: "muted", text: label }),
+      h("input", { type: "number", min: String(min), max: String(max), step: String(step), value: String(value), onchange: (e: Event) => on(Number((e.target as HTMLInputElement).value)) }));
+
+  const list = themes();
+  clear(root, h("div", { class: "themes" },
+    sectionTitle("Global one-click edits", "Quick edits for the whole filter. They're applied before your other changes, so your own looks still win. Click again to turn one off."),
+    h("div", { class: "panel oc" },
+      h("h3", { text: "Back to the game's defaults" }),
+      ...REMOVE.map(([k, t, d]) => row(t, d, flag(k), () => setGlobal({ [k]: !flag(k) }))),
+      h("h3", { text: "Label sizes" }),
+      row("Maximize size", "Every shown label at the biggest size (45).", flag("maxSize"), () => setGlobal({ maxSize: !flag("maxSize") })),
+      row("Change all sizes", "Every size moved by the same amount.", !!g.sizeShift, () => setGlobal({ sizeShift: g.sizeShift ? 0 : 4 }),
+        g.sizeShift ? num(g.sizeShift, -20, 20, 1, (v) => setGlobal({ sizeShift: Math.max(-20, Math.min(20, Math.round(v))) }), "By") : null),
+      row("Scale all sizes", "Squeeze the sizes into a smaller range, keeping their order: e.g. 18-45 becomes 30-45, so everything is bigger.", !!g.sizeMin, () => setGlobal({ sizeMin: g.sizeMin ? 0 : 30 }),
+        g.sizeMin ? num(g.sizeMin, 19, 44, 1, (v) => setGlobal({ sizeMin: Math.max(19, Math.min(44, Math.round(v))) }), "Smallest") : null),
+      h("h3", { text: "Transparency" }),
+      row("See-through backgrounds", "Label backgrounds let more of the ground through.", g.bgOpacity !== undefined, () => setGlobal({ bgOpacity: g.bgOpacity !== undefined ? 100 : 70 }),
+        g.bgOpacity !== undefined ? num(g.bgOpacity, 10, 99, 5, (v) => setGlobal({ bgOpacity: Math.max(10, Math.min(99, Math.round(v))) }), "Opacity %") : null)),
+
+    sectionTitle("Global filter themes", "Looks that several rules share. Change one here and every rule using it changes too."),
+    list.length
+      ? h("div", { class: "panel theme-list" }, ...list.map((t) => {
+          const open = openSig === t.sig;
+          return h("div", { class: `theme-row${open ? " open" : ""}` },
+            h("button", { class: "theme-head", attrs: { "aria-expanded": String(open) }, onclick: () => { openSig = open ? null : t.sig; renderThemes(root); } },
+              h("span", { class: "theme-name" }, h("b", { text: t.names.slice(0, 2).join(", ") }), h("span", { class: "muted", text: `${t.names.length > 2 ? ` and ${t.names.length - 2} more groups` : ""} · used by ${t.keys.length} rules` })),
+              labelEl("Example Item", { ...t.style, hide: false }, { scale: 0.8 })),
+            open
+              ? h("div", { class: "theme-body" },
+                  h("p", { class: "muted", text: `Used in: ${t.names.join(", ")}` }),
+                  styleControls(t.style, (p) => { setStyles(t.keys, p); openSig = JSON.stringify({ ...t.style, ...p }); }))
+              : null);
+        }))
+      : h("p", { class: "muted", text: "Loading the filter…" }),
+  ));
+}

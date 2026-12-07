@@ -588,3 +588,31 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .custom-panel { display: flex; flex-direction: column; gap: 12px; }
 .ed .custom-panel .chk-row { margin: 0; }
 .ed .custom-panel .ground.strip { border-radius: 10px; border: 1px solid var(--line); }
+
+/* Rules tab: group header with Reset. */
+.ed .group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ed .group-head h3 { margin: 0; }
+
+/* Themes tab: one-click edits and shared looks. */
+.ed .oc { display: flex; flex-direction: column; gap: 8px; }
+.ed .oc h3 { font-size: 20px; margin: 14px 0 4px; }
+.ed .oc h3:first-child { margin-top: 0; }
+.ed .oc-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.ed .oc-row.on { border-color: var(--brand); background: #241c12; }
+.ed .oc-row > button { min-width: 104px; }
+.ed .oc-text { flex: 1 1 320px; }
+.ed .oc-text b { color: var(--text); font-weight: 600; }
+.ed .oc-num { display: flex; align-items: center; gap: 8px; }
+.ed .oc-num input { width: 84px; }
+.ed .theme-list { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
+.ed .theme-row { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.ed .theme-row.open { border-color: var(--brand); }
+.ed .theme-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; box-shadow: none; padding: 10px 14px; min-height: 52px; text-align: left; }
+.ed .theme-head:hover { background: var(--surface); }
+.ed .theme-name b { color: var(--text); font-weight: 600; }
+.ed .theme-body { padding: 4px 14px 14px; border-top: 1px solid var(--line); }
+
+/* Endgame build chips. */
+.ed .endgame-panel { display: flex; flex-direction: column; gap: 12px; }
+.ed .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed .endgame-panel p { margin: 0; }

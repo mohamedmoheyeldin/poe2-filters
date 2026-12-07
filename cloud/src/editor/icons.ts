@@ -5,6 +5,7 @@ const P: Record<string, string> = {
   tiers: "M3 4h2M3 10h2M3 16h2M8 4h9M8 10h9M8 16h9",
   custom: "M4 16l1-4 9-9 3 3-9 9zM12 5l3 3",
   cosmetic: "M3 3h11v4H3zM14 5h3v5h-8v3M9 13v4",
+  themes: "M10 2a8 8 0 1 0 0 16c1 0 1.5-.8 1.2-1.6-.4-1 .3-2 1.3-2H15a3 3 0 0 0 3-3c0-5-3.6-9.4-8-9.4zM6 9h.01M9 6h.01M13 6.5h.01",
   preview: "M1 10s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM10 7a3 3 0 1 0 .01 0z",
   changelog: "M5 2h10v16l-5-4-5 4z",
   settings: "M10 7a3 3 0 1 0 .01 0zM10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2 2M14.5 14.5l2 2M3.5 16.5l2-2M14.5 5.5l2-2",

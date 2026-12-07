@@ -3,7 +3,7 @@
  * presets (tiered colours and sizes), and class (hides weapons you can't use while levelling).
  */
 import { parse } from "../../filter/parse";
-import type { Recipe } from "../../filter/recipe";
+import type { CustomRule, Recipe } from "../../filter/recipe";
 import { CLASS_WEAPONS } from "../../shared/lists";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
@@ -203,9 +203,61 @@ export function renderPresets(root: HTMLElement): void {
             h("b", { class: "num", text: r.fontShift ? (r.fontShift > 0 ? `+${r.fontShift}` : String(r.fontShift)) : "Default" })))
       : null,
 
-    sectionTitle("Select your class", "While levelling, normal and magic weapons your class can't use are hidden."),
+    sectionTitle("Your campaign class", "While levelling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
     classPicker(prefs.cls as string | undefined),
+
+    sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
+    endgamePicker(prefs),
   ));
+}
+
+/** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */
+export const ENDGAME_GEAR = [...new Set([...Object.values(CLASS_WEAPONS).flat(), "Shields", "Bucklers", "Foci", "Quivers"])].sort();
+
+/**
+ * Endgame build preset (areas 65+), independent from the campaign class preset: rares of the
+ * weapon and off-hand types you use always show, with a gold border; optionally, normal and magic
+ * weapons of the other types are hidden.
+ */
+export function applyEndgameRules(x: Recipe, gear: string[], hideOthers: boolean): void {
+  x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-endgame" && rule.id !== "preset-endgame-hide");
+  if (!gear.length) return;
+  const q = (list: string[]) => list.map((w) => `"${w}"`).join(" ");
+  const added: CustomRule[] = [{
+    id: "preset-endgame", on: true, name: `Endgame: show rare ${gear.join(", ")}`, action: "Show",
+    conds: ["AreaLevel >= 65", "Rarity == Rare", `Class == ${q(gear)}`],
+    style: { border: [232, 194, 122, 255] as RGBA, size: 38 }, cont: false,
+  }];
+  const others = ENDGAME_GEAR.filter((w) => !gear.includes(w));
+  if (hideOthers && others.length) {
+    added.push({
+      id: "preset-endgame-hide", on: true, name: "Endgame: hide normal and magic weapons you don't use", action: "Hide",
+      conds: ["AreaLevel >= 65", "Rarity <= Magic", `Class == ${q(others)}`], style: {}, cont: false,
+    });
+  }
+  x.rules = [...added, ...x.rules];
+}
+
+function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLElement {
+  const gear = String(prefs.endgame ?? "").split(",").filter(Boolean);
+  const hide = !!prefs.endgameHide;
+  const set = (next: string[], hideOthers = hide) => change((x) => {
+    x.prefs = { ...(x.prefs ?? {}) };
+    if (next.length) x.prefs.endgame = next.join(","); else delete x.prefs.endgame;
+    if (hideOthers) x.prefs.endgameHide = true; else delete x.prefs.endgameHide;
+    applyEndgameRules(x, next, hideOthers);
+  });
+  return h("div", { class: "panel endgame-panel" },
+    h("p", { class: "muted", text: "Only affects endgame areas (level 65+). The class above only affects the campaign: use one, both, or neither." }),
+    h("div", { class: "chip-row", attrs: { role: "group", "aria-label": "Weapons and off-hands you use in endgame" } },
+      ...ENDGAME_GEAR.map((w) => {
+        const on = gear.includes(w);
+        return h("button", { class: `chip${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, text: w, onclick: () => set(on ? gear.filter((x) => x !== w) : [...gear, w]) });
+      })),
+    h("div", { class: "chk-row" },
+      check("Hide normal and magic weapons I don't use", hide, (on) => set(gear, on)),
+      gear.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
+    gear.length ? h("p", { class: "muted", text: `Rare ${gear.join(", ")} always show in endgame, with a gold border.` }) : null);
 }
 
 /** One round medallion with a class symbol. */

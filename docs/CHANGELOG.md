@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (more customization)
+- **New Themes tab.** One-click edits for the whole filter: back to the game's default sizes, colours, sounds, map icons or beams; every label at the biggest size; all sizes bigger or smaller; sizes squeezed into a range; see-through backgrounds. Your own looks still win over them.
+- **Global filter themes:** looks shared by many rules (e.g. one used by 33 rules), listed together. Change one and every rule using it changes.
+- **Your endgame build** (Presets): pick the weapons and off-hands you use, and their rares always show in maps with a gold border. Optionally hide normal and magic weapons you don't use. Independent from the campaign class.
+- Rules tab: Reset a whole group at once.
+
 ## 2026-12-07 (look and story)
 - **The home page tells the story** of PoE2 Filters, chapter by chapter, from the first updater to sharing without accounts.
 - **The preview looks more like the game:** loot piles up in tight columns next to your character, with beams falling onto the labels. Switch to stacked rows with the button in the corner. New "Proximity label glow" option; bigger ground tiles under the scene. On the home page, switch NeverSink's strictness, style and game stage.

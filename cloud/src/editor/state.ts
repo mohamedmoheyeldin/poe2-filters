@@ -358,7 +358,8 @@ export function changeCount(r: Recipe): number {
     Object.keys(r.mods ?? {}).length +
     (r.rules ?? []).length +
     (r.top?.trim() ? 1 : 0) +
-    (r.bottom?.trim() ? 1 : 0)
+    (r.bottom?.trim() ? 1 : 0) +
+    Object.keys(r.global ?? {}).length
   );
 }
 

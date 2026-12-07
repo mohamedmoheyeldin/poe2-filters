@@ -125,7 +125,11 @@ export function renderLooks(root: HTMLElement): void {
     groups.length ? null : h("p", { class: "muted", text: "No rules match." }),
     ...groups.map((g) =>
       h("section", { class: "rule-group" },
-        h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` })),
+        h("div", { class: "group-head" },
+          h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` })),
+          changedIn(g)
+            ? h("button", { class: "reset-group", text: "Reset", title: `Put every rule of ${niceType(g)} back to NeverSink's look`, onclick: () => change((r) => { for (const t of g.tiers) delete r.styles?.[`${g.type}|${t.tier}`]; }) })
+            : null),
         ...g.tiers.map((t) => {
           const key = `${g.type}|${t.tier}`;
           const changed = !!S.doc.recipe.styles?.[key];
