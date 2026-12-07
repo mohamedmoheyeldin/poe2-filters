@@ -103,8 +103,26 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
   return gatePage(false, 401);
 }
 
+/**
+ * Secrets piped into `wrangler secret put` (e.g. from Get-Clipboard) can end in a line break,
+ * which makes an HTTP header invalid. Trim the ones used in headers or decoded. SESSION_PEPPER
+ * is left as is: it only has to stay the same, and trimming it would end every session.
+ */
+function tidySecrets(env: Env): Env {
+  const t = (v: string | undefined) => (v === undefined ? v : v.trim());
+  return {
+    ...env,
+    GITHUB_TOKEN: t(env.GITHUB_TOKEN),
+    GGG_CLIENT_ID: t(env.GGG_CLIENT_ID) ?? "",
+    GGG_CLIENT_SECRET: t(env.GGG_CLIENT_SECRET),
+    TOKEN_KEY_V1: t(env.TOKEN_KEY_V1),
+    TOKEN_KEY_V2: t(env.TOKEN_KEY_V2),
+  };
+}
+
 /** Production: real GGG. Demo mode (staging): "GGG" is the simulated API in src/demo/ggg.ts. */
-export function wire(env: Env, deps: Deps = realDeps()): { env: Env; deps: Deps } {
+export function wire(rawEnv: Env, deps: Deps = realDeps()): { env: Env; deps: Deps } {
+  const env = tidySecrets(rawEnv);
   if (!demoOn(env)) return { env, deps };
   const e = demoEnv(env);
   return { env: e, deps: demoDeps(e, deps) };

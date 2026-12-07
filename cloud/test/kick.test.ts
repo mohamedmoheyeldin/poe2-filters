@@ -32,3 +32,16 @@ describe("catalog on a fresh deploy", () => {
     expect(pending).toHaveLength(2);
   });
 });
+
+describe("secrets with a trailing line break (piped from the clipboard)", () => {
+  it("still make valid GitHub requests", async () => {
+    const { wire } = await import("../src/index");
+    const w = await world({ GITHUB_TOKEN: "ghp_test-token\r\n" });
+    const wired = wire(w.env, w.deps);
+    await w.gh.publish("f6f6f6", neverSinkFiles("4.0.0"));
+    const { releaseCheck } = await import("../src/sync/scheduler");
+    await releaseCheck(wired.env, wired.deps);
+    expect(w.gh.calls.every((c) => c.status !== 0)).toBe(true);
+    expect(w.gh.calls.some((c) => c.auth)).toBe(true);
+  });
+});
