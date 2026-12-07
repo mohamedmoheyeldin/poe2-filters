@@ -90,6 +90,8 @@ function ruleCard(rule: CustomRule, idx: number, total: number): HTMLElement {
     h("div", { class: "rule-top" },
       h("label", { class: "tiny" }, h("input", { type: "checkbox", checked: rule.on, onchange: (e: Event) => editRule(rule.id, (x) => { x.on = (e.target as HTMLInputElement).checked; }) }), "On"),
       h("input", { class: "rule-name", value: rule.name, maxLength: 60, placeholder: "Rule name", onchange: (e: Event) => editRule(rule.id, (x) => { x.name = (e.target as HTMLInputElement).value; }) }),
+      h("input", { class: "rule-folder", value: rule.folder ?? "", maxLength: 40, placeholder: "Folder", title: "Put this rule in a folder, e.g. Build, Hide list, Crafting", "aria-label": "Folder", attrs: { list: "dl-folders" },
+        onchange: (e: Event) => editRule(rule.id, (x) => { const v = (e.target as HTMLInputElement).value.trim(); if (v) x.folder = v; else delete x.folder; }) }),
       h("select", { onchange: (e: Event) => editRule(rule.id, (x) => { x.action = (e.target as HTMLSelectElement).value as "Show" | "Hide"; }) },
         h("option", { value: "Show", text: "Show", selected: rule.action === "Show" }), h("option", { value: "Hide", text: "Hide", selected: rule.action === "Hide" })),
       h("button", { text: "↑", title: "Move up (earlier rules win)", disabled: idx === 0, onclick: () => change((r) => { const a = r.rules!; [a[idx - 1], a[idx]] = [a[idx], a[idx - 1]]; }) }),
@@ -127,6 +129,29 @@ function freeText(which: "top" | "bottom", title: string, note: string): HTMLEle
       : text.trim() ? h("p", { class: "ok small", text: "Looks good." }) : null);
 }
 
+/** Which folder the list shows: null = every rule, "" = rules without a folder. */
+let folderFilter: string | null = null;
+const folders = (rules: CustomRule[]) => [...new Set(rules.map((r) => r.folder).filter((f): f is string => !!f))];
+
+/** Folder chips: show one folder's rules, and turn a whole folder on or off. Filter order stays as it is. */
+function folderBar(rules: CustomRule[], rerender: () => void): HTMLElement | null {
+  const list = folders(rules);
+  if (!list.length) return null;
+  if (folderFilter !== null && folderFilter !== "" && !list.includes(folderFilter)) folderFilter = null;
+  const chip = (label: string, value: string | null, n: number) =>
+    h("button", { class: `folder-chip${folderFilter === value ? " on" : ""}`, "aria-pressed": String(folderFilter === value), onclick: () => { folderFilter = value; rerender(); } },
+      h("span", { text: label }), h("small", { text: String(n) }));
+  const loose = rules.filter((r) => !r.folder).length;
+  const inView = folderFilter === null ? null : rules.filter((r) => (r.folder ?? "") === folderFilter);
+  const allOn = inView?.every((r) => r.on);
+  return h("div", { class: "folder-bar", role: "toolbar", "aria-label": "Rule folders" },
+    chip("All rules", null, rules.length),
+    ...list.map((f) => chip(f, f, rules.filter((r) => r.folder === f).length)),
+    loose ? chip("No folder", "", loose) : null,
+    inView?.length ? h("button", { class: "folder-toggle", text: allOn ? "Turn this folder off" : "Turn this folder on",
+      onclick: () => change((r) => { for (const x of r.rules ?? []) if ((x.folder ?? "") === folderFilter) x.on = !allOn; }) }) : null);
+}
+
 export function renderRules(root: HTMLElement): void {
   const rules = S.doc.recipe.rules ?? [];
   const { bases, classes } = lists();
@@ -148,7 +173,9 @@ export function renderRules(root: HTMLElement): void {
     h("div", { class: "row" },
       h("button", { class: "primary", text: "+ Add a rule", onclick: () => change((r) => { (r.rules ??= []).push({ id: newId().slice(0, 10), on: true, name: "My rule", action: "Show", conds: ['BaseType == ""'], style: { size: 45, text: [255, 255, 255, 255], border: [255, 255, 255, 255], bg: [180, 40, 40, 255], effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } }, cont: false }); }) }),
       h("button", { text: "+ Hide something", onclick: () => change((r) => { (r.rules ??= []).push({ id: newId().slice(0, 10), on: true, name: "Hide", action: "Hide", conds: ['BaseType == ""'], style: {}, cont: false }); }) })),
-    ...rules.map((r, i) => ruleCard(r, i, rules.length)),
+    folderBar(rules, () => renderRules(root)),
+    h("datalist", { id: "dl-folders" }, ...folders(rules).map((f) => h("option", { value: f }))),
+    ...rules.map((r, i) => (folderFilter === null || (r.folder ?? "") === folderFilter ? ruleCard(r, i, rules.length) : null)),
     rulePresets(() => renderRules(root)),
     sectionTitle("Free-text rules", "For filter experts: write rules by hand. They're checked line by line; a broken filter won't load in game."),
     h("div", { class: "stack free-text" },
