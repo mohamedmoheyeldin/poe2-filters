@@ -1348,3 +1348,9 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .look-picker { margin: 0 0 var(--p2-space-5); }
 .ed .studio .lp-tools { position: static; padding-top: 0; }
 .ed .studio .lp-list { max-height: min(52vh, 560px); overflow: auto; overscroll-behavior: contain; padding: var(--p2-space-1) var(--p2-space-2) var(--p2-space-1) 0; scrollbar-width: thin; }
+
+/* Panels share the site's gold panel border (PR 55: --p2-panel-border), and step boxes center their buttons. */
+.ed .panel, .ed .explainer, .ed .cls-feature, .ed .studio-live, .ed .sel-row, .ed .fcard { border-color: var(--p2-panel-border); }
+.ed .panel:hover { border-color: var(--p2-panel-border); }
+.ed .cls-feature .feature-controls, .ed .cls-feature .look-opts { border-color: var(--p2-panel-border); }
+.ed .panel > .row:last-child, .ed .panel > .actions:last-child { justify-content: center; }
