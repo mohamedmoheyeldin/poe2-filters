@@ -18,8 +18,7 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 
 - **Classes switch on by themselves.** `cloud/src/shared/lists.ts`: `LAUNCH_1_0` turns true at 00:00 PST on 11 Dec (`LAUNCH_1_0_AT`). From then on the Duelist and Shadow appear in every class picker, on /filters, on the charts and as avatars, and the scheduled job lists their ready-made filters: a campaign and a mapping filter per class, plus an endgame filter per ascendancy. Their medallions and blurbs are in `class-emblems.ts`, and their looks are in `listed.ts` (`CLASS_LOOK`, `ASC_LOOK`).
 - **No filter can break the game.** `recipe.ts fitClasses` only writes a `Class == ...` name that NeverSink's own filter already uses. Until NeverSink ships 1.0 tiers, swords, daggers and traps are left out of every preset and rule, and any rule left with no class is skipped. When his 1.0 release lands, the release job rebuilds every filter and the new classes appear by themselves.
-- **Prices follow the new league by themselves.** `cloud/src/prices/ninja.ts` picks the league the price source lists first. It skips Hardcore, SSF, Ruthless, Standard and the old "Early Access" leagues, and picks the matching Hardcore league for the Hardcore option. When the league changes, last league's prices are dropped at once, and filters keep NeverSink's tiers until the new league has enough trade to pass the sanity checks. the price source is retried every 15 minutes.
-- **Health:** `GET /api/health` shows `prices.league`, `ageMin`, `stale`, `failures` and `error`. The logs say `prices_league_changed`, `prices_league_waiting` and `prices_stale` (level alert).
+- **No trade prices.** Eldin removed the third-party price source (2026-12-07): every filter uses NeverSink's tiers, so nothing price-related changes at launch.
 
 ## Launch-day checklist
 
@@ -27,7 +26,7 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 2. **Weapon class names.** If GGG's names differ from `CLASS_WEAPONS_1_0` in `lists.ts` (for example "Swords" instead of "One Hand Swords" and "Two Hand Swords"), fix them there. Until then those rules only lose the unknown names, so nothing breaks.
 3. **Master-at-Arms.** If it isn't in the game on day one, take it out of `CLASSES_1_0` and put it back when it ships.
 4. **Where maps start.** If Acts 5 and 6 move the first map level away from 65, change `ENDGAME_LEVEL` in `lists.ts`. Every preset and starter description follows it.
-5. **Prices.** Within a few hours of launch, `/api/health` should show `league: "Conquerors of Wraeclast"` and `stale: false`. If the price source names the league differently, nothing needs changing, because the first listed league is used.
+5. **Item pictures.** `GET /api/icons` should still answer. If GGG renames items, the pictures follow within a day (`cloud/src/art/icons.ts`); missing ones fall back to our drawn icons.
 6. **Launch before midnight PST.** If GGG launches early, set `LAUNCH_1_0_AT` to the real time and deploy.
 
 ## Sources
@@ -37,4 +36,3 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 - 
 - 
 - 
-- the price source API: 

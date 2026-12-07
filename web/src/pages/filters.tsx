@@ -1,6 +1,6 @@
 /**
  * /filters: find a filter. A search box with instant results, then a panel of collapsible groups
- * (class and purpose; look and mood; sounds; prices; popularity), active choices as removable
+ * (class and purpose; look and mood; sounds; popularity), active choices as removable
  * chips, a link to share the search and saved searches. Every choice lives in the URL.
  */
 import { useEffect, useMemo, useRef, useState } from "react";

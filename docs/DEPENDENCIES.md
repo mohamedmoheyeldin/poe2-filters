@@ -53,5 +53,5 @@ Every library, data source and asset in use, with its license and why. Versions 
 |---|---|---|
 | Fontin (exljbris) | Free font license, terms to check | Plan wants it for labels; see DECISIONS |
 | RePoE PoE2 fork | Check per fork | game-data package (Phase 2) |
-| the price source PoE2 economy data | Check API terms | Price data, if Mohamed chooses it |
+| GGG public trade data (`/api/trade2/data/static`) | GGG public endpoint | Item picture paths for the website (display only) |
 | Playwright | Apache-2.0 | End-to-end tests, waiting for approval |

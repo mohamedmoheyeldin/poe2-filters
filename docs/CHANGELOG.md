@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: nothing from third-party price sites
+
+- The site no longer uses the price source at all. Trade prices are gone: every filter uses NeverSink's tiers, and the editor has no price section. Saved filters still open and work.
+- Item pictures in hover cards and the editor now come from Grinding Gear Games' own public trade data. Currency, runes, essences, omens, fragments and other stackable items have pictures; uniques and bases use our own drawn icons.
+- The trademark note moved from the About page to the footer.
+
 ## 2026-12-07: campaign checklist page removed
 
 - The Campaign checklist page is gone from the site for now. Its list of rewards is kept in the project's docs (`docs/campaign-rewards.md`).
