@@ -52,7 +52,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  */
 const OPEN = new Set([
   "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
-  "/privacy", "/privacy.html", "/terms", "/terms.html",
+  "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html",
 ]);
 
 /**

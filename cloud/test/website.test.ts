@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { request, world } from "./helpers";
 
-const PAGES = ["/", "/dashboard", "/privacy", "/terms"];
+const PAGES = ["/", "/dashboard", "/privacy", "/terms", "/contact"];
 const NOTICE = "This site is fan-made and not affiliated with Grinding Gear Games in any way.";
 
 describe("website", () => {

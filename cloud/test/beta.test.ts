@@ -46,9 +46,9 @@ describe("private beta gate", () => {
     expect((await request(w, "/site.css")).status).toBe(200);
   });
 
-  it("privacy and terms stay public, with the GGG notice", async () => {
+  it("privacy, terms and contact stay public, with the GGG notice", async () => {
     const w = await world(GATE);
-    for (const p of ["/privacy", "/terms"]) {
+    for (const p of ["/privacy", "/terms", "/contact"]) {
       const res = await request(w, p);
       expect(res.status, p).toBe(200);
       expect((await res.text()).replace(/&#39;/g, "'")).toContain("fan-made and not affiliated with Grinding Gear Games");
