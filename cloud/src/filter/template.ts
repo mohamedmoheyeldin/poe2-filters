@@ -49,13 +49,40 @@ interface GroupLook {
 }
 
 /** Sounds: the alert (1-16) and volume per rank, and which groups sound at rank B. */
-interface Sounds {
+export interface Sounds {
   S: [string, number];
-  A: [string, number];
+  A: [string, number] | null;
   B: [string, number] | null;
-  /** Group-specific A-rank alerts, so currency and uniques can be told apart by ear. */
+  /** Group-specific A-rank (and B-rank) alerts, so currency and uniques can be told apart by ear. */
   byGroup?: Partial<Record<Group, string>>;
 }
+
+/** The game's built-in alert sounds, for pickers. */
+export const ALERT_SOUNDS = Array.from({ length: 16 }, (_, i) => ({ id: String(i + 1), name: `Game alert ${i + 1}` }));
+
+/**
+ * Sound packs: which of the game's built-in alerts each rank (and kind of drop) plays, at what
+ * volume. They work with any look; "none" of them is the look's own sounds.
+ */
+export const SOUND_PACKS: { id: string; name: string; text: string; sounds: Sounds }[] = [
+  { id: "onetone", name: "One Tone", text: "One alert for everything, louder for better drops. The easiest to learn.",
+    sounds: { S: ["6", 300], A: ["6", 210], B: ["6", 130] } },
+  { id: "twotone", name: "Two Tone", text: "A big alert for the very best drops and one softer alert for the rest.",
+    sounds: { S: ["16", 300], A: ["2", 220], B: ["2", 130] } },
+  { id: "bykind", name: "A Sound for Every Kind", text: "Currency, uniques, maps, fragments, gems and more each have their own alert, so you know what dropped before you look.",
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 150], byGroup: { currency: "9", unique: "13", map: "7", fragment: "14", gem: "3", socket: "5", jewel: "8", craft: "10", flask: "12", quest: "4", unknown: "1", gear: "15", gold: "11" } } },
+  { id: "soft", name: "Soft and Low", text: "Gentle alerts at low volume, for long sessions or late nights.",
+    sounds: { S: ["5", 170], A: ["3", 120], B: ["10", 80] } },
+  { id: "stream", name: "Stream Friendly", text: "Clear but not too loud, so alerts never drown out your voice. Nothing below rank A.",
+    sounds: { S: ["16", 220], A: ["9", 170], B: null } },
+  { id: "bigonly", name: "Big Drops Only", text: "Only the very best drops make a sound, at full volume.",
+    sounds: { S: ["16", 300], A: null, B: null } },
+  { id: "everything", name: "Hear Everything", text: "Full-volume alerts down to rank B for every kind of drop.",
+    sounds: { S: ["16", 300], A: ["12", 300], B: ["9", 260] } },
+];
+export const soundPackById = (id: string | undefined) => (id ? SOUND_PACKS.find((p) => p.id === id) : undefined);
+/** Keys allowed in LookOptions.alerts: a rank or a kind of drop. */
+export const ALERT_KEYS = ["S", "A", "B", "currency", "gold", "unique", "map", "fragment", "gem", "socket", "gear", "jewel", "craft", "flask", "quest", "unknown", "misc"] as const;
 
 export interface TemplateLook {
   id: string;
@@ -84,18 +111,21 @@ export interface TemplateLook {
   tags: string[];
   /** Where pickers list it (see FAMILIES). */
   family: Family;
+  /** Credit for a palette the look's colours come from, written in the file's CREDITS. */
+  credit?: string;
 }
 
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
   { id: "signature", name: "Signature", text: "The poe2filters.com house looks." },
+  { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes (red-green and blue-yellow), no-colour Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
+  { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
   { id: "bright", name: "Bright and regal", text: "Light, warm and golden labels that feel like treasure." },
   { id: "vivid", name: "Vivid and neon", text: "Saturated colour for players who want drops to pop." },
   { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colours." },
-  { id: "accessible", name: "Easy to see", text: "Colour-blind-safe palettes, high contrast and big text." },
-  { id: "quiet", name: "Calm and quiet", text: "Fewer beams and sounds, so only great drops interrupt you." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
+  { id: "apps", name: "App and editor themes", text: "Light and dark pairs inspired by the desktop, app and code-editor themes you know." },
 ] as const;
 export type Family = (typeof FAMILIES)[number]["id"];
 
@@ -113,6 +143,7 @@ interface Palette {
   sounds: Sounds; sizes?: TemplateLook["sizes"]; solidTop?: boolean; tint?: number; tags: string[];
   /** Override a group's beam colour name. */
   beams?: Partial<Record<Group, string>>;
+  credit?: string;
 }
 
 const DEFAULT_HUES: Record<Group, RGB> = {
@@ -153,6 +184,7 @@ function fromPalette(p: Palette): TemplateLook {
     ink: [...p.ink, 255], paper: [...p.paper, 255], dark: [...(p.dark ?? p.ink), 255],
     groups, sounds: p.sounds, sizes: p.sizes ?? [45, 42, 39, 36, 33, 30], solidTop: p.solidTop ?? true, tint: p.tint ?? 0.3,
     swatch: [p.ink, p.hues.currency, p.hues.map, p.hues.unique].map(hex), tags: p.tags,
+    ...(p.credit ? { credit: p.credit } : {}),
   };
 }
 
@@ -327,6 +359,277 @@ const MORE_LOOKS: TemplateLook[] = ([
     sounds: { S: ["16", 300], A: ["9", 280], B: ["11", 180], byGroup: { unique: "13", map: "7", fragment: "14" } },
     sizes: [45, 44, 42, 40, 37, 34], tint: 0.4, tags: ["loud", "streaming", "high-contrast"],
   },
+  {
+    id: "whisper", name: "Whisper", family: "quiet",
+    tagline: "Almost silent and nearly colourless: soft grey labels, one soft chime for the very best.",
+    description: "The calmest look we make: see-through grey labels with only a hint of colour, no beams below the top ranks, and a single soft chime for S-rank drops (plus new kinds of items).",
+    ink: [14, 14, 16], paper: [214, 214, 220],
+    hues: { currency: [236, 214, 170], unique: [236, 180, 140], map: [220, 222, 230], gem: [180, 214, 214], fragment: [214, 186, 214], gear: [186, 196, 220], jewel: [200, 190, 226], gold: [222, 210, 170], flask: [190, 214, 190], quest: [196, 226, 196], unknown: [255, 120, 210], craft: [190, 190, 192], misc: [170, 170, 176], socket: [206, 196, 180] },
+    sounds: { S: ["5", 150], A: null, B: null },
+    sizes: [42, 38, 35, 32, 30, 27], solidTop: false, tint: 0.06, tags: ["quiet", "minimal", "calm"],
+  },
+  {
+    id: "clearcalm", name: "Clear Calm", family: "quiet",
+    tagline: "Colour-blind-safe and quiet: Clear Sight's palette, made minimal.",
+    description: "For colour-blind players who also want a calm screen: the Okabe-Ito palette of Clear Sight, every kind of drop with its own map icon shape, see-through labels below the top ranks and soft alerts.",
+    ink: [0, 0, 0], paper: [240, 240, 240], dark: [0, 0, 0],
+    hues: { currency: [240, 228, 66], gold: [240, 228, 66], unique: [230, 159, 0], map: [255, 255, 255], fragment: [204, 121, 167], gem: [86, 180, 233], socket: [86, 180, 233], gear: [0, 114, 178], jewel: [204, 121, 167], craft: [200, 200, 200], flask: [0, 158, 115], quest: [0, 158, 115], unknown: [213, 94, 0], misc: [190, 190, 190] },
+    sounds: { S: ["16", 200], A: ["9", 140], B: null, byGroup: { unique: "13", map: "7", fragment: "14" } },
+    sizes: [45, 42, 39, 36, 33, 31], tint: 0, tags: ["quiet", "minimal", "accessible", "colour-blind"],
+  },
+  // App and editor themes: light and dark pairs, inspired by apps and code themes players know.
+  {
+    id: "studiodark", name: "Studio Glass Dark", family: "apps",
+    tagline: "Clean desktop greys with bright system-style accents.",
+    description: "Crisp, rounded-desktop feel: neutral greys with vivid blue, orange and green accents, like a modern desktop OS.",
+    ink: [30, 30, 30], paper: [245, 245, 247],
+    hues: { currency: [255, 159, 10], unique: [255, 69, 58], map: [229, 229, 234], gem: [100, 210, 255], fragment: [255, 55, 95], gear: [10, 132, 255], jewel: [191, 90, 242], flask: [50, 215, 75], quest: [48, 209, 88], gold: [255, 214, 10], unknown: [255, 45, 146], craft: [174, 174, 178], misc: [152, 152, 157], socket: [172, 142, 104] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "studiolight", name: "Studio Glass Light", family: "apps",
+    tagline: "Clean desktop greys with bright system-style accents.",
+    description: "Crisp, rounded-desktop feel: neutral greys with vivid blue, orange and green accents, like a modern desktop OS.",
+    ink: [245, 245, 247], paper: [29, 29, 31],
+    hues: { currency: [201, 52, 0], unique: [215, 0, 21], map: [58, 58, 60], gem: [0, 113, 164], fragment: [211, 15, 69], gear: [0, 64, 221], jewel: [137, 68, 171], flask: [36, 138, 61], quest: [27, 122, 53], gold: [160, 90, 0], unknown: [194, 0, 111], craft: [110, 110, 115], misc: [110, 110, 115], socket: [127, 101, 69] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "panedark", name: "Pane Dark", family: "apps",
+    tagline: "Flat, airy panels with a cool blue accent.",
+    description: "Flat panels and soft shadows with one cool blue accent, like a modern windowed desktop.",
+    ink: [32, 32, 32], paper: [255, 255, 255],
+    hues: { currency: [76, 194, 255], unique: [255, 154, 60], map: [232, 232, 232], gem: [108, 203, 95], fragment: [227, 0, 140], gear: [96, 205, 255], jewel: [180, 160, 255], flask: [108, 203, 95], quest: [159, 216, 159], gold: [252, 225, 0], unknown: [255, 79, 154], craft: [197, 197, 197], misc: [160, 160, 160], socket: [200, 163, 122] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "panelight", name: "Pane Light", family: "apps",
+    tagline: "Flat, airy panels with a cool blue accent.",
+    description: "Flat panels and soft shadows with one cool blue accent, like a modern windowed desktop.",
+    ink: [243, 243, 243], paper: [26, 26, 26],
+    hues: { currency: [0, 95, 184], unique: [194, 84, 0], map: [64, 64, 64], gem: [15, 123, 15], fragment: [180, 0, 158], gear: [0, 103, 192], jewel: [107, 57, 197], flask: [16, 124, 16], quest: [11, 106, 11], gold: [138, 101, 0], unknown: [195, 0, 82], craft: [92, 92, 92], misc: [97, 97, 97], socket: [122, 90, 58] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "forgeddark", name: "Forged Dark", family: "apps",
+    tagline: "The poe2filters.com website's own bronze and gold.",
+    description: "The look of our own website: dark bronze panels and gilded gold, carried into the game.",
+    ink: [22, 18, 13], paper: [250, 243, 228],
+    hues: { currency: [218, 183, 115], unique: [224, 123, 69], map: [243, 228, 196], gem: [127, 200, 184], fragment: [213, 138, 168], gear: [143, 176, 224], jewel: [180, 154, 216], flask: [156, 200, 136], quest: [168, 219, 160], gold: [232, 207, 154], unknown: [255, 90, 200], craft: [196, 184, 166], misc: [168, 154, 134], socket: [181, 139, 70] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "forgedlight", name: "Forged Light", family: "apps",
+    tagline: "The poe2filters.com website's own bronze and gold.",
+    description: "The look of our own website: dark bronze panels and gilded gold, carried into the game.",
+    ink: [250, 243, 228], paper: [40, 29, 16],
+    hues: { currency: [122, 89, 43], unique: [163, 63, 18], map: [64, 47, 25], gem: [31, 107, 92], fragment: [140, 47, 90], gear: [42, 79, 138], jewel: [90, 61, 138], flask: [63, 107, 42], quest: [47, 95, 40], gold: [122, 90, 16], unknown: [176, 0, 122], craft: [107, 90, 68], misc: [107, 94, 78], socket: [92, 67, 34] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "claydark", name: "Clay Dark", family: "apps",
+    tagline: "Warm terracotta on soft cream or charcoal.",
+    description: "Calm and warm: terracotta and clay accents on soft cream (light) or warm charcoal (dark), easy on the eyes.",
+    ink: [38, 38, 36], paper: [245, 244, 238],
+    hues: { currency: [224, 138, 100], unique: [255, 159, 107], map: [232, 230, 220], gem: [143, 197, 181], fragment: [213, 143, 176], gear: [154, 180, 216], jewel: [184, 163, 214], flask: [167, 197, 143], quest: [181, 212, 160], gold: [226, 194, 122], unknown: [255, 111, 181], craft: [184, 179, 167], misc: [156, 151, 140], socket: [201, 162, 126] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "claylight", name: "Clay Light", family: "apps",
+    tagline: "Warm terracotta on soft cream or charcoal.",
+    description: "Calm and warm: terracotta and clay accents on soft cream (light) or warm charcoal (dark), easy on the eyes.",
+    ink: [245, 244, 238], paper: [31, 30, 29],
+    hues: { currency: [193, 95, 60], unique: [166, 66, 31], map: [61, 61, 58], gem: [47, 107, 94], fragment: [143, 58, 98], gear: [58, 90, 140], jewel: [106, 74, 156], flask: [74, 107, 50], quest: [61, 101, 48], gold: [138, 100, 32], unknown: [184, 34, 110], craft: [107, 104, 96], misc: [110, 107, 99], socket: [122, 82, 54] },
+    sounds: { S: ["13", 300], A: ["4", 230], B: ["8", 130], byGroup: { unique: "11", map: "2", fragment: "5" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "repodark", name: "Repo Dark", family: "apps",
+    tagline: "Code-host blues and greens on deep navy or white.",
+    description: "Inspired by code-hosting dark and light themes: deep navy or crisp white, blue links, green success, orange warnings.",
+    ink: [13, 17, 23], paper: [230, 237, 243],
+    hues: { currency: [240, 136, 62], unique: [255, 123, 114], map: [201, 209, 217], gem: [86, 212, 221], fragment: [247, 120, 186], gear: [88, 166, 255], jewel: [188, 140, 255], flask: [63, 185, 80], quest: [126, 231, 135], gold: [210, 153, 34], unknown: [255, 79, 216], craft: [139, 148, 158], misc: [139, 148, 158], socket: [209, 162, 106] },
+    sounds: { S: ["13", 300], A: ["4", 230], B: ["8", 130], byGroup: { unique: "11", map: "2", fragment: "5" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "repolight", name: "Repo Light", family: "apps",
+    tagline: "Code-host blues and greens on deep navy or white.",
+    description: "Inspired by code-hosting dark and light themes: deep navy or crisp white, blue links, green success, orange warnings.",
+    ink: [255, 255, 255], paper: [31, 35, 40],
+    hues: { currency: [188, 76, 0], unique: [207, 34, 46], map: [66, 74, 83], gem: [27, 124, 131], fragment: [191, 57, 137], gear: [9, 105, 218], jewel: [130, 80, 223], flask: [26, 127, 55], quest: [17, 99, 41], gold: [154, 103, 0], unknown: [191, 0, 138], craft: [89, 99, 110], misc: [110, 119, 129], socket: [125, 78, 0] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "vampiredark", credit: "Colours from the Dracula theme (draculatheme.com, MIT licence).", name: "Vampire Dark", family: "apps",
+    tagline: "Purple, pink and cyan on midnight (Dracula palette, MIT).",
+    description: "Colours from the Dracula theme (MIT licence): midnight purple-grey with pink, purple, cyan and green, or its warm light counterpart.",
+    ink: [40, 42, 54], paper: [248, 248, 242],
+    hues: { currency: [255, 184, 108], unique: [255, 85, 85], map: [248, 248, 242], gem: [139, 233, 253], fragment: [255, 121, 198], gear: [139, 233, 253], jewel: [189, 147, 249], flask: [80, 250, 123], quest: [80, 250, 123], gold: [241, 250, 140], unknown: [255, 121, 198], craft: [156, 160, 184], misc: [98, 114, 164], socket: [214, 164, 108] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "vampirelight", credit: "Colours from the Dracula theme (draculatheme.com, MIT licence).", name: "Vampire Light", family: "apps",
+    tagline: "Purple, pink and cyan on midnight (Dracula palette, MIT).",
+    description: "Colours from the Dracula theme (MIT licence): midnight purple-grey with pink, purple, cyan and green, or its warm light counterpart.",
+    ink: [255, 251, 235], paper: [31, 31, 31],
+    hues: { currency: [163, 77, 20], unique: [203, 58, 42], map: [42, 42, 42], gem: [3, 106, 150], fragment: [163, 20, 77], gear: [3, 106, 150], jewel: [100, 74, 201], flask: [20, 113, 10], quest: [20, 113, 10], gold: [132, 110, 21], unknown: [163, 20, 77], craft: [99, 93, 151], misc: [99, 93, 151], socket: [122, 74, 20] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "metrodark", credit: "Colours from the Tokyo Night theme by enkia (MIT licence).", name: "Neon Metro Dark", family: "apps",
+    tagline: "City-night blues and violets (Tokyo Night palette, MIT).",
+    description: "Colours from the Tokyo Night theme (MIT licence): night-city navy with soft blue, violet and amber, or its pale day version.",
+    ink: [26, 27, 38], paper: [192, 202, 245],
+    hues: { currency: [255, 158, 100], unique: [247, 118, 142], map: [192, 202, 245], gem: [125, 207, 255], fragment: [187, 154, 247], gear: [122, 162, 247], jewel: [187, 154, 247], flask: [158, 206, 106], quest: [115, 218, 202], gold: [224, 175, 104], unknown: [255, 0, 124], craft: [169, 177, 214], misc: [86, 95, 137], socket: [208, 160, 112] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "metrolight", credit: "Colours from the Tokyo Night theme by enkia (MIT licence).", name: "Neon Metro Light", family: "apps",
+    tagline: "City-night blues and violets (Tokyo Night palette, MIT).",
+    description: "Colours from the Tokyo Night theme (MIT licence): night-city navy with soft blue, violet and amber, or its pale day version.",
+    ink: [225, 226, 231], paper: [55, 96, 191],
+    hues: { currency: [177, 92, 0], unique: [245, 42, 101], map: [55, 96, 191], gem: [0, 113, 151], fragment: [152, 84, 241], gear: [46, 125, 233], jewel: [152, 84, 241], flask: [88, 117, 57], quest: [56, 112, 104], gold: [140, 108, 62], unknown: [210, 0, 101], craft: [97, 114, 176], misc: [97, 114, 176], socket: [143, 94, 21] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "wingmandark", name: "Wingman Dark", family: "apps",
+    tagline: "AI-assistant violet and blue gradients.",
+    description: "Inspired by AI coding-assistant themes: deep violet panels with electric purple, blue and pink accents.",
+    ink: [22, 18, 31], paper: [240, 234, 255],
+    hues: { currency: [194, 151, 255], unique: [255, 138, 101], map: [230, 224, 245], gem: [92, 200, 255], fragment: [240, 110, 197], gear: [110, 155, 255], jewel: [163, 113, 247], flask: [94, 212, 160], quest: [126, 224, 176], gold: [245, 199, 106], unknown: [255, 79, 216], craft: [176, 168, 196], misc: [139, 130, 160], socket: [201, 162, 126] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "wingmanlight", name: "Wingman Light", family: "apps",
+    tagline: "AI-assistant violet and blue gradients.",
+    description: "Inspired by AI coding-assistant themes: deep violet panels with electric purple, blue and pink accents.",
+    ink: [246, 243, 255], paper: [28, 21, 48],
+    hues: { currency: [110, 64, 201], unique: [194, 65, 12], map: [45, 37, 64], gem: [9, 105, 218], fragment: [191, 57, 137], gear: [47, 95, 208], jewel: [130, 80, 223], flask: [26, 127, 90], quest: [26, 112, 80], gold: [138, 97, 0], unknown: [176, 0, 138], craft: [94, 86, 112], misc: [94, 86, 112], socket: [122, 82, 54] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "dialoguedark", name: "Dialogue Dark", family: "apps",
+    tagline: "Quiet monochrome with one green accent.",
+    description: "Inspired by chat-assistant apps: calm monochrome greys with a single teal-green accent for the best drops.",
+    ink: [33, 33, 33], paper: [236, 236, 236],
+    hues: { currency: [25, 195, 125], unique: [240, 163, 94], map: [236, 236, 236], gem: [127, 211, 192], fragment: [208, 160, 200], gear: [160, 184, 216], jewel: [192, 176, 224], flask: [143, 209, 143], quest: [168, 224, 168], gold: [232, 208, 128], unknown: [255, 90, 180], craft: [180, 180, 180], misc: [142, 142, 142], socket: [192, 160, 128] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "dialoguelight", name: "Dialogue Light", family: "apps",
+    tagline: "Quiet monochrome with one green accent.",
+    description: "Inspired by chat-assistant apps: calm monochrome greys with a single teal-green accent for the best drops.",
+    ink: [255, 255, 255], paper: [13, 13, 13],
+    hues: { currency: [10, 122, 85], unique: [180, 83, 9], map: [47, 47, 47], gem: [15, 118, 110], fragment: [157, 47, 122], gear: [43, 90, 160], jewel: [91, 63, 160], flask: [47, 122, 47], quest: [37, 107, 37], gold: [122, 95, 0], unknown: [184, 0, 107], craft: [93, 93, 93], misc: [107, 107, 107], socket: [110, 80, 48] },
+    sounds: { S: ["13", 300], A: ["4", 230], B: ["8", 130], byGroup: { unique: "11", map: "2", fragment: "5" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "blueprintdark", name: "Blueprint Dark", family: "apps",
+    tagline: "Design-system blues: dimmed slate or bright paper.",
+    description: "Inspired by open design systems: dimmed slate or bright paper, with precise blue, green, amber and red signals.",
+    ink: [34, 39, 46], paper: [173, 186, 199],
+    hues: { currency: [224, 130, 61], unique: [244, 112, 103], map: [205, 217, 229], gem: [57, 197, 207], fragment: [226, 117, 173], gear: [83, 155, 245], jewel: [176, 131, 240], flask: [87, 171, 90], quest: [107, 196, 109], gold: [198, 144, 38], unknown: [252, 141, 199], craft: [144, 157, 171], misc: [118, 131, 144], socket: [194, 154, 92] },
+    sounds: { S: ["13", 300], A: ["4", 230], B: ["8", 130], byGroup: { unique: "11", map: "2", fragment: "5" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "blueprintlight", name: "Blueprint Light", family: "apps",
+    tagline: "Design-system blues: dimmed slate or bright paper.",
+    description: "Inspired by open design systems: dimmed slate or bright paper, with precise blue, green, amber and red signals.",
+    ink: [246, 248, 250], paper: [36, 41, 47],
+    hues: { currency: [188, 76, 0], unique: [164, 14, 38], map: [50, 56, 63], gem: [27, 124, 131], fragment: [153, 40, 110], gear: [5, 80, 174], jewel: [102, 57, 186], flask: [17, 99, 41], quest: [4, 79, 30], gold: [125, 78, 0], unknown: [191, 57, 137], craft: [87, 96, 106], misc: [110, 119, 129], socket: [111, 74, 29] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "canvasdark", name: "Blank Canvas Dark", family: "apps",
+    tagline: "Modern UI-kit greys with a bold violet brand.",
+    description: "Inspired by modern UI kits: cool greys, a bold violet brand colour, and clear success, warning and error colours.",
+    ink: [16, 24, 40], paper: [249, 250, 251],
+    hues: { currency: [158, 119, 237], unique: [249, 112, 102], map: [234, 236, 240], gem: [54, 191, 250], fragment: [238, 70, 188], gear: [46, 144, 250], jewel: [182, 146, 246], flask: [50, 213, 131], quest: [71, 205, 137], gold: [253, 176, 34], unknown: [255, 79, 216], craft: [152, 162, 179], misc: [102, 112, 133], socket: [208, 160, 112] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "canvaslight", name: "Blank Canvas Light", family: "apps",
+    tagline: "Modern UI-kit greys with a bold violet brand.",
+    description: "Inspired by modern UI kits: cool greys, a bold violet brand colour, and clear success, warning and error colours.",
+    ink: [249, 250, 251], paper: [16, 24, 40],
+    hues: { currency: [105, 65, 198], unique: [180, 35, 24], map: [52, 64, 84], gem: [2, 106, 162], fragment: [193, 21, 116], gear: [23, 92, 211], jewel: [83, 56, 158], flask: [2, 122, 72], quest: [5, 96, 58], gold: [147, 55, 13], unknown: [193, 21, 116], craft: [71, 84, 103], misc: [71, 84, 103], socket: [122, 74, 20] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "sunfadedark", credit: "Colours from the Solarized palette by Ethan Schoonover (MIT licence).", name: "Sunfade Dark", family: "apps",
+    tagline: "Teal-blue or warm cream with precise accents (Solarized palette, MIT).",
+    description: "Colours from the Solarized palette (MIT licence): deep teal-blue or warm cream with its eight precise accents.",
+    ink: [0, 43, 54], paper: [253, 246, 227],
+    hues: { currency: [181, 137, 0], unique: [203, 75, 22], map: [238, 232, 213], gem: [42, 161, 152], fragment: [211, 54, 130], gear: [38, 139, 210], jewel: [108, 113, 196], flask: [133, 153, 0], quest: [133, 153, 0], gold: [181, 137, 0], unknown: [211, 54, 130], craft: [147, 161, 161], misc: [131, 148, 150], socket: [181, 137, 0] },
+    sounds: { S: ["6", 290], A: ["2", 230], B: ["15", 130], byGroup: { unique: "13", map: "12", fragment: "10" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "sunfadelight", credit: "Colours from the Solarized palette by Ethan Schoonover (MIT licence).", name: "Sunfade Light", family: "apps",
+    tagline: "Teal-blue or warm cream with precise accents (Solarized palette, MIT).",
+    description: "Colours from the Solarized palette (MIT licence): deep teal-blue or warm cream with its eight precise accents.",
+    ink: [253, 246, 227], paper: [0, 43, 54],
+    hues: { currency: [138, 101, 0], unique: [177, 58, 12], map: [7, 54, 66], gem: [29, 122, 114], fragment: [176, 42, 108], gear: [31, 111, 168], jewel: [85, 90, 168], flask: [95, 110, 0], quest: [95, 110, 0], gold: [138, 101, 0], unknown: [176, 42, 108], craft: [88, 110, 117], misc: [88, 110, 117], socket: [122, 90, 0] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "polardark", credit: "Colours from the Nord palette by Arctic Ice Studio (MIT licence).", name: "Polar Dark", family: "apps",
+    tagline: "Arctic frost blues and soft aurora colours (Nord palette, MIT).",
+    description: "Colours from the Nord palette (MIT licence): arctic slate or snow white with frost blues and gentle aurora accents.",
+    ink: [46, 52, 64], paper: [236, 239, 244],
+    hues: { currency: [235, 203, 139], unique: [208, 135, 112], map: [229, 233, 240], gem: [143, 188, 187], fragment: [180, 142, 173], gear: [129, 161, 193], jewel: [180, 142, 173], flask: [163, 190, 140], quest: [163, 190, 140], gold: [235, 203, 139], unknown: [255, 111, 181], craft: [216, 222, 233], misc: [76, 86, 106], socket: [192, 160, 128] },
+    sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "polarlight", credit: "Colours from the Nord palette by Arctic Ice Studio (MIT licence).", name: "Polar Light", family: "apps",
+    tagline: "Arctic frost blues and soft aurora colours (Nord palette, MIT).",
+    description: "Colours from the Nord palette (MIT licence): arctic slate or snow white with frost blues and gentle aurora accents.",
+    ink: [236, 239, 244], paper: [46, 52, 64],
+    hues: { currency: [138, 106, 26], unique: [161, 80, 46], map: [59, 66, 82], gem: [62, 122, 120], fragment: [122, 79, 114], gear: [63, 95, 136], jewel: [122, 79, 114], flask: [78, 107, 58], quest: [78, 107, 58], gold: [138, 106, 26], unknown: [168, 48, 110], craft: [76, 86, 106], misc: [76, 86, 106], socket: [110, 80, 48] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
+  {
+    id: "campfiredark", credit: "Colours from the Gruvbox palette by Pavel Pertsev (MIT licence).", name: "Campfire Dark", family: "apps",
+    tagline: "Retro warm browns, oranges and greens (Gruvbox palette, MIT).",
+    description: "Colours from the Gruvbox palette (MIT licence): retro warm browns with orange, yellow, aqua and green, dark or light.",
+    ink: [40, 40, 40], paper: [235, 219, 178],
+    hues: { currency: [250, 189, 47], unique: [254, 128, 25], map: [235, 219, 178], gem: [142, 192, 124], fragment: [211, 134, 155], gear: [131, 165, 152], jewel: [211, 134, 155], flask: [184, 187, 38], quest: [184, 187, 38], gold: [250, 189, 47], unknown: [251, 73, 52], craft: [168, 153, 132], misc: [146, 131, 116], socket: [215, 153, 33] },
+    sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    tint: 0.3, tags: ["app", "dark"],
+  },
+  {
+    id: "campfirelight", credit: "Colours from the Gruvbox palette by Pavel Pertsev (MIT licence).", name: "Campfire Light", family: "apps",
+    tagline: "Retro warm browns, oranges and greens (Gruvbox palette, MIT).",
+    description: "Colours from the Gruvbox palette (MIT licence): retro warm browns with orange, yellow, aqua and green, dark or light.",
+    ink: [251, 241, 199], paper: [60, 56, 54],
+    hues: { currency: [181, 118, 20], unique: [175, 58, 3], map: [60, 56, 54], gem: [66, 123, 88], fragment: [143, 63, 113], gear: [7, 102, 120], jewel: [143, 63, 113], flask: [121, 116, 14], quest: [121, 116, 14], gold: [181, 118, 20], unknown: [157, 0, 6], craft: [124, 111, 100], misc: [124, 111, 100], socket: [138, 90, 0] },
+    sounds: { S: ["13", 300], A: ["4", 230], B: ["8", 130], byGroup: { unique: "11", map: "2", fragment: "5" } },
+    tint: 0.2, tags: ["app", "light"],
+  },
 ] satisfies Palette[]).map(fromPalette);
 
 export const TEMPLATES: TemplateLook[] = [
@@ -477,6 +780,14 @@ export interface LookOptions {
   sounds?: "quiet" | "normal" | "loud";
   /** Beams only on S and A, no backgrounds below C. */
   minimal?: boolean;
+  /** A sound pack (SOUND_PACKS) in place of the look's own sounds. */
+  pack?: string;
+  /**
+   * The player's own alert picks, on top of the pack: by kind of drop ("currency") or by rank
+   * ("S", "A", "B"); "1".."16" or "none". A kind beats a rank. (Turning every sound off is
+   * recipe.global.noSounds; a single rule's sound is recipe.styles.)
+   */
+  alerts?: Partial<Record<(typeof ALERT_KEYS)[number], string>>;
 }
 
 export const lookId = (o: LookOptions | undefined) => (o?.id === NEVERSINK_LOOK ? NEVERSINK_LOOK : templateById(o?.id)?.id ?? DEFAULT_TEMPLATE);
@@ -568,6 +879,12 @@ const readable = (c: RGBA, t?: TemplateLook): RGBA => {
   return x;
 };
 
+/** What a rule of this kind and rank plays with these options, for previews (null: silent). */
+export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank): { id: string; vol: number } | null {
+  const t = templateById(opts?.id === NEVERSINK_LOOK ? undefined : opts?.id)!;
+  return lookFor(t, group, rank, opts ?? {}).sound ?? null;
+}
+
 /** The full look the template gives a (group, rank). Hidden rules get a small muted label (seen with "show hidden"). */
 export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions = {}): Style {
   const s = rawLook(t, group, rank, opts);
@@ -608,11 +925,16 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
   // Warhorn is at full volume unless the player picks other sounds.
   const loud = opts.sounds === "loud" || (!opts.sounds && t.tags.includes("max-volume"));
   const minimal = !!opts.minimal || t.tags.includes("minimal");
+  const table = soundPackById(opts.pack)?.sounds ?? t.sounds;
+  const picked = (r: "S" | "A" | "B") => opts.alerts?.[group] ?? opts.alerts?.[r];
   const sound = (r: "S" | "A" | "B") => {
-    const s = r === "S" ? t.sounds.S : r === "A" ? t.sounds.A : t.sounds.B;
-    if (!s) return null;
-    const id = r === "A" ? t.sounds.byGroup?.[group] ?? s[0] : s[0];
-    return { id, vol: loud ? 300 : quiet ? Math.round(s[1] * 0.6) : s[1] };
+    const s = table[r];
+    const pick = picked(r);
+    if (pick === "none") return null;
+    const vol = s?.[1] ?? (r === "S" ? 300 : r === "A" ? 220 : 140);
+    const id = pick ?? (s ? (r !== "S" ? table.byGroup?.[group] ?? s[0] : s[0]) : null);
+    if (!id) return null;
+    return { id, vol: loud ? 300 : quiet ? Math.round(vol * 0.6) : vol };
   };
   switch (rank) {
     case "S":
@@ -634,7 +956,7 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
         effect: { color: gl.beam, temp: minimal },
         icon: { size: 0, color: gl.beam, shape },
         // Unknown items always alert, even in quiet mode: nobody should miss a new kind of drop.
-        sound: quiet && group !== "unknown" ? null : sound("A"),
+        sound: quiet && group !== "unknown" && !picked("A") ? null : sound("A"),
       };
     case "B":
       return {
@@ -644,7 +966,7 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
         size: t.sizes[2],
         effect: minimal ? null : { color: gl.beam, temp: true },
         icon: { size: 1, color: gl.beam, shape },
-        sound: quiet || (!loud && !["currency", "unique", "map", "fragment", "unknown"].includes(group)) ? null : sound("B"),
+        sound: !picked("B") && (quiet || (!loud && !["currency", "unique", "map", "fragment", "unknown"].includes(group))) ? null : sound("B"),
       };
     case "C":
       return {

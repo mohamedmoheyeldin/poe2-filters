@@ -2,7 +2,7 @@
 import { $, clear, h, modal, toast } from "./dom";
 import { exportBackup, exportFilterFile, exportFilterSettings, filterFileName, pickBackup } from "./backup";
 import { folderSupported, saveToFolder, savedFolder } from "./folder";
-import { chooseGameFolder, savedDialog } from "./gamefolder";
+import { chooseGameFolder, consoleDialog, savedDialog } from "./gamefolder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
@@ -11,6 +11,9 @@ import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeReci
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { renderThemes } from "./views/themes";
+import { renderSounds } from "./views/sounds";
+import { openFind } from "./find";
+import { trackTierChanges, tierChanges, when } from "./tierchanges";
 import { renderAdvanced } from "./views/advanced";
 import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
@@ -29,6 +32,7 @@ const LEFT: [string, string, string, string][] = [
   ["custom", "Custom Rules", "custom", "c"],
   ["cosmetic", "Cosmetic", "cosmetic", "o"],
   ["themes", "Themes", "themes", "h"],
+  ["sounds", "Sounds", "sounds", "s"],
   ["preview", "Preview", "preview", "v"],
 ];
 const RIGHT: [string, string, string][] = [
@@ -37,7 +41,7 @@ const RIGHT: [string, string, string][] = [
   ["settings", "Settings", "settings"],
 ];
 /** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
-const SIMPLE = new Set(["presets", "themes", "preview", "settings"]);
+const SIMPLE = new Set(["presets", "themes", "sounds", "preview", "settings"]);
 type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
@@ -88,6 +92,7 @@ function render(): void {
     case "custom": renderRules(root); break;
     case "cosmetic": renderCosmetic(root); break;
     case "themes": renderThemes(root); break;
+    case "sounds": renderSounds(root); break;
     case "advanced": renderAdvanced(root); break;
     case "preview": renderPreview(root); break;
     case "changelog": renderChangelog(root); break;
@@ -112,6 +117,7 @@ function topBar(): void {
         h("button", { class: "link", text: "Change", title: "Open another filter or start a new one", onclick: () => openSelector("mine") })),
       h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name })),
       h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
+      (() => { const c = tierChanges(); return c ? h("a", { class: "fcard-news", href: "#tiers", text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }) : null; })(),
       h("div", { class: "fcard-acts" },
         importMenu("down"),
         exportMenu("down"),
@@ -150,6 +156,10 @@ async function shareLink(): Promise<void> {
     h("p", { text: "Anyone with this link opens a copy of your filter: your changes on top of NeverSink's newest version." }),
     h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() })),
     [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
+}
+
+function openConsole(): void {
+  consoleDialog(filterFileName(), S.out.text, S.poeSync ? { label: S.me ? "Sync to my account" : "Log in with Path of Exile", run: syncDialog } : undefined);
 }
 
 function syncDialog(): void {
@@ -210,6 +220,7 @@ function exportMenu(dir: "up" | "down"): HTMLElement {
     ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
     ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
+    ["For Xbox or PlayStation", "Put it on your pathofexile.com account, step by step", "share", openConsole],
     ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
   ], dir);
 }
@@ -280,6 +291,7 @@ function shell(): void {
       modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
+      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: openFind }, icon("search"), h("span", { text: "Find" })),
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
   applyMode();
@@ -323,9 +335,11 @@ function shell(): void {
       if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
       else if (k === "s") { e.preventDefault(); folderSupported() ? saveToGame() : saveFile(); }
+      else if (k === "k") { e.preventDefault(); openFind(); }
       return;
     }
     if (typing || e.altKey) return;
+    if (e.key === "/") { e.preventDefault(); openFind(); return; }
     const tab = LEFT.find(([, , , key]) => key === e.key.toLowerCase());
     if (tab) location.hash = `#${tab[0]}`;
   });
@@ -367,6 +381,8 @@ async function boot(): Promise<void> {
     onChange(() => { topBar(); bottomBar(); render(); });
     window.addEventListener("hashchange", render);
     render();
+    trackTierChanges();
+    topBar();
     const fork = /[#&]fork=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
     if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
     const upd = /[#&]update=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];

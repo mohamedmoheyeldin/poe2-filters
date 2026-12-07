@@ -162,6 +162,7 @@ export default function FilterPage() {
             </div>
             {saveMsg && <p role="status" className={`text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
             <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
+            <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
           </>
         }
       >

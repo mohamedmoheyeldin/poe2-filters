@@ -2,14 +2,14 @@
  * Publisher profile pieces: avatar (class medallion or a generated pattern), "Name #tag",
  * Turnstile, the key backup box, and the make-or-import setup used on /publish and /publisher.
  */
-import { useEffect, useRef, useState } from "react";
-import { Copy01, Download01 } from "@untitledui/icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Copy01, Download01, LinkExternal01 } from "@untitledui/icons";
 import { CLASS_NAMES } from "@shared/lists";
 import { CLASS_GLYPH } from "@shared/class-emblems";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { api, ApiError, getFeatures } from "@/lib/api";
-import { backupFile, keyFromText, publisherLabel, savePublisher, type Publisher, type SavedPublisher } from "@/lib/publisher";
+import { backupFile, keyFromText, linkLabel, publisherLabel, savePublisher, type Publisher, type SavedPublisher } from "@/lib/publisher";
 import { cx } from "@/utils/cx";
 
 export const AVATAR_CHOICES = ["ident", ...CLASS_NAMES.filter((c) => c !== "Any").map((c) => `class:${c}`)];
@@ -41,6 +41,60 @@ export function PublisherAvatar({ avatar, seed, size = 40, className }: { avatar
         {cells.map((on, i) => on && <rect key={i} x={i % 5} y={Math.floor(i / 5)} width="1" height="1" fill={`hsl(${hue} 60% 62%)`} />)}
       </svg>
     </span>
+  );
+}
+
+/** A publisher's links as small plates: "Twitch", "YouTube", or the bare host for other sites. */
+export function PublisherLinks({ links, className }: { links?: string[]; className?: string }) {
+  if (!links?.length) return null;
+  return (
+    <ul className={cx("flex flex-wrap gap-2", className)} aria-label="Links">
+      {links.map((l) => (
+        <li key={l}>
+          <a href={l} target="_blank" rel="nofollow ugc noopener noreferrer" title={l}
+            className="p2-plate p2-plate-link inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold text-secondary outline-focus-ring hover:text-primary focus-visible:outline-2">
+            {linkLabel(l)}<LinkExternal01 className="size-3.5 text-tertiary" aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A row of numbers on plates: "12 filters", "3,410 downloads"... */
+export function StatPlates({ items }: { items: { label: string; value: ReactNode; hint?: string }[] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {items.map((it) => (
+        <div key={it.label} className="p2-plate flex flex-col gap-1 rounded-xl border px-4 py-3" title={it.hint}>
+          <dt className="text-xs font-semibold tracking-wide text-tertiary uppercase">{it.label}</dt>
+          <dd className="font-display text-display-xs text-primary tabular-nums">{it.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The four things to know about the key, as numbered steps. */
+export const KEY_STEPS: { title: string; text: ReactNode }[] = [
+  { title: "What it is", text: <>A long private password, starting with <code className="font-mono text-sm">p2fk_</code>, that proves the filters are yours. It's the only way to publish new versions of them or remove them. There's no account, email or password besides it.</> },
+  { title: "How you get one", text: <>Making a publisher profile creates it. The key appears once, right after you make the profile, and this browser keeps it. The site only stores a scrambled fingerprint of it, so nobody can look it up or send it to you again.</> },
+  { title: "Back it up", text: <>Download the backup file (a small text file) or copy the key into a password manager. If this browser's data is cleared and you have no backup, your filters stay up but you can't change them any more.</> },
+  { title: "Use it somewhere else", text: <>In another browser, open this page and choose "Use a key I already have", then paste the key or the whole backup file. In the desktop app, paste it into the Publisher Key panel; the app keeps it in your system keychain.</> },
+];
+export function KeySteps() {
+  return (
+    <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {KEY_STEPS.map((s, i) => (
+        <li key={s.title} className="p2-plate flex flex-col gap-2 rounded-xl border p-5">
+          <span className="flex items-center gap-3">
+            <span className="grid size-8 shrink-0 rotate-45 place-items-center border border-brand bg-primary" aria-hidden><b className="-rotate-45 font-display text-sm text-brand-secondary">{i + 1}</b></span>
+            <h3 className="font-display text-lg text-primary">{s.title}</h3>
+          </span>
+          <p className="text-md text-secondary">{s.text}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -115,7 +169,7 @@ export function KeyBackup({ saved, onBackedUp, fresh }: { saved: SavedPublisher;
   };
   return (
     <div className={cx("p2-plate flex flex-col gap-3 rounded-xl border bg-secondary p-5", fresh && "border-brand!")}>
-      <h3 className="font-display text-lg text-primary">{fresh ? "Back up your publisher key now" : "Your publisher key"}</h3>
+      <h3 className="font-display text-lg text-primary">{fresh ? "Back up your publisher key now" : "Your key in this browser"}</h3>
       <p className="text-md text-secondary">
         This key is the only way to publish new versions of your filters or remove them. It's saved in this browser.
         <b className="text-primary"> If you lose it, nobody can give it back</b>, not even me, because I don't keep a copy. Keep it private: anyone with it can change your filters.
@@ -129,17 +183,17 @@ export function KeyBackup({ saved, onBackedUp, fresh }: { saved: SavedPublisher;
         <Button size="sm" color="tertiary" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</Button>
         {msg && <span role="status" className="text-sm text-tertiary">{msg}</span>}
       </div>
-      <p className="text-sm text-tertiary">To use it in another browser or in the PoE2 Filters app, choose "Use a key I already have" there and paste it (or the whole backup file).</p>
+      <p className="text-sm text-tertiary">Another browser: open poe2filters.com/publisher, choose "Use a key I already have" and paste it (or the whole backup file). The desktop app: paste it into its Publisher Key panel.</p>
     </div>
   );
 }
 
-function AvatarPicker({ value, seed, onChange }: { value: string; seed: string; onChange: (v: string) => void }) {
+export function AvatarPicker({ value, seed, onChange }: { value: string; seed: string; onChange: (v: string) => void }) {
   return (
     <div role="radiogroup" aria-label="Avatar" className="flex flex-wrap gap-2">
       {AVATAR_CHOICES.map((a) => (
         <button key={a} type="button" role="radio" aria-checked={value === a} title={a === "ident" ? "Pattern made from your profile" : a.slice(6)} onClick={() => onChange(a)}
-          className={cx("rounded-full outline-focus-ring focus-visible:outline-2", value === a && "ring-2 ring-[#e8c27a]")}>
+          className={cx("rounded-full outline-focus-ring focus-visible:outline-2", value === a && "ring-2 ring-[var(--p2-brand-300)]")}>
           <PublisherAvatar avatar={a} seed={seed} size={44} className={value === a ? "on" : undefined} />
         </button>
       ))}

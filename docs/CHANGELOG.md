@@ -11,6 +11,23 @@ What changed for players. Newest first.
 - Filter pages have **Save to game folder** in Chrome and Edge: one click writes the file into `My Games\Path of Exile 2`, using the same remembered folder as the editor.
 - `robots.txt` and `sitemap.xml` (every public page, filter and creator), and structured data for search engines (site search, FAQ, filters with ratings). While the beta gate is on, robots.txt still keeps search engines out.
 
+## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer colour-blind looks
+
+- Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".
+- Currency tiers per filter: this league's prices, Hardcore's prices, or NeverSink's own tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
+- Two new quiet looks: Whisper (almost silent, nearly colourless) and Clear Calm (Clear Sight's colour-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
+
+## 2026-12-07: price rules and a shorter footer credit
+
+- Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's the price source prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.
+- Footer: "NeverSink's filters on this site are by NeverSink, used as-is. Everything else is made by poe2filters.com." The full credits stay on the Credits page and inside every filter file.
+
+## 2026-12-07: 28 app-style looks and sound packs
+
+- 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
+- Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.
+- Ready-made filters: each new look at Strict (168 in all).
+
 ## 2026-12-07: our own rule format in every filter file
 
 - Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colours, size, map icon, beam and sound in a fixed order. The header explains how to read it.
