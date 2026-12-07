@@ -30,6 +30,34 @@ export interface LabelInfo {
   rule?: string; // "Shown by Currency, S tier"
   lines?: string[];
   hint?: string; // "Click to hear its sound"
+  /** Today's trade value from the price source, and up to 14 daily values for a trend line (oldest first). */
+  price?: { div: number; exPerDiv?: number; trend?: number[] };
+}
+
+/** "1.4 Divine Orbs", "35 Exalted Orbs" or "under 1 Exalted Orb". */
+export function priceWords(div: number, exPerDiv?: number): string {
+  if (div >= 1 || !exPerDiv) return `${div >= 10 ? Math.round(div) : div.toFixed(div >= 1 ? 1 : 2)} Divine Orb${div === 1 ? "" : "s"}`;
+  const ex = div * exPerDiv;
+  if (ex < 1) return "under 1 Exalted Orb";
+  return `${ex >= 10 ? Math.round(ex) : ex.toFixed(1)} Exalted Orb${ex === 1 ? "" : "s"}`;
+}
+
+/** A small line of the last days' prices, with the change in percent. */
+function Trend({ values }: { values: number[] }) {
+  const w = 96, h = 24, lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || hi || 1;
+  const pts = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - lo) / span) * (h - 4)).toFixed(1)}`);
+  const first = values[0], last = values[values.length - 1];
+  const pct = first > 0 ? Math.round(((last - first) / first) * 100) : 0;
+  const color = pct > 2 ? "var(--p2-success-text, #6fcf7f)" : pct < -2 ? "var(--p2-error-text, #f08a7a)" : "var(--p2-text-3, #a99f8e)";
+  return (
+    <span className="mt-1 flex items-center gap-2">
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="overflow-visible">
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={pts[pts.length - 1].split(",")[0]} cy={pts[pts.length - 1].split(",")[1]} r="2.2" fill={color} />
+      </svg>
+      <span className="text-xs" style={{ color }}>{pct > 0 ? "+" : ""}{pct}% in {values.length} days</span>
+    </span>
+  );
 }
 
 function HoverCard({ text, look, info }: { text: string; look: Style; info: LabelInfo }) {
@@ -41,6 +69,13 @@ function HoverCard({ text, look, info }: { text: string; look: Style; info: Labe
       <span className="block font-label text-md text-primary">{text}</span>
       {info.subtitle && <span className="block text-xs text-tertiary">{info.subtitle}</span>}
       {info.rule && <span className={cx("mt-2 block font-medium", look.hide ? "text-error-primary" : "text-primary")}>{info.rule}</span>}
+      {info.price && (
+        <span className="mt-2 block rounded-md border border-secondary bg-secondary px-2 py-1.5">
+          <span className="block text-xs text-tertiary">Worth today (the price source)</span>
+          <span className="block font-medium text-primary">{priceWords(info.price.div, info.price.exPerDiv)}</span>
+          {info.price.trend && info.price.trend.length > 2 && <Trend values={info.price.trend} />}
+        </span>
+      )}
       <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-tertiary">
         {look.effect ? <span className="inline-flex items-center gap-1"><span className="size-2 rounded-full" style={{ background: EFFECT_CSS[look.effect.color] }} />{look.effect.color} {look.effect.temp ? "short beam" : "beam"}</span> : <span>No beam</span>}
         {look.icon ? <span className="inline-flex items-center gap-1"><MinimapIcon icon={look.icon} px={12} />{look.icon.shape.replace(/([a-z])([A-Z])/g, "$1 $2")} map icon</span> : <span>No map icon</span>}
