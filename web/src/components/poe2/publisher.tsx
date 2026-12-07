@@ -66,7 +66,7 @@ export function StatPlates({ items }: { items: { label: string; value: ReactNode
   return (
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className="p2-plate flex flex-col gap-1 rounded-xl border px-4 py-3" title={it.hint}>
+        <div key={it.label} className="p2-plate p2-center flex flex-col gap-1 rounded-xl border px-4 py-3" title={it.hint}>
           <dt className="text-xs font-semibold tracking-wide text-tertiary uppercase">{it.label}</dt>
           <dd className="font-display text-display-xs text-primary tabular-nums">{it.value}</dd>
         </div>
@@ -86,7 +86,7 @@ export function KeySteps() {
   return (
     <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {KEY_STEPS.map((s, i) => (
-        <li key={s.title} className="p2-plate flex flex-col gap-2 rounded-xl border p-5">
+        <li key={s.title} className="p2-plate p2-center flex flex-col gap-2 rounded-xl border p-5">
           <span className="flex items-center gap-3">
             <span className="grid size-8 shrink-0 rotate-45 place-items-center border border-brand bg-primary" aria-hidden><b className="-rotate-45 font-display text-sm text-brand-secondary">{i + 1}</b></span>
             <h3 className="font-display text-lg text-primary">{s.title}</h3>

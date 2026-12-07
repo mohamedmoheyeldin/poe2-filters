@@ -78,7 +78,7 @@ export default function Desktop() {
       <Section title="Set up in a minute" lead="Four steps, once.">
         <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="p2-plate flex flex-col gap-2 rounded-xl border p-5">
+            <li key={s.title} className="p2-plate p2-center flex flex-col gap-2 rounded-xl border p-5">
               <span className="flex items-center gap-3">
                 <span className="grid size-8 shrink-0 rotate-45 place-items-center border border-brand bg-primary" aria-hidden><b className="-rotate-45 font-display text-sm text-brand-secondary">{i + 1}</b></span>
                 <h3 className="font-display text-lg text-primary">{s.title}</h3>

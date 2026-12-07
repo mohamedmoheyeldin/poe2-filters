@@ -285,13 +285,13 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
   const fresh = (f: FilterCardData) => !f.downloads && !f.ratingCount;
   const allFresh = items.length > 0 && items.every(fresh);
   return (
-    <section className="p2-plate rounded-xl border bg-secondary p-5">
+    <section className="p2-plate p2-center rounded-xl border bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
       {allFresh && !quietEmpty && <p className="mt-1 text-sm text-tertiary">Too early to rank: nobody has downloaded or rated these yet, so they're the newest first. The order changes as players do.</p>}
       {items.length === 0 && quietEmpty ? (
         <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
       ) : items.length === 0 ? (
-        <div className="mt-3 flex flex-col items-start gap-3">
+        <div className="mt-3 flex flex-col items-center gap-3">
           <p className="text-md text-tertiary">No filters here yet. Publish yours and it could be the first one on this list.</p>
           <Button size="sm" color="secondary" href="/publish">Publish a filter</Button>
         </div>

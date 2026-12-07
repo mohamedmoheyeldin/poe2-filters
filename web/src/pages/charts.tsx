@@ -55,7 +55,7 @@ export default function Charts() {
               ? CLASS_NAMES.map((k) => <TierListBoard key={k} title={k} items={c[`class:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)
               : Object.entries(PURPOSES).map(([k, l]) => <TierListBoard key={k} title={l} items={c[`purpose:${k}`] ?? []} hrefOf={filterHref} quietEmpty />)}
           </div>
-          {data.updatedAt && <p className="text-sm text-tertiary">Last updated {new Date(data.updatedAt * 1000).toLocaleString()}.</p>}
+          {data.updatedAt && <p className="text-center text-sm text-tertiary">Last updated {new Date(data.updatedAt * 1000).toLocaleString()}.</p>}
         </Section>
       )}
     </SiteShell>

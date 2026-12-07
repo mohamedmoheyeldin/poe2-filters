@@ -219,7 +219,7 @@ function ProfileForm({ saved, onSaved }: { saved: SavedPublisher; onSaved: (v: S
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <Panel>
+      <Panel align="start">
         <div className="max-w-sm"><Input label="Display name" value={name} onChange={setName} hint={`2 to 24 letters. The #${p.tag} after it is yours alone, so players can tell you apart from anyone with the same name.`} /></div>
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-secondary">Avatar: a class sigil, or a pattern made from your profile</p>

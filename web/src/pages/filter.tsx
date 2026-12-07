@@ -200,7 +200,7 @@ export default function FilterPage() {
           <FilterPreview items={preview} isLoading={!text} onRule={setRule} drop={drop} controls={<StageChoice value={stage} onChange={setStage} />} />
         )}
         {rule && (
-          <Panel role="region" label={`Rule for ${rule.text}`}>
+          <Panel align="start" role="region" label={`Rule for ${rule.text}`}>
             <div className="flex items-center justify-between gap-3">
               <p className="text-md text-secondary"><b className="text-primary">{rule.text}</b>: {rule.info?.rule}</p>
               <Button size="md" color="tertiary" onClick={() => setRule(null)}>Close</Button>
