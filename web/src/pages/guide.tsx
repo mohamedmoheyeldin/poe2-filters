@@ -24,7 +24,12 @@ const WEALTH = [
 ];
 
 type Platform = "pc" | "mac" | "linux" | "console";
-const code = (t: string) => <code className="rounded bg-secondary px-1 break-all">{t}</code>;
+/** A path or command: may wrap after a slash or backslash, never in the middle of a word. */
+const code = (t: string) => (
+  <code className="rounded bg-secondary px-1">
+    {t.split(/(?<=\S[\\/])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}
+  </code>
+);
 const b = (t: string) => <b className="text-primary">{t}</b>;
 const PICK_IN_GAME = <>In Path of Exile 2 open {b("Options")}, then {b("Game")}, then {b("Item Filter")}. Choose the filter and press the reload button next to the list. Or type {code("/itemfilter")} and the file name (without .filter) in chat.</>;
 
@@ -109,11 +114,13 @@ export default function Guide() {
         actions={<Button size="lg" href="/filters">Find a filter</Button>}
       />
       <Section id="install" title="Install it" lead="Pick what you play on. Every way is free.">
-        <Tabs className="gap-4" selectedKey={platform} onSelectionChange={(k) => { setPlatform(k as Platform); history.replaceState(null, "", `#${k}`); }}>
-          <TabList type="button-border" className="flex-wrap justify-center" items={PLATFORMS.map((p) => ({ id: p.id, label: p.label }))}>{(t) => <Tab {...t} />}</TabList>
-          <TabPanel id={platform} className="flex flex-col gap-4">
-        <h3 className="text-center text-xl">{plat.title}</h3>
-        <p className="-mt-2 mx-auto max-w-3xl text-center text-md text-tertiary">{plat.lead}</p>
+        <Tabs className="items-center gap-4" selectedKey={platform} onSelectionChange={(k) => { setPlatform(k as Platform); history.replaceState(null, "", `#${k}`); }}>
+          <TabList type="button-border" className="max-w-full flex-wrap justify-center" items={PLATFORMS.map((p) => ({ id: p.id, label: p.label }))}>{(t) => <Tab {...t} />}</TabList>
+          <TabPanel id={platform} className="flex w-full flex-col gap-4">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <h3 className="text-xl">{plat.title}</h3>
+          <p className="max-w-3xl text-md text-tertiary">{plat.lead}</p>
+        </div>
         <div className="grid gap-4 lg:grid-cols-3">
           {plat.steps.map((st) => (
             <Panel key={st.title} title={st.title}><p className="text-md text-secondary">{st.text}</p></Panel>

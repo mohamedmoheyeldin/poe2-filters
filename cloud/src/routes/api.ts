@@ -1,5 +1,4 @@
-import { ICON_HOST, itemIcons, latestPrices, priceHistory, priceStatus } from "../prices/ninja";
-import { STALE_AFTER } from "../filter/prices";
+import { ICON_HOST, itemIcons } from "../art/icons";
 import { handleAdmin } from "../admin/routes";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
@@ -35,7 +34,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
 
   // Public routes
-  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha"), prices: await priceStatus(env, deps) });
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
   if (route === "GET /api/filter-changes") {
     // Public NeverSink info (no account data): also read by the desktop app.
@@ -45,26 +44,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
   if (route === "GET /api/editor/moved") return editorMoved(url, env);
-  if (route === "GET /api/prices") {
-    // Today's prices (from the price source, stored hourly): the editor and the website sort currency with them.
-    const p = await latestPrices(env);
-    if (p) {
-      // How old they are, so every page can say "updated X min ago" and warn when they're stale.
-      p.age = Math.max(0, nowSec(deps) - p.at);
-      p.stale = p.age > STALE_AFTER;
-    }
-    return p ? json(p, 200, { "cache-control": "public, max-age=600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
-  }
   if (route === "GET /api/icons") {
     // Item art for the website only (hover cards, lists, editor): paths on GGG's CDN, hotlinked from
     // there. Display only; a .filter can't carry images. Item art (c) Grinding Gear Games.
     const icons = await itemIcons(env);
     return icons && Object.keys(icons).length ? json({ host: ICON_HOST, items: icons }, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_icons", "No item art yet");
-  }
-  if (route === "GET /api/prices/history") {
-    // One price per item per day, up to 14 days, oldest first: the Prices page and preview trends.
-    const h = await priceHistory(env);
-    return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
   }
   // Community (public reads).
   if (route === "GET /api/filters") return browse(req, url, env, deps);

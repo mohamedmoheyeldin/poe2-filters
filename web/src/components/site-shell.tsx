@@ -66,15 +66,14 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
         <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
             <a className="hover:text-primary" href="/guide">Install guide</a>
-            <a className="hover:text-primary" href="/campaign">Campaign checklist</a>
             <a className="hover:text-primary" href="/about">About</a>
             <a className="hover:text-primary" href="/privacy">Privacy</a>
             <a className="hover:text-primary" href="/terms">Terms</a>
             <a className="hover:text-primary" href="/contact">Contact</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
           </nav>
-          <p>NeverSink's filters on this site are by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>, used as-is. Everything else is made by poe2filters.com. Item art © Grinding Gear Games, shown with thanks, on this website only. Trade prices, for filters that turn them on, come from the price source. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
-          <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
+          <p>NeverSink's filters on this site are by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>, used as-is. Everything else is made by poe2filters.com. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
+          <p>Path of Exile is a trademark of Grinding Gear Games. This site is fan-made and isn't affiliated with or endorsed by Grinding Gear Games. Labels, map icons, backgrounds and logo are our own drawings; we use no game logos or official fonts.</p>
           <UpdatesLine />
         </div>
       </footer>

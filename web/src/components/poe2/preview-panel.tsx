@@ -15,7 +15,7 @@ export const stageArea = (stage: string) => STAGES.find((s) => s[0] === stage)?.
 /** A row of small toggle buttons (one choice). */
 export function PreviewChoice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
+    <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={label}>
       <span className="mr-1 text-sm text-tertiary" aria-hidden>{label}</span>
       {options.map(([v, name]) => (
         <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}
@@ -65,7 +65,7 @@ export function DropChoice({ control }: { control: DropControl }) {
   const { drop, setScenario, reroll, random } = control;
   const isRandom = drop.scenario === RANDOM.id;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-center gap-1.5">
       <span className="mr-1 text-sm text-tertiary select-none" aria-hidden>Loot</span>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Preset loot drops">
         {[["showcase", "Every tier", "One item from every tier of the filter"] as const, ...SCENARIOS.map((s) => [s.id, s.name, s.text] as const)].map(([v, name, text]) => (
@@ -93,7 +93,7 @@ export function FilterPreview({ controls, drop, ...preview }: { controls?: React
   if (drop) controls = <>{controls}<DropChoice control={drop} /></>;
   return (
     <div className="flex flex-col gap-4">
-      {controls && <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">{controls}</div>}
+      {controls && <div className="p2-plate flex flex-col items-center gap-3 rounded-xl border p-4">{controls}</div>}
       <LootPreview {...preview} />
     </div>
   );

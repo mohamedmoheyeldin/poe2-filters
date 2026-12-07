@@ -10,6 +10,7 @@ const P: Record<string, string> = {
   play: "M6 4l10 6-10 6z",
   search: "M9 3.5a5.5 5.5 0 1 0 .01 0zM13 13l4 4",
   preview: "M1 10s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM10 7a3 3 0 1 0 .01 0z",
+  close: "M5 5l10 10M15 5L5 15",
   changelog: "M5 2h10v16l-5-4-5 4z",
   settings: "M10 7a3 3 0 1 0 .01 0zM10 1v3M10 16v3M1 10h3M16 10h3M3.5 3.5l2 2M14.5 14.5l2 2M3.5 16.5l2-2M14.5 5.5l2-2",
   help: "M10 1a9 9 0 1 0 .01 0zM7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M10 14.5v.5",

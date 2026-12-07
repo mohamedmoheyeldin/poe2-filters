@@ -130,7 +130,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
   return (
     <div className="flex flex-col gap-4">
       <div className="fp-status">
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col items-center gap-1">
           <p className="fp-kicker">{picked ? "Previewing from the list" : doc ? "Your filter in the editor" : "Make your own in the editor"}</p>
           <h3 className="font-display text-xl text-primary">{title}</h3>
           {!picked && !doc && <p className="text-md text-tertiary">Below is NeverSink's Regular filter in our default look. Pick a look to try, or press Preview on any filter in the list.</p>}
@@ -141,7 +141,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
           )}
           {(doc || picked?.look) && <p className="fp-ok" role="status">{status}</p>}
         </div>
-        <div className="flex flex-wrap content-start gap-2">
+        <div className="flex flex-wrap content-start justify-center gap-2">
           {picked ? <>
             <Button size="sm" iconLeading={Download01} isDisabled={busy} onClick={download}>{skin && picked.look ? `Download in ${lookName(skin)}` : "Download"}</Button>
             <Button size="sm" color="secondary" iconLeading={LinkExternal01} href={filterHref(picked)}>Filter page</Button>
@@ -156,14 +156,14 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
         controls={<>
           {(doc || picked) && <PreviewChoice label="Showing" value={picked ? "picked" : "mine"} onChange={(v) => v === "mine" && onPick(null)}
             options={[...(doc ? [["mine", "My filter"] as [string, string]] : []), ...(picked ? [["picked", picked.name] as [string, string]] : [])]} />}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-sm text-tertiary">Look</span>
             <div className="w-72 max-w-full"><Picker label="Look" value={skin} placeholder="Each filter's own look" onChange={onSkin} options={LOOK_OPTIONS} /></div>
             {skin && <span className="text-sm text-tertiary">Every filter below is shown and downloaded in {lookName(skin)}. <button type="button" className="underline hover:text-secondary" onClick={() => onSkin("")}>Use their own looks</button></span>}
           </div>
           <StageChoice value={stage} onChange={setStage} />
         </>} />
-      {templateById(skin) && <p className="text-sm text-tertiary">{templateById(skin)!.tagline}</p>}
+      {templateById(skin) && <p className="text-center text-sm text-tertiary">{templateById(skin)!.tagline}</p>}
     </div>
   );
 }

@@ -14,7 +14,7 @@ import { customEntries } from "./custom";
 import { rebuildCharts } from "../community/charts";
 import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
-import { queueDailyPriceRebuilds, refreshPrices } from "../prices/ninja";
+import { refreshIcons } from "../art/icons";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -33,9 +33,8 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   const sha = await checkForRelease(env, deps);
   if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});
   if (!sha) await ensureChanges(env, await latestCatalog(env));
-  // Today's prices (hourly), and once a day the site's own filters re-sorted by them.
-  await refreshPrices(env, deps).catch((e) => log("prices_failed", { error: String(e) }));
-  await queueDailyPriceRebuilds(env, deps).catch((e) => log("prices_rebuild_failed", { error: String(e) }));
+  // GGG's list of item pictures for the website (once a day).
+  await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
   // The filters the site lists itself (NeverSink's, and the starters): a no-op unless the release changed.
   await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
   if (!sha) return 0;

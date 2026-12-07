@@ -3,7 +3,7 @@ import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
-import { isPriceSheet, MAX_AGE, type PriceSheet } from "../filter/prices";
+import { type PriceSheet } from "../filter/prices";
 
 export interface CatalogFilter {
   key: string;
@@ -60,7 +60,7 @@ export const S = {
   /** type -> item -> tier, in the NeverSink base (to show what moved, and to undo moves). */
   baseItemTiers: new Map<string, Map<string, string>>(),
   baseStyles: new Map<string, Style>(),
-  /** Today's prices (the price source, via /api/prices): used only when the filter opts in to trade prices. */
+  /** Trade prices: none (the site has no price source; filters use NeverSink's tiers). */
   prices: null as PriceSheet | null,
   out: { text: "", nodes: [] as Node[], report: { skipped: [] } as ApplyReport, lists: new Map<string, TierInfo[]>(), lineOf: [] as number[] },
   groups: [] as TypeGroup[],
@@ -130,18 +130,10 @@ export async function loadBase(level: number, style: string): Promise<void> {
   S.baseText = text;
   S.baseKey = key;
   lookedKey = "";
-  if (!pricesTried) {
-    pricesTried = true;
-    const res = await fetchRetry("/api/prices", { credentials: "same-origin" }).catch(() => null);
-    const p = res?.ok ? await res.json().catch(() => null) : null;
-    // Prices older than MAX_AGE aren't used: NeverSink's tiers are kept instead of wrong ones.
-    S.prices = isPriceSheet(p) && Date.now() / 1000 - p.at <= MAX_AGE ? p : null;
-  }
   refreshLookedBase();
 }
 
 let lookedKey = "";
-let pricesTried = false;
 /**
  * The base as the player sees it before their own changes: NeverSink's rules drawn with the
  * filter's look (a poe2filters.com template, or NeverSink's own). "What changed" is measured
@@ -154,7 +146,7 @@ function refreshLookedBase(): void {
   if (key === lookedKey) return;
   lookedKey = key;
   S.baseNodes = parse(S.baseText && S.doc?.recipe ? applyRecipe(S.baseText, { v: 1, base: S.doc.recipe.base, look, economy }, undefined, { prices: S.prices }).text : S.baseText);
-  // Tiers as the player starts from them (today's prices included), to show what they moved.
+  // Tiers as the player starts from them (NeverSink's tiers and the look), to show what they moved.
   S.baseItemTiers = new Map([...tierLists(S.baseNodes)].map(([t, tiers]) => [t, itemTiers(tiers)]));
   S.baseStyles = new Map();
   for (const n of S.baseNodes) if (n.kind === "block" && n.type && n.tier && !S.baseStyles.has(`${n.type}|${n.tier}`)) S.baseStyles.set(`${n.type}|${n.tier}`, readStyle(n));

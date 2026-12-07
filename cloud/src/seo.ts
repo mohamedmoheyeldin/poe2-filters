@@ -41,11 +41,6 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "Install a PoE2 loot filter on Windows, Mac, Linux, Steam Deck, PlayStation or Xbox, pick the right strictness for your wealth, and keep your filter up to date. Plain steps and answers.",
     priority: 0.8,
   },
-  "/campaign": {
-    title: `PoE2 campaign rewards checklist: every passive point and resistance - ${SITE_NAME}`,
-    description: "Check off every permanent Path of Exile 2 campaign reward: 24 weapon set passive points, resistances, spirit, life and the bonuses you choose, act by act.",
-    priority: 0.7,
-  },
   "/desktop": {
     title: `Desktop app for Windows and Linux - ${SITE_NAME}`,
     description: "A free app that installs NeverSink's PoE2 filters into your game folder and keeps them updated in the background.",

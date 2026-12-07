@@ -10,8 +10,7 @@ import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
 import { customizedLine } from "../filter/header";
-import { latestPrices } from "../prices/ninja";
-import { freshSheet, type PriceSheet } from "../filter/prices";
+import { type PriceSheet } from "../filter/prices";
 import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
@@ -227,7 +226,8 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");
-    prices = freshSheet(await latestPrices(env), nowSec(deps));
+    // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
+    prices = null;
     text = applyRecipe(bt, recipe, f.name, { prices }).text;
   } else if (typeof input.text === "string") {
     text = input.text.replace(/\r\n?/g, "\n");
@@ -411,8 +411,8 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its NeverSink base filter is no longer available. Pick another strictness or style.", id).run();
     return "attention: base gone";
   }
-  // Prices older than a day and a half aren't trusted: NeverSink's tiers are kept instead.
-  const prices = freshSheet(await latestPrices(env), nowSec(deps));
+  // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
+  const prices = null;
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
@@ -424,7 +424,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).
   const first = row.version === "0.0.0";
-  // The daily price refresh (prices/ninja.ts): a patch version, and none when nothing moved.
+  // A rebuild queued by the old daily price refresh: a patch version, and none when nothing moved.
   const priceRefresh = row.base_version === "prices";
   if (priceRefresh && fp.contentHash === row.content_hash) {
     await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(catalog.sha.slice(0, 7), id).run();

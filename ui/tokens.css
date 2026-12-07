@@ -192,6 +192,8 @@
   --p2-focus: var(--p2-brand-400); /* Focus rings. */
   --p2-brand-line: rgba(201, 160, 88, 0.16); /* Gold-tinted border of a box. */
   --p2-brand-line-strong: rgba(201, 160, 88, 0.38); /* Gold-tinted border of a box on hover. */
+  --p2-panel-line: rgba(201, 160, 88, 0.55); /* Gold border of every panel (Eldin: every box looks like the strictness picker). */
+  --p2-panel-line-strong: rgba(201, 160, 88, 0.85); /* Gold border of a panel on hover. */
 
   /* status: Only for success, warnings and errors. Always paired with an icon or words, never color alone. */
   --p2-success: var(--p2-green-500);
@@ -259,9 +261,9 @@
   /* panel */
   --p2-panel-pad: var(--p2-space-5); /* Inside a box. */
   --p2-panel-bg: var(--p2-plate);
-  --p2-panel-border: var(--p2-brand-line);
+  --p2-panel-border: var(--p2-panel-line);
   --p2-panel-radius: var(--p2-radius-panel);
-  --p2-panel-border-hover: var(--p2-brand-line-strong);
+  --p2-panel-border-hover: var(--p2-panel-line-strong);
   --p2-panel-shadow: var(--p2-shadow-plate);
 
   /* header */

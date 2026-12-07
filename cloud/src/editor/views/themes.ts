@@ -9,7 +9,6 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { exaltInDivine, PRICE_KINDS, sheetFor, PRICE_SUGGESTIONS, priceRuleCounts, pricesFreshness, type PriceKind, type PriceRule } from "../../filter/prices";
 import { HIDDEN } from "../../filter/recipe";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
@@ -78,7 +77,7 @@ export function setLook(patch: Partial<LookOptions>): void {
   });
 }
 
-/** Options on top of our looks: sounds and minimal. (Trade prices are their own opt-in section.) */
+/** Options on top of our looks: sounds and minimal. */
 export function lookOptions(): HTMLElement {
   const opts = S.doc.recipe.look ?? {};
   const choice = (label: string, on: boolean, click: () => void) => h("button", { class: on ? "primary" : "", text: label, attrs: { "aria-pressed": String(on) }, onclick: click });
@@ -119,67 +118,6 @@ function lookPanel(): HTMLElement {
 
 const STRICT_WORDS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 
-function setPriceRule(kind: PriceKind, patch: PriceRule): void {
-  change((r) => {
-    const rules = { ...(r.priceRules ?? {}) };
-    const rule: PriceRule = { ...(rules[kind] ?? {}), ...patch };
-    for (const k of ["hide", "highlight"] as const) if (rule[k] === undefined || Number.isNaN(rule[k])) delete rule[k];
-    if (!rule.unit) delete rule.unit;
-    if (rule.hide !== undefined || rule.highlight !== undefined) rules[kind] = rule; else delete rules[kind];
-    if (Object.keys(rules).length) r.priceRules = rules; else delete r.priceRules;
-  });
-}
-
-/**
- * Trade prices, opt-in (Eldin, 2026-12-07): nothing about prices shows until the player turns this
- * on. The game can't read prices: we sort item names into tiers when the file is built.
- */
-function priceRulesPanel(): HTMLElement {
-  const r = S.doc.recipe;
-  const on = r.economy === "live" || r.economy === "hardcore" || !!(r.priceRules && Object.keys(r.priceRules).length);
-  const how = h("p", { class: "muted", text: "Path of Exile 2 can't read prices: a filter only knows item names, kinds and tiers. So when this is on, we sort items into tiers by today's trade prices each time your filter is built. The website and the desktop app rebuild it for you, so keep it updated to stay right." });
-  if (!on) {
-    return h("div", { class: "panel price-rules" }, how,
-      h("div", { class: "look-opts" },
-        h("button", { class: "primary", text: "Use trade prices", disabled: lookId(r.look) === NEVERSINK_LOOK, onclick: () => change((x) => { x.economy = "live"; }) }),
-        lookId(r.look) === NEVERSINK_LOOK ? h("span", { class: "muted", text: "Works with poe2filters.com's looks. Pick one of our looks first." }) : null));
-  }
-  if (!S.prices || !exaltInDivine(S.prices)) return h("div", { class: "panel" }, how, h("p", { class: "muted", text: "Today's prices haven't loaded yet. Your filter keeps NeverSink's tiers until they do." }));
-  const rules = r.priceRules ?? {};
-  const sheet = sheetFor(S.prices, r.economy)!;
-  const counts = priceRuleCounts(S.baseNodes, sheet, rules, HIDDEN);
-  const level = r.base.level;
-  const choice = (label: string, active: boolean, click: () => void) => h("button", { class: active ? "primary" : "", text: label, attrs: { "aria-pressed": String(active) }, onclick: click });
-  const num = (kind: PriceKind, field: "hide" | "highlight", label: string) =>
-    h("label", { class: "oc-num" }, h("span", { class: "muted", text: label }),
-      h("input", { type: "number", min: "0", step: "any", placeholder: "off", value: rules[kind]?.[field] === undefined ? "" : String(rules[kind]![field]),
-        attrs: { "aria-label": `${label} (${rules[kind]?.unit === "div" ? "Divine" : "Exalted"} Orbs)` },
-        onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); setPriceRule(kind, { [field]: v === "" ? undefined : Math.max(0, Number(v)) }); } }),
-      h("span", { class: "muted", text: rules[kind]?.unit === "div" ? "div" : "ex" }));
-  return h("div", { class: "panel price-rules" }, how,
-    h("div", { class: "look-opts" },
-      h("span", { class: "muted", text: "Prices from" }),
-      choice("This league", r.economy !== "hardcore", () => change((x) => { x.economy = "live"; })),
-      S.prices.hardcore || r.economy === "hardcore" ? choice("Hardcore", r.economy === "hardcore", () => change((x) => { x.economy = "hardcore"; })) : null,
-      h("span", { class: "muted", text: `Prices: ${pricesFreshness(sheet, Date.now() / 1000)}` }),
-      h("button", { text: "Turn off trade prices", onclick: () => change((x) => { delete x.economy; delete x.priceRules; }) })),
-    h("p", { class: "muted", text: "Currency, omens, essences, fragments, runes and soul cores move to the tier their price earns. Rarely traded items are left alone, and your own tier moves still win. Add your own lines below: hide what's worth less, highlight what's worth more." }),
-    h("div", { class: "look-opts" },
-      h("button", { text: `Suggested lines for ${STRICT_WORDS[level] ?? "this strictness"}`, onclick: () => change((x) => { const s = PRICE_SUGGESTIONS[level] ?? {}; x.priceRules = Object.fromEntries(PRICE_KINDS.map((k) => [k.id, { ...s }])); }) }),
-      h("button", { text: "Clear lines", onclick: () => change((x) => { delete x.priceRules; }) })),
-    ...PRICE_KINDS.map((k) => {
-      const c = counts[k.id];
-      return h("div", { class: "oc-row price-row" },
-        h("div", { class: "oc-text" }, h("b", { text: k.name }),
-          h("span", { class: "muted", text: c ? ` Hides ${c.hidden}, highlights ${c.highlighted} right now.` : rules[k.id] ? " Nothing to change at today's prices." : "" })),
-        num(k.id, "hide", "Hide below"),
-        num(k.id, "highlight", "Highlight from"),
-        h("select", { attrs: { "aria-label": `${k.name}: price unit` }, onchange: (e: Event) => setPriceRule(k.id, { unit: (e.target as HTMLSelectElement).value === "div" ? "div" : undefined }) },
-          h("option", { value: "ex", text: "Exalted Orbs", selected: rules[k.id]?.unit !== "div" }),
-          h("option", { value: "div", text: "Divine Orbs", selected: rules[k.id]?.unit === "div" })));
-    }));
-}
-
 export function renderThemes(root: HTMLElement): void {
   const g = S.doc.recipe.global ?? {};
   const flag = (k: Flag) => !!g[k];
@@ -196,9 +134,6 @@ export function renderThemes(root: HTMLElement): void {
   clear(root, h("div", { class: "themes" },
     sectionTitle("Filter look", "Colors, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
     lookPanel(),
-    h("div", { class: "adv-only" },
-      sectionTitle("Trade prices (optional)", "Off unless you turn it on. Sort currency tiers by today's trade prices, and hide or highlight items by what they're worth."),
-      priceRulesPanel()),
     sectionTitle("Global one-click edits", "Quick edits for the whole filter. They're applied before your other changes, so your own looks still win. Click again to turn one off."),
     h("div", { class: "panel oc" },
       h("h3", { text: "Back to the game's defaults" }),

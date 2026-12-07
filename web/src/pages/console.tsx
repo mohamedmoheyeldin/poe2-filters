@@ -53,8 +53,8 @@ const PARTS: { where: string; lead: string; steps: Step[] }[] = [
 function StepRow({ s, n }: { s: Step; n: number }) {
   return (
     <li className="p2-plate grid items-center gap-5 rounded-xl border p-5 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-      <div className="flex flex-col gap-3">
-        <span className="flex items-center gap-3">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="flex items-center justify-center gap-3">
           <span className="grid size-9 shrink-0 rotate-45 place-items-center border border-brand bg-primary" aria-hidden><b className="-rotate-45 font-display text-md text-brand-secondary">{n}</b></span>
           <h3 className="font-display text-xl text-primary">{s.title}</h3>
         </span>

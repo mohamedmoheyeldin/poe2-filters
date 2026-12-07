@@ -5,7 +5,6 @@
  */
 import type { Recipe } from "@filter/recipe";
 import { NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
-import { isPriceSheet, type PriceSheet } from "@filter/prices";
 
 const bases = new Map<string, Promise<string>>();
 /** NeverSink's filter at this strictness and style (cached per page). */
@@ -21,9 +20,6 @@ export function loadBase(level: number, style: string): Promise<string> {
   return p;
 }
 
-let prices: Promise<PriceSheet | null> | null = null;
-const loadPrices = () => (prices ??= fetch("/api/prices", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((j) => (isPriceSheet(j) ? j : null)).catch(() => null));
-
 /** The recipe a filter is drawn with: its own look, or the look picked on the page ("" keeps its own). */
 export function withLook(recipe: Recipe, source: string | undefined, look: string): Recipe {
   if (look) return { ...recipe, look: { ...(recipe.look ?? {}), id: look } };
@@ -34,9 +30,9 @@ export function withLook(recipe: Recipe, source: string | undefined, look: strin
 
 /** The finished .filter text. */
 export async function buildFilter(recipe: Recipe, name?: string): Promise<string> {
-  const wants = recipe.economy === "live" || recipe.economy === "hardcore" || !!(recipe.priceRules && Object.keys(recipe.priceRules).length);
-  const [base, sheet, { applyRecipe }] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), wants ? loadPrices() : null, import("@filter/recipe")]);
-  return applyRecipe(base, recipe, name, { prices: sheet }).text;
+  // No trade prices: every filter uses NeverSink's tiers.
+  const [base, { applyRecipe }] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), import("@filter/recipe")]);
+  return applyRecipe(base, recipe, name).text;
 }
 
 export const lookName = (id: string | undefined) => (id === NEVERSINK_LOOK ? "NeverSink's look" : templateById(id)?.name ?? "");

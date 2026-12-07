@@ -276,11 +276,8 @@ export function starters(): Starter[] {
     },
   );
   // NeverSink is named on every filter that uses his item tiers.
-  // Currency, omens, essences, fragments, runes and soul cores follow the day's trade prices.
   for (const s of out) {
-    s.fields.description += /NeverSink/.test(s.fields.description)
-      ? " Currency is sorted by live trade prices from the price source, refreshed daily."
-      : " Currency is sorted by live trade prices from the price source, refreshed daily; item tiers by NeverSink.";
+    if (!/NeverSink/.test(s.fields.description)) s.fields.description += " Item tiers by NeverSink.";
   }
   return out;
 }
