@@ -342,3 +342,20 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .styles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (min-width: 1250px) { .styles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* "Pick one of these in game": the very same tiles as Filter Style */
+.styles.ingame { margin-top: 8px; }
+.styles.ingame .tile .sample { margin-top: 6px; }
+.styles.ingame .tile .exact { margin-top: auto; padding-top: 8px; font: 11.5px/1.35 ui-monospace, Consolas, monospace; color: var(--text); word-break: break-word; }
+.styles.ingame .tile .copy-hint { font-size: 11px; color: var(--faint); font-variant: small-caps; letter-spacing: .05em; }
+.styles.ingame .tile.copied { border-color: var(--green); }
+.styles.ingame .tile.copied .copy-hint { color: var(--green); }
+/* in-game tiles: exactly the Filter Style grid (the old card list rules no longer apply) */
+#ingame-list.styles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; padding: 0; }
+@media (min-width: 1250px) { #ingame-list.styles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 560px) { #ingame-list.styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Updates choices: same centred, equal boxes as Filter Style */
+.schedule { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.schedule .tile { align-items: center; text-align: center; justify-content: center; }
+@media (max-width: 700px) { .schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

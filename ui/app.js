@@ -169,19 +169,24 @@ function renderInGameNames() {
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = el("span", "sample", "Divine Orb");
     Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
-    const b = el("button", "name-copy", n);
-    b.title = "Copy";
-    b.addEventListener("click", async () => {
+    const exact = el("span", "exact", n);
+    const hint = el("span", "copy-hint", "click to copy");
+    const t = tile("", false, async () => {
       try {
         await navigator.clipboard.writeText(n);
-        b.classList.add("copied");
-        setTimeout(() => b.classList.remove("copied"), 1200);
+        t.classList.add("copied");
+        hint.textContent = "copied";
+        setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
       } catch { /* copying is only a convenience */ }
-    });
-    const li = el("li", "game-card");
-    li.append(el("span", "gc-style", info.name), el("span", "gc-level", m ? `${m[1]} · ${titleCase(m[2])}` : ""), sample,
-      el("span", "gc-label", "Name in game · click to copy"), b);
-    list.append(li);
+    }, [
+      el("span", "name", info.name),
+      el("span", "desc", m ? `${m[1]} · ${titleCase(m[2])}` : ""),
+      sample,
+      exact,
+      hint,
+    ]);
+    t.title = "Copy the name to pick in game";
+    list.append(t);
   }
 }
 
