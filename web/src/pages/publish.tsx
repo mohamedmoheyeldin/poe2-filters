@@ -1,0 +1,198 @@
+/**
+ * /publish: publish the filter open in the editor (its draft lives in this browser). Required
+ * fields with live hints (Publish stays disabled until they're fine), what it changes, a preview,
+ * and clear answers for every outcome of the save pipeline.
+ */
+import { useEffect, useMemo, useState } from "react";
+import type { Recipe } from "@filter/recipe";
+import { applyRecipe } from "@filter/recipe";
+import { summaryFromRecipe } from "@filter/summary";
+import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
+import { Button } from "@/components/base/buttons/button";
+import { Checkbox } from "@/components/base/checkbox/checkbox";
+import { Input } from "@/components/base/input/input";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { DiffView } from "@/components/poe2/community";
+import { LootPreview } from "@/components/poe2/loot-preview";
+import { ClassAscendancyPicker } from "@/components/poe2/pickers";
+import { PageHeader, SiteShell } from "@/components/site-shell";
+import { api, ApiError, getMe, type Me } from "@/lib/api";
+import { previewFromText } from "@/lib/preview";
+
+interface Draft {
+  id: string;
+  name: string;
+  recipe: Recipe;
+  forkOf?: string;
+  publishedId?: string;
+}
+const LS = "poe2f.editor.current";
+const readDraft = (): Draft | null => {
+  try {
+    return JSON.parse(localStorage.getItem(LS) || "null");
+  } catch {
+    return null;
+  }
+};
+
+type Outcome =
+  | { kind: "none" }
+  | { kind: "sending" }
+  | { kind: "error"; message: string; problems?: { line: number; message: string }[]; existing?: { id: string; name: string } }
+  | { kind: "near"; message: string; similar: { id: string; name: string; author: string }[] };
+
+export default function Publish() {
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [draft] = useState<Draft | null>(readDraft);
+  const [base, setBase] = useState<string | null>(null);
+  const [skin, setSkin] = useState(false);
+  const [f, setF] = useState<PublishFields>(() => ({
+    name: draft?.name ?? "",
+    description: "",
+    purpose: [],
+    classes: ["Any"],
+    ascendancies: [],
+    buildTags: [],
+    strictness: STRICTNESS[draft?.recipe.base.level ?? 2] as Strictness,
+    gameVersion: "0.5",
+    changelog: "",
+  }));
+  const [tags, setTags] = useState("");
+  const [out, setOut] = useState<Outcome>({ kind: "none" });
+
+  useEffect(() => {
+    getMe().then(setMe);
+    if (draft) {
+      fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.text() : null))
+        .then(setBase)
+        .catch(() => setBase(null));
+    }
+  }, []);
+
+  const recipe: Recipe | null = useMemo(() => {
+    if (!draft) return null;
+    return skin ? { v: 1, base: draft.recipe.base, styles: draft.recipe.styles, fontShift: draft.recipe.fontShift } : draft.recipe;
+  }, [draft, skin]);
+  const summary = useMemo(() => (base && recipe ? summaryFromRecipe(base, recipe) : []), [base, recipe]);
+  const preview = useMemo(() => (base && recipe ? previewFromText(applyRecipe(base, recipe, f.name).text) : []), [base, recipe]);
+  const problems = checkFields(f);
+  const problem = (k: keyof PublishFields) => problems.find((p) => p.field === k)?.message;
+  const set = (p: Partial<PublishFields>) => setF((x) => ({ ...x, ...p }));
+
+  async function submit(confirmNear = false) {
+    if (!draft || !recipe) return;
+    setOut({ kind: "sending" });
+    try {
+      const r = await api<{ manifest: { id: string } }>("/api/publish", {
+        method: "POST",
+        body: { filterId: draft.publishedId, kind: skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear },
+      });
+      localStorage.setItem(LS, JSON.stringify({ ...draft, publishedId: r.manifest.id }));
+      location.href = `/f/${r.manifest.id}`;
+    } catch (e) {
+      const err = e as ApiError;
+      const data = (err.data ?? {}) as { problems?: { line: number; message: string }[]; similar?: { id: string; name: string; author: string }[]; existing?: { id: string; name: string } };
+      if (err.code === "near_duplicate" && data.similar) setOut({ kind: "near", message: err.message, similar: data.similar });
+      else setOut({ kind: "error", message: err.message, problems: data.problems, existing: data.existing });
+    }
+  }
+
+  if (!draft) {
+    return (
+      <SiteShell>
+        <div className="flex w-full flex-col gap-4 px-4 py-16 md:px-8">
+          <PageHeader title="Publish a filter" lead="There's no filter open in the editor on this browser yet." />
+          <div><Button href="/editor">Open the editor</Button></div>
+        </div>
+      </SiteShell>
+    );
+  }
+
+  return (
+    <SiteShell>
+      <div className="flex w-full flex-col gap-8 px-4 py-8 md:px-8">
+        <PageHeader
+          title={draft.publishedId ? "Publish a new version" : "Publish your filter"}
+          lead="Everyone can see, rate and download published filters. Only filters that really change something are listed; the originals are already here."
+          actions={<Button color="secondary" href="/editor">Back to the editor</Button>}
+        />
+
+        {me === null && (
+          <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand bg-secondary p-5">
+            <p className="text-md text-primary">Sign in to publish. Your filter stays saved in this browser.</p>
+            <div><Button href="/oauth/start?flow=web">Sign in</Button></div>
+          </div>
+        )}
+
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-xl text-primary">1. About your filter</h2>
+          <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? "Unique among your filters, and not another author's name"} isRequired />
+          <TextArea label="Description" value={f.description} onChange={(v) => set({ description: v })} rows={3} isRequired
+            hint={problem("description") ?? `${f.description.trim().length} characters`} isInvalid={!!problem("description") && f.description.length > 0}
+            placeholder={`What's it for and what's special? At least ${DESCRIPTION_MIN} characters.`} />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-secondary">Purpose</legend>
+            <div className="flex flex-wrap gap-4">
+              {Object.entries(PURPOSES).map(([k, l]) => (
+                <Checkbox key={k} label={l} isSelected={f.purpose.includes(k)} onChange={(v) => set({ purpose: v ? [...f.purpose, k] : f.purpose.filter((p) => p !== k) })} />
+              ))}
+            </div>
+            {problem("purpose") && <p className="text-sm text-tertiary">{problem("purpose")}</p>}
+          </fieldset>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-secondary">Class</p>
+            <ClassAscendancyPicker cls={f.classes[0] ?? "Any"} ascendancy={f.ascendancies[0] ?? null} onChange={(c, a) => set({ classes: [c], ascendancies: a ? [a] : [] })} />
+          </div>
+          <Input label="Build tags (optional)" value={tags} placeholder="bow, lightning" hint={problem("buildTags") ?? "Short words, separated by commas"}
+            onChange={(v) => { setTags(v); set({ buildTags: v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) }); }} />
+          <div className="flex flex-wrap gap-6">
+            <p className="text-sm text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
+            <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion")} />
+          </div>
+          {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={2} />}
+          <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl text-primary">2. What it changes</h2>
+          <div className="rounded-xl border border-secondary bg-secondary p-4">
+            {base === null ? <p className="text-sm text-tertiary">Loading NeverSink's filter to compare…</p> : <DiffView lines={summary} limit={15} />}
+          </div>
+          {base !== null && summary.length === 0 && <p className="text-sm text-warning-primary">Nothing is changed yet. Change at least one thing in the editor first.</p>}
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl text-primary">3. How it looks</h2>
+          <LootPreview items={preview} isLoading={base === null} showHidden />
+        </section>
+
+        <section className="flex flex-col gap-3 border-t border-secondary pt-6">
+          {out.kind === "error" && (
+            <div role="alert" className="flex flex-col gap-2 rounded-xl border border-error bg-secondary p-4 text-sm text-secondary">
+              <p className="text-md text-primary">{out.message}</p>
+              {out.existing && <p>See it here: <a className="underline" href={`/f/${out.existing.id}`}>{out.existing.name}</a>. You can rate or fork it instead.</p>}
+              {out.problems && <ul className="list-disc pl-5">{out.problems.slice(0, 10).map((p, i) => <li key={i}>Line {p.line}: {p.message}</li>)}</ul>}
+            </div>
+          )}
+          {out.kind === "near" && (
+            <div role="alert" className="flex flex-col gap-3 rounded-xl border border-warning bg-secondary p-4">
+              <p className="text-md text-primary">{out.message}</p>
+              <ul className="flex flex-col gap-1 text-sm">
+                {out.similar.map((s) => <li key={s.id}><a className="font-semibold text-secondary underline" href={`/f/${s.id}`}>{s.name}</a> <span className="text-tertiary">by {s.author}</span></li>)}
+              </ul>
+              <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg" isDisabled={!me || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
+              {draft.publishedId ? "Publish new version" : "Publish"}
+            </Button>
+            {problems.length > 0 && <p className="text-sm text-tertiary">To publish: {problems.map((p) => p.message.toLowerCase()).join("; ")}.</p>}
+          </div>
+        </section>
+      </div>
+    </SiteShell>
+  );
+}
