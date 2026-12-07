@@ -2,7 +2,7 @@
 import { $, clear, h, modal, toast } from "./dom";
 import { exportBackup, exportFilterFile, exportFilterSettings, filterFileName, pickBackup } from "./backup";
 import { folderSupported, saveToFolder, savedFolder } from "./folder";
-import { chooseGameFolder, savedDialog } from "./gamefolder";
+import { chooseGameFolder, consoleDialog, savedDialog } from "./gamefolder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
@@ -152,6 +152,10 @@ async function shareLink(): Promise<void> {
     [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
 }
 
+function openConsole(): void {
+  consoleDialog(filterFileName(), S.out.text, S.poeSync ? { label: S.me ? "Sync to my account" : "Log in with Path of Exile", run: syncDialog } : undefined);
+}
+
 function syncDialog(): void {
   if (!S.me) {
     location.href = "/oauth/start?flow=web";
@@ -210,6 +214,7 @@ function exportMenu(dir: "up" | "down"): HTMLElement {
     ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
     ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
+    ["For Xbox or PlayStation", "Put it on your pathofexile.com account, step by step", "share", openConsole],
     ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
   ], dir);
 }

@@ -1049,3 +1049,26 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .modal .gf-ok { display: flex; align-items: center; gap: var(--p2-space-2); color: var(--p2-success-text); }
 .modal .gf-ok .gf-path { color: var(--p2-text); }
 .modal .gf .small { font-size: var(--p2-fs-hint); }
+
+/* Custom rules: quick rules, condition pickers, rule presets (2026-12). */
+.ed .quick-title { margin: var(--p2-space-6) 0 var(--p2-space-1); font-size: var(--p2-fs-h4); }
+.ed .quick-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--p2-space-3); margin: var(--p2-space-3) 0 var(--p2-space-5); }
+.ed .quick-rule { display: flex; flex-direction: column; align-items: flex-start; gap: var(--p2-space-1); text-align: left; height: auto; min-height: 0;
+  padding: var(--p2-space-3) var(--p2-space-4); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); background: var(--p2-surface); white-space: normal; }
+.ed .quick-rule:hover { border-color: var(--p2-brand-line-strong); background: var(--p2-raised); }
+.ed .quick-rule b { color: var(--p2-text); font-size: var(--p2-fs-ui); }
+.ed .quick-rule span { color: var(--p2-text-3); font-size: var(--p2-fs-hint); font-weight: 400; line-height: var(--p2-lh-ui); }
+.ed .cond { grid-template-columns: minmax(12rem, 16rem) minmax(7rem, 9rem) 1fr var(--p2-control-h-sm); align-items: center; }
+.ed .cond.bool { grid-template-columns: minmax(12rem, 16rem) 1fr var(--p2-control-h-sm); }
+.ed .cond .problem { grid-column: 1 / -1; }
+@media (max-width: 767px) { .ed .cond, .ed .cond.bool { grid-template-columns: 1fr 1fr var(--p2-control-h-sm); } .ed .cond > select:first-child { grid-column: 1 / -1; } }
+.ed .rule-presets { margin-top: var(--p2-space-6); display: flex; flex-direction: column; gap: var(--p2-space-3); }
+.ed .rule-presets h3 { margin: 0; }
+.ed .rule-presets .row { display: flex; flex-wrap: wrap; gap: var(--p2-space-2); }
+.ed .rule-presets .row input { flex: 1 1 16rem; }
+.ed .preset-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--p2-space-2); }
+.ed .preset-list li { display: flex; align-items: center; gap: var(--p2-space-2); flex-wrap: wrap; padding: var(--p2-space-2) 0; border-top: var(--p2-border) solid var(--p2-line); }
+.ed .preset-list .preset-name { flex: 1 1 auto; }
+.modal .gf-sync { display: flex; align-items: center; justify-content: space-between; gap: var(--p2-space-3); flex-wrap: wrap; padding: var(--p2-space-3) var(--p2-space-4);
+  border: var(--p2-border) solid var(--p2-brand-line); border-radius: var(--p2-radius-panel); }
+.modal .gf-steps button { vertical-align: middle; }
