@@ -437,6 +437,9 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 
 /* Footer: identical to the React pages. */
 .ed .ed-foot { border-top: 1px solid var(--line); padding: 32px; text-align: center; font: 14px var(--sc); color: var(--text-3); background: none; }
+.ed .ed-foot .foot-updates { font-size: var(--p2-fs-hint); color: var(--text-3); margin-top: var(--p2-space-2); }
+.ed .ed-foot .foot-updates a { color: inherit; text-decoration: none; }
+.ed .ed-foot .foot-updates a:hover { color: var(--text-2); }
 .ed .ed-foot .foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-bottom: 12px; }
 .ed .ed-foot .foot-nav a { color: var(--text-2); font-weight: 500; text-decoration: none; }
 .ed .ed-foot .foot-nav a:hover { color: var(--text); }
