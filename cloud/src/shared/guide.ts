@@ -20,7 +20,7 @@ export type Stage = "campaign" | "early-maps" | "endgame";
 
 /** The strictness to start with, from where you are and roughly how many Divine Orbs you own. */
 export function suggestStrictness(stage: Stage, divines: number): Strictness {
-  if (stage === "campaign") return "regular";
+  if (stage === "campaign") return divines >= 5 ? "semi-strict" : "regular";
   if (stage === "early-maps") return divines >= 5 ? "strict" : "semi-strict";
   if (divines >= 100) return "uber-strict";
   if (divines >= 5) return "very-strict";

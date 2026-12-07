@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
 import { freshSheet, isPriceSheet, type PriceSheet } from "@filter/prices";
+import { PricesNote } from "@/components/poe2/prices-note";
 import { summaryFromRecipe } from "@filter/summary";
 import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
@@ -273,6 +274,7 @@ function PublishOwn() {
             <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
           </Panel>
         )}
+        {recipe && <PricesNote economy={recipe.economy} prices={prices} after="Publishing builds the file with these prices." />}
         <Turnstile onToken={setToken} resetSignal={reset} />
         <div className="flex flex-wrap items-center gap-3">
           <Button size="lg" isDisabled={!pub || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
