@@ -26,12 +26,12 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
     <div className="p2-page flex min-h-dvh flex-col bg-primary">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2">Skip to content</a>
       <header className="p2-header sticky top-0 z-30 backdrop-blur">
-        <div className="flex h-16 w-full items-center gap-6 px-4 md:px-8">
-          <a href="/" className="flex items-center gap-2 outline-focus-ring focus-visible:outline-2">
+        <div className="flex h-16 w-full items-center gap-6 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-8">
+          <a href="/" className="flex w-fit items-center gap-2 outline-focus-ring focus-visible:outline-2">
             <img src="/img/logo-emblem.png" alt="" width={36} height={36} className="size-9" />
             <span className="font-display text-lg text-primary">PoE2 Filters</span>
           </a>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center justify-center gap-1 md:flex">
             {NAV.map((n) => (
               <a
                 key={n.href}
@@ -46,7 +46,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
               </a>
             ))}
           </nav>
-          <div className="ml-auto hidden items-center gap-3 md:flex">
+          <div className="ml-auto hidden items-center justify-end gap-3 md:flex">
             {me ? <span className="text-sm text-tertiary">Signed in as <b className="text-secondary">{me.account_name}</b></span> : poeSync ? <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">Sign in</a> : null}
             <Button size="sm" href="/editor">Get a filter</Button>
           </div>
@@ -120,8 +120,8 @@ export function Embers() {
 
 /**
  * The page title band (DESIGN-RULES "Text" and "Layout"): full width, lit from above with drifting
- * embers, an optional gold kicker between two short rules, one gilded Cinzel h1 (36 to 48px) and an
- * 18px lead line. `back` is a small link above
+ * embers, everything centred: an optional gold kicker between two short rules, one gilded Cinzel h1
+ * (36 to 48px), an 18px lead line, then the actions in a row under it. `back` is a small link above
  * the title; `children` sit under the lead (badges, meta lines).
  */
 export function PageHeader({ title, lead, actions, kicker, back, children }: {
@@ -135,21 +135,21 @@ export function PageHeader({ title, lead, actions, kicker, back, children }: {
   return (
     <header className="p2-stage w-full px-4 py-16 md:px-8 md:pt-20">
       <Embers />
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
+        <div className="flex min-w-0 flex-col items-center gap-3">
           {back && <a href={back.href} className="text-sm text-tertiary outline-focus-ring hover:text-secondary focus-visible:outline-2">← {back.label}</a>}
           {kicker && <p className="story-kicker p2-ornament">{kicker}</p>}
           <h1 className="p2-stage-title font-display">{title}</h1>
           {lead && <p className="max-w-3xl text-md text-secondary">{lead}</p>}
-          {children}
+          {children && <div className="flex flex-col items-center gap-3">{children}</div>}
         </div>
-        {actions && <div className="flex shrink-0 flex-col gap-3 lg:items-end">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center justify-center gap-3">{actions}</div>}
       </div>
     </header>
   );
 }
 
-/** A full-width section: left-aligned Cinzel h2 (24px), a one-line lead, then its content. */
+/** A full-width section: a centred Cinzel h2 (24px) with its lead and actions, then its content. */
 export function Section({ id, title, lead, actions, children, last, label }: {
   id?: string;
   title?: ReactNode;
@@ -164,12 +164,12 @@ export function Section({ id, title, lead, actions, children, last, label }: {
   return (
     <section id={id} aria-label={label} className={cx("p2-section flex w-full scroll-mt-20 flex-col gap-4 px-4 py-12 md:px-8 md:py-16", last && "p2-section-last")}>
       {(title || lead || actions) && (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex min-w-0 flex-col items-center gap-1">
             {title && <h2 className="p2-h2 font-display text-primary">{title}</h2>}
             {lead && <p className="max-w-3xl text-md text-tertiary">{lead}</p>}
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center justify-center gap-3">{actions}</div>}
         </div>
       )}
       {children}

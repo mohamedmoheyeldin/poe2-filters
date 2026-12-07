@@ -48,7 +48,7 @@ export default function Desktop() {
           dl ? (
             <>
               <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {isLinux ? "Linux" : "Windows"}</Button>
-              <p className="text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
+              <p className="w-full text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
             </>
           ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
             : <Button size="xl" iconLeading={Download01} href={RELEASES}>Get it from GitHub</Button>
@@ -57,7 +57,7 @@ export default function Desktop() {
 
       <Section label="The app">
         <figure className="p2-plate overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1090} alt="The PoE2 Filters app: Filter Style tiles (Normal, Dark Mode, Aura, Cobalt and more) above the Strictness list, with an update bar at the top." className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" width={1600} height={1000} alt="The PoE2 Filters app: Filter Style tiles (Normal, Dark Mode, Aura, Cobalt and more) above the Strictness list, with an update bar at the top." className="block h-auto w-full" />
         </figure>
       </Section>
 

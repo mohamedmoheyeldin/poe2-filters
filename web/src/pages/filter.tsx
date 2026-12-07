@@ -138,7 +138,7 @@ export default function FilterPage() {
         }
         actions={
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`} color={folderSupported() ? "secondary" : "primary"}>Download</Button>
               {folderSupported() && (
                 <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} onClick={async () => {
@@ -161,10 +161,10 @@ export default function FilterPage() {
               {(f.canUpdate === "direct" || f.canUpdate === "suggest") && <Button size="lg" color="secondary" href={`/editor#update=${f.id}`}>{f.canUpdate === "direct" ? "Update this filter" : "Suggest an update"}</Button>}
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
-            {saveMsg && <p role="status" className={`text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
-            {!isNeverSink && !!f.recipe && <PricesNote economy={(f.recipe as { economy?: string }).economy} fileText={text} daily={f.source === "poe2filters"} />}
-            <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
-            <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
+            {saveMsg && <p role="status" className={`w-full text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
+            {!isNeverSink && !!f.recipe && <PricesNote className="w-full text-sm text-tertiary" economy={(f.recipe as { economy?: string }).economy} fileText={text} daily={f.source === "poe2filters"} />}
+            <p className="w-full text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
+            <p className="w-full text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
           </>
         }
       >
@@ -211,11 +211,11 @@ export default function FilterPage() {
 
       {isNeverSink ? (
         <Section title="About this filter" lead="NeverSink's own filter, unchanged. Every other filter on this site is built on one of these.">
-          <p className="max-w-3xl text-md text-secondary">{f.description}</p>
+          <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
         </Section>
       ) : (
         <Section title="What it changes" lead={look ? `Its look, and everything it does differently from poe2filters.com's ${compareWith} filter.` : `Everything this filter does differently from ${compareWith}.`}>
-          <p className="max-w-3xl text-md text-secondary">{f.description}</p>
+          <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
           <Panel><DiffView lines={f.diffSummary} base={compareWith} limit={12} /></Panel>
         </Section>
       )}

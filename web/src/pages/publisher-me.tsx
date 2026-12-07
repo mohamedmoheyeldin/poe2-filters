@@ -73,7 +73,7 @@ export default function PublisherMe() {
     <SiteShell active="/publish">
       <PageHeader
         kicker="Your publisher profile"
-        title={<span className="flex flex-wrap items-center gap-x-5 gap-y-3"><PublisherAvatar avatar={p.avatar} seed={p.id} size={72} /><span>{p.displayName} <span className="text-tertiary">#{p.tag}</span></span></span>}
+        title={<span className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3"><PublisherAvatar avatar={p.avatar} seed={p.id} size={72} /><span>{p.displayName} <span className="text-tertiary">#{p.tag}</span></span></span>}
         lead={p.bio || "Add a few lines about you and your filters below. Players see them on your public page."}
         actions={<>
           <Button size="lg" iconLeading={Plus} href="/editor">Publish a filter</Button>
