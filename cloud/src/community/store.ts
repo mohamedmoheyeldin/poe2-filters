@@ -2,6 +2,7 @@
  * R2 layout for community filters (spec "Filter data model"):
  *   filters/{id}/versions/{version}/filter.filter
  *   filters/{id}/versions/{version}/manifest.json
+ *   filters/{id}/suggestions/{sug_id}.filter  -> a community suggestion (community/updates.ts)
  *   filters/{id}/latest.json                 -> { version, contentHash, updatedAt }
  *   index/changes/{YYYYMMDDHH}.json          -> small feed the desktop app polls
  */
@@ -10,6 +11,8 @@ import type { Env } from "../types";
 
 export const filterKey = (id: string, version: string) => `filters/${id}/versions/${version}/filter.filter`;
 export const manifestKey = (id: string, version: string) => `filters/${id}/versions/${version}/manifest.json`;
+/** A suggested version waiting for the filter's creator. */
+export const suggestionKey = (id: string, suggestionId: string) => `filters/${id}/suggestions/${suggestionId}.filter`;
 export const latestKey = (id: string) => `filters/${id}/latest.json`;
 export const hourOf = (ms: number) => new Date(ms).toISOString().slice(0, 13).replace(/\D/g, ""); // YYYYMMDDHH
 export const changesKey = (hour: string) => `index/changes/${hour}.json`;

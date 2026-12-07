@@ -18,6 +18,7 @@ import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
 import type { Catalog, CatalogEntry } from "../github/catalog";
 import { browse, changes, charts, detail, doPublish, filterText, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
+import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
 
 const SYNC_NOW_GAP_S = 600;
@@ -55,8 +56,10 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
-    return detail(req, env, one[1], await communityAuth(req, env, deps));
+    return detail(req, env, deps, one[1], await communityAuth(req, env, deps));
   }
+  const sugText = /^\/api\/filters\/(flt_[a-z0-9]{6,40})\/suggestions\/(sug_[a-z0-9]{10})\/text$/.exec(url.pathname);
+  if (sugText && req.method === "GET") return suggestionText(env, sugText[1], sugText[2]);
   const pubPage = /^\/api\/publishers\/(pub_[a-z0-9]{10})$/.exec(url.pathname);
   if (pubPage && req.method === "GET") return publisherPage(env, pubPage[1]);
 
@@ -469,7 +472,7 @@ async function communityAuth(req: Request, env: Env, deps: Deps): Promise<Auth |
 /** Publisher and community routes; null when the path is something else. */
 async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Promise<Response | null> {
   const route = `${req.method} ${url.pathname}`;
-  const act = /^\/api\/filters\/(flt_[a-z0-9]{6,40})(\/rate|\/report)?$/.exec(url.pathname);
+  const act = /^\/api\/filters\/(flt_[a-z0-9]{6,40})(\/rate|\/report|\/settings|\/restore|\/blocks|\/suggestions\/sug_[a-z0-9]{10})?$/.exec(url.pathname);
   const mineRoute = url.pathname === "/api/publish" || url.pathname === "/api/my-filters" || url.pathname.startsWith("/api/publishers/me");
   if (!(route === "POST /api/publishers" || mineRoute || (act && req.method !== "GET"))) return null;
 
@@ -490,6 +493,10 @@ async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Pro
   if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
   if (!auth) return apiError(401, "unauthorized", "This needs your publisher key. Make a publisher profile on the Publish page, or import your key.");
   if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
+  if (act && act[2] === "/settings" && req.method === "PATCH") return settings(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/restore" && req.method === "POST") return restore(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/blocks" && req.method === "POST") return block(req, env, deps, auth, act[1]);
+  if (act && act[2]?.startsWith("/suggestions/") && req.method === "POST") return decide(req, env, deps, auth, act[1], act[2].slice(13));
   if (route === "POST /api/publish") return doPublish(req, env, deps, auth);
   if (route === "GET /api/my-filters") return mine(env, auth);
   if (route === "POST /api/publishers/me/rotate") return rotateKey(env, auth);
