@@ -174,9 +174,6 @@
   linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 22%),
   radial-gradient(ellipse 75% 80% at 50% 58%, transparent 55%, rgba(0, 0, 0, .55) 85%, rgba(0, 0, 0, .9)); }
 .lp2-frame { box-shadow: inset 0 0 0 1px rgba(181, 139, 70, .38), inset 0 0 0 2px rgba(0, 0, 0, .7), inset 0 0 50px rgba(0, 0, 0, .6); }
-.lp2-frame::before, .lp2-frame::after { content: ""; position: absolute; top: 6px; width: 22px; height: 22px; border: 1px solid rgba(218, 183, 115, .55); }
-.lp2-frame::before { left: 6px; border-right: 0; border-bottom: 0; }
-.lp2-frame::after { right: 6px; border-left: 0; border-bottom: 0; }
 .lp2-fog { position: absolute; top: -10%; bottom: -10%; left: -512px; right: -512px; mask-size: 512px; -webkit-mask-size: 512px; mix-blend-mode: screen; pointer-events: none; }
 .lp2-fog-a { animation: lp2-drift 70s linear infinite; }
 .lp2-fog-b { mask-size: 760px; -webkit-mask-size: 760px; animation: lp2-drift-b 110s linear infinite; opacity: .8; }
@@ -219,7 +216,7 @@
 .lp2-face { letter-spacing: .01em; line-height: 1.2; padding: 1px .5em 0; border-width: 1.5px;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 6px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
-.lp2-label:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 18px 3px var(--glow); }
+.lp2-glow:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 18px 3px var(--glow); }
 .lp2-face.lp2-hidden { opacity: .5; filter: grayscale(.7); }
 
 /* Overlay controls and the bar under the scene. */
@@ -229,8 +226,14 @@
 .lp2-alt { color: var(--p2-text-3); line-height: 32px; }
 .lp2-alt kbd { font: inherit; padding: 0 5px; border: 1px solid rgba(181, 139, 70, .5); border-radius: 4px; color: var(--p2-brand-text); }
 .lp2-alt-on { color: var(--p2-on-brand); background: var(--p2-brand-solid); }
-.lp2-minimap { border-radius: 10px; border: 1px solid rgba(181, 139, 70, .45); background: radial-gradient(ellipse at 50% 60%, rgba(60, 70, 90, .35), transparent 70%), rgba(8, 10, 14, .7); backdrop-filter: blur(3px); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
-.lp2-player { position: absolute; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 9px solid #e7d7b3; transform: translateY(-9px); }
+/* Minimap: an overlay map in a dark metal frame, walls in light blue, the player as an arrow. */
+.lp2-minimap { border-radius: 6px; padding: 0; background: linear-gradient(145deg, #5a4a33, #1e1810 40%, #3e3220 70%, #14100a);
+  box-shadow: 0 0 0 1px #0a0805, inset 0 0 0 1px rgba(218, 183, 115, .45), 0 6px 18px rgba(0, 0, 0, .7); }
+.lp2-map-inner { border-radius: 3px; background-color: rgba(6, 9, 14, .78); background-size: 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8), inset 0 0 18px rgba(0, 0, 0, .9); backdrop-filter: blur(2px); }
+.lp2-player { filter: drop-shadow(0 0 3px rgba(255, 240, 200, .8)); }
+.lp2-map-name { position: absolute; right: 2px; top: 100%; margin-top: 4px; font-family: var(--p2-font-display); font-size: 12px; letter-spacing: .04em;
+  color: #e9dcc0; text-shadow: 0 1px 2px #000, 0 0 6px #000; white-space: nowrap; }
 .lp2-bar { border: 1px solid var(--p2-line); border-top: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 40%), var(--p2-surface); }
 .lp2-tile { box-shadow: inset 0 0 12px rgba(0, 0, 0, .6); transition: transform var(--p2-duration) var(--p2-ease), box-shadow var(--p2-duration) var(--p2-ease); }
 .lp2-tile:hover { transform: translateY(-1px); border-color: var(--p2-line-strong); }
@@ -259,7 +262,7 @@
 .medal-name.on { color: #e8c27a; }
 
 /* ---------- Preview: pile layout figure, proximity glow ---------- */
-.lp2-near .lp2-face { filter: brightness(1.14); box-shadow: 0 0 10px 1px var(--glow), 0 2px 4px rgba(0, 0, 0, .55); }
+.lp2-near .lp2-face { filter: brightness(calc(1 + var(--near) * .45)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 calc(4px + var(--near) * 22px) calc(var(--near) * 4px) var(--glow); }
 
 /* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */
 .story-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; width: 2px;
