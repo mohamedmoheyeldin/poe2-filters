@@ -15,6 +15,10 @@ fonts, type scale, colours and their roles, spacing, radii, control sizes, motio
 React pages build with three shared pieces in `web/src/components/site-shell.tsx`: `PageHeader`
 (the title band), `Section` (a full-width section with its h2 and lead) and `Panel` (a box).
 
+NeverSink's own filters always carry the **NEVERSINK** tag (`SourceBadge` in
+`web/src/components/poe2/community.tsx`, colour `--p2-neversink`). It links to
+`/filters?source=neversink`. Don't reuse that colour for anything else.
+
 ## Text
 
 | Use | Font | Size | Notes |

@@ -73,7 +73,7 @@ export default function Filters() {
         </form>
         <Panel>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible md:pb-0 [&>*]:shrink-0" role="group" aria-label="Where from">
-            {[["", "All"], ["neversink", "From NeverSink"], ["poe2filters", "By poe2filters.com"], ["community", "Shared by players"]].map(([v, l]) => (
+            {[["", "All"], ["neversink", "NeverSink"], ["poe2filters", "By poe2filters.com"], ["community", "Shared by players"]].map(([v, l]) => (
               <Button key={v || "all"} size="md" color={(q.source ?? "") === v ? "primary" : "secondary"} onClick={() => update({ source: v })} aria-pressed={(q.source ?? "") === v}>{l}</Button>
             ))}
             <span className="mx-1 w-px self-stretch bg-[var(--color-border-secondary)]" aria-hidden />
