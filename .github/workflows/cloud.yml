@@ -22,6 +22,7 @@ defaults:
 
 jobs:
   test:
+    name: Cloud tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
