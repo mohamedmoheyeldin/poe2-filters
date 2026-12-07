@@ -2,7 +2,8 @@
  * NeverSink release detection (spec §6.1). Runs from the 30-minute cron.
  * 1. Latest commit of `main` with If-None-Match (304 = nothing to do, costs no rate limit).
  * 2. New SHA: read the tree, build the catalog.
- * 3. Store every filter in R2 once, write the `releases` row, and only then `meta.latest_sha`.
+ * 3. Write the `releases` row, store every filter in R2 once (in parts of RELEASE_FILES_PER_RUN,
+ *    continued through the queue), and only then set `meta.latest_sha`.
  */
 import { getMeta, setMeta } from "../db/meta";
 import { nowSec, type Deps, type Env } from "../types";
@@ -46,6 +47,10 @@ export async function checkForRelease(env: Env, deps: Deps): Promise<string | nu
   const commit = (await res.json()) as { sha: string };
   const newEtag = res.headers.get("etag");
   const current = await getMeta(env, "latest_sha");
+  if ((await getMeta(env, "pending_release")) === commit.sha) {
+    // Already being downloaded (in parts): just continue.
+    return (await continueRelease(env, deps, commit.sha)) ? commit.sha : null;
+  }
   if (commit.sha === current) {
     if (newEtag) await setMeta(env, "github_etag", newEtag);
     return null;
@@ -68,28 +73,58 @@ export async function checkForRelease(env: Env, deps: Deps): Promise<string | nu
     return null;
   }
 
-  // Download each file once; every user's sync reuses it.
-  for (const e of catalog.entries) {
-    const fileRes = await deps.fetch(`${rawBase(env)}/${env.NEVERSINK_REPO}/${commit.sha}/${encodePath(e.path)}`, {
+  // Remember the catalog now (latest_sha still points at the old release), then download.
+  await env.DB.prepare("INSERT OR REPLACE INTO releases (sha, detected_at, catalog_json) VALUES (?, ?, ?)")
+    .bind(commit.sha, nowSec(deps), JSON.stringify(catalog))
+    .run();
+  await setMeta(env, "pending_release", commit.sha);
+  if (newEtag) await setMeta(env, "pending_etag", newEtag);
+  return (await continueRelease(env, deps, commit.sha)) ? commit.sha : null;
+}
+
+/**
+ * Download the next batch of a release's files into R2. A Worker invocation may make only
+ * 50 subrequests on the free plan and a release has ~56 files, so this does at most
+ * RELEASE_FILES_PER_RUN of them and queues itself for the rest. When every file is stored,
+ * the release becomes the current one. Returns true when it was finished by this call.
+ */
+export async function continueRelease(env: Env, deps: Deps, sha: string): Promise<boolean> {
+  if ((await getMeta(env, "pending_release")) !== sha) return false; // superseded or already done
+  const row = await env.DB.prepare("SELECT catalog_json FROM releases WHERE sha = ?").bind(sha).first<{ catalog_json: string }>();
+  if (!row) return false;
+  const catalog = JSON.parse(row.catalog_json) as Catalog;
+  const perRun = Math.max(1, Number(env.RELEASE_FILES_PER_RUN || "40"));
+
+  const missing: Catalog["entries"] = [];
+  for (const e of catalog.entries) if (!(await env.FILTERS.head(e.r2_key))) missing.push(e);
+
+  // Download each file once; every user's sync reuses it. Bytes only: no text decoding (CPU).
+  for (const e of missing.slice(0, perRun)) {
+    const fileRes = await deps.fetch(`${rawBase(env)}/${env.NEVERSINK_REPO}/${sha}/${encodePath(e.path)}`, {
       headers: { "user-agent": ghHeaders(env)["user-agent"] },
     });
     if (!fileRes.ok) {
       log("github_file_failed", { status: fileRes.status, path: e.path });
-      return null; // try again on the next cron; latest_sha is unchanged
+      return false; // the next cron (or the queued part) tries again; latest_sha is unchanged
     }
-    await env.FILTERS.put(e.r2_key, await fileRes.text(), {
+    await env.FILTERS.put(e.r2_key, await fileRes.arrayBuffer(), {
       httpMetadata: { contentType: "text/plain; charset=utf-8" },
     });
   }
 
-  await env.DB.prepare("INSERT OR REPLACE INTO releases (sha, detected_at, catalog_json) VALUES (?, ?, ?)")
-    .bind(commit.sha, nowSec(deps), JSON.stringify(catalog))
-    .run();
+  if (missing.length > perRun) {
+    log("release_partial", { sha, stored: catalog.entries.length - missing.length + perRun, total: catalog.entries.length });
+    await env.SYNC_QUEUE.send({ kind: "release_part", sha });
+    return false;
+  }
+
   // Last, so a half-stored release is never used.
-  await setMeta(env, "latest_sha", commit.sha);
-  if (newEtag) await setMeta(env, "github_etag", newEtag);
-  log("release_stored", { sha: commit.sha, filters: catalog.entries.length });
-  return commit.sha;
+  await setMeta(env, "latest_sha", sha);
+  const etag = await getMeta(env, "pending_etag");
+  if (etag) await setMeta(env, "github_etag", etag);
+  await env.DB.prepare("DELETE FROM meta WHERE k IN ('pending_release', 'pending_etag')").run();
+  log("release_stored", { sha, filters: catalog.entries.length });
+  return true;
 }
 
 /** Keep the last `keep` releases in R2 and D1. */

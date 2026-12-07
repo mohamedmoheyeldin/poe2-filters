@@ -2,7 +2,7 @@
 export interface Env {
   DB: D1Database;
   FILTERS: R2Bucket;
-  SYNC_QUEUE: Queue<SyncMessage>;
+  SYNC_QUEUE: Queue<QueueMessage>;
   ASSETS: Fetcher;
   API_LIMITER: RateLimit;
   /** Tester-code attempts: a few per minute per IP. */
@@ -36,6 +36,8 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** Filter files downloaded per Worker invocation (default 40; the free plan allows 50 subrequests). */
+  RELEASE_FILES_PER_RUN?: string;
   /** Private beta testers: "name:<sha256 of code>,..." (made by `npm run tester-code`). */
   BETA_TESTERS?: string;
 }
@@ -57,6 +59,17 @@ export const realDeps = (): Deps => ({
 });
 
 export type SyncReason = "release" | "selection" | "sync_now" | "retry" | "settings";
+
+/** Continue downloading a NeverSink release (split up to stay under the subrequest limit). */
+export interface ReleasePartMessage {
+  kind: "release_part";
+  sha: string;
+}
+
+export type QueueMessage = SyncMessage | ReleasePartMessage;
+
+export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
+  (m as ReleasePartMessage).kind === "release_part";
 
 export interface SyncMessage {
   account_uuid: string;

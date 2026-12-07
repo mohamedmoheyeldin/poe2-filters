@@ -7,12 +7,13 @@
  */
 import { filterCap } from "../db/meta";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
-import { latestCatalog } from "../github/release";
+import { continueRelease, latestCatalog } from "../github/release";
 import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { nowSec, type Deps, type Env, type SyncMessage } from "../types";
+import { isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
 
@@ -193,14 +194,26 @@ async function finish(env: Env, deps: Deps, uuid: string, r: JobResult): Promise
 }
 
 /** Queue consumer: one message per user, max_batch_size 1 (spec §6.4). */
-export async function runQueueBatch(batch: MessageBatch<SyncMessage>, env: Env, deps: Deps): Promise<void> {
+/** Queue: per-user sync jobs, and the remaining parts of a NeverSink release download. */
+export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env, deps: Deps): Promise<void> {
   for (const msg of batch.messages) {
+    const body = msg.body;
+    if (isReleasePart(body)) {
+      try {
+        if (await continueRelease(env, deps, body.sha)) await enqueueOutdated(env, "release");
+        msg.ack();
+      } catch (e) {
+        log("release_part_failed", { sha: body.sha, error: String(e) });
+        msg.retry({ delaySeconds: 60 });
+      }
+      continue;
+    }
     try {
-      const r = await runSyncJob(env, deps, msg.body, msg.attempts);
+      const r = await runSyncJob(env, deps, body, msg.attempts);
       if (r.kind === "retry") msg.retry({ delaySeconds: r.delaySeconds });
       else msg.ack();
     } catch (e) {
-      log("sync_crashed", { account: msg.body.account_uuid, error: String(e) });
+      log("sync_crashed", { account: body.account_uuid, error: String(e) });
       msg.retry({ delaySeconds: Math.min(MAX_QUEUE_DELAY_S, 60 * 2 ** msg.attempts) });
     }
   }

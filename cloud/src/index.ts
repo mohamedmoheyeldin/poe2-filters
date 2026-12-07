@@ -2,7 +2,7 @@ import { handleApi } from "./routes/api";
 import { handleOAuth } from "./routes/oauth";
 import { runQueueBatch } from "./sync/job";
 import { runScheduled } from "./sync/scheduler";
-import { realDeps, type Deps, type Env, type SyncMessage } from "./types";
+import { realDeps, type Deps, type Env, type QueueMessage } from "./types";
 import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
 import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
@@ -123,4 +123,4 @@ export default {
     const w = wire(env);
     await runQueueBatch(batch, w.env, w.deps);
   },
-} satisfies ExportedHandler<Env, SyncMessage>;
+} satisfies ExportedHandler<Env, QueueMessage>;

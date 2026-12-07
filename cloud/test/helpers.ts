@@ -2,7 +2,9 @@ import { env as baseEnv } from "cloudflare:workers";
 import { vi } from "vitest";
 import { handleFetch } from "../src/index";
 import { runSyncJob, type JobResult } from "../src/sync/job";
-import type { Deps, Env, SyncMessage } from "../src/types";
+import { isReleasePart, type Deps, type Env, type QueueMessage, type SyncMessage } from "../src/types";
+import { continueRelease } from "../src/github/release";
+import { enqueueOutdated } from "../src/sync/scheduler";
 import { MockGgg, type Clock } from "./mocks/ggg";
 import { MockGitHub, neverSinkFiles } from "./mocks/github";
 
@@ -10,16 +12,22 @@ export const ORIGIN = "https://poe2fu.test";
 export const START = Date.UTC(2026, 11, 6, 12, 0, 0);
 
 export class FakeQueue {
-  sent: SyncMessage[] = [];
-  async send(body: SyncMessage) {
+  sent: QueueMessage[] = [];
+  async send(body: QueueMessage) {
     this.sent.push(body);
   }
-  async sendBatch(msgs: Iterable<{ body: SyncMessage }>) {
+  async sendBatch(msgs: Iterable<{ body: QueueMessage }>) {
     for (const m of msgs) this.sent.push(m.body);
   }
+  /** Sync jobs only (release parts are run by `release()` / `drain()`). */
   take(): SyncMessage[] {
-    const s = this.sent;
-    this.sent = [];
+    const s = this.sent.filter((m): m is SyncMessage => !isReleasePart(m));
+    this.sent = this.sent.filter(isReleasePart);
+    return s;
+  }
+  takeReleaseParts() {
+    const s = this.sent.filter(isReleasePart);
+    this.sent = this.sent.filter((m) => !isReleasePart(m));
     return s;
   }
 }
@@ -93,7 +101,12 @@ export function request(w: World, path: string, init: RequestInit & { cookie?: s
 export async function release(w: World, sha: string, version: string, levels?: number[]) {
   await w.gh.publish(sha, neverSinkFiles(version, levels));
   const { releaseCheck } = await import("../src/sync/scheduler");
-  return releaseCheck(w.env, w.deps);
+  let queued = await releaseCheck(w.env, w.deps);
+  // Like the queue consumer: finish a release that's downloaded in parts.
+  for (let parts = w.queue.takeReleaseParts(); parts.length; parts = w.queue.takeReleaseParts()) {
+    for (const p of parts) if (await continueRelease(w.env, w.deps, p.sha)) queued += await enqueueOutdated(w.env, "release");
+  }
+  return queued;
 }
 
 /** Full web sign-in through /oauth/start -> mock GGG approval -> /oauth/callback. */
