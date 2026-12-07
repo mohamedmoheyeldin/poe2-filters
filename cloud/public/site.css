@@ -162,15 +162,10 @@ main.narrow { max-width: 680px; }
 .lead { max-width: 75ch; }
 header.top { flex-wrap: wrap; padding-left: clamp(12px, 4vw, 48px); padding-right: clamp(12px, 4vw, 48px); }
 
-/* Dashboard: style and strictness side by side when there's room. */
-#picker { display: grid; grid-template-columns: 1fr; gap: 0 16px; align-items: start; }
-#picker .counter { grid-column: 1 / -1; }
+/* Dashboard: one box under another, each as wide as the window allows. */
 .selected { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
 
-@media (min-width: 1100px) {
-  #picker { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  #signed-in > .panel:first-of-type .row { flex-wrap: nowrap; }
-}
+
 
 /* Tablets */
 @media (max-width: 900px) {

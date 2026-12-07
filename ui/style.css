@@ -97,7 +97,8 @@ h1 {
 }
 
 /* ---------- panels ---------- */
-main { max-width: 760px; margin: 0 auto; padding: 8px 20px 10px; }
+/* Content follows the window size: wider window, wider panels and more tiles per row. */
+main { max-width: min(1600px, 100%); margin: 0 auto; padding: 8px clamp(12px, 3vw, 40px) 10px; box-sizing: border-box; }
 
 .panel {
   position: relative;

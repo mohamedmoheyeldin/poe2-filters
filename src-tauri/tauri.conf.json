@@ -15,8 +15,9 @@
         "title": "PoE2 Filter Updater",
         "width": 760,
         "height": 820,
-        "minWidth": 600,
-        "minHeight": 640,
+        "minWidth": 480,
+        "minHeight": 560,
+        "resizable": true,
         "decorations": false,
         "backgroundColor": "#0a0908"
       }
