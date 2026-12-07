@@ -3,6 +3,7 @@
  *
  * NeverSink tags every rule with its type and tier in the header comment, which is what the
  * editor works with:   Show # %H8 $type->currency $tier->a !currency_a
+ * Filters in a poe2filters.com look use our own form (house.ts): Show # [currency A] currency / a
  * Shared by the website editor (bundled for the browser) and the Worker (custom filter sync).
  */
 
@@ -32,9 +33,19 @@ export type Node = Block | Raw;
 
 const HEADER = /^(Show|Hide|Minimal)\b(.*)$/;
 
+/**
+ * poe2filters.com's own header tag (house.ts): "# [group rank] type / tier", the bracket part
+ * missing on rules without a group (custom rules).
+ */
+export const HOUSE_HEADER = /^\s*#\s*(?:\[([a-z]+)(?: ([SABCDEF]))?\] )?([^\s/]+) \/ (\S+)/;
+
 export function tagsOf(rest: string): { type: string | null; tier: string | null } {
   const type = /\$type->(\S+)/.exec(rest);
   const tier = /\$tier->(\S+)/.exec(rest);
+  if (!type && !tier) {
+    const own = HOUSE_HEADER.exec(rest);
+    if (own) return { type: own[3], tier: own[4] };
+  }
   return { type: type ? type[1] : null, tier: tier ? tier[1] : null };
 }
 

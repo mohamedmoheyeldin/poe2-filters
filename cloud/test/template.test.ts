@@ -33,7 +33,9 @@ describe("poe2filters.com looks", () => {
   it("replace every colour, size, beam, icon and sound with their own, and keep the type and tier tags", () => {
     const out = applyRecipe(MINI, base).text;
     const s = blockOf(out, "s");
-    expect(s.rest).toBe(" # $type->currency $tier->s +rank:S +group:currency");
+    expect(s.rest).toBe(" # [currency S] currency / s");
+    expect(s.type).toBe("currency");
+    expect(s.tier).toBe("s");
     expect(readStyle(s)).toMatchObject({ size: 45, bg: [255, 150, 44, 255], effect: { color: "Orange", temp: false }, icon: { size: 0, color: "Orange", shape: "Kite" }, sound: { id: "16", vol: 300 } });
     // NeverSink's own values are gone.
     expect(out).not.toMatch(/MinimapIcon 0 Red Star|PlayAlertSound 6 300|SetBackgroundColor 245 105 90/);
@@ -43,6 +45,31 @@ describe("poe2filters.com looks", () => {
     // Uniques and gold have their own shapes.
     expect(readStyle(blockOf(out, "t1")).icon?.shape).toBe("UpsideDownHouse");
     expect(readStyle(blockOf(out, "stack3")).effect).toEqual({ color: "Yellow", temp: true });
+  });
+
+  it("write every rule in our own format: tag, four-space indent, match first, look in a fixed order", () => {
+    const out = applyRecipe(MINI, base).text;
+    expect(out).not.toMatch(/\$type->|\$tier->|^\t/m);
+    const blocks = parse(out).filter((n): n is Block => n.kind === "block");
+    expect(blocks.length).toBeGreaterThan(5);
+    for (const b of blocks) {
+      expect(b.rest, b.rest).toMatch(/^ # (\[[a-z]+ [SABCDEF]\] )?\S+ \/ \S+/);
+      expect(b.indent).toBe("    ");
+      const kws = b.lines.map((l) => l.split(" ")[0]);
+      const look = ["SetTextColor", "SetBorderColor", "SetBackgroundColor", "SetFontSize", "MinimapIcon", "PlayEffect", "PlayAlertSound"];
+      const at = kws.map((k) => look.indexOf(k)).filter((i) => i >= 0);
+      expect(at, b.rest).toEqual([...at].sort((x, y) => x - y));
+      const firstLook = kws.findIndex((k) => look.includes(k));
+      if (firstLook >= 0) expect(kws.slice(firstLook).every((k) => look.includes(k) || /Sound|^Continue$/.test(k)), b.rest).toBe(true);
+      if (kws.includes("Continue")) expect(kws[kws.length - 1]).toBe("Continue");
+    }
+    // The same rules as NeverSink's, line for line, only in another order.
+    const ns = parse(applyRecipe(MINI, { ...base, look: { id: "neversink" } }).text).filter((n): n is Block => n.kind === "block");
+    expect(blocks.map((b) => `${b.type}/${b.tier}`)).toEqual(ns.map((b) => `${b.type}/${b.tier}`));
+    for (let i = 0; i < blocks.length; i++) {
+      const cond = (b: Block) => b.lines.filter((l) => !/^(Set|Play|Minimap|Custom|Disable|Enable)/.test(l)).sort();
+      expect(cond(blocks[i])).toEqual(cond(ns[i]));
+    }
   });
 
   it("all validate and all look different", () => {
