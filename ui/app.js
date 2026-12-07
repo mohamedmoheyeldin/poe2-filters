@@ -160,7 +160,8 @@ function render() {
     const when = new Date(st.last_check * 1000).toLocaleString();
     setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
   }
-  $("footer").textContent = `${versionName(view.version)} (${view.version})` + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  $("footer").title = `Version number ${view.version}`;
+  $("footer").textContent = versionName(view.version) + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
   renderSiteChosen();
 }
 
