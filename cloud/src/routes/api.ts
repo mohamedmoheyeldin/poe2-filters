@@ -3,6 +3,7 @@ import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
 import { fillReleaseInfo, latestCatalog } from "../github/release";
+import { tierMoves } from "../github/moved";
 import { renameLegacyDefaults } from "../github/catalog";
 import { changesSummary, ensureChanges } from "../github/changes";
 import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
@@ -12,7 +13,7 @@ import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
-import type { CatalogEntry } from "../github/catalog";
+import type { Catalog, CatalogEntry } from "../github/catalog";
 import { browse, changes, charts, detail, doPublish, filterText, mine, rate, removeOwn, report } from "../community/routes";
 
 const SYNC_NOW_GAP_S = 600;
@@ -37,6 +38,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
+  if (route === "GET /api/editor/moved") return editorMoved(url, env);
   // Community (public reads).
   if (route === "GET /api/filters") return browse(req, url, env, deps);
   if (route === "GET /api/charts") return charts(req, env, deps);
@@ -336,6 +338,31 @@ async function editorBase(url: URL, env: Env): Promise<Response> {
       "x-filter-key": entry.key,
     },
   });
+}
+
+/** Tier moves in the newest NeverSink release of one filter, against the release before it (cached in R2). */
+async function editorMoved(url: URL, env: Env): Promise<Response> {
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const level = Number(url.searchParams.get("level"));
+  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
+  const entry = c.entries.find((e) => e.level === level && e.style === style);
+  if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
+  const headers = { "content-type": "application/json", "cache-control": "public, max-age=600" };
+  const cacheKey = `filters/${c.sha}/${entry.key}.moved.json`;
+  const cached = await env.FILTERS.get(cacheKey);
+  if (cached) return new Response(cached.body, { headers });
+  const prev = await env.DB.prepare("SELECT sha, version, catalog_json FROM releases WHERE sha != ? ORDER BY detected_at DESC LIMIT 1")
+    .bind(c.sha)
+    .first<{ sha: string; version: string | null; catalog_json: string }>();
+  const old = prev ? (JSON.parse(prev.catalog_json) as Catalog).entries.find((e) => e.key === entry.key) : undefined;
+  const [a, b] = await Promise.all([old ? env.FILTERS.get(old.r2_key) : null, env.FILTERS.get(entry.r2_key)]);
+  if (!b) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  const body = JSON.stringify(
+    a ? { from: prev!.version, moves: tierMoves(await a.text(), await b.text()) } : { from: null, moves: [] },
+  );
+  if (a) await env.FILTERS.put(cacheKey, body, { httpMetadata: { contentType: "application/json" } });
+  return new Response(body, { headers });
 }
 
 async function listCustom(env: Env, auth: Auth): Promise<Response> {
