@@ -301,8 +301,8 @@
   --p2-app-faint: #857a6b; /* Hints. */
   --p2-app-red: #b2382b; /* Error borders and the close button's hover (not text: use red-text). */
   --p2-app-green: var(--p2-success-text); /* Success text. */
-  --p2-app-serif-title: Cinzel, "Trajan Pro", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  --p2-app-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --p2-app-serif-title: var(--p2-font-display); /* Headings: the site's Cinzel, bundled in ui/fonts. */
+  --p2-app-serif: var(--p2-font-body); /* Body text: the site's Inter, bundled in ui/fonts. */
   --p2-app-red-text: var(--p2-error-text); /* Error text. */
 
   /* title: The PageHeader title band. */

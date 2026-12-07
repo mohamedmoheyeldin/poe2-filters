@@ -60,7 +60,7 @@ function changeTag(sec) {
 }
 // App style keys are folder names ("" = Normal, "(STYLE) DARKMODE"); the website uses "NORMAL", "DARKMODE".
 const styleId = (key) => (key ? key.replace("(STYLE)", "").trim() : "NORMAL");
-const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false };
+const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false, site: [] };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
@@ -149,8 +149,8 @@ function render() {
   renderInGameNames();
   renderChanges();
 
-  const count = sel.styles.size * sel.levels.size;
-  const installedBefore = view.state.installed.length > 0;
+  const count = sel.styles.size * sel.levels.size + sel.site.length;
+  const installedBefore = view.state.installed.length > 0 || Object.keys(view.state.site || {}).length > 0;
   $("install").textContent = count === 0
     ? "Remove Installed Filters"
     : installedBefore ? `Save & Update ${count} Filter${count === 1 ? "" : "s"}` : `Install ${count} Filter${count === 1 ? "" : "s"}`;
@@ -160,8 +160,8 @@ function render() {
     const when = new Date(st.last_check * 1000).toLocaleString();
     setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
   }
-  $("footer").textContent = `v${view.version} · filters by NeverSink · source: github.com/${view.repo}` +
-    (st.commit ? ` @ ${st.commit.slice(0, 7)}` : "");
+  $("footer").textContent = `Version ${view.version}` + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  renderSiteChosen();
 }
 
 // The game lists filters by file name without ".filter".
@@ -170,9 +170,14 @@ function renderInGameNames() {
     .filter((f) => f.endsWith(".filter"))
     .map((f) => f.slice(0, -".filter".length).trim())
     .sort();
-  $("ingame").hidden = names.length === 0;
+  const siteFiles = Object.values(view.state.site || {}).sort((a, b) => a.file.localeCompare(b.file));
+  $("ingame").hidden = names.length + siteFiles.length === 0;
   const list = $("ingame-list");
   list.replaceChildren();
+  for (const f of siteFiles) {
+    const n = f.file.replace(/\.filter$/i, "");
+    list.append(copyTile(n, [el("span", "name", f.name), el("span", "desc", "From poe2filters.com")]));
+  }
   for (const n of names) {
     // "NeverSink's filter 2 - 3-STRICT (darkmode)" -> level 3 "Strict", style "Dark Mode"
     const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
@@ -180,26 +185,27 @@ function renderInGameNames() {
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
     // An exact copy of this style's label from Filter Style above.
     const sample = sampleByStyle.has(styleKey) ? sampleByStyle.get(styleKey).cloneNode(true) : sampleLabel(info);
-    const exact = el("span", "exact", n);
-    const hint = el("span", "copy-hint", "click to copy");
-    // Installed = picked: same gold "selected" frame as the chosen Filter Style box.
-    const t = tile("", true, async () => {
-      try {
-        await navigator.clipboard.writeText(n);
-        t.classList.add("copied");
-        hint.textContent = "copied";
-        setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
-      } catch { /* copying is only a convenience */ }
-    }, [
+    list.append(copyTile(n, [
       el("span", "name", info.name),
       el("span", "desc", m ? `${m[1]} · ${titleCase(m[2])}` : ""),
       sample,
-      exact,
-      hint,
-    ]);
-    t.title = "Copy the name to pick in game";
-    list.append(t);
+    ]));
   }
+}
+
+/** An installed filter's in-game name: click to copy it. Gold frame, like a chosen style. */
+function copyTile(n, children) {
+  const hint = el("span", "copy-hint", "click to copy");
+  const t = tile("", true, async () => {
+    try {
+      await navigator.clipboard.writeText(n);
+      t.classList.add("copied");
+      hint.textContent = "copied";
+      setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
+    } catch { /* copying is only a convenience */ }
+  }, [...children, el("span", "exact", n), hint]);
+  t.title = "Copy the name to pick in game";
+  return t;
 }
 
 function renderChanges() {
@@ -216,6 +222,27 @@ function renderChanges() {
     d.append(ul);
     box.append(d);
   });
+}
+
+/** No list of NeverSink's styles yet (first start, offline): say so in their boxes. */
+function emptyCatalog(text, bad = false) {
+  for (const id of ["styles", "levels"]) {
+    const p = el("p", `status${bad ? " bad" : ""}`, text);
+    p.style.margin = "0 auto";
+    p.style.gridColumn = "1 / -1";
+    p.style.flexBasis = "100%";
+    $(id).replaceChildren(p);
+  }
+  if (bad) {
+    const retry = el("button", "btn small", "Try again");
+    retry.type = "button";
+    retry.addEventListener("click", async () => {
+      emptyCatalog("Loading NeverSink's filter list from GitHub…");
+      try { adopt(await invoke("refresh")); render(); } catch (e) { emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true); }
+    });
+    retry.style.gridColumn = "2 / 4";
+    $("styles").append(retry);
+  }
 }
 
 function setStatus(text, cls = "") {
@@ -240,6 +267,7 @@ function adopt(v) {
   sel.schedule = s.schedule;
   sel.notify = s.notify;
   sel.keep_edits = s.keep_edits;
+  sel.site = (s.site || []).map((c) => ({ ...c }));
 }
 
 async function install() {
@@ -255,6 +283,7 @@ async function install() {
         schedule: sel.schedule,
         notify: sel.notify,
         keep_edits: sel.keep_edits,
+        site: sel.site,
       },
     });
     adopt(res.view);
@@ -285,12 +314,15 @@ async function install() {
 async function init() {
   adopt(await invoke("load_view"));
   if (view.catalog.styles.length) render();
-  else setStatus("Loading the filter list from GitHub…");
+  else emptyCatalog("Loading NeverSink's filter list from GitHub…");
   try {
     adopt(await invoke("refresh"));
     render();
   } catch (e) {
-    if (!view.catalog.styles.length) setStatus(String(e), "bad");
+    if (!view.catalog.styles.length) {
+      render();
+      emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true);
+    }
   }
 
   $("install").addEventListener("click", install);
@@ -298,7 +330,7 @@ async function init() {
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
-  checkAppUpdate();
+  checkAppUpdate(true);
   // Keep looking while the app stays open: once a day, and when it comes back to the front
   // after a day or more.
   let lastAppCheck = Date.now();
@@ -308,6 +340,7 @@ async function init() {
     if (Date.now() - lastAppCheck >= DAY) { lastAppCheck = Date.now(); checkAppUpdate(); }
   });
   setupCloud();
+  setupSite();
   invoke("filter_changes").then((c) => { changes = c; render(); }).catch(() => { /* offline: no tags */ });
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
@@ -339,23 +372,42 @@ async function removeEverything() {
   }
 }
 
-// New version of this app on GitHub Releases: show a bar at the top.
-async function checkAppUpdate() {
+// New version of this app: it updates itself. Right after the window opens it installs the new
+// version straight away (a few seconds, then it opens again); later while it's open, a bar offers
+// it so nothing restarts under your hands. Where the app can't replace itself (a .deb or .rpm
+// install), the bar points to the download page instead.
+let appUpdate = null;
+async function checkAppUpdate(atStart = false) {
   try {
     const u = await invoke("check_app_update");
     if (!u) return;
-    $("appupdate-text").textContent = `A new version of this app is available: v${u.version}`;
+    appUpdate = u;
     $("appupdate").hidden = false;
+    if (!u.can_install) {
+      $("appupdate-text").textContent = `PoE2 Filters ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
+      $("appupdate-btn").textContent = "Open the download page";
+      return;
+    }
+    if (atStart) return installAppUpdate();
+    $("appupdate-text").textContent = `PoE2 Filters ${u.version} is ready. Your filters and settings stay as they are.`;
+    $("appupdate-btn").textContent = "Update now";
   } catch { /* offline or no release yet: say nothing */ }
 }
 
 async function installAppUpdate() {
+  if (appUpdate && !appUpdate.can_install) {
+    invoke("open_link", { which: "/desktop" }).catch(() => {});
+    return;
+  }
   busy(true);
-  $("appupdate-text").textContent = "Downloading the new version… the app restarts when it's done.";
+  $("appupdate-btn").hidden = true;
+  $("appupdate-text").textContent = `Updating PoE2 Filters${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
   try {
     await invoke("install_app_update");
   } catch (e) {
-    $("appupdate-text").textContent = `Update failed: ${e}`;
+    $("appupdate-text").textContent = `The update didn't work this time (${e}). The app tries again later.`;
+    $("appupdate-btn").hidden = false;
+    $("appupdate-btn").textContent = "Try again";
     busy(false);
   }
 }
@@ -386,8 +438,16 @@ function setupPublisher() {
       showPublisher(null, String(e), "bad");
     }
   });
-  $("publisher-forget").addEventListener("click", async () => {
-    if (!confirm("Remove the publisher key from this computer? Keep your backup file: without the key you can't update your filters.")) return;
+  // Asked in the window itself (no system dialog): a second button confirms.
+  $("publisher-forget").addEventListener("click", () => {
+    $("publisher-forget").hidden = true;
+    $("publisher-forget-confirm").hidden = false;
+    showPublisher({ displayName: $("publisher-name").textContent.split(" #")[0], tag: $("publisher-name").textContent.split(" #")[1] || "" },
+      "Keep your backup file: without the key you can't update your filters.");
+  });
+  $("publisher-forget-confirm").addEventListener("click", async () => {
+    $("publisher-forget").hidden = false;
+    $("publisher-forget-confirm").hidden = true;
     await invoke("publisher_forget");
     showPublisher(null, "Removed from this computer.");
   });
@@ -582,12 +642,146 @@ $("contact-link").addEventListener("click", (e) => {
   e.preventDefault(); // open the mail app, not a page inside the app window
   invoke("open_contact_email").catch(() => {});
 });
-$("site-link").addEventListener("click", (e) => {
+// Links open in the browser, never inside the app window.
+for (const a of document.querySelectorAll("[data-page]")) {
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    invoke("open_link", { which: a.dataset.page }).catch(() => {});
+  });
+}
+$("site-link-top").addEventListener("click", (e) => {
   e.preventDefault();
-  invoke("cloud_open_website").catch(() => {});
+  invoke("open_link", { which: "/" }).catch(() => {});
 });
 $("source-link").addEventListener("click", (e) => {
   e.preventDefault(); // open in the browser, not inside the app window
   invoke("open_filter_source").catch(() => {});
 });
 init();
+
+// ---------- Filters from poe2filters.com ----------
+
+const site = { q: "", source: "", page: 0, items: [], more: false, loading: false };
+const isChosen = (id) => sel.site.some((c) => c.id === id);
+const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
+
+function siteMsg(id, text, cls = "") {
+  $(id).textContent = text;
+  $(id).className = `status ${cls}`;
+}
+
+async function loadSite(reset) {
+  if (site.loading) return;
+  site.loading = true;
+  if (reset) { site.page = 0; site.items = []; }
+  siteMsg("site-status", reset ? "Loading filters from poe2filters.com…" : "");
+  try {
+    const r = await invoke("site_browse", { q: site.q, source: site.source, sort: "top", page: site.page });
+    site.items = site.items.concat(r.items || []);
+    site.more = !!r.more;
+    siteMsg("site-status", "");
+  } catch (e) {
+    site.more = false;
+    siteMsg("site-status", String(e), "bad");
+  } finally {
+    site.loading = false;
+    renderSite();
+  }
+}
+
+function siteCard(f) {
+  const on = isChosen(f.id);
+  const card = el("div", `site-card${on ? " on" : ""}`);
+  const by = f.source === "poe2filters" ? "poe2filters.com" : (f.author || "A player");
+  card.append(el("span", "name", f.name), el("span", "by", f.source === "poe2filters" ? "Made by poe2filters.com" : `By ${by}`));
+  if (f.description) card.append(el("span", "desc", f.description));
+  const meta = el("div", "meta");
+  if (f.strictness) meta.append(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
+  if (f.rating) meta.append(el("span", "tag", `★ ${f.rating}`));
+  if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.append(el("span", "tag", f.classes.slice(0, 2).join(", ")));
+  card.append(meta);
+  const acts = el("div", "acts");
+  const add = el("button", `btn small add${on ? " on" : ""}`, on ? "Added" : "Add");
+  add.type = "button";
+  add.setAttribute("aria-pressed", on ? "true" : "false");
+  add.addEventListener("click", () => {
+    if (isChosen(f.id)) sel.site = sel.site.filter((c) => c.id !== f.id);
+    else sel.site.push({ id: f.id, name: f.name, by });
+    render();
+    renderSite();
+  });
+  const look = el("button", "btn small", "Details");
+  look.type = "button";
+  look.title = "Open this filter's page on poe2filters.com";
+  look.addEventListener("click", () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}));
+  acts.append(add, look);
+  card.append(acts);
+  return card;
+}
+
+function renderSite() {
+  const grid = $("site-grid");
+  grid.replaceChildren(...site.items.map(siteCard));
+  if (!site.items.length && !site.loading && !$("site-status").textContent) {
+    grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
+  }
+  $("site-more").hidden = !site.more;
+}
+
+function renderSiteChosen() {
+  const box = $("site-chosen-box");
+  box.hidden = sel.site.length === 0;
+  $("site-count").textContent = `(${sel.site.length})`;
+  const list = $("site-chosen");
+  list.replaceChildren();
+  for (const c of sel.site) {
+    const li = el("li");
+    const what = el("span", "what");
+    what.append(el("b", null, c.name), document.createTextNode(" "), el("span", null, c.code ? "· your filter, from a share link" : `· ${c.by === "poe2filters.com" ? "made by poe2filters.com" : `by ${c.by || "a player"}`}`));
+    const x = el("button", "btn link", "Remove");
+    x.type = "button";
+    x.addEventListener("click", () => { sel.site = sel.site.filter((y) => y.id !== c.id); render(); renderSite(); });
+    li.append(what, x);
+    list.append(li);
+  }
+}
+
+function setupSite() {
+  let t = null;
+  $("site-q").addEventListener("input", (e) => {
+    clearTimeout(t);
+    t = setTimeout(() => { site.q = e.target.value; loadSite(true); }, 300);
+  });
+  for (const b of document.querySelectorAll("#site-source .seg-btn")) {
+    b.addEventListener("click", () => {
+      for (const o of document.querySelectorAll("#site-source .seg-btn")) {
+        o.classList.toggle("on", o === b);
+        o.setAttribute("aria-checked", o === b ? "true" : "false");
+      }
+      site.source = b.dataset.source;
+      loadSite(true);
+    });
+  }
+  $("site-more").addEventListener("click", () => { site.page += 1; loadSite(false); });
+  const addOwn = async () => {
+    const text = $("own-input").value.trim();
+    if (!text) return;
+    $("own-add").disabled = true;
+    siteMsg("own-status", "Checking with poe2filters.com…");
+    try {
+      const c = await invoke("site_resolve", { text });
+      if (!isChosen(c.id)) sel.site.push(c);
+      $("own-input").value = "";
+      siteMsg("own-status", `Added “${c.name}”. Click Install below to put it in your game folder.`, "ok");
+      render();
+      renderSite();
+    } catch (e) {
+      siteMsg("own-status", String(e), "bad");
+    } finally {
+      $("own-add").disabled = false;
+    }
+  };
+  $("own-add").addEventListener("click", addOwn);
+  $("own-input").addEventListener("keydown", (e) => { if (e.key === "Enter") addOwn(); });
+  loadSite(true);
+}

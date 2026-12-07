@@ -29,176 +29,241 @@
   </div>
 
   <div class="scroll">
-  <div id="appupdate" class="appupdate" hidden>
+  <div id="appupdate" class="appupdate" role="status" hidden>
     <span id="appupdate-text"></span>
-    <button class="btn small" id="appupdate-btn">Update &amp; restart</button>
+    <button class="btn small" id="appupdate-btn" type="button">Update now</button>
   </div>
 
-  <header class="banner">
-    <div class="ornament"><span></span><i></i><span></span></div>
+  <header class="stage">
+    <div class="embers" aria-hidden="true"><span style="--x:12%;--d:0s"></span><span style="--x:27%;--d:2.4s;--s:2px"></span><span style="--x:44%;--d:5.1s"></span><span style="--x:61%;--d:1.2s;--s:2px"></span><span style="--x:78%;--d:3.7s"></span><span style="--x:90%;--d:6.3s;--s:2px"></span></div>
+    <p class="kicker">Desktop app</p>
     <h1>PoE2 Filters</h1>
-    <p class="sub">Path of Exile 2 &middot; loot filters, always up to date</p>
-    <div class="ornament"><span></span><i></i><span></span></div>
+    <p class="lead">Loot filters for Path of Exile 2, put in your game folder and kept up to date by themselves.
+      NeverSink's filters come straight from <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" id="source-link">his repository</a>;
+      the rest come from <a href="https://poe2filters.com" id="site-link-top">poe2filters.com</a>.</p>
   </header>
-  <p class="source-note">Today's filters come from
-    <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" id="source-link">NeverSink's filter repository</a>,
-    updated automatically. Want your own look? Make, preview and share filters on poe2filters.com.</p>
-
 
   <main>
-    <section class="panel">
-      <h2><em>I</em> Filter Style</h2>
-      <p class="hint">How the item labels look. Pick one or more.</p>
-      <div id="styles" class="styles"></div>
-    </section>
-
-    <section class="panel">
-      <h2><em>II</em> Strictness</h2>
-      <p class="hint">How much loot is shown. Stricter hides more. Pick the ones you switch between.</p>
-      <div id="levels" class="levels"></div>
-    </section>
-
-    <section class="panel">
-      <h2><em>III</em> Game Filter Folder</h2>
-      <div class="folder">
-        <code id="folder">&hellip;</code>
-        <span id="folder-status" class="tag"></span>
-      </div>
-      <div class="row">
-        <button class="btn small" id="choose">Choose&hellip;</button>
-        <button class="btn small" id="detect">Auto-detect</button>
-        <button class="btn small" id="open">Open folder</button>
+    <section class="sec">
+      <h2>Filter style</h2>
+      <p class="lead">How NeverSink's item labels look. Pick one or more.</p>
+      <div class="panel brand">
+        <div id="styles" class="styles"></div>
       </div>
     </section>
 
-    <section class="panel">
-      <h2><em>IV</em> Updates</h2>
-      <p class="hint">NeverSink updates the filters often. Choose when this app fetches the new versions.</p>
-      <div id="schedule" class="schedule" role="radiogroup"></div>
-      <div class="checks">
-        <label class="check">
-          <input type="checkbox" id="notify">
-          <span class="box"></span>
-          <span>Notify me when filters are updated in the background</span>
-        </label>
-        <label class="check">
-          <input type="checkbox" id="keep-edits">
-          <span class="box"></span>
-          <span>Keep my edits <small>(for people who edit NeverSink's filter files by hand)</small></span>
-        </label>
+    <section class="sec">
+      <h2>Strictness</h2>
+      <p class="lead">How much loot NeverSink's filters show. Stricter hides more. Pick the ones you switch between.</p>
+      <div class="panel brand">
+        <div id="levels" class="levels"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="site-section">
+      <h2>Filters from poe2filters.com</h2>
+      <p class="lead">The site's own looks and the filters players share there. Add any of them: they update by themselves, like NeverSink's.</p>
+      <div class="panel brand">
+        <div class="site-bar">
+          <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
+          <div class="seg" role="radiogroup" aria-label="Made by" id="site-source">
+            <button type="button" class="seg-btn on" data-source="" role="radio" aria-checked="true">All</button>
+            <button type="button" class="seg-btn" data-source="poe2filters" role="radio" aria-checked="false">poe2filters.com</button>
+            <button type="button" class="seg-btn" data-source="community" role="radio" aria-checked="false">Players</button>
+          </div>
+        </div>
+        <div id="site-grid" class="site-grid" aria-live="polite"></div>
+        <div class="row center">
+          <button class="btn small" id="site-more" type="button" hidden>Show more</button>
+        </div>
+        <div id="site-status" class="status"></div>
+
+        <div class="divider"></div>
+        <h3>Your own filter</h3>
+        <p class="hint">Made one in the editor? Paste its share link (or code), or a link to any filter's page on poe2filters.com.</p>
+        <div class="row center">
+          <input id="own-input" class="text" type="text" autocomplete="off" spellcheck="false"
+            placeholder="https://poe2filters.com/editor#f=…" aria-label="Share link or code">
+          <button class="btn small" id="own-add" type="button">Add</button>
+        </div>
+        <div id="own-status" class="status"></div>
+
+        <div id="site-chosen-box" hidden>
+          <div class="divider"></div>
+          <h3>Added <small id="site-count" class="hint"></small></h3>
+          <ul id="site-chosen" class="chosen"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Game filter folder</h2>
+      <p class="lead">Where Path of Exile 2 reads loot filters. Found by itself on most computers.</p>
+      <div class="panel brand">
+        <div class="folder">
+          <code id="folder">&hellip;</code>
+          <span id="folder-status" class="tag"></span>
+        </div>
+        <div class="row center">
+          <button class="btn small" id="choose" type="button">Choose&hellip;</button>
+          <button class="btn small" id="detect" type="button">Find it for me</button>
+          <button class="btn small" id="open" type="button">Open folder</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Updates</h2>
+      <p class="lead">Filters change often. Choose when this app gets the new versions. The app keeps itself up to date too.</p>
+      <div class="panel brand">
+        <div id="schedule" class="schedule" role="radiogroup" aria-label="When to update"></div>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="notify">
+            <span class="box"></span>
+            <span>Notify me when filters are updated in the background</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="keep-edits">
+            <span class="box"></span>
+            <span>Keep my edits <small>(for people who edit filter files by hand)</small></span>
+          </label>
+        </div>
         <details class="explain">
           <summary>How "Keep my edits" works</summary>
           <p>The app remembers exactly what each filter file looked like when it installed it, so it can tell
             when you've changed one in the game folder (for example with another tool or a text editor).</p>
           <ul>
-            <li><b>Off (default):</b> every update makes the files match NeverSink's latest version.
+            <li><b>Off (default):</b> every update makes the files match the newest version.
               A file you changed is replaced, and <b>your changes are lost</b>.</li>
-            <li><b>On:</b> a file you changed is left exactly as it is. It <b>stops getting NeverSink's
-              updates</b>, and it isn't deleted when you uncheck its style or level, or use
-              <i>Remove everything</i>. Files you didn't change keep updating as normal.</li>
+            <li><b>On:</b> a file you changed is left exactly as it is. It <b>stops getting updates</b>,
+              and it isn't deleted when you take it off your list, or use <i>Remove everything</i>.
+              Files you didn't change keep updating as normal.</li>
           </ul>
-          <p>Either way: if you delete an installed file, the next update puts it back (uncheck its style or
-            level to stop that). Filter files of your own with other names are never touched.</p>
+          <p>Either way: if you delete an installed file, the next update puts it back (take it off your list to
+            stop that). Filter files of your own with other names are never touched.</p>
           <p><b>Tip:</b> to keep your changes <i>and</i> still get updates of the original, save your edited
-            filter under a new name. The app never touches other names, and NeverSink's file keeps updating.</p>
+            filter under a new name. The app never touches other names.</p>
         </details>
       </div>
     </section>
 
-    <section class="panel actions">
-      <button class="btn primary" id="install">Install Filters</button>
-      <div id="status" class="status"></div>
-      <ul id="log" class="log"></ul>
+    <section class="sec">
+      <h2>Install</h2>
+      <p class="lead">Puts your picks in the game folder and sets up the updates you chose.</p>
+      <div class="panel brand">
+        <button class="btn primary" id="install" type="button">Install Filters</button>
+        <div id="status" class="status" role="status"></div>
+        <ul id="log" class="log"></ul>
 
-      <div id="ingame" class="ingame" hidden>
-        <h3>Pick one of these in game</h3>
-        <p class="hint">In <b>Options &rarr; Game &rarr; Item Filter</b>. Click a name to copy it.
-          If the game was running during an update, select the filter again to reload it.
-          The <i>Divine Orb</i> label shows that filter's style, the same as in Filter Style above.</p>
-        <div id="ingame-list" class="styles ingame"></div>
+        <div id="ingame" class="ingame" hidden>
+          <div class="divider"></div>
+          <h3>Pick one of these in game</h3>
+          <p class="hint">In <b>Options &rsaquo; Game &rsaquo; Item Filter</b>. Click a name to copy it.
+            If the game was running during an update, select the filter again to reload it.</p>
+          <div id="ingame-list" class="styles ingame"></div>
+        </div>
       </div>
     </section>
 
-    <section class="panel" id="cloud-panel" hidden>
-      <h2><em>V</em> Cloud Sync <small class="sub2">your Path of Exile account &middot; private beta</small></h2>
-      <p class="hint">Keep your filters on your Path of Exile account too, so they work on any PC, Xbox and
-        PlayStation and stay updated even when this computer is off. <b>Free for every player, with every style and
-        strictness.</b> Optional: the local updates above never depend on it.</p>
-
-      <!-- Private beta: testers enter their code first. The cloud service checks it. -->
-      <div id="beta-unlock" hidden>
-        <p class="hint">Cloud sync opens on the website as soon as Grinding Gear Games approves it. See what's coming,
-          and connect from there.</p>
-        <div class="row">
-          <button class="btn" id="beta-website" type="button">Open poe2filters.com</button>
+    <section class="sec" id="cloud-panel" hidden>
+      <h2>Cloud sync</h2>
+      <p class="lead">Keep your filters on your Path of Exile account too, so they work on any PC, Xbox and
+        PlayStation and stay updated even when this computer is off. Free for every player. Optional: the local
+        updates above never depend on it.</p>
+      <div class="panel brand">
+        <!-- Private beta: testers enter their code first. The cloud service checks it. -->
+        <div id="beta-unlock" hidden>
+          <p class="hint">Cloud sync opens on the website as soon as Grinding Gear Games approves it. See what's coming,
+            and connect from there.</p>
+          <div class="row center">
+            <button class="btn" id="beta-website" type="button">Open poe2filters.com</button>
+          </div>
         </div>
-      </div>
 
-      <div id="cloud-signed-out" hidden>
-        <button class="btn" id="cloud-connect">Connect Path of Exile&hellip;</button>
-        <p class="hint">Opens your browser to sign in on pathofexile.com. This app never sees your password.</p>
-      </div>
-
-      <div id="cloud-signed-in" hidden>
-        <div id="cloud-banner" class="cloud-banner" role="status" hidden></div>
-        <p class="cloud-account"><b id="cloud-name"></b> <span id="cloud-expiry" class="hint"></span></p>
-        <p id="cloud-storage-warning" class="hint warn" hidden>No system keychain was found, so the cloud sign-in is kept in a
-          file only your user account can read.</p>
-        <label class="check">
-          <input type="checkbox" id="cloud-auto">
-          <span class="box"></span>
-          <span>Keep my account updated automatically</span>
-        </label>
-        <h3>Filters on your account <small id="cloud-cap" class="hint"></small></h3>
-        <div id="cloud-grid" class="cloud-grid"></div>
-        <ul id="cloud-selected" class="cloud-selected"></ul>
-        <div class="row">
-          <button class="btn small" id="cloud-save">Save</button>
-          <button class="btn small" id="cloud-sync">Sync now</button>
-          <button class="btn small" id="cloud-reconnect">Reconnect</button>
-          <button class="btn small" id="cloud-web">Open website</button>
-          <button class="btn small danger" id="cloud-disconnect">Disconnect</button>
-          <button class="btn small danger" id="cloud-disconnect-confirm" hidden>Yes, disconnect</button>
+        <div id="cloud-signed-out" hidden>
+          <div class="row center"><button class="btn" id="cloud-connect" type="button">Connect Path of Exile&hellip;</button></div>
+          <p class="hint">Opens your browser to sign in on pathofexile.com. This app never sees your password.</p>
         </div>
+
+        <div id="cloud-signed-in" hidden>
+          <div id="cloud-banner" class="cloud-banner" role="status" hidden></div>
+          <p class="cloud-account"><b id="cloud-name"></b> <span id="cloud-expiry" class="hint"></span></p>
+          <p id="cloud-storage-warning" class="hint warn" hidden>No system keychain was found, so the cloud sign-in is kept in a
+            file only your user account can read.</p>
+          <div class="checks">
+            <label class="check">
+              <input type="checkbox" id="cloud-auto">
+              <span class="box"></span>
+              <span>Keep my account updated automatically</span>
+            </label>
+          </div>
+          <h3>Filters on your account <small id="cloud-cap" class="hint"></small></h3>
+          <div id="cloud-grid" class="cloud-grid"></div>
+          <ul id="cloud-selected" class="cloud-selected"></ul>
+          <div class="row center">
+            <button class="btn small" id="cloud-save" type="button">Save</button>
+            <button class="btn small" id="cloud-sync" type="button">Sync now</button>
+            <button class="btn small" id="cloud-reconnect" type="button">Reconnect</button>
+            <button class="btn small" id="cloud-web" type="button">Open website</button>
+            <button class="btn small danger" id="cloud-disconnect" type="button">Disconnect</button>
+            <button class="btn small danger" id="cloud-disconnect-confirm" type="button" hidden>Yes, disconnect</button>
+          </div>
+        </div>
+        <div id="cloud-status" class="status"></div>
       </div>
-      <div id="cloud-status" class="status"></div>
     </section>
 
-    <section class="panel" id="publisher-panel">
-      <h2><em>&#9670;</em> Publisher Key <small class="sub2">for filters you share on poe2filters.com</small></h2>
-      <p class="hint">If you publish filters on poe2filters.com, your publisher key is what lets you update or remove them.
-        Bring it into this app so it's kept safe in your system keychain too. No account, email or password.</p>
-      <div id="publisher-none">
-        <div class="row">
-          <input id="publisher-input" class="text" type="password" autocomplete="off" spellcheck="false"
-            placeholder="Paste your key (p2fk_…) or the whole backup file" aria-label="Publisher key">
-          <button class="btn small" id="publisher-import" type="button">Use this key</button>
+    <section class="sec" id="publisher-panel">
+      <h2>Publisher key</h2>
+      <p class="lead">For filters you share on poe2filters.com: your key is what lets you update or remove them.
+        Keep it safe in your system keychain too. No account, email or password.</p>
+      <div class="panel brand">
+        <div id="publisher-none">
+          <div class="row center">
+            <input id="publisher-input" class="text" type="password" autocomplete="off" spellcheck="false"
+              placeholder="Paste your key (p2fk_…) or the whole backup file" aria-label="Publisher key">
+            <button class="btn small" id="publisher-import" type="button">Use this key</button>
+          </div>
+          <p class="hint">No key yet? Make a publisher profile on <a href="#" id="publisher-web">poe2filters.com/publisher</a>.</p>
         </div>
-        <p class="hint">No key yet? Make a publisher profile on <a href="#" id="publisher-web">poe2filters.com/publisher</a>.</p>
-      </div>
-      <div id="publisher-saved" hidden>
-        <p class="cloud-account">Publishing as <b id="publisher-name"></b></p>
-        <div class="row">
-          <button class="btn small danger" id="publisher-forget" type="button">Remove the key from this computer</button>
+        <div id="publisher-saved" hidden>
+          <p class="cloud-account">Publishing as <b id="publisher-name"></b></p>
+          <div class="row center">
+            <button class="btn small danger" id="publisher-forget" type="button">Remove the key from this computer</button>
+            <button class="btn small danger" id="publisher-forget-confirm" type="button" hidden>Yes, remove it</button>
+          </div>
         </div>
+        <div id="publisher-status" class="status"></div>
       </div>
-      <div id="publisher-status" class="status"></div>
     </section>
 
-    <section class="panel" id="changes-panel" hidden>
-      <h2><em>&#9670;</em> What's New in the Filters</h2>
-      <p class="hint">From NeverSink's changelog.</p>
-      <div id="changes"></div>
+    <section class="sec" id="changes-panel" hidden>
+      <h2>What's new in NeverSink's filters</h2>
+      <p class="lead">From NeverSink's changelog.</p>
+      <div class="panel brand left">
+        <div id="changes"></div>
+      </div>
     </section>
 
     <div class="danger-zone">
-      <button class="btn small danger" id="remove-all">Remove everything&hellip;</button>
+      <button class="btn small danger" id="remove-all" type="button">Remove everything&hellip;</button>
     </div>
   </main>
 
-  <footer id="footer"></footer>
-  <p class="about">Free for every PoE2 player. Made by a PoE2 player who loves the game. Filters by <b>NeverSink</b>.<br>
-    Questions or ideas: <a href="mailto:contact@poe2filters.com" id="contact-link">contact@poe2filters.com</a> · <a href="https://poe2filters.com" id="site-link">poe2filters.com</a><br>This app is fan-made and not affiliated with Grinding Gear Games in any way.</p>
+  <footer class="foot">
+    <nav class="foot-nav" aria-label="Links">
+      <a href="#" data-page="/">poe2filters.com</a>
+      <a href="#" data-page="/guide">Install guide</a>
+      <a href="#" data-page="/about#credits">Credits</a>
+      <a href="#" data-page="/privacy">Privacy</a>
+      <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
+      <a href="#" data-page="github">GitHub</a>
+    </nav>
+    <p>NeverSink's filters are by <a href="#" data-page="neversink">NeverSink</a>, used as-is. Filters from poe2filters.com are made by the site and the players who share them there. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
+    <p id="footer" class="foot-small"></p>
+  </footer>
   </div>
 </body>
 </html>

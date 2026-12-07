@@ -79,9 +79,10 @@
     "green": {"$value": "{status.success-text}", "$description": "Success text."},
     "serif-title": {
       "$type": "fontFamily",
-      "$value": ["Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]
+      "$value": "{font.display}",
+      "$description": "Headings: the site's Cinzel, bundled in ui/fonts."
     },
-    "serif": {"$type": "fontFamily", "$value": ["Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"]},
+    "serif": {"$type": "fontFamily", "$value": "{font.body}", "$description": "Body text: the site's Inter, bundled in ui/fonts."},
     "red-text": {"$value": "{status.error-text}", "$description": "Error text."}
   },
   "title": {

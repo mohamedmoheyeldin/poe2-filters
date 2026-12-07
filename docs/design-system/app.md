@@ -12,18 +12,20 @@ shares the site's tokens and principles, with a mood of its own.
   the look is unchanged and every value has one home.
 - The window's CSP (`style-src 'self'`) already allows the extra stylesheet.
 
-## Same family, a game-menu mood
+## The site's look, in a window
 
-| | Site | App |
-|---|---|---|
-| Background | warm near-black `#110f0d` | darker stone `#0a0908`, with a faint diagonal texture and a warm glow |
-| Gold | muted `#b58b46` (one accent) | brighter worn gold `#c8a96a` for frames and headings |
-| Faces | Cinzel + Inter | Cinzel + Palatino (system serif), closer to the game's menus |
-| Frame | header and footer | drawn window frame and title bar, since the native one is off |
+Since v0.3.0 the app uses the site's "Forged" look and layout (Eldin, 2026-12-07):
 
-Why different: the app is seen in the corner of a game session, often for a second. A slightly
-richer, more "in-game" look makes it feel like part of the setup; the site is for reading and
-choosing, so it's calmer.
+- The site's fonts, bundled in `ui/fonts/` (Cinzel for headings, Inter for text; OFL files next
+  to them). `app.serif-title` and `app.serif` point at `font.display` and `font.body`.
+- A lit title band like `PageHeader`: kicker, gradient title, lead, embers.
+- Every part is a centered section like `Section` + `Panel tone="brand"`: a Cinzel h2 with the
+  72px gold rule, a centered lead, then one gold-bordered plate with an even grid of picture cards
+  and centered buttons. Rows that don't fill up sit in the middle.
+- Buttons are the site's: secondary (raised, line border) and the gilded primary for Install.
+- The footer is the site's: links, the credit ("NeverSink's filters, used as-is") and the
+  not-affiliated line, then the version.
+- The stone background, worn gold and the drawn title bar stay the app's own.
 
 ## Rules that apply unchanged
 
