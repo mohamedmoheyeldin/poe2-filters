@@ -279,20 +279,21 @@
   --p2-share-w: 1200px;
   --p2-share-h: 630px;
 
-  /* app: The desktop app's game-menu theme (ui/style.css). Its own warmer stone and gold, from the same family as the site. Converging it onto the site roles is planned; see docs/design-system/app.md. */
+  /* app: The desktop app's game-menu theme (ui/style.css): darker stone and a brighter, worn gold. Text, status and the primary button share the site's roles; only the stone and gold stay its own. */
   --p2-app-bg: #0a0908; /* Window background. */
   --p2-app-stone: #15120f; /* Panels. */
   --p2-app-stone-2: #1d1914; /* Raised panels. */
   --p2-app-gold: #c8a96a; /* Frames and headings. */
-  --p2-app-gold-hi: #f0d79a; /* Hover gold. */
+  --p2-app-gold-hi: var(--p2-brand-200); /* Hover gold. */
   --p2-app-gold-dim: #6e5a38; /* Window frame and dividers. */
-  --p2-app-text: #d6ccb9; /* Body text. */
-  --p2-app-muted: #a99d89; /* Secondary text. */
+  --p2-app-text: var(--p2-neutral-200); /* Body text (the site's parchment, one step warmer than text-2). */
+  --p2-app-muted: var(--p2-neutral-400); /* Secondary text. */
   --p2-app-faint: #857a6b; /* Hints. */
-  --p2-app-red: #b2382b; /* Errors. */
-  --p2-app-green: #7fae5a; /* Success. */
+  --p2-app-red: #b2382b; /* Error borders and the close button's hover (not text: use red-text). */
+  --p2-app-green: var(--p2-success-text); /* Success text. */
   --p2-app-serif-title: Cinzel, "Trajan Pro", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --p2-app-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --p2-app-red-text: var(--p2-error-text); /* Error text. */
 
   /* title: The PageHeader title band. */
   --p2-title-size: var(--p2-size-48); /* Page title on the title band, a step up from h1. */

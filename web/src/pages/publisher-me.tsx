@@ -7,6 +7,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { AVATAR_CHOICES, KeyBackup, PublisherAvatar, PublisherSetup } from "@/components/poe2/publisher";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { EmptyPanel, Skeleton } from "@/components/poe2/states";
 import { api, ApiError, filterHref } from "@/lib/api";
 import { forgetPublisher, publisherLabel, savedPublisher, savePublisher, type Publisher, type SavedPublisher } from "@/lib/publisher";
 import { cx } from "@/utils/cx";
@@ -128,8 +129,10 @@ export default function PublisherMe() {
 
           <Section last title="Your filters" lead="Everything you've published, with its downloads." actions={<Button color="secondary" href="/editor">Make another</Button>}>
             <Panel>
-              {!mine ? <p className="text-md text-tertiary">Loading…</p> : !mine.length ? (
-                <p className="text-md text-tertiary">Nothing published yet. <a className="underline" href="/editor">Make a filter in the editor</a>, then press Publish.</p>
+              {!mine ? <Skeleton className="h-20" label="Loading your filters" /> : !mine.length ? (
+                <EmptyPanel title="Nothing published yet" className="border-0 bg-transparent shadow-none" actions={<Button href="/editor">Open the editor</Button>}>
+                  <p>Make a filter in the editor, then press Publish. It will show here with its downloads.</p>
+                </EmptyPanel>
               ) : (
                 <ul className="flex flex-col divide-y divide-secondary">
                   {mine.map((f) => (

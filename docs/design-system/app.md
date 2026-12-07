@@ -31,12 +31,17 @@ Principles, voice, credit (NeverSink's name, the not-affiliated line), contrast 
 never-colour-alone, keyboard use and visible focus, reduced motion. Flows:
 [flows.md](flows.md#stay-up-to-date-with-the-desktop-app).
 
-## Next step: converge
+## One palette with the site
 
-Planned, in its own PR, with before/after screenshots of the app:
+Done in the Forged rollout:
 
-1. Point `app.text`, `app.muted`, `app.faint` at the site's `text`, `text-2`, `text-3` roles
-   (they're within a step of each other today), and `app.red`/`app.green` at the status roles.
-2. Keep `app.bg`, `app.stone*` and `app.gold*` as the app's own mood, but as aliases of new
-   primitive steps (`neutral-975`, `brand-350`) so both share one palette.
-3. Add `app.*` contrast pairs to the build check.
+- Text, hints and status come from the site's roles: `app.text` is `neutral-200`, `app.muted` is
+  `neutral-400`, `app.green` is `status.success-text`, and error text uses the new `app.red-text`
+  (`status.error-text`), because the old red was too dark to read as text. `app.red` stays for error
+  borders and the close button.
+- Hover gold is the site's `brand-200`. The stone (`app.bg`, `app.stone*`), the worn `app.gold` and
+  `app.gold-dim` stay the app's own mood.
+- **Install Filters** is the site's gilded button: `--p2-gild` with dark ink (`--p2-on-brand`), the
+  same lit edge and glow.
+- The app's text pairs are in the contrast check (body, hints, fine print, headings, errors,
+  success, the gilded button); all pass.

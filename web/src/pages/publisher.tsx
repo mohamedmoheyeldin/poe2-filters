@@ -4,6 +4,7 @@ import { Button } from "@/components/base/buttons/button";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { PublisherAvatar } from "@/components/poe2/publisher";
 import { PageHeader, Section, SiteShell } from "@/components/site-shell";
+import { EmptyPanel, Skeleton } from "@/components/poe2/states";
 import { api, filterHref } from "@/lib/api";
 import type { Publisher } from "@/lib/publisher";
 
@@ -38,14 +39,14 @@ export default function PublisherPage() {
           lead={`Publishing since ${new Date(data.publisher.since * 1000).toLocaleDateString()} · ${count}`}
         />
       ) : (
-        <div className="w-full border-b border-secondary px-4 py-12 md:px-8"><div className="h-28 animate-pulse rounded-xl bg-secondary" /></div>
+        <div className="w-full border-b border-secondary px-4 py-12 md:px-8"><Skeleton className="h-28" label="Loading the profile" /></div>
       )}
       <Section last title="Published filters" lead={data ? `Everything ${data.publisher.displayName} has shared here.` : "Loading…"}>
         <div className="flex flex-col gap-4" aria-busy={!data}>
           {!data ? Array.from({ length: 3 }, (_, i) => <FilterCardSkeleton key={i} />)
             : data.filters.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} />)}
         </div>
-        {data && !data.filters.length && <p className="text-md text-tertiary">No filters published yet.</p>}
+        {data && !data.filters.length && <EmptyPanel title="No filters yet"><p>{data.publisher.displayName} hasn't shared a filter here yet.</p></EmptyPanel>}
       </Section>
     </SiteShell>
   );
