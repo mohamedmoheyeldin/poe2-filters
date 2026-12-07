@@ -490,7 +490,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <ItemLabel
               text={p.it.text}
               look={p.look}
-              info={{ ...(p.it.info ?? {}), price: p.it.info?.price, hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
+              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
               scale={scale}
               showHidden
               playSound

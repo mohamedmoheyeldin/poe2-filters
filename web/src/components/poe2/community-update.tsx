@@ -6,7 +6,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
-import { freshSheet, isPriceSheet, type PriceSheet } from "@filter/prices";
 import { summaryFromRecipe } from "@filter/summary";
 import type { DiffLine } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
@@ -48,7 +47,6 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
   const [fresh, setFresh] = useState(false);
   const [t, setT] = useState<Target | null | undefined>(undefined);
   const [base, setBase] = useState<string | null>(null);
-  const [prices, setPrices] = useState<PriceSheet | null>(null);
   const [note, setNote] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [reset, setReset] = useState(0);
@@ -59,8 +57,6 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
     api<Target>(`/api/filters/${encodeURIComponent(draft.updateOf.id)}`).then(setT).catch(() => setT(null));
     fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : null)).then(setBase).catch(() => setBase(null));
-    fetch("/api/prices", { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : null)).then((p) => setPrices(isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null)).catch(() => setPrices(null));
   }, [pub?.key]);
 
   const changes = useMemo(() => {
@@ -68,7 +64,7 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
     return delta(summaryFromRecipe(base, t.recipe), summaryFromRecipe(base, draft.recipe));
   }, [base, t]);
   const drop = useDrop();
-  const previewText = useMemo(() => (base ? applyRecipe(base, draft.recipe, t?.name ?? draft.name, { prices }).text : ""), [base, t, prices]);
+  const previewText = useMemo(() => (base ? applyRecipe(base, draft.recipe, t?.name ?? draft.name).text : ""), [base, t]);
   const preview = useMemo(() => (previewText ? previewFromText(previewText, 80, drop.drop) : []), [previewText, drop.drop]);
   const suggest = t?.canUpdate === "suggest";
 

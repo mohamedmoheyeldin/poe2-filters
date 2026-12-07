@@ -52,7 +52,8 @@ the end of `cloud/public/editor.css`.
 - Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
 - Every section starts with a centered heading, a short centered gold rule and a one-line lead (18px, tertiary color). The page title band is centered too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
 - Boxes are centered inside too (Eldin, 2026-12-07): Panel, DocBox and Disclosure center their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
-- Boxes ("panels") are rounded (12px), with a 1px border in the line color, on the surface color.
+- **The standard section** (Eldin, 2026-12-07: "everything should look like the 'Which strictness should I pick?' section"): a centered heading with its gold rule and lead, then the content in gold-bordered Panels. In a Panel, labeled controls sit in an even grid, the result line is centered and the buttons are centered under it. A section's own sub-headings (h3), intro lines and rows of buttons are centered by `.p2-section` itself, so no page needs its own wrappers. Live example on /design#components.
+- Boxes ("panels") are rounded (12px), with a 1px gold border (`--p2-panel-border`, from `role.panel-line`; brighter on hover), on the surface color.
 - Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
   short line. The chosen one has a gold border and glow.
 - The site header and footer are the same on every page, including the editor.
@@ -73,7 +74,7 @@ screenshots or game audio.
 
 One exception, decided by Mohamed (2026-12-07): **item pictures** are GGG's own item art, shown on
 the website only, for display. They are hotlinked from GGG's CDN (`https://web.poecdn.com/gen/image/...`)
-using the paths the price source's API lists (stored hourly in R2 `prices/icons.json`, served by `GET /api/icons`).
+using the paths GGG's own public trade data lists (`pathofexile.com/api/trade2/data/static`, read daily into R2 `art/icons.json` by `cloud/src/art/icons.ts`, served by `GET /api/icons`). Never use third-party sites such as the price source (Eldin, 2026-12-07).
 Never copy, re-host or bundle them. Use `artUrl()` / `useArt()` from `web/src/lib/item-art.ts`; when a
 picture is missing or fails to load, show nothing (our drawn label and map icon stay). They never go into
 a .filter (filters can't carry images), so nothing changes in the game. Credit: "Item art © Grinding Gear

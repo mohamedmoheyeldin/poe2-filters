@@ -58,12 +58,6 @@ export default function About() {
           Some of our looks take their colors from these open-source color themes. Each filter built with one of them also names it, with its license, in the file's credits.
         </p>
         <LinkCards items={PALETTE_CREDITS.map(card)} />
-        <p className="mx-auto max-w-3xl text-center text-md text-tertiary">
-          Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games.
-          Item pictures are Grinding Gear Games' own art, shown with thanks for display on this website only and loaded from their image
-          server (the list of pictures comes from the price source). Everything else, including the labels, map icons, backgrounds and logo, is our own
-          drawing; we use no game logos or official fonts.
-        </p>
       </Section>
     </SiteShell>
   );

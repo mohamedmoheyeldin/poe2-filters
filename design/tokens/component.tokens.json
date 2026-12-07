@@ -3,9 +3,9 @@
   "panel": {
     "pad": {"$type": "dimension", "$value": "{space.5}", "$description": "Inside a box."},
     "bg": {"$type": "gradient", "$value": "{effect.plate}"},
-    "border": {"$type": "color", "$value": "{role.brand-line}"},
+    "border": {"$type": "color", "$value": "{role.panel-line}"},
     "radius": {"$type": "dimension", "$value": "{radius.panel}"},
-    "border-hover": {"$type": "color", "$value": "{role.brand-line-strong}"},
+    "border-hover": {"$type": "color", "$value": "{role.panel-line-strong}"},
     "shadow": {"$type": "shadow", "$value": "{effect.shadow-plate}"}
   },
   "header": {

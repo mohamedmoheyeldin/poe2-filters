@@ -66,7 +66,7 @@ export default function Desktop() {
           {FEATURES.map((f) => (
             <li key={f.title}>
               <Panel className="h-full">
-                <span className="grid size-10 place-items-center rounded-lg border border-brand bg-primary text-brand-secondary" aria-hidden><f.icon className="size-5" /></span>
+                <span className="mx-auto grid size-10 place-items-center rounded-lg border border-brand bg-primary text-brand-secondary" aria-hidden><f.icon className="size-5" /></span>
                 <h3 className="font-display text-lg text-primary">{f.title}</h3>
                 <p className="text-md text-secondary">{f.text}</p>
               </Panel>
@@ -111,11 +111,11 @@ export default function Desktop() {
         <div className="grid gap-4 lg:grid-cols-2">
           <figure className="flex flex-col gap-2">
             <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Updates section: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly, with Notify me and Keep my edits ticked, then the Install button." className="p2-plate block h-auto w-full rounded-xl border" />
-            <figcaption className="text-sm text-tertiary">Pick when to update, then the exact names to choose in game.</figcaption>
+            <figcaption className="text-center text-sm text-tertiary">Pick when to update, then the exact names to choose in game.</figcaption>
           </figure>
           <figure className="flex flex-col gap-2">
             <img src="/img/app/app-site.webp" width={1600} height={1152} loading="lazy" alt="The app's Filters from poe2filters.com section: a search box, cards for Emberforge Strict (added), Deadeye Bow Leveling and Neon Rift Very Strict, and a box to paste your own share link." className="p2-plate block h-auto w-full rounded-xl border" />
-            <figcaption className="text-sm text-tertiary">Add filters from this site, or your own from a share link.</figcaption>
+            <figcaption className="text-center text-sm text-tertiary">Add filters from this site, or your own from a share link.</figcaption>
           </figure>
         </div>
       </Section>
@@ -148,7 +148,7 @@ export default function Desktop() {
       <Section title="Good to know">
         <div className="grid gap-4 md:grid-cols-2">
           <Panel title="Private by design">
-            <p className="flex gap-2 text-md text-secondary"><ShieldTick className="mt-0.5 size-5 shrink-0 text-brand-secondary" aria-hidden />The app talks only to GitHub (for NeverSink's filters and its own updates) and to poe2filters.com. It never talks to Grinding Gear Games, and it has no ads or trackers.</p>
+            <ShieldTick className="mx-auto size-5 text-brand-secondary" aria-hidden /><p className="text-md text-secondary">The app talks only to GitHub (for NeverSink's filters and its own updates) and to poe2filters.com. It never talks to Grinding Gear Games, and it has no ads or trackers.</p>
           </Panel>
           <Panel title="Open source">
             <p className="text-md text-secondary">Every line is on <a className="underline hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>. The filters are NeverSink's own, straight from <a className="underline hover:text-primary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink's repository</a>.</p>

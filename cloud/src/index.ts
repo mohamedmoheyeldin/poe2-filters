@@ -13,7 +13,7 @@ import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 import { handleDownload, updatesInfo } from "./routes/download";
 import { downloadFilter } from "./community/routes";
 import { authenticate } from "./db/sessions";
-import { robots, sitemap, withPageMeta } from "./seo";
+import { pageMeta, robots, sitemap, withPageMeta } from "./seo";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -40,6 +40,9 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
       // The React app (web/ build). If it isn't built (e.g. tests), fall back to the static page.
       res = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
       if (res.status === 404) res = await env.ASSETS.fetch(req);
+      // A filter or creator page whose filter or creator doesn't exist: same page, but a real 404
+      // so search engines don't index empty pages.
+      else if (res.ok && /^\/(f|p)\//.test(path) && !(await pageMeta(env, path))) res = new Response(res.body, { status: 404, headers: res.headers });
     }
     else {
       res = await env.ASSETS.fetch(req);
@@ -50,7 +53,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
       }
     }
     // Page title, description and share cards for crawlers and chat apps (cloud/src/seo.ts).
-    if (req.method === "GET" && res.status === 200) res = await withPageMeta(res, env, path, url.origin);
+    if (req.method === "GET" && (res.status === 200 || res.status === 404)) res = await withPageMeta(res, env, path, url.origin);
     if (typeof gate === "string") {
       res = new Response(res.body, res);
       res.headers.append("set-cookie", gate);
@@ -81,7 +84,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|guide|campaign|design|design-system|desktop|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|guide|design|design-system|desktop|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
