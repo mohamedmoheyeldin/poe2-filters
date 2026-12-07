@@ -36,6 +36,11 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** Cloudflare Access for the admin panel: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag. Both set = Access required. */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  /** Optional: only these emails (comma-separated) may use the admin panel through Access. */
+  ACCESS_ADMINS?: string;
   /** Cloudflare Turnstile secret. When set, new publishers and publishes need a passed check. */
   TURNSTILE_SECRET?: string;
   /** Turnstile site key (public, a var). Sent to pages through /api/features. */

@@ -77,6 +77,11 @@
     // Cloudflare Turnstile site key (public). Empty = no robot check. Set it together with the
     // TURNSTILE_SECRET secret (wrangler secret put TURNSTILE_SECRET).
     "TURNSTILE_SITE_KEY": "",
+    // Cloudflare Access for /admin (docs/DECISIONS.md). Both set = Access required, tester codes
+    // no longer open the admin panel. ACCESS_ADMINS: optional list of allowed emails.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ACCESS_ADMINS": "",
     // Demo mode: practice sign-in + simulated GGG API, so the whole flow can be tried until
     // GGG approves the app. Turn OFF (and set GGG_CLIENT_ID + the GGG_CLIENT_SECRET secret)
     // to switch to the real Path of Exile sign-in.

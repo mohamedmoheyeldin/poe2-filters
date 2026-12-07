@@ -1,6 +1,7 @@
 /**
- * Admin API (/api/admin/*). Only testers named in ADMIN_TESTERS, with their tester pass (cookie
- * from /beta), and only from this site (Origin check on changes). Sources, their import history,
+ * Admin API (/api/admin/*). Behind Cloudflare Access once it's set up (admin/access.ts); until
+ * then only testers named in ADMIN_TESTERS, with their tester pass (cookie from /beta). Changes
+ * must come from this site (Origin check). Sources, their import history,
  * the reports queue and a few numbers.
  */
 import { releaseCheck } from "../sync/scheduler";
@@ -9,8 +10,14 @@ import { checkPass, passFromRequest } from "../util/beta";
 import { apiError, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
 import { importUrlSource, type Source } from "./sources";
+import { accessEmail, accessOn } from "./access";
 
+/**
+ * Who the admin is. With Cloudflare Access set up (ACCESS_TEAM_DOMAIN + ACCESS_AUD) only its
+ * verified login counts; before that, a tester pass named in ADMIN_TESTERS.
+ */
 export async function adminName(req: Request, env: Env): Promise<string | null> {
+  if (accessOn(env)) return accessEmail(req, env);
   const name = await checkPass(env, passFromRequest(req, new URL(req.url)));
   if (!name) return null;
   const admins = (env.ADMIN_TESTERS || "").split(",").map((s) => s.trim()).filter(Boolean);

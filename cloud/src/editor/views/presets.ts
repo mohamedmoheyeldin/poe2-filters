@@ -24,6 +24,14 @@ export const STAGES: { name: string; level: string; strict: number; text: string
   { name: "Very Late Endgame", level: "Level 95+", strict: 6, tint: "#5a1a1a", text: "Only the very best drops are shown. For farming at the top.", glyph: "M50 14 L64 36 L88 50 L64 64 L50 86 L36 64 L12 50 L36 36 Z M50 36 L56 50 L50 64 L44 50 Z" },
 ];
 export const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
+/** One line about each of NeverSink's styles (the same words as the desktop app). */
+const STYLE_TEXT: Record<string, string> = {
+  NORMAL: "NeverSink's standard look", AURA: "Alternative colour theme", COBALT: "Cool blue theme",
+  CUSTOMSOUNDS: "Standard look with NeverSink's own drop sounds", DARKMODE: "Darker labels, easy on the eyes",
+  MYTHIC: "Alternative colour theme", VAAL: "Blood-red Vaal theme", ZEN: "Calm, minimal labels",
+};
+/** The labels shown on each style card: what the style does to valuable drops. */
+const STYLE_SAMPLES: [string, string, string][] = [["currency", "s", "Divine Orb"], ["currency", "a", "Exalted Orb"], ["currency", "c", "Regal Orb"], ["uniques", "t1", "Unique Belt"]];
 const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 const CLASSES = CLASS_WEAPONS;
 const WEAPONS = [...new Set(Object.values(CLASSES).flat())];
@@ -95,16 +103,18 @@ function applyScheme(prefs: Record<string, string | number | boolean>): (r: Reci
   };
 }
 
-const styleSamples = new Map<string, Style>();
+const styleSamples = new Map<string, Style[]>();
 async function loadStyleSample(level: number, style: string, onDone: () => void) {
   const key = `${level}|${style}`;
   if (styleSamples.has(key)) return;
-  styleSamples.set(key, {});
+  styleSamples.set(key, []);
   try {
     const res = await fetch(`/api/editor/base?level=${level}&style=${style}`, { credentials: "same-origin" });
     const nodes = parse(await res.text());
-    const b = nodes.find((n) => n.kind === "block" && n.type === "currency" && n.tier === "a");
-    if (b && b.kind === "block") styleSamples.set(key, readStyle(b));
+    styleSamples.set(key, STYLE_SAMPLES.map(([type, tier]) => {
+      const b = nodes.find((n) => n.kind === "block" && n.type === type && n.tier === tier);
+      return b && b.kind === "block" ? readStyle(b) : {};
+    }));
     onDone();
   } catch {
     /* sample stays plain */
@@ -140,31 +150,33 @@ export function renderPresets(root: HTMLElement): void {
   };
 
   clear(root, h("div", { class: "presets" },
-    sectionTitle("Select where you are in the game", "This picks how strict the filter is: how much it hides."),
-    h("div", { class: "stages" }, ...STAGES.map((s, i) =>
-      h("button", { class: `stage${i === stageIdx ? " on" : ""}`, onclick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) },
-        h("b", { text: s.name }), h("small", { text: s.level }),
-        h("div", { class: "stage-art", style: { background: `radial-gradient(circle at 50% 60%, ${s.tint}, #0b0807 75%)` } }, glyph(s.glyph, 70))))),
-    h("div", { class: "chk-row center" },
+    sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides."),
+    h("div", { class: "stages", attrs: { role: "radiogroup", "aria-label": "Game stage" } }, ...STAGES.map((s, i) =>
+      h("button", { class: `stage${i === stageIdx ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(i === stageIdx) }, onclick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) },
+        h("div", { class: "stage-art", style: { background: `radial-gradient(circle at 50% 62%, ${s.tint}, #0b0807 78%)` } }, glyph(s.glyph, 64)),
+        h("span", { class: "stage-name", text: s.name }),
+        h("span", { class: "stage-level", text: s.level })))),
+    h("div", { class: "panel strict-panel" },
+      h("p", { class: "strict-now" }, h("b", { text: stage ? stage.name : "Custom" }), " · ", stage ? stage.text : "Strictness set by hand.", " ", h("span", { class: "muted", text: `Strictness: ${STRICT_NAMES[level]}.` })),
+      h("div", { class: "strict-row" }, h("span", { class: "muted", text: "Fine-tune" }),
+        seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
       check("Solo Self-Found (SSF): show a bit more", !!prefs.ssf, (on) => setPref("ssf", on || undefined, (x) => {
         const base = stage ? stage.strict : x.base.level + (on ? 0 : 1);
         x.base = { ...x.base, level: Math.max(0, Math.min(6, base - (on ? 1 : 0))) };
-      })),
-    ),
-    h("p", { class: "center muted", text: stage ? `${stage.text} Strictness: ${STRICT_NAMES[level]}.` : `Strictness: ${STRICT_NAMES[level]}.` }),
-    h("div", { class: "center" }, h("span", { class: "muted", text: "Fine-tune strictness: " }),
-      seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
+      }))),
 
     sectionTitle("Filter style", "NeverSink's colour themes. Your own changes stay on top of the one you pick."),
-    h("div", { class: "style-row" }, ...styles.map((st) => {
-      const sample = styleSamples.get(`${level}|${st}`);
-      return h("button", { class: `style-pick${st === r.base.style ? " on" : ""}`, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
-        h("b", { text: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase() }),
-        h("div", { class: "ground mini-strip" }, labelEl("Divine Orb", { ...(sample ?? {}), hide: false }, { scale: 0.75 })));
+    h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } }, ...styles.map((st) => {
+      const samples = styleSamples.get(`${level}|${st}`) ?? [];
+      return h("button", { class: `style-pick${st === r.base.style ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(st === r.base.style) }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
+        h("div", { class: "ground style-ground" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.62 }))),
+        h("span", { class: "style-name", text: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase() }),
+        h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
     })),
 
-    sectionTitle("Customize styles", "The look of the most valuable drops. Fine-tune every tier on the Cosmetic tab."),
-    h("div", { class: "chk-row center" },
+    sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
+    h("div", { class: "panel custom-panel" },
+    h("div", { class: "chk-row" },
       check("Change top-tier label styles", !!prefs.tiered, (on) => setPref("tiered", on || undefined, applyScheme(on ? prefs : {}))),
       check("Transparent gold", !!prefs.transparentGold, (on) => setPref("transparentGold", on || undefined, (x) => {
         x.styles ??= {};
@@ -174,7 +186,7 @@ export function renderPresets(root: HTMLElement): void {
           else if (x.styles[key]) delete x.styles[key].bg;
         }
       }))),
-    strip,
+    strip),
 
     prefs.tiered
       ? h("div", { class: "tiered" },

@@ -1,0 +1,52 @@
+# Design rules
+
+Every page (React pages in `web/`, the editor in `cloud/public/editor.*`, the desktop app where it
+applies) follows these rules, so the whole site looks like one thing. When a page breaks a rule,
+fix the page, not the rule. Changing a rule needs Mohamed's OK, and goes here first.
+
+## Text
+
+| Use | Font | Size | Notes |
+|---|---|---|---|
+| Page title (h1) | Cinzel, weight 500 | 36px (48px for the home hero) | One per page. Same look as the home hero. |
+| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Left-aligned, with a lead line under it. |
+| Card / box heading (h3, h4) | Cinzel, weight 500 | 18 to 20px | |
+| Kicker (small line above a heading) | Cinzel, caps, tracked | 12px | Gold (#c9a058). |
+| **Body text** | Inter | **18px**, line height 1.6 | The size of the home page's lead paragraph. Every paragraph, list and lead line. |
+| Buttons, tabs, inputs | Inter, weight 600 for buttons | 16px | |
+| Hints, captions, fine print | Inter | 14 to 16px | Only for secondary information. |
+| In-game labels (previews) | Alegreya SC | from the filter's SetFontSize | Never used for UI text. |
+
+In code: React pages use Tailwind's `text-md` for body text (18px), `text-sm` (16px) for
+secondary text and `text-xs` (14px) for fine print; `h1`–`h4` get Cinzel automatically
+(`web/src/styles/poe2-theme.css`). The editor follows the same sizes in its "Site rules" block at
+the end of `cloud/public/editor.css`.
+
+## Layout
+
+- Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
+- Every section starts with a left-aligned heading and a one-line lead (18px, tertiary colour).
+- Boxes ("panels") are rounded (12px), with a 1px border in the line colour, on the surface colour.
+- Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
+  short line. The chosen one has a gold border and glow.
+- The site header and footer are the same on every page, including the editor.
+
+## Colour
+
+Warm near-black backgrounds, parchment text, gold brand (`--color-brand-*` in `poe2-theme.css`,
+`--brand` in the editor). Item labels keep the filter's own colours. No other accent colours.
+
+## Voice
+
+First person singular ("I"), never "we". Short, plain sentences. No invented numbers or dates.
+
+## Art
+
+Our own art only: canvas grounds, our class symbols, the PoE2 Filters logo. No game screenshots,
+game art or game audio without permission.
+
+## Preview scene
+
+One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in the editor
+through `/embed/preview`): pile layout (default) or stacked rows, beams, minimap, Hold Alt,
+options under the scene, ground tiles under the options.

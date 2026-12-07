@@ -527,3 +527,64 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 @media (max-width: 760px) { .ed .cls-feature { flex-direction: column; padding: 20px; } .ed .cls-name { font-size: 44px; } .ed .cls-feature-art { width: 150px; height: 150px; } }
 .ed .ob-medals { justify-content: flex-start; gap: 10px 12px; }
 .ed .modal .medal-name { font-size: 11px; }
+
+/* Side-docked Filter Output: the page shrinks beside it (no overlap), it starts under the site
+   header, and long lines wrap so the whole file is readable without scrolling sideways. */
+body.dock-left .ed-hero, body.dock-left .ed-main, body.dock-left .ed-foot,
+body.dock-right .ed-hero, body.dock-right .ed-main, body.dock-right .ed-foot { width: auto; }
+body.dock-left .ed-dock, body.dock-right .ed-dock { top: var(--site-head-h, 65px); bottom: 58px; }
+body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; max-height: none; }
+body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space: inherit; }
+
+/* ===== Site rules (docs/DESIGN-RULES.md), same as the React pages =====
+   Body text 18px Inter; headings Cinzel at the hero's weight, sized by level; sections left-aligned
+   with a lead line; boxes are rounded, bordered panels on the surface colour. */
+.ed { font-size: 18px; line-height: 1.6; }
+.ed p, .ed li { font-size: 18px; }
+.ed .muted { font-size: inherit; }
+.ed h1, .ed h2, .ed h3, .ed h4 { font-family: var(--display); font-weight: 500; letter-spacing: .02em; color: var(--text); }
+.ed .ed-title h1 { font-size: 36px; }
+.ed .ed-title p { font-size: 18px; }
+.ed button, .ed .btn, .ed .ed-nav a, .ed .site-nav a { font-size: 16px; }
+.ed input, .ed select { font-size: 16px; }
+.ed .field { font-size: 16px; }
+.ed .ed-left .toplinks, .ed .ed-left .toplinks a, .ed .ed-left .toplinks .link { font-size: 16px; }
+
+.ed .sec-title { text-align: left; margin: 40px 0 16px; padding-top: 28px; border-top: 1px solid var(--line); }
+.ed .sec-title:first-child { margin-top: 4px; padding-top: 0; border-top: 0; }
+.ed .sec-title h2 { font-size: 26px; line-height: 1.25; margin: 0; }
+.ed .sec-title p { font-size: 18px; color: var(--text-3); margin: 6px 0 0; max-width: 60rem; }
+
+/* Game stages: picture cards. */
+.ed .stages { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.ed .stage { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0 0 12px; overflow: hidden; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-height: 0; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.ed .stage:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+.ed .stage-art { margin: 0 0 10px; aspect-ratio: 16 / 10; border: 0; border-bottom: 1px solid var(--line); display: grid; place-items: center; }
+.ed .stage-art svg { opacity: .9; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .8)); }
+.ed .stage-name { font: 500 18px var(--display); color: var(--text); letter-spacing: .02em; padding: 0 8px; }
+.ed .stage-level { font-size: 15px; color: var(--text-3); }
+.ed .stage.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset, 0 0 22px rgba(201, 160, 88, .25); background: var(--surface); }
+.ed .stage.on .stage-name { color: #f0d39a; }
+.ed .stage.on::after { content: "Selected"; position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 999px; font: 600 12px var(--sc);
+  color: #1a140d; background: #e8c27a; }
+
+.ed .strict-panel { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ed .strict-now { margin: 0; color: var(--text-2); }
+.ed .strict-now b { font-family: var(--display); font-weight: 500; color: var(--text); }
+.ed .strict-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Filter styles: a patch of ground with four sample labels, the name and one line about it. */
+.ed .style-row { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.ed .style-pick { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 0 14px; overflow: hidden; text-align: left; min-height: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: transform .15s, border-color .15s; }
+.ed .style-pick:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+.ed .style-ground { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; min-height: 104px; padding: 14px 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ed .style-name { font: 500 18px var(--display); color: var(--text); padding: 0 14px; letter-spacing: .02em; }
+.ed .style-text { font-size: 15px; color: var(--text-3); padding: 0 14px; line-height: 1.4; }
+.ed .style-pick.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset, 0 0 22px rgba(201, 160, 88, .25); background: var(--surface); }
+.ed .style-pick.on .style-name { color: #f0d39a; }
+
+.ed .custom-panel { display: flex; flex-direction: column; gap: 12px; }
+.ed .custom-panel .chk-row { margin: 0; }
+.ed .custom-panel .ground.strip { border-radius: 10px; border: 1px solid var(--line); }

@@ -44,6 +44,9 @@ fn main() {
             cloud_view,
             filter_changes,
             cloud_unlock,
+            publisher_view,
+            publisher_import,
+            publisher_forget,
             cloud_connect,
             cloud_save,
             cloud_set_auto,
@@ -464,6 +467,23 @@ async fn cloud_view() -> Result<CloudView, String> {
     blocking(cloud_view_now).await
 }
 
+/// The publisher key made on poe2filters.com: the saved profile (null when none is saved).
+#[tauri::command]
+async fn publisher_view() -> Result<Option<Value>, String> {
+    blocking(cloud::publisher_saved).await?
+}
+
+/// Paste a publisher key (or the whole backup file): checked with the website, then kept in the keychain.
+#[tauri::command]
+async fn publisher_import(text: String) -> Result<Value, String> {
+    blocking(move || cloud::publisher_import(&text)).await?
+}
+
+#[tauri::command]
+async fn publisher_forget() -> Result<(), String> {
+    blocking(cloud::publisher_forget).await
+}
+
 /// Private beta: swap a tester code for a pass, then show the cloud panel.
 #[tauri::command]
 async fn cloud_unlock(code: String) -> Result<CloudView, String> {
@@ -521,9 +541,14 @@ fn open_filter_source() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn cloud_open_website() -> Result<(), String> {
+fn cloud_open_website(page: Option<String>) -> Result<(), String> {
     let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
-    open_url(&format!("{base}/"))
+    // Only known pages of our own site.
+    let path = match page.as_deref() {
+        Some("publisher") => "/publisher",
+        _ => "/",
+    };
+    open_url(&format!("{base}{path}"))
 }
 
 #[tauri::command]

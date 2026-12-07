@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (look and story)
+- **The home page tells the story** of PoE2 Filters, chapter by chapter, from the first updater to sharing without accounts.
+- **The preview looks more like the game:** loot piles up in tight columns next to your character, with beams falling onto the labels. Switch to stacked rows with the button in the corner. New "Proximity label glow" option; bigger ground tiles under the scene. On the home page, switch NeverSink's strictness, style and game stage.
+- **One look for text:** every heading uses the same Cinzel style as the home page title, and text is a comfortable 18px everywhere.
+- **Editor:** the Filter Output panel on the side no longer covers the editor or hides under the header, and long lines wrap so you can read the whole file. New look for the game stages, strictness, filter styles (with four sample labels and a description each) and customize styles.
+- **Desktop app:** bring your publisher key into the app (kept in your system keychain).
+
 ## 2026-12-07 (publishing)
 - **Publish filters without an account.** The first time you publish, pick a display name and an avatar: you get a private publisher key, saved in your browser. Back it up (download or copy); it's the only way to update or remove your filters. Use it in another browser with "Use a key I already have". Your filters show your name with a short tag, like Ziggy #4f2a, so nobody can pass as you.
 - **Your publisher page** (poe2filters.com/publisher): change your name or avatar, back up or replace your key, see and remove your filters, or delete your profile. Everyone has a public page listing their filters.

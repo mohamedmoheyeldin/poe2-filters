@@ -355,6 +355,40 @@ async function installAppUpdate() {
   }
 }
 
+// ---------- Publisher key (made on poe2filters.com; kept in the system keychain) ----------
+
+function showPublisher(p, msg = "", cls = "") {
+  $("publisher-none").hidden = !!p;
+  $("publisher-saved").hidden = !p;
+  if (p) $("publisher-name").textContent = `${p.displayName} #${p.tag}`;
+  $("publisher-status").textContent = msg;
+  $("publisher-status").className = `status ${cls}`;
+}
+
+function setupPublisher() {
+  invoke("publisher_view")
+    .then((p) => showPublisher(p))
+    .catch((e) => showPublisher(null, `Your saved key couldn't be checked: ${e}`, "bad"));
+  $("publisher-import").addEventListener("click", async () => {
+    const text = $("publisher-input").value;
+    if (!text.trim()) return;
+    showPublisher(null, "Checking the key…");
+    try {
+      const p = await invoke("publisher_import", { text });
+      $("publisher-input").value = "";
+      showPublisher(p, "Key saved in your system keychain.", "ok");
+    } catch (e) {
+      showPublisher(null, String(e), "bad");
+    }
+  });
+  $("publisher-forget").addEventListener("click", async () => {
+    if (!confirm("Remove the publisher key from this computer? Keep your backup file: without the key you can't update your filters.")) return;
+    await invoke("publisher_forget");
+    showPublisher(null, "Removed from this computer.");
+  });
+  $("publisher-web").addEventListener("click", (e) => { e.preventDefault(); invoke("cloud_open_website", { page: "publisher" }).catch(() => {}); });
+}
+
 // ---------- Cloud sync (talks only to our cloud service) ----------
 
 // Private beta: the tester code is checked by the cloud service, which hands back a pass
@@ -490,6 +524,7 @@ async function setupCloud() {
     cloudMsg(String(e), "bad");
   }
   setupBetaUnlock();
+  setupPublisher();
   $("cloud-connect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-reconnect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-save").addEventListener("click", (e) =>

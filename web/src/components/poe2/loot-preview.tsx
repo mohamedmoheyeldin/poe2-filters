@@ -1,7 +1,8 @@
 /**
- * LootPreview: a patch of ground after a fight, with the loot lying on it the way the game shows
- * it. Labels sit over their drop point and push each other apart like in game, light beams rise
- * from the drops behind every label, and a minimap shows the map icons. Hover a label for the rule
+ * LootPreview: a patch of ground after a fight, with the loot lying next to the player the way the
+ * game shows it. Two layouts: "pile" (labels stacked in tight columns on both sides of the player,
+ * like the game pushes them apart) and "stacked" (centred rows). Light beams fall from the top of
+ * the scene onto every label that has one, and a minimap shows the map icons. Hover a label for the rule
  * that shows it (and its sound, if turned on), click to hear it, Ctrl+click for the rule text,
  * hold Alt (or tick the box) for hidden items.
  *
@@ -105,41 +106,103 @@ function hashSeed(s: string): number {
   return (h >>> 0) % 2147483646 || 7;
 }
 
-function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number, scale: number): Placed[] {
+export type PreviewLayout = "pile" | "stacked";
+
+/** Most important first: the game draws big, beamed labels on top of the pile. */
+function weight(look: Style): number {
+  return (look.size ?? 32) + (look.effect ? 20 : 0) + (look.icon ? 8 : 0) + (look.sound ? 6 : 0);
+}
+
+type Sizes = Record<string, { w: number; h: number }>;
+
+/** A label's size: measured on screen once drawn, estimated from the text before that. */
+function measure(it: PreviewItem, look: Style, scale: number, sizes: Sizes) {
+  const font = labelPx(look.size, scale);
+  const real = sizes[`${it.key}|${scale}|${look.size ?? ""}`];
+  if (real) return { font, w: real.w, h: real.h };
+  const w = Math.ceil(textWidth(it.text, font) + font * 1.1 + (look.icon ? font : 0));
+  const h = Math.ceil(font * 1.3 + 2);
+  return { font, w, h };
+}
+
+/** Where the player stands (the pile forms around them). */
+export const playerAt = (W: number, H: number) => ({ x: W / 2, y: H * 0.6 });
+
+/**
+ * Pile: columns of labels touching each other, alternating right and left of the player, the most
+ * important at the top of the first columns. Stacked: centred rows. Returns the height it needs.
+ */
+function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number, scale: number, mode: PreviewLayout, sizes: Sizes): { placed: Placed[]; need: number } {
   let s = hashSeed(items.map((i) => i.it.key).join("|"));
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-  const n = Math.max(1, Math.min(4, Math.round(items.length / 9), Math.floor(W / 260)));
-  const centers = Array.from({ length: n }, (_, i) => ({ x: (W * (i + 0.5)) / n + gauss() * (W / n) * 0.12, y: H * (0.55 + gauss() * 0.12) }));
+  const sorted = items.map((x, i) => ({ ...x, i, ...measure(x.it, x.look, scale, sizes) })).sort((a, b) => weight(b.look) - weight(a.look) || a.i - b.i);
   const placed: Placed[] = [];
-  const pad = 3;
-  const hits = (a: { x: number; y: number; w: number; h: number }) =>
-    placed.some((b) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad);
-  items.forEach(({ it, look }, i) => {
-    const c = centers[i % n];
-    const font = labelPx(look.size, scale);
-    const w = Math.ceil(textWidth(it.text, font) + font * 0.9 + (look.icon ? font : 0));
-    const h = Math.ceil(font * 1.32 + 2);
-    const dropX = Math.min(W - 30, Math.max(30, c.x + gauss() * (W / n) * 0.32));
-    const dropY = Math.min(H - 24, Math.max(H * 0.26, c.y + gauss() * H * 0.2));
-    let best = { x: dropX - w / 2, y: dropY - h - 6 };
-    // Like the game: try the spot above the drop, then step up and down until it's free.
-    for (let k = 0; k < 40; k++) {
-      const step = Math.ceil(k / 2) * (h + 2) * (k % 2 ? -1 : 1);
-      const nudge = k > 12 ? ((k % 4) - 1.5) * w * 0.35 : 0;
-      const cand = { x: Math.min(W - w - 4, Math.max(4, dropX - w / 2 + nudge)), y: Math.min(H - h - 4, Math.max(4, dropY - h - 6 + step)), w, h };
-      if (!hits(cand)) { best = cand; break; }
+  const gap = 2;
+  const top = 26; // room for the beams' origin above the first row
+
+  if (mode === "stacked") {
+    const maxW = Math.min(W - 24, Math.max(320, W * 0.8));
+    const rows: (typeof sorted)[] = [[]];
+    let rowW = 0;
+    for (const x of sorted) {
+      if (rowW && rowW + x.w + 6 > maxW) { rows.push([]); rowW = 0; }
+      rows[rows.length - 1].push(x);
+      rowW += x.w + 6;
     }
-    placed.push({ it, look, x: best.x, y: best.y, dropX, dropY, w, h, font });
+    let y = Math.max(top + 30, H * 0.2);
+    for (const row of rows) {
+      const total = row.reduce((t, x) => t + x.w + 6, -6);
+      let x = (W - total) / 2;
+      const rh = Math.max(...row.map((r) => r.h));
+      for (const r of row) {
+        placed.push({ it: r.it, look: r.look, x, y: y + (rh - r.h) / 2, dropX: x + r.w / 2, dropY: y + rh / 2, w: r.w, h: r.h, font: r.font });
+        x += r.w + 6;
+      }
+      y += rh + 6;
+    }
+    return { placed, need: y + 40 };
+  }
+
+  // Pile: as many rows per column as fit between the top margin and the bottom of the scene.
+  const p = playerAt(W, H);
+  const rowH = sorted.length ? Math.max(...sorted.map((x) => x.h)) + gap : 20;
+  // Short columns, like the game's piles: about sqrt(n) rows, never more than fit the scene.
+  const fit = Math.max(3, Math.floor((H - top - 24) / rowH));
+  const perCol = Math.min(fit, Math.max(5, Math.ceil(Math.sqrt(sorted.length * 1.6))));
+  const cols: (typeof sorted)[] = [];
+  sorted.forEach((x, i) => (cols[Math.floor(i / perCol)] ??= []).push(x));
+  let right = p.x + 16;
+  let left = p.x - 16;
+  let need = 0;
+  cols.forEach((col, c) => {
+    const colW = Math.max(...col.map((x) => x.w));
+    const onRight = c % 2 === 0;
+    const height = col.reduce((t, x) => t + x.h + gap, -gap);
+    // The stack is centred a little above the player, with a small natural offset per column.
+    let y = Math.min(H - height - 12, Math.max(top, p.y - height / 2 - 18 + (rnd() - 0.5) * 18));
+    for (const x of col) {
+      // Right-hand columns line up on their left edge, left-hand columns on their right edge.
+      const lx = onRight ? right : left - x.w;
+      placed.push({ it: x.it, look: x.look, x: lx, y, dropX: lx + x.w / 2, dropY: y + x.h / 2, w: x.w, h: x.h, font: x.font });
+      y += x.h + gap;
+    }
+    need = Math.max(need, y + 12);
+    if (onRight) right += colW + 6;
+    else left -= colW + 6;
   });
-  return placed;
+  // Too wide for the scene: shift the whole pile back inside.
+  const minX = Math.min(...placed.map((q) => q.x), 4);
+  const maxX = Math.max(...placed.map((q) => q.x + q.w), W - 4);
+  const shift = minX < 4 ? 4 - minX : maxX > W - 4 ? W - 4 - maxX : 0;
+  if (shift) for (const q of placed) { q.x += shift; q.dropX += shift; }
+  return { placed, need };
 }
 
 // ---------- beams ----------
 
 function Beam({ p, on, H, temp }: { p: Placed; on: boolean; H: number; temp: boolean }) {
   const color = EFFECT_CSS[p.look.effect!.color] ?? "#ffffff";
-  const height = temp ? Math.min(p.dropY, H * 0.45) : p.dropY + 20;
+  const height = temp ? Math.min(p.dropY, H * 0.35) : p.dropY;
   return (
     <div
       aria-hidden
@@ -150,6 +213,18 @@ function Beam({ p, on, H, temp }: { p: Placed; on: boolean; H: number; temp: boo
       <span className="lp2-beam-core" />
       <span className="lp2-beam-pool" />
     </div>
+  );
+}
+
+// ---------- the player: our own simple hooded figure, so the pile has someone to lie next to ----------
+
+function PlayerFigure({ x, y }: { x: number; y: number }) {
+  return (
+    <svg aria-hidden className="lp2-figure absolute" width="34" height="62" viewBox="0 0 34 62" style={{ left: x - 17, top: y - 52 }}>
+      <ellipse cx="17" cy="58" rx="15" ry="4" fill="rgba(0,0,0,.6)" />
+      <path d="M17 4c-5 0-8 4-8 9 0 3 1 5 2 6-4 2-7 7-8 14l-1 12 5 1 2 11h5l2-11 2 11h5l2-11 5-1-1-12c-1-7-4-12-8-14 1-1 2-3 2-6 0-5-3-9-8-9z" fill="#1c1611" stroke="#5a4428" strokeWidth="1" />
+      <path d="M12 12c1-4 3-6 5-6s4 2 5 6" fill="none" stroke="#7a5c34" strokeWidth="1" />
+    </svg>
   );
 }
 
@@ -171,11 +246,21 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     hidden: (saved.hidden as boolean | undefined) ?? showHidden,
     minimap: (saved.minimap as boolean | undefined) ?? true,
     sound: (saved.sound as boolean | undefined) ?? false,
+    glow: (saved.glow as boolean | undefined) ?? true,
   });
+  const [mode, setMode] = useState<PreviewLayout>(saved.layout === "stacked" ? "stacked" : "pile");
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  const [sizes, setSizes] = useState<Sizes>({});
+  const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
     const next = { ...opt, ...p };
     setOpt(next);
-    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, bg: bgLocal })); } catch { /* private mode */ }
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, bg: bgLocal, layout: mode })); } catch { /* private mode */ }
+  };
+  const switchLayout = () => {
+    const next = mode === "pile" ? "stacked" : "pile";
+    setMode(next);
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: bgLocal, layout: next })); } catch { /* private mode */ }
   };
   useEffect(() => { if (!compact) loadExtraGrounds().then(setExtra); }, [compact]);
   useEffect(() => {
@@ -204,34 +289,60 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const H = compact ? 300 : W < 640 ? 460 : 560;
-  const scale = compact ? 0.85 : W < 640 ? 0.8 : 1;
+  // Labels at about the size they have in game next to a 1080p character; the scene grows if needed.
+  const baseH = compact ? 260 : W < 640 ? 380 : 440;
+  // Phones: the pile's columns don't fit side by side, so the scene uses rows.
+  const narrow = W > 0 && W < 640;
+  const used: PreviewLayout = narrow ? "stacked" : mode;
+  const scale = compact ? 0.75 : W < 640 ? 0.62 : 0.72;
 
   const bg = background ?? bgLocal;
   const pick = (k: string) => {
     if (onBackgroundChange) onBackgroundChange(k);
     else {
       setBgLocal(k);
-      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: k })); } catch { /* private mode */ }
+      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: k, layout: mode })); } catch { /* private mode */ }
     }
   };
   const photo = bg === "mine" ? mine : bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
   const tex = useMemo(() => (photo ? "" : groundTexture(bg)), [bg, photo]);
   const revealHidden = opt.hidden || altHeld || forceHidden;
 
-  const placed = useMemo(() => {
-    if (!W) return [];
+  const { placed, H } = useMemo(() => {
+    if (!W) return { placed: [] as Placed[], H: baseH };
     const shown = items
       .filter((i) => revealHidden || !i.look.hide)
       .map((it) => ({ it, look: { ...it.look, text: it.look.text ?? (it.rarity ? RARITY_TEXT[it.rarity] : undefined) } as Style }));
-    return layout(shown, W, H, scale);
+    let h = baseH;
+    let out = layout(shown, W, h, scale, used, sizes);
+    // Stacked rows that don't fit make the scene taller (the pile adds columns instead).
+    if (out.need > h) { h = Math.min(1400, Math.ceil(out.need)); out = layout(shown, W, h, scale, used, sizes); }
+    return { placed: out.placed, H: h };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, W, H, scale, revealHidden, fontsReady]);
+  }, [items, W, baseH, scale, revealHidden, fontsReady, used, sizes]);
+  // Measure the drawn labels; if any estimate was off, lay out again with the real sizes.
+  useLayoutEffect(() => {
+    let changed = false;
+    const next: Sizes = { ...sizes };
+    for (const p of placed) {
+      const el = labelEls.current.get(p.it.key);
+      if (!el || !el.offsetWidth) continue;
+      const k = `${p.it.key}|${scale}|${p.look.size ?? ""}`;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!next[k] || Math.abs(next[k].w - w) > 1 || Math.abs(next[k].h - h) > 1) { next[k] = { w, h }; changed = true; }
+    }
+    if (changed) setSizes(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placed]);
+  const player = playerAt(W, H);
+  const near = (p: Placed) => !!mouse && opt.glow && Math.hypot(mouse.x - (p.x + p.w / 2), mouse.y - (p.y + p.h / 2)) < 110;
 
   const thumb = (k: string, name: string, img: string, on: boolean, click: () => void) => (
     <button key={k} type="button" role="radio" aria-checked={on} onClick={click}
-      className={cx("flex h-10 w-24 items-end justify-center rounded-lg border bg-cover bg-center pb-1 text-xs font-medium text-white [text-shadow:0_0_4px_#000] outline-focus-ring transition focus-visible:outline-2", on ? "border-brand ring-2 ring-brand" : "border-primary")}
-      style={{ backgroundImage: `url(${img})` }}>{name}</button>
+      className={cx("lp2-tile flex w-28 flex-col items-stretch gap-1 rounded-md border p-1.5 text-center outline-focus-ring transition focus-visible:outline-2", on ? "border-brand bg-brand-primary/10" : "border-secondary bg-secondary hover:border-primary")}>
+      <span className="block h-14 rounded-sm bg-cover bg-center" style={{ backgroundImage: `url(${img})` }} />
+      <span className={cx("font-display text-xs tracking-wide", on ? "text-brand-secondary" : "text-tertiary")}>{name}</span>
+    </button>
   );
   const box = (label: string, on: boolean, set: (v: boolean) => void) => (
     <label className="inline-flex cursor-pointer items-center gap-2"><input type="checkbox" className="accent-[var(--color-brand-500)]" checked={on} onChange={(e) => set(e.target.checked)} />{label}</label>
@@ -240,34 +351,9 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
 
   return (
     <div className="flex flex-col gap-3">
-      {!compact && (onBackgroundChange !== undefined || background === undefined) && (
-        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Preview background">
-          {Object.entries(BACKGROUNDS).map(([k, g]) => thumb(k, g.name, groundTexture(k), k === bg, () => pick(k)))}
-          {extra.map((g) => thumb(`file:${g.file}`, g.name, `/img/grounds/${g.file}`, bg === `file:${g.file}`, () => pick(`file:${g.file}`)))}
-          {mine && thumb("mine", "My screenshot", mine, bg === "mine", () => pick("mine"))}
-          <button type="button" onClick={() => fileRef.current?.click()} className="h-10 rounded-lg border border-dashed border-primary px-3 text-xs font-semibold text-secondary hover:border-brand hover:text-primary">
-            {mine ? "Change my screenshot" : "Use my own screenshot"}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Choose a screenshot from your game"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              try {
-                const data = await shrinkImage(file);
-                setShotError(null);
-                setMine(data);
-                try { localStorage.setItem(MY_SHOT, data); } catch { /* too big to keep: works until reload */ }
-                pick("mine");
-              } catch (err) {
-                setShotError((err as Error).message);
-              }
-            }} />
-          {shotError && <p className="w-full text-sm text-error-primary" role="alert">{shotError}</p>}
-        </div>
-      )}
-
-      <div ref={sceneRef} className="lp2-scene relative w-full rounded-lg border border-secondary" style={{ height: H }} aria-busy={isLoading} onMouseLeave={() => setHovered(null)}>
+      <div ref={sceneRef} className="lp2-scene relative w-full overflow-x-clip rounded-lg border border-secondary" style={{ height: H }} aria-busy={isLoading}
+        onMouseLeave={() => { setHovered(null); setMouse(null); }}
+        onMouseMove={(e) => { if (!opt.glow) return; const r = e.currentTarget.getBoundingClientRect(); setMouse({ x: e.clientX - r.left, y: e.clientY - r.top }); }}>
         {/* Ground, light and beams are clipped to the scene; labels and their cards are not. */}
         <div aria-hidden className="absolute inset-0 overflow-hidden rounded-lg"
           style={{
@@ -277,6 +363,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             backgroundPosition: "center",
           }}>
           <div className="lp2-light absolute inset-0" />
+          {used === "pile" && <PlayerFigure x={player.x} y={player.y} />}
           {placed.map((p) => (
             <span key={`s-${p.it.key}`} className="lp2-drop" style={{ left: p.dropX, top: p.dropY }} />
           ))}
@@ -296,7 +383,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         {!isLoading && placed.map((p) => (
           <div
             key={p.it.key}
-            className={cx("lp2-label absolute", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30")}
+            ref={(el) => { if (el) labelEls.current.set(p.it.key, el); else labelEls.current.delete(p.it.key); }}
+            className={cx("lp2-label absolute flex", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", near(p) && "lp2-near")}
             style={{ left: p.x, top: p.y, ["--glow" as string]: p.look.text ? `rgba(${p.look.text[0]},${p.look.text[1]},${p.look.text[2]},.6)` : "rgba(230,220,200,.45)" } as CSSProperties}
             onMouseEnter={() => {
               setHovered(p.it.key);
@@ -327,7 +415,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         ))}
 
         {opt.minimap && !compact && placed.length > 0 && W > 0 && (
-          <div aria-label="Minimap" role="img" className="lp2-minimap absolute top-3 right-3 z-20" style={{ width: 210, height: Math.round((210 * H) / W) + 14 }}>
+          <div aria-label="Minimap" role="img" className="lp2-minimap absolute top-3 right-3 z-20" style={{ width: narrow ? 110 : 210, height: Math.round(((narrow ? 110 : 210) * H) / W) + 14 }}>
             <span className="lp2-player" />
             {iconItems.map((p) => (
               <span key={`m-${p.it.key}`} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${(p.dropX / W) * 100}%`, top: `${(p.dropY / H) * 100}%` }}>
@@ -337,9 +425,23 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
           </div>
         )}
         {!compact && (
-          <span className={cx("absolute top-3 left-3 z-20 rounded-md border px-2 py-1 text-xs font-semibold transition", revealHidden ? "border-brand bg-brand-solid text-white" : "border-primary bg-primary/70 text-tertiary")}>
-            {revealHidden ? "Showing hidden items" : "Hold Alt: show hidden items"}
-          </span>
+          <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+            {!narrow && <button type="button" onClick={switchLayout} title={mode === "pile" ? "Switch to stacked layout" : "Switch to pile layout"}
+              aria-label={mode === "pile" ? "Switch to stacked layout" : "Switch to pile layout"}
+              className="group relative grid size-8 place-items-center rounded-md border border-primary bg-primary/80 text-secondary outline-focus-ring hover:border-brand hover:text-primary focus-visible:outline-2">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                {mode === "pile"
+                  ? <><rect x="2" y="4" width="7" height="3" /><rect x="2" y="9" width="7" height="3" /><rect x="11" y="6" width="7" height="3" /><rect x="11" y="11" width="7" height="3" /></>
+                  : <><rect x="2" y="4" width="16" height="3" /><rect x="4" y="9" width="12" height="3" /><rect x="6" y="14" width="8" height="3" /></>}
+              </svg>
+              <span className="pointer-events-none absolute top-full left-0 mt-1 hidden rounded-md bg-primary px-2 py-1 text-xs whitespace-nowrap text-secondary shadow-lg group-hover:block group-focus-visible:block">
+                {mode === "pile" ? "Switch to stacked layout" : "Switch to pile layout"}
+              </span>
+            </button>}
+            <span className={cx("rounded-md border px-2 py-1 text-xs font-semibold transition", revealHidden ? "border-brand bg-brand-solid text-white" : "border-primary bg-primary/70 text-tertiary")}>
+              {revealHidden ? "Showing hidden items" : "Hold Alt"}
+            </span>
+          </div>
         )}
       </div>
 
@@ -349,8 +451,36 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
           {box("Show hidden items", opt.hidden, (v) => setO({ hidden: v }))}
           {box("Minimap", opt.minimap, (v) => setO({ minimap: v }))}
           {box("Alert sounds on hover", opt.sound, (v) => setO({ sound: v }))}
+          {box("Proximity label glow", opt.glow, (v) => setO({ glow: v }))}
         </div>
       )}
+      {!compact && (onBackgroundChange !== undefined || background === undefined) && (
+        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Preview background">
+          {Object.entries(BACKGROUNDS).map(([k, g]) => thumb(k, g.name, groundTexture(k), k === bg, () => pick(k)))}
+          {extra.map((g) => thumb(`file:${g.file}`, g.name, `/img/grounds/${g.file}`, bg === `file:${g.file}`, () => pick(`file:${g.file}`)))}
+          {mine && thumb("mine", "My screenshot", mine, bg === "mine", () => pick("mine"))}
+          <button type="button" onClick={() => fileRef.current?.click()} className="flex h-[88px] w-28 items-center justify-center rounded-md border border-dashed border-primary px-2 text-xs font-semibold text-secondary hover:border-brand hover:text-primary">
+            {mine ? "Change my screenshot" : "Use my own screenshot"}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Choose a screenshot from your game"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                const data = await shrinkImage(file);
+                setShotError(null);
+                setMine(data);
+                try { localStorage.setItem(MY_SHOT, data); } catch { /* too big to keep: works until reload */ }
+                pick("mine");
+              } catch (err) {
+                setShotError((err as Error).message);
+              }
+            }} />
+          {shotError && <p className="w-full text-sm text-error-primary" role="alert">{shotError}</p>}
+        </div>
+      )}
+
     </div>
   );
 }

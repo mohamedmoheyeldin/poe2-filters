@@ -1,12 +1,36 @@
-/** / : the new home page. Stacked full-width sections, one primary action, honest wording. */
+/**
+ * / : the home page, told as a story (like another site's anniversary page): a short hero, the
+ * live preview, then how PoE2 Filters came to be, chapter by chapter, ending at today. Then top
+ * filters, the desktop app and the one-developer note. Wording in the owner's voice ("I").
+ */
 import { useEffect, useState } from "react";
-import { Download01, Eye, LayersThree01, RefreshCw01, Share07, Star01, Tool02 } from "@untitledui/icons";
+import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
 import { SiteShell } from "@/components/site-shell";
+import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
-import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
+import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
+import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+
+const STYLES: [string, string][] = [["NORMAL", "Normal"], ["DARKMODE", "Dark Mode"], ["CUSTOMSOUNDS", "Custom Sounds"]];
+const STAGES: [string, string, number][] = [["campaign", "Campaign", 30], ["maps", "Early maps", 68], ["endgame", "Endgame", 82]];
+
+/** A row of small toggle buttons (one choice). */
+function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={label}>
+      <span className="mr-1 text-sm text-tertiary">{label}</span>
+      {options.map(([v, name]) => (
+        <button key={String(v)} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)}
+          className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === value ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 type RGB = [number, number, number, number];
 const L = (size: number, text: RGB | null, border: RGB | null, bg: RGB | null, extra: Partial<PreviewItem["look"]> = {}): PreviewItem["look"] =>
@@ -40,13 +64,42 @@ const DEMO: PreviewItem[] = ([
 }));
 
 
-const FEATURES = [
-  { icon: Eye, title: "See it before you play", text: "Every filter is previewed on in-game style scenes: labels, beams, map icons and sounds. Paste an item from the game and see exactly which rule shows it." },
-  { icon: Tool02, title: "Customize every rule", text: "Start from a game stage, move items between tiers, restyle labels, add your own rules. Simple for new players, deep for experts." },
-  { icon: RefreshCw01, title: "Always up to date, free", text: "Your changes sit on top of NeverSink's filter. Every new release, they're applied again automatically. No subscription, no Patreon." },
-  { icon: Share07, title: "Shared by the community", text: "Publish your filter, rate others and follow the ones you like. Every filter says in plain words what it changes." },
-  { icon: LayersThree01, title: "Desktop app", text: "Installs your filters into the game folder and keeps them current in the background, on Windows and Linux." },
-  { icon: Star01, title: "Top lists", text: "The best filters by class, ascendancy and purpose, ranked by what players download and rate." },
+/** How PoE2 Filters came to be. Only things that really happened, in order. */
+const CHAPTERS: Chapter[] = [
+  {
+    id: "ch-updater", kicker: "Chapter one", title: "It started with an updater",
+    text: <p>I play Path of Exile 2, and like most players I use NeverSink's filter. Every time it changed, I downloaded it again and copied it into the game folder by hand. So I built a small app to do that for me: pick a style and a strictness once, and it keeps the filter in your game folder up to date in the background.</p>,
+    image: { src: "/img/app.png", alt: "The first PoE2 Filters desktop app: filter styles and strictness levels" },
+    action: { label: "Get the desktop app", href: "#download" },
+  },
+  {
+    id: "ch-mine", kicker: "Chapter two", title: "Your changes come first",
+    text: <p>The first thing I wanted after that was to keep my own tweaks. The app learned to leave filters you edited alone unless you ask, to tell you what changed in each new release, and to update itself.</p>,
+  },
+  {
+    id: "ch-web", kicker: "Chapter three", title: "A home on the web",
+    text: <p>Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT licence). No ads, no paid tiers, no Patreon.</p>,
+  },
+  {
+    id: "ch-ggg", kicker: "Chapter four", title: "Waiting on Grinding Gear Games",
+    text: <p>I'd love your filters to land straight on your Path of Exile account, on PC and console. I built it and tried it with a practice account, and asked GGG for access to their official API. Until they say yes, that part stays switched off: I'd rather wait than work around their rules.</p>,
+    image: { src: "/img/dashboard.png", alt: "Account sync tried out with a practice account (switched off until GGG approves it)" },
+  },
+  {
+    id: "ch-editor", kicker: "Chapter five", title: "An editor for every rule",
+    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Whatever you change sits on top of NeverSink's filter, so every new release is applied for you again.</p>,
+    action: { label: "Open the editor", href: "/editor" },
+  },
+  {
+    id: "ch-preview", kicker: "Chapter six", title: "See your loot before you play",
+    text: <p>A filter is only as good as what it shows you. The preview above drops a map's worth of loot next to your character: labels, beams, map icons and sounds. Hover any label to see which rule shows it, or hold Alt to see what's hidden.</p>,
+    action: { label: "Back to the preview", href: "#preview" },
+  },
+  {
+    id: "ch-share", kicker: "Chapter seven", title: "Sharing, without accounts",
+    text: <p>Good filters deserve to be shared. Publish yours with just a name and an avatar: no email, no password. Anyone can rate and download it, and every filter says in plain words what it changes. Every filter made here carries your name as co-author.</p>,
+    action: { label: "Browse community filters", href: "/filters" },
+  },
 ];
 
 interface DownloadInfo {
@@ -62,53 +115,78 @@ export default function Home() {
     api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
   }, []);
   // The real thing when it's available: NeverSink's strict filter run on a sample of drops.
+  // Switches: NeverSink's strictness and style, and the game stage (area level of the drops).
+  const [level, setLevel] = useState(3);
+  const [style, setStyle] = useState("NORMAL");
+  const [stage, setStage] = useState("endgame");
+  const [live, setLive] = useState<boolean | null>(null);
   const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
   useEffect(() => {
-    fetch("/api/editor/base?level=3&style=NORMAL", { credentials: "same-origin" })
+    let gone = false;
+    const area = STAGES.find((x) => x[0] === stage)?.[2] ?? 80;
+    fetch(`/api/editor/base?level=${level}&style=${style}`, { credentials: "same-origin" })
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then(async (text) => {
         const { previewFromText } = await import("@/lib/preview");
-        const items = previewFromText(text, 80);
-        if (items.length > 8) setLoot(items);
+        const items = previewFromText(text, area);
+        if (!gone && items.length > 8) { setLoot(items); setLive(true); }
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => { if (!gone) setLive(false); });
+    return () => { gone = true; };
+  }, [level, style, stage]);
   const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
 
   return (
     <SiteShell active="/">
-      <section className="flex w-full flex-col items-center gap-6 border-b border-secondary bg-[radial-gradient(ellipse_at_top,rgba(181,139,70,.14),transparent_60%)] px-4 py-14 text-center md:px-8">
-        <h1 className="font-display text-display-md text-primary md:text-display-lg">Path of Exile 2 loot filters, done right</h1>
+      <section className="flex w-full flex-col items-center gap-6 border-b border-secondary bg-[radial-gradient(ellipse_at_top,rgba(181,139,70,.16),transparent_60%)] px-4 py-16 text-center md:px-8">
+        <p className="story-kicker">From one PoE2 player to another</p>
+        <h1 className="font-display text-display-md text-primary md:text-display-lg">Loot filters, made with you</h1>
         <p className="max-w-3xl text-lg text-secondary">
-          Get a great filter in under a minute, see exactly how it looks in game, customize every rule, and keep it up to date
-          automatically. Free for everyone, always.
+          What started as a small app to keep NeverSink's filter up to date grew into a place to make, preview and share your own.
+          This is how it happened, and where it is today.
         </p>
+        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
+          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Built on NeverSink's filters</li>
+        </ul>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button size="xl" href="/editor">Get your filter</Button>
-          <Button size="xl" color="secondary" href="/filters">Browse community filters</Button>
+          <Button size="xl" href="#story">Start at the beginning</Button>
+          <Button size="xl" color="secondary" href="/editor">Get your filter</Button>
         </div>
-        <p className="text-sm text-tertiary">Built on NeverSink's filters. No ads, no paid tiers, no account needed to start.</p>
       </section>
 
-      <section className="flex w-full flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
+      <section id="preview" className="flex w-full scroll-mt-20 flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
         <h2 className="font-display text-display-xs text-primary">This is how your loot will look</h2>
-        <p className="text-md text-tertiary">Loot from one map, through NeverSink's strict filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.</p>
+        <p className="text-md text-tertiary">Loot from one area, through NeverSink's filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.</p>
+        {live !== false && (
+          <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">
+            <Choice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
+            <div className="flex flex-wrap gap-x-8 gap-y-2">
+              <Choice label="Style" value={style} options={STYLES} onChange={setStyle} />
+              <Choice label="Stage" value={stage} options={STAGES.map(([k, n]) => [k, n] as [string, string])} onChange={setStage} />
+            </div>
+          </div>
+        )}
         <LootPreview items={loot} />
       </section>
 
-      <section className="flex w-full flex-col gap-6 border-b border-secondary px-4 py-12 md:px-8">
-        <h2 className="font-display text-display-xs text-primary">Everything in one place</h2>
-        <div className="flex flex-col gap-4">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="flex w-full items-start gap-4 rounded-xl border border-secondary bg-secondary p-5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-tertiary text-fg-brand-primary"><f.icon className="size-5" aria-hidden /></span>
-              <div>
-                <h3 className="text-lg font-semibold text-primary">{f.title}</h3>
-                <p className="mt-1 text-md text-secondary">{f.text}</p>
-              </div>
-            </div>
-          ))}
+      <section id="story" className="flex w-full scroll-mt-20 flex-col gap-10 border-b border-secondary px-4 py-16 md:px-8">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <h2 className="font-display text-display-sm text-primary">The story so far</h2>
+          <p className="max-w-2xl text-md text-tertiary">Built by one player, one piece at a time.</p>
         </div>
+        <Story
+          chapters={CHAPTERS}
+          ending={
+            <>
+              <p className="story-kicker">And that brings us to today</p>
+              <p className="max-w-2xl text-md text-secondary">Next on my list: filters made from your build, community filters in the desktop app, and account sync once Grinding Gear Games approves it. Until then, make it yours.</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button size="lg" href="/editor">Make your filter</Button>
+                <Button size="lg" color="secondary" href="/filters">Find one</Button>
+              </div>
+            </>
+          }
+        />
       </section>
 
       <section className="flex w-full flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
@@ -145,11 +223,7 @@ export default function Home() {
           <h2 className="text-lg font-semibold text-primary">{SOLO_TITLE}</h2>
           <p className="text-md text-secondary">{SOLO_TEXT}</p>
         </div>
-        <div className="flex w-full flex-col gap-2 rounded-xl border border-brand bg-secondary p-6">
-          <h2 className="text-lg font-semibold text-primary">{SYNC_TITLE}</h2>
-          <p className="text-md text-secondary">{SYNC_TEXT}</p>
-          <div><Button color="link-color" href="/about">About this project</Button></div>
-        </div>
+        <div><Button color="link-color" href="/about">About this project</Button></div>
       </section>
     </SiteShell>
   );

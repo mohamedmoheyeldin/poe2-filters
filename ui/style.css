@@ -367,3 +367,8 @@ h3 { margin: 0 0 2px; font: 600 15px var(--serif-title); font-variant: small-cap
 .styles .tile .sample, .styles.ingame .tile .sample { font-size: 12px; padding: 1px 7px; border-width: 1px; }
 
 .about a { color: var(--gold); }
+
+/* Publisher key input */
+input.text { flex: 1 1 280px; min-width: 0; padding: 7px 10px; font: 14px var(--serif); color: var(--text);
+  background: var(--stone); border: 1px solid var(--gold-dim); border-radius: 3px; }
+input.text:focus { outline: 1px solid var(--gold); border-color: var(--gold); }

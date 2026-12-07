@@ -163,6 +163,27 @@
       <div id="cloud-status" class="status"></div>
     </section>
 
+    <section class="panel" id="publisher-panel">
+      <h2><em>&#9670;</em> Publisher Key <small class="sub2">for filters you share on poe2filters.com</small></h2>
+      <p class="hint">If you publish filters on poe2filters.com, your publisher key is what lets you update or remove them.
+        Bring it into this app so it's kept safe in your system keychain too. No account, email or password.</p>
+      <div id="publisher-none">
+        <div class="row">
+          <input id="publisher-input" class="text" type="password" autocomplete="off" spellcheck="false"
+            placeholder="Paste your key (p2fk_…) or the whole backup file" aria-label="Publisher key">
+          <button class="btn small" id="publisher-import" type="button">Use this key</button>
+        </div>
+        <p class="hint">No key yet? Make a publisher profile on <a href="#" id="publisher-web">poe2filters.com/publisher</a>.</p>
+      </div>
+      <div id="publisher-saved" hidden>
+        <p class="cloud-account">Publishing as <b id="publisher-name"></b></p>
+        <div class="row">
+          <button class="btn small danger" id="publisher-forget" type="button">Remove the key from this computer</button>
+        </div>
+      </div>
+      <div id="publisher-status" class="status"></div>
+    </section>
+
     <section class="panel" id="changes-panel" hidden>
       <h2><em>&#9670;</em> What's New in the Filters</h2>
       <p class="hint">From NeverSink's changelog.</p>

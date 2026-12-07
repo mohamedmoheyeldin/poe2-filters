@@ -35,6 +35,19 @@
   --font-display: "Cinzel", Georgia, "Times New Roman", serif;
   --font-label: "Alegreya SC", Georgia, serif;
 
+  /* Text sizes (site rule, docs/DESIGN-RULES.md): body text is 18px everywhere, the size of the
+     home page's lead paragraph. Smaller sizes are only for hints, labels and fine print. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-md: 1.125rem;
+  --text-md--line-height: 1.75rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.875rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+
   /* Warm neutrals: parchment (50) to warm near-black (950). */
   --color-neutral-25: rgb(251 248 243);
   --color-neutral-50: rgb(244 238 227);
@@ -116,7 +129,13 @@
   --color-focus-ring: var(--color-brand-400);
 }
 
-/* Section headings use the display font; body copy stays Inter. */
+/* Site rule: every heading has the home hero's look (Cinzel, regular weight, slight tracking),
+   only the size changes with its level. Body copy is Inter at 18px. */
+@layer base {
+  body { font-size: 1.125rem; line-height: 1.6; }
+  h1, h2, h3, h4, legend.heading { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.02em; color: var(--color-text-primary); text-wrap: balance; }
+  h1 { line-height: 1.15; }
+}
 .font-display, h1.font-display, h2.font-display { letter-spacing: 0.02em; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,3 +199,34 @@
 .medal.on .medal-glyph path { stroke: #f6dfa4; }
 .medal-name { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; color: var(--color-text-tertiary); }
 .medal-name.on { color: #e8c27a; }
+
+/* ---------- Preview: pile layout figure, proximity glow ---------- */
+.lp2-figure { filter: drop-shadow(0 0 6px rgba(0, 0, 0, .8)); }
+.lp2-near .lp2-face { filter: brightness(1.14); box-shadow: 0 0 10px 1px var(--glow), 0 2px 4px rgba(0, 0, 0, .55); }
+
+/* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */
+.story-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(181, 139, 70, .55) 6%, rgba(181, 139, 70, .55) 94%, transparent); }
+@media (min-width: 768px) { .story-line::before { left: 50%; margin-left: -1px; } }
+.story-candle { position: absolute; top: 6px; left: 9px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #f6dfa4, #b5823e 60%, #5a3f1c); box-shadow: 0 0 0 3px #15120f, 0 0 0 4px rgba(181, 139, 70, .6); }
+@media (min-width: 768px) { .story-candle { left: 50%; margin-left: -7px; } }
+.story-flame { position: absolute; left: 50%; bottom: 100%; width: 8px; height: 14px; margin-left: -4px; border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(ellipse at 50% 70%, #fff6d8, #f0b45a 45%, rgba(240, 120, 40, 0) 75%); filter: blur(.4px);
+  animation: story-flicker 1.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes story-flicker { from { transform: scaleY(.85) rotate(-3deg); opacity: .85; } to { transform: scaleY(1.1) rotate(3deg); opacity: 1; } }
+.story-kicker { font-family: var(--font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #c9a058; }
+.story-photo { box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.story-photo img { filter: sepia(.35) saturate(.85) contrast(1.05) brightness(.92); transition: filter .4s; }
+.story-photo:hover img { filter: none; }
+.story-row { opacity: 0; transform: translateY(2rem); transition: opacity .7s ease, transform .7s ease; }
+.story-row.story-seen { opacity: 1; transform: none; }
+.story-embers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.story-ember { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #f0a24a;
+  box-shadow: 0 0 6px 2px rgba(240, 140, 60, .6); opacity: 0; animation: story-rise linear infinite; }
+@keyframes story-rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(30px, -900px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .story-row { opacity: 1; transform: none; transition: none; }
+  .story-ember, .story-flame { animation: none; }
+  .story-ember { display: none; }
+}
