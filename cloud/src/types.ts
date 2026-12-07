@@ -71,11 +71,18 @@ export interface FileDatesMessage {
   kind: "file_dates";
 }
 
-export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage;
+/** Re-apply one community filter's recipe to a new NeverSink release. */
+export interface RebaseMessage {
+  kind: "rebase";
+  filter_id: string;
+}
+
+export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage;
 
 export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
   (m as ReleasePartMessage).kind === "release_part";
 export const isFileDates = (m: QueueMessage): m is FileDatesMessage => (m as FileDatesMessage).kind === "file_dates";
+export const isRebase = (m: QueueMessage): m is RebaseMessage => (m as RebaseMessage).kind === "rebase";
 export const isSync = (m: QueueMessage): m is SyncMessage => !("kind" in m);
 
 export interface SyncMessage {

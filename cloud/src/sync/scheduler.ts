@@ -10,6 +10,8 @@ import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
 import { customEntries } from "./custom";
+import { rebuildCharts } from "../community/charts";
+import { enqueueRebases } from "../community/publish";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -20,9 +22,12 @@ export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<
 }
 
 export async function releaseCheck(env: Env, deps: Deps): Promise<number> {
+  // Community charts: cheap D1 queries, refreshed every run (about every 30 minutes).
+  await rebuildCharts(env, deps).catch((e) => log("charts_failed", { error: String(e) }));
   const sha = await checkForRelease(env, deps);
   if (!sha) await ensureChanges(env, await latestCatalog(env));
   if (!sha) return 0;
+  await enqueueRebases(env);
   return enqueueOutdated(env, "release");
 }
 
@@ -96,9 +101,13 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
 
 /** Everything stored for an account (disconnect, or 30 days after expiry). */
 export async function deleteAccount(env: Env, accountUuid: string): Promise<void> {
-  await env.DB.batch(
-    ["selections", "custom_filters", "shared_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
+  await env.DB.batch([
+    // Their community filters go too (with the ratings and versions on them).
+    env.DB.prepare("DELETE FROM ratings WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
+    env.DB.prepare("DELETE FROM filter_versions WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
+    env.DB.prepare("DELETE FROM filters WHERE owner_uuid = ?").bind(accountUuid),
+    ...["ratings", "selections", "custom_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t} WHERE account_uuid = ?`).bind(accountUuid),
     ),
-  );
+  ]);
 }

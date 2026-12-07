@@ -13,7 +13,7 @@ import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
 import type { CatalogEntry } from "../github/catalog";
-import { deleteShared, getShared, listGallery, myShares, putShared } from "./gallery";
+import { browse, changes, charts, detail, doPublish, filterText, mine, rate, removeOwn, report } from "../community/routes";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -37,10 +37,15 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
-  if (route === "GET /api/gallery") return listGallery(url, env, deps);
-  const shared = /^\/api\/gallery\/([\w-]{1,40})(\/use)?$/.exec(url.pathname);
-  if (shared && req.method === "GET") return getShared(env, shared[1], false);
-  if (shared && shared[2] && req.method === "POST") return getShared(env, shared[1], true);
+  // Community (public reads).
+  if (route === "GET /api/filters") return browse(req, url, env, deps);
+  if (route === "GET /api/charts") return charts(req, env, deps);
+  if (route === "GET /api/changes") return changes(url, env, deps);
+  const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
+  if (one && req.method === "GET") {
+    if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
+    return detail(env, one[1], await authenticate(req, env, deps));
+  }
 
   const auth = await authenticate(req, env, deps);
   if (!auth) return apiError(401, "unauthorized", "Not signed in");
@@ -68,12 +73,15 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       return disconnect(env, auth);
     case "GET /api/custom-filters":
       return listCustom(env, auth);
-    case "GET /api/my-shares":
-      return myShares(env, auth);
+    case "POST /api/publish":
+      return doPublish(req, env, deps, auth);
+    case "GET /api/my-filters":
+      return mine(env, auth);
   }
-  const share = /^\/api\/shares\/([\w-]{1,40})$/.exec(url.pathname);
-  if (share && req.method === "PUT") return putShared(req, env, deps, auth, share[1]);
-  if (share && req.method === "DELETE") return deleteShared(env, auth, share[1]);
+  const act = /^\/api\/filters\/(flt_[a-z0-9]{10})(\/rate|\/report)?$/.exec(url.pathname);
+  if (act && act[2] === "/rate" && req.method === "POST") return rate(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
+  if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
   const custom = /^\/api\/custom-filters\/([\w-]{1,40})$/.exec(url.pathname);
   if (custom && req.method === "PUT") return putCustom(req, env, deps, auth, custom[1]);
   if (custom && req.method === "DELETE") return deleteCustom(env, auth, custom[1]);

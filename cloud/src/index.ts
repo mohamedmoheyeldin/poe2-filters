@@ -8,6 +8,8 @@ import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
 import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 import { handleDownload } from "./routes/download";
+import { downloadFilter } from "./community/routes";
+import { authenticate } from "./db/sessions";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -20,6 +22,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
+    else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);

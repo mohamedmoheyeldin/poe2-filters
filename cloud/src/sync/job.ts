@@ -12,13 +12,14 @@ import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { isFileDates, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { isFileDates, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
 import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
+import { enqueueRebases, rebaseFilter } from "../community/publish";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -240,9 +241,22 @@ export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env,
       }
       continue;
     }
+    if (isRebase(body)) {
+      try {
+        log("rebase", { id: body.filter_id, result: await rebaseFilter(env, deps, body.filter_id) });
+        msg.ack();
+      } catch (e) {
+        log("rebase_failed", { id: body.filter_id, error: String(e) });
+        msg.retry({ delaySeconds: 300 });
+      }
+      continue;
+    }
     if (isReleasePart(body)) {
       try {
-        if (await continueRelease(env, deps, body.sha)) await enqueueOutdated(env, "release");
+        if (await continueRelease(env, deps, body.sha)) {
+          await enqueueOutdated(env, "release");
+          await enqueueRebases(env);
+        }
         msg.ack();
       } catch (e) {
         log("release_part_failed", { sha: body.sha, error: String(e) });
