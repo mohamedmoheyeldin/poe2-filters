@@ -11,7 +11,7 @@ import { api, ApiError, filterHref } from "@/lib/api";
 import { forgetPublisher, publisherLabel, savedPublisher, savePublisher, type Publisher, type SavedPublisher } from "@/lib/publisher";
 import { cx } from "@/utils/cx";
 
-interface Mine { id: string; slug: string; name: string; version: string; status: string; downloads: number; attention: string | null; updatedAt: number }
+interface Mine { id: string; slug: string; name: string; version: string; status: string; downloads: number; attention: string | null; updatedAt: number; openSuggestions?: number }
 
 export default function PublisherMe() {
   const [saved, setSaved] = useState<SavedPublisher | null>(savedPublisher);
@@ -138,6 +138,7 @@ export default function PublisherMe() {
                         <a className="font-display text-lg text-primary hover:text-brand-secondary" href={filterHref(f)}>{f.name}</a>
                         <p className="text-sm text-tertiary">Version {f.version} · {f.downloads} downloads{f.status === "hidden" ? " · hidden by a moderator" : ""}</p>
                         {f.attention && <p className="text-md text-warning-primary">Needs your attention: {f.attention}</p>}
+                        {!!f.openSuggestions && <p className="text-md text-brand-secondary"><a className="underline" href={`/f/${f.id}#updates`}>{f.openSuggestions} suggested update{f.openSuggestions === 1 ? "" : "s"} waiting for you</a></p>}
                       </div>
                       <Button size="md" color="secondary" onClick={() => removeFilter(f)}>Remove</Button>
                     </li>

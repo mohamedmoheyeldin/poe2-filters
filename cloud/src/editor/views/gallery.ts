@@ -91,6 +91,29 @@ export async function openFork(id: string): Promise<boolean> {
   }
 }
 
+/**
+ * Editor opened with #update=<id> (from a filter page whose creator lets the community update it):
+ * that filter, ready to change. Publish sends the update to it instead of making a new filter.
+ */
+export async function openUpdate(id: string): Promise<boolean> {
+  try {
+    const s = await api<Detail & { canUpdate?: string | null }>(`/api/filters/${id}`);
+    if (!s.recipe) throw new Error("This filter was uploaded as a file, so it can't be updated in the editor.");
+    if (s.owned) {
+      await useShared(id, false);
+      return true;
+    }
+    if (s.canUpdate !== "direct" && s.canUpdate !== "suggest") throw new Error("Only this filter's creator can update it. Opened nothing; use Fork to make your own copy.");
+    const name = `${s.name}`.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "Shared filter";
+    openDoc({ id: newId(), name, recipe: s.recipe, updateOf: { id: s.id, name, version: s.version } });
+    toast(`Updating “${s.name}” (version ${s.version}). Change what you like, then press Publish to ${s.canUpdate === "direct" ? "publish your update" : "send it to the creator"}.`);
+    return true;
+  } catch (e) {
+    toast((e as Error).message, true);
+    return false;
+  }
+}
+
 /** On open: offer updates of a followed filter. */
 export async function checkFollowUpdate(): Promise<void> {
   const f = S.doc.follows;

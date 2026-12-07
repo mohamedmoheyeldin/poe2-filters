@@ -55,8 +55,8 @@ export async function communityPart(env: Env, deps: Deps, f: Row, auth: Auth | n
     `SELECT v.version, v.changelog, v.base_version, v.created_at, v.how, v.author_uuid, v.changes_json, v.restored_from,
             (v.recipe_json IS NOT NULL) AS has_recipe, ${PERSON}
      FROM filter_versions v LEFT JOIN users u ON u.account_uuid = v.author_uuid LEFT JOIN publishers p ON p.id = v.author_uuid
-     WHERE v.filter_id = ? ORDER BY v.created_at DESC, v.rowid DESC LIMIT 50`,
-  ).bind(f.id).all<Row>();
+     WHERE v.filter_id = ? ORDER BY v.version = ? DESC, v.created_at DESC, v.rowid DESC LIMIT 50`,
+  ).bind(f.id, f.version).all<Row>();
   const textOnly = !f.recipe_json;
   const contributors = await env.DB.prepare(
     `SELECT v.author_uuid, COUNT(*) AS n, MAX(v.created_at) AS last_at, ${PERSON}

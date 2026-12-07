@@ -32,6 +32,8 @@ export interface Doc {
   forkOf?: string;
   /** Community filter id once published (new versions publish onto it). */
   publishedId?: string;
+  /** An update to another player's filter (its creator lets the community update it): Publish sends it there. */
+  updateOf?: { id: string; name: string; version: string };
   /** Gallery share id once published. */
   share?: string;
   /** Saved to the account (server copy) and whether it's kept on the PoE account. */
