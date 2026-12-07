@@ -105,7 +105,7 @@ function lookPanel(): HTMLElement {
       h("div", {},
         h("b", { text: t ? t.name : "NeverSink's look" }),
         h("span", { class: "muted", text: t ? ` ${t.tagline}` : " NeverSink's own colours, sounds and file layout, unchanged." })),
-      h("a", { class: "btn", href: "#presets", text: `Choose from ${TEMPLATES.length} looks`, onclick: () => setTimeout(() => document.getElementById("pre-style")?.scrollIntoView({ block: "start" }), 50) })),
+      h("a", { class: "btn", href: "#presets/look", text: `Choose from ${TEMPLATES.length} looks` })),
     t ? lookOptions() : h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." }));
 }
 
