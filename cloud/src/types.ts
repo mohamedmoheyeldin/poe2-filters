@@ -4,6 +4,8 @@ export interface Env {
   FILTERS: R2Bucket;
   SYNC_QUEUE: Queue<QueueMessage>;
   ASSETS: Fetcher;
+  /** This Worker version: its deploy time is the website's "last updated" (wrangler version_metadata). */
+  CF_VERSION_METADATA?: { id: string; tag: string; timestamp: string };
   API_LIMITER: RateLimit;
   /** Tester-code attempts: a few per minute per IP. */
   BETA_LIMITER: RateLimit;

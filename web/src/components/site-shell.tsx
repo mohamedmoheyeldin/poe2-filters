@@ -72,9 +72,31 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
           </nav>
           <p>NeverSink's filters on this site are by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>, used as-is. Everything else is made by poe2filters.com. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
           <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
+          <UpdatesLine />
         </div>
       </footer>
     </div>
+  );
+}
+
+interface Updates { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null }
+let updatesReq: Promise<Updates | null> | null = null;
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+/** "Website updated Dec 7, 2026 · App v0.2.0, Nov 30, 2026": small, in the footer of every page. */
+function UpdatesLine() {
+  const [u, setU] = useState<Updates | null>(null);
+  useEffect(() => {
+    updatesReq ??= fetch("/api/updates").then((r) => (r.ok ? (r.json() as Promise<Updates>) : null)).catch(() => null);
+    updatesReq.then(setU);
+  }, []);
+  if (!u || (!u.site && !u.app)) return null;
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-quaternary">
+      {u.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">Website updated <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
+      {u.site && u.app && <span aria-hidden className="text-brand-secondary">◆</span>}
+      {u.app && <a className="hover:text-secondary" href={u.app.url}>Desktop app v{u.app.version}{u.app.publishedAt && <>, <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></>}</a>}
+    </p>
   );
 }
 
