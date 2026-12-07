@@ -90,6 +90,7 @@ export function consoleDialog(fileName: string, text: string, sync?: { label: st
       ["Copy the filter: ", copy, ` (${Math.round(text.length / 1024)} KB of text).`],
       ["On pathofexile.com, open your account's ", path("Item Filters"), " page and create a new filter. Pick ", path("Path of Exile 2"), ", name it ", path(fileName.replace(/\.filter$/, "")), ", paste the text into the filter box and save."],
       ["On your console, open ", path("Options › Game › Item Filter"), ", pick the filter and save."]),
-    h("p", { class: "muted small", text: "Changed something? Copy the text again and paste it over the old one on the Item Filters page. The console picks it up the next time you load an area." })),
+    h("p", { class: "muted small" }, "Changed something? Copy the text again and paste it over the old one on the Item Filters page. The console picks it up the next time you load an area. More help, with pictures: ",
+      h("a", { href: "/console", target: "_blank", text: "How to use it on PlayStation or Xbox" }), ".")),
     []);
 }
