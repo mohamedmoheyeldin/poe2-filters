@@ -1141,3 +1141,22 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .folder-chip small { color: var(--p2-text-3); }
 .ed .folder-chip.on { border-color: var(--p2-brand); color: var(--p2-brand-text); background: var(--p2-code-mine); }
 .ed .folder-toggle { margin-left: auto; min-height: var(--p2-control-h-sm); font-size: var(--p2-fs-hint); }
+
+/* Centred like every other page (2026-12): nav in the middle of the top bar, centred title band
+   with the Active filter card under it, centred section headings with a short gold rule. */
+@media (min-width: 768px) {
+  .ed .site-head-in { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .ed .site-head-in .brand { justify-self: start; }
+  .ed .site-head-in .site-nav { justify-content: center; }
+  .ed .site-head-in .head-cta { justify-self: end; }
+}
+.ed .ed-title { flex-direction: column; align-items: center; text-align: center; }
+.ed .ed-title > div:first-child { align-items: center; flex: 0 1 auto; }
+.ed .ed-title p { margin-inline: auto; }
+.ed .ed-title .ed-right { width: min(100%, 40rem); text-align: left; }
+.ed .ed-left { text-align: center; }
+.ed .ed-nav .nav-l { justify-content: center; }
+.ed .sec-title { text-align: center; }
+.ed .sec-title h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
+.ed .sec-title p { margin-inline: auto; max-width: 48rem; }
+.ed .ed-title .ed-right .fcard { width: 100%; }
