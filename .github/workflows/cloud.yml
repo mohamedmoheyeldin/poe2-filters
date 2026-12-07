@@ -30,10 +30,16 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: cloud/package-lock.json
+          cache-dependency-path: |
+            cloud/package-lock.json
+            web/package-lock.json
       - run: npm ci
       - name: Typecheck
         run: npx tsc --noEmit
+      # The website tests read the built React pages (/privacy, /terms, /contact) from public/app.
+      - name: Build the website pages
+        working-directory: web
+        run: npm ci && npx vite build --logLevel warn
       - name: Tests (Workers runtime, mock GGG + GitHub)
         run: npx vitest run
 

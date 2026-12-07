@@ -59,10 +59,10 @@ export function ReportButton({ onReport, isDisabled }: { onReport: (reason: stri
           <Dialog>
             {({ close }) => (
               <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-primary p-6 shadow-xl ring-1 ring-secondary">
-                <h2 className="text-lg font-semibold text-primary">Report this filter</h2>
+                <h2 className="font-display text-xl text-primary">Report this filter</h2>
                 {state === "sent" ? (
                   <>
-                    <p className="text-sm text-secondary">Thanks. The report is in the review queue.</p>
+                    <p className="text-md text-secondary">Thanks. The report is in the review queue.</p>
                     <Button onClick={close}>Close</Button>
                   </>
                 ) : (
@@ -95,17 +95,17 @@ export function ReportButton({ onReport, isDisabled }: { onReport: (reason: stri
 
 export function DiffView({ lines, base, limit = 8 }: { lines: DiffLine[]; base?: string; limit?: number }) {
   const [all, setAll] = useState(false);
-  if (!lines.length) return <p className="text-sm text-tertiary">No changes from {base ?? "its base"}.</p>;
+  if (!lines.length) return <p className="text-md text-tertiary">No changes from {base ?? "its base"}.</p>;
   const shown = all ? lines : lines.slice(0, limit);
   const groups = new Map<string, string[]>();
   for (const l of shown) groups.set(l.area, [...(groups.get(l.area) ?? []), l.change]);
   return (
     <div className="flex flex-col gap-3">
-      {base && <p className="text-sm text-tertiary">Changes compared with {base}:</p>}
+      {base && <p className="text-md text-tertiary">Changes compared with {base}:</p>}
       {[...groups].map(([area, changes]) => (
         <div key={area}>
-          <p className="text-sm font-semibold text-primary">{area}</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-secondary">
+          <h4 className="font-display text-lg text-primary">{area}</h4>
+          <ul className="mt-1 list-disc pl-5 text-md text-secondary">
             {changes.map((c, i) => <li key={i}>{c}</li>)}
           </ul>
         </div>
@@ -135,8 +135,22 @@ export interface FilterCardData {
   ratingCount: number;
   diffSummary: DiffLine[];
   kind?: string;
+  /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
+  source?: "community" | "neversink" | "poe2filters";
   /** A few labels to preview (computed by the page from the filter's looks). */
   preview?: { text: string; look: Style }[];
+}
+
+/** Where a filter comes from, said plainly on every card and filter page. */
+export const SOURCE_LABEL: Record<string, string> = {
+  neversink: "From NeverSink",
+  poe2filters: "Custom filter by poe2filters.com",
+  community: "Shared by a player",
+};
+
+export function SourceBadge({ source, size = "md" }: { source?: string; size?: "sm" | "md" }) {
+  const s = source ?? "community";
+  return <Badge size={size} color={s === "poe2filters" ? "brand" : "gray"}>{SOURCE_LABEL[s] ?? SOURCE_LABEL.community}</Badge>;
 }
 
 export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
@@ -147,13 +161,14 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
           {f.preview.slice(0, 4).map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.65} />)}
         </div>
       ) : null}
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div>
-          <a href={href} className="text-md font-semibold text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">{f.name}</a>
+          <h3 className="font-display text-lg text-primary"><a href={href} className="outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">{f.name}</a></h3>
           <p className="text-sm text-tertiary">by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar }} size={20} /></p>
         </div>
-        <p className="line-clamp-2 text-sm text-secondary">{f.description}</p>
+        <p className="line-clamp-2 text-md text-secondary">{f.description}</p>
         <div className="flex flex-wrap gap-1.5">
+          <SourceBadge source={f.source} size="sm" />
           {f.kind === "skin" && <Badge size="sm" color="purple">Skin</Badge>}
           {f.kind === "module" && <Badge size="sm" color="purple">Module</Badge>}
           {(f.ascendancies.length ? f.ascendancies : f.classes).slice(0, 2).map((c) => <Badge key={c} size="sm" color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
@@ -184,16 +199,16 @@ export function FilterCardSkeleton() {
 /** TierListBoard: ranked top lists (charts). */
 export function TierListBoard({ title, items, hrefOf }: { title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string }) {
   return (
-    <section className="rounded-xl border border-secondary bg-secondary p-4">
+    <section className="rounded-xl border border-secondary bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-tertiary">No filters here yet. Be the first to publish one.</p>
+        <p className="mt-3 text-md text-tertiary">No filters here yet. Be the first to publish one.</p>
       ) : (
         <ol className="mt-3 flex flex-col divide-y divide-secondary">
           {items.map((f, i) => (
             <li key={f.id} className="flex items-center gap-3 py-2">
               <span className={cx("w-6 text-center text-sm font-semibold tabular-nums", i < 3 ? "text-brand-secondary" : "text-tertiary")}>{i + 1}</span>
-              <a href={hrefOf(f)} className="min-w-0 flex-1 truncate text-sm font-medium text-primary hover:text-brand-secondary">{f.name}</a>
+              <a href={hrefOf(f)} className="min-w-0 flex-1 truncate text-md font-medium text-primary hover:text-brand-secondary">{f.name}</a>
               <RatingStars value={f.rating} size={12} />
               <span className="w-14 text-right text-xs text-tertiary tabular-nums">{f.downloads.toLocaleString()} dl</span>
             </li>

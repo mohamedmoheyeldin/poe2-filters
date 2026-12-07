@@ -20,6 +20,7 @@ import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
 import { enqueueRebases, rebaseFilter } from "../community/publish";
+import { syncListed } from "../community/listed";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -255,6 +256,7 @@ export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env,
       try {
         if (await continueRelease(env, deps, body.sha)) {
           await enqueueOutdated(env, "release");
+          await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
           await enqueueRebases(env);
         }
         msg.ack();

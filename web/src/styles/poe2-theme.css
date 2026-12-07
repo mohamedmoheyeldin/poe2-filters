@@ -29,57 +29,66 @@
 }
 
 @theme static {
-  /* Fonts: Inter for UI text, Cinzel for page titles and section headings only,
-     Alegreya SC (closest openly licensed match) for in-game label previews. */
-  --font-body: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
-  --font-label: "Alegreya SC", Georgia, serif;
+  /* Every value comes from the site's design tokens (cloud/public/tokens.css, imported first in
+     globals.css). Tailwind's names are mapped onto them here; nothing is defined twice. */
+  --font-body: var(--p2-font-body);
+  --font-display: var(--p2-font-display);
+  --font-label: var(--p2-font-label);
+  --font-mono: var(--p2-font-mono);
 
-  /* Text sizes (site rule, docs/DESIGN-RULES.md): body text is 18px everywhere, the size of the
-     home page's lead paragraph. Smaller sizes are only for hints, labels and fine print. */
-  --text-xs: 0.875rem;
+  /* Text sizes (docs/DESIGN-RULES.md): text-md is body text (18px), text-sm UI text (16px),
+     text-xs fine print (14px); display-* are the heading levels. */
+  --text-xs: var(--p2-fs-hint);
   --text-xs--line-height: 1.25rem;
-  --text-sm: 1rem;
+  --text-sm: var(--p2-fs-ui);
   --text-sm--line-height: 1.5rem;
-  --text-md: 1.125rem;
+  --text-md: var(--p2-fs-body);
   --text-md--line-height: 1.75rem;
-  --text-lg: 1.25rem;
+  --text-lg: var(--p2-fs-h3);
   --text-lg--line-height: 1.875rem;
-  --text-xl: 1.5rem;
+  --text-xl: var(--p2-fs-h2);
   --text-xl--line-height: 2rem;
+  --text-display-xs: var(--p2-fs-h2);
+  --text-display-xs--line-height: 2rem;
+  --text-display-sm: var(--p2-fs-h2);
+  --text-display-sm--line-height: 2rem;
+  --text-display-md: var(--p2-fs-title);
+  --text-display-md--line-height: 2.75rem;
+  --text-display-md--letter-spacing: var(--p2-track-heading);
+  --text-display-lg: var(--p2-fs-hero);
+  --text-display-lg--line-height: 3.75rem;
+  --text-display-lg--letter-spacing: var(--p2-track-heading);
 
-  /* Warm neutrals: parchment (50) to warm near-black (950). */
-  --color-neutral-25: rgb(251 248 243);
-  --color-neutral-50: rgb(244 238 227);
-  --color-neutral-100: rgb(232 224 210);
-  --color-neutral-200: rgb(214 203 184);
-  --color-neutral-300: rgb(190 178 158);
-  --color-neutral-400: rgb(160 148 129);
-  --color-neutral-500: rgb(124 114 99);
-  --color-neutral-600: rgb(92 84 73);
-  --color-neutral-700: rgb(64 58 51);
-  --color-neutral-800: rgb(42 38 34);
-  --color-neutral-900: rgb(28 25 22);
-  --color-neutral-950: rgb(17 15 13);
+  --color-neutral-25: var(--p2-neutral-25);
+  --color-neutral-50: var(--p2-neutral-50);
+  --color-neutral-100: var(--p2-neutral-100);
+  --color-neutral-200: var(--p2-neutral-200);
+  --color-neutral-300: var(--p2-neutral-300);
+  --color-neutral-400: var(--p2-neutral-400);
+  --color-neutral-500: var(--p2-neutral-500);
+  --color-neutral-600: var(--p2-neutral-600);
+  --color-neutral-700: var(--p2-neutral-700);
+  --color-neutral-800: var(--p2-neutral-800);
+  --color-neutral-900: var(--p2-neutral-900);
+  --color-neutral-950: var(--p2-neutral-950);
 
-  /* Muted bronze / gold accent. */
-  --color-brand-25: rgb(253 250 243);
-  --color-brand-50: rgb(250 243 228);
-  --color-brand-100: rgb(243 228 196);
-  --color-brand-200: rgb(232 207 154);
-  --color-brand-300: rgb(218 183 115);
-  --color-brand-400: rgb(201 160 88);
-  --color-brand-500: rgb(181 139 70);
-  --color-brand-600: rgb(152 113 54);
-  --color-brand-700: rgb(122 89 43);
-  --color-brand-800: rgb(92 67 34);
-  --color-brand-900: rgb(64 47 25);
-  --color-brand-950: rgb(40 29 16);
+  --color-brand-25: var(--p2-brand-25);
+  --color-brand-50: var(--p2-brand-50);
+  --color-brand-100: var(--p2-brand-100);
+  --color-brand-200: var(--p2-brand-200);
+  --color-brand-300: var(--p2-brand-300);
+  --color-brand-400: var(--p2-brand-400);
+  --color-brand-500: var(--p2-brand-500);
+  --color-brand-600: var(--p2-brand-600);
+  --color-brand-700: var(--p2-brand-700);
+  --color-brand-800: var(--p2-brand-800);
+  --color-brand-900: var(--p2-brand-900);
+  --color-brand-950: var(--p2-brand-950);
 
   /* Status colours, tuned for the warm dark layers. */
-  --color-success-500: rgb(86 186 118);
-  --color-warning-500: rgb(226 165 58);
-  --color-error-500: rgb(226 88 72);
+  --color-success-500: var(--p2-success);
+  --color-warning-500: var(--p2-warning);
+  --color-error-500: var(--p2-error);
   --color-info-500: rgb(96 156 226);
 
   /* Game colours: meaning only. */
@@ -101,40 +110,40 @@
   --color-beam-pink: rgb(255 106 213);
   --color-beam-purple: rgb(184 116 255);
 
-  /* One corner radius for the UI (8px grid). */
-  --radius-ui: 0.5rem;
-
-  /* Motion: short and subtle. */
-  --duration-ui: 180ms;
+  /* Shapes and motion. */
+  --radius-ui: var(--p2-radius-control);
+  --radius-lg: var(--p2-radius-control);
+  --radius-xl: var(--p2-radius-panel);
+  --duration-ui: var(--p2-duration);
 }
 
 /* Dark is the default and only theme for now (light is optional, low priority). */
 .dark-mode {
-  --color-bg-primary: var(--color-neutral-950);
-  --color-bg-secondary: var(--color-neutral-900);
-  --color-bg-tertiary: var(--color-neutral-800);
+  --color-bg-primary: var(--p2-bg);
+  --color-bg-secondary: var(--p2-surface);
+  --color-bg-tertiary: var(--p2-raised);
   --color-bg-primary_alt: var(--color-neutral-900);
   --color-bg-secondary_alt: var(--color-neutral-950);
-  --color-border-primary: var(--color-neutral-700);
-  --color-border-secondary: var(--color-neutral-800);
-  --color-text-primary: var(--color-neutral-50);
-  --color-text-secondary: var(--color-neutral-300);
-  --color-text-tertiary: var(--color-neutral-400);
+  --color-border-primary: var(--p2-line-strong);
+  --color-border-secondary: var(--p2-line);
+  --color-text-primary: var(--p2-text);
+  --color-text-secondary: var(--p2-text-2);
+  --color-text-tertiary: var(--p2-text-3);
   --color-text-brand-secondary: var(--color-brand-300);
   --color-text-brand-tertiary: var(--color-brand-400);
   --color-fg-brand-primary: var(--color-brand-400);
-  --color-bg-brand-solid: var(--color-brand-600);
-  --color-bg-brand-solid_hover: var(--color-brand-500);
-  --color-border-brand: var(--color-brand-500);
-  --color-focus-ring: var(--color-brand-400);
+  --color-bg-brand-solid: var(--p2-brand-solid);
+  --color-bg-brand-solid_hover: var(--p2-brand-solid-hover);
+  --color-border-brand: var(--p2-brand);
+  --color-focus-ring: var(--p2-focus);
 }
 
 /* Site rule: every heading has the home hero's look (Cinzel, regular weight, slight tracking),
    only the size changes with its level. Body copy is Inter at 18px. */
 @layer base {
-  body { font-size: 1.125rem; line-height: 1.6; }
-  h1, h2, h3, h4, legend.heading { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.02em; color: var(--color-text-primary); text-wrap: balance; }
-  h1 { line-height: 1.15; }
+  body { font-size: var(--p2-fs-body); line-height: var(--p2-lh-body); }
+  h1, h2, h3, h4, legend.heading { font-family: var(--p2-font-display); font-weight: var(--p2-fw-heading); letter-spacing: var(--p2-track-heading); color: var(--p2-text); text-wrap: balance; }
+  h1 { line-height: var(--p2-lh-title); }
 }
 .font-display, h1.font-display, h2.font-display { letter-spacing: 0.02em; }
 
@@ -215,7 +224,7 @@
   background: radial-gradient(ellipse at 50% 70%, #fff6d8, #f0b45a 45%, rgba(240, 120, 40, 0) 75%); filter: blur(.4px);
   animation: story-flicker 1.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes story-flicker { from { transform: scaleY(.85) rotate(-3deg); opacity: .85; } to { transform: scaleY(1.1) rotate(3deg); opacity: 1; } }
-.story-kicker { font-family: var(--font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #c9a058; }
+.story-kicker { font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; color: var(--p2-kicker); }
 .story-photo { box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .story-photo img { filter: sepia(.35) saturate(.85) contrast(1.05) brightness(.92); transition: filter .4s; }
 .story-photo:hover img { filter: none; }

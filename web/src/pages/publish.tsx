@@ -17,7 +17,7 @@ import { DiffView } from "@/components/poe2/community";
 import { LootPreview } from "@/components/poe2/loot-preview";
 import { ClassAscendancyPicker } from "@/components/poe2/pickers";
 import { KeyBackup, PublisherName, PublisherSetup, Turnstile, turnstileReady } from "@/components/poe2/publisher";
-import { PageHeader, SiteShell } from "@/components/site-shell";
+import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { api, ApiError } from "@/lib/api";
 import { savedPublisher, type SavedPublisher } from "@/lib/publisher";
 import { previewFromText } from "@/lib/preview";
@@ -110,47 +110,45 @@ export default function Publish() {
 
   if (!draft) {
     return (
-      <SiteShell>
-        <div className="flex w-full flex-col gap-4 px-4 py-16 md:px-8">
-          <PageHeader title="Publish a filter" lead="There's no filter open in the editor on this browser yet." />
-          <div><Button href="/editor">Open the editor</Button></div>
-        </div>
+      <SiteShell active="/publish">
+        <PageHeader kicker="Share it with everyone" title="Publish a filter" lead="There's no filter open in the editor on this browser yet. Make one there, then press Publish." actions={<Button size="lg" href="/editor">Open the editor</Button>} />
       </SiteShell>
     );
   }
 
   return (
-    <SiteShell>
-      <div className="flex w-full flex-col gap-8 px-4 py-8 md:px-8">
-        <PageHeader
-          title={isModule ? (draft.publishedId ? "Publish a new version of your module" : "Publish your module") : draft.publishedId ? "Publish a new version" : "Publish your filter"}
-          lead="Everyone can see, rate and download published filters. Only filters that really change something are listed; the originals are already here."
-          actions={<Button color="secondary" href="/editor">Back to the editor</Button>}
-        />
+    <SiteShell active="/publish">
+      <PageHeader
+        kicker="Share it with everyone"
+        title={isModule ? (draft.publishedId ? "Publish a new version of your module" : "Publish your module") : draft.publishedId ? "Publish a new version" : "Publish your filter"}
+        lead="Everyone can see, rate and download published filters. Only filters that really change something are listed; the originals are already here."
+        actions={<Button size="lg" color="secondary" href="/editor">Back to the editor</Button>}
+      />
 
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl text-primary">Publishing as</h2>
-          {pub ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-secondary bg-secondary p-4">
+      <Section title="Publishing as" lead="Your name and avatar on the filter, and the key that lets you update it later.">
+        {pub ? (
+          <>
+            <Panel>
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <PublisherName p={{ ...pub.publisher }} size={36} />
-                <a className="text-sm text-brand-secondary underline" href="/publisher">Change name, avatar or key</a>
+                <a className="text-md text-brand-secondary underline" href="/publisher">Change name, avatar or key</a>
               </div>
-              {(fresh || !pub.backedUp) && <KeyBackup saved={pub} fresh onBackedUp={() => { setFresh(false); setPub({ ...pub, backedUp: true }); }} />}
-            </>
-          ) : (
-            <PublisherSetup onReady={(v, isNew) => { setPub(v); setFresh(isNew); }} />
-          )}
-        </section>
+            </Panel>
+            {(fresh || !pub.backedUp) && <KeyBackup saved={pub} fresh onBackedUp={() => { setFresh(false); setPub({ ...pub, backedUp: true }); }} />}
+          </>
+        ) : (
+          <PublisherSetup onReady={(v, isNew) => { setPub(v); setFresh(isNew); }} />
+        )}
+      </Section>
 
-        <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl text-primary">1. About your filter</h2>
+      <Section title="1. About your filter" lead="A name, what it's for, and who it's for. Players search by these.">
+        <Panel>
           <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? "Unique among your filters, and not another author's name"} isRequired />
           <TextArea label="Description" value={f.description} onChange={(v) => set({ description: v })} rows={3} isRequired
             hint={problem("description") ?? `${f.description.trim().length} characters`} isInvalid={!!problem("description") && f.description.length > 0}
             placeholder={`What's it for and what's special? At least ${DESCRIPTION_MIN} characters.`} />
           <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium text-secondary">Purpose</legend>
+            <legend className="mb-2 text-sm font-medium text-secondary">Purpose</legend>
             <div className="flex flex-wrap gap-4">
               {Object.entries(PURPOSES).map(([k, l]) => (
                 <Checkbox key={k} label={l} isSelected={f.purpose.includes(k)} onChange={(v) => set({ purpose: v ? [...f.purpose, k] : f.purpose.filter((p) => p !== k) })} />
@@ -158,60 +156,60 @@ export default function Publish() {
             </div>
             {problem("purpose") && <p className="text-sm text-tertiary">{problem("purpose")}</p>}
           </fieldset>
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-secondary">Class</p>
-            <ClassAscendancyPicker cls={f.classes[0] ?? "Any"} ascendancy={f.ascendancies[0] ?? null} onChange={(c, a) => set({ classes: [c], ascendancies: a ? [a] : [] })} />
-          </div>
+        </Panel>
+        <Panel title="Class">
+          <p className="text-md text-tertiary">Pick the class it's made for, or leave it on Any.</p>
+          <ClassAscendancyPicker cls={f.classes[0] ?? "Any"} ascendancy={f.ascendancies[0] ?? null} onChange={(c, a) => set({ classes: [c], ascendancies: a ? [a] : [] })} />
+        </Panel>
+        <Panel>
           <Input label="Build tags (optional)" value={tags} placeholder="bow, lightning" hint={problem("buildTags") ?? "Short words, separated by commas"}
             onChange={(v) => { setTags(v); set({ buildTags: v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) }); }} />
-          <div className="flex flex-wrap gap-6">
-            <p className="text-sm text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
+          <div className="flex flex-wrap items-end gap-6">
             <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion")} />
+            <p className="pb-2 text-md text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
           </div>
           {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={2} />}
           {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
-          {isModule && <p className="text-sm text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
-        </section>
+          {isModule && <p className="text-md text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
+        </Panel>
+      </Section>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl text-primary">2. What it changes</h2>
-          <div className="rounded-xl border border-secondary bg-secondary p-4">
-            {base === null ? <p className="text-sm text-tertiary">Loading NeverSink's filter to compare…</p> : <DiffView lines={summary} limit={15} />}
-          </div>
-          {base !== null && summary.length === 0 && <p className="text-sm text-warning-primary">Nothing is changed yet. Change at least one thing in the editor first.</p>}
-        </section>
+      <Section title="2. What it changes" lead="Worked out from your edits, compared with NeverSink's filter. Players see this list.">
+        <Panel>
+          {base === null ? <p className="text-md text-tertiary">Loading NeverSink's filter to compare…</p> : <DiffView lines={summary} limit={15} />}
+        </Panel>
+        {base !== null && summary.length === 0 && <p className="text-md text-warning-primary">Nothing is changed yet. Change at least one thing in the editor first.</p>}
+      </Section>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl text-primary">3. How it looks</h2>
-          <LootPreview items={preview} isLoading={base === null} showHidden />
-        </section>
+      <Section title="3. How it looks" lead="Sample drops through your filter, hidden items included.">
+        <LootPreview items={preview} isLoading={base === null} showHidden />
+      </Section>
 
-        <section className="flex flex-col gap-3 border-t border-secondary pt-6">
-          {out.kind === "error" && (
-            <div role="alert" className="flex flex-col gap-2 rounded-xl border border-error bg-secondary p-4 text-sm text-secondary">
-              <p className="text-md text-primary">{out.message}</p>
-              {out.existing && <p>See it here: <a className="underline" href={`/f/${out.existing.id}`}>{out.existing.name}</a>. You can rate or fork it instead.</p>}
-              {out.problems && <ul className="list-disc pl-5">{out.problems.slice(0, 10).map((p, i) => <li key={i}>Line {p.line}: {p.message}</li>)}</ul>}
-            </div>
-          )}
-          {out.kind === "near" && (
-            <div role="alert" className="flex flex-col gap-3 rounded-xl border border-warning bg-secondary p-4">
-              <p className="text-md text-primary">{out.message}</p>
-              <ul className="flex flex-col gap-1 text-sm">
-                {out.similar.map((s) => <li key={s.id}><a className="font-semibold text-secondary underline" href={`/f/${s.id}`}>{s.name}</a> <span className="text-tertiary">by {s.author}</span></li>)}
-              </ul>
-              <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
-            </div>
-          )}
-          <Turnstile onToken={setToken} resetSignal={reset} />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" isDisabled={!pub || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
-              {draft.publishedId ? "Publish new version" : "Publish"}
-            </Button>
-            {problems.length > 0 && <p className="text-sm text-tertiary">To publish: {problems.map((p) => p.message.toLowerCase()).join("; ")}.</p>}
-          </div>
-        </section>
-      </div>
+      <Section last title="4. Publish" lead="A quick robot check, then it's live for everyone.">
+        {out.kind === "error" && (
+          <Panel tone="error" role="alert">
+            <p className="text-md text-primary">{out.message}</p>
+            {out.existing && <p className="text-md text-secondary">See it here: <a className="underline" href={`/f/${out.existing.id}`}>{out.existing.name}</a>. You can rate or fork it instead.</p>}
+            {out.problems && <ul className="list-disc pl-5 text-md text-secondary">{out.problems.slice(0, 10).map((p, i) => <li key={i}>Line {p.line}: {p.message}</li>)}</ul>}
+          </Panel>
+        )}
+        {out.kind === "near" && (
+          <Panel tone="warning" role="alert">
+            <p className="text-md text-primary">{out.message}</p>
+            <ul className="flex flex-col gap-1 text-md">
+              {out.similar.map((s) => <li key={s.id}><a className="font-semibold text-secondary underline" href={`/f/${s.id}`}>{s.name}</a> <span className="text-tertiary">by {s.author}</span></li>)}
+            </ul>
+            <div><Button color="secondary" onClick={() => submit(true)}>My changes are different on purpose: publish anyway</Button></div>
+          </Panel>
+        )}
+        <Turnstile onToken={setToken} resetSignal={reset} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="lg" isDisabled={!pub || problems.length > 0 || summary.length === 0} isLoading={out.kind === "sending"} onClick={() => submit(false)}>
+            {draft.publishedId ? "Publish new version" : "Publish"}
+          </Button>
+          {problems.length > 0 && <p className="text-md text-tertiary">To publish: {problems.map((p) => p.message.toLowerCase()).join("; ")}.</p>}
+        </div>
+      </Section>
     </SiteShell>
   );
 }

@@ -3,8 +3,9 @@
  * presets (tiered colours and sizes), and class (hides weapons you can't use while levelling).
  */
 import { parse } from "../../filter/parse";
-import type { CustomRule, Recipe } from "../../filter/recipe";
+import type { Recipe } from "../../filter/recipe";
 import { CLASS_WEAPONS } from "../../shared/lists";
+import { applyClassRule, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
@@ -36,15 +37,8 @@ const STYLE_TEXT: Record<string, string> = {
 const STYLE_SAMPLES: [string, string, string][] = [["currency", "s", "Divine Orb"], ["currency", "a", "Exalted Orb"], ["currency", "c", "Regal Orb"], ["uniques", "t1", "Unique Belt"]];
 const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 const CLASSES = CLASS_WEAPONS;
-const WEAPONS = [...new Set(Object.values(CLASSES).flat())];
 
-/** The class preset: while levelling, hide normal and magic weapons the class can't use. */
-export function applyClassRule(x: Recipe, c: string): void {
-  x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-class");
-  if (!c || c === "Any" || !CLASSES[c]) return;
-  const hide = WEAPONS.filter((w) => !CLASSES[c].includes(w));
-  x.rules.unshift({ id: "preset-class", on: true, name: `Levelling: hide weapons a ${c} can't use`, action: "Hide", conds: ["AreaLevel < 65", "Rarity <= Magic", `Class == ${hide.map((w) => `"${w}"`).join(" ")}`], style: {}, cont: false });
-}
+export { applyClassRule };
 
 
 const TIER_COLORS: Record<string, [RGBA, RGBA]> = {
@@ -188,10 +182,18 @@ export function renderPresets(root: HTMLElement): void {
         rings: false,
       });
     })(),
-    medalRow("Filter style", styles.map((st) => {
-      const top = (styleSamples.get(`${level}|${st}`) ?? [])[2] ?? {}; // Regal Orb: the label that differs most between styles
-      return { name: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(), art: swatch(top), on: st === r.base.style, pick: () => change((x) => { x.base = { ...x.base, style: st }; }) };
-    })),
+    // Picture cards (design rules): a patch of ground with the style's own top labels, its name, one line.
+    h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } },
+      ...styles.map((st) => {
+        const samples = styleSamples.get(`${level}|${st}`) ?? [];
+        const on = st === r.base.style;
+        const name = STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase();
+        return h("button", { class: `style-pick${on ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(on), "aria-label": name }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
+          h("span", { class: "ground style-ground", attrs: { "aria-hidden": "true" } },
+            ...STYLE_SAMPLES.slice(0, 3).map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.7 }))),
+          h("span", { class: "style-name", text: name }),
+          h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
+      })),
 
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
     h("div", { class: "panel custom-panel" },
@@ -250,32 +252,7 @@ function getStarted(level: number, style: string, prefs: Record<string, string |
     card("filter", "Save your filter", "", "Download it, or save it straight into your game folder.", () => { snapshot("Downloaded"); download(`${S.doc.name}.filter`, S.out.text); }));
 }
 
-/** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */
-export const ENDGAME_GEAR = [...new Set([...Object.values(CLASS_WEAPONS).flat(), "Shields", "Bucklers", "Foci", "Quivers"])].sort();
-
-/**
- * Endgame build preset (areas 65+), independent from the campaign class preset: rares of the
- * weapon and off-hand types you use always show, with a gold border; optionally, normal and magic
- * weapons of the other types are hidden.
- */
-export function applyEndgameRules(x: Recipe, gear: string[], hideOthers: boolean): void {
-  x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-endgame" && rule.id !== "preset-endgame-hide");
-  if (!gear.length) return;
-  const q = (list: string[]) => list.map((w) => `"${w}"`).join(" ");
-  const added: CustomRule[] = [{
-    id: "preset-endgame", on: true, name: `Endgame: show rare ${gear.join(", ")}`, action: "Show",
-    conds: ["AreaLevel >= 65", "Rarity == Rare", `Class == ${q(gear)}`],
-    style: { border: [232, 194, 122, 255] as RGBA, size: 38 }, cont: false,
-  }];
-  const others = ENDGAME_GEAR.filter((w) => !gear.includes(w));
-  if (hideOthers && others.length) {
-    added.push({
-      id: "preset-endgame-hide", on: true, name: "Endgame: hide normal and magic weapons you don't use", action: "Hide",
-      conds: ["AreaLevel >= 65", "Rarity <= Magic", `Class == ${q(others)}`], style: {}, cont: false,
-    });
-  }
-  x.rules = [...added, ...x.rules];
-}
+export { ENDGAME_GEAR };
 
 function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLElement {
   const gear = String(prefs.endgame ?? "").split(",").filter(Boolean);
@@ -326,22 +303,6 @@ function medalRow(label: string, items: { name: string; sub?: string; art: Eleme
         h("span", { class: `medal-name${it.on ? " on" : ""}`, text: it.name }),
         it.sub ? h("span", { class: "medal-sub", text: it.sub }) : null);
     }));
-}
-
-/** A style's top-tier colours as a small round swatch (background, border and text colour). */
-function swatch(s: Style): SVGSVGElement {
-  const NS = "http://www.w3.org/2000/svg";
-  const c = (v: RGBA | null | undefined, d: string) => (v ? `rgba(${v[0]},${v[1]},${v[2]},${(v[3] ?? 255) / 255})` : d);
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 40 40");
-  svg.setAttribute("width", "44");
-  svg.setAttribute("height", "44");
-  const r = document.createElementNS(NS, "rect");
-  Object.entries({ x: "6", y: "12", width: "28", height: "16", rx: "2", fill: c(s.bg, "#000"), stroke: c(s.border, "#555"), "stroke-width": "2" }).forEach(([k, v]) => r.setAttribute(k, v));
-  const t = document.createElementNS(NS, "rect");
-  Object.entries({ x: "11", y: "18.5", width: "18", height: "3", rx: "1.5", fill: c(s.text, "#c8c8c8") }).forEach(([k, v]) => t.setAttribute(k, v));
-  svg.append(r, t);
-  return svg;
 }
 
 /** One round medallion with a class symbol. */

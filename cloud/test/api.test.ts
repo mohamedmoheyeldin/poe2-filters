@@ -77,7 +77,7 @@ describe("API", () => {
     const res = await request(w, "/api/disconnect", { method: "POST", cookie: sid, csrf });
     expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
     for (const t of ["users", "tokens", "selections", "sessions"]) {
-      expect(await w.env.DB.prepare(`SELECT COUNT(*) n FROM ${t}`).first("n")).toBe(0);
+      expect(await w.env.DB.prepare(`SELECT COUNT(*) n FROM ${t}${t === "users" ? " WHERE status != 'listed'" : ""}`).first("n")).toBe(0);
     }
     expect((await request(w, "/api/me", { cookie: sid })).status).toBe(401);
   });

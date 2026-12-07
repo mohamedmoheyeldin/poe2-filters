@@ -34,6 +34,8 @@ export function card(r: Row) {
     id: r.id,
     slug: r.slug,
     kind: r.kind,
+    /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
+    source: r.source ?? "community",
     name: r.name,
     description: r.description,
     author: r.author,
@@ -89,6 +91,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     if (purpose && purpose in PURPOSES) { where.push("f.purpose LIKE ?"); args.push(`%,${purpose},%`); }
     const strict = p.get("strictness");
     if (strict && (STRICTNESS as readonly string[]).includes(strict)) { where.push("f.strictness = ?"); args.push(strict); }
+    const source = p.get("source");
+    if (source === "neversink" || source === "poe2filters" || source === "community") { where.push("f.source = ?"); args.push(source); }
     const author = p.get("author");
     if (author) { where.push("u.account_name = ?"); args.push(author.slice(0, 64)); }
     const publisher = p.get("publisher");
@@ -110,6 +114,12 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
   });
 }
 
+/** NeverSink's own filters have no recipe: opening one in the editor starts from that base. */
+function neverSinkRecipe(baseKey: string) {
+  const m = /^(\d+)-[A-Z0-9-]+\|(\w+)$/.exec(baseKey);
+  return m ? { v: 1, base: { level: Number(m[1]), style: m[2] } } : null;
+}
+
 async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {
   return env.DB.prepare(
     `SELECT ${FILTER_SELECT} ${FILTER_FROM}
@@ -126,7 +136,7 @@ export async function detail(req: Request, env: Env, idOrSlug: string, auth: Aut
   const fork = r.fork_of ? await env.DB.prepare("SELECT id, slug, name FROM filters WHERE id = ?").bind(r.fork_of).first<Row>() : null;
   return json({
     ...card(r),
-    recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null,
+    recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : r.source === "neversink" ? neverSinkRecipe(String(r.base_key)) : null,
     attention: auth?.accountUuid === r.owner_uuid ? r.attention : null,
     owned: auth?.accountUuid === r.owner_uuid,
     forkOf: fork,
@@ -139,7 +149,7 @@ export async function filterText(env: Env, idOrSlug: string, version: string | n
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "Filter not found");
   const v = version && /^\d+\.\d+\.\d+$/.test(version) ? version : String(r.version);
-  const obj = await env.FILTERS.get(filterKey(String(r.id), v));
+  const obj = await env.FILTERS.get(r.text_key ? String(r.text_key) : filterKey(String(r.id), v));
   if (!obj) return apiError(404, "not_found", "That version isn't stored");
   return new Response(obj.body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300", "x-filter-version": v } });
 }
@@ -154,7 +164,7 @@ async function who(env: Env, req: Request, auth: Auth | null, day: number): Prom
 export async function downloadFilter(req: Request, env: Env, deps: Deps, idOrSlug: string, auth: Auth | null): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "Filter not found");
-  const obj = await env.FILTERS.get(filterKey(String(r.id), String(r.version)));
+  const obj = await env.FILTERS.get(r.text_key ? String(r.text_key) : filterKey(String(r.id), String(r.version)));
   if (!obj) return apiError(404, "not_found", "Filter file missing");
   const day = Math.floor(nowSec(deps) / 86400);
   const res = await env.DB.prepare("INSERT OR IGNORE INTO download_days (filter_id, who, day) VALUES (?, ?, ?)").bind(r.id, await who(env, req, auth, day), day).run();

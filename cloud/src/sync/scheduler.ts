@@ -13,6 +13,7 @@ import { log } from "../util/log";
 import { customEntries } from "./custom";
 import { rebuildCharts } from "../community/charts";
 import { enqueueRebases } from "../community/publish";
+import { syncListed } from "../community/listed";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -31,6 +32,8 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   const sha = await checkForRelease(env, deps);
   if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});
   if (!sha) await ensureChanges(env, await latestCatalog(env));
+  // The filters the site lists itself (NeverSink's, and the starters): a no-op unless the release changed.
+  await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
   if (!sha) return 0;
   await enqueueRebases(env);
   return enqueueOutdated(env, "release");

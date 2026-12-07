@@ -91,10 +91,10 @@ describe("community", () => {
   it("browse, detail, downloads (once a day), ratings, reports and removal", async () => {
     const { w, a, b } = await ready();
     const m = (await j(await pub(w, a, { fields, recipe }))).manifest;
-    const list = await j(await request(w, "/api/filters?class=Ranger&purpose=leveling"));
+    const list = await j(await request(w, "/api/filters?source=community&class=Ranger&purpose=leveling"));
     expect(list.items.map((x: any) => x.id)).toEqual([m.id]);
-    expect((await j(await request(w, "/api/filters?class=Witch"))).items).toEqual([]);
-    expect((await j(await request(w, "/api/filters?q=Chaos"))).items).toHaveLength(1);
+    expect((await j(await request(w, "/api/filters?source=community&class=Witch"))).items).toEqual([]);
+    expect((await j(await request(w, "/api/filters?source=community&q=Chaos"))).items).toHaveLength(1);
 
     const d1 = await request(w, `/download/filter/${m.id}`);
     expect(d1.headers.get("content-disposition")).toContain("Ranger Leveling Soft.filter");

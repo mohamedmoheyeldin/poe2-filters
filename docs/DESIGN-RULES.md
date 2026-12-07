@@ -4,6 +4,17 @@ Every page (React pages in `web/`, the editor in `cloud/public/editor.*`, the de
 applies) follows these rules, so the whole site looks like one thing. When a page breaks a rule,
 fix the page, not the rule. Changing a rule needs Mohamed's OK, and goes here first.
 
+## Tokens
+
+Every value below lives in one file: [`cloud/public/tokens.css`](../cloud/public/tokens.css) (`--p2-*`:
+fonts, type scale, colours and their roles, spacing, radii, control sizes, motion). It's served at
+`/tokens.css` for the editor and the plain pages, and imported into the React pages' build, where
+`web/src/styles/poe2-theme.css` maps Tailwind's names onto it. The editor's `editor.css` and
+`site.css` read the same variables. Change a value there, never in a page.
+
+React pages build with three shared pieces in `web/src/components/site-shell.tsx`: `PageHeader`
+(the title band), `Section` (a full-width section with its h2 and lead) and `Panel` (a box).
+
 ## Text
 
 | Use | Font | Size | Notes |

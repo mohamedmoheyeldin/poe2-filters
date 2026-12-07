@@ -1,5 +1,5 @@
 /** /about: who runs this (one developer), free forever, open to contributors, not affiliated with GGG. Public. */
-import { SiteShell } from "@/components/site-shell";
+import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/base/buttons/button";
 import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
@@ -26,60 +26,52 @@ const FAQ: [string, string][] = [
 export default function About() {
   return (
     <SiteShell active="/about">
-      <div className="flex w-full flex-col gap-10 px-4 py-12 md:px-8">
-        <header className="flex flex-col gap-3">
-          <h1 className="font-display text-display-md text-primary">About PoE2 Filters</h1>
-          <p className="text-lg text-secondary">
-            PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize, share and keep your filters up to
-            date, on this website and in the desktop app.
-          </p>
-        </header>
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-display-xs text-primary">Built by one player, for everyone</h2>
-          <p className="text-md text-secondary">
-            I'm a Path of Exile 2 player, and I built PoE2 Filters because great loot filters should be easy to get, easy to
-            understand and always current, on every device. It isn't a company and it isn't a business. It's free, it will stay
-            free, and it's open to anyone who wants to help.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button href="/filters">Browse filters</Button>
-            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Contribute on GitHub</Button>
-          </div>
-        </section>
-        <section className="flex flex-col gap-3 rounded-xl border border-secondary bg-secondary p-5">
-          <h2 className="text-lg font-semibold text-primary">{SOLO_TITLE}</h2>
+      <PageHeader
+        kicker="One player, one project"
+        title="About PoE2 Filters"
+        lead="PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize, share and keep your filters up to date, on this website and in the desktop app."
+      />
+      <Section title="Built by one player, for everyone" lead="Not a company, not a business: free, and open to anyone who wants to help.">
+        <p className="max-w-3xl text-md text-secondary">
+          I'm a Path of Exile 2 player, and I built PoE2 Filters because great loot filters should be easy to get, easy to
+          understand and always current, on every device. It isn't a company and it isn't a business. It's free, it will stay
+          free, and it's open to anyone who wants to help.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" href="/filters">Browse filters</Button>
+          <Button size="lg" color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Contribute on GitHub</Button>
+        </div>
+        <Panel title={SOLO_TITLE}>
           <p className="text-md text-secondary">{SOLO_TEXT}</p>
-        </section>
-        <section className="flex flex-col gap-3 rounded-xl border border-brand bg-secondary p-5">
-          <h2 className="text-lg font-semibold text-primary">{SYNC_TITLE}</h2>
+        </Panel>
+        <Panel title={SYNC_TITLE} tone="brand">
           <p className="text-md text-secondary">{SYNC_TEXT}</p>
-        </section>
-        <section className="flex flex-col gap-2">
-          <h2 className="font-display text-display-xs text-primary">Questions</h2>
+        </Panel>
+      </Section>
+      <Section title="Questions" lead="The things players ask me most.">
+        <div className="flex flex-col gap-3">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group rounded-lg border border-secondary bg-secondary px-4 py-3">
-              <summary className="cursor-pointer text-md font-semibold text-primary outline-focus-ring focus-visible:outline-2">{q}</summary>
+            <details key={q} className="group rounded-xl border border-secondary bg-secondary px-5 py-4">
+              <summary className="cursor-pointer font-display text-lg text-primary outline-focus-ring focus-visible:outline-2">{q}</summary>
               <p className="mt-2 text-md text-secondary">{a}</p>
             </details>
           ))}
-        </section>
-        <section id="credits" className="flex scroll-mt-24 flex-col gap-3">
-          <h2 className="font-display text-display-xs text-primary">Credits</h2>
-          <p className="text-md text-secondary">PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.</p>
-          <ul className="flex flex-col divide-y divide-secondary rounded-xl border border-secondary bg-secondary">
-            {CREDITS.map((c) => (
-              <li key={c.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
-                <span className="text-md text-primary"><a className="font-semibold underline-offset-2 hover:underline" href={c.href}>{c.name}</a> <span className="text-secondary">{c.what}</span></span>
-                <span className="text-sm text-tertiary">{c.license}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-tertiary">
-            Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games, and
-            uses no game art, logos or official fonts.
-          </p>
-        </section>
-      </div>
+        </div>
+      </Section>
+      <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.">
+        <ul className="flex flex-col divide-y divide-secondary rounded-xl border border-secondary bg-secondary">
+          {CREDITS.map((c) => (
+            <li key={c.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
+              <span className="text-md text-primary"><a className="font-semibold underline-offset-2 hover:underline" href={c.href}>{c.name}</a> <span className="text-secondary">{c.what}</span></span>
+              <span className="text-sm text-tertiary">{c.license}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-tertiary">
+          Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games, and
+          uses no game art, logos or official fonts.
+        </p>
+      </Section>
     </SiteShell>
   );
 }
