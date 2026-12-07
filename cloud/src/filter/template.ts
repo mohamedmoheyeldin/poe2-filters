@@ -84,6 +84,34 @@ export const soundPackById = (id: string | undefined) => (id ? SOUND_PACKS.find(
 /** Keys allowed in LookOptions.alerts: a rank or a kind of drop. */
 export const ALERT_KEYS = ["S", "A", "B", "currency", "gold", "unique", "map", "fragment", "gem", "socket", "gear", "jewel", "craft", "flask", "quest", "unknown", "misc"] as const;
 
+/**
+ * How a look is built, beyond its colours, so looks differ in shape and not only in hue:
+ *   frame  full: frames down to D · bold: bright frames on every rank · none: only S is framed · top: S and A framed
+ *   fill   tinted: colour-washed labels · solid: A labels are solid colour too · glass: see-through labels · ink: plain labels, colour in text and frame
+ *   text   hue: text in the drop's colour · plain: neutral text, the colour lives in the label and frame
+ *   beams  normal: S and A, short beams on B · top: S only · wide: S, A and B, short beams on C
+ *   icons  kind: the shape says what dropped · rank: the shape says how good it is · dot: one circle for all (star for unknown)
+ */
+export interface Form {
+  frame: "full" | "bold" | "none" | "top";
+  fill: "tinted" | "solid" | "glass" | "ink";
+  text: "hue" | "plain";
+  beams: "normal" | "top" | "wide";
+  icons: "kind" | "rank" | "dot";
+}
+export const DEFAULT_FORM: Form = { frame: "full", fill: "tinted", text: "hue", beams: "normal", icons: "kind" };
+/** Plain words for a form, for pickers ("Bold frames · glassy labels"). */
+export function formWords(f: Form): string[] {
+  return [
+    { full: "", bold: "Bold frames", none: "Frameless", top: "Frames on top drops" }[f.frame],
+    { tinted: "", solid: "Solid colour labels", glass: "Glassy labels", ink: "Plain dark labels" }[f.fill],
+    f.text === "plain" ? "Neutral text" : "",
+    { normal: "", top: "Beams on the best only", wide: "Lots of beams" }[f.beams],
+    { kind: "", rank: "Map icons by value", dot: "Simple dot icons" }[f.icons],
+  ].filter(Boolean);
+}
+const RANK_SHAPE: Partial<Record<Rank, string>> = { S: "Star", A: "Diamond", B: "Pentagon", C: "Circle" };
+
 export interface TemplateLook {
   id: string;
   name: string;
@@ -113,6 +141,8 @@ export interface TemplateLook {
   family: Family;
   /** Credit for a palette the look's colours come from, written in the file's CREDITS. */
   credit?: string;
+  /** How labels are built (DEFAULT_FORM when not set). */
+  form?: Form;
 }
 
 /** How pickers group the looks, in this order. */
@@ -126,6 +156,7 @@ export const FAMILIES = [
   { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colours." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
   { id: "apps", name: "App and editor themes", text: "Light and dark pairs inspired by the desktop, app and code-editor themes you know." },
+  { id: "games", name: "Game moods", text: "Colour moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
 ] as const;
 export type Family = (typeof FAMILIES)[number]["id"];
 
@@ -144,6 +175,7 @@ interface Palette {
   /** Override a group's beam colour name. */
   beams?: Partial<Record<Group, string>>;
   credit?: string;
+  form?: Form;
 }
 
 const DEFAULT_HUES: Record<Group, RGB> = {
@@ -185,6 +217,7 @@ function fromPalette(p: Palette): TemplateLook {
     groups, sounds: p.sounds, sizes: p.sizes ?? [45, 42, 39, 36, 33, 30], solidTop: p.solidTop ?? true, tint: p.tint ?? 0.3,
     swatch: [p.ink, p.hues.currency, p.hues.map, p.hues.unique].map(hex), tags: p.tags,
     ...(p.credit ? { credit: p.credit } : {}),
+    ...(p.form ? { form: p.form } : {}),
   };
 }
 
@@ -632,6 +665,332 @@ const MORE_LOOKS: TemplateLook[] = ([
   },
 ] satisfies Palette[]).map(fromPalette);
 
+// ---------------------------------------------------------------------------------------------
+// More famous editor themes, and colour moods from game genres (our own names and palettes; no
+// game's names or art). Each has its own form (see Form), sizes and sounds, not only colours.
+
+const SZ = {
+  even: [45, 42, 39, 36, 33, 30], steep: [45, 40, 35, 31, 28, 26], big: [45, 45, 44, 42, 40, 38],
+  compact: [41, 38, 36, 34, 32, 30], tall: [45, 44, 42, 40, 37, 34], gentle: [44, 41, 38, 35, 32, 29],
+} satisfies Record<string, TemplateLook["sizes"]>;
+const F = (spec: string): Form => {
+  const [frame, fill, text, beams, icons] = spec.split(" ");
+  return { frame, fill, text, beams, icons } as Form;
+};
+
+const THEME_LOOKS: TemplateLook[] = ([
+  {
+    id: "cocoadark", credit: "Colours from the Catppuccin palette (MIT licence).", name: "Cocoa Dark", family: "apps",
+    tagline: "Soft pastel peach, mauve and teal on deep cocoa (Catppuccin Mocha palette, MIT).",
+    description: "Colours from Catppuccin's Mocha flavour (MIT licence): soothing pastels on a warm dark base, with glassy, frameless labels.",
+    ink: [30, 30, 46], paper: [205, 214, 244],
+    hues: { currency: [250, 179, 135], unique: [243, 139, 168], map: [205, 214, 244], gem: [148, 226, 213], fragment: [245, 194, 231], gear: [137, 180, 250], jewel: [203, 166, 247], flask: [166, 227, 161], quest: [166, 227, 161], gold: [249, 226, 175], unknown: [255, 90, 200], craft: [186, 194, 222], misc: [147, 153, 178], socket: [242, 205, 205] },
+    sounds: { S: ["3", 250], A: ["10", 190], B: ["12", 110], byGroup: { unique: "7", map: "1", fragment: "8" } },
+    sizes: SZ.gentle, tint: 0.34, form: F("none glass hue normal dot"), tags: ["app", "dark", "soft"],
+  },
+  {
+    id: "cocoalight", credit: "Colours from the Catppuccin palette (MIT licence).", name: "Cocoa Light", family: "apps",
+    tagline: "Pastel peach, mauve and teal on milky latte (Catppuccin Latte palette, MIT).",
+    description: "Colours from Catppuccin's Latte flavour (MIT licence): the same soft pastels, deepened for a bright, milky background.",
+    ink: [239, 241, 245], paper: [76, 79, 105],
+    hues: { currency: [254, 100, 11], unique: [210, 15, 57], map: [76, 79, 105], gem: [23, 146, 153], fragment: [234, 118, 203], gear: [30, 102, 245], jewel: [136, 57, 239], flask: [64, 160, 43], quest: [64, 160, 43], gold: [223, 142, 29], unknown: [210, 15, 140], craft: [92, 95, 119], misc: [108, 111, 133], socket: [221, 120, 120] },
+    sounds: { S: ["8", 240], A: ["12", 180], B: ["3", 100], byGroup: { unique: "1", map: "10", fragment: "7" } },
+    sizes: SZ.gentle, tint: 0.2, form: F("none tinted hue normal dot"), tags: ["app", "light", "soft"],
+  },
+  {
+    id: "atomicdark", credit: "Colours from the Atom One Dark theme (MIT licence).", name: "Atomic Dark", family: "apps",
+    tagline: "The classic code editor's muted red, gold, green and blue on slate (One Dark, MIT).",
+    description: "Colours from Atom's One Dark theme (MIT licence): calm, muted syntax colours on slate, with plain labels and coloured frames like code highlighting.",
+    ink: [40, 44, 52], paper: [171, 178, 191],
+    hues: { currency: [229, 192, 123], unique: [224, 108, 117], map: [220, 223, 228], gem: [86, 182, 194], fragment: [198, 120, 221], gear: [97, 175, 239], jewel: [198, 120, 221], flask: [152, 195, 121], quest: [152, 195, 121], gold: [229, 192, 123], unknown: [255, 80, 200], craft: [171, 178, 191], misc: [92, 99, 112], socket: [209, 154, 102] },
+    sounds: { S: ["9", 270], A: ["4", 200], B: ["11", 120], byGroup: { unique: "13", map: "6", fragment: "2" } },
+    sizes: SZ.compact, tint: 0.3, form: F("bold ink hue normal kind"), tags: ["app", "dark"],
+  },
+  {
+    id: "atomiclight", credit: "Colours from the Atom One Light theme (MIT licence).", name: "Atomic Light", family: "apps",
+    tagline: "The classic code editor's red, gold, green and blue on near-white (One Light, MIT).",
+    description: "Colours from Atom's One Light theme (MIT licence): crisp syntax colours on near-white, with plain labels and coloured frames.",
+    ink: [250, 250, 250], paper: [56, 58, 66],
+    hues: { currency: [152, 104, 1], unique: [228, 86, 73], map: [56, 58, 66], gem: [1, 132, 188], fragment: [166, 38, 164], gear: [64, 120, 242], jewel: [166, 38, 164], flask: [80, 161, 79], quest: [80, 161, 79], gold: [193, 132, 1], unknown: [202, 18, 150], craft: [105, 108, 119], misc: [105, 108, 119], socket: [152, 104, 1] },
+    sounds: { S: ["4", 260], A: ["9", 190], B: ["6", 110], byGroup: { unique: "2", map: "13", fragment: "11" } },
+    sizes: SZ.compact, tint: 0.2, form: F("bold ink hue normal kind"), tags: ["app", "light"],
+  },
+  {
+    id: "rosewooddark", credit: "Colours from the Rosé Pine palette (MIT licence).", name: "Rosewood Dark", family: "apps",
+    tagline: "Gold, rose and soft iris on a dusky night (Rosé Pine palette, MIT).",
+    description: "Colours from Rosé Pine (MIT licence): low-contrast, romantic colours with gold for currency, love-red for uniques and foam blue for maps. Frames only on the top drops.",
+    ink: [25, 23, 36], paper: [224, 222, 244],
+    hues: { currency: [246, 193, 119], unique: [235, 111, 146], map: [156, 207, 216], gem: [156, 207, 216], fragment: [235, 188, 186], gear: [49, 116, 143], jewel: [196, 167, 231], flask: [156, 207, 216], quest: [196, 167, 231], gold: [246, 193, 119], unknown: [255, 80, 180], craft: [144, 140, 170], misc: [110, 106, 134], socket: [235, 188, 186] },
+    sounds: { S: ["5", 240], A: ["8", 170], B: null, byGroup: { unique: "14", map: "3", fragment: "10" } },
+    sizes: SZ.gentle, tint: 0.36, form: F("top tinted plain top kind"), tags: ["app", "dark", "soft", "calm"],
+  },
+  {
+    id: "rosewoodlight", credit: "Colours from the Rosé Pine palette (MIT licence).", name: "Rosewood Dawn", family: "apps",
+    tagline: "Gold, rose and pine on warm dawn paper (Rosé Pine Dawn palette, MIT).",
+    description: "Colours from Rosé Pine Dawn (MIT licence): warm paper labels with deep gold, rose and pine. Frames only on the top drops.",
+    ink: [250, 244, 237], paper: [87, 82, 121],
+    hues: { currency: [234, 157, 52], unique: [180, 99, 122], map: [87, 82, 121], gem: [86, 148, 159], fragment: [215, 130, 126], gear: [40, 105, 131], jewel: [144, 122, 169], flask: [86, 148, 159], quest: [144, 122, 169], gold: [234, 157, 52], unknown: [200, 30, 130], craft: [121, 117, 147], misc: [121, 117, 147], socket: [215, 130, 126] },
+    sounds: { S: ["10", 230], A: ["5", 160], B: null, byGroup: { unique: "3", map: "14", fragment: "8" } },
+    sizes: SZ.gentle, tint: 0.2, form: F("top tinted plain top kind"), tags: ["app", "light", "soft", "calm"],
+  },
+  {
+    id: "evergreendark", credit: "Colours from the Everforest palette (MIT licence).", name: "Evergreen Dark", family: "apps",
+    tagline: "Forest greens, moss and warm earth on dark pine (Everforest palette, MIT).",
+    description: "Colours from Everforest (MIT licence): a comfortable green-tinted theme with warm earth accents. Solid colour labels and map icons by value.",
+    ink: [45, 53, 59], paper: [211, 198, 170],
+    hues: { currency: [219, 188, 127], unique: [230, 126, 128], map: [211, 198, 170], gem: [131, 192, 146], fragment: [214, 153, 182], gear: [127, 187, 179], jewel: [214, 153, 182], flask: [167, 192, 128], quest: [167, 192, 128], gold: [219, 188, 127], unknown: [255, 90, 190], craft: [157, 169, 160], misc: [133, 146, 137], socket: [230, 152, 117] },
+    sounds: { S: ["13", 260], A: ["14", 200], B: ["5", 110], byGroup: { unique: "6", map: "9", fragment: "4" } },
+    sizes: SZ.even, tint: 0.3, form: F("full solid hue normal rank"), tags: ["app", "dark", "natural"],
+  },
+  {
+    id: "evergreenlight", credit: "Colours from the Everforest palette (MIT licence).", name: "Evergreen Light", family: "apps",
+    tagline: "Forest greens and warm earth on parchment (Everforest Light palette, MIT).",
+    description: "Colours from Everforest Light (MIT licence): green and earth tones on soft parchment. Solid colour labels and map icons by value.",
+    ink: [253, 246, 227], paper: [92, 106, 114],
+    hues: { currency: [223, 160, 0], unique: [248, 85, 82], map: [92, 106, 114], gem: [53, 167, 124], fragment: [223, 105, 186], gear: [58, 148, 197], jewel: [223, 105, 186], flask: [141, 161, 1], quest: [141, 161, 1], gold: [223, 160, 0], unknown: [210, 30, 150], craft: [130, 145, 129], misc: [130, 145, 129], socket: [245, 125, 38] },
+    sounds: { S: ["14", 250], A: ["13", 190], B: ["5", 100], byGroup: { unique: "9", map: "6", fragment: "2" } },
+    sizes: SZ.even, tint: 0.2, form: F("full solid hue normal rank"), tags: ["app", "light", "natural"],
+  },
+  {
+    id: "greatwave", credit: "Colours from the Kanagawa palette (MIT licence).", name: "Great Wave", family: "apps",
+    tagline: "Ink-wash blues, carp yellow and autumn red, like an old woodblock print (Kanagawa palette, MIT).",
+    description: "Colours from Kanagawa (MIT licence), after Hokusai's woodblock prints: faded ink and paper, wave blues, carp yellow and samurai red. Frameless, with plain text.",
+    ink: [31, 31, 40], paper: [220, 215, 186],
+    hues: { currency: [230, 195, 132], unique: [232, 36, 36], map: [220, 215, 186], gem: [122, 168, 159], fragment: [210, 126, 153], gear: [126, 156, 216], jewel: [149, 127, 184], flask: [152, 187, 108], quest: [152, 187, 108], gold: [230, 195, 132], unknown: [255, 60, 170], craft: [200, 192, 147], misc: [114, 113, 105], socket: [255, 160, 102] },
+    sounds: { S: ["7", 270], A: ["1", 200], B: ["12", 110], byGroup: { unique: "16", map: "15", fragment: "9" } },
+    sizes: SZ.tall, tint: 0.28, form: F("none tinted plain normal kind"), tags: ["app", "dark"],
+  },
+  {
+    id: "midnightowl", credit: "Colours from the Night Owl theme by Sarah Drasner (MIT licence).", name: "Midnight Owl", family: "apps",
+    tagline: "Deep navy with lavender, teal and warm gold, made for night owls (Night Owl palette, MIT).",
+    description: "Colours from Night Owl (MIT licence): a deep navy theme tuned for late nights, with teal, lavender and warm gold. Lots of beams so nothing slips by in the dark.",
+    ink: [1, 22, 39], paper: [214, 222, 235],
+    hues: { currency: [236, 196, 141], unique: [247, 140, 108], map: [214, 222, 235], gem: [127, 219, 202], fragment: [199, 146, 234], gear: [130, 170, 255], jewel: [199, 146, 234], flask: [173, 219, 103], quest: [173, 219, 103], gold: [236, 196, 141], unknown: [255, 83, 200], craft: [167, 180, 200], misc: [99, 119, 119], socket: [239, 83, 80] },
+    sounds: { S: ["2", 280], A: ["7", 210], B: ["15", 130], byGroup: { unique: "11", map: "4", fragment: "13" } },
+    sizes: SZ.even, tint: 0.32, form: F("full glass hue wide rank"), tags: ["app", "dark", "cool"],
+  },
+  {
+    id: "sweetfishdark", credit: "Colours from the Ayu theme (MIT licence).", name: "Sweetfish Dark", family: "apps",
+    tagline: "Bright orange, lime and sky blue on near-black (Ayu Dark palette, MIT).",
+    description: "Colours from Ayu Dark (MIT licence): a near-black theme with bright, clean orange, lime and sky blue. Neutral text, colour in the labels.",
+    ink: [11, 14, 20], paper: [191, 189, 182],
+    hues: { currency: [255, 143, 64], unique: [240, 113, 120], map: [230, 225, 207], gem: [149, 230, 203], fragment: [210, 166, 255], gear: [89, 194, 255], jewel: [210, 166, 255], flask: [170, 217, 76], quest: [170, 217, 76], gold: [230, 180, 80], unknown: [255, 70, 200], craft: [172, 182, 191], misc: [99, 106, 114], socket: [230, 180, 80] },
+    sounds: { S: ["15", 280], A: ["2", 210], B: ["9", 120], byGroup: { unique: "6", map: "14", fragment: "1" } },
+    sizes: SZ.steep, tint: 0.38, form: F("top tinted plain normal dot"), tags: ["app", "dark", "vivid"],
+  },
+  {
+    id: "sweetfishlight", credit: "Colours from the Ayu theme (MIT licence).", name: "Sweetfish Light", family: "apps",
+    tagline: "Orange, lime and sky blue on clean white (Ayu Light palette, MIT).",
+    description: "Colours from Ayu Light (MIT licence): clean white labels with orange, lime and sky blue. Neutral text, colour in the labels.",
+    ink: [252, 252, 252], paper: [92, 97, 102],
+    hues: { currency: [250, 141, 62], unique: [240, 113, 113], map: [92, 97, 102], gem: [76, 191, 153], fragment: [163, 122, 204], gear: [57, 158, 230], jewel: [163, 122, 204], flask: [134, 179, 0], quest: [134, 179, 0], gold: [242, 174, 73], unknown: [220, 40, 160], craft: [120, 123, 128], misc: [120, 123, 128], socket: [242, 174, 73] },
+    sounds: { S: ["2", 270], A: ["15", 200], B: ["9", 110], byGroup: { unique: "14", map: "6", fragment: "12" } },
+    sizes: SZ.steep, tint: 0.2, form: F("top tinted plain normal dot"), tags: ["app", "light", "vivid"],
+  },
+  {
+    id: "ultraviolet", credit: "Colours from the Shades of Purple theme by Ahmad Awais (MIT licence).", name: "Ultraviolet", family: "apps",
+    tagline: "Bold purple with sunny yellow and hot pink (Shades of Purple palette, MIT).",
+    description: "Colours from Shades of Purple (MIT licence): a loud purple theme with sunny yellow, orange and hot pink. Solid colour labels and bold frames.",
+    ink: [45, 43, 85], paper: [255, 255, 255],
+    hues: { currency: [250, 208, 0], unique: [255, 98, 140], map: [255, 255, 255], gem: [158, 255, 255], fragment: [255, 157, 0], gear: [130, 170, 255], jewel: [179, 98, 255], flask: [165, 255, 144], quest: [165, 255, 144], gold: [250, 208, 0], unknown: [255, 40, 220], craft: [208, 200, 255], misc: [168, 160, 220], socket: [255, 157, 0] },
+    sounds: { S: ["16", 300], A: ["11", 240], B: ["6", 140], byGroup: { unique: "13", map: "10", fragment: "3" } },
+    sizes: SZ.tall, tint: 0.4, form: F("bold solid hue wide kind"), tags: ["app", "dark", "vivid", "loud"],
+  },
+  {
+    id: "cobalt", credit: "Colours from the Cobalt2 theme by Wes Bos (MIT licence).", name: "Cobalt Deep", family: "apps",
+    tagline: "Deep cobalt blue with electric yellow and mint (Cobalt2 palette, MIT).",
+    description: "Colours from Cobalt2 (MIT licence): deep cobalt blue with electric yellow, orange and mint. Plain dark labels, colour in the text and bold frames.",
+    ink: [25, 53, 73], paper: [255, 255, 255],
+    hues: { currency: [255, 198, 0], unique: [255, 98, 140], map: [255, 255, 255], gem: [128, 255, 187], fragment: [255, 157, 0], gear: [0, 136, 255], jewel: [170, 120, 255], flask: [58, 217, 0], quest: [58, 217, 0], gold: [255, 198, 0], unknown: [255, 40, 220], craft: [158, 255, 255], misc: [136, 160, 180], socket: [255, 157, 0] },
+    sounds: { S: ["12", 290], A: ["16", 220], B: ["4", 130], byGroup: { unique: "5", map: "8", fragment: "15" } },
+    sizes: SZ.even, tint: 0, form: F("bold ink hue normal rank"), tags: ["app", "dark", "high-contrast"],
+  },
+  {
+    id: "spark", name: "Spark", family: "apps",
+    tagline: "Hot pink, lime and orange on olive-black, inspired by the classic Monokai colours.",
+    description: "Inspired by the classic Monokai editor colours: olive-black labels with hot pink, lime, orange and sky blue, glassy and full of beams.",
+    ink: [39, 40, 34], paper: [248, 248, 242],
+    hues: { currency: [253, 151, 31], unique: [249, 38, 114], map: [248, 248, 242], gem: [102, 217, 239], fragment: [174, 129, 255], gear: [102, 217, 239], jewel: [174, 129, 255], flask: [166, 226, 46], quest: [166, 226, 46], gold: [230, 219, 116], unknown: [255, 60, 230], craft: [207, 207, 194], misc: [117, 113, 94], socket: [230, 219, 116] },
+    sounds: { S: ["11", 290], A: ["6", 220], B: ["14", 130], byGroup: { unique: "16", map: "2", fragment: "12" } },
+    sizes: SZ.even, tint: 0.4, form: F("full glass hue wide dot"), tags: ["app", "dark", "vivid"],
+  },
+  {
+    id: "synthwave", credit: "Colours from the SynthWave '84 theme by Robb Owen (MIT licence).", name: "Synthwave", family: "games",
+    tagline: "Neon pink, cyan and sunset gold on a purple night drive (SynthWave '84 palette, MIT).",
+    description: "Colours from SynthWave '84 (MIT licence): a retro 80s night drive, neon pink and cyan with sunset gold. Glassy labels and beams on almost everything.",
+    ink: [38, 35, 53], paper: [255, 255, 255],
+    hues: { currency: [254, 222, 93], unique: [249, 126, 114], map: [54, 249, 246], gem: [114, 241, 184], fragment: [255, 126, 219], gear: [54, 249, 246], jewel: [255, 126, 219], flask: [114, 241, 184], quest: [114, 241, 184], gold: [254, 222, 93], unknown: [255, 50, 230], craft: [210, 190, 240], misc: [132, 139, 189], socket: [249, 126, 114] },
+    sounds: { S: ["15", 300], A: ["5", 230], B: ["12", 140], byGroup: { unique: "7", map: "2", fragment: "14" } },
+    sizes: SZ.tall, tint: 0.4, form: F("full glass hue wide kind"), tags: ["game", "dark", "vivid"],
+  },
+  // Game genre moods: our own palettes
+  {
+    id: "arcade", name: "Arcade Cabinet", family: "games",
+    tagline: "CRT neon on pitch black: yellow, cherry and cyan, like a coin-op arcade.",
+    description: "A coin-op arcade cabinet: pitch-black labels, pixel-bright yellow, cherry and cyan, bold frames, map icons by value and beams on everything that matters.",
+    ink: [0, 0, 0], paper: [255, 255, 255], dark: [0, 0, 0],
+    hues: { currency: [255, 230, 0], unique: [255, 46, 99], map: [0, 240, 255], gem: [57, 255, 20], fragment: [255, 120, 0], gear: [60, 120, 255], jewel: [190, 60, 255], flask: [57, 255, 20], quest: [57, 255, 20], gold: [255, 230, 0], unknown: [255, 0, 255], craft: [220, 220, 220], misc: [160, 160, 160], socket: [255, 160, 0] },
+    sounds: { S: ["1", 300], A: ["4", 250], B: ["7", 160], byGroup: { unique: "11", map: "3", fragment: "16" } },
+    sizes: SZ.steep, tint: 0, form: F("bold ink hue wide rank"), tags: ["game", "dark", "vivid", "loud"],
+  },
+  {
+    id: "pocket", name: "Pocket Screen", family: "games",
+    tagline: "Four shades of green, like an old handheld's screen. Shapes tell drops apart.",
+    description: "An old handheld's green screen: only four shades of green, so map icon shapes and label sizes tell drops apart. Unusual, calm and very readable.",
+    ink: [15, 56, 15], paper: [224, 248, 208], dark: [15, 56, 15],
+    hues: { currency: [155, 188, 15], unique: [200, 232, 120], map: [224, 248, 208], gem: [139, 172, 15], fragment: [176, 214, 96], gear: [120, 160, 40], jewel: [176, 214, 96], flask: [139, 172, 15], quest: [139, 172, 15], gold: [200, 232, 120], unknown: [255, 255, 255], craft: [139, 172, 15], misc: [100, 140, 40], socket: [155, 188, 15] },
+    beams: { unknown: "White", unique: "Yellow" },
+    sounds: { S: ["2", 260], A: ["2", 190], B: ["2", 110] },
+    sizes: SZ.big, tint: 0.2, form: F("bold ink plain normal kind"), tags: ["game", "dark", "monochrome", "natural"],
+  },
+  {
+    id: "amber", name: "Amber Terminal", family: "games",
+    tagline: "Glowing amber phosphor on black, like a vintage computer terminal.",
+    description: "A vintage terminal: amber phosphor on black, everything in shades of one warm glow. Plain labels, dot icons and beams only for the very best.",
+    ink: [10, 7, 0], paper: [255, 176, 0], dark: [10, 7, 0],
+    hues: { currency: [255, 204, 0], unique: [255, 122, 0], map: [255, 231, 160], gem: [255, 190, 90], fragment: [255, 160, 60], gear: [230, 150, 40], jewel: [255, 170, 80], flask: [230, 170, 60], quest: [255, 220, 120], gold: [255, 204, 0], unknown: [255, 255, 255], craft: [210, 150, 60], misc: [170, 120, 40], socket: [240, 160, 40] },
+    beams: { unknown: "White", map: "Yellow" },
+    sounds: { S: ["10", 240], A: ["10", 170], B: null },
+    sizes: SZ.compact, tint: 0.15, form: F("full ink plain top dot"), tags: ["game", "dark", "monochrome", "quiet"],
+  },
+  {
+    id: "hellgate", name: "Hellgate", family: "games",
+    tagline: "Bone, blood and tarnished gold on black, for gothic dungeon crawls.",
+    description: "A gothic dungeon crawl: black and blood-red labels with bone-white text and tarnished gold. Solid colour for the best drops, deep and heavy sounds.",
+    ink: [18, 4, 4], paper: [232, 220, 200], dark: [18, 4, 4],
+    hues: { currency: [201, 162, 39], unique: [179, 0, 27], map: [232, 220, 200], gem: [120, 170, 150], fragment: [150, 40, 90], gear: [140, 150, 170], jewel: [130, 60, 160], flask: [120, 150, 90], quest: [190, 170, 120], gold: [201, 162, 39], unknown: [255, 60, 200], craft: [180, 170, 150], misc: [130, 120, 110], socket: [160, 110, 70] },
+    sounds: { S: ["16", 300], A: ["13", 260], B: ["14", 160], byGroup: { unique: "8", map: "7", fragment: "13" } },
+    sizes: SZ.tall, tint: 0.4, form: F("full solid hue normal kind"), tags: ["game", "dark", "warm", "loud"],
+  },
+  {
+    id: "starship", name: "Starship HUD", family: "games",
+    tagline: "Cyan and amber readouts on a cockpit's glass, for sci-fi fans.",
+    description: "A starship's heads-up display: see-through glass labels, cyan and amber readouts, neutral text, simple dot markers and long beams.",
+    ink: [2, 18, 26], paper: [207, 250, 255],
+    hues: { currency: [255, 181, 71], unique: [255, 92, 92], map: [77, 232, 255], gem: [124, 255, 178], fragment: [190, 140, 255], gear: [77, 232, 255], jewel: [190, 140, 255], flask: [124, 255, 178], quest: [124, 255, 178], gold: [255, 181, 71], unknown: [255, 60, 220], craft: [170, 210, 220], misc: [100, 150, 160], socket: [255, 181, 71] },
+    sounds: { S: ["6", 280], A: ["12", 210], B: ["1", 130], byGroup: { unique: "15", map: "4", fragment: "9" } },
+    sizes: SZ.compact, tint: 0.3, form: F("top glass plain wide dot"), tags: ["game", "dark", "cool"],
+  },
+  {
+    id: "treasure", name: "Sunken Treasure", family: "games",
+    tagline: "Doubloon gold and coral on deep sea teal, for pirate adventures.",
+    description: "A pirate's haul: deep sea teal labels, doubloon gold, coral red and sea-glass green, frameless and warm.",
+    ink: [6, 35, 43], paper: [247, 233, 196],
+    hues: { currency: [242, 193, 78], unique: [228, 87, 46], map: [127, 209, 185], gem: [127, 209, 185], fragment: [240, 140, 170], gear: [110, 170, 220], jewel: [180, 130, 220], flask: [150, 210, 120], quest: [150, 210, 120], gold: [242, 193, 78], unknown: [255, 70, 200], craft: [220, 200, 160], misc: [140, 160, 150], socket: [210, 150, 90] },
+    sounds: { S: ["9", 290], A: ["3", 220], B: ["8", 130], byGroup: { unique: "16", map: "6", fragment: "11" } },
+    sizes: SZ.even, tint: 0.34, form: F("full glass hue top kind"), tags: ["game", "dark", "warm"],
+  },
+  {
+    id: "inkseal", name: "Ink and Seal", family: "games",
+    tagline: "Black ink and a red seal on rice paper, like a brush painting.",
+    description: "A brush painting: rice-paper labels, black ink text and a red seal for the best drops. Light, quiet and elegant, with simple dot icons.",
+    ink: [244, 239, 230], paper: [26, 26, 26], dark: [244, 239, 230],
+    hues: { currency: [178, 34, 34], unique: [139, 26, 26], map: [26, 26, 26], gem: [40, 100, 90], fragment: [120, 40, 90], gear: [40, 60, 110], jewel: [90, 50, 120], flask: [60, 100, 50], quest: [60, 100, 50], gold: [150, 100, 20], unknown: [200, 20, 140], craft: [80, 80, 80], misc: [100, 100, 100], socket: [120, 80, 40] },
+    beams: { map: "Grey" },
+    sounds: { S: ["5", 220], A: ["10", 150], B: null },
+    sizes: SZ.gentle, tint: 0.15, form: F("full ink hue top dot"), tags: ["game", "light", "calm", "quiet"],
+  },
+  {
+    id: "cathedral", name: "Stained Glass", family: "games",
+    tagline: "Ruby, sapphire, emerald and gold, lit like a cathedral window.",
+    description: "A cathedral window: jewel-tone glass, ruby for uniques, sapphire for maps, emerald for gems and gold for currency, each in a bold lead frame.",
+    ink: [16, 8, 28], paper: [255, 246, 224],
+    hues: { currency: [255, 200, 61], unique: [224, 17, 95], map: [62, 124, 255], gem: [27, 183, 110], fragment: [255, 120, 60], gear: [90, 160, 255], jewel: [155, 48, 255], flask: [27, 183, 110], quest: [120, 220, 140], gold: [255, 200, 61], unknown: [255, 60, 230], craft: [220, 200, 170], misc: [150, 140, 160], socket: [200, 140, 80] },
+    sounds: { S: ["8", 290], A: ["14", 220], B: ["3", 130], byGroup: { unique: "16", map: "12", fragment: "5" } },
+    sizes: SZ.tall, tint: 0.38, form: F("bold glass hue normal kind"), tags: ["game", "dark", "vivid"],
+  },
+  {
+    id: "brassworks", name: "Brass Works", family: "games",
+    tagline: "Brass, copper and steel with patina green, for steampunk tinkerers.",
+    description: "A steampunk workshop: brass and copper plates, steel and patina green, neutral text and map icons by value.",
+    ink: [30, 20, 10], paper: [243, 226, 192],
+    hues: { currency: [212, 162, 76], unique: [193, 80, 46], map: [184, 196, 200], gem: [79, 163, 165], fragment: [180, 110, 140], gear: [140, 160, 180], jewel: [150, 110, 170], flask: [120, 160, 100], quest: [140, 180, 120], gold: [212, 162, 76], unknown: [255, 70, 200], craft: [190, 170, 140], misc: [140, 125, 100], socket: [180, 120, 70] },
+    sounds: { S: ["13", 280], A: ["7", 210], B: ["11", 130], byGroup: { unique: "4", map: "10", fragment: "1" } },
+    sizes: SZ.tall, tint: 0.32, form: F("full solid plain normal rank"), tags: ["game", "dark", "warm"],
+  },
+  {
+    id: "vapor", name: "Vapor Dream", family: "games",
+    tagline: "Pastel pink, cyan and mint, dreamy and glassy, vaporwave style.",
+    description: "Vaporwave: dreamy pastel pink, cyan, mint and lilac on deep violet, frameless glass labels and lots of beams.",
+    ink: [27, 11, 46], paper: [255, 240, 251],
+    hues: { currency: [255, 113, 206], unique: [255, 184, 108], map: [1, 205, 254], gem: [5, 255, 161], fragment: [185, 103, 255], gear: [1, 205, 254], jewel: [185, 103, 255], flask: [5, 255, 161], quest: [5, 255, 161], gold: [255, 251, 150], unknown: [255, 40, 160], craft: [230, 200, 255], misc: [150, 130, 190], socket: [255, 184, 108] },
+    sounds: { S: ["3", 260], A: ["5", 200], B: ["10", 120], byGroup: { unique: "8", map: "12", fragment: "15" } },
+    sizes: SZ.gentle, tint: 0.4, form: F("none glass hue wide dot"), tags: ["game", "dark", "vivid", "soft"],
+  },
+  {
+    id: "glacier", name: "Glacier Keep", family: "games",
+    tagline: "Ice blue and frost white with a warm ember for uniques, for frozen fortresses.",
+    description: "A frozen fortress: glassy ice-blue labels, frost-white text and a warm ember for uniques. Map icons by value, solid colour for top drops.",
+    ink: [11, 26, 38], paper: [240, 250, 255],
+    hues: { currency: [159, 232, 255], unique: [255, 159, 107], map: [255, 255, 255], gem: [130, 255, 230], fragment: [200, 170, 255], gear: [120, 170, 240], jewel: [200, 170, 255], flask: [160, 230, 200], quest: [160, 230, 200], gold: [255, 230, 150], unknown: [255, 70, 200], craft: [200, 220, 230], misc: [130, 150, 170], socket: [190, 210, 230] },
+    sounds: { S: ["12", 280], A: ["15", 200], B: ["2", 120], byGroup: { unique: "9", map: "5", fragment: "14" } },
+    sizes: SZ.even, tint: 0.3, form: F("full solid plain wide rank"), tags: ["game", "dark", "cool"],
+  },
+  {
+    id: "glowshroom", name: "Glowshroom", family: "games",
+    tagline: "Bioluminescent mint, pink and lime glowing in a dark cave.",
+    description: "A glowing mushroom cave: near-black labels lit by bioluminescent mint, pink, lime and blue. Frameless, with beams that light the way.",
+    ink: [7, 20, 16], paper: [230, 255, 244],
+    hues: { currency: [124, 255, 203], unique: [255, 122, 217], map: [181, 255, 107], gem: [92, 225, 255], fragment: [255, 170, 230], gear: [92, 225, 255], jewel: [200, 140, 255], flask: [181, 255, 107], quest: [181, 255, 107], gold: [255, 240, 140], unknown: [255, 60, 220], craft: [180, 220, 200], misc: [110, 150, 130], socket: [220, 200, 120] },
+    sounds: { S: ["14", 270], A: ["3", 200], B: ["6", 120], byGroup: { unique: "10", map: "13", fragment: "4" } },
+    sizes: SZ.even, tint: 0.34, form: F("none tinted hue wide rank"), tags: ["game", "dark", "vivid", "natural"],
+  },
+  {
+    id: "wasteland", name: "Wasteland", family: "games",
+    tagline: "Rust, olive and sun-bleached canvas, for post-apocalyptic scavengers.",
+    description: "A scavenger's wasteland: sun-bleached canvas text on dark grit, rust orange, olive drab and dried-blood red. Rugged plain labels and dot icons.",
+    ink: [28, 26, 18], paper: [233, 224, 201],
+    hues: { currency: [217, 142, 4], unique: [182, 65, 43], map: [168, 176, 122], gem: [120, 160, 140], fragment: [170, 110, 110], gear: [140, 150, 130], jewel: [150, 120, 140], flask: [150, 170, 90], quest: [190, 190, 120], gold: [220, 180, 80], unknown: [255, 80, 190], craft: [180, 170, 140], misc: [130, 120, 100], socket: [180, 120, 60] },
+    sounds: { S: ["4", 280], A: ["11", 210], B: ["13", 130], byGroup: { unique: "6", map: "16", fragment: "2" } },
+    sizes: SZ.compact, tint: 0.2, form: F("top ink hue normal dot"), tags: ["game", "dark", "warm", "natural"],
+  },
+  {
+    id: "cybernoir", name: "Cyber Noir", family: "games",
+    tagline: "Hazard yellow and hot red on black chrome, for neon-lit city streets.",
+    description: "A neon city at night: black chrome labels, hazard yellow, hot red and electric cyan. Solid labels, neutral text and sharp bold frames.",
+    ink: [0, 0, 0], paper: [252, 238, 10], dark: [0, 0, 0],
+    hues: { currency: [252, 238, 10], unique: [255, 0, 60], map: [0, 240, 255], gem: [0, 255, 159], fragment: [255, 0, 200], gear: [0, 180, 255], jewel: [180, 0, 255], flask: [0, 255, 159], quest: [0, 255, 159], gold: [252, 238, 10], unknown: [255, 0, 255], craft: [200, 200, 200], misc: [140, 140, 140], socket: [255, 140, 0] },
+    sounds: { S: ["11", 300], A: ["1", 240], B: ["15", 150], byGroup: { unique: "3", map: "9", fragment: "7" } },
+    sizes: SZ.steep, tint: 0.1, form: F("bold solid plain normal kind"), tags: ["game", "dark", "vivid", "loud", "high-contrast"],
+  },
+] satisfies Palette[]).map(fromPalette);
+
+/** Forms of the earlier looks (frame fill text beams icons), so every look is built differently. */
+const FORMS: Record<string, string> = {
+  ember: "full tinted hue normal kind", frost: "none glass hue normal kind", arcane: "full glass hue normal kind",
+  verdant: "top tinted hue normal kind", clear: "bold tinted hue normal kind", ashen: "top ink hue top dot",
+  bloodmoon: "bold solid plain wide rank", obsidian: "bold ink plain normal dot", abyss: "none tinted hue wide kind",
+  grave: "full glass plain normal rank", royal: "full solid hue normal kind", solar: "bold solid hue wide kind",
+  parchment: "bold ink hue top kind", petal: "none solid hue normal dot", neon: "bold glass hue wide kind",
+  toxic: "bold tinted plain wide dot", storm: "top solid hue normal rank", dune: "full ink plain normal kind",
+  harvest: "none tinted hue normal kind", tritan: "bold ink hue normal rank", mono: "bold ink plain wide rank",
+  bigprint: "full solid plain normal kind", moonlit: "none glass plain top kind", warhorn: "bold tinted hue wide kind",
+  broadcast: "full solid plain wide dot", whisper: "none ink hue top dot", clearcalm: "top tinted hue top rank",
+  studiodark: "none glass plain normal dot", studiolight: "none glass plain normal dot",
+  panedark: "top tinted plain normal kind", panelight: "top tinted plain normal kind",
+  forgeddark: "bold solid hue normal kind", forgedlight: "bold solid hue normal kind",
+  claydark: "none tinted plain top dot", claylight: "none tinted plain top dot",
+  repodark: "full ink hue normal rank", repolight: "full ink hue normal rank",
+  vampiredark: "bold glass hue wide kind", vampirelight: "bold glass hue wide kind",
+  metrodark: "none glass hue wide kind", metrolight: "none glass hue wide kind",
+  wingmandark: "full solid plain normal dot", wingmanlight: "full solid plain normal dot",
+  dialoguedark: "top ink plain top dot", dialoguelight: "top ink plain top dot",
+  blueprintdark: "full ink plain normal kind", blueprintlight: "full ink plain normal kind",
+  canvasdark: "top tinted hue normal rank", canvaslight: "top tinted hue normal rank",
+  sunfadedark: "full tinted hue top kind", sunfadelight: "full tinted hue top kind",
+  polardark: "none tinted hue normal dot", polarlight: "none tinted hue normal dot",
+  campfiredark: "bold tinted hue normal kind", campfirelight: "bold tinted hue normal kind",
+};
+/** Label sizes of the earlier looks that all shared one profile. */
+const SIZES: Record<string, TemplateLook["sizes"]> = {
+  obsidian: SZ.steep, grave: SZ.gentle, petal: SZ.gentle, toxic: SZ.steep, storm: SZ.tall, harvest: SZ.gentle,
+  studiodark: SZ.compact, studiolight: SZ.compact, panedark: SZ.even, panelight: SZ.even, forgeddark: SZ.tall, forgedlight: SZ.tall,
+  claydark: SZ.gentle, claylight: SZ.gentle, repodark: SZ.compact, repolight: SZ.compact, vampiredark: SZ.tall, vampirelight: SZ.tall,
+  metrodark: SZ.steep, metrolight: SZ.steep, wingmandark: SZ.gentle, wingmanlight: SZ.gentle, dialoguedark: SZ.compact, dialoguelight: SZ.compact,
+  blueprintdark: SZ.even, blueprintlight: SZ.even, canvasdark: SZ.tall, canvaslight: SZ.tall, sunfadedark: SZ.gentle, sunfadelight: SZ.gentle,
+  polardark: SZ.steep, polarlight: SZ.steep, campfiredark: SZ.tall, campfirelight: SZ.tall,
+};
+
 export const TEMPLATES: TemplateLook[] = [
   {
     id: "ember",
@@ -768,7 +1127,12 @@ export const TEMPLATES: TemplateLook[] = [
     family: "loud",
   },
   ...MORE_LOOKS,
+  ...THEME_LOOKS,
 ];
+for (const t of TEMPLATES) {
+  if (FORMS[t.id]) t.form = F(FORMS[t.id]);
+  if (SIZES[t.id]) t.sizes = SIZES[t.id];
+}
 
 export const templateById = (id: string | undefined) => TEMPLATES.find((t) => t.id === (id || DEFAULT_TEMPLATE));
 
@@ -888,10 +1252,11 @@ export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank
 /** The full look the template gives a (group, rank). Hidden rules get a small muted label (seen with "show hidden"). */
 export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions = {}): Style {
   const s = rawLook(t, group, rank, opts);
+  const solid = (rank === "S" && t.solidTop) || (rank === "A" && t.form?.fill === "solid" && !opts.minimal);
   // S labels on a solid colour use the template's dark text; every other label is dark, so its text must be light enough.
-  if (s.text && !(rank === "S" && t.solidTop)) s.text = readable(s.text, t);
+  if (s.text && !solid) s.text = readable(s.text, t);
   // A solid label in a dark colour gets light text instead.
-  if (rank === "S" && t.solidTop && bright(t.groups[group].hue) < 0.4) s.text = bright(t.paper) > 0.5 ? t.paper : [255, 250, 240, 255];
+  if (solid && bright(t.groups[group].hue) < 0.4) s.text = bright(t.paper) > 0.5 ? t.paper : [255, 250, 240, 255];
   // Light labels must be solid, or the dark ground shows through and swallows the dark text.
   if (isLight(t) && s.bg) s.bg = [s.bg[0], s.bg[1], s.bg[2], 255];
   // Last check: text against its label must pass WCAG's 4.5:1 for normal text (on a dark ground
@@ -900,7 +1265,7 @@ export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOpt
   if (s.text && s.bg) {
     const bg = over(s.bg, [30, 30, 30]);
     if (contrast(s.text, bg) < 4.5) {
-      if (rank === "S") {
+      if (rank === "S" || solid) {
         const pick = [t.paper, t.dark, [255, 255, 255, 255] as RGBA, [0, 0, 0, 255] as RGBA].find((c) => contrast(c, bg) >= 4.5);
         s.text = pick ?? s.text;
       } else {
@@ -918,6 +1283,45 @@ export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOpt
 }
 
 function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): Style {
+  const s = baseLook(t, group, rank, opts);
+  const f = t.form;
+  if (!f || rank === "F") return s;
+  const h = t.groups[group].hue;
+  const beam = t.groups[group].beam;
+  const minimal = !!opts.minimal || t.tags.includes("minimal");
+  const r = RANK_ORDER.indexOf(rank);
+  // Frames
+  if (rank !== "S") {
+    if (f.frame === "bold" && r <= 4) s.border = r <= 2 ? h : mix(t.ink, h, 0.8);
+    if (f.frame === "none") s.border = null;
+    if (f.frame === "top" && r >= 2) s.border = null;
+  }
+  // Fills
+  if (rank !== "S" && s.bg) {
+    if (f.fill === "solid" && rank === "A" && !minimal) { s.bg = h; s.text = t.dark; s.border = isLight(t) ? t.ink : t.paper; }
+    else if (f.fill === "solid" && rank === "B") s.bg = mix(t.ink, h, 0.55, 245);
+    if (f.fill === "glass") s.bg = [s.bg[0], s.bg[1], s.bg[2], Math.min(s.bg[3], [255, 175, 150, 130, 110, 90][r])];
+    if (f.fill === "ink") s.bg = [t.ink[0], t.ink[1], t.ink[2], s.bg[3]];
+  }
+  // Text
+  if (f.text === "plain" && r >= 1 && r <= 3 && !(f.fill === "solid" && rank === "A")) s.text = r === 3 ? mix(t.paper, h, 0.25) : t.paper;
+  // A label that lost both its colour wash and its frame keeps its colour in the text.
+  if (r >= 1 && r <= 3 && !s.border && f.fill === "ink" && f.text === "plain") s.text = toward(t, h, 0.2);
+  // Beams
+  if (f.beams === "top" && r >= 1) s.effect = null;
+  if (f.beams === "wide" && !minimal) {
+    if (r === 1 || r === 2) s.effect = { color: beam, temp: false };
+    if (r === 3) s.effect = { color: beam, temp: true };
+  }
+  // Map icons
+  if (s.icon && group !== "unknown") {
+    if (f.icons === "rank") s.icon = { ...s.icon, shape: RANK_SHAPE[rank] ?? s.icon.shape };
+    if (f.icons === "dot") s.icon = { ...s.icon, shape: "Circle" };
+  }
+  return s;
+}
+
+function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): Style {
   const gl = t.groups[group];
   const h = gl.hue;
   const shape = GROUP_SHAPE[group];

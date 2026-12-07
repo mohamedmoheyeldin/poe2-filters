@@ -8,6 +8,11 @@ What changed for players. Newest first.
 - The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
 - The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses NeverSink's own tiers).
 
+## 2026-12-07: 85 looks, each built its own way
+
+- 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colours). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
+- Looks now differ in how they're built, not only in colour: bold, full, top-only or no frames; washed, solid, glassy or plain labels; coloured or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's colour, and all text passes the 4.5:1 contrast check.
+
 ## 2026-12-07: ready for PoE2 1.0, and prices you can trust
 
 - PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once NeverSink's 1.0 filter has them.
