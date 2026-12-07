@@ -116,6 +116,7 @@ fn run_background() {
         if cloud_on {
             check_cloud_status();
         }
+        check_app_update_background(&settings);
         std::thread::sleep(WAKE_EVERY);
     }
 }
@@ -160,6 +161,55 @@ fn check_cloud_status() {
 }
 
 /// System notification after a background update changed files.
+/// How often the windowless checker looks for a new version of this app.
+const APP_UPDATE_EVERY: u64 = 24 * 3600;
+const LATEST_JSON: &str = "https://github.com/mohamedmoheyeldin/poe2-filter-updater/releases/latest/download/latest.json";
+
+#[derive(Serialize, Deserialize, Default)]
+struct AppUpdateCheck {
+    last_check: u64,
+    notified_version: String,
+}
+
+/// "1.2.10" > "1.2.9": compare dot-separated numbers.
+fn newer(candidate: &str, current: &str) -> bool {
+    let parse = |v: &str| v.trim_start_matches('v').split(['.', '-']).map(|p| p.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
+    parse(candidate) > parse(current)
+}
+
+/// Once a day, without the window: is there a newer app on GitHub? If so, one notification per
+/// version ("open the app and click Update & restart"). Installing happens in the app, which
+/// verifies the signature; settings and the filters in the game folder are never touched.
+fn check_app_update_background(settings: &Settings) {
+    let path = filters::data_dir().join("app-update.json");
+    let mut c: AppUpdateCheck = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let now = filters::now();
+    if now.saturating_sub(c.last_check) < APP_UPDATE_EVERY {
+        return;
+    }
+    c.last_check = now;
+    let latest = ureq::get(LATEST_JSON)
+        .header("User-Agent", &format!("poe2-filter-updater/{}", env!("CARGO_PKG_VERSION")))
+        .call()
+        .ok()
+        .and_then(|mut r| r.body_mut().read_to_string().ok())
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v["version"].as_str().map(String::from));
+    if let Some(v) = latest {
+        if newer(&v, env!("CARGO_PKG_VERSION")) && c.notified_version != v && settings.notify {
+            let mut n = notify_rust::Notification::new();
+            n.summary("PoE2 Filters update available")
+                .body(&format!("Version {v} is ready. Open PoE2 Filters and click Update & restart. Your filters and settings stay as they are."))
+                .appname("PoE2 Filters");
+            #[cfg(windows)]
+            n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+            let _ = n.show();
+            c.notified_version = v;
+        }
+    }
+    let _ = std::fs::write(&path, serde_json::to_vec(&c).unwrap_or_default());
+}
+
 fn notify_updated(r: &filters::Report, state: &State) {
     let version = state.changes.first().map(|c| c.title.as_str()).unwrap_or("new version");
     let filters = r.updated.iter().filter(|f| f.ends_with(".filter")).count();
@@ -475,3 +525,17 @@ fn cloud_open_dashboard() -> Result<(), String> {
     open_url(&format!("{base}/dashboard"))
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::newer;
+
+    #[test]
+    fn version_compare() {
+        assert!(newer("0.2.1", "0.2.0"));
+        assert!(newer("0.10.0", "0.9.9"));
+        assert!(newer("v1.0.0", "0.99.0"));
+        assert!(!newer("0.2.0", "0.2.0"));
+        assert!(!newer("0.1.9", "0.2.0"));
+    }
+}

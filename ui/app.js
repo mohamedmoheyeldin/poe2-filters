@@ -287,6 +287,14 @@ async function init() {
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   checkAppUpdate();
+  // Keep looking while the app stays open: once a day, and when it comes back to the front
+  // after a day or more.
+  let lastAppCheck = Date.now();
+  const DAY = 24 * 3600 * 1000;
+  setInterval(() => { lastAppCheck = Date.now(); checkAppUpdate(); }, DAY);
+  window.addEventListener("focus", () => {
+    if (Date.now() - lastAppCheck >= DAY) { lastAppCheck = Date.now(); checkAppUpdate(); }
+  });
   setupCloud();
   invoke("filter_changes").then((c) => { changes = c; render(); }).catch(() => { /* offline: no tags */ });
   $("choose").addEventListener("click", async () => {

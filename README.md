@@ -21,8 +21,12 @@ Then click **Install**. The app lists the exact names to pick in game
 
 It also shows **what's new** in the filters (from NeverSink's changelog). A **Remove everything**
 button deletes the installed filters, stops automatic updates and clears the app's settings.
-The app **updates itself**: when a new version is on GitHub Releases, a bar at the top offers
-*Update & restart*.
+The app **updates itself**. It checks GitHub Releases when it starts and every 24 hours after that
+(also in the background at login, with one notification per new version). A bar at the top offers
+*Update & restart*: it downloads the new version, checks its signature, installs it and restarts.
+Your settings and the filters in your game folder stay exactly as they are. Works on Windows (installer)
+and Linux (AppImage); `.deb`/`.rpm` installs update through the package manager or a new download from
+poe2filters.com.
 
 ## Cloud sync (private beta, testers only)
 
