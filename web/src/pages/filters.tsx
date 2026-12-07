@@ -12,7 +12,8 @@ import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/component
 import { PageHeader, Section, SiteShell } from "@/components/site-shell";
 import { ChipChoice, MinMax, Picker, SearchRow, SearchSection, type PickOption } from "@/components/poe2/search-panel";
 import { api, filterHref } from "@/lib/api";
-import { FAMILIES, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES } from "@filter/template";
+import { FiltersPreview, LOOK_OPTIONS, downloadInLook } from "@/components/poe2/filters-preview";
+import { FAMILIES, SOUND_PACKS, TEMPLATES } from "@filter/template";
 
 const SORTS = [
   { label: "Top rated & popular", value: "top" },
@@ -38,11 +39,7 @@ function useQueryState() {
 
 const SOURCES: PickOption[] = [{ value: "neversink", label: "NeverSink" }, { value: "poe2filters", label: "By poe2filters.com" }, { value: "community", label: "Shared by players" }];
 const KINDS: PickOption[] = [{ value: "skin", label: "Skins (looks only)" }, { value: "all", label: "Filters and skins" }];
-const FAMILY_NAME = Object.fromEntries(FAMILIES.map((f) => [f.id, f.name]));
-const LOOKS: PickOption[] = [
-  ...TEMPLATES.map((t) => ({ value: t.id, label: t.name, group: FAMILY_NAME[t.family] ?? t.family, hint: t.tags.slice(0, 2).join(", "), swatch: t.swatch })),
-  { value: NEVERSINK_LOOK, label: "NeverSink's own look", group: "NeverSink" },
-];
+const LOOKS: PickOption[] = LOOK_OPTIONS;
 const LOOK_NAME: Record<string, string> = Object.fromEntries(LOOKS.map((l) => [l.value, l.label]));
 /** Moods: the look families first, then a few of the looks' own tags. */
 const MOODS: [string, string][] = [
@@ -108,13 +105,21 @@ export default function Filters() {
 
   useEffect(() => {
     setState((s) => ({ ...s, status: "loading" }));
-    const params = new URLSearchParams({ ...q, kind: q.kind ?? "filter" });
+    const { skin: _skin, ...listQ } = q;
+    const params = new URLSearchParams({ ...listQ, kind: q.kind ?? "filter" });
     let gone = false;
     api<{ items: FilterCardData[]; more: boolean }>(`/api/filters?${params}`)
       .then((r) => { if (!gone) setState({ status: "ready", items: r.items, more: r.more }); })
       .catch((e: Error) => { if (!gone) setState({ status: "error", items: [], more: false, error: e.message }); });
     return () => { gone = true; };
-  }, [JSON.stringify(q)]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify({ ...q, skin: undefined })]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The preview: the player's own filter, or one picked from the list; and a look to show them all in.
+  const [picked, setPicked] = useState<FilterCardData | null>(null);
+  const skin = q.skin ?? "";
+  const setSkin = (v: string) => update({ skin: v, page: q.page ?? "" });
+  const previewRef = useRef<HTMLDivElement>(null);
+  const pick = (f: FilterCardData | null) => { setPicked(f); if (f) previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   const cls = q.class ?? "";
   const count = (...ks: string[]) => ks.filter((k) => q[k]).length;
@@ -155,6 +160,11 @@ export default function Filters() {
       >
         <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
       </PageHeader>
+      <Section title="Preview" lead="Your own filter from the editor, with your changes, or any filter from the list. Pick a look to see every filter in it, and download them in that look.">
+        <div ref={previewRef} className="scroll-mt-24">
+          <FiltersPreview picked={picked} onPick={pick} skin={skin} onSkin={setSkin} />
+        </div>
+      </Section>
       <Section title="Find a filter" lead="Type to search names, authors, build tags and items. Narrow it down by class, look, mood, sounds, prices and popularity. Results update as you go.">
         <div className="sp-panel" role="search">
           <div className="sp-top">
@@ -267,7 +277,8 @@ export default function Filters() {
         )}
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3" aria-busy={state.status === "loading"}>
           {state.status === "loading" && Array.from({ length: 8 }, (_, i) => <FilterCardSkeleton key={i} />)}
-          {state.status === "ready" && state.items.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} onDownload={() => (location.href = `/download/filter/${f.id}`)} />)}
+          {state.status === "ready" && state.items.map((f) => <FilterCard key={f.id} f={f} href={filterHref(f)} skin={skin} previewing={picked?.id === f.id}
+            onPreview={() => pick(picked?.id === f.id ? null : f)} onDownload={() => void downloadInLook(f, skin)} />)}
         </div>
         {state.status === "ready" && state.items.length === 0 && (
           <EmptyPanel
