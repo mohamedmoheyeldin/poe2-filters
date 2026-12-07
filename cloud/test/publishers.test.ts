@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { latestCatalog } from "../src/github/release";
-import { cleanBio, cleanLinks, cleanName } from "../src/community/publishers";
+import { cleanBio, cleanLinks, cleanName, isLoopback, PUBLISHERS_PER_IP_DAY } from "../src/community/publishers";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
 import { codeHash } from "../src/util/beta";
@@ -59,10 +59,17 @@ describe("publisher keys", () => {
     expect((await j(await make(w, "Other", "http://evil/x.png", "2.2.2.2"))).publisher.avatar).toBe("ident");
   });
 
+  it("skips the daily cap only for a site running on this computer", () => {
+    expect(isLoopback(new Request("http://127.0.0.1:8788/api/publishers"))).toBe(true);
+    expect(isLoopback(new Request("http://localhost:8788/api/publishers", { headers: { "cf-connecting-ip": "::1" } }))).toBe(true);
+    expect(isLoopback(new Request("http://localhost:8788/api/publishers", { headers: { "cf-connecting-ip": "1.2.3.4" } }))).toBe(false);
+    expect(isLoopback(new Request("https://poe2filters.com/api/publishers", { headers: { "cf-connecting-ip": "127.0.0.1" } }))).toBe(false);
+  });
+
   it("limits new publishers per connection, and refuses other sites", async () => {
     const w = await ready();
-    for (let i = 0; i < 3; i++) expect((await make(w, `P${i}x`)).status).toBe(201);
-    expect((await make(w, "P4x")).status).toBe(429);
+    for (let i = 0; i < PUBLISHERS_PER_IP_DAY; i++) expect((await make(w, `P${i}x`)).status).toBe(201);
+    expect((await make(w, "Pmax")).status).toBe(429);
     expect((await make(w, "Fine", "ident", "9.9.9.9")).status).toBe(201);
     const evil = await request(w, "/api/publishers", { method: "POST", body: JSON.stringify({ displayName: "Evil" }), headers: { origin: "https://evil.example" } });
     expect(evil.status).toBe(403);

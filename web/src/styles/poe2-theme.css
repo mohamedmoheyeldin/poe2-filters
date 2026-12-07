@@ -323,6 +323,8 @@
 .p2-stage-title { font-size: clamp(var(--p2-fs-title), 4.5vw, var(--p2-title-size)); line-height: 1.08; letter-spacing: .03em;
   background: linear-gradient(180deg, var(--p2-neutral-25) 20%, var(--p2-brand-200) 115%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 12px rgb(201 160 88 / .18)); }
+/* The release name in the footer ("Beta V1"): a small gold-edged badge. */
+.p2-version { font-family: var(--p2-font-display); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; color: var(--p2-kicker); border: var(--p2-border) solid currentColor; border-radius: var(--p2-radius-pill); padding: 1px 10px; }
 .p2-ornament { display: inline-flex; align-items: center; gap: 12px; }
 .p2-ornament::before, .p2-ornament::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
 .p2-ornament::after { transform: scaleX(-1); }
@@ -452,8 +454,6 @@
 .fp-facts > div { display: contents; }
 .fp-facts dt { color: var(--p2-text-3); }
 .fp-facts dd { color: var(--p2-text); }
-.fp-ok { margin-top: .5rem; font-size: var(--p2-fs-hint); color: var(--p2-success-text); }
-.fp-ok::before { content: "● "; }
 .lp2-sample { background: radial-gradient(ellipse at 50% 60%, rgba(60, 52, 42, .9), rgba(14, 12, 10, .95)); border-bottom: 1px solid rgba(181, 139, 70, .2); }
 /* The Random loot generator button: gilded like a primary button, lit when it's the active mode. */
 .p2-random { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); background: linear-gradient(180deg, rgba(212, 168, 92, .22), rgba(181, 139, 70, .1)); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .15); }

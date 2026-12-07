@@ -45,7 +45,6 @@ const vNewer = (a: string, b: string) => {
   return false;
 };
 
-type Catalog = { release?: { version: string | null; committed_at: number | null } };
 type Detail = FilterCardData & { recipe: Recipe | null; version?: string; updatedAt?: number };
 const details = new Map<string, Promise<Detail>>();
 const detail = (id: string) => { let p = details.get(id); if (!p) { p = api<Detail>(`/api/filters/${id}`); p.catch(() => details.delete(id)); details.set(id, p); } return p; };
@@ -63,14 +62,12 @@ export async function downloadInLook(f: FilterCardData, skin: string): Promise<v
 export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: FilterCardData | null; onPick: (f: FilterCardData | null) => void; skin: string; onSkin: (look: string) => void }) {
   const [{ doc, updated }] = useState(readEditor);
   const [stage, setStage] = useState("endgame");
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [follow, setFollow] = useState<{ version: string } | null>(null);
   const [pickedRecipe, setPickedRecipe] = useState<Detail | null>(null);
   const [items, setItems] = useState<PreviewItem[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error" | "none">("loading");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { api<Catalog>("/api/catalog").then(setCatalog).catch(() => setCatalog(null)); }, []);
   useEffect(() => { if (doc?.follows) api<{ version: string }>(`/api/filters/${doc.follows.id}`).then(setFollow).catch(() => {}); }, [doc]);
   useEffect(() => {
     setPickedRecipe(null);
@@ -109,7 +106,6 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
   };
 
   const ownLook = shown ? lookName(shown.recipe.look?.id ?? (shown.source === "neversink" ? NEVERSINK_LOOK : DEFAULT_TEMPLATE)) : "";
-  const release = catalog?.release;
   const facts: [string, string][] = [];
   if (picked) {
     facts.push(["Made by", picked.source === "neversink" ? "NeverSink" : picked.author]);
@@ -124,7 +120,6 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     facts.push(["Look", skin ? `${ownLook}, shown here in ${lookName(skin)}` : ownLook]);
     if (doc.follows) facts.push(["Follows", follow && vNewer(follow.version, String(doc.follows.version)) ? `${doc.follows.name}: version ${follow.version} is out, open the editor to update` : `${doc.follows.name}, up to date`]);
   }
-  const status = release?.committed_at ? `Up to date: built on NeverSink's latest release${release.version ? ` (${release.version})` : ""} from ${when(release.committed_at)}` : "Up to date: built on NeverSink's latest release";
 
   const title = picked ? picked.name : doc ? `Your filter: ${doc.name}` : "No filter of your own yet";
   return (
@@ -139,7 +134,6 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
           )}
-          {(doc || picked?.look) && <p className="fp-ok" role="status">{status}</p>}
         </div>
         <div className="flex flex-wrap content-start justify-center gap-2">
           {picked ? <>

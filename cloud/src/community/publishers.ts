@@ -16,8 +16,11 @@ const KEY_RE = /^p2fk_[A-Za-z0-9_-]{43}$/;
 export const PUBLISHER_ID_RE = /^pub_[a-z0-9]{10}$/;
 export const NAME_MIN = 2;
 export const NAME_MAX = 24;
-/** New publishers per IP per day. */
-export const PUBLISHERS_PER_IP_DAY = 3;
+/**
+ * New publishers per IP per day. Each one also needs the Turnstile robot check, so this only stops
+ * bulk sign-ups; 10 leaves room for a household or a shared connection (dorms, mobile carriers).
+ */
+export const PUBLISHERS_PER_IP_DAY = 10;
 export const BIO_MAX = 280;
 export const LINKS_MAX = 3;
 export const AVATARS = ["ident", ...CLASS_NAMES.filter((c) => c !== "Any").map((c) => `class:${c}`)];
@@ -80,6 +83,13 @@ const randomId = (prefix: string, len: number, alphabet: string) => {
   return prefix + [...b].map((x) => alphabet[x % alphabet.length]).join("");
 };
 
+/** A request to a site running on this computer (wrangler dev): never real players, so no daily cap. */
+export function isLoopback(req: Request): boolean {
+  const host = new URL(req.url).hostname;
+  const ip = clientIp(req);
+  return ["localhost", "127.0.0.1", "[::1]"].includes(host) && ["local", "127.0.0.1", "::1"].includes(ip);
+}
+
 async function ipHash(env: Env, req: Request): Promise<string> {
   return (await hashToken(env, `ip:${clientIp(req)}`)).slice(0, 24);
 }
@@ -137,7 +147,7 @@ export async function createPublisher(req: Request, env: Env, deps: Deps): Promi
   const now = nowSec(deps);
   const ip = await ipHash(env, req);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM publishers WHERE created_ip = ? AND created_at > ?").bind(ip, now - 86400).first<{ n: number }>();
-  if ((recent?.n ?? 0) >= PUBLISHERS_PER_IP_DAY) return apiError(429, "too_many", "Too many new publisher profiles from your connection today. Use the key you already made, or try tomorrow.");
+  if (!isLoopback(req) && (recent?.n ?? 0) >= PUBLISHERS_PER_IP_DAY) return apiError(429, "too_many", "Too many new publisher profiles from your connection today. Use the key you already made, or try tomorrow.");
   const id = randomId("pub_", 10, "abcdefghijklmnopqrstuvwxyz0123456789");
   const tag = randomId("", 4, "0123456789abcdef");
   const key = KEY_PREFIX + randomToken(32);

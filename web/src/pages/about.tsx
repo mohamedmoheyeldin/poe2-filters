@@ -2,6 +2,7 @@
 import { Disclosure, LinkCards, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/base/buttons/button";
 import { CREDITS, PALETTE_CREDITS, type Credit } from "@shared/credits";
+import { SITE_VERSION } from "@shared/version";
 import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
 /** A credit as a link card: "MIT license", "Public API" and so on. */
@@ -28,7 +29,9 @@ export default function About() {
         kicker="One player, one project"
         title="About PoE2 Filters"
         lead="PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize, share and keep your filters up to date, on this website and in the desktop app."
-      />
+      >
+        <span className="p2-version text-xs" title="The website and the desktop app are both in beta">{SITE_VERSION}</span>
+      </PageHeader>
       <Section title="Built by one player, for everyone" lead="Not a company, not a business: free, and open to anyone who wants to help.">
         <p className="mx-auto max-w-3xl text-center text-md text-secondary">
           I'm a Path of Exile 2 player, and I built PoE2 Filters because great loot filters should be easy to get, easy to

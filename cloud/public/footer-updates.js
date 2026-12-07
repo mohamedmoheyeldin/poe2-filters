@@ -1,5 +1,5 @@
-// The footer line on pages outside the React app (the editor): when the website and the desktop
-// app last changed. Same as UpdatesLine in web/src/components/site-shell.tsx.
+// The footer line on pages outside the React app (the editor): the release name (Beta V1, in the
+// HTML) and when the website and the desktop app last changed. Same as UpdatesLine in web/src/components/site-shell.tsx.
 (() => {
   const box = document.getElementById("foot-updates");
   if (!box) return;
@@ -9,7 +9,8 @@
     if (!u) return;
     const parts = [];
     if (u.site) parts.push(link("https://github.com/mohamedmoheyeldin/poe2-filters/commits/", `Website updated ${day(u.site.updatedAt)}`));
-    if (u.app) parts.push(link(u.app.url, `Desktop app v${u.app.version}${u.app.publishedAt ? `, ${day(u.app.publishedAt)}` : ""}`));
-    parts.forEach((p, i) => { if (i) box.append(" · "); box.append(p); });
+    if (u.app) { const a = link(u.app.url, u.app.publishedAt ? `Desktop app updated ${day(u.app.publishedAt)}` : "Desktop app"); a.title = `Build ${u.app.version}`; parts.push(a); }
+    // The "Beta V1" badge is already in the HTML; the dates follow it.
+    parts.forEach((p) => { box.append(" · "); box.append(p); });
   }).catch(() => {});
 })();

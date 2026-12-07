@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, Menu02, XClose } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
+import { SITE_VERSION } from "@shared/version";
 import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
 
@@ -85,19 +86,20 @@ interface Updates { site: { updatedAt: string } | null; app: { version: string; 
 let updatesReq: Promise<Updates | null> | null = null;
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-/** "Website updated Dec 7, 2026 · App v0.2.0, Nov 30, 2026": small, in the footer of every page. */
+/** "Beta V1 · Website updated Dec 7, 2026 · Desktop app updated Nov 30, 2026": small, in the footer of every page. */
 function UpdatesLine() {
   const [u, setU] = useState<Updates | null>(null);
   useEffect(() => {
     updatesReq ??= fetch("/api/updates").then((r) => (r.ok ? (r.json() as Promise<Updates>) : null)).catch(() => null);
     updatesReq.then(setU);
   }, []);
-  if (!u || (!u.site && !u.app)) return null;
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-quaternary">
-      {u.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">Website updated <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
-      {u.site && u.app && <span aria-hidden className="text-brand-secondary">◆</span>}
-      {u.app && <a className="hover:text-secondary" href={u.app.url}>Desktop app v{u.app.version}{u.app.publishedAt && <>, <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></>}</a>}
+      <span className="p2-version">{SITE_VERSION}</span>
+      {u?.site && <span aria-hidden className="text-brand-secondary">◆</span>}
+      {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">Website updated <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
+      {u?.app && <span aria-hidden className="text-brand-secondary">◆</span>}
+      {u?.app && <a className="hover:text-secondary" href={u.app.url} title={`Build ${u.app.version}`}>{u.app.publishedAt ? <>Desktop app updated <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : "Desktop app"}</a>}
     </p>
   );
 }
