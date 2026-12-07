@@ -25,6 +25,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 
 body {
@@ -77,6 +78,16 @@ a:hover { color: var(--gold-hi); }
 .tb-btn .ic-restore { display: none; }
 html.maximized .tb-btn .ic-max { display: none; }
 html.maximized .tb-btn .ic-restore { display: block; }
+
+/* ---------- pages (the site's header nav) ---------- */
+.app-nav { flex: none; position: relative; display: flex; justify-content: center; gap: 4px; padding: 0 12px; background: var(--p2-header-bg, #110f0d); }
+.app-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--p2-gilded-rule); opacity: .6; }
+.nav-btn { position: relative; padding: 10px 16px; font: 600 var(--p2-fs-ui) var(--body); color: var(--p2-text-2); background: none; border: 0; cursor: pointer; }
+.nav-btn:hover { color: var(--p2-text); }
+.nav-btn.on { color: var(--p2-brand-text); box-shadow: inset 0 -2px 0 var(--p2-kicker); }
+.nav-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--p2-ember); box-shadow: 0 0 6px var(--p2-ember); vertical-align: middle; }
+.nav-dot[hidden] { display: none; }
+[data-page].off { display: none !important; }
 
 /* ---------- app update bar ---------- */
 .appupdate {
@@ -365,3 +376,4 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
   .embers span { animation: none; opacity: .5; bottom: 40%; }
   .tile:hover { transform: none; }
 }
+.row .btn.primary { min-width: 0; min-height: 40px; font-size: var(--p2-fs-ui); }

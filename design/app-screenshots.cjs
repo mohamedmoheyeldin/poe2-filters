@@ -42,7 +42,8 @@ const site = { items: [
   // No version numbers or moving embers in the pictures.
   await p.addStyleTag({ content: '#footer { visibility: hidden; } .embers { display: none; }' });
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
-  for (const [sel, name] of [['#schedule', 'updates'], ['#site-grid', 'site']]) {
+  for (const [sel, name, page] of [['#schedule', 'updates', 'settings'], ['#site-grid', 'site', 'filters']]) {
+    await p.click(`.nav-btn[data-go=${page}]`);
     await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); }, sel);
     await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, `app-${name}.png`) });

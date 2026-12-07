@@ -247,13 +247,15 @@ function emptyCatalog(text, bad = false) {
 }
 
 function setStatus(text, cls = "") {
-  const s = $("status");
-  s.textContent = text;
-  s.className = `status ${cls}`;
+  for (const id of ["status", "settings-status"]) {
+    const s = $(id);
+    s.textContent = text;
+    s.className = `status ${cls}`;
+  }
 }
 
 function busy(on) {
-  for (const b of document.querySelectorAll("button")) b.disabled = on;
+  for (const b of document.querySelectorAll("button:not(.nav-btn):not(.tb-btn)")) b.disabled = on;
 }
 
 function adopt(v) {
@@ -402,11 +404,16 @@ function showAppState() {
   if (appUpdate) {
     tb.textContent = `Update: ${appUpdate.version}`;
     tb.classList.add("new");
+    $("nav-dot").hidden = false;
     state.textContent = `${appUpdate.version} is available`;
+    $("about-install").hidden = false;
+    $("about-install").textContent = appUpdate.can_install ? `Update now to ${appUpdate.version}` : "Open the download page";
     state.className = "tag fresh";
   } else {
     tb.textContent = view ? versionName(view.version) : "";
+    $("about-install").hidden = true;
     tb.classList.remove("new");
+    $("nav-dot").hidden = true;
     state.textContent = localStorage.getItem(LAST_APP_CHECK) ? "Up to date" : "";
     state.className = "tag ok";
   }
@@ -483,6 +490,19 @@ async function installAppUpdate() {
   }
 }
 
+// ---------- pages: Filters, Settings, About & updates ----------
+function showPage(name) {
+  for (const e of document.querySelectorAll("[data-page]")) e.classList.toggle("off", e.dataset.page !== name);
+  for (const b of document.querySelectorAll(".nav-btn")) {
+    const on = b.dataset.go === name;
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("scroll").scrollTop = 0;
+}
+for (const b of document.querySelectorAll(".nav-btn")) b.addEventListener("click", () => showPage(b.dataset.go));
+showPage("filters");
+
 function setupAbout() {
   $("about-version").textContent = view ? versionName(view.version) : "";
   $("about-semver").textContent = view && RELEASE_NAMES[view.version] ? `Version number ${view.version}` : "";
@@ -490,7 +510,9 @@ function setupAbout() {
   showAppState();
   $("about-check").addEventListener("click", checkNow);
   $("about-notes").addEventListener("click", () => invoke("open_link", { which: "releases" }).catch(() => {}));
-  $("tb-version").addEventListener("click", () => $("about-app").scrollIntoView({ behavior: "smooth", block: "start" }));
+  $("tb-version").addEventListener("click", () => showPage("about"));
+  $("save-settings").addEventListener("click", install);
+  $("about-install").addEventListener("click", installAppUpdate);
 }
 
 // ---------- Publisher key (made on poe2filters.com; kept in the system keychain) ----------
@@ -724,20 +746,12 @@ $("contact-link").addEventListener("click", (e) => {
   invoke("open_contact_email").catch(() => {});
 });
 // Links open in the browser, never inside the app window.
-for (const a of document.querySelectorAll("[data-page]")) {
+for (const a of document.querySelectorAll("a[data-link]")) {
   a.addEventListener("click", (e) => {
     e.preventDefault();
-    invoke("open_link", { which: a.dataset.page }).catch(() => {});
+    invoke("open_link", { which: a.dataset.link }).catch(() => {});
   });
 }
-$("site-link-top").addEventListener("click", (e) => {
-  e.preventDefault();
-  invoke("open_link", { which: "/" }).catch(() => {});
-});
-$("source-link").addEventListener("click", (e) => {
-  e.preventDefault(); // open in the browser, not inside the app window
-  invoke("open_filter_source").catch(() => {});
-});
 init();
 
 // ---------- Filters from poe2filters.com ----------

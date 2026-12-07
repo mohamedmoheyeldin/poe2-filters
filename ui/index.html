@@ -29,23 +29,27 @@
     </div>
   </div>
 
-  <div class="scroll">
+  <nav class="app-nav" aria-label="Pages">
+    <button type="button" class="nav-btn on" data-go="filters" aria-current="page">Filters</button>
+    <button type="button" class="nav-btn" data-go="settings">Settings</button>
+    <button type="button" class="nav-btn" data-go="about">About &amp; updates<span class="nav-dot" id="nav-dot" hidden></span></button>
+  </nav>
+
+  <div class="scroll" id="scroll">
   <div id="appupdate" class="appupdate" role="status" hidden>
     <span id="appupdate-text"></span>
     <button class="btn small" id="appupdate-btn" type="button">Update now</button>
   </div>
 
-  <header class="stage">
+  <header class="stage" data-page="filters">
     <div class="embers" aria-hidden="true"><span style="--x:12%;--d:0s"></span><span style="--x:27%;--d:2.4s;--s:2px"></span><span style="--x:44%;--d:5.1s"></span><span style="--x:61%;--d:1.2s;--s:2px"></span><span style="--x:78%;--d:3.7s"></span><span style="--x:90%;--d:6.3s;--s:2px"></span></div>
     <p class="kicker">Desktop app</p>
     <h1>PoE2 Filters</h1>
-    <p class="lead">Loot filters for Path of Exile 2, put in your game folder and kept up to date by themselves.
-      NeverSink's filters come straight from <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" id="source-link">his repository</a>;
-      the rest come from <a href="https://poe2filters.com" id="site-link-top">poe2filters.com</a>.</p>
+    <p class="lead">Your Path of Exile 2 loot filters, always up to date.</p>
   </header>
 
   <main>
-    <section class="sec">
+    <section data-page="filters" class="sec">
       <h2>Filter style</h2>
       <p class="lead">How NeverSink's item labels look. Pick one or more.</p>
       <div class="panel brand">
@@ -53,7 +57,7 @@
       </div>
     </section>
 
-    <section class="sec">
+    <section data-page="filters" class="sec">
       <h2>Strictness</h2>
       <p class="lead">How much loot NeverSink's filters show. Stricter hides more. Pick the ones you switch between.</p>
       <div class="panel brand">
@@ -61,7 +65,7 @@
       </div>
     </section>
 
-    <section class="sec" id="site-section">
+    <section data-page="filters" class="sec" id="site-section">
       <h2>Filters from poe2filters.com</h2>
       <p class="lead">The site's own looks and the filters players share there. Add any of them: they update by themselves, like NeverSink's.</p>
       <div class="panel brand">
@@ -97,7 +101,7 @@
       </div>
     </section>
 
-    <section class="sec">
+    <section data-page="settings" class="sec">
       <h2>Game filter folder</h2>
       <p class="lead">Where Path of Exile 2 reads loot filters. Found by itself on most computers.</p>
       <div class="panel brand">
@@ -113,7 +117,7 @@
       </div>
     </section>
 
-    <section class="sec">
+    <section data-page="settings" class="sec">
       <h2>Updates</h2>
       <p class="lead">Filters change often. Choose when this app gets the new versions. The app keeps itself up to date too.</p>
       <div class="panel brand">
@@ -149,9 +153,9 @@
       </div>
     </section>
 
-    <section class="sec">
+    <section data-page="filters" class="sec">
       <h2>Install</h2>
-      <p class="lead">Puts your picks in the game folder and sets up the updates you chose.</p>
+      <p class="lead">Puts your picks in the game folder and sets up the updates you chose in Settings.</p>
       <div class="panel brand">
         <button class="btn primary" id="install" type="button">Install Filters</button>
         <div id="status" class="status" role="status"></div>
@@ -167,7 +171,7 @@
       </div>
     </section>
 
-    <section class="sec" id="cloud-panel" hidden>
+    <section data-page="settings" class="sec" id="cloud-panel" hidden>
       <h2>Cloud sync</h2>
       <p class="lead">Keep your filters on your Path of Exile account too, so they work on any PC, Xbox and
         PlayStation and stay updated even when this computer is off. Free for every player. Optional: the local
@@ -215,7 +219,7 @@
       </div>
     </section>
 
-    <section class="sec" id="publisher-panel">
+    <section data-page="settings" class="sec" id="publisher-panel">
       <h2>Publisher key</h2>
       <p class="lead">For filters you share on poe2filters.com: your key is what lets you update or remove them.
         Keep it safe in your system keychain too. No account, email or password.</p>
@@ -239,15 +243,7 @@
       </div>
     </section>
 
-    <section class="sec" id="changes-panel" hidden>
-      <h2>What's new in NeverSink's filters</h2>
-      <p class="lead">From NeverSink's changelog.</p>
-      <div class="panel brand left">
-        <div id="changes"></div>
-      </div>
-    </section>
-
-    <section class="sec" id="about-app">
+    <section data-page="about" class="sec" id="about-app">
       <h2>About this app</h2>
       <p class="lead">The version you have, and its updates. The app checks by itself when it opens and once a day, and installs new versions for you.</p>
       <div class="panel brand">
@@ -258,6 +254,7 @@
           <span id="about-state" class="tag"></span>
         </div>
         <div class="row center">
+          <button class="btn primary" id="about-install" type="button" hidden>Update now</button>
           <button class="btn" id="about-check" type="button">Check for updates</button>
           <button class="btn" id="about-notes" type="button">What's new in the app</button>
         </div>
@@ -266,21 +263,38 @@
       </div>
     </section>
 
-    <div class="danger-zone">
+    <section data-page="about" class="sec" id="changes-panel" hidden>
+      <h2>What's new in NeverSink's filters</h2>
+      <p class="lead">From NeverSink's changelog.</p>
+      <div class="panel brand left">
+        <div id="changes"></div>
+      </div>
+    </section>
+
+    <section data-page="settings" class="sec" id="settings-save">
+      <h2>Save</h2>
+      <p class="lead">Saves the folder and update choices above, and brings your filters up to date right away.</p>
+      <div class="panel brand">
+        <button class="btn primary" id="save-settings" type="button">Save settings</button>
+        <div id="settings-status" class="status" role="status"></div>
+      </div>
+    </section>
+
+    <div class="danger-zone" data-page="settings">
       <button class="btn small danger" id="remove-all" type="button">Remove everything&hellip;</button>
     </div>
   </main>
 
   <footer class="foot">
     <nav class="foot-nav" aria-label="Links">
-      <a href="#" data-page="/">poe2filters.com</a>
-      <a href="#" data-page="/guide">Install guide</a>
-      <a href="#" data-page="/about#credits">Credits</a>
-      <a href="#" data-page="/privacy">Privacy</a>
+      <a href="#" data-link="/">poe2filters.com</a>
+      <a href="#" data-link="/guide">Install guide</a>
+      <a href="#" data-link="/about#credits">Credits</a>
+      <a href="#" data-link="/privacy">Privacy</a>
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
-      <a href="#" data-page="github">GitHub</a>
+      <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>NeverSink's filters are by <a href="#" data-page="neversink">NeverSink</a>, used as-is. Filters from poe2filters.com are made by the site and the players who share them there. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>NeverSink's filters are by <a href="#" data-link="neversink">NeverSink</a>, used as-is. Filters from poe2filters.com are made by the site and the players who share them there. Free for every player, made by a PoE2 player who loves the game.</p>
     <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
     <p id="footer" class="foot-small"></p>
   </footer>
