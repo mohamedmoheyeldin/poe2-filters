@@ -137,7 +137,7 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
           <Panel tone="warning" role="alert"><p className="text-md text-secondary">The filter changed to version {t.version} after you opened it (you started from {draft.updateOf.version}). Your update replaces it; open it in the editor again if you want to start from the newest one.</p></Panel>
         )}
         <Panel>{base === null ? <p className="text-md text-tertiary">Comparing…</p> : <DiffView lines={changes} base={`version ${t.version}`} limit={15} />}</Panel>
-        <Panel>
+        <Panel align="start">
           <TextArea label="What's new in this version" value={note} onChange={setNote} rows={3} isRequired maxLength={400}
             hint="The creator and players read this in the version history." placeholder="e.g. Shows Distilled Emotions again; quieter Exalt sound" />
         </Panel>

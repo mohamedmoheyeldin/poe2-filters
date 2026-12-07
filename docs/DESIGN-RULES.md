@@ -51,6 +51,7 @@ the end of `cloud/public/editor.css`.
 
 - Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
 - Every section starts with a centred heading, a short centred gold rule and a one-line lead (18px, tertiary colour). The page title band is centred too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
+- Boxes are centred inside too (Eldin, 2026-12-07): Panel, DocBox and Disclosure centre their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
 - Boxes ("panels") are rounded (12px), with a 1px border in the line colour, on the surface colour.
 - Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
   short line. The chosen one has a gold border and glow.

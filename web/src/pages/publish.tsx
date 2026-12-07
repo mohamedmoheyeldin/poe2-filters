@@ -208,7 +208,7 @@ function PublishOwn() {
             <Button color="secondary" size="sm" isDisabled={!ready} onClick={() => fill(true)}>Fill in again from my filter</Button>
           </div>
         </Panel>
-        <Panel>
+        <Panel align="start">
           <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? src("name") ?? "Unique among your filters, and not another author's name"} isRequired />
           <Input label="Co-author (optional)" value={coauthor} onChange={(v) => setCoauthor(v.slice(0, 40))} placeholder="Your player name"
             hint={recipe && (!recipe.look || recipe.look.id === "neversink")
@@ -227,11 +227,11 @@ function PublishOwn() {
             {(problem("purpose") ?? src("purpose")) && <p className="text-sm text-tertiary">{problem("purpose") ?? src("purpose")}</p>}
           </fieldset>
         </Panel>
-        <Panel title="Class">
+        <Panel align="start" title="Class">
           <p className="text-md text-tertiary">Pick the class it's made for, or leave it on Any.{src("classes") ? ` ${src("classes")}` : ""}</p>
           <ClassAscendancyPicker cls={f.classes[0] ?? "Any"} ascendancy={f.ascendancies[0] ?? null} onChange={(c, a) => set({ classes: [c], ascendancies: a ? [a] : [] })} />
         </Panel>
-        <Panel>
+        <Panel align="start">
           <Input label="Build tags (optional)" value={tags} placeholder="bow, lightning" hint={problem("buildTags") ?? src("buildTags") ?? "Short words, separated by commas"}
             onChange={(v) => { setTags(v); set({ buildTags: v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) }); }} />
           <div className="flex flex-wrap items-end gap-6">
@@ -242,7 +242,7 @@ function PublishOwn() {
           {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
           {isModule && <p className="text-md text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
         </Panel>
-        <Panel title="Who can update it">
+        <Panel align="start" title="Who can update it">
           <p className="text-md text-tertiary">Let other players keep your {isModule ? "module" : "filter"} up to date, or keep it to yourself. You can change this later on its page.</p>
           <UpdatePolicyChoice value={policy} onChange={setPolicy} />
         </Panel>

@@ -52,7 +52,7 @@ export default function Campaign() {
         </p>
       </PageHeader>
       <Section label="Options">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <Checkbox label="Hide what I've done" isSelected={hideDone} onChange={setHideDone} />
           <Button size="sm" color="secondary" onClick={() => { if (confirm("Start a new character? This clears every tick.")) setDone({}); }}>New character</Button>
         </div>
@@ -65,7 +65,7 @@ export default function Campaign() {
             {list.length ? (
               <div className="flex flex-col gap-2">
                 {list.map((r) => (
-                  <Panel key={r.id} className={done[r.id] ? "opacity-60" : undefined}>
+                  <Panel align="start" key={r.id} className={done[r.id] ? "opacity-60" : undefined}>
                     <div className="flex flex-wrap items-start gap-3">
                       <Checkbox aria-label={`${r.area}: ${r.reward}`} size="md" isSelected={!!done[r.id]} onChange={(v) => setDone((d) => ({ ...d, [r.id]: v }))} />
                       <div className="min-w-0 flex-1">

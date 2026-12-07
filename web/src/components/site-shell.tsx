@@ -178,8 +178,10 @@ export function Section({ id, title, lead, actions, children, last, label }: {
 }
 
 /** A box: 12px corners, a 1px line-colour border, on the surface colour; optional Cinzel h3. */
-export function Panel({ title, children, className, tone, role, label }: {
+export function Panel({ title, children, className, tone, role, label, align = "center" }: {
   title?: ReactNode;
+  /** Centred by default (Eldin: titles and short text sit in the middle of the box). Use "start" for forms and dense content. Lists, code, tables and form fields stay start-aligned either way. */
+  align?: "center" | "start";
   children?: ReactNode;
   className?: string;
   /** A coloured border for alerts and notices. */
@@ -189,22 +191,22 @@ export function Panel({ title, children, className, tone, role, label }: {
 }) {
   const border = tone === "brand" ? "border-brand!" : tone === "error" ? "border-error!" : tone === "warning" ? "border-[var(--p2-warning)]!" : "";
   return (
-    <div role={role} aria-label={label} className={cx("p2-plate flex flex-col gap-3 rounded-xl border bg-secondary p-5", border, className)}>
+    <div role={role} aria-label={label} className={cx("p2-plate flex flex-col gap-3 rounded-xl border bg-secondary p-5", align === "center" && "p2-center", border, className)}>
       {title && <h3 className="font-display text-lg text-primary">{title}</h3>}
       {children}
     </div>
   );
 }
 
-/** A question that opens: the same box as Panel, its title a Cinzel h3 with a chevron. */
+/** A question that opens: the same box as Panel, its title a centred Cinzel line with a chevron at the end. */
 export function Disclosure({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <details className="p2-plate group rounded-xl border bg-secondary p-5">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-display text-lg text-primary outline-focus-ring focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-        <span>{title}</span>
+      <summary className="grid cursor-pointer list-none grid-cols-[1.25rem_1fr_1.25rem] items-center gap-3 rounded-md font-display text-lg text-primary outline-focus-ring focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+        <span className="col-start-2 text-center">{title}</span>
         <ChevronDown className="size-5 shrink-0 text-tertiary transition group-open:rotate-180" aria-hidden />
       </summary>
-      <div className="mt-3 flex flex-col gap-3 text-md text-secondary">{children}</div>
+      <div className="p2-center mt-3 flex flex-col gap-3 text-md text-secondary">{children}</div>
     </details>
   );
 }

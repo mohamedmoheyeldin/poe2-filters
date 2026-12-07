@@ -343,6 +343,14 @@
 .p2-h2 { font-size: clamp(var(--p2-fs-h2), 2.4vw, 30px); }
 .p2-h2::after { content: ""; display: block; width: 72px; height: 2px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 .p2-section + .p2-section { position: relative; }
+/* Centred boxes (Panel's default): the title and short text sit in the middle of the box.
+   Rows of buttons or badges centre too; lists, code, tables and form fields keep a start edge so they stay readable.
+   In the components layer so a utility on the element (justify-between, text-left) still wins. */
+@layer components {
+  .p2-center { text-align: center; }
+  .p2-center > .flex:not(.flex-col) { justify-content: center; }
+  .p2-center :where(ul, ol, pre, table, form, label, input, textarea, select) { text-align: start; }
+}
 .p2-section + .p2-section::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--p2-gilded-rule); opacity: .35; }
 .p2-section + .p2-section::after { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg);
   background: var(--p2-bg); border: 1px solid var(--p2-brand-solid); }
