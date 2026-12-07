@@ -154,32 +154,43 @@ export function renderPresets(root: HTMLElement): void {
   clear(root, h("div", { class: "presets" },
     getStarted(level, r.base.style, prefs),
     anchor("pre-stage", sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides.")),
-    h("div", { class: "stages", attrs: { role: "radiogroup", "aria-label": "Game stage" } }, ...STAGES.map((s, i) =>
-      h("button", { class: `stage${i === stageIdx ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(i === stageIdx) }, onclick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) },
-        h("div", { class: "stage-art", style: { background: `radial-gradient(circle at 50% 62%, ${s.tint}, #0b0807 78%)` } }, glyph(s.glyph, 64)),
-        h("span", { class: "stage-name", text: s.name }),
-        h("span", { class: "stage-level", text: s.level })))),
-    h("div", { class: "panel strict-panel" },
-      h("p", { class: "strict-now" }, h("b", { text: stage ? stage.name : "Custom" }), " · ", stage ? stage.text : "Strictness set by hand.", " ", h("span", { class: "muted", text: `Strictness: ${STRICT_NAMES[level]}.` })),
-      h("div", { class: "strict-row" }, h("span", { class: "muted", text: "Fine-tune" }),
-        seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
-      h("div", { class: "strict-row" }, h("span", { class: "muted", text: "Game mode" }),
-        seg([["trade", "Trade league"], ["ssf", "Solo Self-Found (shows a bit more)"]], prefs.ssf ? "ssf" : "trade", (v) => {
-          const on = v === "ssf";
-          if (on === !!prefs.ssf) return;
-          setPref("ssf", on || undefined, (x) => {
-            const base = stage ? stage.strict : x.base.level + (on ? 0 : 1);
-            x.base = { ...x.base, level: Math.max(0, Math.min(6, base - (on ? 1 : 0))) };
-          });
-        }))),
+    feature({
+      tint: stage?.tint,
+      kicker: stage ? stage.level : "Custom",
+      title: stage ? stage.name : "Strictness",
+      blurb: stage ? stage.text : "Strictness set by hand.",
+      art: glyph(stage?.glyph ?? STAGES[3].glyph, 150),
+      extra: h("div", { class: "feature-controls" },
+        h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Strictness" }),
+          seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
+        h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Game mode" }),
+          seg([["trade", "Trade league"], ["ssf", "Solo Self-Found (shows a bit more)"]], prefs.ssf ? "ssf" : "trade", (v) => {
+            const on = v === "ssf";
+            if (on === !!prefs.ssf) return;
+            setPref("ssf", on || undefined, (x) => {
+              const base = stage ? stage.strict : x.base.level + (on ? 0 : 1);
+              x.base = { ...x.base, level: Math.max(0, Math.min(6, base - (on ? 1 : 0))) };
+            });
+          }))),
+    }),
+    medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
 
     anchor("pre-style", sectionTitle("Filter style", "NeverSink's colour themes. Your own changes stay on top of the one you pick.")),
-    h("div", { class: "style-row", attrs: { role: "radiogroup", "aria-label": "Filter style" } }, ...styles.map((st) => {
+    (() => {
+      const st = r.base.style;
       const samples = styleSamples.get(`${level}|${st}`) ?? [];
-      return h("button", { class: `style-pick${st === r.base.style ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(st === r.base.style) }, onclick: () => change((x) => { x.base = { ...x.base, style: st }; }) },
-        h("div", { class: "ground style-ground" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.62 }))),
-        h("span", { class: "style-name", text: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase() }),
-        h("span", { class: "style-text", text: STYLE_TEXT[st] ?? "NeverSink colour theme" }));
+      return feature({
+        kicker: "NeverSink's",
+        title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
+        blurb: STYLE_TEXT[st] ?? "NeverSink colour theme",
+        sub: "Pick one below. Your own looks stay on top of it.",
+        art: h("div", { class: "feature-labels" }, ...STYLE_SAMPLES.map(([, , text], i) => labelEl(text, { ...(samples[i] ?? {}), hide: false }, { scale: 0.95 }))),
+        rings: false,
+      });
+    })(),
+    medalRow("Filter style", styles.map((st) => {
+      const top = (styleSamples.get(`${level}|${st}`) ?? [])[2] ?? {}; // Regal Orb: the label that differs most between styles
+      return { name: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(), art: swatch(top), on: st === r.base.style, pick: () => change((x) => { x.base = { ...x.base, style: st }; }) };
     })),
 
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
@@ -286,6 +297,51 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
       check("Hide normal and magic weapons I don't use", hide, (on) => set(gear, on)),
       gear.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
     gear.length ? h("p", { class: "muted", text: `Rare ${gear.join(", ")} always show in endgame, with a gold border.` }) : null);
+}
+
+/**
+ * The class picker's look, for any choice: a featured panel (small line, big gold title, a line
+ * about it, a large emblem in rings) and a row of medallions under it.
+ */
+function feature(o: { kicker: string; title: string; blurb: string; sub?: string; art: Element; extra?: HTMLElement; tint?: string; rings?: boolean }): HTMLElement {
+  if (o.art instanceof SVGElement) o.art.classList.add("cls-feature-glyph");
+  const el = h("div", { class: "cls-feature" },
+    h("div", { class: "cls-feature-text" },
+      h("span", { class: "cls-the", text: o.kicker }),
+      h("h3", { class: "cls-name", text: o.title }),
+      h("p", { class: "cls-blurb", text: o.blurb }),
+      o.sub ? h("p", { class: "cls-weapons", text: o.sub }) : null,
+      o.extra ?? null),
+    h("div", { class: `cls-feature-art${o.rings === false ? " no-rings" : ""}`, attrs: { "aria-hidden": "true" } }, o.rings === false ? null : h("span", { class: "cls-rings" }), o.art as HTMLElement));
+  if (o.tint) el.style.setProperty("--feature-tint", o.tint);
+  return el;
+}
+
+function medalRow(label: string, items: { name: string; sub?: string; art: Element; on: boolean; pick: () => void }[]): HTMLElement {
+  return h("div", { class: "medals", attrs: { role: "radiogroup", "aria-label": label } },
+    ...items.map((it) => {
+      if (it.art instanceof SVGElement) it.art.classList.add("medal-glyph");
+      return h("div", { class: "medal-cell" },
+        h("button", { class: `medal medal-lg${it.on ? " on" : ""}`, title: it.name, attrs: { role: "radio", "aria-checked": String(it.on), "aria-label": it.name }, onclick: it.pick }, it.art as HTMLElement),
+        h("span", { class: `medal-name${it.on ? " on" : ""}`, text: it.name }),
+        it.sub ? h("span", { class: "medal-sub", text: it.sub }) : null);
+    }));
+}
+
+/** A style's top-tier colours as a small round swatch (background, border and text colour). */
+function swatch(s: Style): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg";
+  const c = (v: RGBA | null | undefined, d: string) => (v ? `rgba(${v[0]},${v[1]},${v[2]},${(v[3] ?? 255) / 255})` : d);
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 40 40");
+  svg.setAttribute("width", "44");
+  svg.setAttribute("height", "44");
+  const r = document.createElementNS(NS, "rect");
+  Object.entries({ x: "6", y: "12", width: "28", height: "16", rx: "2", fill: c(s.bg, "#000"), stroke: c(s.border, "#555"), "stroke-width": "2" }).forEach(([k, v]) => r.setAttribute(k, v));
+  const t = document.createElementNS(NS, "rect");
+  Object.entries({ x: "11", y: "18.5", width: "18", height: "3", rx: "1.5", fill: c(s.text, "#c8c8c8") }).forEach(([k, v]) => t.setAttribute(k, v));
+  svg.append(r, t);
+  return svg;
 }
 
 /** One round medallion with a class symbol. */

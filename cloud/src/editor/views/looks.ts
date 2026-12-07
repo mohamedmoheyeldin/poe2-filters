@@ -8,6 +8,7 @@ import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
 import { showRuleOf } from "./output";
 import { icon } from "../icons";
+import { groupIcon } from "../group-icons";
 
 const SOUNDS = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
@@ -148,7 +149,8 @@ export function renderLooks(root: HTMLElement): void {
     ...groups.map((g) =>
       h("section", { class: "rule-group" },
         h("div", { class: "group-head" },
-          h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` })),
+          h("div", { class: "group-title" }, h("span", { class: "group-medal" }, groupIcon(`${niceType(g)} ${g.type} ${g.section}`)),
+            h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` }))),
           changedIn(g)
             ? h("button", { class: "reset-group", text: "Reset", title: `Put every rule of ${niceType(g)} back to NeverSink's look`, onclick: () => change((r) => { for (const t of g.tiers) delete r.styles?.[`${g.type}|${t.tier}`]; }) })
             : null),

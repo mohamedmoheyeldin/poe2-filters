@@ -104,6 +104,7 @@ export default function FilterPage() {
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {f.kind === "skin" && <Badge color="purple">Skin</Badge>}
+                  {f.kind === "module" && <Badge color="purple">Module</Badge>}
                   {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
                   {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
                   <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
@@ -114,7 +115,7 @@ export default function FilterPage() {
               <div className="flex flex-col gap-3 lg:items-end">
                 <div className="flex flex-wrap gap-2">
                   <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`}>Download</Button>
-                  <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>Fork and customize</Button>
+                  <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : "Fork and customize"}</Button>
                 </div>
                 <p className="text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
               </div>

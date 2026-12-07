@@ -131,6 +131,20 @@ describe("publisher keys", () => {
     expect(n!.n).toBe(1); // the same person's second report isn't counted twice
   });
 
+  it("publishes a module: only its parts are kept, and it's listed under modules", async () => {
+    const w = await ready();
+    const a = (await j(await make(w, "Ziggy"))).key;
+    const body = { kind: "module", fields: { ...fields, name: "Loud currency" }, recipe: { ...recipe, global: { noBeams: true }, prefs: { cls: "Ranger" }, top: "Show" } };
+    const m = (await j(await request(w, "/api/publish", as(a, { method: "POST", body: JSON.stringify(body) })))).manifest;
+    const d = await j(await request(w, `/api/filters/${m.id}`));
+    expect(d.kind).toBe("module");
+    expect(d.recipe).toMatchObject({ tiers: recipe.tiers, global: { noBeams: true } });
+    expect(d.recipe.prefs).toBeUndefined();
+    expect(d.recipe.top).toBeUndefined();
+    expect((await j(await request(w, "/api/filters?kind=module"))).items.map((x: any) => x.id)).toEqual([m.id]);
+    expect((await j(await request(w, "/api/filters"))).items).toHaveLength(0); // not among whole filters
+  });
+
   it("admin hides and shows a filter", async () => {
     const w = await ready();
     const a = (await j(await make(w, "Ziggy"))).key;

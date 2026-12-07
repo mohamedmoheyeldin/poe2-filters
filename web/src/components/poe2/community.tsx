@@ -155,6 +155,7 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
         <p className="line-clamp-2 text-sm text-secondary">{f.description}</p>
         <div className="flex flex-wrap gap-1.5">
           {f.kind === "skin" && <Badge size="sm" color="purple">Skin</Badge>}
+          {f.kind === "module" && <Badge size="sm" color="purple">Module</Badge>}
           {(f.ascendancies.length ? f.ascendancies : f.classes).slice(0, 2).map((c) => <Badge key={c} size="sm" color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
           {f.purpose.slice(0, 2).map((p) => <Badge key={p} size="sm" color="gray">{PURPOSES[p] ?? p}</Badge>)}
           <Badge size="sm" color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>

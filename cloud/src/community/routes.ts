@@ -78,7 +78,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     const p = url.searchParams;
     const where = ["f.status = 'live'"];
     const args: unknown[] = [];
-    const kind = p.get("kind") === "skin" ? "skin" : p.get("kind") === "all" ? null : "filter";
+    const k = p.get("kind");
+    const kind = k === "skin" || k === "module" ? k : k === "all" ? null : "filter";
     if (kind) { where.push("f.kind = ?"); args.push(kind); }
     const cls = p.get("class");
     if (cls && CLASS_NAMES.includes(cls)) { where.push("(f.classes LIKE ? OR f.classes LIKE '%,Any,%')"); args.push(`%,${cls},%`); }

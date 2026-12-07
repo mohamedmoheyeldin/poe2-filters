@@ -24,7 +24,8 @@ export const MAX_PUBLISHES_PER_DAY = 30;
 
 export interface PublishInput {
   filterId?: string; // set to publish a new version of your filter
-  kind?: "filter" | "skin";
+  /** filter: a whole filter. skin: only looks. module: a reusable set of changes others add to their filter. */
+  kind?: "filter" | "skin" | "module";
   fields: PublishFields;
   recipe?: Recipe; // editor filters
   text?: string; // uploaded .filter (when there's no recipe)
@@ -84,7 +85,7 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   const fieldProblems = checkFields(input.fields ?? {});
   if (fieldProblems.length) return fail(400, "fields", "Some details are missing", { fields: fieldProblems });
   const f = input.fields;
-  const kind = input.kind === "skin" ? "skin" : "filter";
+  const kind = input.kind === "skin" || input.kind === "module" ? input.kind : "filter";
   const now = nowSec(deps);
 
   const owner = await env.DB.prepare("SELECT account_name FROM users WHERE account_uuid = ?").bind(ownerUuid).first<{ account_name: string }>();
@@ -115,7 +116,10 @@ export async function publish(env: Env, deps: Deps, ownerUuid: string, input: Pu
   if (input.recipe) {
     const p = recipeProblem(input.recipe);
     if (p) return fail(400, "bad_recipe", p);
-    recipe = kind === "skin" ? { v: 1, base: input.recipe.base, styles: input.recipe.styles, fontShift: input.recipe.fontShift } : input.recipe;
+    const ir = input.recipe;
+    recipe = kind === "skin" ? { v: 1, base: ir.base, styles: ir.styles, fontShift: ir.fontShift }
+      : kind === "module" ? { v: 1, base: ir.base, tiers: ir.tiers, styles: ir.styles, mods: ir.mods, rules: ir.rules, global: ir.global }
+      : ir;
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");

@@ -30,9 +30,12 @@ interface Draft {
   publishedId?: string;
 }
 const LS = "poe2f.editor.current";
+/** /publish?module=1: a module from the editor's Advanced tab instead of the whole filter. */
+const MODULE_LS = "poe2f.publish.module";
+const isModule = typeof location !== "undefined" && new URLSearchParams(location.search).get("module") === "1";
 const readDraft = (): Draft | null => {
   try {
-    return JSON.parse(localStorage.getItem(LS) || "null");
+    return JSON.parse(localStorage.getItem(isModule ? MODULE_LS : LS) || "null");
   } catch {
     return null;
   }
@@ -92,9 +95,9 @@ export default function Publish() {
     try {
       const r = await api<{ manifest: { id: string } }>("/api/publish", {
         method: "POST",
-        body: { filterId: draft.publishedId, kind: skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear, turnstile: token },
+        body: { filterId: draft.publishedId, kind: isModule ? "module" : skin ? "skin" : "filter", fields: f, recipe, forkOf: draft.forkOf, confirmNear, turnstile: token },
       });
-      localStorage.setItem(LS, JSON.stringify({ ...draft, publishedId: r.manifest.id }));
+      localStorage.setItem(isModule ? MODULE_LS : LS, JSON.stringify({ ...draft, publishedId: r.manifest.id }));
       location.href = `/f/${r.manifest.id}`;
     } catch (e) {
       const err = e as ApiError;
@@ -120,7 +123,7 @@ export default function Publish() {
     <SiteShell>
       <div className="flex w-full flex-col gap-8 px-4 py-8 md:px-8">
         <PageHeader
-          title={draft.publishedId ? "Publish a new version" : "Publish your filter"}
+          title={isModule ? (draft.publishedId ? "Publish a new version of your module" : "Publish your module") : draft.publishedId ? "Publish a new version" : "Publish your filter"}
           lead="Everyone can see, rate and download published filters. Only filters that really change something are listed; the originals are already here."
           actions={<Button color="secondary" href="/editor">Back to the editor</Button>}
         />
@@ -166,7 +169,8 @@ export default function Publish() {
             <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion")} />
           </div>
           {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={2} />}
-          <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />
+          {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colours, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}
+          {isModule && <p className="text-sm text-tertiary">A module is a set of changes other players add on top of their own filter: tier moves, looks, mod lists, custom rules and global edits.</p>}
         </section>
 
         <section className="flex flex-col gap-3">

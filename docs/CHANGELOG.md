@@ -2,6 +2,12 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07 (pickers and shared modules)
+- **"Where are you in the game?" and "Filter style" look like the class picker:** the chosen stage or style large in gold, with what it does, and a row of medallions to pick from. Strictness and game mode sit right in the stage panel.
+- **Share your modules:** publish a module from the Advanced tab (with your publisher profile). Other players add it to their filter from Advanced › Community modules, or with "Add to my filter" on its page.
+- Each rule group on the Rules tab has its own small icon.
+- Tiered label styles are lined up neatly.
+
 ## 2026-12-07 (editor, everything in one place)
 - **Rules tab** now groups NeverSink's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
 - **Click any drop in the Preview** to edit the rule that shows it: show or hide, colours, size, beam, map icon, sound.

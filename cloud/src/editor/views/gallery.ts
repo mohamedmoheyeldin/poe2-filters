@@ -2,14 +2,14 @@
  * Galleries inside the editor (Filter selector → Skin Gallery / Filter Gallery): community filters
  * and skins from /api/filters. Use one, follow one, or publish yours (the /publish page).
  */
-import type { Recipe } from "../../filter/recipe";
+import { mergeModule, type Recipe } from "../../filter/recipe";
 import { ago, clear, h, modal, toast } from "../dom";
 import { api, change, followed, newId, S, setFollowed, snapshot } from "../state";
 import { openDoc } from "./start";
 
 interface Card {
   id: string;
-  kind: "filter" | "skin";
+  kind: "filter" | "skin" | "module";
   name: string;
   description: string;
   author: string;
@@ -60,6 +60,12 @@ export async function useShared(id: string, follow: boolean): Promise<void> {
     return;
   }
   if (follow) setFollowed([{ id: s.id, name: s.name, kind: s.kind, version: s.version }, ...followed().filter((f) => f.id !== s.id)]);
+  if (s.kind === "module") {
+    const { v: _v, base: _b, ...parts } = s.recipe;
+    change((r) => mergeModule(r, parts));
+    toast(`Module “${s.name}” added to your filter`);
+    return;
+  }
   if (s.kind === "skin") {
     change((r) => { r.styles = { ...(r.styles ?? {}), ...(s.recipe!.styles ?? {}) }; });
     if (follow) S.doc.follows = { id: s.id, version: s.version, name: s.name };
