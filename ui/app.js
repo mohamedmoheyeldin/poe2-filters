@@ -748,7 +748,9 @@ for (const a of document.querySelectorAll("a[data-link]")) {
 
 // ---------- Filters from poe2filters.com ----------
 
-const site = { q: "", source: "", page: 0, items: [], more: false, loading: false };
+// The site's own filters and the players' ones are paged apart, so "All" shows the start of each
+// group (with NeverSink's styles between them) instead of a long run of one kind.
+const site = { q: "", source: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
 const isChosen = (id) => sel.site.some((c) => c.id === id);
 const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
 
@@ -757,19 +759,24 @@ function siteMsg(id, text, cls = "") {
   $(id).className = `status ${cls}`;
 }
 
-async function loadSite(reset) {
+async function loadGroup(key) {
+  const g = site.groups[key];
+  const r = await invoke("site_browse", { q: site.q, source: key, sort: "top", page: g.page });
+  g.items = g.items.concat(r.items || []);
+  g.more = !!r.more;
+}
+
+/** Load the first page of each group shown (reset), or the next page of one group. */
+async function loadSite(reset, only) {
   if (site.loading) return;
   site.loading = true;
-  if (reset) { site.page = 0; site.items = []; }
-  if (site.source === "neversink") { site.more = false; siteMsg("site-status", ""); site.loading = false; renderSite(); return; }
-  siteMsg("site-status", reset ? "Loading filters from poe2filters.com…" : "");
+  const keys = only ? [only] : Object.keys(site.groups).filter((k) => !site.source || site.source === k);
+  if (reset) for (const g of Object.values(site.groups)) { g.page = 0; g.items = []; g.more = false; }
+  siteMsg("site-status", reset && keys.length ? "Loading filters from poe2filters.com…" : "");
   try {
-    const r = await invoke("site_browse", { q: site.q, source: site.source, sort: "top", page: site.page });
-    site.items = site.items.concat(r.items || []);
-    site.more = !!r.more;
+    await Promise.all(keys.map(loadGroup));
     siteMsg("site-status", "");
   } catch (e) {
-    site.more = false;
     siteMsg("site-status", String(e), "bad");
   } finally {
     site.loading = false;
@@ -883,18 +890,25 @@ function siteCard(f) {
 function renderSite() {
   const grid = $("site-grid");
   // The site's own filters first, then NeverSink's, then the ones players share.
-  const ours = site.items.filter((f) => f.source === "poe2filters");
-  const players = site.items.filter((f) => f.source !== "poe2filters");
+  const shown = (k) => !site.source || site.source === k;
+  const ours = shown("poe2filters") ? site.groups.poe2filters : { items: [], more: false };
+  const players = shown("community") ? site.groups.community : { items: [], more: false };
   const ns = neverSinkMatches();
-  const group = (title, items, make) => items.length ? [el("h3", "look-group", title), ...items.map(make)] : [];
+  const more = (key) => {
+    const b = el("button", "btn small look-more", "Show more");
+    b.type = "button";
+    b.addEventListener("click", () => { if (site.loading) return; site.groups[key].page += 1; loadSite(false, key); });
+    return b;
+  };
+  const group = (title, g, make, key) => g.items.length
+    ? [el("h3", "look-group", title), ...g.items.map(make), ...(g.more ? [more(key)] : [])] : [];
   grid.replaceChildren(
-    ...group("Made by poe2filters.com", ours, siteCard),
-    ...group("NeverSink's styles", ns, neverSinkCard),
-    ...group("Shared by players", players, siteCard));
-  if (!site.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
+    ...group("Made by poe2filters.com", ours, siteCard, "poe2filters"),
+    ...group("NeverSink's styles", { items: ns }, neverSinkCard),
+    ...group("Shared by players", players, siteCard, "community"));
+  if (!ours.items.length && !players.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
     grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
   }
-  $("site-more").hidden = !site.more;
 }
 
 function renderSiteChosen() {
@@ -931,7 +945,6 @@ function setupSite() {
       loadSite(true);
     });
   }
-  $("site-more").addEventListener("click", () => { site.page += 1; loadSite(false); });
   const addOwn = async () => {
     const text = $("own-input").value.trim();
     if (!text) return;

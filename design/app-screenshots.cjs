@@ -34,7 +34,7 @@ const site = { items: [
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(([view, site]) => {
     const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null };
-    window.__TAURI__ = { core: { invoke: async (c) => { if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
+    window.__TAURI__ = { core: { invoke: async (c, a) => { if (c === "site_browse") return { items: site.items.filter((f) => f.source === a.source), more: a.source === "poe2filters" }; if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
   }, [view, site]);
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + path.join(__dirname, '..', 'ui', 'index.html'));

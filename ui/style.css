@@ -419,3 +419,4 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .look-row .pick.on { color: var(--p2-brand-text); border-color: var(--p2-brand); background: rgba(201, 160, 88, .12); }
 @media (max-width: 520px) { .look-swatch { width: 96px; } }
 #site-grid > .look-row, #site-grid > .look-group, #site-grid > .site-empty { flex: none; width: auto; max-width: none; }
+#site-grid > .look-more { align-self: center; flex: none; margin: 2px 0 6px; }
