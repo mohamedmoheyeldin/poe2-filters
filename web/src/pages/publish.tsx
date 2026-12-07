@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
-import { isPriceSheet, type PriceSheet } from "@filter/prices";
+import { freshSheet, isPriceSheet, type PriceSheet } from "@filter/prices";
 import { summaryFromRecipe } from "@filter/summary";
 import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
@@ -98,7 +98,7 @@ function PublishOwn() {
         .catch(() => setBase(null));
       fetch("/api/prices", { credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((p) => setPrices(isPriceSheet(p) ? p : null))
+        .then((p) => setPrices(isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null))
         .catch(() => setPrices(null));
       if (draft.publishedId) {
         fetch(`/api/filters/${encodeURIComponent(draft.publishedId)}`, { credentials: "same-origin" })

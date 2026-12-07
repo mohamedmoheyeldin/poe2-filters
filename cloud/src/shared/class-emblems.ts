@@ -13,6 +13,9 @@ export const CLASS_GLYPH: Record<string, string> = {
   Witch: "M50 16 L58 40 L50 84 L42 40 Z M36 30 Q50 20 64 30 M44 52 H56",
   Sorceress: "M50 14 V86 M38 26 L50 14 L62 26 M36 48 Q50 34 64 48 M42 66 H58",
   Druid: "M50 18 Q76 40 50 82 Q24 40 50 18 M50 28 V74 M50 44 L40 36 M50 56 L60 48",
+  // PoE2 1.0 (shown once LAUNCH_1_0 is on): crossed rapier and parrying blade; a hooded dagger.
+  Duelist: "M26 76 L70 24 M64 22 L74 22 L74 32 M34 60 L42 68 M74 76 L44 46 M70 66 L78 74",
+  Shadow: "M50 14 L58 34 L54 66 H46 L42 34 Z M38 66 H62 M50 66 V82 M30 40 Q50 22 70 40",
 };
 
 export const CLASS_BLURB: Record<string, string> = {
@@ -25,4 +28,6 @@ export const CLASS_BLURB: Record<string, string> = {
   Witch: "Wands, sceptres and foci: minions, curses and chaos.",
   Sorceress: "Staves, wands and foci: raw elemental spells.",
   Druid: "Talismans and staves: shapeshifting and the wild.",
+  Duelist: "Swords and shields: fast blades, parries and duels.",
+  Shadow: "Daggers and traps: stealth, ambushes and quick kills.",
 };

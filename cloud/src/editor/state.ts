@@ -3,7 +3,7 @@ import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
-import { isPriceSheet, type PriceSheet } from "../filter/prices";
+import { isPriceSheet, MAX_AGE, type PriceSheet } from "../filter/prices";
 
 export interface CatalogFilter {
   key: string;
@@ -134,7 +134,8 @@ export async function loadBase(level: number, style: string): Promise<void> {
     pricesTried = true;
     const res = await fetchRetry("/api/prices", { credentials: "same-origin" }).catch(() => null);
     const p = res?.ok ? await res.json().catch(() => null) : null;
-    S.prices = isPriceSheet(p) ? p : null;
+    // Prices older than MAX_AGE aren't used: NeverSink's tiers are kept instead of wrong ones.
+    S.prices = isPriceSheet(p) && Date.now() / 1000 - p.at <= MAX_AGE ? p : null;
   }
   refreshLookedBase();
 }

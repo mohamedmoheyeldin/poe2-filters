@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { SearchLg } from "@untitledui/icons";
-import { MIN_VOLUME, THRESHOLDS, type PriceSheet } from "@filter/prices";
+import { MIN_VOLUME, STALE_AFTER, THRESHOLDS, updatedAgo, type PriceSheet } from "@filter/prices";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { Button } from "@/components/base/buttons/button";
@@ -95,11 +95,14 @@ export default function Prices() {
       <PageHeader
         kicker="Updated every hour"
         title="PoE2 prices today"
-        lead="What currency, runes, essences, omens and fragments trade for right now, in Divine Orbs and Exalted Orbs. Our filters sort these items into tiers by the same prices, every day."
+        lead="What currency, runes, essences, omens, fragments, gems and uniques trade for right now, in Divine Orbs and Exalted Orbs. Our filters sort these items into tiers by the same prices, every day."
         actions={<Button size="lg" color="secondary" href="">Prices from the price source</Button>}
       >
         {sheet && updated && (
-          <p className="text-sm text-tertiary">{sheet.league} league · updated {updated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · {rows.length} items</p>
+          <p className="text-sm text-tertiary">{sheet.league} league · {updatedAgo(sheet.at, Date.now() / 1000)} ({updated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}) · {rows.length} items</p>
+        )}
+        {sheet && Date.now() / 1000 - sheet.at > STALE_AFTER && (
+          <p className="text-sm text-warning-primary">the price source hasn't answered for a while, so these prices may be out of date. Our filters stop using prices older than a day and a half.</p>
         )}
       </PageHeader>
       {err && (
@@ -112,7 +115,12 @@ export default function Prices() {
           <Skeleton className="h-96" label="Loading today's prices" />
         </Section>
       )}
-      {sheet && (
+      {sheet && !rows.length && (
+        <Section label="New league">
+          <EmptyPanel title={`${sheet.league} has just started`}>Prices show here once enough has traded, usually within a few hours. Until then our filters use NeverSink's own currency tiers.</EmptyPanel>
+        </Section>
+      )}
+      {sheet && rows.length > 0 && (
         <>
           <Section title="Changed tier since yesterday" lead="These items now show differently in our filters, because their price crossed a tier line.">
             {moved.length ? (
@@ -157,7 +165,8 @@ export default function Prices() {
                           <tr key={r.name} className="border-t border-secondary">
                             <td className="py-2 pr-4 text-md text-primary">
                               {r.name}
-                              {r.vol < MIN_VOLUME && <span className="ml-2 text-xs text-quaternary">thinly traded</span>}
+                              {(r.low || (!r.n && r.vol < MIN_VOLUME)) && <span className="ml-2 text-xs text-quaternary">{r.n !== undefined ? "few listed" : "thinly traded"}</span>}
+                              {r.held && <span className="ml-2 text-xs text-quaternary">last good price</span>}
                             </td>
                             <td className="py-2 pr-4 whitespace-nowrap text-md text-secondary">{money(r.div, exDiv)}</td>
                             <td className="py-2 pr-4 whitespace-nowrap"><Change now={r.div} then={r.prev} /></td>

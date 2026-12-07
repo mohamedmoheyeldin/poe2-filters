@@ -11,7 +11,7 @@ import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
 import { customizedLine } from "../filter/header";
 import { latestPrices } from "../prices/ninja";
-import type { PriceSheet } from "../filter/prices";
+import { freshSheet, type PriceSheet } from "../filter/prices";
 import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
@@ -227,7 +227,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");
-    prices = await latestPrices(env);
+    prices = freshSheet(await latestPrices(env), nowSec(deps));
     text = applyRecipe(bt, recipe, f.name, { prices }).text;
   } else if (typeof input.text === "string") {
     text = input.text.replace(/\r\n?/g, "\n");
@@ -411,7 +411,8 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its NeverSink base filter is no longer available. Pick another strictness or style.", id).run();
     return "attention: base gone";
   }
-  const prices = await latestPrices(env);
+  // Prices older than a day and a half aren't trusted: NeverSink's tiers are kept instead.
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")

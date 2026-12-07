@@ -9,7 +9,7 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { exaltInDivine, PRICE_KINDS, sheetFor, PRICE_SUGGESTIONS, priceRuleCounts, pricesLabel, type PriceKind, type PriceRule } from "../../filter/prices";
+import { exaltInDivine, PRICE_KINDS, sheetFor, PRICE_SUGGESTIONS, priceRuleCounts, pricesFreshness, type PriceKind, type PriceRule } from "../../filter/prices";
 import { HIDDEN } from "../../filter/recipe";
 import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
@@ -97,7 +97,7 @@ export function lookOptions(): HTMLElement {
     choice("League prices", !S.doc.recipe.economy || S.doc.recipe.economy === "live", () => change((r) => { delete r.economy; })),
     S.prices?.hardcore || S.doc.recipe.economy === "hardcore" ? choice("Hardcore prices", S.doc.recipe.economy === "hardcore", () => change((r) => { r.economy = "hardcore"; })) : null,
     choice("NeverSink's (best for SSF)", S.doc.recipe.economy === "neversink", () => change((r) => { r.economy = "neversink"; })),
-    h("span", { class: "muted", text: S.prices ? `Prices: the price source, ${pricesLabel(sheetFor(S.prices, S.doc.recipe.economy)!)}` : "Prices not loaded yet: NeverSink's tiers are used." }));
+    h("span", { class: "muted", text: S.prices ? `Prices: the price source, ${pricesFreshness(sheetFor(S.prices, S.doc.recipe.economy)!, Date.now() / 1000)}` : "Prices not loaded yet: NeverSink's tiers are used." }));
 }
 
 /** The current look, with a way to the full picker on the Presets page. */
@@ -146,7 +146,7 @@ function priceRulesPanel(): HTMLElement {
         onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); setPriceRule(kind, { [field]: v === "" ? undefined : Math.max(0, Number(v)) }); } }),
       h("span", { class: "muted", text: rules[kind]?.unit === "div" ? "div" : "ex" }));
   return h("div", { class: "panel price-rules" },
-    h("p", { class: "muted", text: `Prices from the price source (${pricesLabel(sheet)}), in Exalted or Divine Orbs. Items whose price isn't reliable (rarely traded) are left alone. Your own tier moves still win.` }),
+    h("p", { class: "muted", text: `Prices from the price source (${pricesFreshness(sheet, Date.now() / 1000)}), in Exalted or Divine Orbs. Items whose price isn't reliable (rarely traded) are left alone. Your own tier moves still win.` }),
     h("div", { class: "look-opts" },
       h("button", { class: "primary", text: `Use suggested for ${STRICT_WORDS[level] ?? "this strictness"}`, onclick: () => change((x) => { const s = PRICE_SUGGESTIONS[level] ?? {}; x.priceRules = Object.fromEntries(PRICE_KINDS.map((k) => [k.id, { ...s }])); }) }),
       h("button", { text: "Clear all", onclick: () => change((x) => { delete x.priceRules; }) })),

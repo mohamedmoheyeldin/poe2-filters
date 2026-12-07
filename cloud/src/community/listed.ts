@@ -12,7 +12,7 @@ import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
 import { latestCatalog } from "../github/release";
-import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, ENDGAME_LEVEL, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { TEMPLATES, type LookOptions } from "../filter/template";
 import { makeSlug, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
@@ -69,12 +69,13 @@ const levelName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level]];
 const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "colour-blind", "high-contrast", "monochrome", "large labels", "streaming", "light"].includes(t))];
 
 /** The look each class and ascendancy filter is drawn with (just a matching mood). */
-const CLASS_LOOK: Record<string, string> = { Warrior: "ember", Mercenary: "frost", Ranger: "verdant", Huntress: "bloodmoon", Monk: "arcane", Witch: "ember", Sorceress: "frost", Druid: "verdant" };
+const CLASS_LOOK: Record<string, string> = { Warrior: "ember", Mercenary: "frost", Ranger: "verdant", Huntress: "bloodmoon", Monk: "arcane", Witch: "ember", Sorceress: "frost", Druid: "verdant", Duelist: "bloodmoon", Shadow: "ashen" };
 const ASC_LOOK: Record<string, string> = {
   Titan: "verdant", Warbringer: "bloodmoon", "Smith of Kitava": "ember", Witchhunter: "frost", "Gemling Legionnaire": "arcane", Tactician: "ashen",
   Deadeye: "frost", Pathfinder: "verdant", Amazon: "verdant", Ritualist: "bloodmoon", Invoker: "frost", "Acolyte of Chayula": "arcane",
   Infernalist: "ember", "Blood Mage": "bloodmoon", Lich: "arcane", Stormweaver: "frost", Chronomancer: "arcane", "Disciple of Varashta": "ashen",
   Oracle: "arcane", Shaman: "verdant",
+  Knight: "frost", "Master-at-Arms": "ember", Assassin: "ashen", Infiltrator: "arcane",
 };
 
 /** What each strictness level is for. */
@@ -120,7 +121,7 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}campaign`,
       fields: {
         name: `${c} Campaign`,
-        description: `Levelling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level 65, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
+        description: `Levelling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level ${ENDGAME_LEVEL}, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
         purpose: ["leveling"], classes: [c], strictness: "regular", buildTags: lookTags(look),
       },
       recipe: recipeWith(1, { id: look }, (r) => { applyClassRule(r, c); r.prefs = { cls: c }; }),
@@ -129,7 +130,7 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}maps`,
       fields: {
         name: `${c} Mapping`,
-        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level 65, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
         purpose: ["mapping", "endgame"], classes: [c], strictness: "strict", buildTags: lookTags(look),
       },
       recipe: recipeWith(3, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
@@ -145,7 +146,7 @@ export function starters(): Starter[] {
         id: `flt_p2f${idPart(a)}endgame`,
         fields: {
           name: `${a} Endgame`,
-          description: `For a ${a} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level 65, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+          description: `For a ${a} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
           purpose: ["endgame", "farming"], classes: [c], ascendancies: [a], strictness: "very-strict", buildTags: lookTags(look),
         },
         recipe: recipeWith(4, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
@@ -169,10 +170,10 @@ export function starters(): Starter[] {
       id: "flt_p2fracing",
       fields: {
         name: "Campaign Racing",
-        description: "For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level 65, normal and magic weapons and armour are hidden, so only rares, uniques, currency and gems catch your eye.",
+        description: `For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level ${ENDGAME_LEVEL}, normal and magic weapons and armour are hidden, so only rares, uniques, currency and gems catch your eye.`,
         purpose: ["racing", "leveling"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("ashen"), "racing"],
       },
-      recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armour", "Hide", ["AreaLevel < 65", "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
+      recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armour", "Hide", [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
     },
     {
       id: "flt_p2fcrafting",
