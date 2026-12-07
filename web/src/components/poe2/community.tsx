@@ -1,6 +1,6 @@
 /** FilterCard, RatingStars, ReportButton, DiffView, TierListBoard: community pieces. */
 import { useState } from "react";
-import { Download01, Flag01, Star01 } from "@untitledui/icons";
+import { Download01, Eye, Flag01, Star01 } from "@untitledui/icons";
 import type { DiffLine } from "@shared/manifest";
 import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { Style } from "@filter/style";
@@ -9,7 +9,7 @@ import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
-import { templateById } from "@filter/template";
+import { NEVERSINK_LOOK, lookFor, templateById, type Group, type Rank } from "@filter/template";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
 import { PublisherName } from "./publisher";
@@ -189,12 +189,34 @@ const STYLE_LABEL: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark 
 const styleOf = (baseKey?: string) => /\|(\w+)$/.exec(baseKey ?? "")?.[1];
 const styleName = (s: string) => STYLE_LABEL[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
 
-export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: string; onDownload?: () => void }) {
+/** A few drops (top currency, a unique, a waystone, a gem) drawn in a look, so a card shows how the filter looks. */
+const SAMPLE: [string, Group, Rank][] = [["Divine Orb", "currency", "S"], ["Unique Belt", "unique", "A"], ["Waystone (Tier 15)", "map", "B"], ["Uncut Skill Gem", "gem", "C"]];
+type RGBA = [number, number, number, number];
+const NS = (text: RGBA, border: RGBA, bg: RGBA, size: number): Style => ({ text, border, bg, size });
+const NS_SAMPLE: Style[] = [
+  NS([255, 0, 0, 255], [255, 0, 0, 255], [255, 255, 255, 255], 45), NS([255, 255, 255, 255], [255, 255, 255, 255], [175, 96, 37, 255], 45),
+  NS([0, 0, 0, 255], [0, 0, 0, 255], [235, 235, 235, 255], 40), NS([27, 162, 155, 255], [27, 162, 155, 255], [8, 20, 20, 235], 38),
+];
+export function lookSample(look: string | null | undefined): { text: string; look: Style }[] {
+  if (!look) return [];
+  if (look === NEVERSINK_LOOK) return SAMPLE.map(([text], i) => ({ text, look: NS_SAMPLE[i] }));
+  const t = templateById(look);
+  return t ? SAMPLE.map(([text, g, r]) => ({ text, look: lookFor(t, g, r) })) : [];
+}
+
+/**
+ * skin: a look picked on the page to show (and download) every filter in, in place of its own.
+ * Filters uploaded as a plain file have no recipe (no look), so they always keep their own.
+ */
+export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }: { f: FilterCardData; href: string; onDownload?: () => void; onPreview?: () => void; skin?: string; previewing?: boolean }) {
+  const shown = f.look && skin ? skin : f.look;
+  const sample = f.preview?.length && !skin ? f.preview.slice(0, 4) : lookSample(shown);
+  const skinT = skin && f.look ? (skin === NEVERSINK_LOOK ? { name: "NeverSink's look" } : templateById(skin)) : null;
   return (
-    <article className="p2-plate p2-plate-link flex w-full flex-col overflow-hidden rounded-xl border bg-secondary">
-      {f.preview?.length ? (
-        <div className="flex min-h-20 flex-wrap items-center justify-center gap-2 bg-[#1b1d22] px-3 py-4" aria-hidden>
-          {f.preview.slice(0, 4).map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.65} />)}
+    <article className={cx("p2-plate p2-plate-link flex w-full flex-col overflow-hidden rounded-xl border bg-secondary", previewing && "ring-2 ring-brand")}>
+      {sample.length ? (
+        <div className="lp2-sample flex min-h-20 flex-wrap items-center justify-center gap-2 px-3 py-4" aria-hidden>
+          {sample.map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.8} />)}
         </div>
       ) : null}
       <div className="flex flex-1 flex-col gap-3 p-5">
@@ -211,7 +233,8 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
             ? f.ascendancies.slice(0, 2).map((a) => <TagLink key={a} q={{ ascendancy: a }} color="brand" title={`Filters for ${a}`}>{a}</TagLink>)
             : f.classes.slice(0, 2).map((c) => <TagLink key={c} q={{ class: c }} color="brand" title={c === "Any" ? "Filters for every class" : `Filters for ${c}`}>{c === "Any" ? "All classes" : c}</TagLink>)}
           {f.purpose.slice(0, 2).map((p) => <TagLink key={p} q={{ purpose: p }} title={`Filters for ${PURPOSES[p] ?? p}`}>{PURPOSES[p] ?? p}</TagLink>)}
-          {f.look && f.look !== "neversink" && templateById(f.look) && (
+          {skinT && <Badge size="sm" color="brand">{`In ${skinT.name}`}</Badge>}
+          {!skinT && f.look && f.look !== "neversink" && templateById(f.look) && (
             <TagLink q={{ look: f.look }} title="Every filter in this look">
               <span className="inline-flex items-center gap-1">
                 <span className="inline-flex overflow-hidden rounded-sm" aria-hidden>{templateById(f.look)!.swatch.slice(0, 3).map((c, i) => <i key={i} className="block size-2.5" style={{ background: c }} />)}</span>
@@ -230,7 +253,12 @@ export function FilterCard({ f, href, onDownload }: { f: FilterCardData; href: s
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />
           <span className="inline-flex items-center gap-1 text-xs text-tertiary tabular-nums"><Download01 className="size-3.5" aria-hidden />{f.downloads.toLocaleString()}</span>
         </div>
-        {onDownload && <Button size="sm" color="secondary" iconLeading={Download01} onClick={onDownload}>Download</Button>}
+        {(onDownload || onPreview) && (
+          <div className="flex gap-2">
+            {onPreview && <Button size="sm" color={previewing ? "primary" : "secondary"} iconLeading={Eye} onClick={onPreview} aria-pressed={!!previewing} className="flex-1">{previewing ? "In the preview" : "Preview"}</Button>}
+            {onDownload && <Button size="sm" color="secondary" iconLeading={Download01} onClick={onDownload} className="flex-1">{skinT ? "Download in this look" : "Download"}</Button>}
+          </div>
+        )}
       </div>
     </article>
   );

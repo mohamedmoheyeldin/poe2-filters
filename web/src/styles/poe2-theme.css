@@ -428,3 +428,16 @@
 .sp-active:focus-visible { outline: 2px solid var(--p2-focus); outline-offset: 1px; }
 .sp-active-clear { border-color: var(--p2-line-strong); background: transparent; color: var(--p2-text-3); }
 @media (max-width: 639px) { .sp-row { grid-template-columns: 1fr; } .sp-label { min-height: 0; padding: 4px 0; background: none; border: 0; } .sp-rows { padding-left: 0; } .sp-foot .sp-picker { width: 100%; } }
+
+/* /filters preview: the status plate above the scene, and the look samples on cards. */
+.fp-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--p2-space-4); padding: 1rem 1.25rem;
+  border: 1px solid var(--p2-panel-border); border-radius: var(--p2-radius-panel);
+  background: linear-gradient(180deg, rgba(181, 139, 70, .08), transparent 70%), var(--p2-surface); }
+.fp-kicker { font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: .14em; text-transform: uppercase; color: var(--p2-brand-text); }
+.fp-facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin-top: .5rem; font-size: var(--p2-fs-hint); }
+.fp-facts > div { display: contents; }
+.fp-facts dt { color: var(--p2-text-3); }
+.fp-facts dd { color: var(--p2-text); }
+.fp-ok { margin-top: .5rem; font-size: var(--p2-fs-hint); color: var(--p2-success-text); }
+.fp-ok::before { content: "● "; }
+.lp2-sample { background: radial-gradient(ellipse at 50% 60%, rgba(60, 52, 42, .9), rgba(14, 12, 10, .95)); border-bottom: 1px solid rgba(181, 139, 70, .2); }
