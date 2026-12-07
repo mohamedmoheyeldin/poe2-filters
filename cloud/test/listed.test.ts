@@ -4,7 +4,7 @@ import { neverSinkId, starters, syncListed } from "../src/community/listed";
 import { latestCatalog } from "../src/github/release";
 import { isRebase } from "../src/types";
 import { MINI } from "./fixtures/mini-filter";
-import { release, request, world } from "./helpers";
+import { ORIGIN, release, request, world } from "./helpers";
 
 const j = async (r: Response) => (await r.json()) as any;
 
@@ -32,6 +32,9 @@ describe("filters the site lists itself", () => {
     expect(d.versions[0].version).toBe("0.10.4");
     const dl = await request(w, `/download/filter/${id}`);
     expect(dl.status).toBe(200);
+    // Players can rate NeverSink's filters too (longer ids than published ones).
+    const rated = await request(w, `/api/filters/${id}/rate`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ stars: 5 }) });
+    expect(rated.status).toBe(200);
     // Idempotent: a second run on the same release changes nothing.
     expect(await syncListed(w.env, w.deps)).toBe(0);
     // NeverSink's filters don't crowd the community top lists.

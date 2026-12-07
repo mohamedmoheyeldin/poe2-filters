@@ -104,7 +104,7 @@ export const betaCookie = (pass: string) =>
 export function gatePage(wrong = false, status = 401, next: string | null = null): Response {
   const body =
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<meta name="robots" content="noindex"><title>Private beta</title><link rel="stylesheet" href="/site.css"></head>` +
+    `<meta name="robots" content="noindex"><title>Private beta</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/site.css"></head>` +
     `<body><main class="narrow"><h1>Private beta</h1>` +
     `<p>This site is open to testers only for now. Local filter updates in the desktop app work for everyone.</p>` +
     `<form method="post" action="/beta" class="beta-form">` +

@@ -21,7 +21,7 @@ function page(title: string, message: string, status = 200): Response {
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-      `<title>${esc(title)}</title><link rel="stylesheet" href="/site.css"></head><body><main class="narrow">` +
+      `<title>${esc(title)}</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/site.css"></head><body><main class="narrow">` +
       `<h1>${esc(title)}</h1><p>${esc(message)}</p><p><a class="btn" href="/">Back to the start page</a></p></main></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );

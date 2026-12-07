@@ -145,7 +145,7 @@ export function Panel({ title, children, className, tone, role, label }: {
   role?: string;
   label?: string;
 }) {
-  const border = tone === "brand" ? "border-brand" : tone === "error" ? "border-error" : tone === "warning" ? "border-warning" : "border-secondary";
+  const border = tone === "brand" ? "border-brand" : tone === "error" ? "border-error" : tone === "warning" ? "border-[var(--p2-warning)]" : "border-secondary";
   return (
     <div role={role} aria-label={label} className={cx("flex flex-col gap-3 rounded-xl border bg-secondary p-5", border, className)}>
       {title && <h3 className="font-display text-lg text-primary">{title}</h3>}

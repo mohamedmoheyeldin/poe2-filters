@@ -5,13 +5,14 @@
 @font-face { font-family: "Alegreya SC"; src: url(/fonts/alegreya-sc.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 
 .ed {
-  --sc: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --display: "Cinzel", Georgia, "Times New Roman", serif;
-  --label: "Alegreya SC", Georgia, serif;
-  --gold-t: #dab773; --gold-l: #e8cf9a; --brown: #5c4322; --edge: #2a2622; --row: #1c1916;
-  --bg: #110f0d; --surface: #1c1916; --raised: #2a2622; --line: #2a2622; --line-strong: #403a33;
-  --text: #f4eee3; --text-2: #beb29e; --text-3: #a09481; --brand: #b58b46; --brand-solid: #987136;
-  font: 15px/1.5 var(--sc); color: var(--text-2); background: var(--bg); padding-bottom: 70px; margin: 0;
+  /* Every value below comes from the site's design tokens (/tokens.css, loaded first). */
+  --sc: var(--p2-font-body);
+  --display: var(--p2-font-display);
+  --label: var(--p2-font-label);
+  --gold-t: var(--p2-brand-300); --gold-l: var(--p2-brand-200); --brown: var(--p2-brand-800); --edge: var(--p2-line); --row: var(--p2-surface);
+  --bg: var(--p2-bg); --surface: var(--p2-surface); --raised: var(--p2-raised); --line: var(--p2-line); --line-strong: var(--p2-line-strong);
+  --text: var(--p2-text); --text-2: var(--p2-text-2); --text-3: var(--p2-text-3); --brand: var(--p2-brand); --brand-solid: var(--p2-brand-solid);
+  font: var(--p2-fs-body)/var(--p2-lh-body) var(--sc); color: var(--text-2); background: var(--bg); padding-bottom: 70px; margin: 0;
 }
 .ed .ed-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -543,7 +544,8 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 /* 18px for content (main area, page title, dialogs); toolbars, the output panel and the footer
    keep their small UI text so it matches the controls next to it. */
 .ed .ed-main p, .ed .ed-main li, .ed .ed-title p, .ed .modal p { font-size: 18px; }
-.ed .ed-dock p, .ed .ed-dock span, .ed .ed-dock label, .ed .ed-foot p, .ed .ed-foot a { font-size: 15px; }
+.ed .ed-dock p, .ed .ed-dock span, .ed .ed-dock label { font-size: var(--p2-fs-ui); }
+.ed .ed-foot p, .ed .ed-foot a { font-size: var(--p2-fs-hint); }
 .ed .muted { font-size: inherit; }
 .ed h1, .ed h2, .ed h3, .ed h4 { font-family: var(--display); font-weight: 500; letter-spacing: .02em; color: var(--text); }
 .ed .ed-title h1 { font-size: 36px; }
@@ -721,3 +723,65 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .settings .wide-input { max-width: 640px; }
 /* The first heading of a tab never gets the divider (even with hidden lists before it). */
 .ed .ed-main > * > .sec-title:first-of-type { border-top: 0; margin-top: 4px; padding-top: 0; }
+
+/* ===== Design tokens (/tokens.css): the editor's controls look and size exactly like the React
+   pages' (Untitled UI buttons, inputs, boxes, headings). Keep this block last. ===== */
+.ed button, .ed .btn {
+  font: var(--p2-fw-button) var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-body); letter-spacing: 0;
+  min-height: var(--p2-control-h); padding: 0 var(--p2-control-px); border-radius: var(--p2-radius-control);
+  color: var(--p2-text-2); background: var(--p2-bg); border: var(--p2-border) solid var(--p2-line-strong);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--p2-space-2);
+  transition: background-color var(--p2-duration) var(--p2-ease), border-color var(--p2-duration) var(--p2-ease), color var(--p2-duration) var(--p2-ease);
+}
+.ed button:hover, .ed .btn:hover { color: var(--p2-text); background: var(--p2-surface); border-color: var(--p2-line-strong); }
+.ed button.primary, .ed .btn.primary { color: var(--p2-on-brand); background: var(--p2-brand-solid); border-color: transparent; font-size: var(--p2-fs-ui); padding: 0 var(--p2-space-4); }
+.ed button.primary:hover, .ed .btn.primary:hover { background: var(--p2-brand-solid-hover); color: var(--p2-on-brand); }
+.ed button.blue { color: var(--p2-on-brand); background: var(--p2-brand-solid); border-color: transparent; }
+.ed button.blue:hover { background: var(--p2-brand-solid-hover); }
+.ed button.danger { color: var(--p2-error-text); background: var(--p2-bg); border-color: var(--p2-error); }
+.ed button.link, .ed .link { min-height: 0; padding: 0; border: 0; background: none; color: var(--p2-brand-text); font-weight: var(--p2-fw-button); }
+.ed button:focus-visible, .ed a:focus-visible, .ed input:focus-visible, .ed select:focus-visible, .ed textarea:focus-visible { outline: 2px solid var(--p2-focus); outline-offset: 2px; }
+.ed input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), .ed select {
+  font: var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-body); min-height: var(--p2-control-h); padding: 0 var(--p2-space-3);
+  color: var(--p2-text); background: var(--p2-bg); border: var(--p2-border) solid var(--p2-line-strong); border-radius: var(--p2-radius-control);
+}
+.ed textarea { border-radius: var(--p2-radius-control); border-color: var(--p2-line-strong); background: var(--p2-bg); color: var(--p2-text); font: var(--p2-fs-code)/1.5 var(--p2-font-mono); }
+.ed .chk { color: var(--p2-text-2); font-size: var(--p2-fs-ui); }
+.ed .chk input, .ed input[type=checkbox] { width: 18px; height: 18px; border-radius: 4px; border-color: var(--p2-line-strong); background: var(--p2-bg); }
+.ed .chk input:checked, .ed input[type=checkbox]:checked { background: var(--p2-brand-solid); border-color: var(--p2-brand-solid); }
+.ed .chk input::before, .ed input[type=checkbox]::before { width: 10px; height: 10px; background: var(--p2-on-brand); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+.ed .panel { background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); padding: var(--p2-panel-pad); }
+.ed h2 { font-size: var(--p2-fs-h2); line-height: var(--p2-lh-heading); }
+.ed h3 { font-size: var(--p2-fs-h3); line-height: var(--p2-lh-heading); }
+.ed h4 { font-size: var(--p2-fs-h4); line-height: var(--p2-lh-heading); }
+.ed .ed-title h1 { font-size: var(--p2-fs-title); line-height: var(--p2-lh-title); }
+.ed .sec-title h2 { font-size: var(--p2-fs-h2); }
+.ed .sec-title p, .ed .ed-title p { font-size: var(--p2-fs-body); color: var(--p2-text-3); }
+.ed .small, .ed .tag, .ed .stage-level, .ed .style-text, .ed .medal-sub { font-size: var(--p2-fs-hint); }
+.ed .stage, .ed .style-pick, .ed .oc-row, .ed .theme-row { border-radius: var(--p2-radius-panel); }
+.ed .stage.on, .ed .style-pick.on { border-color: var(--p2-brand); box-shadow: var(--p2-selected-glow); }
+.ed .site-nav a { font: var(--p2-fw-button) var(--p2-fs-ui) var(--p2-font-body); border-radius: var(--p2-radius-control); }
+.ed .site-head-in { height: var(--p2-header-h); padding: 0 var(--p2-gutter-wide); }
+@media (max-width: 767px) { .ed .site-head-in { padding: 0 var(--p2-gutter); } }
+
+/* Filter Output (docked panel): a section like any other, with the same heading and controls. */
+.ed .ed-dock { background: var(--p2-bg); border-top: var(--p2-border) solid var(--p2-line); }
+.ed .ed-dock .dock-head { font: var(--p2-fw-heading) var(--p2-fs-h2)/var(--p2-lh-heading) var(--p2-font-display); letter-spacing: var(--p2-track-heading);
+  color: var(--p2-text); text-align: left; padding: var(--p2-space-6) var(--p2-gutter-wide) var(--p2-space-3); min-height: 0; border-radius: 0; justify-content: flex-start; }
+.ed .ed-dock .dock-head:hover { background: none; color: var(--p2-brand-text); }
+.ed .ed-dock .dock-body { padding: 0 var(--p2-gutter-wide) var(--p2-space-6); }
+.ed .dock-tools { top: var(--p2-space-5); right: var(--p2-gutter-wide); gap: var(--p2-space-2); }
+.ed .dock-pos { min-height: var(--p2-control-h-sm); min-width: var(--p2-control-h-sm); padding: 0 var(--p2-space-2); font-size: var(--p2-fs-hint); background: var(--p2-bg); }
+.ed .dock-pos.on { color: var(--p2-text); border-color: var(--p2-brand); }
+.ed .out-bar { gap: var(--p2-space-3); margin-bottom: var(--p2-space-3); font-size: var(--p2-fs-ui); }
+.ed .code { font: var(--p2-fs-code)/1.6 var(--p2-font-mono); background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line); border-radius: var(--p2-radius-panel); padding: var(--p2-space-2) 0; }
+
+/* Bottom bar: one row of standard buttons on the surface colour. */
+.ed .ed-bar { min-height: var(--p2-bar-h); padding: var(--p2-space-2) var(--p2-gutter-wide); gap: var(--p2-space-2); background: color-mix(in srgb, var(--p2-surface) 96%, transparent); border-top: var(--p2-border) solid var(--p2-line); }
+.ed .ed-bar .grp { gap: var(--p2-space-2); }
+.ed .ed-bar .grp.main button { min-width: 0; }
+@media (max-width: 767px) { .ed .ed-bar, .ed .ed-dock .dock-head, .ed .ed-dock .dock-body { padding-left: var(--p2-gutter); padding-right: var(--p2-gutter); } }
+
+/* Dialogs and toasts. */
+.modal { border-radius: var(--p2-radius-panel); border-color: var(--p2-line-strong); background: var(--p2-surface); color: var(--p2-text-2); font: var(--p2-fs-body)/var(--p2-lh-body) var(--p2-font-body); padding: var(--p2-space-6); box-shadow: var(--p2-shadow-pop); }
+.modal h2, .modal h3 { font-family: var(--p2-font-display); font-weight: var(--p2-fw-heading); color: var(--p2-text); }

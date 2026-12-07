@@ -59,6 +59,7 @@ export default function FilterPage() {
   const [f, setF] = useState<Detail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
+  const [textErr, setTextErr] = useState(false);
   const [area, setArea] = useState(80);
   const [bg, setBg] = useState("cave");
   const [rateMsg, setRateMsg] = useState<string | null>(null);
@@ -69,7 +70,8 @@ export default function FilterPage() {
       .then((d) => {
         setF(d);
         document.title = `${d.name} - PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator`;
-        return apiText(`/api/filters/${d.id}/text`).then(setText);
+        // The page still works when only the file can't be read: the preview says so.
+        apiText(`/api/filters/${d.id}/text`).then(setText).catch(() => setTextErr(true));
       })
       .catch((e: Error) => setErr(e.message));
   }, [id]);
@@ -143,9 +145,18 @@ export default function FilterPage() {
       <Section
         title="How it looks"
         lead="Sample drops run through this exact filter. Click a label to hear its sound (approximate)."
-        actions={<div className="w-56"><Slider aria-label="Area level" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelPosition="bottom" labelFormatter={(v) => `Area level ${v}`} /></div>}
+        actions={
+          <div className="flex w-64 flex-col gap-2">
+            <span className="text-sm text-secondary" aria-hidden>Area level <b className="text-primary tabular-nums">{area}</b></span>
+            <Slider aria-label="Area level of the sample drops" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelFormatter={(v) => `Area level ${v}`} />
+          </div>
+        }
       >
-        <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
+        {textErr ? (
+          <Panel tone="warning" role="alert"><p className="text-md text-secondary">The preview couldn't load this filter's file right now. Download still works; try the preview again in a minute.</p></Panel>
+        ) : (
+          <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
+        )}
         {rule && (
           <Panel role="region" label={`Rule for ${rule.text}`}>
             <div className="flex items-center justify-between gap-3">
