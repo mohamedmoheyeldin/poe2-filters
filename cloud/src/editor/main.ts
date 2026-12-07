@@ -11,6 +11,7 @@ import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeReci
 import { renderChangelog } from "./views/changelog";
 import { renderCosmetic } from "./views/cosmetic";
 import { renderThemes } from "./views/themes";
+import { renderSounds } from "./views/sounds";
 import { renderAdvanced } from "./views/advanced";
 import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
@@ -29,6 +30,7 @@ const LEFT: [string, string, string, string][] = [
   ["custom", "Custom Rules", "custom", "c"],
   ["cosmetic", "Cosmetic", "cosmetic", "o"],
   ["themes", "Themes", "themes", "h"],
+  ["sounds", "Sounds", "sounds", "s"],
   ["preview", "Preview", "preview", "v"],
 ];
 const RIGHT: [string, string, string][] = [
@@ -37,7 +39,7 @@ const RIGHT: [string, string, string][] = [
   ["settings", "Settings", "settings"],
 ];
 /** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
-const SIMPLE = new Set(["presets", "themes", "preview", "settings"]);
+const SIMPLE = new Set(["presets", "themes", "sounds", "preview", "settings"]);
 type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
@@ -88,6 +90,7 @@ function render(): void {
     case "custom": renderRules(root); break;
     case "cosmetic": renderCosmetic(root); break;
     case "themes": renderThemes(root); break;
+    case "sounds": renderSounds(root); break;
     case "advanced": renderAdvanced(root); break;
     case "preview": renderPreview(root); break;
     case "changelog": renderChangelog(root); break;
