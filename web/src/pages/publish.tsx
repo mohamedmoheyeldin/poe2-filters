@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Input } from "@/components/base/input/input";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { DiffView } from "@/components/poe2/community";
-import { LootPreview } from "@/components/poe2/loot-preview";
+import { FilterPreview } from "@/components/poe2/preview-panel";
 import { ClassAscendancyPicker } from "@/components/poe2/pickers";
 import { KeyBackup, PublisherName, PublisherSetup, Turnstile, turnstileReady } from "@/components/poe2/publisher";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
@@ -189,7 +189,7 @@ export default function Publish() {
       </Section>
 
       <Section title="3. How it looks" lead="Sample drops through your filter, hidden items included.">
-        <LootPreview items={preview} isLoading={base === null} showHidden />
+        <FilterPreview items={preview} isLoading={base === null} showHidden />
       </Section>
 
       <Section last title="4. Publish" lead="A quick robot check, then it's live for everyone.">
