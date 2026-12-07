@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "../src/filter/parse";
 import { applyRecipe, itemTiers, recipeProblem, tierLists, type Recipe } from "../src/filter/recipe";
 import { priceMoves, type PriceSheet } from "../src/filter/prices";
-import { latestPrices, pickLeague, queueDailyPriceRebuilds, refreshPrices } from "../src/prices/ninja";
+import { addToHistory, latestPrices, pickLeague, queueDailyPriceRebuilds, refreshPrices, type PriceHistory } from "../src/prices/ninja";
 import { rebaseFilter } from "../src/community/publish";
 import { starters, syncListed } from "../src/community/listed";
 import { latestCatalog } from "../src/github/release";
@@ -46,9 +46,27 @@ describe("live currency tiers", () => {
     expect(await refreshPrices(w.env, w.deps)).toBe(false); // not again within the hour
     const p = (await latestPrices(w.env))!;
     expect(p.league).toBe("Test League");
-    expect(p.items["Chaos Orb"]).toEqual({ div: 0.08, vol: 50 });
+    expect(p.items["Chaos Orb"]).toMatchObject({ div: 0.08, vol: 50 });
     const served = await (await request(w, "/api/prices")).json() as PriceSheet;
     expect(served.items["Divine Orb"].div).toBe(1);
+    const h = await (await request(w, "/api/prices/history")).json() as PriceHistory;
+    expect(h.league).toBe("Test League");
+    expect(h.days).toHaveLength(1);
+    expect(h.days[0].items["Chaos Orb"]).toBe(0.08);
+  });
+
+  it("keep one price per day for 14 days, oldest first, and start over in a new league", () => {
+    let h: PriceHistory | null = null;
+    for (let d = 0; d < 20; d++) {
+      const s = sheet({ "Chaos Orb": 0.01 * (d + 1) });
+      h = addToHistory(h, { ...s, at: s.at + d * 86400 });
+      h = addToHistory(h, { ...s, at: s.at + d * 86400 + 3600, items: { "Chaos Orb": { div: 0.5, vol: 50 } } }); // later the same day wins
+    }
+    expect(h!.days).toHaveLength(14);
+    expect(h!.days[0].day < h!.days[13].day).toBe(true);
+    expect(h!.days[13].items["Chaos Orb"]).toBe(0.5);
+    const next = addToHistory(h, { ...sheet({ "Chaos Orb": 1 }), league: "Next League" });
+    expect(next.days).toHaveLength(1);
   });
 
   it("rebuild the site's own filters once a day, as a patch version only when something moved", async () => {

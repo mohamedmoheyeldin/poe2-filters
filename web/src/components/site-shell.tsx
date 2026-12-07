@@ -9,6 +9,8 @@ const NAV = [
   { href: "/filters", label: "Filters" },
   { href: "/charts", label: "Top lists" },
   { href: "/editor", label: "Editor" },
+  { href: "/prices", label: "Prices" },
+  { href: "/guide", label: "Guide" },
   { href: "/#download", label: "Desktop app" },
   { href: "/about", label: "About" },
 ];
@@ -64,6 +66,8 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
       <footer className="p2-rule-top relative bg-gradient-to-b from-transparent to-black/40">
         <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
+            <a className="hover:text-primary" href="/guide">Install guide</a>
+            <a className="hover:text-primary" href="/prices">Prices</a>
             <a className="hover:text-primary" href="/about">About</a>
             <a className="hover:text-primary" href="/privacy">Privacy</a>
             <a className="hover:text-primary" href="/terms">Terms</a>

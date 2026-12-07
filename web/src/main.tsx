@@ -11,6 +11,8 @@ const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [
   [/^\/f\/[^/]+\/?$/, lazy(() => import("./pages/filter"))],
   [/^\/charts\/?$/, lazy(() => import("./pages/charts"))],
   [/^\/about\/?$/, lazy(() => import("./pages/about"))],
+  [/^\/guide\/?$/, lazy(() => import("./pages/guide"))],
+  [/^\/prices\/?$/, lazy(() => import("./pages/prices"))],
   [/^\/publish\/?$/, lazy(() => import("./pages/publish"))],
   [/^\/publisher\/?$/, lazy(() => import("./pages/publisher-me"))],
   [/^\/p\/[^/]+\/?$/, lazy(() => import("./pages/publisher"))],

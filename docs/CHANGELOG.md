@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: install guide, prices page, and proper links in search and chat
+
+- New **Guide** page (`/guide`): install a filter on PC in three steps, a strictness chooser (where you are and how rich you are), good habits and the questions players ask most. Links to the console guide and the desktop app.
+- New **Prices** page (`/prices`): today's the price source prices for currency, runes, essences, omens, fragments and soul cores, in Divine and Exalted Orbs, grouped by the tier our filters give them, with change since yesterday, a 14-day trend line, and the items that changed tier today. `/api/prices/history` keeps one price per item per day for 14 days.
+- Every page now has its own title, description and share card, so a filter link pasted into Discord or Reddit shows the filter's name, author and a picture. Filter and creator pages get their name in the browser tab before the page loads.
+- `robots.txt` and `sitemap.xml` (every public page, filter and creator), and structured data for search engines (site search, FAQ, filters with ratings). While the beta gate is on, robots.txt still keeps search engines out.
+
 ## 2026-12-07: our own rule format in every filter file
 
 - Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colours, size, map icon, beam and sound in a fixed order. The header explains how to read it.

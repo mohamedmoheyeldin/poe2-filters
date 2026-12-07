@@ -20,7 +20,7 @@ export interface PriceSheet {
   /** When they were fetched (unix seconds). */
   at: number;
   /** Item name -> value in Divine Orbs, and how much of it traded (in Divine Orbs). */
-  items: Record<string, { div: number; vol: number }>;
+  items: Record<string, { div: number; vol: number; /** the price source category, e.g. "Currency", "Runes". */ cat?: string }>;
 }
 
 /** Tier lists that NeverSink sorts by value: the ones live prices may re-sort. */
