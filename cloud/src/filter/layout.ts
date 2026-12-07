@@ -14,7 +14,7 @@ import type { Node } from "./parse";
 import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { templateById, type LookOptions } from "./template";
 
-const BAR = "#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
+export const BAR = "#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
 
 /** A section banner line, in NeverSink's format or ours: level 1 (section) or 2 (sub-section). */
 export function sectionOf(text: string): { level: 1 | 2; num: string; title: string } | null {

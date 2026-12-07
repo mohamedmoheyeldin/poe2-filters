@@ -70,7 +70,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             <a className="hover:text-primary" href="/contact">Contact</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
           </nav>
-          <p>Base filters by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
+          <p>Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
           <p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>
         </div>
       </footer>

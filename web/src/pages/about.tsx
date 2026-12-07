@@ -4,7 +4,7 @@ import { Button } from "@/components/base/buttons/button";
 import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
 const CREDITS = [
-  { name: "NeverSink's PoE2 filters", what: "the base filters everything here is built on", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { name: "NeverSink's PoE2 filters", what: "NeverSink's own filters, listed here unchanged, and the item tiers (which items show, and how good they are) under the site's own filters", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
   { name: "Untitled UI React", what: "interface components and icons", license: "MIT", href: "https://github.com/untitleduico/react" },
   { name: "React", what: "website framework", license: "MIT", href: "https://react.dev" },
   { name: "React Aria", what: "accessible interface building blocks", license: "Apache-2.0", href: "https://react-spectrum.adobe.com/react-aria/" },
@@ -17,8 +17,8 @@ const CREDITS = [
 
 const FAQ: [string, string][] = [
   ["Is it really free?", "Yes. Every filter and every feature, for every player. There are no ads, no paid tiers and no locked features, and I don't collect money from players."],
-  ["Where do the filters come from?", "Ready-made filters come only from trusted sources I've approved, today NeverSink's PoE2 filters. Community filters are built on top of them and always credit NeverSink and the filter they were forked from."],
-  ["Will my custom filter stay up to date?", "Yes. Your changes are saved as a layer on top of the base filter. When NeverSink releases a new version, your changes are applied to it again automatically. If one of them no longer fits, you'll see exactly which one."],
+  ["Where do the filters come from?", "Three places. NeverSink's own PoE2 filters, listed unchanged and credited to him. The site's own filters, drawn with poe2filters.com's original looks (colours, label sizes, beams, map icons, sounds and file layout), on top of NeverSink's item tiers. And filters players make in the editor and share, which credit the filter they were forked from."],
+  ["Will my custom filter stay up to date?", "Yes. Your changes are saved as a layer on top of the base filter. When NeverSink releases new item tiers, your changes are applied to them again automatically. If one of them no longer fits, you'll see exactly which one."],
   ["Can I sync filters to my Path of Exile account?", "Not yet. It's coming once the core features are finished and Grinding Gear Games approves the app for their official API. Until then, download filters here or keep them updated with the desktop app."],
   ["Can I help?", "Yes, please. The code is open on GitHub. Ideas, bug reports and contributions are all welcome, and they help a one-person project more than you might think."],
 ];

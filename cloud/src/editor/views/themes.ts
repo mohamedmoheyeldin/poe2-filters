@@ -1,5 +1,7 @@
 /**
  * Themes: whole-filter changes.
+ *  - The filter's look (recipe.look): one of poe2filters.com's own looks (template.ts), or
+ *    NeverSink's original look. Every other change is applied on top of it.
  *  - Global one-click edits (recipe.global): back to game defaults, sizes, transparency. They're
  *    applied before every other change, so your own looks still win.
  *  - Global filter themes: every look the filter uses more than once (e.g. "currency A tier" is
@@ -7,6 +9,7 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
+import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { change, niceTier, niceType, S, setStyles } from "../state";
@@ -59,6 +62,46 @@ function themes(): { sig: string; style: Style; keys: string[]; sample: string; 
   return [...by.values()].filter((e) => e.keys.length > 1).sort((a, b) => b.keys.length - a.keys.length);
 }
 
+function setLook(patch: Partial<LookOptions>): void {
+  change((r) => {
+    const l: LookOptions = { ...(r.look ?? {}), ...patch };
+    if (l.id === DEFAULT_TEMPLATE) delete l.id;
+    if (l.sounds === "normal") delete l.sounds;
+    if (!l.minimal) delete l.minimal;
+    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; }
+    if (Object.keys(l).length) r.look = l;
+    else delete r.look;
+  });
+}
+
+/** The look picker: our looks as cards with sample labels, then NeverSink's original. */
+function lookPanel(): HTMLElement {
+  const cur = lookId(S.doc.recipe.look);
+  const opts = S.doc.recipe.look ?? {};
+  const card = (id: string, name: string, text: string, samples: HTMLElement[], swatch: string[]) =>
+    h("button", { class: `look-card${cur === id ? " on" : ""}`, attrs: { "aria-pressed": String(cur === id) }, onclick: () => setLook({ id }) },
+      h("span", { class: "look-swatch" }, ...swatch.map((c) => h("i", { style: { background: c } }))),
+      h("b", { text: name }),
+      h("span", { class: "muted", text }),
+      h("span", { class: "look-samples" }, ...samples));
+  const sample = (t: (typeof TEMPLATES)[number], group: "currency" | "unique" | "map", rank: "S" | "A" | "C", name: string) =>
+    labelEl(name, { ...lookFor(t, group, rank), hide: false }, { scale: 0.55 });
+  const choice = (label: string, on: boolean, click: () => void) => h("button", { class: on ? "primary" : "", text: label, attrs: { "aria-pressed": String(on) }, onclick: click });
+  return h("div", { class: "panel" },
+    h("div", { class: "look-grid" },
+      ...TEMPLATES.map((t) => card(t.id, t.name, t.tagline, [sample(t, "currency", "S", "Divine Orb"), sample(t, "unique", "A", "Unique"), sample(t, "map", "C", "Waystone")], t.swatch)),
+      card(NEVERSINK_LOOK, "NeverSink's look", "NeverSink's own colours, sounds and file layout, unchanged.", [], ["#000000", "#ffffff", "#ff0000", "#f58b57"])),
+    cur === NEVERSINK_LOOK
+      ? h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." })
+      : h("div", { class: "look-opts" },
+          h("span", { class: "muted", text: "Sounds" }),
+          choice("Quiet", opts.sounds === "quiet", () => setLook({ sounds: "quiet" })),
+          choice("Normal", !opts.sounds || opts.sounds === "normal", () => setLook({ sounds: "normal" })),
+          choice("Loud", opts.sounds === "loud", () => setLook({ sounds: "loud" })),
+          h("span", { class: "muted", text: "Minimal" }),
+          choice(opts.minimal ? "On" : "Off", !!opts.minimal, () => setLook({ minimal: !opts.minimal }))));
+}
+
 export function renderThemes(root: HTMLElement): void {
   const g = S.doc.recipe.global ?? {};
   const flag = (k: Flag) => !!g[k];
@@ -73,6 +116,8 @@ export function renderThemes(root: HTMLElement): void {
 
   const list = themes();
   clear(root, h("div", { class: "themes" },
+    sectionTitle("Filter look", "Colours, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
+    lookPanel(),
     sectionTitle("Global one-click edits", "Quick edits for the whole filter. They're applied before your other changes, so your own looks still win. Click again to turn one off."),
     h("div", { class: "panel oc" },
       h("h3", { text: "Back to the game's defaults" }),

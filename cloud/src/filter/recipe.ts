@@ -6,7 +6,7 @@
 import { brandHeader, type FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
-import { credits, layoutBody, originalHeader } from "./layout";
+import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { applyTemplate, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, type LookOptions } from "./template";
 
 export interface CustomRule {
@@ -275,15 +275,17 @@ function applyStyles(nodes: Node[], styles: Recipe["styles"], report: ApplyRepor
 
 const clean = (s: string) => s.replace(/[\r\n#]/g, " ").trim();
 
-export function ruleNodes(rules: CustomRule[] | undefined): Node[] {
+export function ruleNodes(rules: CustomRule[] | undefined, ours = false): Node[] {
   const on = (rules ?? []).filter((r) => r.on);
   if (!on.length) return [];
-  const out: Node[] = [
-    { kind: "raw", text: "#===============================================================================================================" },
-    { kind: "raw", text: "# [PoE2 Filters] Custom rules (these come first, so they win)" },
-    { kind: "raw", text: "#===============================================================================================================" },
-    { kind: "raw", text: "" },
-  ];
+  const out: Node[] = ours
+    ? [BAR, "#:: 00 :: Your own rules (these come first, so they win)", BAR, ""].map((text): Node => ({ kind: "raw", text }))
+    : [
+        { kind: "raw", text: "#===============================================================================================================" },
+        { kind: "raw", text: "# [PoE2 Filters] Custom rules (these come first, so they win)" },
+        { kind: "raw", text: "#===============================================================================================================" },
+        { kind: "raw", text: "" },
+      ];
   for (const r of on) {
     out.push({
       kind: "block",
@@ -354,7 +356,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
   const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections };
-  const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules)];
+  const top = [...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(recipe.rules, true)];
   const bottom = freeText(recipe.bottom, "Your rules (bottom)");
   const out: Node[] = [...originalHeader(info), ...top, ...(top.length ? [{ kind: "raw", text: "" } as Node] : []), ...nodes];
   if (bottom.length) out.push({ kind: "raw", text: "" }, ...bottom);

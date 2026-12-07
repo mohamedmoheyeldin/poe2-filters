@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: poe2filters.com's own filter looks
+
+- Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for colour-blind players, Ashen Minimal, Blood Moon), with our own colours, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. NeverSink's original look is still one click away.
+- 85 ready-made filters by poe2filters.com: every look at every common strictness, a campaign and a mapping filter for every class, an endgame filter for all 20 ascendancies, and filters for SSF, racing, crafting, bossing, quiet farming, loud mapping, minimal mapping, colour-blind levelling, large labels and streaming.
+- Honest credits: NeverSink is credited on his own filters, and on ours for the item tiers we still take from his filter (MIT notice kept in every file). The site footer no longer says the base filters are NeverSink's.
+- Editor: pick the look in Themes. Home page preview: switch between looks.
+
 ## 2026-12-07 (every editor tab in the site's look)
 - **Tier Lists:** tier columns are dark panels with a coloured edge instead of solid colour bars; group names are small gold titles, so items stand out.
 - **Custom Rules:** examples of what a rule can do when you have none yet; the free-text boxes are framed.

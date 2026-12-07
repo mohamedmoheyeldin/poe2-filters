@@ -292,8 +292,26 @@ const mix = (a: RGBA, b: RGBA, t: number, alpha = 255): RGBA => [clamp(a[0] + (b
 const lighten = (c: RGBA, t: number): RGBA => mix(c, [255, 255, 255, 255], t);
 const GREY: RGBA = [160, 160, 160, 255];
 
+/** Relative brightness 0..1 (sRGB weights, good enough for labels). */
+const bright = (c: RGBA) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+/** Text on a dark label must stay readable: lift dark colours (e.g. a deep blue) towards white. */
+const readable = (c: RGBA): RGBA => {
+  let x = c;
+  for (let i = 0; i < 8 && bright(x) < 0.65; i++) x = lighten(x, 0.15);
+  return x;
+};
+
 /** The full look the template gives a (group, rank). Hidden rules get a small muted label (seen with "show hidden"). */
 export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions = {}): Style {
+  const s = rawLook(t, group, rank, opts);
+  // S labels on a solid colour use the template's dark text; every other label is dark, so its text must be light enough.
+  if (s.text && !(rank === "S" && t.solidTop)) s.text = readable(s.text);
+  // A solid label in a dark colour gets light text instead.
+  if (rank === "S" && t.solidTop && bright(t.groups[group].hue) < 0.4) s.text = t.paper;
+  return s;
+}
+
+function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): Style {
   const gl = t.groups[group];
   const h = gl.hue;
   const shape = GROUP_SHAPE[group];
@@ -379,7 +397,12 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
       if (/^PlayEffect\s+None/.test(line) || /^MinimapIcon\s+-1/.test(line)) continue;
       if (k === "size" && want == null) continue;
       if (want === undefined) continue;
-      // Decorator rules (Continue) mark things for later rules: keep what they set, in our colours.
+      // Decorator rules (Continue) mark things for later rules: keep what they set, in our colours
+      // (the group's full colour, whatever the rank, since marking is their whole job).
+      if (cont && (k === "text" || k === "border")) {
+        (change as Record<string, unknown>)[k] = k === "text" ? lighten(t.groups[group].hue, 0.2) : t.groups[group].hue;
+        continue;
+      }
       if (cont && want === null) {
         if (k === "effect") (change as Record<string, unknown>)[k] = { color: t.groups[group].beam, temp: true };
         else if (k === "icon") (change as Record<string, unknown>)[k] = { size: 2, color: t.groups[group].beam, shape: GROUP_SHAPE[group] };
