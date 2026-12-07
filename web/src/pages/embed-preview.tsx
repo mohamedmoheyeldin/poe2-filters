@@ -1,12 +1,13 @@
 /**
  * /embed/preview: only the loot scene, for the editor (and later the desktop app) to show in a
- * frame, so every place uses the same preview. The host page sends the items (already run
+ * frame, so every place uses the same preview (FilterPreview, as on the home page). The host page sends the items (already run
  * through its filter) with postMessage; Ctrl+click on a label sends the item key back.
  *   host -> frame: { type: "poe2f-preview", items: PreviewItem[], alt?: boolean, empty?: string }
  *   frame -> host: { type: "poe2f-ready" } · { type: "poe2f-rule", key } (Ctrl+click) · { type: "poe2f-pick", key } (click) · { type: "poe2f-height", height }
  */
 import { useEffect, useState } from "react";
-import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
+import type { PreviewItem } from "@/components/poe2/loot-preview";
+import { FilterPreview } from "@/components/poe2/preview-panel";
 
 export default function EmbedPreview() {
   const [items, setItems] = useState<PreviewItem[] | null>(null);
@@ -32,7 +33,7 @@ export default function EmbedPreview() {
   }, []);
   return (
     <main className="p-1">
-      <LootPreview
+      <FilterPreview
         items={items ?? []}
         isLoading={items === null}
         forceHidden={alt}
