@@ -40,7 +40,7 @@ function SourceRow({ s, reload }: { s: Source; reload: () => void }) {
     <section className={box}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-primary">{s.name} <span className={`text-sm font-medium ${STATUS_TINT[s.status]}`}>· {s.status}</span></h3>
+          <h3 className="font-display text-lg text-primary">{s.name} <span className={`text-sm font-medium ${STATUS_TINT[s.status]}`}>· {s.status}</span></h3>
           <p className="text-sm text-tertiary">by {s.author} · {s.type} · <span className="break-all">{s.location}</span></p>
           <p className="text-sm text-tertiary">Checked {when(s.last_checked_at)}{s.last_version ? ` · version ${s.last_version}` : ""}{s.type === "url" ? ` · every ${s.interval_hours} h` : " · every 30 min"}</p>
           {s.last_error && <p className="text-sm text-error-primary">Last error: {s.last_error}</p>}
@@ -89,7 +89,7 @@ function AddSource({ reload }: { reload: () => void }) {
   };
   return (
     <section className={box}>
-      <h3 className="text-lg font-semibold text-primary">Add a source</h3>
+      <h3 className="font-display text-lg text-primary">Add a source</h3>
       <p className="text-sm text-tertiary">A .filter file at an https address, checked on its own schedule. Only add filters whose author allows it, and say how in “Permission”.</p>
       <div className="grid gap-4 md:grid-cols-2">
         <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isRequired />
@@ -116,7 +116,7 @@ function Reports() {
   };
   return (
     <section className={box}>
-      <h3 className="text-lg font-semibold text-primary">Open reports</h3>
+      <h3 className="font-display text-lg text-primary">Open reports</h3>
       {!list ? <p className="text-sm text-tertiary">Loading…</p> : !list.length ? <p className="text-sm text-tertiary">Nothing reported.</p> : list.map((r) => (
         <div key={r.id} className="flex flex-wrap items-start justify-between gap-3 border-t border-secondary pt-3">
           <div>
@@ -152,7 +152,7 @@ function Moderation() {
   };
   return (
     <section className={box}>
-      <h3 className="text-lg font-semibold text-primary">Published filters</h3>
+      <h3 className="font-display text-lg text-primary">Published filters</h3>
       <p className="text-sm text-tertiary">Hidden filters disappear from lists, pages and downloads until shown again. Their author can still see them in their own list.</p>
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-72"><Input label="Search name, author or id" value={q} onChange={setQ} /></div>
@@ -189,7 +189,7 @@ export default function Admin() {
         {data && (
           <>
             <section className={box}>
-              <h3 className="text-lg font-semibold text-primary">Numbers</h3>
+              <h3 className="font-display text-lg text-primary">Numbers</h3>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
                 {Object.entries(data.stats).map(([k, v]) => (
                   <div key={k}><div className="text-display-xs font-semibold text-primary">{v}</div><div className="text-sm text-tertiary">{STAT_NAMES[k] ?? k}</div></div>

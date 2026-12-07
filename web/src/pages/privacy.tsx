@@ -9,7 +9,7 @@ export default function Privacy() {
         <p>PoE2 Filters (poe2filters.com and the PoE2 Filters desktop app) is a free fan project, built and run by one developer. For anything about your privacy, email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a>.</p>
       </DocBox>
       <DocBox title="Your filters stay with you">
-        <p>There are no accounts. The editor saves your filters, their version history and your pasted items in your own browser (local storage). A screenshot you choose as a preview background stays in your browser too. None of it is uploaded. Share links carry your changes inside the link itself.</p>
+        <p>There are no accounts. The editor saves your filters, their version history and your pasted items in your own browser (local storage). None of it is uploaded. Share links carry your changes inside the link itself.</p>
       </DocBox>
       <DocBox title="What the servers store">
         <ul>
