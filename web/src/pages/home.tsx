@@ -8,7 +8,7 @@ import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
 import { LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
-import { SiteShell } from "@/components/site-shell";
+import { Panel, Section, SiteShell } from "@/components/site-shell";
 import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
@@ -20,10 +20,10 @@ const STAGES: [string, string, number][] = [["campaign", "Campaign", 30], ["maps
 /** A row of small toggle buttons (one choice). */
 function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={label}>
-      <span className="mr-1 text-sm text-tertiary">{label}</span>
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
+      <span className="mr-1 text-sm text-tertiary" aria-hidden>{label}</span>
       {options.map(([v, name]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)}
+        <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}
           className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === value ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
           {name}
         </button>
@@ -109,7 +109,8 @@ interface DownloadInfo {
 
 export default function Home() {
   const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
-  const [dl, setDl] = useState<DownloadInfo | null>(null);
+  // undefined while loading, null when the download server can't be reached.
+  const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
   useEffect(() => {
     api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
     api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
@@ -154,9 +155,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="preview" className="flex w-full scroll-mt-20 flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
-        <h2 className="font-display text-display-xs text-primary">This is how your loot will look</h2>
-        <p className="text-md text-tertiary">Loot from one area, through NeverSink's filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.</p>
+      <Section id="preview" title="This is how your loot will look"
+        lead="Loot from one area, through NeverSink's filter. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
         {live !== false && (
           <div className="flex flex-col gap-2 rounded-lg border border-secondary bg-secondary p-3">
             <Choice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
@@ -167,7 +167,7 @@ export default function Home() {
           </div>
         )}
         <LootPreview items={loot} />
-      </section>
+      </Section>
 
       <section id="story" className="flex w-full scroll-mt-20 flex-col gap-10 border-b border-secondary px-4 py-16 md:px-8">
         <div className="flex flex-col items-center gap-2 text-center">
@@ -189,20 +189,13 @@ export default function Home() {
         />
       </section>
 
-      <section className="flex w-full flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-display-xs text-primary">Top community filters</h2>
-          <Button color="link-color" href="/charts">All top lists</Button>
-        </div>
+      <Section title="Top community filters" lead="The filters players downloaded and rated most this week."
+        actions={<Button color="link-color" href="/charts">All top lists</Button>}>
         {charts === null ? <div className="h-48 animate-pulse rounded-xl bg-secondary" /> : <TierListBoard title="Top 10 this week" items={charts.top ?? []} hrefOf={filterHref} />}
-      </section>
+      </Section>
 
-      <section id="download" className="flex w-full flex-col gap-4 border-b border-secondary px-4 py-12 md:px-8">
-        <h2 className="font-display text-display-xs text-primary">The desktop app</h2>
-        <p className="max-w-3xl text-md text-secondary">
-          Installs your filters straight into the game's filter folder and keeps them updated in the background. It checks for its own
-          updates too, and never touches filters you edited yourself without asking.
-        </p>
+      <Section id="download" title="The desktop app"
+        lead="Installs your filters straight into the game's filter folder and keeps them updated in the background. It checks for its own updates too, and never touches filters you edited yourself without asking.">
         <div className="flex flex-wrap gap-3">
           {dl ? (
             <>
@@ -212,19 +205,20 @@ export default function Home() {
               <Button size="lg" color="secondary" href={isLinux ? "/download/windows" : "/download/linux-appimage"}>{isLinux ? "Windows" : "Linux (AppImage)"}</Button>
               {dl.files["linux-deb"] && <Button size="lg" color="secondary" href="/download/linux-deb">Linux (.deb)</Button>}
             </>
+          ) : dl === undefined ? (
+            <div className="h-12 w-72 animate-pulse rounded-lg bg-secondary" aria-label="Loading downloads" />
           ) : (
-            <p className="text-sm text-tertiary">Downloads are loading. If they don't appear, try again in a minute.</p>
+            <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">Get it from GitHub</Button>
           )}
         </div>
-      </section>
+      </Section>
 
-      <section className="flex w-full flex-col gap-4 px-4 py-12 md:px-8">
-        <div className="flex w-full flex-col gap-2 rounded-xl border border-secondary bg-secondary p-6">
-          <h2 className="text-lg font-semibold text-primary">{SOLO_TITLE}</h2>
+      <Section last>
+        <Panel title={SOLO_TITLE}>
           <p className="text-md text-secondary">{SOLO_TEXT}</p>
-        </div>
-        <div><Button color="link-color" href="/about">About this project</Button></div>
-      </section>
+          <div><Button color="link-color" href="/about">About this project</Button></div>
+        </Panel>
+      </Section>
     </SiteShell>
   );
 }

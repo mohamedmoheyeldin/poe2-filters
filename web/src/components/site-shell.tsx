@@ -49,18 +49,18 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             {me ? <span className="text-sm text-tertiary">Signed in as <b className="text-secondary">{me.account_name}</b></span> : poeSync ? <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">Sign in</a> : null}
             <Button size="sm" href="/editor">Get a filter</Button>
           </div>
-          <button type="button" className="ml-auto rounded-md p-2 text-secondary md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" className="ml-auto rounded-md p-2 text-secondary outline-focus-ring focus-visible:outline-2 md:hidden" aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <XClose className="size-5" /> : <Menu02 className="size-5" />}
           </button>
         </div>
         {open && (
-          <nav aria-label="Main" className="flex flex-col gap-1 border-t border-secondary px-4 py-3 md:hidden">
-            {NAV.map((n) => <a key={n.href} href={n.href} className="rounded-md px-3 py-2 text-md font-semibold text-secondary hover:bg-secondary">{n.label}</a>)}
+          <nav id="mobile-menu" aria-label="Main menu" className="flex flex-col gap-1 border-t border-secondary px-4 py-3 md:hidden">
+            {NAV.map((n) => <a key={n.href} href={n.href} aria-current={active === n.href ? "page" : undefined} className={cx("rounded-md px-3 py-2 text-md font-semibold outline-focus-ring hover:bg-secondary focus-visible:outline-2", active === n.href ? "bg-secondary text-primary" : "text-secondary")}>{n.label}</a>)}
             <Button size="md" href="/editor" className="mt-2">Get a filter</Button>
           </nav>
         )}
       </header>
-      <main id="main" className="flex-1">{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <footer className="border-t border-secondary">
         <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
