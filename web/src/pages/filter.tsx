@@ -57,6 +57,7 @@ export default function FilterPage() {
   const [area, setArea] = useState(80);
   const [bg, setBg] = useState("cave");
   const [rateMsg, setRateMsg] = useState<string | null>(null);
+  const [rule, setRule] = useState<PreviewItem | null>(null);
 
   useEffect(() => {
     getMe().then(setMe);
@@ -130,7 +131,16 @@ export default function FilterPage() {
                 </div>
                 <div className="w-56"><Slider aria-label="Area level" minValue={1} maxValue={100} value={area} onChange={(v) => setArea(Array.isArray(v) ? v[0] : v)} labelPosition="bottom" labelFormatter={(v) => `Area level ${v}`} /></div>
               </div>
-              <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} showHidden />
+              <LootPreview items={preview} isLoading={!text} background={bg} onBackgroundChange={setBg} onRule={setRule} />
+              {rule && (
+                <div className="flex flex-col gap-2 rounded-xl border border-secondary bg-secondary p-4" role="region" aria-label={`Rule for ${rule.text}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm text-secondary"><b className="text-primary">{rule.text}</b>: {rule.info?.rule}</p>
+                    <Button size="sm" color="tertiary" onClick={() => setRule(null)}>Close</Button>
+                  </div>
+                  <pre className="max-h-64 overflow-auto rounded-md bg-primary p-3 font-mono text-xs text-secondary">{rule.ruleText ?? "No rule matched this item: the game shows it plainly."}</pre>
+                </div>
+              )}
             </section>
 
             <div className="flex flex-col gap-8">

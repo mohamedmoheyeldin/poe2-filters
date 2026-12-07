@@ -122,3 +122,13 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+
+/* Loot preview: beam phases (puff in / out from the bottom), focus dimming and hover glow. */
+.lp-slot { position: relative; transition: opacity var(--duration-ui) ease, filter var(--duration-ui) ease; }
+.lp-slot .lp-beam, .lp-slot [aria-hidden].pointer-events-none.absolute { transform-origin: 50% 100%; }
+.lp-beam-in [aria-hidden].bottom-full { animation: lp-puff-in 150ms ease-out both; }
+.lp-beam-out [aria-hidden].bottom-full { animation: lp-puff-out 100ms ease-out forwards; }
+.lp-dim { opacity: 0.55; filter: saturate(0.7); }
+.lp-glow:hover > span > :first-child, .lp-glow:focus-within > span > :first-child { box-shadow: 0 0 14px 3px var(--glow); }
+@keyframes lp-puff-in { from { transform: scale(2); filter: blur(4px); opacity: 0; } to { transform: scale(1); filter: blur(0.6px); } }
+@keyframes lp-puff-out { from { transform: scale(1); opacity: 1; } to { transform: scale(2); filter: blur(4px); opacity: 0; } }

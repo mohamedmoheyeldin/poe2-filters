@@ -16,6 +16,13 @@ export default defineConfig({
     },
   },
   // While watching (local dev) keep the folder, so wrangler dev keeps serving it; one-off builds clean it.
-  build: { outDir: "../cloud/public/app", emptyOutDir: !process.argv.includes("--watch") },
+  // Watch builds (local dev) also use fixed file names: wrangler dev keeps serving the same paths.
+  build: {
+    outDir: "../cloud/public/app",
+    emptyOutDir: !process.argv.includes("--watch"),
+    rollupOptions: process.argv.includes("--watch")
+      ? { output: { entryFileNames: "assets/[name].js", chunkFileNames: "assets/[name].js", assetFileNames: "assets/[name][extname]" } }
+      : {},
+  },
   server: { port: 5173, proxy: { "/api": "http://localhost:8788", "/download": "http://localhost:8788", "/oauth": "http://localhost:8788" } },
 });

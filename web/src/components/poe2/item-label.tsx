@@ -18,15 +18,46 @@ export function BeamEffect({ color, temp = false, height = 56 }: { color: string
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute bottom-full left-1/2 w-1 -translate-x-1/2 blur-[0.6px]"
+      className="pointer-events-none absolute bottom-full left-1/2 -z-10 w-1 -translate-x-1/2 blur-[0.6px]"
       style={{ height: temp ? height / 2 : height, opacity: temp ? 0.55 : 0.85, background: `linear-gradient(to top, ${c}, transparent)` }}
     />
+  );
+}
+
+/** What the hover card says about a label. */
+export interface LabelInfo {
+  subtitle?: string; // "Normal · Stackable Currency"
+  rule?: string; // "Shown by Currency, S tier"
+  lines?: string[];
+  hint?: string; // "Click to hear its sound"
+}
+
+function HoverCard({ text, look, info }: { text: string; look: Style; info: LabelInfo }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none invisible absolute top-full left-1/2 z-40 mt-2 w-72 -translate-x-1/2 rounded-lg border border-primary bg-primary p-3 text-left font-body text-sm leading-snug text-secondary opacity-0 shadow-xl transition duration-150 group-hover/label:visible group-hover/label:opacity-100 group-focus-within/label:visible group-focus-within/label:opacity-100"
+    >
+      <span className="block font-label text-md text-primary">{text}</span>
+      {info.subtitle && <span className="block text-xs text-tertiary">{info.subtitle}</span>}
+      {info.rule && <span className={cx("mt-2 block font-medium", look.hide ? "text-error-primary" : "text-primary")}>{info.rule}</span>}
+      <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-tertiary">
+        {look.effect ? <span className="inline-flex items-center gap-1"><span className="size-2 rounded-full" style={{ background: EFFECT_CSS[look.effect.color] }} />{look.effect.color} {look.effect.temp ? "short beam" : "beam"}</span> : <span>No beam</span>}
+        {look.icon ? <span className="inline-flex items-center gap-1"><MinimapIcon icon={look.icon} px={12} />{look.icon.shape.replace(/([a-z])([A-Z])/g, "$1 $2")} map icon</span> : <span>No map icon</span>}
+        <span>{look.sound ? `Sound ${look.sound.id} at ${look.sound.vol}` : "No sound"}</span>
+        {look.size ? <span>Size {look.size}</span> : null}
+      </span>
+      {info.lines?.map((l, i) => <span key={i} className="mt-1 block text-xs text-tertiary">{l}</span>)}
+      {info.hint && <span className="mt-2 block border-t border-secondary pt-2 text-xs text-tertiary">{info.hint}</span>}
+    </span>
   );
 }
 
 export interface ItemLabelProps {
   text: string;
   look: Style;
+  /** Hover / focus card with details (rule, beam, icon, sound). */
+  info?: LabelInfo;
   scale?: number;
   showBeam?: boolean;
   showIcon?: boolean;
@@ -38,7 +69,18 @@ export interface ItemLabelProps {
   className?: string;
 }
 
-export function ItemLabel({ text, look, scale = 1, showBeam = false, showIcon = true, showHidden = true, playSound = false, onSelect, className }: ItemLabelProps) {
+export function ItemLabel(props: ItemLabelProps) {
+  const label = <ItemLabelBody {...props} />;
+  if (!props.info || (props.look.hide && props.showHidden === false)) return label;
+  return (
+    <span className="group/label relative inline-flex">
+      {label}
+      <HoverCard text={props.text} look={props.look} info={{ hint: props.playSound && props.look.sound ? "Click to hear its sound" : undefined, ...props.info }} />
+    </span>
+  );
+}
+
+function ItemLabelBody({ text, look, scale = 1, showBeam = false, showIcon = true, showHidden = true, playSound = false, onSelect, className, info }: ItemLabelProps) {
   const l = labelLook(look, scale);
   if (l.hidden && !showHidden) return null;
   const interactive = playSound || !!onSelect;
@@ -61,7 +103,7 @@ export function ItemLabel({ text, look, scale = 1, showBeam = false, showIcon = 
     interactive && "cursor-pointer outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2",
     className,
   );
-  const title = `${text}: ${describeLook(look)}`;
+  const title = info ? undefined : `${text}: ${describeLook(look)}`;
   if (!interactive) return <span className={cls} style={style} title={title}>{body}</span>;
   return (
     <button
@@ -69,7 +111,7 @@ export function ItemLabel({ text, look, scale = 1, showBeam = false, showIcon = 
       className={cls}
       style={style}
       title={title}
-      aria-label={title}
+      aria-label={`${text}: ${describeLook(look)}`}
       onClick={() => {
         if (playSound && look.sound && !look.hide) playAlert(look.sound.id, look.sound.vol);
         onSelect?.();

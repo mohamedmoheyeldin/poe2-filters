@@ -48,7 +48,7 @@ describe("LootPreview", () => {
     const items = [{ key: "a", text: "Shown", look: S }, { key: "b", text: "Hidden", look: { hide: true } }];
     render(<LootPreview items={items} background="cave" onSelect={onSelect} />);
     expect(screen.queryByText("Hidden")).toBeNull();
-    fireEvent.click(screen.getByText("Shown"));
+    fireEvent.click(screen.getByRole("button", { name: /^Shown:/ }));
     expect(onSelect).toHaveBeenCalledWith(items[0]);
   });
 });
