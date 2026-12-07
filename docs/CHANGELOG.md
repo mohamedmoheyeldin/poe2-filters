@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-07: "Original filter by NeverSink, customized with poe2filters.com"
+
+- Filters built on NeverSink's own look now say so at the top of the file: "Original filter by NeverSink, customized with poe2filters.com". The header lists the ORIGINAL (NeverSink's filter and version, MIT) and who CUSTOMIZED it.
+- Add your name as co-author when you publish (or in the editor's Settings) and it reads "customized by <your name> with poe2filters.com". The filter's page shows the same credit line.
+
 ## 2026-12-07: install guide, prices page, and proper links in search and chat
 
 - New **Guide** page (`/guide`): install a filter on PC in three steps, a strictness chooser (where you are and how rich you are), good habits and the questions players ask most. Links to the console guide and the desktop app.
