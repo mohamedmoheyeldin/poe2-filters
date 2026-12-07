@@ -15,6 +15,19 @@ export const PRICES_KEY = "prices/latest.json";
 /** One price per item per UTC day (the day's last fetch), up to HISTORY_DAYS days, oldest first. */
 export const HISTORY_KEY = "prices/history.json";
 export const HISTORY_DAYS = 14;
+/**
+ * Item art: name -> image path on GGG's CDN (web.poecdn.com/gen/image/...), as the price source lists it.
+ * Only the path is stored; pages hotlink the image from GGG's CDN (never copied or hosted here).
+ * Shown on the website only, for display: icons can't appear in a .filter or in the game.
+ */
+export const ICONS_KEY = "prices/icons.json";
+export const ICON_HOST = "https://web.poecdn.com";
+/** A GGG CDN image path, from the price source's relative "/gen/image/..." or a full web.poecdn.com URL. */
+export function iconPath(x: unknown): string | null {
+  if (typeof x !== "string") return null;
+  const p = x.startsWith(ICON_HOST) ? x.slice(ICON_HOST.length) : x;
+  return /^\/gen\/image\/[\w\-=/.,%]+$/.test(p) && p.length < 600 ? p : null;
+}
 const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
 /** Exchange categories (the price source's PoE2 "exchange" types). */
 export const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Idols", "Ritual", "Delirium", "Breach", "Abyss", "Expedition", "Verisium", "UncutGems", "LineageSupportGems"];
@@ -29,10 +42,10 @@ const JUMP = 5;
 interface Overview {
   core?: { primary?: string; rates?: Record<string, number> };
   lines?: { id: string; primaryValue?: number; volumePrimaryValue?: number }[];
-  items?: { id: string; name: string }[];
+  items?: { id: string; name: string; image?: string }[];
 }
 interface StashOverview {
-  lines?: { name?: string; primaryValue?: number; listingCount?: number; corrupted?: boolean; variant?: string | null }[];
+  lines?: { name?: string; primaryValue?: number; listingCount?: number; corrupted?: boolean; variant?: string | null; icon?: string; image?: string }[];
 }
 
 /** GET with up to 3 tries (1 s, then 4 s apart) on network errors, 429 and 5xx. */
@@ -73,11 +86,11 @@ export function pickHardcoreLeague(leagues: { id: string; name: string }[], soft
 }
 
 /** Fetches every category and merges them into one sheet (values in Divine Orbs), with Hardcore's alongside. */
-export async function fetchPrices(deps: Deps, prev: PriceSheet | null = null): Promise<PriceSheet> {
+export async function fetchPrices(deps: Deps, prev: PriceSheet | null = null, icons?: Record<string, string>): Promise<PriceSheet> {
   const leagues = await get<{ id: string; name: string }[]>(deps, `${BASE}/leagues`);
   const league = pickLeague(leagues);
   if (!league) throw new Error("the price source lists no league");
-  const items = await leagueItems(deps, league, prev?.league === league ? prev.items : null);
+  const items = await leagueItems(deps, league, prev?.league === league ? prev.items : null, icons);
   try {
     checkSheet(items, prev?.league === league ? prev.items : null);
   } catch (e) {
@@ -128,7 +141,7 @@ export function checkSheet(items: Record<string, ItemPrice>, prev: Record<string
 }
 
 /** One league's prices. A category that fails keeps its last prices (when the league didn't change). */
-async function leagueItems(deps: Deps, league: string, prev: Record<string, ItemPrice> | null): Promise<Record<string, ItemPrice>> {
+async function leagueItems(deps: Deps, league: string, prev: Record<string, ItemPrice> | null, icons?: Record<string, string>): Promise<Record<string, ItemPrice>> {
   const items: Record<string, ItemPrice> = {};
   const q = `league=${encodeURIComponent(league)}`;
   const keepOld = (cat: string) => {
@@ -150,6 +163,7 @@ async function leagueItems(deps: Deps, league: string, prev: Record<string, Item
     if (!(toDiv > 0)) { keepOld(type); continue; }
     divPerPrimary ||= toDiv;
     const names = new Map((o.items ?? []).map((i) => [i.id, i.name]));
+    if (icons) for (const i of o.items ?? []) { const path = iconPath(i.image); if (i.name && path) icons[i.name] = path; }
     for (const line of o.lines ?? []) {
       const name = names.get(line.id);
       const value = Number(line.primaryValue);
@@ -172,6 +186,8 @@ async function leagueItems(deps: Deps, league: string, prev: Record<string, Item
     // The most listed plain copy of each unique (corrupted copies and variants trade differently).
     const best = new Map<string, { div: number; n: number }>();
     for (const line of o.lines ?? []) {
+      const art = iconPath(line.icon ?? line.image);
+      if (icons && line.name && art && !icons[line.name]) icons[line.name] = art;
       const value = Number(line.primaryValue);
       if (!line.name || line.corrupted || !(value > 0) || !Number.isFinite(value)) continue;
       const n = Number(line.listingCount ?? 0);
@@ -199,7 +215,9 @@ export async function refreshPrices(env: Env, deps: Deps, force = false): Promis
   if (!force && nowSec(deps) - last < HOUR - 300) return false;
   const prev = await latestPrices(env);
   try {
-    const sheet = await fetchPrices(deps, prev);
+    const icons: Record<string, string> = {};
+    const sheet = await fetchPrices(deps, prev, icons);
+    await storeIcons(env, icons);
     await env.FILTERS.put(PRICES_KEY, JSON.stringify(sheet), { httpMetadata: { contentType: "application/json" } });
     await setMeta(env, "prices_at", String(sheet.at));
     await setMeta(env, "prices_failures", "0");
@@ -225,6 +243,31 @@ export async function refreshPrices(env: Env, deps: Deps, force = false): Promis
     const age = prev ? nowSec(deps) - prev.at : null;
     if (age === null || age > STALE_AFTER) log("prices_stale", { level: "alert", league: prev?.league ?? null, ageMin: age === null ? null : Math.round(age / 60), failures });
     return false;
+  }
+}
+
+/** Adds the fetch's item art paths to the stored ones (art rarely changes; items that leave the price source keep theirs). */
+async function storeIcons(env: Env, found: Record<string, string>): Promise<void> {
+  if (!Object.keys(found).length) return;
+  try {
+    const all = { ...((await itemIcons(env)) ?? {}), ...found };
+    await env.FILTERS.put(ICONS_KEY, JSON.stringify(all), { httpMetadata: { contentType: "application/json" } });
+  } catch (e) {
+    log("icons_failed", { error: String(e) });
+  }
+}
+
+/** Stored item art paths (name -> /gen/image/... on web.poecdn.com). */
+export async function itemIcons(env: Env): Promise<Record<string, string> | null> {
+  const obj = await env.FILTERS.get(ICONS_KEY);
+  if (!obj) return null;
+  try {
+    const raw = (await obj.json()) as Record<string, unknown>;
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(raw)) { const p = iconPath(v); if (p) out[k] = p; }
+    return out;
+  } catch {
+    return null;
   }
 }
 

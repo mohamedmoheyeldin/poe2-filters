@@ -67,8 +67,16 @@ First person singular ("I"), never "we". Short, plain sentences. No invented num
 
 ## Art
 
-Our own art only: canvas grounds, our class symbols, the PoE2 Filters logo. No game screenshots,
-game art or game audio without permission.
+Our own art: canvas grounds, labels, map icons, our class symbols, the PoE2 Filters logo. No game
+screenshots or game audio.
+
+One exception, decided by Mohamed (2026-12-07): **item pictures** are GGG's own item art, shown on
+the website only, for display. They are hotlinked from GGG's CDN (`https://web.poecdn.com/gen/image/...`)
+using the paths the price source's API lists (stored hourly in R2 `prices/icons.json`, served by `GET /api/icons`).
+Never copy, re-host or bundle them. Use `artUrl()` / `useArt()` from `web/src/lib/item-art.ts`; when a
+picture is missing or fails to load, show nothing (our drawn label and map icon stay). They never go into
+a .filter (filters can't carry images), so nothing changes in the game. Credit: "Item art © Grinding Gear
+Games, shown with thanks" in the footer and on /about#credits. CSP allows `img-src https://web.poecdn.com`.
 
 ## Preview scene
 
@@ -80,3 +88,8 @@ debris) seen at the game's camera angle, lantern light around our own hooded exi
 motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
 it, one bar: area tiles on the left, option chips on the right. Motion stops for
 prefers-reduced-motion.
+
+Loot: a Loot row above the scene (`FilterPreview drop={useDrop()}`) picks "Every tier" (one item
+per tier of the filter) or a random drop (`cloud/src/filter/loot.ts`, `rollLoot`) for a typical area,
+a boss kill or a juiced map, weighted by the stage's area level; **New drop** rolls again. The
+items are real: the filter's own tier lists, NeverSink's gear bases and early bases for the campaign.

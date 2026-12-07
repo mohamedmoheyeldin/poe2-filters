@@ -1,4 +1,4 @@
-import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
+import { ICON_HOST, itemIcons, latestPrices, priceHistory, priceStatus } from "../prices/ninja";
 import { STALE_AFTER } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
@@ -54,6 +54,12 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       p.stale = p.age > STALE_AFTER;
     }
     return p ? json(p, 200, { "cache-control": "public, max-age=600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
+  }
+  if (route === "GET /api/icons") {
+    // Item art for the website only (hover cards, lists, editor): paths on GGG's CDN, hotlinked from
+    // there. Display only; a .filter can't carry images. Item art (c) Grinding Gear Games.
+    const icons = await itemIcons(env);
+    return icons && Object.keys(icons).length ? json({ host: ICON_HOST, items: icons }, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_icons", "No item art yet");
   }
   if (route === "GET /api/prices/history") {
     // One price per item per day, up to 14 days, oldest first: the Prices page and preview trends.

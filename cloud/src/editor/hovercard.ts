@@ -32,8 +32,29 @@ export function ruleWords(b: Block | null): string {
   return `${verb} ${sectionTitle(b.type)}${b.tier ? `, ${tierName(b.tier)}` : ""}`;
 }
 
+/**
+ * GGG's item pictures for the cards: hotlinked from web.poecdn.com by the paths the price source lists
+ * (GET /api/icons), never copied. Display only, on the website; a .filter can't carry images.
+ */
+let art: { host: string; items: Record<string, string> } | null = null;
+let artAsked = false;
+function artFor(name: string): HTMLElement | null {
+  if (!artAsked) {
+    artAsked = true;
+    fetch("/api/icons", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j && j.host === "https://web.poecdn.com" && j.items) art = j; }).catch(() => {});
+  }
+  const n = name.replace(/^\d+x /, "");
+  const path = art?.items[n] ?? (/ Gold$/.test(n) ? art?.items.Gold : undefined);
+  if (!art || !path) return null;
+  const img = h("img", { class: "lp-card-art", attrs: { src: art.host + path, alt: "", width: "48", height: "48", loading: "lazy", referrerpolicy: "no-referrer" } }) as HTMLImageElement;
+  img.addEventListener("error", () => img.remove());
+  return img;
+}
+
 export function card(title: string, sub: string, rule: string, s: Style, hint: string): HTMLElement {
   return h("div", { class: "lp-card", attrs: { role: "tooltip" } },
+    artFor(title),
     h("div", { class: "lp-card-title", text: title }),
     sub ? h("div", { class: "lp-card-sub", text: sub }) : null,
     h("div", { class: `lp-card-rule${s.hide ? " bad" : ""}`, text: rule }),

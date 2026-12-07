@@ -9,7 +9,7 @@ const GLOBAL_NAMES: Record<string, string> = {
   noSounds: "All sounds removed", noIcons: "All map icons removed", noBeams: "All beams removed", maxSize: "All labels at maximum size",
   sizeShift: "All sizes moved by", sizeMin: "Sizes squeezed, smallest", bgOpacity: "Background opacity %",
 };
-const WHAT: Record<keyof Style, string> = { text: "text colour", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility" };
+const WHAT: Record<keyof Style, string> = { text: "text colour", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility", dropSound: "drop sound" };
 
 export function renderChanges(root: HTMLElement, embedded = false): void {
   const r = S.doc.recipe;

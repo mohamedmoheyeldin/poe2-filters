@@ -5,6 +5,7 @@ import { SOLO_TEXT, SOLO_TITLE, SYNC_TEXT, SYNC_TITLE } from "@/lib/copy";
 
 const CREDITS = [
   { name: "NeverSink's PoE2 filters", what: "NeverSink's own filters, listed here unchanged, and the item tiers (which items show, and how good they are) under the site's own filters", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { name: "Grinding Gear Games", what: "the item art in hover cards and lists, shown with thanks. It loads straight from GGG's own image server (web.poecdn.com), is never copied or hosted here, and is for display on this website only: a .filter can't carry images, so nothing changes in the game", license: "item art © GGG", href: "https://www.pathofexile.com" },
   { name: "the price source", what: "the trade prices our filters sort currency, omens, essences, fragments, runes and soul cores by", license: "public API", href: "" },
   { name: "Untitled UI React", what: "interface components and icons", license: "MIT", href: "https://github.com/untitleduico/react" },
   { name: "React", what: "website framework", license: "MIT", href: "https://react.dev" },
@@ -56,10 +57,12 @@ export default function About() {
         </div>
       </Section>
       <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.">
-        <LinkCards items={CREDITS.map((c) => ({ href: c.href, title: c.name, text: c.what.charAt(0).toUpperCase() + c.what.slice(1) + ".", tag: c.license === "service" || c.license === "public API" ? c.license.charAt(0).toUpperCase() + c.license.slice(1) : /licen[cs]e/i.test(c.license) ? c.license : `${c.license} licence` }))} />
+        <LinkCards items={CREDITS.map((c) => ({ href: c.href, title: c.name, text: c.what.charAt(0).toUpperCase() + c.what.slice(1) + ".", tag: c.license === "service" || c.license === "public API" ? c.license.charAt(0).toUpperCase() + c.license.slice(1) : /licen[cs]e|©/i.test(c.license) ? c.license.replace(/^item/, "Item") : `${c.license} licence` }))} />
         <p className="mx-auto max-w-3xl text-center text-md text-tertiary">
-          Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games, and
-          uses no game art, logos or official fonts.
+          Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters isn't affiliated with or endorsed by Grinding Gear Games.
+          Item pictures are Grinding Gear Games' own art, shown with thanks for display on this website only and loaded from their image
+          server (the item lists come from the price source). Everything else, including the labels, map icons, backgrounds and logo, is our own
+          drawing; we use no game logos or official fonts.
         </p>
       </Section>
     </SiteShell>

@@ -304,6 +304,7 @@
   background: var(--p2-neutral-950); border: 1px solid var(--p2-brand-800); box-shadow: 0 10px 30px var(--p2-neutral-950); color: var(--p2-neutral-200); font-size: 14px; line-height: 1.35;
   visibility: hidden; opacity: 0; transition: opacity 120ms ease; pointer-events: none; }
 
+.ed .lp-card-art { float: right; width: 48px; height: 48px; object-fit: contain; margin: 0 0 4px 8px; }
 .ed .lp-card-title { font: 17px var(--p2-font-label); color: var(--p2-neutral-200); border-bottom: 1px solid var(--p2-neutral-800); padding-bottom: 4px; }
 .ed .lp-card-sub { font-size: 12px; color: var(--p2-neutral-400); margin-top: 4px; }
 .ed .lp-card-rule { margin-top: 8px; padding: 6px 0; border-top: 1px solid var(--p2-neutral-800); border-bottom: 1px solid var(--p2-neutral-800); color: var(--p2-neutral-200); font-variant: small-caps; }
