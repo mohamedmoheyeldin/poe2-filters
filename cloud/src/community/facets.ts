@@ -63,17 +63,19 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
   if (days) { where.push("f.updated_at >= ?"); args.push(now - days * 86400); }
 }
 
-/** Look and loudness for a filter card. */
-export function cardFacets(r: Record<string, unknown>): { look: string | null; loudness: string | null; pack: string | null; priceRules: boolean } {
+/** Look and loudness for a filter card. `swatch` (background, currency, map, unique colors) lets the
+ *  desktop app draw the look's sample labels without its own copy of the templates. */
+export function cardFacets(r: Record<string, unknown>): { look: string | null; loudness: string | null; pack: string | null; priceRules: boolean; swatch: string[] | null } {
   let rec: { look?: { id?: string; sounds?: string; pack?: string }; global?: { noSounds?: boolean }; priceRules?: unknown } | null = null;
   try { rec = r.recipe_json ? JSON.parse(String(r.recipe_json)) : null; } catch { rec = null; }
-  if (r.source === "neversink") return { look: NEVERSINK_LOOK, loudness: "normal", pack: null, priceRules: false };
-  if (!rec) return { look: null, loudness: null, pack: null, priceRules: false };
+  if (r.source === "neversink") return { look: NEVERSINK_LOOK, loudness: "normal", pack: null, priceRules: false, swatch: null };
+  if (!rec) return { look: null, loudness: null, pack: null, priceRules: false, swatch: null };
   const look = rec.look?.id ?? "ember";
-  const fam = TEMPLATES.find((t) => t.id === look)?.family;
+  const tpl = TEMPLATES.find((t) => t.id === look);
+  const fam = tpl?.family;
   const pack = rec.look?.pack ?? null;
   const loudness = rec.global?.noSounds ? "off"
     : rec.look?.sounds === "quiet" || (pack && QUIET_PACKS.includes(pack)) || (!pack && fam === "quiet") ? "quiet"
     : rec.look?.sounds === "loud" || (pack && LOUD_PACKS.includes(pack)) || (!pack && fam === "loud") ? "loud" : "normal";
-  return { look, loudness, pack, priceRules: !!rec.priceRules };
+  return { look, loudness, pack, priceRules: !!rec.priceRules, swatch: tpl?.swatch ?? null };
 }
