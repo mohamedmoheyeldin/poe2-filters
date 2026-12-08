@@ -1,0 +1,19 @@
+# Headers for the plain files served without the Worker (see run_worker_first in wrangler.jsonc).
+# Pages and the API get theirs from the Worker (src/util/http.ts withSecurityHeaders).
+# The React build's scripts and styles (/app/assets) keep the default: the browser checks them on
+# each visit and gets a quick "not modified". A long cache isn't safe there because local watch
+# builds reuse the same file names (web/vite.config.ts).
+
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Referrer-Policy: no-referrer
+
+/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

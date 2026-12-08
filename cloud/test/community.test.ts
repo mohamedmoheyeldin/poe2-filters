@@ -102,6 +102,13 @@ describe("community", () => {
     expect(await d1.text()).toContain('"Chaos Orb"');
     await request(w, `/download/filter/${m.id}`);
     expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(1);
+    // The website's preview reads the text without counting; the desktop app's installs count.
+    await request(w, `/api/filters/${m.id}/text`, { headers: { "cf-connecting-ip": "203.0.113.7" } });
+    expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(1);
+    const app = { "cf-connecting-ip": "203.0.113.8", "user-agent": "poe2-filter-updater/0.3.0" };
+    expect(await (await request(w, `/api/filters/${m.id}/text`, { headers: app })).text()).toContain('"Chaos Orb"');
+    await request(w, `/api/filters/${m.id}/text`, { headers: app });
+    expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(2);
 
     const own = await request(w, `/api/filters/${m.id}/rate`, { method: "POST", cookie: a.sid, csrf: a.csrf, body: JSON.stringify({ stars: 5 }) });
     expect(own.status).toBe(400);

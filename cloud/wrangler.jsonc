@@ -16,7 +16,25 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": true
+    // The Worker runs for pages and the API (page titles, share cards, security headers). Plain files
+    // (the React build's hashed scripts, fonts, pictures, the editor's script and styles) are served
+    // straight from the asset store: free and not counted against the daily Workers request limit.
+    // Their headers come from public/_headers.
+    "run_worker_first": [
+      "/*",
+      "!/app/assets/*",
+      "!/fonts/*",
+      "!/img/*",
+      "!/favicon.ico",
+      "!/editor.js",
+      "!/editor.css",
+      "!/site.css",
+      "!/tokens.css",
+      "!/forged-select.css",
+      "!/home.js",
+      "!/footer-updates.js",
+      "!/dashboard.js"
+    ]
   },
   // poe2filters.com is the public address. www is attached too and redirects to it
   // (ALIAS_HOSTS). Cloudflare creates the DNS records.

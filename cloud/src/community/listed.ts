@@ -12,7 +12,7 @@ import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
 import { latestCatalog } from "../github/release";
-import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, ENDGAME_LEVEL, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { TEMPLATES, type LookOptions } from "../filter/template";
 import { makeSlug, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
@@ -20,8 +20,6 @@ import { log } from "../util/log";
 
 export const NEVERSINK_OWNER = "src_neversink";
 export const SITE_OWNER = "src_poe2filters";
-/** Same default as the publish form. */
-const GAME_VERSION = "0.5";
 
 const list_ = (a: string[]) => `,${a.join(",")},`;
 const idPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -91,6 +89,19 @@ const LEVEL_WORDS = [
 ];
 
 const FIRST_LOOKS = ["arcane", "frost", "verdant", "clear", "ashen", "bloodmoon"];
+
+/**
+ * What a new visitor sees first on /filters (the default order, with nothing picked): the
+ * signature look at the strictnesses most players use, NeverSink's own Strict, an easy-to-read
+ * and a big-label filter, then a campaign filter per class (the Duelist and Shadow join at 1.0).
+ */
+export function featuredIds(): string[] {
+  return [
+    "flt_p2femberstrict", "flt_p2femberregular", "flt_p2fembersemistrict", "flt_p2femberverystrict",
+    neverSinkId("3-STRICT|NORMAL"), "flt_p2fclearstrict", "flt_p2flargelabels",
+    ...CLASS_NAMES.map((c) => `flt_p2f${idPart(c)}campaign`),
+  ];
+}
 
 export function starters(): Starter[] {
   const out: Starter[] = [];
@@ -306,9 +317,11 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   }
   const listed = await getMeta(env, "listed_sha");
   // The list of the site's own filters is part of the marker, so a code change re-syncs them.
-  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}`;
-  if (!force && listed === done) return 0;
+  // The game version is in it too, so the tags switch to 1.0 at launch by themselves.
   const now = nowSec(deps);
+  const GAME_VERSION = gameVersionAt(now * 1000);
+  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}`;
+  if (!force && listed === done) return 0;
   const sha7 = catalog.sha.slice(0, 7);
   const version = relVersion || sha7;
   // The owners (also made by migration 0011; repeated so a wiped database still works).
@@ -327,7 +340,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
          base_key, base_version, version, content_hash, block_hashes, diff_json, source, text_key, status, created_at, updated_at)
        VALUES (?, ?, 'filter', ?, ?, ?, ?, ',Any,', ',,', ',neversink,', ?, ?, ?, ?, ?, ?, '[]', '[]', 'neversink', ?, 'live', ?, ?)
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description, purpose = excluded.purpose, strictness = excluded.strictness,
-         base_version = excluded.base_version, content_hash = excluded.content_hash, text_key = excluded.text_key, status = 'live',
+         game_version = excluded.game_version, base_version = excluded.base_version, content_hash = excluded.content_hash, text_key = excluded.text_key, status = 'live',
          updated_at = CASE WHEN filters.version = excluded.version THEN filters.updated_at ELSE excluded.updated_at END, version = excluded.version`,
     ).bind(
       r.id, `neversink-${makeSlug({ classes: ["Any"], ascendancies: [], buildTags: [], purpose: r.purpose, strictness: r.strictness })}-${idPart(e.style)}`, NEVERSINK_OWNER,
@@ -353,7 +366,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
        VALUES (?, ?, 'filter', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '0.0.0', '', '[]', '[]', ?, 'poe2filters', 'pending', ?, ?)
        ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, name = excluded.name, description = excluded.description, purpose = excluded.purpose,
          classes = excluded.classes, ascendancies = excluded.ascendancies, build_tags = excluded.build_tags, strictness = excluded.strictness,
-         recipe_json = excluded.recipe_json,
+         game_version = excluded.game_version, recipe_json = excluded.recipe_json,
          base_version = CASE WHEN filters.recipe_json IS excluded.recipe_json THEN filters.base_version ELSE NULL END,
          status = CASE WHEN filters.status = 'removed' THEN 'pending' ELSE filters.status END`,
     ).bind(

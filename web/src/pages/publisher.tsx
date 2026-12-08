@@ -16,7 +16,6 @@ export default function PublisherPage() {
     api<{ publisher: Publisher & { since: number }; filters: FilterCardData[] }>(`/api/publishers/${encodeURIComponent(id)}`)
       .then((d) => {
         setData(d);
-        document.title = `${d.publisher.displayName} #${d.publisher.tag} - PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator`;
       })
       .catch((e: Error) => setErr(e.message));
   }, [id]);
@@ -29,7 +28,6 @@ export default function PublisherPage() {
     );
   }
   const fs = data?.filters ?? [];
-  const downloads = fs.reduce((n, f) => n + f.downloads, 0);
   const votes = fs.reduce((n, f) => n + (f.rating ? f.ratingCount : 0), 0);
   const avg = votes ? fs.reduce((n, f) => n + (f.rating ?? 0) * (f.rating ? f.ratingCount : 0), 0) / votes : null;
   return (
@@ -50,7 +48,6 @@ export default function PublisherPage() {
         <Section label="Numbers">
           <StatPlates items={[
             { label: "Filters", value: fs.length.toLocaleString() },
-            { label: "Downloads", value: downloads.toLocaleString() },
             { label: "Average rating", value: avg ? <span className="flex items-baseline gap-2">{avg.toFixed(1)}<span className="text-sm text-tertiary">from {votes.toLocaleString()}</span></span> : <span className="text-tertiary">None yet</span> },
             { label: "Publishing since", value: new Date(data.publisher.since * 1000).toLocaleDateString(undefined, { month: "short", year: "numeric" }) },
           ]} />

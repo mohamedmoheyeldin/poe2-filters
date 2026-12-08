@@ -12,6 +12,8 @@
  */
 export const LAUNCH_1_0_AT = Date.UTC(2026, 11, 11, 8); // 00:00 PST, 11 Dec 2026
 export const LAUNCH_1_0 = Date.now() >= LAUNCH_1_0_AT;
+/** The game version a new filter is made for: "1.0" from launch, "0.5" before. Shown as a tag on filters. */
+export const gameVersionAt = (ms: number = Date.now()): string => (ms >= LAUNCH_1_0_AT ? "1.0" : "0.5");
 
 /** The classes, ascendancies and weapons 1.0 adds (Master-at-Arms may arrive a little later). */
 export const CLASSES_1_0: Record<string, string[]> = {

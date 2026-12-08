@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
 import { summaryFromRecipe } from "@filter/summary";
-import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { gameVersionAt, PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
@@ -76,7 +76,7 @@ function PublishOwn() {
     ascendancies: [],
     buildTags: [],
     strictness: STRICTNESS[draft?.recipe.base.level ?? 2] as Strictness,
-    gameVersion: "0.5",
+    gameVersion: gameVersionAt(),
     changelog: "",
   }));
   const [tags, setTags] = useState("");

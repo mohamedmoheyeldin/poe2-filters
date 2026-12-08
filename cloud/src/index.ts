@@ -105,7 +105,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
 const REACT_ROUTES = /^\/(|index\.html|guide|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
-const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
+const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/mac", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
   "/api/health", "/api/features", "/api/updates", "/footer-updates.js", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",

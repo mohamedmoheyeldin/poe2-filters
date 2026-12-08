@@ -59,7 +59,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "GET /api/recipe-filter") return recipeFilter(url, env);
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
-    if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
+    if (one[2]) return filterText(env, one[1], url.searchParams.get("version"), req, deps);
     return detail(req, env, deps, one[1], await communityAuth(req, env, deps));
   }
   const sugText = /^\/api\/filters\/(flt_[a-z0-9]{6,40})\/suggestions\/(sug_[a-z0-9]{10})\/text$/.exec(url.pathname);

@@ -67,7 +67,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     priority: 0.4,
   },
   "/contact": { title: `Contact - ${SITE_NAME}`, description: "Report a problem or ask a question about PoE2 Filters.", priority: 0.2 },
-  "/privacy": { title: `Privacy - ${SITE_NAME}`, description: "What PoE2 Filters stores, and what it doesn't. No ads, no trackers.", priority: 0.2 },
+  "/privacy": { title: `Privacy - ${SITE_NAME}`, description: "What PoE2 Filters stores, and what it doesn't. No ads, no tracking cookies.", priority: 0.2 },
   "/terms": { title: `Terms - ${SITE_NAME}`, description: "Terms of use for PoE2 Filters.", priority: 0.2 },
 };
 

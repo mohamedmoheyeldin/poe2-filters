@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rebaseFilter } from "../src/community/publish";
-import { neverSinkId, starters, syncListed } from "../src/community/listed";
+import { featuredIds, neverSinkId, starters, syncListed } from "../src/community/listed";
 import { latestCatalog } from "../src/github/release";
 import { isRebase } from "../src/types";
 import { MINI } from "./fixtures/mini-filter";
@@ -70,8 +70,13 @@ describe("filters the site lists itself", () => {
     const ns = all_.filter((f: any) => f.source === "neversink");
     expect(ns.length).toBeGreaterThan(0);
     expect(ns.every((f: any) => f.baseKey.endsWith("|NORMAL"))).toBe(true);
-    const firstNs = all_.findIndex((f: any) => f.source === "neversink");
-    expect(all_.slice(firstNs).every((f: any) => f.source === "neversink")).toBe(true);
+    // A few picks for new players lead (featuredIds, NeverSink's Strict among them); after them the
+    // site's own filters come before NeverSink's.
+    const picks = new Set(featuredIds());
+    expect(all_[0].id).toBe("flt_p2femberstrict");
+    const rest = all_.filter((f: any) => !picks.has(f.id));
+    const firstNs = rest.findIndex((f: any) => f.source === "neversink");
+    expect(rest.slice(firstNs).every((f: any) => f.source === "neversink")).toBe(true);
     const dark = await j(await request(w, "/api/filters?style=DARKMODE"));
     expect(dark.items.every((f: any) => f.baseKey.endsWith("|DARKMODE"))).toBe(true);
     const every = await j(await request(w, "/api/filters?class=Any&source=poe2filters"));

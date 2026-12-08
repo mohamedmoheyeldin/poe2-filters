@@ -251,7 +251,6 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
         </div>
         <div className="mt-auto flex items-center justify-between gap-2">
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />
-          <span className="inline-flex items-center gap-1 text-xs text-tertiary tabular-nums"><Download01 className="size-3.5" aria-hidden />{f.downloads.toLocaleString()}</span>
         </div>
         {(onDownload || onPreview) && (
           <div className="flex gap-2">
@@ -275,6 +274,9 @@ export function FilterCardSkeleton() {
   );
 }
 
+/** Download counts are never shown to visitors (Eldin, 2026-12-08). They're still counted, and
+ *  they still rank the top lists; owners see their own numbers on their profile page. */
+
 /** TierListBoard: ranked top lists (charts). */
 export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
   title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string;
@@ -287,7 +289,7 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
   return (
     <section className="p2-plate p2-center rounded-xl border bg-secondary p-5">
       <h3 className="font-display text-lg text-primary">{title}</h3>
-      {allFresh && !quietEmpty && <p className="mt-1 text-sm text-tertiary">Too early to rank: nobody has downloaded or rated these yet, so they're the newest first. The order changes as players do.</p>}
+      {allFresh && !quietEmpty && <p className="mt-1 text-sm text-tertiary">Just getting started: the newest filters come first until players download and rate them.</p>}
       {items.length === 0 && quietEmpty ? (
         <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
       ) : items.length === 0 ? (
@@ -309,7 +311,6 @@ export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
                 ) : (
                   <div className="flex items-center gap-3">
                     <RatingStars value={f.rating} size={14} />
-                    <span className="text-sm text-tertiary tabular-nums">{f.downloads.toLocaleString()} {f.downloads === 1 ? "download" : "downloads"}</span>
                   </div>
                 )}
               </div>
