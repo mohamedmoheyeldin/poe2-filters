@@ -14,7 +14,8 @@ interface Source {
   license: string; credit: string; permission: string; allow_forks: number; status: "active" | "paused" | "failed";
   last_checked_at: number | null; last_version: string | null; last_error: string | null;
 }
-interface Overview { admin: string; stats: Record<string, number>; sources: Source[] }
+interface Unbuilt { id: string; name: string; status: string; base_version: string | null; gaveUp: boolean }
+interface Overview { admin: string; stats: Record<string, number>; sources: Source[]; unbuilt?: Unbuilt[] }
 interface Report { id: number; filter_id: string; filter_name: string | null; filter_status: string | null; reason: string; note: string; created_at: number; open_for_filter: number }
 interface Import { at: number; result: string; version: string | null; detail: string | null }
 
@@ -22,6 +23,7 @@ const when = (t: number | null) => (t ? new Date(t * 1000).toLocaleString() : "n
 const STAT_NAMES: Record<string, string> = {
   filters: "Community filters", attention: "Need their author's attention", versions: "Versions stored", downloads_today: "Downloads today",
   ratings: "Ratings", open_reports: "Open reports", publishers: "Publishers", hidden: "Hidden filters", accounts: "Signed-in accounts (parked)",
+  unbuilt: "Not rebuilt for the latest release",
 };
 const box = "flex flex-col gap-4 rounded-xl bg-primary p-5 ring-1 ring-secondary";
 const STATUS_TINT: Record<string, string> = { active: "text-success-primary", paused: "text-warning-primary", failed: "text-error-primary" };
@@ -101,6 +103,39 @@ function AddSource({ reload }: { reload: () => void }) {
       </div>
       <TextArea label="Permission (license or the author's OK, and where)" value={f.permission} onChange={(v) => set({ permission: v })} rows={2} isRequired />
       <div className="flex items-center gap-3"><Button onClick={add}>Add source</Button>{msg && <span role="status" className="text-sm text-secondary">{msg}</span>}</div>
+    </section>
+  );
+}
+
+/** Filters the background queue hasn't rebuilt for NeverSink's latest release (the cron retries them). */
+function Unbuilt({ list, reload }: { list: Unbuilt[]; reload: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!list.length) return null;
+  const retry = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await api<{ queued: number }>("/api/admin/rebuild", { method: "POST", body: {} });
+      setMsg(`Queued ${r.queued} to build again.`);
+      reload();
+    } catch (e) { setMsg((e as ApiError).message); }
+    setBusy(false);
+  };
+  return (
+    <section className={box}>
+      <h3 className="font-display text-lg text-primary">Filters waiting to be rebuilt</h3>
+      <p className="text-sm text-tertiary">Not on NeverSink's latest release yet. Right after a release this is normal while the queue works; the site tries again every 30 minutes and gives up after 3 hours.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" color="secondary" isDisabled={busy} onClick={retry}>Try all again now</Button>
+        {msg && <span className="text-sm text-secondary">{msg}</span>}
+      </div>
+      {list.map((f) => (
+        <div key={f.id} className="flex flex-wrap items-center gap-3 border-t border-secondary pt-3 text-sm">
+          <span className="font-medium text-primary">{f.name}</span>
+          <span className="text-tertiary">{f.id} · {f.base_version ? `on ${f.base_version}` : "never built"}</span>
+          {f.gaveUp && <span className="font-semibold text-error-primary">Gave up</span>}
+        </div>
+      ))}
     </section>
   );
 }
@@ -196,6 +231,7 @@ export default function Admin() {
                 ))}
               </div>
             </section>
+            <Unbuilt list={data.unbuilt ?? []} reload={load} />
             <Reports />
             <Moderation />
             {data.sources.map((s) => <SourceRow key={s.id} s={s} reload={load} />)}

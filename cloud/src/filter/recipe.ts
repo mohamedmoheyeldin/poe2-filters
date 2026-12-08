@@ -164,6 +164,7 @@ export interface TierInfo {
  */
 export function tierLists(nodes: Node[]): Map<string, TierInfo[]> {
   const out = new Map<string, TierInfo[]>();
+  const seen = new Map<TierInfo, Set<string>>();
   for (const n of nodes) {
     if (n.kind !== "block" || !n.type || !n.tier || n.disabled) continue;
     const i = findLine(n, "BaseType");
@@ -175,7 +176,9 @@ export function tierLists(nodes: Node[]): Map<string, TierInfo[]> {
     let t = tiers.find((x) => x.tier === n.tier);
     if (!t) tiers.push((t = { tier: n.tier, blocks: [], items: [] }));
     t.blocks.push(n);
-    for (const v of values) if (!t.items.includes(v)) t.items.push(v);
+    let has = seen.get(t);
+    if (!has) seen.set(t, (has = new Set(t.items)));
+    for (const v of values) if (!has.has(v)) { has.add(v); t.items.push(v); }
   }
   return out;
 }

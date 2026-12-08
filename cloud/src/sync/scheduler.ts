@@ -15,6 +15,7 @@ import { rebuildCharts } from "../community/charts";
 import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
 import { refreshIcons } from "../art/icons";
+import { checkUnbuilt } from "../community/unbuilt";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -37,6 +38,8 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
   // The filters the site lists itself (NeverSink's, and the starters): a no-op unless the release changed.
   await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
+  // Filters whose rebuild never finished (a run over the CPU limit leaves no trace): queue again.
+  if (!sha) await checkUnbuilt(env).catch((e) => log("unbuilt_failed", { error: String(e) }));
   if (!sha) return 0;
   await enqueueRebases(env);
   return enqueueOutdated(env, "release");
