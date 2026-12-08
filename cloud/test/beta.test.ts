@@ -138,9 +138,9 @@ describe("private beta gate", () => {
     expect((await appPass(w, CODE1)).res.status).toBe(429); // even the right code, until the minute is up
   });
 
-  it("www and the misspelled domain redirect to poe2filters.com", async () => {
-    const w = await world({ ...GATE, PUBLIC_ORIGIN: "https://poe2filters.com", ALIAS_HOSTS: "www.poe2filters.com,poe2filtes.com" });
-    for (const host of ["poe2filtes.com", "www.poe2filters.com"]) {
+  it("www redirects to poe2filters.com", async () => {
+    const w = await world({ ...GATE, PUBLIC_ORIGIN: "https://poe2filters.com", ALIAS_HOSTS: "www.poe2filters.com" });
+    for (const host of ["www.poe2filters.com"]) {
       const res = await handleFetch(new Request(`https://${host}/dashboard?x=1`), w.env, w.deps);
       expect(res.status).toBe(301);
       expect(res.headers.get("location")).toBe("https://poe2filters.com/dashboard?x=1");

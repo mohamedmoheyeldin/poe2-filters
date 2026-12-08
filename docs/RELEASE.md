@@ -38,8 +38,8 @@ Last audit: December 7, 2026.
       poe2filters.com in the Cloudflare dashboard, put its site key in `TURNSTILE_SITE_KEY` in
       `cloud/wrangler.jsonc`, and run `npx wrangler secret put TURNSTILE_SECRET`.
 - [ ] **Domain**: in Cloudflare › Workers › `poe2-filter-updater-cloud` › Domains, check that
-      `poe2filters.com`, `www.poe2filters.com`, `poe2filtes.com` and `www.poe2filtes.com` are attached.
-      The `www` and misspelled ones redirect to `https://poe2filters.com`.
+      `poe2filters.com` and `www.poe2filters.com` are attached (`www` redirects to
+      `https://poe2filters.com`).
 - [ ] **Look at the latest site and app locally** and say go.
 
 ### 2. Merge `website-v2` into `main` (Eldin only)

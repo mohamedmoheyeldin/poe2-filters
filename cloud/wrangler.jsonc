@@ -18,13 +18,11 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  // poe2filters.com is the public address. www and the misspelled poe2filtes.com are
-  // attached too and redirect to it (ALIAS_HOSTS). Cloudflare creates the DNS records.
+  // poe2filters.com is the public address. www is attached too and redirects to it
+  // (ALIAS_HOSTS). Cloudflare creates the DNS records.
   "routes": [
     { "pattern": "poe2filters.com", "custom_domain": true },
-    { "pattern": "www.poe2filters.com", "custom_domain": true },
-    { "pattern": "poe2filtes.com", "custom_domain": true },
-    { "pattern": "www.poe2filtes.com", "custom_domain": true }
+    { "pattern": "www.poe2filters.com", "custom_domain": true }
   ],
   "workers_dev": true,
   "observability": { "enabled": true },
@@ -62,7 +60,7 @@
     "APP_NAME": "PoE2 Filters",
     "APP_VERSION": "1.0.0",
     "PUBLIC_ORIGIN": "https://poe2filters.com",
-    "ALIAS_HOSTS": "www.poe2filters.com,poe2filtes.com,www.poe2filtes.com",
+    "ALIAS_HOSTS": "www.poe2filters.com",
     // Empty until GGG approves the application; cloud sign-in stays closed until then.
     "GGG_CLIENT_ID": "",
     "GGG_CONTACT": "",

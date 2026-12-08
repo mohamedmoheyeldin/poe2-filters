@@ -78,8 +78,8 @@ rows use it (`SELECT COUNT(*) FROM tokens WHERE key_version = 1`).
 ## 3. Repo ↔ Cloudflare (done 2026-12-07)
 
 - GitHub repo secrets `CLOUDFLARE_API_TOKEN` (account token "github-poe2filters-deploy": Workers
-  Scripts/Admin, Workers Routes, D1, R2, Queues edit, Account Settings read; zones poe2filters.com
-  and poe2filtes.com) and `CLOUDFLARE_ACCOUNT_ID`.
+  Scripts/Admin, Workers Routes, D1, R2, Queues edit, Account Settings read; zone poe2filters.com)
+  and `CLOUDFLARE_ACCOUNT_ID`.
 - `npx wrangler login` on your PC, so Claude can manage resources.
 - Every push to `main` that touches `cloud/` deploys to https://poe2filters.com after the tests pass.
 

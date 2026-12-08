@@ -55,9 +55,8 @@ GGG approves: set `GGG_DEMO` to `"off"`, put the client ID in `GGG_CLIENT_ID`, r
 
 ## Domains
 
-`poe2filters.com` is the public address. `www.poe2filters.com`,
-`poe2filtes.com` and `www.poe2filtes.com` are attached too and redirect to it (`ALIAS_HOSTS`).
-All are `custom_domain` routes in `wrangler.jsonc`, so Cloudflare creates the DNS records and
+`poe2filters.com` is the public address. `www.poe2filters.com` is attached too and
+redirects to it (`ALIAS_HOSTS`). Both are `custom_domain` routes in `wrangler.jsonc`, so Cloudflare creates the DNS records and
 certificates on deploy. Register `https://poe2filters.com/oauth/callback` with GGG.
 The desktop app has `https://poe2filters.com` built in.
 
