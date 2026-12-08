@@ -30,6 +30,14 @@ export default defineConfig(async () => {
         },
       }),
     ],
-    test: { setupFiles: ["./test/apply-migrations.ts"], restoreMocks: true },
+    test: {
+      setupFiles: ["./test/apply-migrations.ts"],
+      restoreMocks: true,
+      // Many tests run a whole Worker flow (D1, R2, queue, a day of crons) in workerd. On GitHub's
+      // small runners, with every file running at once, some take several seconds, past vitest's
+      // 5 s default; locally they take 1-2 s. A real hang still fails, just later.
+      testTimeout: 30_000,
+      hookTimeout: 30_000,
+    },
   };
 });
