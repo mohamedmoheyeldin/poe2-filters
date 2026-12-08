@@ -23,7 +23,7 @@ const TOKENS = tokenData.tokens as Token[];
 const CONTRAST = tokenData.contrast as Pair[];
 const byPath = new Map(TOKENS.map((t) => [t.path, t]));
 const tok = (p: string) => byPath.get(p)!;
-const SOURCE = "https://github.com/mohamedmoheyeldin/poe2-filters/blob/website-v2/design/tokens";
+const SOURCE = "https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/design/tokens";
 
 const NAV = [
   ["principles", "Principles"], ["brand", "Brand and story"], ["color", "Color"], ["type", "Typography"],
@@ -175,7 +175,7 @@ export default function Design() {
         kicker="Design system"
         title="How PoE2 Filters looks, and why"
         lead="The principles, colors, type, pieces and flows behind the website and the desktop app. Every value here is read from the design tokens, so this page is always current."
-        actions={<Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/tree/website-v2/docs/design-system">Read the written guide</Button>}
+        actions={<Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/tree/main/docs/design-system">Read the written guide</Button>}
       >
         <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-2">
           {NAV.map(([id, label]) => (

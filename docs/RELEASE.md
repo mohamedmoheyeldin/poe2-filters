@@ -1,7 +1,7 @@
 # Public release checklist
 
 How poe2filters.com, the desktop app and this repository go from private beta to public.
-Work happens on `website-v2`. **Only Eldin merges `website-v2` into `main`, and pushing to `main`
+Work happens on `dev`. **Only Eldin merges `dev` into `main`, and pushing to `main`
 deploys the website** (`.github/workflows/cloud.yml`).
 
 Last audit: December 7, 2026.
@@ -42,9 +42,9 @@ Last audit: December 7, 2026.
       `https://poe2filters.com`).
 - [ ] **Look at the latest site and app locally** and say go.
 
-### 2. Merge `website-v2` into `main` (Eldin only)
+### 2. Merge `dev` into `main` (Eldin only)
 
-Open a pull request from `website-v2` to `main`, wait for the checks, and merge it yourself.
+Open a pull request from `dev` to `main`, wait for the checks, and merge it yourself.
 The **Cloud** workflow then applies the database migrations and deploys to poe2filters.com
 (the `production` environment may ask you to approve the deploy on the Actions tab).
 The beta gate is still on at this point, so only testers see the new site.
@@ -59,7 +59,7 @@ The beta gate is still on at this point, so only testers see the new site.
 
 ### 4. Turn off the beta gate
 
-In `cloud/wrangler.jsonc` set `"BETA_GATE": "off"`, commit to `website-v2`, and merge to `main` the same
+In `cloud/wrangler.jsonc` set `"BETA_GATE": "off"`, commit to `dev`, and merge to `main` the same
 way (or ask Claude to open the pull request). After the deploy:
 
 - [ ] A private window opens `https://poe2filters.com/filters` without asking for a code.
@@ -70,7 +70,7 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 ### 5. After launch
 
 - [ ] Add the site to Google Search Console and Bing Webmaster Tools and submit `https://poe2filters.com/sitemap.xml`.
-- [ ] Tell Claude to point the /design page's GitHub links at `main` (they point at `website-v2` today).
+- [x] The /design page's GitHub links point at `main`.
 - [ ] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1), then tag and release v0.3.0 (Beta V1). Without the secrets the release job fails on purpose.
 - [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
 - [ ] PoE2 1.0 (December 11): follow [LAUNCH-1.0.md](LAUNCH-1.0.md).

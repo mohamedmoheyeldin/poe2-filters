@@ -4,14 +4,18 @@ updates:
     directory: /cloud
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    target-branch: dev
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    target-branch: dev
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    target-branch: dev
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    target-branch: dev
