@@ -19,11 +19,11 @@ describe("health", () => {
     expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   });
 
-  it("lets Cloudflare Web Analytics load and report, and nothing else from outside", async () => {
+  it("lets Cloudflare Web Analytics load and report, plus the site's own data files, and nothing else from outside", async () => {
     const w = await world();
     const csp = (await request(w, "/")).headers.get("content-security-policy") || "";
     expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
-    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com;");
   });
 });
 

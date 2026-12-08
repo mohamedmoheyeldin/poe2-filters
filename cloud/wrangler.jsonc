@@ -110,7 +110,7 @@
     "PUBLIC_ORIGIN": "https://poe2filters.com",
     // The public data bucket's address. Leave empty until the bucket is connected to it (R2 > poe2fu-public >
     // Settings > Custom Domains) with a CORS policy for PUBLIC_ORIGIN and a cache rule: docs/FREE-PLAN.md.
-    "DATA_ORIGIN": "",
+    "DATA_ORIGIN": "https://data.poe2filters.com",
     "ALIAS_HOSTS": "www.poe2filters.com",
     // Empty until GGG approves the application; cloud sign-in stays closed until then.
     "GGG_CLIENT_ID": "",
