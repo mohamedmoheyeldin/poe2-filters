@@ -18,6 +18,7 @@ import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
 import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank } from "../../filter/template";
 import { lookOptions } from "./themes";
+import { publicFetch } from "../../shared/public-fetch";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -106,7 +107,7 @@ async function loadStyleSample(level: number, style: string, onDone: () => void)
   if (styleSamples.has(key)) return;
   styleSamples.set(key, []);
   try {
-    const res = await fetch(`/api/editor/base?level=${level}&style=${style}`, { credentials: "same-origin" });
+    const res = await publicFetch(`/api/editor/base?level=${level}&style=${style}`);
     const nodes = parse(await res.text());
     styleSamples.set(key, STYLE_SAMPLES.map(([type, tier]) => {
       const b = nodes.find((n) => n.kind === "block" && n.type === type && n.tier === tier);

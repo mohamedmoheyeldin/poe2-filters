@@ -17,7 +17,7 @@ import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
-import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
+import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
 
 
 type RGB = [number, number, number, number];
@@ -109,7 +109,7 @@ export default function Home() {
   const [built, setBuilt] = useState<{ text: string; toItems: typeof import("@/lib/preview").previewFromText } | null>(null);
   useEffect(() => {
     let gone = false;
-    fetch(`/api/editor/base?level=${level}&style=NORMAL`, { credentials: "same-origin" })
+    publicFetch(`/api/editor/base?level=${level}&style=NORMAL`)
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then(async (base) => {
         const [{ previewFromText }, { applyRecipe }] = await Promise.all([import("@/lib/preview"), import("@filter/recipe")]);

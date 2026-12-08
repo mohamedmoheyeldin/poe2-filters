@@ -24,6 +24,7 @@ import { previewFromText } from "@/lib/preview";
 import { suggest, type Field, type Published } from "@/lib/autofill";
 import { CommunityUpdate } from "@/components/poe2/community-update";
 import { UpdatePolicyChoice, type UpdatePolicy } from "@/components/poe2/update-policy";
+import { publicFetch } from "@/lib/site-info";
 
 interface Draft {
   id: string;
@@ -89,7 +90,7 @@ function PublishOwn() {
 
   useEffect(() => {
     if (draft) {
-      fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
+      publicFetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`)
         .then((r) => (r.ok ? r.text() : null))
         .then(setBase)
         .catch(() => setBase(null));

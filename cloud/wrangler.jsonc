@@ -74,7 +74,13 @@
   ],
   // Deploy time of this version: the footer's "Website last updated".
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
-  "r2_buckets": [{ "binding": "FILTERS", "bucket_name": "poe2fu-filters" }],
+  // FILTERS is private (every filter's files). PUBLIC_DATA holds only what the site shows everyone
+  // (top lists, item pictures, NeverSink's base filters); it's connected to DATA_ORIGIN below and
+  // served from Cloudflare's cache without running the Worker (src/shared/mirror.ts).
+  "r2_buckets": [
+    { "binding": "FILTERS", "bucket_name": "poe2fu-filters" },
+    { "binding": "PUBLIC_DATA", "bucket_name": "poe2fu-public" }
+  ],
   "queues": {
     "producers": [{ "binding": "SYNC_QUEUE", "queue": "poe2fu-sync" }],
     "consumers": [
@@ -102,6 +108,9 @@
     "APP_NAME": "PoE2 Filters",
     "APP_VERSION": "1.0.0",
     "PUBLIC_ORIGIN": "https://poe2filters.com",
+    // The public data bucket's address. Leave empty until the bucket is connected to it (R2 > poe2fu-public >
+    // Settings > Custom Domains) with a CORS policy for PUBLIC_ORIGIN and a cache rule: docs/FREE-PLAN.md.
+    "DATA_ORIGIN": "",
     "ALIAS_HOSTS": "www.poe2filters.com",
     // Empty until GGG approves the application; cloud sign-in stays closed until then.
     "GGG_CLIENT_ID": "",

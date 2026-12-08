@@ -5,16 +5,13 @@
  * visit doesn't spend any of the daily Workers requests on it. If the file is missing (local dev
  * without a build) or a part of it is empty, callers ask the API as before.
  */
+import { siteJson } from "@shared/public-fetch";
+
+export { publicFetch } from "@shared/public-fetch";
 export interface Features { poeSync: boolean; turnstileSiteKey: string | null }
 export interface Updates { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null }
 export interface DownloadInfo { version: string; publishedAt?: string | null; files: Record<string, { name: string; size: number }> }
-interface SiteInfo { features?: Features; updates?: Updates; download?: DownloadInfo | null }
-
-let info: Promise<SiteInfo | null> | null = null;
-const siteInfo = (): Promise<SiteInfo | null> =>
-  (info ??= fetch("/app/data/site.json")
-    .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? (r.json() as Promise<SiteInfo>) : null))
-    .catch(() => null));
+const siteInfo = siteJson;
 
 const fromApi = <T,>(path: string): Promise<T | null> =>
   fetch(path, { credentials: "same-origin" }).then((r) => (r.ok ? (r.json() as Promise<T>) : null)).catch(() => null);

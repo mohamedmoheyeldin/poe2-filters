@@ -13,6 +13,7 @@ import { iconEl } from "./label";
 import { S } from "./state";
 import { showLine } from "./views/output";
 import { wikiUrl } from "./find";
+import { publicFetch } from "../shared/public-fetch";
 
 let titles: Map<string, string> | null = null;
 let titlesFor: unknown = null;
@@ -41,7 +42,7 @@ let artAsked = false;
 function artFor(name: string): HTMLElement | null {
   if (!artAsked) {
     artAsked = true;
-    fetch("/api/icons", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null))
+    publicFetch("/api/icons").then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j && j.host === "https://web.poecdn.com" && j.items) art = j; }).catch(() => {});
   }
   const n = name.replace(/^\d+x /, "");

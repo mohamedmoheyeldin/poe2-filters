@@ -27,7 +27,7 @@ import { filterMetaFrom, headTags, STATIC_PAGES, staticPageMeta, type PageMeta }
 import { csp, SECURITY_HEADERS } from "./util/http";
 
 /** The settings the pages depend on (the "vars" of wrangler.jsonc). */
-export interface BuildVars { PUBLIC_ORIGIN?: string; FEATURE_POE_SYNC?: string; TURNSTILE_SITE_KEY?: string; BETA_GATE?: string }
+export interface BuildVars { PUBLIC_ORIGIN?: string; FEATURE_POE_SYNC?: string; TURNSTILE_SITE_KEY?: string; BETA_GATE?: string; DATA_ORIGIN?: string }
 
 export interface PrebuiltPage {
   /** The address, e.g. "/filters". */
@@ -137,7 +137,7 @@ export function headersFile(vars: BuildVars): string {
     "# Pre-built pages: the page-only security headers.",
   ];
   for (const p of [...prebuiltPages(), { route: "/f/*", frameable: false }]) {
-    lines.push(p.route, `  Content-Security-Policy: ${csp(p.frameable, !!vars.TURNSTILE_SITE_KEY)}`);
+    lines.push(p.route, `  Content-Security-Policy: ${csp(p.frameable, !!vars.TURNSTILE_SITE_KEY, vars.DATA_ORIGIN)}`);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!basic.includes(k)) lines.push(`  ${title(k)}: ${v}`);
     lines.push("");
   }
@@ -149,6 +149,8 @@ export interface GithubRelease { tag_name: string; published_at?: string; html_u
 
 /** What /api/features, /api/updates and /download/info answer, in one file made at build time. */
 export interface SiteInfo {
+  /** Where the public data files are read from (shared/mirror.ts); null until the bucket's address is connected. */
+  dataOrigin: string | null;
   features: { poeSync: boolean; turnstileSiteKey: string | null };
   updates: { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null };
   /** Null when GitHub couldn't be asked at build time: the pages then ask the API as before. */
@@ -163,6 +165,7 @@ export function siteInfo(vars: BuildVars, builtAt: string, release: GithubReleas
     if (a) files[kind] = { name: a.name, size: a.size };
   }
   return {
+    dataOrigin: vars.DATA_ORIGIN || null,
     features: { poeSync: vars.FEATURE_POE_SYNC === "on", turnstileSiteKey: vars.TURNSTILE_SITE_KEY || null },
     updates: {
       site: { updatedAt: builtAt },

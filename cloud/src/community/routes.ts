@@ -68,7 +68,8 @@ export function card(r: Row) {
 
 async function edgeCached(req: Request, deps: Deps, make: () => Promise<Response>): Promise<Response> {
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  if (!cache || req.method !== "GET") return make();
+  // The copy for the public data bucket (publicdata.ts) is always made fresh.
+  if (!cache || req.method !== "GET" || req.headers.has("x-mirror")) return make();
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await make();
