@@ -1,28 +1,57 @@
 name: Cloud
 
-# Tests the cloud Worker on every push that touches it, then deploys it to
-# https://poe2filters.com (push to main, or a cloud-v* tag). Nothing deploys if a test fails.
+# Tests the website (cloud Worker, React pages in web/, design tokens) only when it changed,
+# then deploys it to https://poe2filters.com (push to main, or a cloud-v* tag). Nothing deploys
+# if a test fails. App-only changes don't run it (see app.yml).
 # Deploys are skipped until the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 # exist (see docs/SECRETS.md) and the resource IDs are filled in cloud/wrangler.jsonc.
 on:
   push:
     branches: [main]
     tags: ['cloud-v*']
-    paths: ['cloud/**', 'web/**', 'design/**', '.github/workflows/cloud.yml']
-  # Every pull request runs the tests: they're a required check on main.
+    paths: ['cloud/**', 'web/**', 'design/**', 'scripts/**', '.github/workflows/cloud.yml']
+  # Every pull request starts this workflow, because "Cloud tests" is a required check on main.
+  # The "changes" job then skips the website tests when the pull request doesn't touch the
+  # website, and the "Cloud tests" job still checks spelling and reports the result.
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
 
 defaults:
   run:
     working-directory: cloud
 
 jobs:
+  changes:
+    name: Did the website change?
+    runs-on: ubuntu-latest
+    outputs:
+      website: ${{ steps.check.outputs.website }}
+    steps:
+      - id: check
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Pushes and tags are already filtered by the paths above; "Run workflow" always tests.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "website=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh api "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          echo "$files"
+          if echo "$files" | grep -qE '^(cloud/|web/|design/|scripts/|\.github/workflows/cloud\.yml$)'; then
+            echo "website=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "website=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No website files changed; skipping the website tests."
+          fi
+
   test:
-    name: Cloud tests
+    name: Website tests
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,9 +62,6 @@ jobs:
           cache-dependency-path: |
             cloud/package-lock.json
             web/package-lock.json
-      - name: US English in everything we write (color, center, license...)
-        working-directory: .
-        run: node scripts/us-english.mjs
       - name: Design tokens are built and pass contrast
         working-directory: .
         run: node design/build-tokens.mjs --check
@@ -49,8 +75,28 @@ jobs:
       - name: Tests (Workers runtime, mock GGG + GitHub)
         run: npx vitest run
 
+  # The required check on main. Runs on every pull request, even app-only ones: it checks the
+  # spelling of everything in the repo (app included), then passes when the website tests
+  # passed or were skipped, and fails when they failed or were canceled.
+  gate:
+    name: Cloud tests
+    needs: [changes, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: US English in everything we write (color, center, license...)
+        working-directory: .
+        run: node scripts/us-english.mjs
+      - name: Website tests passed or were skipped
+        working-directory: .
+        run: |
+          echo "changes: ${{ needs.changes.result }}, tests: ${{ needs.test.result }}"
+          if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
+          case "${{ needs.test.result }}" in success|skipped) ;; *) exit 1 ;; esac
+
   deploy:
-    needs: test
+    needs: [test, gate]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production

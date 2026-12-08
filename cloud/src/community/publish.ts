@@ -397,9 +397,25 @@ export function licenseLine(recipe: Recipe | undefined): string {
   return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT license).`;
 }
 
-/** After a NeverSink release: re-apply one filter's recipe to the new base and publish a new version. */
-export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<string> {
-  const row = await env.DB.prepare("SELECT * FROM filters WHERE id = ? AND status != 'removed'").bind(id).first<Record<string, string | number | null>>();
+/** Where the queue keeps a rebuilt filter between its "build" and "finish" steps. */
+export const stagedKey = (id: string) => `staging/rebase/${id}.filter`;
+
+/** Short non-cryptographic hash (FNV-1a): ties a staged build to the recipe it was made from. */
+export function quickHash(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+type FilterDbRow = Record<string, string | number | null>;
+
+/**
+ * After a NeverSink release: re-apply one filter's recipe to the new base and publish a new version.
+ * With `split` (the queue), only the recipe is applied here: the text is staged in R2 and a
+ * "finish" message does the rest (finishRebase), so no single run comes near the CPU limit.
+ */
+export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { split?: boolean } = {}): Promise<string> {
+  const row = await env.DB.prepare("SELECT * FROM filters WHERE id = ? AND status != 'removed'").bind(id).first<FilterDbRow>();
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = await latestCatalog(env);
   if (!catalog) return "skipped: no catalog";
@@ -420,6 +436,47 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string): Promise<st
       .run();
     return "attention: changes don't fit";
   }
+  if (opts.split) {
+    await env.FILTERS.put(stagedKey(id), applied.text, {
+      httpMetadata: { contentType: "text/plain; charset=utf-8" },
+      customMetadata: { sha: catalog.sha, recipe: quickHash(String(row.recipe_json)) },
+    });
+    await env.SYNC_QUEUE.send({ kind: "rebase", filter_id: id, step: "finish" });
+    return "built: finishing";
+  }
+  return publishRebuilt(env, deps, row, recipe, catalog, entry, bt, applied.text);
+}
+
+/** The queue's second step: fingerprint the staged build and publish it (see rebaseFilter). */
+export async function finishRebase(env: Env, deps: Deps, id: string): Promise<string> {
+  const row = await env.DB.prepare("SELECT * FROM filters WHERE id = ? AND status != 'removed'").bind(id).first<FilterDbRow>();
+  if (!row || !row.recipe_json) return "skipped: no recipe";
+  const catalog = await latestCatalog(env);
+  if (!catalog) return "skipped: no catalog";
+  if (row.base_version === catalog.sha.slice(0, 7)) {
+    await env.FILTERS.delete(stagedKey(id));
+    return "skipped: already on this release";
+  }
+  const staged = await env.FILTERS.get(stagedKey(id));
+  // Missing, from an older release, or from a recipe that has changed since: build it again.
+  if (!staged || staged.customMetadata?.sha !== catalog.sha || staged.customMetadata?.recipe !== quickHash(String(row.recipe_json))) {
+    if (staged) await staged.text();
+    return rebaseFilter(env, deps, id, { split: true });
+  }
+  const text = await staged.text();
+  const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
+  const entry = baseEntry(catalog, recipe.base);
+  const bt = await baseText(env, entry);
+  if (!entry || bt === null) return rebaseFilter(env, deps, id, { split: true });
+  const result = await publishRebuilt(env, deps, row, recipe, catalog, entry, bt, text);
+  await env.FILTERS.delete(stagedKey(id));
+  return result;
+}
+
+async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Recipe, catalog: Catalog, entry: CatalogEntry, bt: string, text: string): Promise<string> {
+  const id = String(row.id);
+  const prices = null;
+  const applied = { text };
   const fp = await fingerprint(applied.text);
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).

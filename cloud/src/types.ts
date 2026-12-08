@@ -89,10 +89,15 @@ export interface FileDatesMessage {
   kind: "file_dates";
 }
 
-/** Re-apply one community filter's recipe to a new NeverSink release. */
+/**
+ * Re-apply one community filter's recipe to a new NeverSink release. The queue does it in two
+ * steps, so each stays well inside the Workers CPU limit: "build" applies the recipe and stages
+ * the text in R2, "finish" fingerprints and publishes it. No step means "build".
+ */
 export interface RebaseMessage {
   kind: "rebase";
   filter_id: string;
+  step?: "build" | "finish";
 }
 
 export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage;

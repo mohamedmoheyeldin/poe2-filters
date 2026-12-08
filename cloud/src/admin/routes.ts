@@ -4,6 +4,7 @@
  * must come from this site (Origin check). Sources, their import history,
  * the reports queue and a few numbers.
  */
+import { GAVE_UP_NOTE, retryUnbuilt, unbuiltFilters, type UnbuiltRow } from "../community/unbuilt";
 import { releaseCheck } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { checkPass, passFromRequest } from "../util/beta";
@@ -71,11 +72,18 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     case "GET /overview": {
       const n = async (sql: string, ...args: unknown[]) => (await env.DB.prepare(sql).bind(...args).first<{ n: number }>())?.n ?? 0;
       const day = Math.floor(now / 86400);
+      const unbuilt = await unbuiltFilters(env);
+      const gaveUp = await env.DB.prepare("SELECT id, name, status, base_version FROM filters WHERE status = 'attention' AND attention = ? ORDER BY id LIMIT 200")
+        .bind(GAVE_UP_NOTE)
+        .all<UnbuiltRow>();
       return json({
+        // Filters not rebuilt for NeverSink's latest release yet, and ones the cron gave up on.
+        unbuilt: [...gaveUp.results.map((r) => ({ ...r, gaveUp: true })), ...unbuilt.rows.map((r) => ({ ...r, gaveUp: false }))].slice(0, 200),
         admin: name,
         stats: {
           filters: await n("SELECT COUNT(*) AS n FROM filters WHERE status != 'removed'"),
           attention: await n("SELECT COUNT(*) AS n FROM filters WHERE status = 'attention'"),
+          unbuilt: unbuilt.rows.length,
           versions: await n("SELECT COUNT(*) AS n FROM filter_versions"),
           downloads_today: await n("SELECT COUNT(*) AS n FROM download_days WHERE day = ?", day),
           ratings: await n("SELECT COUNT(*) AS n FROM ratings"),
@@ -127,6 +135,11 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
         return json({ result: "started" });
       }
       return json({ result: await importUrlSource(env, deps, s) });
+    }
+    case "POST /rebuild": {
+      const queued = await retryUnbuilt(env);
+      log("admin_rebuild", { admin: name, queued });
+      return json({ queued });
     }
     case "GET /sources/:id/imports":
       return json({
