@@ -63,9 +63,27 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     res = apiError(500, "internal", "Something went wrong");
   }
   const out = withSecurityHeaders(res, path.startsWith("/embed/"), !!env.TURNSTILE_SITE_KEY);
+  // Not on a local dev server (wrangler dev), where files change without changing names.
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  const longCache = req.method === "GET" && out.status === 200 && !local ? staticCache(path) : null;
+  if (longCache) out.headers.set("cache-control", longCache);
   const isPublic = OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p));
   if (betaOn(env) && !isPublic) out.headers.set("x-robots-tag", "noindex, nofollow");
   return out;
+}
+
+/** Browser caching for static files that rarely change. Everything else keeps the assets default
+ *  (revalidate each time), so a deploy shows up at once for pages, site.css, home.js and editor.js. */
+export function staticCache(path: string): string | null {
+  // The React build's files carry a content hash in their name (vite, e.g. index-B1x2_yZ9.js): a new
+  // build means a new name, so they can be kept for a year. (Local watch builds use plain names; local
+  // dev is skipped by the caller.)
+  if (/^\/app\/assets\/.+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(path)) return "public, max-age=31536000, immutable";
+  // Fonts and pictures: kept a day, then refreshed in the background for a week.
+  if (/^\/(fonts|img)\/.+\.(woff2|png|jpe?g|webp|avif|svg|gif|ico)$/.test(path) || path === "/favicon.ico") {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  return null;
 }
 
 /** www and misspelled domains: permanent redirect to the one public address. */
