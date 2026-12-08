@@ -1,0 +1,486 @@
+//! Filters from poe2filters.com: the site's own looks and starters, filters players share there,
+//! and a player's own filter from the editor (share link or code). No sign-in: these are the
+//! site's public, read-only endpoints. Installed files are tracked apart from NeverSink's, kept
+//! up to date by the same schedule, and only files this app wrote are ever replaced or removed.
+
+use crate::cloud;
+use crate::filters::{git_blob_sha, write_atomic, Report, Settings, State};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+
+/// One filter from the site the player picked.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct SiteChoice {
+    /// The filter's id on the site, or "code:<first 16 chars of the share code's hash>".
+    pub id: String,
+    pub name: String,
+    /// Who made it ("poe2filters.com", a player's name, or "You" for a share code).
+    #[serde(default)]
+    pub by: String,
+    /// The editor share code, for a player's own filter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+}
+
+/// What this app wrote for one choice.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct SiteInstalled {
+    pub file: String,
+    /// The site's version of what was written ("1.2.0|<updated>" or the share code's rev).
+    pub rev: String,
+    /// Git blob hash of the file as written (a different one on disk means the player edited it).
+    pub sha: String,
+    pub name: String,
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_ORIGIN: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+fn base() -> Result<String, String> {
+    #[cfg(test)]
+    if let Some(o) = TEST_ORIGIN.with(|t| t.borrow().clone()) {
+        return Ok(o);
+    }
+    cloud::origin().ok_or_else(|| "poe2filters.com isn't set up in this version".to_string())
+}
+
+fn ua() -> String {
+    format!("poe2-filter-updater/{}", env!("CARGO_PKG_VERSION"))
+}
+
+/// GET from the site. Returns (status, body, x-filter-name, x-filter-rev).
+fn get(path: &str) -> Result<(u16, String, Option<String>, Option<String>), String> {
+    let url = format!("{}{path}", base()?);
+    let mut r = cloud::agent().get(&url).header("User-Agent", &ua());
+    if let Some(p) = cloud::beta_pass() {
+        r = r.header("X-Beta-Pass", &p);
+    }
+    let mut resp = r.call().map_err(|e| format!("Can't reach poe2filters.com ({e})"))?;
+    let status = resp.status().as_u16();
+    let h = |k: &str| resp.headers().get(k).and_then(|v| v.to_str().ok()).map(String::from);
+    let (name, rev) = (h("x-filter-name"), h("x-filter-rev"));
+    let body = resp
+        .body_mut()
+        .with_config()
+        .limit(16 * 1024 * 1024)
+        .read_to_string()
+        .map_err(|e| format!("Download from poe2filters.com failed ({e})"))?;
+    Ok((status, body, name, rev))
+}
+
+fn error_text(status: u16, body: &str) -> String {
+    let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    if status == 401 && v["error"]["code"] == "beta" {
+        return "poe2filters.com is in a private beta. Its filters show up here as soon as it opens to everyone.".into();
+    }
+    v["error"]["message"].as_str().map(String::from).unwrap_or_else(|| format!("poe2filters.com answered {status}"))
+}
+
+fn get_ok(path: &str) -> Result<(String, Option<String>, Option<String>), String> {
+    let (status, body, name, rev) = get(path)?;
+    if (200..300).contains(&status) {
+        Ok((body, name, rev))
+    } else {
+        Err(error_text(status, &body))
+    }
+}
+
+fn enc(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// One page of the site's filter list (the /filters page's API, NeverSink's own left out: the
+/// app installs those straight from his repository above).
+pub fn browse(q: &str, source: &str, sort: &str, page: u32) -> Result<Value, String> {
+    let mut path = format!("/api/filters?page={page}&sort={}", enc(if sort.is_empty() { "top" } else { sort }));
+    if !q.trim().is_empty() {
+        path += &format!("&q={}", enc(q.trim()));
+    }
+    if source == "poe2filters" || source == "community" {
+        path += &format!("&source={source}");
+    }
+    let (body, _, _) = get_ok(&path)?;
+    let mut v: Value = serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())?;
+    if let Some(items) = v["items"].as_array_mut() {
+        items.retain(|f| f["source"] != "neversink");
+    }
+    Ok(v)
+}
+
+/// The share code inside an editor link ("…/editor#f=<code>"), or the code itself.
+pub fn share_code(text: &str) -> Option<String> {
+    let t = text.trim();
+    let code = t.rsplit_once("f=").map(|(_, c)| c).unwrap_or(t);
+    let code: String = code.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+    (code.len() >= 16 && code.len() <= 60_000).then_some(code)
+}
+
+/// A link to a filter's page on the site ("…/f/<slug-or-id>").
+pub fn listed_link(text: &str) -> Option<String> {
+    let t = text.trim();
+    let rest = t.split_once("/f/")?.1;
+    let id: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+    (!id.is_empty() && id.len() <= 80).then_some(id)
+}
+
+fn code_id(code: &str) -> String {
+    format!("code:{}", &git_blob_sha(code.as_bytes())[..16])
+}
+
+/// Turn a pasted share link, code or filter page link into a choice (checked with the site).
+pub fn resolve(text: &str) -> Result<SiteChoice, String> {
+    if let Some(id) = listed_link(text) {
+        let (body, _, _) = get_ok(&format!("/api/filters/{}", enc(&id)))?;
+        let v: Value = serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())?;
+        if v["source"] == "neversink" {
+            return Err("That's one of NeverSink's filters: pick its style and strictness above instead.".into());
+        }
+        return Ok(SiteChoice {
+            id: v["id"].as_str().unwrap_or(&id).to_string(),
+            name: v["name"].as_str().unwrap_or("Filter").to_string(),
+            by: by_of(&v),
+            code: None,
+        });
+    }
+    let code = share_code(text).ok_or("Paste a share link or code from the poe2filters.com editor, or a link to a filter's page.")?;
+    let (_, name, _) = get_ok(&format!("/api/recipe-filter?f={code}"))?;
+    let name = name.map(|n| decode_uri(&n)).unwrap_or_else(|| "My filter".into());
+    Ok(SiteChoice { id: code_id(&code), name, by: "You".into(), code: Some(code) })
+}
+
+pub fn by_of(card: &Value) -> String {
+    if card["source"] == "poe2filters" {
+        "poe2filters.com".into()
+    } else {
+        card["author"].as_str().unwrap_or("A player").to_string()
+    }
+}
+
+fn decode_uri(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(x) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(x);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// A file name the game shows nicely, kept to safe characters. Never one of NeverSink's names.
+pub fn file_name_for(name: &str, taken: &BTreeSet<String>) -> String {
+    let clean: String = name
+        .chars()
+        .map(|c| if c.is_alphanumeric() || " -_()'.,&+!".contains(c) { c } else { ' ' })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let clean = clean.trim_matches('.').trim();
+    let clean: String = clean.chars().take(60).collect();
+    let stem = if clean.is_empty() || clean.to_lowercase().starts_with("neversink") { format!("poe2filters {clean}").trim().to_string() } else { clean };
+    let mut name = format!("{stem}.filter");
+    let mut n = 2;
+    while taken.contains(&name.to_lowercase()) {
+        name = format!("{stem} ({n}).filter");
+        n += 1;
+    }
+    name
+}
+
+/// Current revision of each listed choice, in one request.
+fn listed_revs(ids: &[&str]) -> Result<std::collections::HashMap<String, (String, String)>, String> {
+    let mut out = std::collections::HashMap::new();
+    if ids.is_empty() {
+        return Ok(out);
+    }
+    let (body, _, _) = get_ok(&format!("/api/filters/versions?ids={}", ids.join(",")))?;
+    let v: Value = serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())?;
+    for f in v["items"].as_array().cloned().unwrap_or_default() {
+        let id = f["id"].as_str().unwrap_or_default().to_string();
+        let rev = format!("{}|{}", f["version"].as_str().unwrap_or_default(), f["updatedAt"]);
+        let status = f["status"].as_str().unwrap_or("live").to_string();
+        out.insert(id, (rev, status));
+    }
+    Ok(out)
+}
+
+/// Bring the site filters in the game folder in line with the choices. Adds to `report`.
+pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut Report) -> Result<(), String> {
+    let mut errors: Vec<String> = Vec::new();
+    // Files that aren't ours to take: NeverSink's and anything else already in the folder.
+    let mut taken: BTreeSet<String> = state.installed.iter().map(|n| n.to_lowercase()).collect();
+    if let Ok(rd) = fs::read_dir(dest) {
+        for e in rd.flatten() {
+            taken.insert(e.file_name().to_string_lossy().to_lowercase());
+        }
+    }
+    for s in state.site.values() {
+        taken.remove(&s.file.to_lowercase());
+    }
+
+    let listed: Vec<&str> = settings.site.iter().filter(|c| c.code.is_none()).map(|c| c.id.as_str()).collect();
+    let revs = if listed.is_empty() {
+        Default::default()
+    } else {
+        match listed_revs(&listed) {
+            Ok(r) => r,
+            Err(e) => return Err(e), // offline or the site is down: leave everything as it is
+        }
+    };
+
+    for c in &settings.site {
+        let had = state.site.get(&c.id).cloned();
+        let file = match &had {
+            Some(h) => h.file.clone(),
+            None => {
+                let f = file_name_for(&c.name, &taken);
+                taken.insert(f.to_lowercase());
+                f
+            }
+        };
+        let target = dest.join(&file);
+        let local = fs::read(&target).ok().map(|b| git_blob_sha(&b));
+        let edited = matches!((&local, &had), (Some(l), Some(h)) if *l != h.sha);
+
+        // Listed filter: compare versions first (one request for all of them).
+        let (path, known_rev) = match &c.code {
+            None => match revs.get(&c.id) {
+                Some((rev, status)) if status == "live" => (format!("/api/filters/{}/text", enc(&c.id)), Some(rev.clone())),
+                Some(_) | None => {
+                    // Removed from the site: keep the last file, stop updating it.
+                    if had.is_some() {
+                        report.unchanged += 1;
+                    } else {
+                        errors.push(format!("“{}” is no longer on poe2filters.com", c.name));
+                    }
+                    continue;
+                }
+            },
+            Some(code) => (format!("/api/recipe-filter?f={code}"), None),
+        };
+        if let (Some(h), Some(rev), Some(l)) = (&had, &known_rev, &local) {
+            if &h.rev == rev && *l == h.sha {
+                report.unchanged += 1;
+                continue;
+            }
+        }
+        if edited && settings.keep_edits {
+            report.kept.push(file.clone());
+            continue;
+        }
+        let (text, _, rev) = match get_ok(&path) {
+            Ok(x) => x,
+            Err(e) => {
+                errors.push(format!("{}: {e}", c.name));
+                continue;
+            }
+        };
+        let rev = known_rev.or(rev).unwrap_or_default();
+        if !text.contains("Show") && !text.contains("Hide") {
+            errors.push(format!("{}: poe2filters.com sent something that isn't a filter", c.name));
+            continue;
+        }
+        let bytes = text.into_bytes();
+        let sha = git_blob_sha(&bytes);
+        if local.as_deref() == Some(sha.as_str()) {
+            report.unchanged += 1;
+        } else {
+            write_atomic(&target, &bytes)?;
+            report.updated.push(file.clone());
+        }
+        state.site.insert(c.id.clone(), SiteInstalled { file, rev, sha, name: c.name.clone() });
+    }
+
+    // Choices the player dropped: remove the files this app wrote for them.
+    let chosen: BTreeSet<&str> = settings.site.iter().map(|c| c.id.as_str()).collect();
+    let dropped: Vec<String> = state.site.keys().filter(|k| !chosen.contains(k.as_str())).cloned().collect();
+    for id in dropped {
+        let h = state.site[&id].clone();
+        let p = dest.join(&h.file);
+        let local = fs::read(&p).ok().map(|b| git_blob_sha(&b));
+        if settings.keep_edits && local.as_deref().is_some_and(|l| l != h.sha) {
+            report.kept.push(h.file.clone());
+            continue; // stays tracked, like NeverSink's edited files
+        }
+        if p.exists() && fs::remove_file(&p).is_ok() {
+            report.removed.push(h.file.clone());
+        }
+        state.site.remove(&id);
+    }
+
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join(" · "))
+    }
+}
+
+/// "Remove everything": the site files this app wrote (edited ones stay with "keep my edits").
+pub fn remove_all(settings: &Settings, state: &State, dest: &Path, report: &mut Report) {
+    for h in state.site.values() {
+        let p = dest.join(&h.file);
+        let local = fs::read(&p).ok().map(|b| git_blob_sha(&b));
+        if settings.keep_edits && local.as_deref().is_some_and(|l| l != h.sha) {
+            report.kept.push(h.file.clone());
+        } else if p.exists() && fs::remove_file(&p).is_ok() {
+            report.removed.push(h.file.clone());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn share_codes_and_links() {
+        let code = "y0vNSy1OSU1RslIqzsgvylHSUQpKLS4pKlayAgA";
+        assert_eq!(share_code(&format!("https://poe2filters.com/editor#f={code}")).as_deref(), Some(code));
+        assert_eq!(share_code(code).as_deref(), Some(code));
+        assert_eq!(share_code("hello"), None);
+        assert_eq!(listed_link("https://poe2filters.com/f/deadeye-bow-leveling-strict?x=1").as_deref(), Some("deadeye-bow-leveling-strict"));
+        assert_eq!(listed_link("nothing here"), None);
+        assert!(code_id(code).starts_with("code:"));
+    }
+
+    #[test]
+    fn file_names_are_safe_and_unique() {
+        let mut taken = BTreeSet::new();
+        assert_eq!(file_name_for("Emberforge Strict", &taken), "Emberforge Strict.filter");
+        taken.insert("emberforge strict.filter".into());
+        assert_eq!(file_name_for("Emberforge Strict", &taken), "Emberforge Strict (2).filter");
+        assert_eq!(file_name_for("a/b\\c:d*?", &taken), "a b c d.filter");
+        assert_eq!(file_name_for("NeverSink's copy", &taken), "poe2filters NeverSink's copy.filter");
+        assert_eq!(file_name_for("..", &taken), "poe2filters.filter");
+    }
+
+    /// A tiny stand-in for poe2filters.com: /api/filters/versions, /api/filters/<id>/text and
+    /// /api/recipe-filter, answering from `site` (id -> (version, text)).
+    fn fake_site(site: std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, (String, String)>>>) -> String {
+        use std::io::{BufRead, BufReader, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for s in l.incoming().flatten() {
+                let mut r = BufReader::new(s.try_clone().unwrap());
+                let mut line = String::new();
+                r.read_line(&mut line).unwrap();
+                loop {
+                    let mut h = String::new();
+                    if r.read_line(&mut h).unwrap() == 0 || h == "\r\n" { break; }
+                }
+                let path = line.split(' ').nth(1).unwrap_or("/").to_string();
+                let map = site.lock().unwrap().clone();
+                let (status, body, extra) = if path.starts_with("/api/filters/versions") {
+                    let items: Vec<Value> = map.iter().filter(|(k, _)| !k.starts_with("code")).map(|(k, (v, _))| serde_json::json!({"id": k, "version": v, "status": "live", "updatedAt": 1})).collect();
+                    (200, serde_json::json!({ "items": items }).to_string(), String::new())
+                } else if let Some(id) = path.strip_prefix("/api/filters/").and_then(|p| p.strip_suffix("/text")) {
+                    match map.get(id) { Some((_, t)) => (200, t.clone(), String::new()), None => (404, "{}".into(), String::new()) }
+                } else if path.starts_with("/api/recipe-filter") {
+                    let (v, t) = map.get("code").cloned().unwrap();
+                    (200, t, format!("x-filter-name: My%20Filter\r\nx-filter-rev: {v}\r\n"))
+                } else {
+                    (404, "{}".into(), String::new())
+                };
+                let mut s = s;
+                let _ = write!(s, "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n{extra}\r\n{body}", body.len());
+            }
+        });
+        addr
+    }
+
+    #[test]
+    fn installs_updates_keeps_edits_and_removes_site_filters() {
+        let site = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
+        site.lock().unwrap().insert("flt_a".to_string(), ("1.0.0".to_string(), "Show # a v1\n".to_string()));
+        site.lock().unwrap().insert("code".to_string(), ("r1".to_string(), "Show # mine\n".to_string()));
+        let origin = fake_site(site.clone());
+        TEST_ORIGIN.with(|t| *t.borrow_mut() = Some(origin));
+
+        let dir = std::env::temp_dir().join(format!("poe2fu-site-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("Ember.filter"), b"the player's own file").unwrap();
+
+        let mut s = Settings {
+            site: vec![
+                SiteChoice { id: "flt_a".into(), name: "Ember".into(), by: "poe2filters.com".into(), code: None },
+                SiteChoice { id: "code:1".into(), name: "My Filter".into(), by: "You".into(), code: Some("abcdefghijklmnopqrstuvwxyz".into()) },
+            ],
+            ..Default::default()
+        };
+        let mut st = State::default();
+        let run = |s: &Settings, st: &mut State| {
+            let mut r = Report::default();
+            update(s, st, &dir, &mut r).unwrap();
+            r
+        };
+
+        // First install: a player's file with the same name is never touched.
+        let r = run(&s, &mut st);
+        assert_eq!(r.updated, vec!["Ember (2).filter", "My Filter.filter"]);
+        assert_eq!(fs::read(dir.join("Ember.filter")).unwrap(), b"the player's own file");
+        assert_eq!(fs::read_to_string(dir.join("Ember (2).filter")).unwrap(), "Show # a v1\n");
+
+        // Nothing new on the site: nothing downloaded.
+        let r = run(&s, &mut st);
+        assert!(r.updated.iter().all(|f| f == "My Filter.filter"), "{r:?}"); // share codes are always re-checked
+        assert_eq!(fs::read_to_string(dir.join("Ember (2).filter")).unwrap(), "Show # a v1\n");
+
+        // A new version on the site is installed.
+        site.lock().unwrap().insert("flt_a".to_string(), ("1.1.0".to_string(), "Show # a v2\n".to_string()));
+        let r = run(&s, &mut st);
+        assert_eq!(r.updated, vec!["Ember (2).filter"]);
+        assert_eq!(fs::read_to_string(dir.join("Ember (2).filter")).unwrap(), "Show # a v2\n");
+
+        // Keep my edits: an edited file is left alone.
+        fs::write(dir.join("Ember (2).filter"), b"Show # edited").unwrap();
+        site.lock().unwrap().insert("flt_a".to_string(), ("1.2.0".to_string(), "Show # a v3\n".to_string()));
+        s.keep_edits = true;
+        let r = run(&s, &mut st);
+        assert_eq!(r.kept, vec!["Ember (2).filter"]);
+        assert_eq!(fs::read(dir.join("Ember (2).filter")).unwrap(), b"Show # edited");
+
+        // Without it, the edit is replaced by the site's newest version.
+        s.keep_edits = false;
+        run(&s, &mut st);
+        assert_eq!(fs::read_to_string(dir.join("Ember (2).filter")).unwrap(), "Show # a v3\n");
+
+        // Dropping a choice removes only its file.
+        s.site.truncate(1);
+        let r = run(&s, &mut st);
+        assert_eq!(r.removed, vec!["My Filter.filter"]);
+        assert!(dir.join("Ember (2).filter").exists() && dir.join("Ember.filter").exists());
+        assert_eq!(st.site.len(), 1);
+
+        TEST_ORIGIN.with(|t| *t.borrow_mut() = None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn uri_names() {
+        assert_eq!(decode_uri("My%20Ranger%20%E2%9C%93"), "My Ranger ✓");
+        assert_eq!(decode_uri("plain%"), "plain%");
+    }
+}

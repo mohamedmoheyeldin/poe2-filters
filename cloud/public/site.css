@@ -1,18 +1,19 @@
 /* Dark, mobile-first, no third-party fonts or scripts. Same feel as the desktop app. */
 :root {
-  --bg: #0a0908;
-  --stone: #15120f;
-  --stone-2: #1d1914;
-  --line: #3b3226;
-  --gold: #c8a96a;
-  --gold-hi: #f0d79a;
-  --gold-dim: #6e5a38;
-  --text: #ddd3c1;
-  --muted: #b0a48f;
-  --red: #d0574a;
-  --green: #8fbf68;
-  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  --title: "Cinzel", "Trajan Pro", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  /* From the site's design tokens (/tokens.css). */
+  --bg: var(--p2-bg);
+  --stone: var(--p2-surface);
+  --stone-2: var(--p2-raised);
+  --line: var(--p2-line-strong);
+  --gold: var(--p2-brand-300);
+  --gold-hi: var(--p2-brand-200);
+  --gold-dim: var(--p2-brand-800);
+  --text: var(--p2-text-2);
+  --muted: var(--p2-text-3);
+  --red: var(--p2-error);
+  --green: var(--p2-success);
+  --serif: var(--p2-font-body);
+  --title: var(--p2-font-display);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -21,7 +22,7 @@ body {
   min-height: 100vh;
   background: radial-gradient(ellipse at 50% -10%, rgba(176, 110, 40, .16), transparent 55%), var(--bg);
   color: var(--text);
-  font: 17px/1.55 var(--serif);
+  font: var(--p2-fs-body)/var(--p2-lh-body) var(--serif);
 }
 a { color: var(--gold-hi); }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
@@ -227,7 +228,7 @@ body { font-size: 18px; line-height: 1.6; }
 .hint, .lead { color: var(--muted); }
 h2 { font-size: 24px; }
 
-/* footer always centred */
+/* footer always centered */
 footer.site { text-align: center; }
 
 /* one-line NeverSink release note above the picker */
@@ -259,7 +260,7 @@ footer.site { text-align: center; }
 main.doc { max-width: 900px; }
 main.doc code { background: #0e0c0a; border: 1px solid var(--line); padding: 0 5px; font-size: .9em; }
 
-/* ---------- Filter Style boxes: all the same size, everything centred ---------- */
+/* ---------- Filter Style boxes: all the same size, everything centered ---------- */
 .styles { grid-auto-rows: 1fr; }
 .styles .tile { align-items: center; text-align: center; justify-content: flex-start; min-height: 190px; padding: 14px 10px 12px; }
 .styles .tile .name { font-size: 17px; }
@@ -338,3 +339,10 @@ html { scroll-behavior: smooth; }
 .dl-group.recommended { border-color: var(--gold); box-shadow: 0 0 18px rgba(230, 170, 70, .18); }
 .dl-group .btn.recommended::before { content: "★ "; }
 @media (max-width: 600px) { .letter { padding: 18px 16px; } .letter p { font-size: 17px; } .dl-recommended .btn { margin: 8px 0 0; display: block; } }
+
+header.top a.brand { display: inline-flex; align-items: center; gap: 10px; }
+header.top a.brand img { width: 32px; height: 32px; }
+
+footer.site .foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-bottom: 6px; }
+footer.site .foot-nav a { color: var(--text); text-decoration: none; }
+footer.site .foot-nav a:hover { color: var(--gold-hi); }

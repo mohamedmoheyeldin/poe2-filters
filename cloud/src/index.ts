@@ -6,8 +6,14 @@ import { realDeps, type Deps, type Env, type QueueMessage } from "./types";
 import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
 import { apiError, clientIp, json, withSecurityHeaders } from "./util/http";
 import { log } from "./util/log";
+
+/** pathofexile.com sign-in and account sync (parked until GGG approves). */
+export const poeSyncOn = (env: Env) => env.FEATURE_POE_SYNC === "on";
 import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
-import { handleDownload } from "./routes/download";
+import { handleDownload, updatesInfo } from "./routes/download";
+import { downloadFilter } from "./community/routes";
+import { authenticate } from "./db/sessions";
+import { pageMeta, robots, sitemap, withPageMeta } from "./seo";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
 export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<Response> {
@@ -17,13 +23,37 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
   if (alias) return withSecurityHeaders(alias);
   let res: Response;
   try {
-    const gate = betaOn(env) ? await betaGate(req, env, path) : null;
+    // /beta also works with the gate off: admins unlock the admin panel with their tester code there.
+    const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
+    else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
+    else if (path === "/api/updates" && req.method === "GET") res = await updatesInfo(env, deps);
+    else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || null }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
+    else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
+    else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
+    else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
-    else res = await env.ASSETS.fetch(req);
+    else if (REACT_ROUTES.test(path) && req.method === "GET") {
+      // The React app (web/ build). If it isn't built (e.g. tests), fall back to the static page.
+      res = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
+      if (res.status === 404) res = await env.ASSETS.fetch(req);
+      // A filter or creator page whose filter or creator doesn't exist: same page, but a real 404
+      // so search engines don't index empty pages.
+      else if (res.ok && /^\/(f|p)\//.test(path) && !(await pageMeta(env, path))) res = new Response(res.body, { status: 404, headers: res.headers });
+    }
+    else {
+      res = await env.ASSETS.fetch(req);
+      // Unknown page: the site's own "Page not found" (same header and footer), still a 404.
+      if (res.status === 404 && req.method === "GET" && (req.headers.get("accept") || "").includes("text/html")) {
+        const app = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
+        if (app.ok) res = new Response(app.body, { status: 404, headers: app.headers });
+      }
+    }
+    // Page title, description and share cards for crawlers and chat apps (cloud/src/seo.ts).
+    if (req.method === "GET" && (res.status === 200 || res.status === 404)) res = await withPageMeta(res, env, path, url.origin);
     if (typeof gate === "string") {
       res = new Response(res.body, res);
       res.headers.append("set-cookie", gate);
@@ -32,7 +62,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     log("request_failed", { path, error: String(e) });
     res = apiError(500, "internal", "Something went wrong");
   }
-  const out = withSecurityHeaders(res);
+  const out = withSecurityHeaders(res, path.startsWith("/embed/"), !!env.TURNSTILE_SITE_KEY);
   const isPublic = OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p));
   if (betaOn(env) && !isPublic) out.headers.set("x-robots-tag", "noindex, nofollow");
   return out;
@@ -53,12 +83,15 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * privacy and terms pages (GGG's reviewers and players should be able to read them). Nothing
  * of cloud sync itself is open.
  */
+/** Pages rendered by the React app (web/, built into public/app). */
+const REACT_ROUTES = /^\/(|index\.html|guide|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
+
 /** The public home page's pictures and the app downloads. */
-const OPEN_PREFIXES = ["/img/", "/download/"];
+const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
-  "/api/health", "/api/filter-changes", "/site.css", "/robots.txt",
-  "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html",
+  "/api/health", "/api/features", "/api/updates", "/footer-updates.js", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
+  "/desktop", "/desktop/whats-new", "/console", "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);
 
 /**
@@ -72,7 +105,7 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
   if (OPEN.has(path) || OPEN_PREFIXES.some((p) => path.startsWith(p))) return null;
 
   if (path === "/beta" || path === "/api/beta") {
-    if (req.method === "GET" && path === "/beta") return gatePage(false, 200);
+    if (req.method === "GET" && path === "/beta") return gatePage(false, 200, url.searchParams.get("next"));
     if (req.method !== "POST") return apiError(405, "method", "Method not allowed");
     // Strict limit on code attempts (a few per minute per IP), on top of the codes being unguessable.
     if (!(await env.BETA_LIMITER.limit({ key: `beta:${clientIp(req)}` })).success) {
@@ -97,10 +130,11 @@ async function betaGate(req: Request, env: Env, path: string): Promise<Response 
     const hit = await passForCode(env, String(form?.get("code") ?? "").slice(0, 200));
     if (!hit) {
       log("beta_wrong_code", { via: "web" });
-      return gatePage(true, 403);
+      return gatePage(true, 403, String(form?.get("next") ?? ""));
     }
     log("beta_unlock", { tester: hit.name, via: "web" });
-    return new Response(null, { status: 303, headers: { location: "/dashboard", "set-cookie": betaCookie(hit.pass) } });
+    const next = form?.get("next") === "/admin" ? "/admin" : "/dashboard";
+    return new Response(null, { status: 303, headers: { location: next, "set-cookie": betaCookie(hit.pass) } });
   }
 
   const pass = passFromRequest(req, url);

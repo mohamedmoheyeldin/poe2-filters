@@ -14,10 +14,19 @@ permissions:
 
 jobs:
   test:
-    name: App tests
-    runs-on: windows-latest
+    name: App tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - name: Linux libraries for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -25,3 +34,6 @@ jobs:
       - name: Tests
         working-directory: src-tauri
         run: cargo test
+      - name: Release build compiles
+        working-directory: src-tauri
+        run: cargo build --release

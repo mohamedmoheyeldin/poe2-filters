@@ -1,0 +1,16 @@
+{
+  // The editor runs in the browser: DOM types, bundled by scripts/build-editor.mjs.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true
+  },
+  "include": [".", "../filter"]
+}

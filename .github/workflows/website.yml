@@ -1,0 +1,58 @@
+name: Website
+
+# Run by hand only ("Run workflow" on the Actions tab, pick a branch such as website-v2).
+# Checks the whole website: the React pages (web/), the editor bundle and the Worker, then keeps
+# the built site (cloud/public) as a download, to look at a branch without deploying anything.
+# Nothing here deploys and no secrets are used.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Website checks and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            cloud/package-lock.json
+            web/package-lock.json
+      - name: US English in everything we write (color, center, license...)
+        working-directory: .
+        run: node scripts/us-english.mjs
+      - name: Design tokens are built and pass contrast
+        working-directory: .
+        run: node design/build-tokens.mjs --check
+      - name: Install (web)
+        working-directory: web
+        run: npm ci
+      - name: Install (cloud)
+        working-directory: cloud
+        run: npm ci
+      - name: Typecheck (web)
+        working-directory: web
+        run: npx tsc -b
+      - name: Tests (web)
+        working-directory: web
+        run: npx vitest run
+      - name: Typecheck (Worker and editor)
+        working-directory: cloud
+        run: npm run typecheck
+      - name: Build (React pages and editor bundle)
+        working-directory: cloud
+        run: node scripts/build-editor.mjs
+      - name: Tests (Worker)
+        working-directory: cloud
+        run: npx vitest run
+      - name: Keep the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-${{ github.ref_name }}-${{ github.sha }}
+          path: cloud/public
+          retention-days: 14

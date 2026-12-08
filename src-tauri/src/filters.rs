@@ -30,6 +30,9 @@ pub struct Settings {
     pub notify: bool,
     /// Don't overwrite or remove filter files the user edited in the game folder.
     pub keep_edits: bool,
+    /// Filters from poe2filters.com (the site's own, players' shared ones, or the player's own
+    /// from a share link), installed next to NeverSink's and updated on the same schedule.
+    pub site: Vec<crate::site::SiteChoice>,
 }
 
 impl Default for Settings {
@@ -41,6 +44,7 @@ impl Default for Settings {
             schedule: Schedule::Daily,
             notify: true,
             keep_edits: false,
+            site: Vec::new(),
         }
     }
 }
@@ -100,6 +104,8 @@ pub struct State {
     pub last_ok: bool,
     /// Time of the last update that worked (the schedule counts from here).
     pub last_success: u64,
+    /// Filters from poe2filters.com this app wrote, by choice id.
+    pub site: BTreeMap<String, crate::site::SiteInstalled>,
 }
 
 /// One version's entry in NeverSink's changelog.
@@ -150,7 +156,7 @@ impl State {
     pub fn save(&self) -> Result<(), String> { write_json("state.json", self) }
 }
 
-fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let tmp = path.with_extension("part");
     let mut f = fs::File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
     f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| e.to_string())?;
@@ -236,7 +242,7 @@ fn percent_encode(s: &str) -> String {
 }
 
 /// Git's blob hash, so a local file can be compared with the repo without downloading it.
-fn git_blob_sha(bytes: &[u8]) -> String {
+pub(crate) fn git_blob_sha(bytes: &[u8]) -> String {
     let mut h = Sha1::new();
     h.update(format!("blob {}\0", bytes.len()).as_bytes());
     h.update(bytes);
@@ -349,6 +355,7 @@ pub fn remove_everything() -> Report {
                 report.removed.push(name.clone());
             }
         }
+        crate::site::remove_all(&settings, &state, &dest, &mut report);
     }
     for f in ["settings.json", "state.json", "settings.part", "state.part"] {
         let _ = fs::remove_file(data_dir().join(f));
@@ -441,12 +448,32 @@ pub fn update(settings: &Settings, state: &mut State) -> Result<Report, String> 
 }
 
 fn run_update(settings: &Settings, state: &mut State) -> Result<Report, String> {
-    refresh_catalog(state)?;
     let dest = resolve_folder(settings)?;
     fs::create_dir_all(&dest).map_err(|e| format!("Cannot use {}: {e}", dest.display()))?;
+    let mut report = Report { folder: dest.display().to_string(), ..Default::default() };
+    // NeverSink's filters and the site's are separate: one failing doesn't stop the other.
+    let neversink = update_neversink(settings, state, &dest, &mut report);
+    let site = if settings.site.is_empty() && state.site.is_empty() {
+        Ok(())
+    } else {
+        crate::site::update(settings, state, &dest, &mut report)
+    };
+    report.commit = state.commit.clone();
+    state.folder = report.folder.clone();
+    match (neversink, site) {
+        (Ok(()), Ok(())) => Ok(report),
+        (Err(a), Ok(())) => Err(a),
+        (Ok(()), Err(b)) => Err(b),
+        (Err(a), Err(b)) => Err(format!("{a} · {b}")),
+    }
+}
 
+fn update_neversink(settings: &Settings, state: &mut State, dest: &Path, report: &mut Report) -> Result<(), String> {
+    // Nothing of NeverSink's chosen: no need to ask GitHub, only remove what was installed.
+    if !settings.styles.is_empty() && !settings.levels.is_empty() {
+        refresh_catalog(state)?;
+    }
     let want = wanted(&state.entries, settings);
-    let mut report = Report { folder: dest.display().to_string(), commit: state.commit.clone(), ..Default::default() };
 
     for e in &want {
         let name = file_name(&e.path);
@@ -490,8 +517,7 @@ fn run_update(settings: &Settings, state: &mut State) -> Result<Report, String> 
     // Edited files that were kept stay on the list, so they are still looked after later.
     state.installed = keep.into_iter().map(String::from).chain(kept_old).collect();
     state.installed_sha.retain(|k, _| state.installed.contains(k));
-    state.folder = report.folder.clone();
-    Ok(report)
+    Ok(())
 }
 
 #[cfg(test)]

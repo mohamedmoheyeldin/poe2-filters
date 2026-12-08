@@ -1,0 +1,97 @@
+{
+  "$description": "Tier 3, components: sizes and looks that belong to one piece. Each points at a semantic token where it can.",
+  "panel": {
+    "pad": {"$type": "dimension", "$value": "{space.5}", "$description": "Inside a box."},
+    "bg": {"$type": "gradient", "$value": "{effect.plate}"},
+    "border": {"$type": "color", "$value": "{role.panel-line}"},
+    "radius": {"$type": "dimension", "$value": "{radius.panel}"},
+    "border-hover": {"$type": "color", "$value": "{role.panel-line-strong}"},
+    "shadow": {"$type": "shadow", "$value": "{effect.shadow-plate}"}
+  },
+  "header": {
+    "h": {"$type": "dimension", "$value": {"value": 64, "unit": "px"}, "$description": "Site header height."},
+    "bg": {
+      "$type": "color",
+      "$value": {"colorSpace": "srgb", "components": [0.0549, 0.0471, 0.0392], "alpha": 0.8, "hex": "#0e0c0a"},
+      "$description": "Site header, see-through over the page."
+    }
+  },
+  "control": {
+    "$type": "dimension",
+    "h": {"$value": {"value": 40, "unit": "px"}, "$description": "Buttons and inputs."},
+    "h-sm": {"$value": {"value": 36, "unit": "px"}, "$description": "Small buttons and inputs."},
+    "px": {"$value": {"value": 14, "unit": "px"}, "$description": "Side padding inside a control."}
+  },
+  "bar": {
+    "h": {"$type": "dimension", "$value": {"value": 56, "unit": "px"}, "$description": "The editor's bottom bar."}
+  },
+  "print": {
+    "$type": "color",
+    "$description": "Paper and ink for printed pages and the printable filter card.",
+    "paper": {"$value": "{color.white}"},
+    "ink": {"$value": "{color.neutral.950}"},
+    "ink-2": {"$value": "{color.neutral.600}"},
+    "rule": {"$value": "{color.neutral.200}"},
+    "accent": {"$value": "{color.brand.700}", "$description": "Gold that survives a grayscale printer."}
+  },
+  "share": {
+    "$description": "The shareable filter card (link previews, 1200 × 630).",
+    "w": {"$type": "dimension", "$value": {"value": 1200, "unit": "px"}},
+    "h": {"$type": "dimension", "$value": {"value": 630, "unit": "px"}}
+  },
+  "app": {
+    "$description": "The desktop app's game-menu theme (ui/style.css): darker stone and a brighter, worn gold. Text, status and the primary button share the site's roles; only the stone and gold stay its own.",
+    "$type": "color",
+    "bg": {
+      "$value": {"colorSpace": "srgb", "components": [0.0392, 0.0353, 0.0314], "hex": "#0a0908"},
+      "$description": "Window background."
+    },
+    "stone": {
+      "$value": {"colorSpace": "srgb", "components": [0.0824, 0.0706, 0.0588], "hex": "#15120f"},
+      "$description": "Panels."
+    },
+    "stone-2": {
+      "$value": {"colorSpace": "srgb", "components": [0.1137, 0.098, 0.0784], "hex": "#1d1914"},
+      "$description": "Raised panels."
+    },
+    "gold": {
+      "$value": {"colorSpace": "srgb", "components": [0.7843, 0.6627, 0.4157], "hex": "#c8a96a"},
+      "$description": "Frames and headings."
+    },
+    "gold-hi": {"$value": "{color.brand.200}", "$description": "Hover gold."},
+    "gold-dim": {
+      "$value": {"colorSpace": "srgb", "components": [0.4314, 0.3529, 0.2196], "hex": "#6e5a38"},
+      "$description": "Window frame and dividers."
+    },
+    "text": {
+      "$value": "{color.neutral.200}",
+      "$description": "Body text (the site's parchment, one step warmer than text-2)."
+    },
+    "muted": {"$value": "{color.neutral.400}", "$description": "Secondary text."},
+    "faint": {
+      "$value": {"colorSpace": "srgb", "components": [0.5216, 0.4784, 0.4196], "hex": "#857a6b"},
+      "$description": "Hints."
+    },
+    "red": {
+      "$value": {"colorSpace": "srgb", "components": [0.698, 0.2196, 0.1686], "hex": "#b2382b"},
+      "$description": "Error borders and the close button's hover (not text: use red-text)."
+    },
+    "green": {"$value": "{status.success-text}", "$description": "Success text."},
+    "serif-title": {
+      "$type": "fontFamily",
+      "$value": "{font.display}",
+      "$description": "Headings: the site's Cinzel, bundled in ui/fonts."
+    },
+    "serif": {"$type": "fontFamily", "$value": "{font.body}", "$description": "Body text: the site's Inter, bundled in ui/fonts."},
+    "red-text": {"$value": "{status.error-text}", "$description": "Error text."}
+  },
+  "title": {
+    "$description": "The PageHeader title band.",
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.48}",
+      "$description": "Page title on the title band, a step up from h1."
+    },
+    "pad-y": {"$type": "dimension", "$value": "{space.16}", "$description": "Space above and below the title band."}
+  }
+}

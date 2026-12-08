@@ -1,0 +1,82 @@
+# Public release checklist
+
+How poe2filters.com, the desktop app and this repository go from private beta to public.
+Work happens on `website-v2`. **Only Eldin merges `website-v2` into `main`, and pushing to `main`
+deploys the website** (`.github/workflows/cloud.yml`).
+
+Last audit: December 7, 2026.
+
+## Already in place (checked in the audit)
+
+| Area | State |
+|---|---|
+| Security headers | Every response: strict CSP (`'self'` only, plus GGG's image server and Turnstile when on), HSTS, `nosniff`, `no-referrer`, `frame-ancestors 'none'`, COOP. Inline scripts are blocked. |
+| Rate limits | Every `/api/*` call: 60 a minute per IP and per signed-in account. Tester codes: 5 a minute per IP. Downloads, sign-in and publishing have their own limits; publishers are capped per IP per day. |
+| Health check | `GET /api/health` (open even while the beta gate is on). |
+| Search and sharing | Each public page has its own title, description, canonical link and share card; `/` and `/guide` have JSON-LD. `sitemap.xml` lists the pages, every live filter and every creator. |
+| Beta gate | `BETA_GATE` in `cloud/wrangler.jsonc`. While it's on: `robots.txt` says `Disallow: /`, private pages send `x-robots-tag: noindex`. Turning it off opens `robots.txt` with the sitemap by itself. |
+| 404 pages | Unknown addresses, and filter or creator pages that don't exist, show the site's own "Page not found" with a real 404 status and `noindex`. |
+| Mobile | No sideways scrolling on any public page at 390 px wide. |
+| Accessibility | axe (WCAG 2 A/AA) is clean on every public page except the loot labels in the home page's preview, which use the game's own colors on purpose. |
+| Repo | MIT `LICENSE`, `README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY` (private reporting is on), issue and PR templates, Dependabot, secret scanning with push protection. No secrets or keys in any file or in history. |
+| CI | Cloud tests (US English check, token contrast check, typecheck, page build, Worker tests) and App tests run on every pull request. |
+| Credits | NeverSink named in the footer, on filter pages, on /about and in every file's CREDITS (MIT). GGG trademark line in the footer. |
+
+## What only Eldin can do, in order
+
+### 1. Before merging
+
+- [ ] **Protect `main`** (GitHub: Settings › Branches › Add rule for `main`): require a pull request and
+      the checks **Cloud tests** and **App tests**. Right now `main` has no protection, so a direct push would deploy.
+- [ ] **Hide your email on new commits**: GitHub › Settings › Emails › turn on *Keep my email addresses private*,
+      and run `git config --global user.email "70533407+mohamedmoheyeldin@users.noreply.github.com"` on your PC.
+      Past commits in this public repo already show your Gmail address as their author; that can only be
+      changed by rewriting the whole history, which we don't recommend.
+- [ ] **Cloudflare secrets**: in `cloud/`, run `npx wrangler secret list` and check that `TOKEN_KEY_V1`,
+      `SESSION_PEPPER`, `GITHUB_TOKEN` and `BETA_TESTERS` are there. (`GGG_CLIENT_SECRET` waits for GGG.)
+- [ ] **Robot check for publishing (recommended before opening to everyone)**: make a Turnstile widget for
+      poe2filters.com in the Cloudflare dashboard, put its site key in `TURNSTILE_SITE_KEY` in
+      `cloud/wrangler.jsonc`, and run `npx wrangler secret put TURNSTILE_SECRET`.
+- [ ] **Domain**: in Cloudflare › Workers › `poe2-filter-updater-cloud` › Domains, check that
+      `poe2filters.com`, `www.poe2filters.com`, `poe2filtes.com` and `www.poe2filtes.com` are attached.
+      The `www` and misspelled ones redirect to `https://poe2filters.com`.
+- [ ] **Look at the latest site and app locally** and say go.
+
+### 2. Merge `website-v2` into `main` (Eldin only)
+
+Open a pull request from `website-v2` to `main`, wait for the checks, and merge it yourself.
+The **Cloud** workflow then applies the database migrations and deploys to poe2filters.com
+(the `production` environment may ask you to approve the deploy on the Actions tab).
+The beta gate is still on at this point, so only testers see the new site.
+
+### 3. Test the live site with your tester code
+
+- [ ] `https://poe2filters.com/api/health` answers `"ok": true` and shows a `latest_sha`.
+- [ ] Home, /filters, one filter page, /editor, /guide, /desktop, /console, /campaign, /about, /privacy, /terms open.
+- [ ] Download a filter, load it in game (`/itemfilter <name>` in chat).
+- [ ] Make a publisher profile and publish a test filter, then remove it.
+- [ ] Paste a filter link into Discord: the share card shows.
+
+### 4. Turn off the beta gate
+
+In `cloud/wrangler.jsonc` set `"BETA_GATE": "off"`, commit to `website-v2`, and merge to `main` the same
+way (or ask Claude to open the pull request). After the deploy:
+
+- [ ] A private window opens `https://poe2filters.com/filters` without asking for a code.
+- [ ] `https://poe2filters.com/robots.txt` shows `Allow: /` and the sitemap line.
+
+To close it again quickly: set it back to `"on"` and deploy, or roll back with `npx wrangler rollback` in `cloud/`.
+
+### 5. After launch
+
+- [ ] Add the site to Google Search Console and Bing Webmaster Tools and submit `https://poe2filters.com/sitemap.xml`.
+- [ ] Tell Claude to point the /design page's GitHub links at `main` (they point at `website-v2` today).
+- [ ] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1), then tag and release v0.3.0 (Beta V1). Without the secrets the release job fails on purpose.
+- [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
+- [ ] PoE2 1.0 (December 11): follow [LAUNCH-1.0.md](LAUNCH-1.0.md).
+- [ ] Watch the Worker's logs for a day (Cloudflare › Workers › Logs) and `/api/health`.
+
+## Not part of launch
+
+Path of Exile account sync stays switched off (`FEATURE_POE_SYNC`) until Grinding Gear Games approves the
+application ([FUTURE-GGG.md](FUTURE-GGG.md)).

@@ -10,7 +10,8 @@ export const DEVICE_SESSION_S = 365 * 24 * 3600;
 
 export interface Auth {
   accountUuid: string;
-  kind: "web" | "desktop";
+  /** publisher: an `X-Publisher-Key` header (community/publishers.ts). */
+  kind: "web" | "desktop" | "publisher";
   rawToken: string;
 }
 
@@ -71,7 +72,8 @@ export async function csrfToken(env: Env, rawSessionToken: string): Promise<stri
 
 /** Same-origin + CSRF header for cookie-authenticated requests that change state. */
 export async function checkCsrf(req: Request, env: Env, auth: Auth, origin: string): Promise<boolean> {
-  if (auth.kind === "desktop") return true; // bearer tokens aren't sent by browsers on their own
+  // Bearer tokens and publisher keys are never sent by browsers on their own.
+  if (auth.kind === "desktop" || auth.kind === "publisher") return true;
   const reqOrigin = req.headers.get("origin");
   if (reqOrigin !== origin) return false;
   const header = req.headers.get("x-csrf-token") || "";

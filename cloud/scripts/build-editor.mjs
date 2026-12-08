@@ -1,0 +1,23 @@
+// Builds the browser code before `wrangler dev` / `wrangler deploy` ("build" in wrangler.jsonc):
+//   - src/editor -> public/editor.js (esbuild)
+//   - ../web (React + Untitled UI) -> public/app/ (Vite), when its packages are installed
+import { build } from "esbuild";
+import { existsSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+await build({
+  entryPoints: ["src/editor/main.ts"],
+  bundle: true,
+  minify: true,
+  format: "esm",
+  target: "es2022",
+  outfile: "public/editor.js",
+  legalComments: "none",
+  logLevel: "warning",
+});
+
+if (existsSync("../web/node_modules/.bin") && !process.env.SKIP_WEB_BUILD) {
+  execSync("npx vite build --logLevel warn", { cwd: "../web", stdio: "inherit" });
+} else {
+  console.warn("web/ not installed (npm ci in web/): React pages not rebuilt");
+}

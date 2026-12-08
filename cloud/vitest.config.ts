@@ -24,6 +24,8 @@ export default defineConfig(async () => {
             BETA_GATE: "off",
             // Tests exercise the real GGG path against the mock; test/demo.test.ts turns demo mode on.
             GGG_DEMO: "off",
+            // The parked pathofexile.com sign-in is still tested; test/features.test.ts turns it off.
+            FEATURE_POE_SYNC: "on",
           },
         },
       }),

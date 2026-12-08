@@ -5,10 +5,13 @@
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p src/editor --noEmit",
     "types": "wrangler types",
     "tester-code": "node scripts/tester-code.mjs",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "build:editor": "node scripts/build-editor.mjs",
+    "dev:local": "wrangler dev --port 8788 --local-upstream localhost:8788 --var BETA_GATE:off",
+    "dev:seed": "node scripts/dev-seed.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.3",

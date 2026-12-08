@@ -21,7 +21,7 @@ function page(title: string, message: string, status = 200): Response {
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-      `<title>${esc(title)}</title><link rel="stylesheet" href="/site.css"></head><body><main class="narrow">` +
+      `<title>${esc(title)}</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/site.css"></head><body><main class="narrow">` +
       `<h1>${esc(title)}</h1><p>${esc(message)}</p><p><a class="btn" href="/">Back to the start page</a></p></main></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
@@ -42,7 +42,7 @@ async function start(url: URL, req: Request, env: Env, deps: Deps): Promise<Resp
   if (!env.GGG_CLIENT_ID || !env.GGG_CLIENT_SECRET) {
     return page(
       "Cloud sync isn't open yet",
-      "We're waiting for Grinding Gear Games to approve this app. Local filter updates in the desktop app work already.",
+      "Account sync is coming: it needs Grinding Gear Games to approve this app first. Local filter updates in the desktop app work already.",
       503,
     );
   }
@@ -81,7 +81,7 @@ async function callback(url: URL, req: Request, env: Env, deps: Deps): Promise<R
     return page("Sign-in expired", "That sign-in link is no longer valid. Start again.", 400);
   }
   if (url.searchParams.get("error") || !code) {
-    return page("Not connected", "Path of Exile sign-in was cancelled or refused. Nothing was changed.", 400);
+    return page("Not connected", "Path of Exile sign-in was canceled or refused. Nothing was changed.", 400);
   }
 
   const redirectUri = `${publicOrigin(env, req)}/oauth/callback`;

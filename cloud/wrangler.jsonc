@@ -7,6 +7,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Bundles the browser filter editor (src/editor -> public/editor.js) before dev and deploy.
+  "build": { "command": "node scripts/build-editor.mjs", "watch_dir": "src" },
 
   // The Worker runs first for every request so every page gets the security headers
   // (CSP, HSTS). Pages are then served from ./public through the ASSETS binding.
@@ -35,6 +37,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Deploy time of this version: the footer's "Website last updated".
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [{ "binding": "FILTERS", "bucket_name": "poe2fu-filters" }],
   "queues": {
     "producers": [{ "binding": "SYNC_QUEUE", "queue": "poe2fu-sync" }],
@@ -67,7 +71,19 @@
     "ACCOUNT_FILTER_CAP_DEFAULT": "10",
     "TOKEN_KEY_CURRENT": "1",
     // Private beta: only testers listed in the BETA_TESTERS secret get in. "off" opens the site.
-    "BETA_GATE": "on",
+    "BETA_GATE": "off",
+    // Testers (by name from BETA_TESTERS) who may open /admin. They still need their tester code.
+    "ADMIN_TESTERS": "eldin",
+    // pathofexile.com sign-in and account sync: parked until GGG approves (docs/FUTURE-GGG.md).
+    "FEATURE_POE_SYNC": "off",
+    // Cloudflare Turnstile site key (public). Empty = no robot check. Set it together with the
+    // TURNSTILE_SECRET secret (wrangler secret put TURNSTILE_SECRET).
+    "TURNSTILE_SITE_KEY": "",
+    // Cloudflare Access for /admin (docs/DECISIONS.md). Both set = Access required, tester codes
+    // no longer open the admin panel. ACCESS_ADMINS: optional list of allowed emails.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ACCESS_ADMINS": "",
     // Demo mode: practice sign-in + simulated GGG API, so the whole flow can be tried until
     // GGG approves the app. Turn OFF (and set GGG_CLIENT_ID + the GGG_CLIENT_SECRET secret)
     // to switch to the real Path of Exile sign-in.

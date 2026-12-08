@@ -7,17 +7,17 @@ Each one is set by you with a command that reads the value from a file or prompt
 
 | Secret | Where | Needed for | Status |
 |---|---|---|---|
-| `TAURI_SIGNING_PRIVATE_KEY` | GitHub repo secret | Signing app updates (v0.2.0+) | **To do** |
+| `TAURI_SIGNING_PRIVATE_KEY` | GitHub repo secret | Signing app updates (v0.4.0+) | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | GitHub repo secret | Same | **To do** |
-| `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Later (after `wrangler login` / account setup) |
-| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same | Later |
+| `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Set (2026-12-07) |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same | Set (2026-12-07) |
 | `TOKEN_KEY_V1` | Worker secret | Encrypting GGG tokens at rest | Set |
 | `SESSION_PEPPER` | Worker secret | Hashing session/device tokens, tester passes | Set |
 | `GITHUB_TOKEN` | Worker secret | Required: GitHub refuses anonymous requests from Cloudflare | Set (renew yearly) |
 | `GGG_CLIENT_SECRET` | Worker secret | GGG OAuth (confidential client) | After GGG approves the app |
 | `BETA_TESTERS` | Worker secret | Private beta: hashes of tester codes (`npm run tester-code`) | Set (via `npm run tester-code`) |
 
-## 1. App update signing (do this before releasing v0.2.0)
+## 1. App update signing (do this before releasing v0.4.0)
 
 The app only installs updates signed with this key. The public half is in
 `src-tauri/tauri.conf.json` (safe to be public). The private half and its password are on your PC:
@@ -91,9 +91,9 @@ So for each app version, push the tag, then create the release with your own log
 The build takes several minutes before it uploads, so the release is there in time:
 
 ```sh
-git tag -a v0.2.0 -m "PoE2 Filters 0.2.0"
-git push origin v0.2.0
-gh release create v0.2.0 --verify-tag --title "PoE2 Filters 0.2.0" --notes "..."
+git tag -a v0.4.0 -m "PoE2 Filter 0.4.0"
+git push origin v0.4.0
+gh release create v0.4.0 --verify-tag --title "PoE2 Filter 0.4.0" --notes "..."
 ```
 
 If the build finishes first and fails at "create a release", create the release and re-run the failed jobs:

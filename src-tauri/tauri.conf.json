@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PoE2 Filter Updater",
-  "mainBinaryName": "poe2-filter-updater",
-  "version": "0.2.0",
+  "productName": "PoE2-Filter",
+  "mainBinaryName": "poe2-filter",
+  "version": "0.3.0",
   "identifier": "io.github.mohamedmoheyeldin.poe2filters",
   "build": {
     "frontendDist": "../ui"
@@ -12,7 +12,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "PoE2 Filters",
+        "create": false,
+        "title": "PoE2 Filter",
         "width": 760,
         "height": 820,
         "minWidth": 480,
@@ -30,7 +31,7 @@
     "active": true,
     "targets": "all",
     "category": "Utility",
-    "shortDescription": "NeverSink PoE2 filter installer and updater",
+    "shortDescription": "PoE2 Filters: free Path of Exile 2 loot filters, always up to date",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -44,9 +45,19 @@
       }
     },
     "createUpdaterArtifacts": true,
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "windows": {
       "nsis": {
-        "installerHooks": "windows/hooks.nsh"
+        "installerHooks": "windows/hooks.nsh",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "windows/nsis-header.bmp",
+        "sidebarImage": "windows/nsis-sidebar.bmp"
+      },
+      "wix": {
+        "bannerPath": "windows/wix-banner.bmp",
+        "dialogImagePath": "windows/wix-dialog.bmp"
       }
     }
   },
@@ -57,7 +68,7 @@
         "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json"
       ],
       "windows": {
-        "installMode": "passive"
+        "installMode": "quiet"
       }
     }
   }

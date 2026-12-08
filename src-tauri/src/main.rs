@@ -4,6 +4,7 @@
 mod cloud;
 mod filters;
 mod paths;
+mod site;
 
 use filters::{Settings, State};
 use serde::{Deserialize, Serialize};
@@ -15,7 +16,10 @@ use tauri_plugin_updater::UpdaterExt;
 
 /// Name of the login entry (Windows Run value, macOS LaunchAgent, Linux .desktop).
 /// The Windows uninstaller removes the same name (see windows/hooks.nsh).
-const LOGIN_ENTRY: &str = "PoE2 Filter Updater";
+const LOGIN_ENTRY: &str = "PoE2 Filter";
+/// The login entry's name before Beta V1, when the app was called "PoE2 Filter Updater".
+#[cfg(not(target_os = "macos"))]
+const OLD_LOGIN_ENTRY: &str = "PoE2 Filter Updater";
 
 /// How often the background checker wakes up to see if an update is due.
 const WAKE_EVERY: Duration = Duration::from_secs(15 * 60);
@@ -23,10 +27,14 @@ const WAKE_EVERY: Duration = Duration::from_secs(15 * 60);
 const RETRY_AFTER: u64 = 10 * 60;
 
 fn main() {
+    // Started at login: a plain loop with no window and no Tauri runtime, so it stays tiny.
     if std::env::args().any(|a| a == "--background") {
         run_background();
         return;
     }
+    // Started by the background checker when a new version is out: the Tauri runtime with no
+    // window, just long enough for the signed updater to install it.
+    let self_update = std::env::args().any(|a| a == "--self-update");
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -44,6 +52,9 @@ fn main() {
             cloud_view,
             filter_changes,
             cloud_unlock,
+            publisher_view,
+            publisher_import,
+            publisher_forget,
             cloud_connect,
             cloud_save,
             cloud_set_auto,
@@ -52,19 +63,60 @@ fn main() {
             cloud_open_dashboard,
             cloud_open_website,
             open_filter_source,
-            open_contact_email
+            open_contact_email,
+            site_browse,
+            site_resolve,
+            open_site_filter,
+            open_link
         ])
-        .setup(|_app| {
+        .setup(move |app| {
+            if self_update {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    install_update_quietly(&handle);
+                    // Up to date (or the install didn't work): go back to checking filters.
+                    start_background_now();
+                    handle.exit(0);
+                });
+                return Ok(());
+            }
+            migrate_login_entry(app.handle());
             // First start: save the defaults (nothing runs automatically until the
             // user clicks Install, which also sets up the chosen schedule).
             if !filters::data_dir().join("settings.json").exists() {
                 let _ = Settings::default().save();
+            }
+            // The window is described in tauri.conf.json ("create": false) and made here, so
+            // background mode never opens one.
+            if let Some(cfg) = app.config().app.windows.iter().find(|w| w.label == "main") {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), cfg)?.build()?;
             }
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running the app");
 }
+
+/// Before Beta V1 the login entry was called "PoE2 Filter Updater". Remove that one and, if it
+/// was on, add it again under the new name, so updates at login keep working.
+#[cfg(not(target_os = "macos"))]
+fn migrate_login_entry(app: &tauri::AppHandle) {
+    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(old) = auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(OLD_LOGIN_ENTRY)
+        .set_app_path(&exe.to_string_lossy())
+        .build()
+    else {
+        return;
+    };
+    if old.is_enabled().unwrap_or(false) {
+        let _ = old.disable();
+        let _ = app.autolaunch().enable();
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn migrate_login_entry(_app: &tauri::AppHandle) {}
 
 /// Windowless mode started at login. Updates the local filters when the user's schedule
 /// says so, and, while cloud sync is connected, checks the account's cloud status every few
@@ -117,7 +169,9 @@ fn run_background() {
         if cloud_on {
             check_cloud_status();
         }
-        check_app_update_background(&settings);
+        if check_app_update_background(&settings) {
+            return; // the updater takes over and starts this checker again afterwards
+        }
         std::thread::sleep(WAKE_EVERY);
     }
 }
@@ -147,12 +201,12 @@ fn check_cloud_status() {
         if (status == "expiring" || status == "needs_reconnect") && c.notified_day != today {
             c.notified_day = today;
             let body = if status == "expiring" {
-                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filters and click Reconnect."
+                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filter and click Reconnect."
             } else {
-                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filters and click Reconnect. Local filters keep updating."
+                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filter and click Reconnect. Local filters keep updating."
             };
             let mut n = notify_rust::Notification::new();
-            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filters");
+            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filter");
             #[cfg(windows)]
             n.app_id("io.github.mohamedmoheyeldin.poe2filters");
             let _ = n.show();
@@ -178,15 +232,17 @@ fn newer(candidate: &str, current: &str) -> bool {
     parse(candidate) > parse(current)
 }
 
-/// Once a day, without the window: is there a newer app on GitHub? If so, one notification per
-/// version ("open the app and click Update & restart"). Installing happens in the app, which
-/// verifies the signature; settings and the filters in the game folder are never touched.
-fn check_app_update_background(settings: &Settings) {
+/// Once a day, without the window: is there a newer app on GitHub? If this copy can replace
+/// itself, start `--self-update` (the signed updater, no window) and return true so this checker
+/// steps aside; it is started again when the update is done. Players never download the app again.
+/// Settings and the filters in the game folder are never touched. Where the app can't replace
+/// itself (a .deb or .rpm install), one notification per version points to the download.
+fn check_app_update_background(settings: &Settings) -> bool {
     let path = filters::data_dir().join("app-update.json");
     let mut c: AppUpdateCheck = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     let now = filters::now();
     if now.saturating_sub(c.last_check) < APP_UPDATE_EVERY {
-        return;
+        return false;
     }
     c.last_check = now;
     let latest = ureq::get(LATEST_JSON)
@@ -196,19 +252,50 @@ fn check_app_update_background(settings: &Settings) {
         .and_then(|mut r| r.body_mut().read_to_string().ok())
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v["version"].as_str().map(String::from));
-    if let Some(v) = latest {
-        if newer(&v, env!("CARGO_PKG_VERSION")) && c.notified_version != v && settings.notify {
+    let mut handed_over = false;
+    if let Some(v) = latest.filter(|v| newer(v, env!("CARGO_PKG_VERSION"))) {
+        if self_updates() {
+            handed_over = spawn_self(&["--self-update"]);
+        } else if c.notified_version != v && settings.notify {
             let mut n = notify_rust::Notification::new();
-            n.summary("PoE2 Filters update available")
-                .body(&format!("Version {v} is ready. Open PoE2 Filters and click Update & restart. Your filters and settings stay as they are."))
-                .appname("PoE2 Filters");
-            #[cfg(windows)]
-            n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+            n.summary("PoE2 Filter update available")
+                .body(&format!("Version {v} is ready on poe2filters.com/desktop. Your filters and settings stay as they are."))
+                .appname("PoE2 Filter");
             let _ = n.show();
             c.notified_version = v;
         }
     }
     let _ = std::fs::write(&path, serde_json::to_vec(&c).unwrap_or_default());
+    handed_over
+}
+
+/// `--self-update`: install a newer version with the signed updater, quietly. On success the
+/// new version is started with the same arguments (`--self-update` again, which then finds
+/// nothing to do and hands back to the background checker).
+fn install_update_quietly(app: &tauri::AppHandle) {
+    let found = tauri::async_runtime::block_on(async { app.updater().ok()?.check().await.ok()? });
+    let Some(update) = found else { return };
+    let version = update.version.clone();
+    if tauri::async_runtime::block_on(update.download_and_install(|_, _| {}, || {})).is_err() {
+        return;
+    }
+    if Settings::load().notify {
+        let mut n = notify_rust::Notification::new();
+        n.summary("PoE2 Filter updated")
+            .body(&format!("PoE2 Filter is now version {version}. Nothing to do: your filters and settings stay as they are."))
+            .appname("PoE2 Filter");
+        #[cfg(windows)]
+        n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+        let _ = n.show();
+    }
+    // Windows: the installer has already ended this process and starts the new version itself.
+    app.restart();
+}
+
+/// Can this copy replace itself? Windows installs and the AppImage can; a .deb or .rpm install is
+/// owned by the system's package manager.
+fn self_updates() -> bool {
+    cfg!(windows) || cfg!(target_os = "macos") || std::env::var_os("APPIMAGE").is_some()
 }
 
 fn notify_updated(r: &filters::Report, state: &State) {
@@ -219,7 +306,7 @@ fn notify_updated(r: &filters::Report, state: &State) {
 If Path of Exile 2 is open, select the filter again in Options to load it."
     );
     let mut n = notify_rust::Notification::new();
-    n.summary("Loot filters updated").body(&body).appname("PoE2 Filters");
+    n.summary("Loot filters updated").body(&body).appname("PoE2 Filter");
     // Windows shows toasts under the app's Start-menu shortcut, which the installer
     // registers with the bundle identifier.
     #[cfg(windows)]
@@ -228,13 +315,16 @@ If Path of Exile 2 is open, select the filter again in Options to load it."
 }
 
 fn start_background_now() {
-    // In an AppImage the running file is a temporary mount; start the AppImage itself.
+    spawn_self(&["--background"]);
+}
+
+/// Start this app again with `args`. In an AppImage the running file is a temporary mount, so
+/// start the AppImage itself.
+fn spawn_self(args: &[&str]) -> bool {
     let exe = std::env::var_os("APPIMAGE")
         .map(std::path::PathBuf::from)
         .or_else(|| std::env::current_exe().ok());
-    if let Some(exe) = exe {
-        let _ = std::process::Command::new(exe).arg("--background").spawn();
-    }
+    exe.is_some_and(|exe| std::process::Command::new(exe).args(args).spawn().is_ok())
 }
 
 #[derive(Serialize)]
@@ -373,13 +463,21 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
 struct AppUpdate {
     version: String,
     notes: Option<String>,
+    /// This copy can replace itself (false for a .deb or .rpm install: the bar links the download).
+    can_install: bool,
 }
 
 /// Is a newer version of this app on GitHub Releases?
 #[tauri::command]
 async fn check_app_update(app: tauri::AppHandle) -> Result<Option<AppUpdate>, String> {
-    let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
-    Ok(update.map(|u| AppUpdate { version: u.version.clone(), notes: u.body.clone() }))
+    let update = match app.updater().map_err(|e| e.to_string())?.check().await {
+        Ok(update) => update,
+        // The update file isn't there (404): no signed release has been published yet, so there
+        // is nothing newer than this copy. Only a real network error is shown as an error.
+        Err(tauri_plugin_updater::Error::ReleaseNotFound) => None,
+        Err(e) => return Err(e.to_string()),
+    };
+    Ok(update.map(|u| AppUpdate { version: u.version.clone(), notes: u.body.clone(), can_install: self_updates() }))
 }
 
 /// Download, verify (signature) and install the new version, then restart.
@@ -464,6 +562,23 @@ async fn cloud_view() -> Result<CloudView, String> {
     blocking(cloud_view_now).await
 }
 
+/// The publisher key made on poe2filters.com: the saved profile (null when none is saved).
+#[tauri::command]
+async fn publisher_view() -> Result<Option<Value>, String> {
+    blocking(cloud::publisher_saved).await?
+}
+
+/// Paste a publisher key (or the whole backup file): checked with the website, then kept in the keychain.
+#[tauri::command]
+async fn publisher_import(text: String) -> Result<Value, String> {
+    blocking(move || cloud::publisher_import(&text)).await?
+}
+
+#[tauri::command]
+async fn publisher_forget() -> Result<(), String> {
+    blocking(cloud::publisher_forget).await
+}
+
 /// Private beta: swap a tester code for a pass, then show the cloud panel.
 #[tauri::command]
 async fn cloud_unlock(code: String) -> Result<CloudView, String> {
@@ -521,9 +636,14 @@ fn open_filter_source() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn cloud_open_website() -> Result<(), String> {
+fn cloud_open_website(page: Option<String>) -> Result<(), String> {
     let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
-    open_url(&format!("{base}/"))
+    // Only known pages of our own site.
+    let path = match page.as_deref() {
+        Some("publisher") => "/publisher",
+        _ => "/",
+    };
+    open_url(&format!("{base}{path}"))
 }
 
 #[tauri::command]
@@ -532,6 +652,45 @@ fn cloud_open_dashboard() -> Result<(), String> {
     open_url(&format!("{base}/dashboard"))
 }
 
+
+// ---------- filters from poe2filters.com (public, no sign-in) ----------
+
+/// One page of the site's filters (its own looks and starters, and players' shared filters).
+#[tauri::command]
+async fn site_browse(q: String, source: String, sort: String, page: u32) -> Result<Value, String> {
+    blocking(move || site::browse(&q, &source, &sort, page)).await?
+}
+
+/// A pasted share link, code or filter page link: checked with the site, returned as a choice.
+#[tauri::command]
+async fn site_resolve(text: String) -> Result<site::SiteChoice, String> {
+    blocking(move || site::resolve(&text)).await?
+}
+
+/// The footer's links, in the browser. Only these known places.
+#[tauri::command]
+fn open_link(which: String) -> Result<(), String> {
+    let site = cloud::origin().unwrap_or_else(|| "https://poe2filters.com".into());
+    let url = match which.as_str() {
+        "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
+        "neversink" => "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2".to_string(),
+        "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" | "/filters?source=neversink" => format!("{site}{which}"),
+        _ => return Err("Unknown link".into()),
+    };
+    open_url(&url)
+}
+
+/// Open a filter's page on poe2filters.com in the browser.
+#[tauri::command]
+fn open_site_filter(id: String) -> Result<(), String> {
+    let base = cloud::origin().ok_or("poe2filters.com isn't set up in this version")?;
+    let id: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').take(80).collect();
+    if id.is_empty() {
+        return Err("Unknown filter".into());
+    }
+    open_url(&format!("{base}/f/{id}"))
+}
 
 #[cfg(test)]
 mod tests {

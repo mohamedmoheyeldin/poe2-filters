@@ -11,6 +11,7 @@ import { log } from "../util/log";
 import { buildCatalog, type Catalog } from "./catalog";
 import { parseChangelog, versionOf } from "./changelog";
 import { recordChanges } from "./changes";
+import { logImport } from "../admin/sources";
 
 const apiBase = (env: Env) => (env.GITHUB_API_BASE || "https://api.github.com").replace(/\/$/, "");
 const rawBase = (env: Env) => (env.GITHUB_RAW_BASE || "https://raw.githubusercontent.com").replace(/\/$/, "");
@@ -154,6 +155,8 @@ export async function continueRelease(env: Env, deps: Deps, sha: string): Promis
   if (etag) await setMeta(env, "github_etag", etag);
   await env.DB.prepare("DELETE FROM meta WHERE k IN ('pending_release', 'pending_etag')").run();
   log("release_stored", { sha, filters: catalog.entries.length });
+  // Admin panel: import history of the NeverSink source.
+  await logImport(env, deps, "neversink", "updated", sha.slice(0, 10), `New release stored (${catalog.entries.length} filters)`).catch(() => {});
   return true;
 }
 

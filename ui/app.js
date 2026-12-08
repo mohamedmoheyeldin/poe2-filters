@@ -1,14 +1,14 @@
 const { invoke } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
 
-// Friendly names, a line of text and a sample label colour for each known style.
+// Friendly names, a line of text and a sample label color for each known style.
 const STYLE_INFO = {
   "":                      { name: "Normal",        desc: "NeverSink's standard look",          fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
   "(STYLE) DARKMODE":      { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",    fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
-  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative colour theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
+  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative color theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
   "(STYLE) COBALT":        { name: "Cobalt",        desc: "Cool blue theme",                    fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
   "(STYLE) CUSTOMSOUNDS":  { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
-  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative colour theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
+  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative color theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
   "(STYLE) VAAL":          { name: "Vaal",          desc: "Blood-red Vaal theme",               fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
   "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
 };
@@ -60,13 +60,13 @@ function changeTag(sec) {
 }
 // App style keys are folder names ("" = Normal, "(STYLE) DARKMODE"); the website uses "NORMAL", "DARKMODE".
 const styleId = (key) => (key ? key.replace("(STYLE)", "").trim() : "NORMAL");
-const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false };
+const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false, site: [] };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
 }
 
-/** The "Divine Orb" label in a style's colours: the same everywhere it's shown. */
+/** The "Divine Orb" label in a style's colors: the same everywhere it's shown. */
 function sampleLabel(info) {
   const s = el("span", "sample", "Divine Orb");
   Object.assign(s.style, { color: info.fg, background: info.bg, borderColor: info.bd });
@@ -94,21 +94,14 @@ function toggle(set, value) {
   render();
 }
 
-// The Filter Style sample label for each style, reused (copied) in the in-game tiles.
+// The sample label for each style, reused (copied) in the in-game tiles.
 const sampleByStyle = new Map();
 
 function render() {
-  const styles = $("styles");
-  styles.replaceChildren();
+  if (view.catalog.styles.length) $("styles").replaceChildren();
   sampleByStyle.clear();
-  for (const s of view.catalog.styles) {
-    const info = STYLE_INFO[s.key] || { name: s.name, desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
-    const sample = sampleLabel(info);
-    sampleByStyle.set(s.key, sample);
-    const tag = changeTag(changes.styles[styleId(s.key)]);
-    styles.append(tile("", sel.styles.has(s.key), () => toggle(sel.styles, s.key),
-      [el("span", "name", info.name), el("span", "desc", info.desc), ...(tag ? [tag] : []), sample]));
-  }
+  for (const s of view.catalog.styles) sampleByStyle.set(s.key, sampleLabel(styleInfo(s)));
+  renderSite();
 
   const levels = $("levels");
   levels.replaceChildren();
@@ -149,8 +142,8 @@ function render() {
   renderInGameNames();
   renderChanges();
 
-  const count = sel.styles.size * sel.levels.size;
-  const installedBefore = view.state.installed.length > 0;
+  const count = sel.styles.size * sel.levels.size + sel.site.length;
+  const installedBefore = view.state.installed.length > 0 || Object.keys(view.state.site || {}).length > 0;
   $("install").textContent = count === 0
     ? "Remove Installed Filters"
     : installedBefore ? `Save & Update ${count} Filter${count === 1 ? "" : "s"}` : `Install ${count} Filter${count === 1 ? "" : "s"}`;
@@ -160,8 +153,9 @@ function render() {
     const when = new Date(st.last_check * 1000).toLocaleString();
     setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
   }
-  $("footer").textContent = `v${view.version} · filters by NeverSink · source: github.com/${view.repo}` +
-    (st.commit ? ` @ ${st.commit.slice(0, 7)}` : "");
+  $("footer").title = `Version number ${view.version}`;
+  $("footer").textContent = versionName(view.version) + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  renderSiteChosen();
 }
 
 // The game lists filters by file name without ".filter".
@@ -170,36 +164,42 @@ function renderInGameNames() {
     .filter((f) => f.endsWith(".filter"))
     .map((f) => f.slice(0, -".filter".length).trim())
     .sort();
-  $("ingame").hidden = names.length === 0;
+  const siteFiles = Object.values(view.state.site || {}).sort((a, b) => a.file.localeCompare(b.file));
+  $("ingame").hidden = names.length + siteFiles.length === 0;
   const list = $("ingame-list");
   list.replaceChildren();
+  for (const f of siteFiles) {
+    const n = f.file.replace(/\.filter$/i, "");
+    list.append(copyTile(n, [el("span", "name", f.name), el("span", "desc", "From poe2filters.com")]));
+  }
   for (const n of names) {
     // "NeverSink's filter 2 - 3-STRICT (darkmode)" -> level 3 "Strict", style "Dark Mode"
     const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
     const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
     const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
-    // An exact copy of this style's label from Filter Style above.
+    // An exact copy of this style's label from the Filters list above.
     const sample = sampleByStyle.has(styleKey) ? sampleByStyle.get(styleKey).cloneNode(true) : sampleLabel(info);
-    const exact = el("span", "exact", n);
-    const hint = el("span", "copy-hint", "click to copy");
-    // Installed = picked: same gold "selected" frame as the chosen Filter Style box.
-    const t = tile("", true, async () => {
-      try {
-        await navigator.clipboard.writeText(n);
-        t.classList.add("copied");
-        hint.textContent = "copied";
-        setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
-      } catch { /* copying is only a convenience */ }
-    }, [
+    list.append(copyTile(n, [
       el("span", "name", info.name),
       el("span", "desc", m ? `${m[1]} · ${titleCase(m[2])}` : ""),
       sample,
-      exact,
-      hint,
-    ]);
-    t.title = "Copy the name to pick in game";
-    list.append(t);
+    ]));
   }
+}
+
+/** An installed filter's in-game name: click to copy it. Gold frame, like a chosen style. */
+function copyTile(n, children) {
+  const hint = el("span", "copy-hint", "click to copy");
+  const t = tile("", true, async () => {
+    try {
+      await navigator.clipboard.writeText(n);
+      t.classList.add("copied");
+      hint.textContent = "copied";
+      setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
+    } catch { /* copying is only a convenience */ }
+  }, [...children, el("span", "exact", n), hint]);
+  t.title = "Copy the name to pick in game";
+  return t;
 }
 
 function renderChanges() {
@@ -218,14 +218,37 @@ function renderChanges() {
   });
 }
 
+/** No list of NeverSink's styles yet (first start, offline): say so in their boxes. */
+function emptyCatalog(text, bad = false) {
+  for (const id of ["styles", "levels"]) {
+    const p = el("p", `status${bad ? " bad" : ""}`, id === "styles" ? text.replace("filter list", "filters") : text);
+    p.style.margin = "0 auto";
+    p.style.gridColumn = "1 / -1";
+    p.style.flexBasis = "100%";
+    $(id).replaceChildren(p);
+  }
+  if (bad) {
+    const retry = el("button", "btn small", "Try again");
+    retry.type = "button";
+    retry.addEventListener("click", async () => {
+      emptyCatalog("Loading NeverSink's filter list from GitHub…");
+      try { adopt(await invoke("refresh")); render(); } catch (e) { emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true); }
+    });
+    retry.style.gridColumn = "2 / 4";
+    $("styles").append(retry);
+  }
+}
+
 function setStatus(text, cls = "") {
-  const s = $("status");
-  s.textContent = text;
-  s.className = `status ${cls}`;
+  for (const id of ["status", "settings-status"]) {
+    const s = $(id);
+    s.textContent = text;
+    s.className = `status ${cls}`;
+  }
 }
 
 function busy(on) {
-  for (const b of document.querySelectorAll("button")) b.disabled = on;
+  for (const b of document.querySelectorAll("button:not(.nav-btn):not(.tb-btn)")) b.disabled = on;
 }
 
 function adopt(v) {
@@ -240,6 +263,7 @@ function adopt(v) {
   sel.schedule = s.schedule;
   sel.notify = s.notify;
   sel.keep_edits = s.keep_edits;
+  sel.site = (s.site || []).map((c) => ({ ...c }));
 }
 
 async function install() {
@@ -255,6 +279,7 @@ async function install() {
         schedule: sel.schedule,
         notify: sel.notify,
         keep_edits: sel.keep_edits,
+        site: sel.site,
       },
     });
     adopt(res.view);
@@ -266,6 +291,11 @@ async function install() {
       ...r.kept.map((f) => `Kept your edited ${f}`),
     ];
     for (const l of lines) $("log").append(el("li", null, l));
+    // The game only reads a filter file when it's picked or reloaded: say how, with the exact chat command.
+    if (r.updated.length) {
+      const name = String(r.updated[0]).split(/[\\/]/).pop().replace(/\.filter$/i, "");
+      $("log").append(el("li", null, `In the game, type /itemfilter ${name} in chat (or press reload in Options › Game › Item Filter) to load it now.`));
+    }
     const summary = r.updated.length || r.removed.length
       ? `Done: ${r.updated.length} installed or updated, ${r.removed.length} removed, ${r.unchanged} already current.`
       : `Everything is already up to date (${r.unchanged} files).`;
@@ -280,12 +310,15 @@ async function install() {
 async function init() {
   adopt(await invoke("load_view"));
   if (view.catalog.styles.length) render();
-  else setStatus("Loading the filter list from GitHub…");
+  else emptyCatalog("Loading NeverSink's filter list from GitHub…");
   try {
     adopt(await invoke("refresh"));
     render();
   } catch (e) {
-    if (!view.catalog.styles.length) setStatus(String(e), "bad");
+    if (!view.catalog.styles.length) {
+      render();
+      emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true);
+    }
   }
 
   $("install").addEventListener("click", install);
@@ -293,7 +326,8 @@ async function init() {
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
-  checkAppUpdate();
+  setupAbout();
+  checkAppUpdate(true);
   // Keep looking while the app stays open: once a day, and when it comes back to the front
   // after a day or more.
   let lastAppCheck = Date.now();
@@ -303,6 +337,7 @@ async function init() {
     if (Date.now() - lastAppCheck >= DAY) { lastAppCheck = Date.now(); checkAppUpdate(); }
   });
   setupCloud();
+  setupSite();
   invoke("filter_changes").then((c) => { changes = c; render(); }).catch(() => { /* offline: no tags */ });
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
@@ -319,7 +354,7 @@ async function removeEverything() {
   busy(true);
   try {
     const r = await invoke("remove_everything");
-    if (!r) return; // cancelled
+    if (!r) return; // canceled
     $("log").replaceChildren();
     for (const f of r.removed) $("log").append(el("li", null, `Removed ${f}`));
     for (const f of r.kept) $("log").append(el("li", null, `Kept your edited ${f}`));
@@ -334,25 +369,185 @@ async function removeEverything() {
   }
 }
 
-// New version of this app on GitHub Releases: show a bar at the top.
-async function checkAppUpdate() {
+// New version of this app: it updates itself. Right after the window opens it installs the new
+// version straight away (a few seconds, then it opens again); later while it's open, a bar offers
+// it so nothing restarts under your hands. Where the app can't replace itself (a .deb or .rpm
+// install), the bar points to the download page instead.
+let appUpdate = null;
+/** The name players see for this version (Eldin: "Beta V1"). The updater keeps comparing the real
+    version number (tauri.conf.json); set the name for each release here. */
+const RELEASE_NAMES = { "0.3.0": "Beta V1" };
+const versionName = (v) => RELEASE_NAMES[v] || `Version ${v}`;
+const LAST_APP_CHECK = "poe2f.app.lastCheck";
+
+function aboutStatus(text, cls = "") {
+  $("about-status").textContent = text;
+  $("about-status").className = `status ${cls}`;
+}
+
+function showLastCheck() {
+  const t = Number(localStorage.getItem(LAST_APP_CHECK)) || 0;
+  $("about-last").textContent = t ? `Last checked ${new Date(t).toLocaleString()}.` : "";
+}
+
+/** The version pill in the title bar and the "About this app" state. */
+function showAppState() {
+  const tb = $("tb-version");
+  const state = $("about-state");
+  if (appUpdate) {
+    tb.textContent = `Update: ${appUpdate.version}`;
+    tb.classList.add("new");
+    $("nav-dot").hidden = false;
+    state.textContent = `${appUpdate.version} is available`;
+    $("about-install").hidden = false;
+    $("about-install").textContent = appUpdate.can_install ? `Update now to ${appUpdate.version}` : "Open the download page";
+    state.className = "tag fresh";
+  } else {
+    tb.textContent = view ? versionName(view.version) : "";
+    $("about-install").hidden = true;
+    tb.classList.remove("new");
+    $("nav-dot").hidden = true;
+    state.textContent = localStorage.getItem(LAST_APP_CHECK) ? "Up to date" : "";
+    state.className = "tag ok";
+  }
+}
+
+/** Ask GitHub for a newer version. Returns it, or null when this is the newest. Throws when offline. */
+async function findAppUpdate() {
+  const u = await invoke("check_app_update");
+  localStorage.setItem(LAST_APP_CHECK, String(Date.now()));
+  appUpdate = u || null;
+  showLastCheck();
+  showAppState();
+  return appUpdate;
+}
+
+async function checkAppUpdate(atStart = false) {
   try {
-    const u = await invoke("check_app_update");
+    const u = await findAppUpdate();
     if (!u) return;
-    $("appupdate-text").textContent = `A new version of this app is available: v${u.version}`;
     $("appupdate").hidden = false;
+    if (!u.can_install) {
+      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
+      $("appupdate-btn").textContent = "Open the download page";
+      return;
+    }
+    if (atStart) return installAppUpdate();
+    $("appupdate-text").textContent = `PoE2 Filter ${u.version} is ready. Your filters and settings stay as they are.`;
+    $("appupdate-btn").textContent = "Update now";
   } catch { /* offline or no release yet: say nothing */ }
 }
 
+/** "Check for updates" in About this app: always says what happened. */
+async function checkNow() {
+  const b = $("about-check");
+  b.disabled = true;
+  aboutStatus("Checking for a new version…");
+  try {
+    const u = await findAppUpdate();
+    if (!u) {
+      aboutStatus(`You have the newest version (${versionName(view.version)}).`, "ok");
+    } else if (!u.can_install) {
+      aboutStatus(`Version ${u.version} is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
+      $("appupdate").hidden = false;
+      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out.`;
+      $("appupdate-btn").textContent = "Open the download page";
+    } else {
+      aboutStatus(`Version ${u.version} found. Installing it now: the app closes and opens again in a few seconds.`, "ok");
+      return installAppUpdate();
+    }
+  } catch (e) {
+    aboutStatus(`Couldn't check right now (${e}). Check your internet connection and try again.`, "bad");
+  } finally {
+    b.disabled = false;
+  }
+}
+
 async function installAppUpdate() {
+  if (appUpdate && !appUpdate.can_install) {
+    invoke("open_link", { which: "/desktop" }).catch(() => {});
+    return;
+  }
   busy(true);
-  $("appupdate-text").textContent = "Downloading the new version… the app restarts when it's done.";
+  $("appupdate").hidden = false;
+  $("appupdate-btn").hidden = true;
+  $("appupdate-text").textContent = `Updating PoE2 Filter${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
   try {
     await invoke("install_app_update");
   } catch (e) {
-    $("appupdate-text").textContent = `Update failed: ${e}`;
+    $("appupdate-text").textContent = `The update didn't work this time (${e}). The app tries again later.`;
+    aboutStatus(`The update didn't work this time (${e}). Try again, or get the newest version from poe2filters.com/desktop.`, "bad");
+    $("appupdate-btn").hidden = false;
+    $("appupdate-btn").textContent = "Try again";
     busy(false);
   }
+}
+
+// ---------- pages: Filters, Settings, About & updates ----------
+function showPage(name) {
+  for (const e of document.querySelectorAll("[data-page]")) e.classList.toggle("off", e.dataset.page !== name);
+  for (const b of document.querySelectorAll(".nav-btn")) {
+    const on = b.dataset.go === name;
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("scroll").scrollTop = 0;
+}
+for (const b of document.querySelectorAll(".nav-btn")) b.addEventListener("click", () => showPage(b.dataset.go));
+showPage("filters");
+
+function setupAbout() {
+  $("about-version").textContent = view ? versionName(view.version) : "";
+  $("about-semver").textContent = view && RELEASE_NAMES[view.version] ? `Version number ${view.version}` : "";
+  showLastCheck();
+  showAppState();
+  $("about-check").addEventListener("click", checkNow);
+  $("about-notes").addEventListener("click", () => invoke("open_link", { which: "/desktop/whats-new" }).catch(() => {}));
+  $("tb-version").addEventListener("click", () => showPage("about"));
+  $("save-settings").addEventListener("click", install);
+  $("about-install").addEventListener("click", installAppUpdate);
+}
+
+// ---------- Publisher key (made on poe2filters.com; kept in the system keychain) ----------
+
+function showPublisher(p, msg = "", cls = "") {
+  $("publisher-none").hidden = !!p;
+  $("publisher-saved").hidden = !p;
+  if (p) $("publisher-name").textContent = `${p.displayName} #${p.tag}`;
+  $("publisher-status").textContent = msg;
+  $("publisher-status").className = `status ${cls}`;
+}
+
+function setupPublisher() {
+  invoke("publisher_view")
+    .then((p) => showPublisher(p))
+    .catch((e) => showPublisher(null, `Your saved key couldn't be checked: ${e}`, "bad"));
+  $("publisher-import").addEventListener("click", async () => {
+    const text = $("publisher-input").value;
+    if (!text.trim()) return;
+    showPublisher(null, "Checking the key…");
+    try {
+      const p = await invoke("publisher_import", { text });
+      $("publisher-input").value = "";
+      showPublisher(p, "Key saved in your system keychain.", "ok");
+    } catch (e) {
+      showPublisher(null, String(e), "bad");
+    }
+  });
+  // Asked in the window itself (no system dialog): a second button confirms.
+  $("publisher-forget").addEventListener("click", () => {
+    $("publisher-forget").hidden = true;
+    $("publisher-forget-confirm").hidden = false;
+    showPublisher({ displayName: $("publisher-name").textContent.split(" #")[0], tag: $("publisher-name").textContent.split(" #")[1] || "" },
+      "Keep your backup file: without the key you can't update your filters.");
+  });
+  $("publisher-forget-confirm").addEventListener("click", async () => {
+    $("publisher-forget").hidden = false;
+    $("publisher-forget-confirm").hidden = true;
+    await invoke("publisher_forget");
+    showPublisher(null, "Removed from this computer.");
+  });
+  $("publisher-web").addEventListener("click", (e) => { e.preventDefault(); invoke("cloud_open_website", { page: "publisher" }).catch(() => {}); });
 }
 
 // ---------- Cloud sync (talks only to our cloud service) ----------
@@ -490,6 +685,7 @@ async function setupCloud() {
     cloudMsg(String(e), "bad");
   }
   setupBetaUnlock();
+  setupPublisher();
   $("cloud-connect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-reconnect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-save").addEventListener("click", (e) =>
@@ -542,12 +738,233 @@ $("contact-link").addEventListener("click", (e) => {
   e.preventDefault(); // open the mail app, not a page inside the app window
   invoke("open_contact_email").catch(() => {});
 });
-$("site-link").addEventListener("click", (e) => {
-  e.preventDefault();
-  invoke("cloud_open_website").catch(() => {});
-});
-$("source-link").addEventListener("click", (e) => {
-  e.preventDefault(); // open in the browser, not inside the app window
-  invoke("open_filter_source").catch(() => {});
-});
+// Links open in the browser, never inside the app window.
+for (const a of document.querySelectorAll("a[data-link]")) {
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    invoke("open_link", { which: a.dataset.link }).catch(() => {});
+  });
+}
+
+// ---------- Filters from poe2filters.com ----------
+
+// The site's own filters and the players' ones are paged apart, so "All" shows the start of each
+// group (with NeverSink's styles between them) instead of a long run of one kind.
+const site = { q: "", source: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
+const isChosen = (id) => sel.site.some((c) => c.id === id);
+const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
+
+function siteMsg(id, text, cls = "") {
+  $(id).textContent = text;
+  $(id).className = `status ${cls}`;
+}
+
+async function loadGroup(key) {
+  const g = site.groups[key];
+  const r = await invoke("site_browse", { q: site.q, source: key, sort: "top", page: g.page });
+  g.items = g.items.concat(r.items || []);
+  g.more = !!r.more;
+}
+
+/** Load the first page of each group shown (reset), or the next page of one group. */
+async function loadSite(reset, only) {
+  if (site.loading) return;
+  site.loading = true;
+  const keys = only ? [only] : Object.keys(site.groups).filter((k) => !site.source || site.source === k);
+  if (reset) for (const g of Object.values(site.groups)) { g.page = 0; g.items = []; g.more = false; }
+  siteMsg("site-status", reset && keys.length ? "Loading filters from poe2filters.com…" : "");
+  try {
+    await Promise.all(keys.map(loadGroup));
+    siteMsg("site-status", "");
+  } catch (e) {
+    siteMsg("site-status", String(e), "bad");
+  } finally {
+    site.loading = false;
+    renderSite();
+  }
+}
+
+const styleInfo = (s) => STYLE_INFO[s.key] || { name: s.name, desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
+
+/** NeverSink's name as a tag of its own, like on the website. Opens his filters on poe2filters.com. */
+function neverSinkTag() {
+  const a = el("button", "ns-tag", "NeverSink");
+  a.type = "button";
+  a.title = "Made by NeverSink. Show all of NeverSink's filters on poe2filters.com";
+  a.addEventListener("click", (e) => { e.stopPropagation(); invoke("open_link", { which: "/filters?source=neversink" }).catch(() => {}); });
+  return a;
+}
+
+/** The little preview on the left of a row: three sample labels in the look's colors. */
+function swatchBox(bg, rows) {
+  const box = el("span", "look-swatch");
+  box.setAttribute("aria-hidden", "true");
+  box.style.background = bg;
+  for (const [text, color, fill, border] of rows) {
+    const l = el("span", "look-label", text);
+    l.style.color = color;
+    l.style.borderColor = border || color;
+    if (fill) l.style.background = fill;
+    box.append(l);
+  }
+  return box;
+}
+
+/** One row of the Filters list, like the editor's Filter style list. */
+function lookRow({ on, swatch, name, by, desc, meta = [], onToggle, details }) {
+  const row = el("div", `look-row${on ? " on" : ""}`);
+  row.tabIndex = 0;
+  row.setAttribute("role", "checkbox");
+  row.setAttribute("aria-checked", on ? "true" : "false");
+  row.addEventListener("click", onToggle);
+  row.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle(); } });
+  const text = el("span", "look-text");
+  const head = el("span", "look-head");
+  head.append(el("span", "name", name), by);
+  text.append(head);
+  if (desc) text.append(el("span", "desc", desc));
+  const foot = el("span", "look-meta");
+  for (const m of meta) foot.append(m);
+  if (details) {
+    const d = el("button", "btn link small", "Details");
+    d.type = "button";
+    d.title = "Open this filter's page on poe2filters.com";
+    d.addEventListener("click", (e) => { e.stopPropagation(); details(); });
+    foot.append(d);
+  }
+  if (foot.childElementCount) text.append(foot);
+  row.append(swatch, text, el("span", `pick${on ? " on" : ""}`, on ? "✓ Added" : "Add"));
+  return row;
+}
+
+/** One of NeverSink's color styles, as a row with his NEVERSINK tag. */
+function neverSinkCard(s) {
+  const info = styleInfo(s);
+  const tag = changeTag(changes.styles[styleId(s.key)]);
+  return lookRow({
+    on: sel.styles.has(s.key),
+    swatch: swatchBox("#0d0b09", ["Divine Orb", "Exalted Orb", "Unique Belt"].map((t) => [t, info.fg, info.bg, info.bd])),
+    name: info.name,
+    by: neverSinkTag(),
+    desc: info.desc,
+    meta: tag ? [tag] : [],
+    onToggle: () => toggle(sel.styles, s.key),
+  });
+}
+
+/** NeverSink's styles that fit the chosen source and the search. */
+function neverSinkMatches() {
+  if (site.source && site.source !== "neversink") return [];
+  const q = site.q.trim().toLowerCase();
+  return view.catalog.styles.filter((s) => {
+    if (!q) return true;
+    const i = styleInfo(s);
+    return `${i.name} ${i.desc} neversink`.toLowerCase().includes(q);
+  });
+}
+
+function siteCard(f) {
+  const on = isChosen(f.id);
+  const by = f.source === "poe2filters" ? "poe2filters.com" : (f.author || "A player");
+  const sw = Array.isArray(f.swatch) && f.swatch.length >= 4 ? f.swatch : ["#15120e", "#e9c77b", "#d8d0c0", "#c56a3d"];
+  const meta = [];
+  if (f.strictness) meta.push(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
+  if (f.rating) meta.push(el("span", "tag", `★ ${f.rating}`));
+  if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.push(el("span", "tag", f.classes.slice(0, 2).join(", ")));
+  return lookRow({
+    on,
+    swatch: swatchBox(sw[0], [["Divine Orb", sw[1]], ["Exalted Orb", sw[2]], ["Unique Belt", sw[3]]]),
+    name: f.name,
+    by: el("span", "by", f.source === "poe2filters" ? "Made by poe2filters.com" : `By ${by}`),
+    desc: f.description,
+    meta,
+    onToggle: () => {
+      if (isChosen(f.id)) sel.site = sel.site.filter((c) => c.id !== f.id);
+      else sel.site.push({ id: f.id, name: f.name, by });
+      render();
+    },
+    details: () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}),
+  });
+}
+
+function renderSite() {
+  const grid = $("site-grid");
+  // The site's own filters first, then NeverSink's, then the ones players share.
+  const shown = (k) => !site.source || site.source === k;
+  const ours = shown("poe2filters") ? site.groups.poe2filters : { items: [], more: false };
+  const players = shown("community") ? site.groups.community : { items: [], more: false };
+  const ns = neverSinkMatches();
+  const more = (key) => {
+    const b = el("button", "btn small look-more", "Show more");
+    b.type = "button";
+    b.addEventListener("click", () => { if (site.loading) return; site.groups[key].page += 1; loadSite(false, key); });
+    return b;
+  };
+  const group = (title, g, make, key) => g.items.length
+    ? [el("h3", "look-group", title), ...g.items.map(make), ...(g.more ? [more(key)] : [])] : [];
+  grid.replaceChildren(
+    ...group("Made by poe2filters.com", ours, siteCard, "poe2filters"),
+    ...group("NeverSink's styles", { items: ns }, neverSinkCard),
+    ...group("Shared by players", players, siteCard, "community"));
+  if (!ours.items.length && !players.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
+    grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
+  }
+}
+
+function renderSiteChosen() {
+  const box = $("site-chosen-box");
+  box.hidden = sel.site.length === 0;
+  $("site-count").textContent = `(${sel.site.length})`;
+  const list = $("site-chosen");
+  list.replaceChildren();
+  for (const c of sel.site) {
+    const li = el("li");
+    const what = el("span", "what");
+    what.append(el("b", null, c.name), document.createTextNode(" "), el("span", null, c.code ? "· your filter, from a share link" : `· ${c.by === "poe2filters.com" ? "made by poe2filters.com" : `by ${c.by || "a player"}`}`));
+    const x = el("button", "btn link", "Remove");
+    x.type = "button";
+    x.addEventListener("click", () => { sel.site = sel.site.filter((y) => y.id !== c.id); render(); renderSite(); });
+    li.append(what, x);
+    list.append(li);
+  }
+}
+
+function setupSite() {
+  let t = null;
+  $("site-q").addEventListener("input", (e) => {
+    clearTimeout(t);
+    t = setTimeout(() => { site.q = e.target.value; loadSite(true); }, 300);
+  });
+  for (const b of document.querySelectorAll("#site-source .seg-btn")) {
+    b.addEventListener("click", () => {
+      for (const o of document.querySelectorAll("#site-source .seg-btn")) {
+        o.classList.toggle("on", o === b);
+        o.setAttribute("aria-checked", o === b ? "true" : "false");
+      }
+      site.source = b.dataset.source;
+      loadSite(true);
+    });
+  }
+  const addOwn = async () => {
+    const text = $("own-input").value.trim();
+    if (!text) return;
+    $("own-add").disabled = true;
+    siteMsg("own-status", "Checking with poe2filters.com…");
+    try {
+      const c = await invoke("site_resolve", { text });
+      if (!isChosen(c.id)) sel.site.push(c);
+      $("own-input").value = "";
+      siteMsg("own-status", `Added “${c.name}”. Click Install below to put it in your game folder.`, "ok");
+      render();
+      renderSite();
+    } catch (e) {
+      siteMsg("own-status", String(e), "bad");
+    } finally {
+      $("own-add").disabled = false;
+    }
+  };
+  $("own-add").addEventListener("click", addOwn);
+  $("own-input").addEventListener("keydown", (e) => { if (e.key === "Enter") addOwn(); });
+  loadSite(true);
+}
 init();

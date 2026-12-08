@@ -1,8 +1,11 @@
+import { ICON_HOST, itemIcons } from "../art/icons";
+import { handleAdmin } from "../admin/routes";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
 import { fillReleaseInfo, latestCatalog } from "../github/release";
+import { tierMoves } from "../github/moved";
 import { renameLegacyDefaults } from "../github/catalog";
 import { changesSummary, ensureChanges } from "../github/changes";
 import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
@@ -10,6 +13,13 @@ import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
+import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
+import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
+import type { Catalog, CatalogEntry } from "../github/catalog";
+import { browse, changes, charts, detail, doPublish, filterText, filterVersions, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
+import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
+import { block, decide, restore, settings, suggestionText } from "../community/updates";
+import { poeSyncOn } from "../index";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -32,6 +42,37 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     return json(await changesSummary(env), 200, { "cache-control": "public, max-age=300" });
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
+  if (route === "GET /api/editor/base") return editorBase(url, env);
+  if (route === "GET /api/editor/moved") return editorMoved(url, env);
+  if (route === "GET /api/icons") {
+    // Item art for the website only (hover cards, lists, editor): paths on GGG's CDN, hotlinked from
+    // there. Display only; a .filter can't carry images. Item art (c) Grinding Gear Games.
+    const icons = await itemIcons(env);
+    return icons && Object.keys(icons).length ? json({ host: ICON_HOST, items: icons }, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_icons", "No item art yet");
+  }
+  // Community (public reads).
+  if (route === "GET /api/filters") return browse(req, url, env, deps);
+  if (route === "GET /api/charts") return charts(req, env, deps);
+  if (route === "GET /api/changes") return changes(url, env, deps);
+  // The desktop app: current versions of the site filters it installed, and a share link's filter.
+  if (route === "GET /api/filters/versions") return filterVersions(url, env);
+  if (route === "GET /api/recipe-filter") return recipeFilter(url, env);
+  const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
+  if (one && req.method === "GET") {
+    if (one[2]) return filterText(env, one[1], url.searchParams.get("version"));
+    return detail(req, env, deps, one[1], await communityAuth(req, env, deps));
+  }
+  const sugText = /^\/api\/filters\/(flt_[a-z0-9]{6,40})\/suggestions\/(sug_[a-z0-9]{10})\/text$/.exec(url.pathname);
+  if (sugText && req.method === "GET") return suggestionText(env, sugText[1], sugText[2]);
+  const pubPage = /^\/api\/publishers\/(pub_[a-z0-9]{10})$/.exec(url.pathname);
+  if (pubPage && req.method === "GET") return publisherPage(env, pubPage[1]);
+
+  // Community writes: a publisher key (or, while it's on, the parked sign-in). Rating and
+  // reporting need neither; they come from this site's pages (Origin check).
+  const community = await communityWrite(req, url, env, deps);
+  if (community) return community;
+
+  if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, url, env, deps);
 
   const auth = await authenticate(req, env, deps);
   if (!auth) return apiError(401, "unauthorized", "Not signed in");
@@ -57,7 +98,12 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
       return syncNow(env, deps, auth);
     case "POST /api/disconnect":
       return disconnect(env, auth);
+    case "GET /api/custom-filters":
+      return listCustom(env, auth);
   }
+  const custom = /^\/api\/custom-filters\/([\w-]{1,40})$/.exec(url.pathname);
+  if (custom && req.method === "PUT") return putCustom(req, env, deps, auth, custom[1]);
+  if (custom && req.method === "DELETE") return deleteCustom(env, auth, custom[1]);
   return apiError(404, "not_found", "Not found");
 }
 
@@ -141,7 +187,8 @@ async function accountFilters(env: Env, auth: Auth): Promise<Response> {
 async function getSelections(env: Env, auth: Auth): Promise<Response> {
   const c = await latestCatalog(env);
   if (c) await renameLegacyDefaults(env.DB, auth.accountUuid, c);
-  const blobs = new Map((c?.entries ?? []).map((e) => [e.key, e.blob]));
+  const all = c ? await entriesFor(env, c, auth.accountUuid) : new Map<string, CatalogEntry>();
+  const blobs = new Map([...all.values()].map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
     "SELECT filter_key, display_name, ggg_filter_id, uploaded_sha, uploaded_at, uploaded_version, last_error FROM selections WHERE account_uuid = ? ORDER BY filter_key",
   )
@@ -175,7 +222,7 @@ async function putSelections(req: Request, env: Env, _deps: Deps, auth: Auth): P
   if (!list) return apiError(400, "bad_request", "selections must be a list");
   const c = await latestCatalog(env);
   if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  const entries = new Map(c.entries.map((e) => [e.key, e]));
+  const entries = await entriesFor(env, c, auth.accountUuid);
   const cap = await filterCap(env);
   if (list.length > cap) return apiError(400, "cap", `You can pick at most ${cap} filters.`);
 
@@ -288,4 +335,220 @@ async function deviceExchange(req: Request, env: Env, deps: Deps): Promise<Respo
   const label = typeof body.label === "string" ? body.label.replace(/[^\x20-\x7E]/g, "").slice(0, 64) : null;
   const token = await createSession(env, deps, row.account_uuid, "desktop", label);
   return json({ device_token: token });
+}
+
+/** A NeverSink filter file for the editor (public NeverSink data, served from our copy). */
+async function editorBase(url: URL, env: Env): Promise<Response> {
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const level = Number(url.searchParams.get("level"));
+  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
+  const entry = c.entries.find((e) => e.level === level && e.style === style);
+  if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
+  const obj = await env.FILTERS.get(entry.r2_key);
+  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  return new Response(obj.body, {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-filter-sha": c.sha,
+      "x-filter-key": entry.key,
+    },
+  });
+}
+
+/**
+ * GET /api/recipe-filter?f=<share code>: the finished .filter for an editor share link or code
+ * (the same build as the editor: the player's changes on top of NeverSink's newest file).
+ * The desktop app installs and keeps it updated; x-filter-rev changes when NeverSink's file does.
+ */
+async function recipeFilter(url: URL, env: Env): Promise<Response> {
+  const code = (url.searchParams.get("f") ?? "").trim();
+  if (!code || code.length > 60_000 || !/^[\w-]+$/.test(code)) return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+  let doc: { name?: unknown; recipe?: unknown };
+  try {
+    doc = await decodeShareCode(code);
+  } catch {
+    return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+  }
+  const problem = recipeProblem(doc.recipe);
+  if (problem) return apiError(400, "bad_recipe", problem);
+  const recipe = doc.recipe as Recipe;
+  const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const entry = c.entries.find((e) => e.level === recipe.base.level && e.style === String(recipe.base.style).toUpperCase());
+  if (!entry) return apiError(404, "unknown_filter", "This filter's NeverSink base no longer exists");
+  const obj = await env.FILTERS.get(entry.r2_key);
+  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  const text = applyRecipe(await obj.text(), recipe, name).text;
+  return new Response(text, {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-filter-name": encodeURIComponent(name),
+      "x-filter-rev": `${c.sha}:${await recipeHash(recipe)}`,
+    },
+  });
+}
+
+/** The editor's share code: base64url of the deflate-raw JSON { name, recipe } (editor/state.ts encodeRecipe). */
+async function decodeShareCode(code: string): Promise<{ name?: unknown; recipe?: unknown }> {
+  const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = Uint8Array.from(b, (ch) => ch.charCodeAt(0));
+  const out = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  const buf = await new Response(out).arrayBuffer();
+  if (buf.byteLength > 400_000) throw new Error("too big");
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+/** Tier moves in the newest NeverSink release of one filter, against the release before it (cached in R2). */
+async function editorMoved(url: URL, env: Env): Promise<Response> {
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  const level = Number(url.searchParams.get("level"));
+  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
+  const entry = c.entries.find((e) => e.level === level && e.style === style);
+  if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
+  const headers = { "content-type": "application/json", "cache-control": "public, max-age=600" };
+  const cacheKey = `filters/${c.sha}/${entry.key}.moved.json`;
+  const cached = await env.FILTERS.get(cacheKey);
+  if (cached) return new Response(cached.body, { headers });
+  const prev = await env.DB.prepare("SELECT sha, version, catalog_json FROM releases WHERE sha != ? ORDER BY detected_at DESC LIMIT 1")
+    .bind(c.sha)
+    .first<{ sha: string; version: string | null; catalog_json: string }>();
+  const old = prev ? (JSON.parse(prev.catalog_json) as Catalog).entries.find((e) => e.key === entry.key) : undefined;
+  const [a, b] = await Promise.all([old ? env.FILTERS.get(old.r2_key) : null, env.FILTERS.get(entry.r2_key)]);
+  if (!b) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
+  const body = JSON.stringify(
+    a ? { from: prev!.version, moves: tierMoves(await a.text(), await b.text()) } : { from: null, moves: [] },
+  );
+  if (a) await env.FILTERS.put(cacheKey, body, { httpMetadata: { contentType: "application/json" } });
+  return new Response(body, { headers });
+}
+
+async function listCustom(env: Env, auth: Auth): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT c.id, c.name, c.recipe_json, c.updated_at, s.filter_key IS NOT NULL AS synced
+     FROM custom_filters c LEFT JOIN selections s ON s.account_uuid = c.account_uuid AND s.filter_key = 'custom:' || c.id
+     WHERE c.account_uuid = ? ORDER BY c.updated_at DESC`,
+  )
+    .bind(auth.accountUuid)
+    .all<{ id: string; name: string; recipe_json: string; updated_at: number; synced: number }>();
+  return json({
+    max: MAX_CUSTOM_FILTERS,
+    filters: rows.results.map((r) => ({ id: r.id, name: r.name, recipe: JSON.parse(r.recipe_json), updated_at: r.updated_at, synced: !!r.synced })),
+  });
+}
+
+async function putCustom(req: Request, env: Env, deps: Deps, auth: Auth, id: string): Promise<Response> {
+  let body: { name?: unknown; recipe?: unknown; sync?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return apiError(400, "bad_json", "Body must be JSON");
+  }
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!NAME_RE.test(name)) return apiError(400, "bad_name", "Names must be 1-64 printable characters");
+  const problem = recipeProblem(body.recipe);
+  if (problem) return apiError(400, "bad_recipe", problem);
+  const recipe = body.recipe as Recipe;
+  const c = await latestCatalog(env);
+  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
+  if (!baseOf(c, recipe)) return apiError(400, "unknown_filter", "That NeverSink filter doesn't exist");
+
+  const uuid = auth.accountUuid;
+  const before = await env.DB.prepare("SELECT name, recipe_hash FROM custom_filters WHERE account_uuid = ? AND id = ?")
+    .bind(uuid, id)
+    .first<{ name: string; recipe_hash: string }>();
+  if (!before) {
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM custom_filters WHERE account_uuid = ?").bind(uuid).first<{ n: number }>();
+    if ((n?.n ?? 0) >= MAX_CUSTOM_FILTERS) return apiError(400, "cap", `You can keep up to ${MAX_CUSTOM_FILTERS} custom filters. Delete one first.`);
+  }
+  const clash = await env.DB.prepare("SELECT 1 FROM selections WHERE account_uuid = ? AND display_name = ? AND filter_key != ?")
+    .bind(uuid, name, CUSTOM_PREFIX + id)
+    .first();
+  if (clash) return apiError(400, "duplicate_name", "One of your other filters already has this name");
+
+  const hash = await recipeHash(recipe);
+  const now = nowSec(deps);
+  const key = CUSTOM_PREFIX + id;
+  const stmts: D1PreparedStatement[] = [
+    env.DB.prepare(
+      `INSERT INTO custom_filters (account_uuid, id, name, recipe_json, recipe_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(account_uuid, id) DO UPDATE SET name = excluded.name, recipe_json = excluded.recipe_json,
+         recipe_hash = excluded.recipe_hash, updated_at = excluded.updated_at`,
+    ).bind(uuid, id, name, JSON.stringify(recipe), hash, now, now),
+    env.DB.prepare("UPDATE selections SET display_name = ? WHERE account_uuid = ? AND filter_key = ?").bind(name, uuid, key),
+  ];
+  const selected = await env.DB.prepare("SELECT 1 FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(uuid, key).first();
+  let wantSync = !!selected;
+  if (body.sync === true && !selected) {
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM selections WHERE account_uuid = ?").bind(uuid).first<{ n: number }>();
+    const cap = await filterCap(env);
+    if ((n?.n ?? 0) >= cap) return apiError(400, "cap", `Your account can hold ${cap} filters from PoE2 Filters. Unselect one on the dashboard first.`);
+    stmts.push(env.DB.prepare("INSERT INTO selections (account_uuid, filter_key, display_name) VALUES (?, ?, ?)").bind(uuid, key, name));
+    wantSync = true;
+  } else if (body.sync === false && selected) {
+    stmts.push(env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(uuid, key));
+    wantSync = false;
+  }
+  await env.DB.batch(stmts);
+
+  const changed = !before || before.recipe_hash !== hash || before.name !== name || (wantSync && !selected);
+  if (wantSync && changed) {
+    const user = await env.DB.prepare("SELECT auto_update, status FROM users WHERE account_uuid = ?").bind(uuid).first<{ auto_update: number; status: string }>();
+    if (user?.auto_update && user.status !== "needs_reconnect") await sendAll(env, [uuid], "selection");
+  }
+  log("custom_saved", { account: uuid, synced: wantSync });
+  return listCustom(env, auth);
+}
+
+async function deleteCustom(env: Env, auth: Auth, id: string): Promise<Response> {
+  // Forget it here; a copy already on the PoE account stays there (GGG has no delete).
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM custom_filters WHERE account_uuid = ? AND id = ?").bind(auth.accountUuid, id),
+    env.DB.prepare("DELETE FROM selections WHERE account_uuid = ? AND filter_key = ?").bind(auth.accountUuid, CUSTOM_PREFIX + id),
+  ]);
+  return listCustom(env, auth);
+}
+
+/** Who's acting on the community: the publisher key first, else the parked sign-in when it's on. */
+async function communityAuth(req: Request, env: Env, deps: Deps): Promise<Auth | null> {
+  return (await publisherAuth(req, env, deps)) ?? (poeSyncOn(env) ? await authenticate(req, env, deps) : null);
+}
+
+/** Publisher and community routes; null when the path is something else. */
+async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Promise<Response | null> {
+  const route = `${req.method} ${url.pathname}`;
+  const act = /^\/api\/filters\/(flt_[a-z0-9]{6,40})(\/rate|\/report|\/settings|\/restore|\/blocks|\/suggestions\/sug_[a-z0-9]{10})?$/.exec(url.pathname);
+  const mineRoute = url.pathname === "/api/publish" || url.pathname === "/api/my-filters" || url.pathname.startsWith("/api/publishers/me");
+  if (!(route === "POST /api/publishers" || mineRoute || (act && req.method !== "GET"))) return null;
+
+  // Browsers send Origin on every cross-site POST/DELETE: only this site's pages (and the
+  // desktop app, which sends a key and no browser Origin) may change things.
+  const origin = req.headers.get("origin");
+  if (origin && origin.replace(/\/$/, "") !== publicOrigin(env, req) && !origin.startsWith("tauri:") && origin !== "http://tauri.localhost") {
+    return apiError(403, "origin", "Changes must come from poe2filters.com");
+  }
+  if (route === "POST /api/publishers") return createPublisher(req, env, deps);
+
+  const auth = await communityAuth(req, env, deps);
+  if (auth && auth.kind === "web" && req.method !== "GET" && !(await checkCsrf(req, env, auth, publicOrigin(env, req)))) return apiError(403, "csrf", "Missing or wrong CSRF token");
+  if (!(await env.API_LIMITER.limit({ key: auth ? `acct:${auth.accountUuid}` : `ip:${clientIp(req)}` })).success) {
+    return apiError(429, "rate_limited", "Too many requests", { "retry-after": "60" });
+  }
+  if (act && act[2] === "/rate" && req.method === "POST") return rate(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
+  if (!auth) return apiError(401, "unauthorized", "This needs your publisher key. Make a publisher profile on the Publish page, or import your key.");
+  if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
+  if (act && act[2] === "/settings" && req.method === "PATCH") return settings(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/restore" && req.method === "POST") return restore(req, env, deps, auth, act[1]);
+  if (act && act[2] === "/blocks" && req.method === "POST") return block(req, env, deps, auth, act[1]);
+  if (act && act[2]?.startsWith("/suggestions/") && req.method === "POST") return decide(req, env, deps, auth, act[1], act[2].slice(13));
+  if (route === "POST /api/publish") return doPublish(req, env, deps, auth);
+  if (route === "GET /api/my-filters") return mine(env, auth);
+  if (route === "POST /api/publishers/me/rotate") return rotateKey(env, auth);
+  if (url.pathname === "/api/publishers/me") return selfRoute(req, env, deps, auth);
+  return apiError(404, "not_found", "Not found");
 }

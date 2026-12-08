@@ -65,14 +65,14 @@ function renderAccount() {
   }
 }
 
-// Same names, text and sample label colours as the desktop app.
+// Same names, text and sample label colors as the desktop app.
 const STYLE_INFO = {
   NORMAL:       { name: "Normal",        desc: "NeverSink's standard look",                      fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
-  AURA:         { name: "Aura",          desc: "Alternative colour theme",                       fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
+  AURA:         { name: "Aura",          desc: "Alternative color theme",                       fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
   COBALT:       { name: "Cobalt",        desc: "Cool blue theme",                                fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
   CUSTOMSOUNDS: { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
   DARKMODE:     { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",                fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
-  MYTHIC:       { name: "Mythic",        desc: "Alternative colour theme",                       fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
+  MYTHIC:       { name: "Mythic",        desc: "Alternative color theme",                       fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
   VAAL:         { name: "Vaal",          desc: "Blood-red Vaal theme",                           fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
   ZEN:          { name: "Zen",           desc: "Calm, minimal labels",                           fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
 };
@@ -144,7 +144,7 @@ function renderPicker() {
   const box = $("styles");
   box.replaceChildren();
   for (const s of styles) {
-    const info = STYLE_INFO[s] || { name: NICE(s), desc: "Alternative colour theme", fg: "#ddd", bg: "#222", bd: "#888" };
+    const info = STYLE_INFO[s] || { name: NICE(s), desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
     const sample = el("span", { class: "sample" }, "Divine Orb");
     Object.assign(sample.style, { color: info.fg, background: info.bg, borderColor: info.bd });
     const tag = changeTag(changes.styles[s]);

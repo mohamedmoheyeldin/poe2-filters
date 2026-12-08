@@ -1,6 +1,6 @@
 [package]
 name = "poe2-filter-updater"
-version = "0.2.0"
+version = "0.3.0"
 license = "MIT"
 description = "Installs NeverSink's PoE2 loot filters and keeps them up to date"
 edition = "2021"
@@ -11,6 +11,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-autostart = "2"
+# Only to remove the login entry under its old name (see migrate_login_entry).
+auto-launch = "0.6"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 notify-rust = "4"

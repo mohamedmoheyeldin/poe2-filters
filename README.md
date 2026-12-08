@@ -1,12 +1,60 @@
-# PoE2 Filter Updater
+# PoE2 Filters
 
-> **Beta.** Installing and updating filters on your computer works fully.
-> **Cloud sync** (filters on your Path of Exile account) is still being tested: it's a private
-> beta for testers only, and it's hidden in the app and on the website for everyone else.
+Free loot filters for **Path of Exile 2**, at [poe2filters.com](https://poe2filters.com) and in a small
+desktop app for Windows, macOS and Linux. Pick a filter, see how it looks in game before you use it, change any
+rule you like, and keep it up to date. No account, no ads, no paid features.
 
-A small desktop app for **Windows, macOS and Linux** that installs
-[NeverSink's loot filters for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
-and keeps them up to date. It's styled after the PoE2 menus.
+> **Beta V1 is out:** the website is open to everyone, and the desktop app, **PoE2 Filter**
+> (version 0.3.0), is on [Releases](../../releases/latest).
+
+## What you can do
+
+- **Find a filter** ([/filters](https://poe2filters.com/filters)): all of NeverSink's filters, hundreds of
+  ready-made filters for every class, stage and strictness, and filters shared by players.
+- **Preview it** like in game: the loot labels, beams and map icons on a drawn PoE2-style scene, before you download.
+- **Customize it** in the [editor](https://poe2filters.com/editor): presets for your class and stage, tier lists,
+  colors, sounds, beams and a live preview. Simple mode for new players, Advanced mode for every rule.
+- **Share and publish**: a share link, or publish to the community with a publisher profile (no account).
+  Creators choose whether other players may suggest or make updates.
+- **Install it** on any platform: the [guide](https://poe2filters.com/guide) covers Windows, Mac, Linux,
+  Steam Deck, PlayStation and Xbox. The [desktop app](https://poe2filters.com/desktop) installs any filter
+  from the site and keeps it updated in the background.
+- **Campaign checklist** ([/campaign](https://poe2filters.com/campaign)): every permanent campaign reward, act by act.
+
+## Where things live
+
+| Folder | What |
+|---|---|
+| `cloud/` | The website's server, API and background jobs (Cloudflare Worker, TypeScript, D1, R2). [cloud/README.md](cloud/README.md) |
+| `web/` | The website's pages (React, Vite, Tailwind) |
+| `cloud/src/editor/` | The filter editor (built into `cloud/public/editor.js`) |
+| `src-tauri/`, `ui/` | The desktop app (Rust, Tauri 2; plain HTML/CSS/JS UI) |
+| `design/` | Design tokens shared by the site and the app |
+| `docs/` | Plans, decisions, setup, secrets and the [launch checklist](docs/RELEASE.md) |
+
+Run the website locally: see [CONTRIBUTING.md](CONTRIBUTING.md#run-it).
+
+## Credits
+
+- **NeverSink's filters** are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) and used
+  as-is under the MIT license. The site's own filters use his item tiers (which items show), and every file credits him.
+  Questions about what his filters show belong on his repository. PoE2 Filters isn't made or endorsed by NeverSink.
+- **Item pictures** are Grinding Gear Games' art, shown on the website only (never in a `.filter` file), with thanks.
+  Everything else (labels, map icons, backgrounds, logo) is our own.
+- Some looks use colors from open-source color themes; the full list is on [/about](https://poe2filters.com/about#credits).
+- Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters is fan-made and isn't affiliated with or
+  endorsed by Grinding Gear Games.
+
+## Desktop app: PoE2 Filter
+
+A small app for **Windows, macOS and Linux** that installs loot filters into the game
+folder and keeps them up to date. It looks like the website and has three pages: **Filters**, **Settings**
+and **About & updates**. What changed in each version: [/desktop/whats-new](https://poe2filters.com/desktop/whats-new).
+
+- **Any filter from poe2filters.com**: the site's own filters, community filters, and share links from the
+  editor. Every filter you install is kept up to date for you.
+- **NeverSink's filters**, installed exactly as [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
+  makes them:
 
 1. **Filter style**: Normal, Dark Mode, Aura, Cobalt, Custom Sounds, Mythic, Vaal, Zen (pick one or more)
 2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between). The list is read
@@ -21,74 +69,35 @@ Then click **Install**. The app lists the exact names to pick in game
 
 It also shows **what's new** in the filters (from NeverSink's changelog). A **Remove everything**
 button deletes the installed filters, stops automatic updates and clears the app's settings.
-The app **updates itself**. It checks GitHub Releases when it starts and every 24 hours after that
-(also in the background at login, with one notification per new version). A bar at the top offers
-*Update & restart*: it downloads the new version, checks its signature, installs it and restarts.
-Your settings and the filters in your game folder stay exactly as they are. Works on Windows (installer)
-and Linux (AppImage); `.deb`/`.rpm` installs update through the package manager or a new download from
-poe2filters.com.
+The app **updates itself**: it checks GitHub Releases when it starts and every 24 hours, and offers
+*Update & restart*. It only installs an update whose signature matches the key built into the app.
+Your settings and the filters in your game folder stay exactly as they are.
 
-## Cloud sync (private beta, testers only)
+**Path of Exile account sync** (filters on your account for any PC, Xbox and PlayStation) is built but
+switched off until Grinding Gear Games approves the application. Design: [docs/CLOUD_SYNC_SPEC.md](docs/CLOUD_SYNC_SPEC.md).
 
-Not open to the public yet. The website ([poe2filters.com](https://poe2filters.com)), the cloud
-service and the app's **Cloud Sync** panel all ask for a **tester code** first; without one,
-nothing of cloud sync can be used. Testers: enter your code in the app's Cloud Sync panel (or on
-the website), then *Connect Path of Exile*.
+### Download
 
-- Codes are 150-bit random strings (`P2F-XXXXX-…`), so they can't be guessed, and wrong tries are
-  limited to a few per minute.
-- The cloud service checks the code and stores only its hash; nothing in the app or the pages
-  unlocks anything by itself. The app keeps the resulting pass in the system keychain.
-- Removing a tester from the list locks them out at once.
-
-Making codes and adding testers: [docs/SECRETS.md](docs/SECRETS.md).
-
-Optionally, the app (or the website, for console players) can keep the filters you pick on your
-**Path of Exile account**, so they work on any PC, Xbox and PlayStation, and stay updated even when
-your computer is off. Free, like another tool's sync.
-
-- **Connect:** *Cloud Sync → Connect Path of Exile*. Your browser opens pathofexile.com's own sign-in.
-  The app never sees your password and never talks to GGG itself; it only talks to our cloud service.
-  The sign-in it gets back is kept in your system keychain (Windows Credential Manager, macOS Keychain,
-  or the Secret Service on Linux; a private file if there's none).
-- **Pick filters:** strictness × style, up to 10 per account. Rename them if you like.
-  The cloud updates exactly those filters, by ID, whenever NeverSink releases a new version.
-  It never creates duplicates, never deletes anything and never makes filters public.
-- **Reconnect every 90 days:** Path of Exile limits app sign-ins to 90 days, and they can't be
-  extended. A week before yours ends, the app shows a notification (at most once a day) and the
-  panel shows **Reconnect**, which takes about two clicks.
-- **Disconnect** deletes your data from the cloud service. Filters already on your account stay there.
-- Local updates never depend on the cloud.
-
-Cloud sync waits for Grinding Gear Games to approve the application (registration is paused as of
-December 2026). Until then the panel says *Coming soon*. The service lives in [`cloud/`](cloud/README.md);
-the design is in [docs/CLOUD_SYNC_SPEC.md](docs/CLOUD_SYNC_SPEC.md).
-
-## Credits
-
-The filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
-(MIT license) and come straight from that repository. This app only downloads and places them,
-and isn't made or endorsed by NeverSink.
-
-This app is fan-made and not affiliated with Grinding Gear Games in any way.
-
-## Download
-
-Get the latest version from [Releases](../../releases/latest):
+Get it from [poe2filters.com/desktop](https://poe2filters.com/desktop) or the latest
+[release](../../releases/latest):
 
 | System | File |
 |---|---|
-| Windows | `…-setup.exe` (or `.msi`) |
-| macOS (Apple Silicon and Intel) | `.dmg` |
-| Linux | `.AppImage`, `.deb` or `.rpm` |
+| Windows | `PoE2-Filter_0.3.0_x64-setup.exe` (or `.msi`) |
+| macOS (Apple Silicon and Intel) | `PoE2-Filter_0.3.0_universal.dmg` |
+| Linux | `PoE2-Filter_0.3.0_amd64.AppImage`, `.deb` or `.rpm` |
+
+Coming from the first version (0.1.0, called "PoE2 Filter Updater")? Download Beta V1 once by hand: the
+Windows installer removes the old copy for you, and your settings and filters stay. After that, updates
+install by themselves.
 
 The builds are not code-signed yet:
 
 - **Windows** SmartScreen: *More info → Run anyway*.
-- **macOS**: right-click the app → *Open*, or run `xattr -dr com.apple.quarantine "/Applications/PoE2 Filter Updater.app"`.
+- **macOS**: the first time, open *System Settings → Privacy & Security* and click *Open Anyway*.
 - **Linux AppImage**: `chmod +x` the file first. It needs WebKitGTK 4.1, which is preinstalled on most desktops.
 
-## Where the filters go
+### Where the filters go
 
 | System | Folder |
 |---|---|
@@ -99,7 +108,7 @@ The builds are not code-signed yet:
 If it isn't found, start the game once, or use **Choose…**. The folder button in
 *Options → Game → Item Filter* shows the folder the game really uses.
 
-## How updating works
+### How updating works
 
 - The app asks GitHub for the latest commit of NeverSink's `main` branch (one tiny request).
 - It compares every chosen filter with the local file by its git hash, and **downloads only what changed**.
@@ -120,7 +129,15 @@ Settings and state are stored in the user's config folder under `poe2-filter-upd
 
 ## Building
 
-Needs [Rust](https://rustup.rs), Node.js, and on Linux the
+**Website** (Node.js 20+):
+
+```sh
+cd web && npm ci && npx vite build        # the React pages, into cloud/public/app
+cd ../cloud && npm ci && npm test         # Worker tests in the Workers runtime
+npm run dev                               # local site (see CONTRIBUTING.md for cloud/.dev.vars)
+```
+
+**Desktop app**: needs [Rust](https://rustup.rs), Node.js, and on Linux the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
@@ -150,13 +167,17 @@ Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `pack
 a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
 
 ```sh
-git tag -a v0.2.0 -m "PoE2 Filters 0.2.0" && git push origin v0.2.0
-gh release create v0.2.0 --verify-tag --title "PoE2 Filters 0.2.0" --notes "..."
+git tag -a v0.4.0 -m "PoE2 Filter 0.4.0" && git push origin v0.4.0
+gh release create v0.4.0 --verify-tag --title "PoE2 Filter 0.4.0" --notes "..."
 ```
 
-GitHub Actions tests and builds Windows and Linux (macOS is paused in the workflow), and attaches
-the installers to the release. The cloud service deploys separately (`cloud-v*` tags, see
-[cloud/README.md](cloud/README.md)).
+GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches
+the installers to the release. Installer files are named `PoE2-Filter_<version>_…` (no spaces).
+Add each new version at the top of `cloud/src/shared/app-releases.ts` (shown on /desktop/whats-new)
+and to `RELEASE_NAMES` in `ui/app.js`.
+
+The website deploys to poe2filters.com on every push to `main` that touches `cloud/` (after the tests pass).
+Work happens on `website-v2` and reaches `main` through a pull request; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Contributing
 
@@ -166,5 +187,6 @@ Help is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (setup, the rules that k
 ## License
 
 PoE2 Filters is open source under the [MIT License](LICENSE): free to use, copy, change and share.
-The loot filters themselves are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
-and come with their own license; PoE2 Filters downloads them from NeverSink's repository and doesn't include them.
+NeverSink's loot filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
+under his own MIT license; PoE2 Filters downloads them from his repository. Filters made on the site keep his
+license notice in their credits.

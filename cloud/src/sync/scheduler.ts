@@ -1,3 +1,4 @@
+import { importDueSources, sourcePaused } from "../admin/sources";
 /**
  * Cron work (spec §6.1, §6.3):
  *   every 30 min -> check NeverSink for a release; if one is stored, queue the users it affects
@@ -9,6 +10,11 @@ import { ensureChanges } from "../github/changes";
 import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
+import { customEntries } from "./custom";
+import { rebuildCharts } from "../community/charts";
+import { enqueueRebases } from "../community/publish";
+import { syncListed } from "../community/listed";
+import { refreshIcons } from "../art/icons";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
@@ -18,10 +24,21 @@ export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<
   else await releaseCheck(env, deps);
 }
 
-export async function releaseCheck(env: Env, deps: Deps): Promise<number> {
+export async function releaseCheck(env: Env, deps: Deps, force = false): Promise<number> {
+  // Community charts: cheap D1 queries, refreshed every run (about every 30 minutes).
+  await rebuildCharts(env, deps).catch((e) => log("charts_failed", { error: String(e) }));
+  // Other filter sources added in the admin panel (each on its own interval).
+  await importDueSources(env, deps).catch((e) => log("sources_failed", { error: String(e) }));
+  if (!force && (await sourcePaused(env, "neversink"))) return 0;
   const sha = await checkForRelease(env, deps);
+  if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});
   if (!sha) await ensureChanges(env, await latestCatalog(env));
+  // GGG's list of item pictures for the website (once a day).
+  await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
+  // The filters the site lists itself (NeverSink's, and the starters): a no-op unless the release changed.
+  await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
   if (!sha) return 0;
+  await enqueueRebases(env);
   return enqueueOutdated(env, "release");
 }
 
@@ -30,6 +47,7 @@ export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<num
   const catalog = await latestCatalog(env);
   if (!catalog) return 0;
   const blobs = new Map(catalog.entries.map((e) => [e.key, e.blob]));
+  const custom = await customEntries(env, catalog);
   const rows = await env.DB.prepare(
     `SELECT s.account_uuid, s.filter_key, s.uploaded_sha, s.ggg_filter_id FROM selections s
      JOIN users u ON u.account_uuid = s.account_uuid
@@ -37,7 +55,7 @@ export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<num
   ).all<{ account_uuid: string; filter_key: string; uploaded_sha: string | null; ggg_filter_id: string | null }>();
   const accounts = new Set<string>();
   for (const r of rows.results) {
-    const blob = blobs.get(r.filter_key);
+    const blob = blobs.get(r.filter_key) ?? custom.get(r.account_uuid)?.get(r.filter_key)?.blob;
     if (!r.ggg_filter_id || (blob && blob !== r.uploaded_sha)) accounts.add(r.account_uuid);
   }
   await sendAll(env, [...accounts], reason);
@@ -54,6 +72,9 @@ export async function sendAll(env: Env, accounts: string[], reason: SyncReason):
 
 export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
   const now = nowSec(deps);
+
+  // Admin panel import history: keep 90 days.
+  await env.DB.prepare("DELETE FROM source_imports WHERE at < ?").bind(now - 90 * DAY).run().catch(() => {});
 
   // Sign-in expiry (90 days, not extendable): warn a week ahead, then require reconnect.
   await env.DB.prepare(
@@ -94,9 +115,14 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
 
 /** Everything stored for an account (disconnect, or 30 days after expiry). */
 export async function deleteAccount(env: Env, accountUuid: string): Promise<void> {
-  await env.DB.batch(
-    ["selections", "sessions", "tokens", "device_codes", "users"].map((t) =>
+  await env.DB.batch([
+    // Their community filters go too (with the ratings and versions on them).
+    env.DB.prepare("DELETE FROM ratings WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
+    env.DB.prepare("DELETE FROM filter_versions WHERE filter_id IN (SELECT id FROM filters WHERE owner_uuid = ?)").bind(accountUuid),
+    env.DB.prepare("DELETE FROM filters WHERE owner_uuid = ?").bind(accountUuid),
+    env.DB.prepare("DELETE FROM ratings WHERE rater = ?").bind(accountUuid),
+    ...["selections", "custom_filters", "account_filters", "sessions", "tokens", "device_codes", "users"].map((t) =>
       env.DB.prepare(`DELETE FROM ${t} WHERE account_uuid = ?`).bind(accountUuid),
     ),
-  );
+  ]);
 }

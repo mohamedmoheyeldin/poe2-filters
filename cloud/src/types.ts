@@ -4,6 +4,8 @@ export interface Env {
   FILTERS: R2Bucket;
   SYNC_QUEUE: Queue<QueueMessage>;
   ASSETS: Fetcher;
+  /** This Worker version: its deploy time is the website's "last updated" (wrangler version_metadata). */
+  CF_VERSION_METADATA?: { id: string; tag: string; timestamp: string };
   API_LIMITER: RateLimit;
   /** Tester-code attempts: a few per minute per IP. */
   BETA_LIMITER: RateLimit;
@@ -36,10 +38,26 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** Cloudflare Access for the admin panel: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag. Both set = Access required. */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  /** Optional: only these emails (comma-separated) may use the admin panel through Access. */
+  ACCESS_ADMINS?: string;
+  /** Cloudflare Turnstile secret. When set, new publishers and publishes need a passed check. */
+  TURNSTILE_SECRET?: string;
+  /** Turnstile site key (public, a var). Sent to pages through /api/features. */
+  TURNSTILE_SITE_KEY?: string;
   /** Filter files downloaded per Worker invocation (default 40; the free plan allows 50 subrequests). */
   RELEASE_FILES_PER_RUN?: string;
   /** Private beta testers: "name:<sha256 of code>,..." (made by `npm run tester-code`). */
   BETA_TESTERS?: string;
+  /** Testers (names from BETA_TESTERS) who may use the admin panel: "name1,name2". */
+  ADMIN_TESTERS?: string;
+  /**
+   * pathofexile.com sign-in and account sync (GGG OAuth, demo sign-in): "on" or off (default).
+   * Parked until GGG approves API access: off closes /oauth and /demo and hides every way in.
+   */
+  FEATURE_POE_SYNC?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */
@@ -71,11 +89,18 @@ export interface FileDatesMessage {
   kind: "file_dates";
 }
 
-export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage;
+/** Re-apply one community filter's recipe to a new NeverSink release. */
+export interface RebaseMessage {
+  kind: "rebase";
+  filter_id: string;
+}
+
+export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage;
 
 export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
   (m as ReleasePartMessage).kind === "release_part";
 export const isFileDates = (m: QueueMessage): m is FileDatesMessage => (m as FileDatesMessage).kind === "file_dates";
+export const isRebase = (m: QueueMessage): m is RebaseMessage => (m as RebaseMessage).kind === "rebase";
 export const isSync = (m: QueueMessage): m is SyncMessage => !("kind" in m);
 
 export interface SyncMessage {

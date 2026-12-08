@@ -18,6 +18,7 @@ const KINDS: Record<string, { suffix: RegExp; type: string }> = {
   "linux-appimage": { suffix: /_amd64\.AppImage$/, type: "application/octet-stream" },
   "linux-deb": { suffix: /_amd64\.deb$/, type: "application/vnd.debian.binary-package" },
   "linux-rpm": { suffix: /\.x86_64\.rpm$/, type: "application/x-rpm" },
+  mac: { suffix: /_universal\.dmg$/, type: "application/x-apple-diskimage" },
 };
 
 interface Asset {
@@ -26,10 +27,13 @@ interface Asset {
   url: string;
 }
 
-async function latestAssets(env: Env, deps: Deps): Promise<{ tag: string; assets: Asset[] } | null> {
+type Release = { tag: string; publishedAt?: string; assets: Asset[] };
+
+/** The newest desktop app release (cached 10 minutes), or null when GitHub can't be reached. */
+export async function latestAssets(env: Env, deps: Deps): Promise<Release | null> {
   const cached = await getMeta(env, "app_release");
   if (cached) {
-    const c = JSON.parse(cached) as { at: number; tag: string; assets: Asset[] };
+    const c = JSON.parse(cached) as Release & { at: number };
     if (nowSec(deps) - c.at < CACHE_S) return c;
   }
   const res = await deps.fetch(`https://api.github.com/repos/${APP_REPO}/releases/latest`, {
@@ -41,10 +45,10 @@ async function latestAssets(env: Env, deps: Deps): Promise<{ tag: string; assets
   });
   if (!res.ok) {
     log("app_release_failed", { status: res.status });
-    return cached ? (JSON.parse(cached) as { tag: string; assets: Asset[] }) : null;
+    return cached ? (JSON.parse(cached) as Release) : null;
   }
-  const r = (await res.json()) as { tag_name: string; assets: { name: string; size: number; browser_download_url: string }[] };
-  const out = { at: nowSec(deps), tag: r.tag_name, assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+  const r = (await res.json()) as { tag_name: string; published_at?: string; assets: { name: string; size: number; browser_download_url: string }[] };
+  const out = { at: nowSec(deps), tag: r.tag_name, publishedAt: r.published_at, assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
   await setMeta(env, "app_release", JSON.stringify(out));
   return out;
 }
@@ -64,7 +68,7 @@ export async function handleDownload(req: Request, env: Env, deps: Deps): Promis
       const a = rel.assets.find((x) => k.suffix.test(x.name));
       if (a) files[kind] = { name: a.name, size: a.size };
     }
-    return new Response(JSON.stringify({ version: rel.tag.replace(/^v/, ""), files }), {
+    return new Response(JSON.stringify({ version: rel.tag.replace(/^v/, ""), publishedAt: rel.publishedAt ?? null, files }), {
       headers: { "content-type": "application/json", "cache-control": "public, max-age=300" },
     });
   }
@@ -89,4 +93,17 @@ export async function handleDownload(req: Request, env: Env, deps: Deps): Promis
       "cache-control": "no-store",
     },
   });
+}
+
+/**
+ * /api/updates: when the website and the desktop app last changed, for the footer on every page.
+ * The website's date is this Worker version's deploy time; the app's is its newest release.
+ */
+export async function updatesInfo(env: Env, deps: Deps): Promise<Response> {
+  const rel = await latestAssets(env, deps).catch(() => null);
+  const ts = env.CF_VERSION_METADATA?.timestamp;
+  return new Response(JSON.stringify({
+    site: ts ? { updatedAt: ts } : null,
+    app: rel ? { version: rel.tag.replace(/^v/, ""), publishedAt: rel.publishedAt ?? null, url: `https://github.com/${APP_REPO}/releases/tag/${rel.tag}` } : null,
+  }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
 }

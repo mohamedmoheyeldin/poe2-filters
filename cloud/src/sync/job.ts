@@ -12,11 +12,15 @@ import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { isFileDates, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { isFileDates, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
 import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
+import { entriesFor, isCustom } from "./custom";
+import { applyRecipe } from "../filter/recipe";
+import { enqueueRebases, rebaseFilter } from "../community/publish";
+import { syncListed } from "../community/listed";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -45,7 +49,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
 
   const catalog = await latestCatalog(env);
   if (!catalog) return { kind: "done", summary: "no NeverSink release stored yet" };
-  const entries = new Map(catalog.entries.map((e) => [e.key, e]));
+  const entries = await entriesFor(env, catalog, uuid);
   await renameLegacyDefaults(env.DB, uuid, catalog);
 
   const selections = (
@@ -127,8 +131,11 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
       await setSel("last_error = ?", "Filter file missing on the server; it will be fetched again.");
       continue;
     }
-    const text = await obj.text();
-    const version = filterVersion(text, catalog.sha);
+    const custom = isCustom(entry);
+    const baseText = await obj.text();
+    const version = filterVersion(baseText, catalog.sha);
+    // Custom filter: the player's changes on top of the newest NeverSink file.
+    const text = custom ? applyRecipe(baseText, entry.recipe, entry.custom_name).text : baseText;
     const sel = selections.find((s) => s.filter_key === a.key)!;
 
     try {
@@ -138,7 +145,9 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
           name: sel.display_name,
           text,
           version,
-          description: `NeverSink's filter for PoE2 (${entry.strictness}, ${entry.style}). Kept up to date by ${env.APP_NAME}.`,
+          description: custom
+            ? `Custom filter based on NeverSink's (${entry.strictness}, ${entry.style}). Made and kept up to date with ${env.APP_NAME}.`
+            : `NeverSink's filter for PoE2 (${entry.strictness}, ${entry.style}). Kept up to date by ${env.APP_NAME}.`,
         });
         created++;
       } else {
@@ -233,9 +242,23 @@ export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env,
       }
       continue;
     }
+    if (isRebase(body)) {
+      try {
+        log("rebase", { id: body.filter_id, result: await rebaseFilter(env, deps, body.filter_id) });
+        msg.ack();
+      } catch (e) {
+        log("rebase_failed", { id: body.filter_id, error: String(e) });
+        msg.retry({ delaySeconds: 300 });
+      }
+      continue;
+    }
     if (isReleasePart(body)) {
       try {
-        if (await continueRelease(env, deps, body.sha)) await enqueueOutdated(env, "release");
+        if (await continueRelease(env, deps, body.sha)) {
+          await enqueueOutdated(env, "release");
+          await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
+          await enqueueRebases(env);
+        }
         msg.ack();
       } catch (e) {
         log("release_part_failed", { sha: body.sha, error: String(e) });
