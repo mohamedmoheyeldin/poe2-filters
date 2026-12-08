@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     tags: ['cloud-v*']
-    paths: ['cloud/**', '.github/workflows/cloud.yml']
+    paths: ['cloud/**', 'web/**', 'design/**', '.github/workflows/cloud.yml']
   # Every pull request runs the tests: they're a required check on main.
   pull_request:
   workflow_dispatch:
@@ -72,6 +72,12 @@ jobs:
           node-version: lts/*
       - run: npm ci
         if: steps.creds.outputs.ok == 'true'
+      # The React pages (/, /filters, /about, /desktop...) are built into public/app, which isn't
+      # in git, so the deploy has to build them too.
+      - name: Build the website pages
+        if: steps.creds.outputs.ok == 'true'
+        working-directory: web
+        run: npm ci && npx vite build --logLevel warn
       - name: Apply D1 migrations
         if: steps.creds.outputs.ok == 'true'
         run: npx wrangler d1 migrations apply DB --remote
