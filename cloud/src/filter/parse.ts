@@ -110,7 +110,13 @@ export function commentStart(line: string): number {
 }
 
 export function keyword(line: string): string {
-  return /^\S*/.exec(line.trim())![0];
+  // Hot path (every line of every rule, many times per build): a plain scan, no regex or trim copy.
+  let i = 0;
+  const n = line.length;
+  while (i < n && line.charCodeAt(i) <= 32) i++;
+  let j = i;
+  while (j < n && line.charCodeAt(j) > 32) j++;
+  return line.slice(i, j);
 }
 
 const OPS = new Set(["==", "=", "!=", "!", "<", "<=", ">", ">="]);

@@ -19,7 +19,7 @@ import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
-import { enqueueRebases, rebaseFilter } from "../community/publish";
+import { enqueueRebases, finishRebase, rebaseFilter } from "../community/publish";
 import { syncListed } from "../community/listed";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
@@ -244,7 +244,8 @@ export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env,
     }
     if (isRebase(body)) {
       try {
-        log("rebase", { id: body.filter_id, result: await rebaseFilter(env, deps, body.filter_id) });
+        const result = body.step === "finish" ? await finishRebase(env, deps, body.filter_id) : await rebaseFilter(env, deps, body.filter_id, { split: true });
+        log("rebase", { id: body.filter_id, step: body.step ?? "build", attempt: msg.attempts, result });
         msg.ack();
       } catch (e) {
         log("rebase_failed", { id: body.filter_id, error: String(e) });

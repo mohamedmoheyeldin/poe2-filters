@@ -1396,7 +1396,7 @@ const STYLE_KWS: Record<keyof Omit<Style, "hide">, string[]> = {
   text: ["SetTextColor"], border: ["SetBorderColor"], bg: ["SetBackgroundColor"], size: ["SetFontSize"],
   sound: SOUND_KWS, effect: ["PlayEffect"], icon: ["MinimapIcon"], dropSound: ["EnableDropSound", "DisableDropSound"],
 };
-const has = (b: Block, kws: string[]) => b.lines.some((l) => kws.includes(keyword(l)));
+const STYLE_KEYS = Object.keys(STYLE_KWS) as (keyof typeof STYLE_KWS)[];
 
 /** The game's rarity text colors. */
 const RARITY_TEXT: Record<string, RGBA> = { Normal: [200, 200, 200, 255], Magic: [136, 136, 255, 255], Rare: [255, 255, 119, 255], Unique: [175, 96, 37, 255] };
@@ -1409,18 +1409,26 @@ function singleRarity(b: Block): string | null {
 }
 
 /** Restyle one rule. */
-function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
+function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string, Style>): void {
   const group = groupOf(b);
   const rank = rankOf(b);
-  const look = lookFor(t, group, rank, opts);
-  const cont = findLine(b, "Continue") >= 0;
+  // The same group and rank always get the same look: work it out once per build.
+  let look = looks.get(`${group}/${rank}`);
+  if (!look) looks.set(`${group}/${rank}`, (look = lookFor(t, group, rank, opts)));
+  // Each line's keyword, read once (this runs for every rule of every build).
+  const first = new Map<string, string>();
+  for (const l of b.lines) {
+    const kw = keyword(l);
+    if (!first.has(kw)) first.set(kw, l);
+  }
+  const cont = first.has("Continue");
   const change: Style = {};
-  for (const k of Object.keys(STYLE_KWS) as (keyof typeof STYLE_KWS)[]) {
-    const present = has(b, STYLE_KWS[k]);
+  for (const k of STYLE_KEYS) {
     const want = look[k];
-    if (present) {
+    let line: string | undefined;
+    for (const kw of STYLE_KWS[k]) if ((line = first.get(kw)) !== undefined) break;
+    if (line !== undefined) {
       // A beam that says "None", an icon of -1, or a disabled sound stays switched off.
-      const line = b.lines.find((l) => STYLE_KWS[k].includes(keyword(l))) ?? "";
       if (/^PlayEffect\s+None/.test(line) || /^MinimapIcon\s+-1/.test(line)) continue;
       if (k === "size" && want == null) continue;
       if (want === undefined) continue;
@@ -1461,5 +1469,6 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions): void {
 export function applyTemplate(nodes: Node[], opts: LookOptions | undefined): void {
   if (!isOriginalLook(opts)) return;
   const t = templateById(opts?.id)!;
-  for (const n of nodes) if (n.kind === "block" && n.type !== "custom") restyle(n, t, opts ?? {});
+  const looks = new Map<string, Style>();
+  for (const n of nodes) if (n.kind === "block" && n.type !== "custom") restyle(n, t, opts ?? {}, looks);
 }
