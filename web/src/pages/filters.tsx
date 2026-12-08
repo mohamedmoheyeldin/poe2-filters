@@ -88,8 +88,10 @@ const readSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(
 export default function Filters() {
   const [q, update] = useQueryState();
   const [search, setSearch] = useState(q.q ?? "");
-  const [state, setState] = useState<{ status: "loading" | "ready" | "error"; items: FilterCardData[]; more: boolean; error?: string }>({ status: "loading", items: [], more: false });
-  const page = Number(q.page) || 0;
+  const [state, setState] = useState<{ status: "loading" | "ready" | "error"; items: FilterCardData[]; more: boolean; total?: number; pages?: number; error?: string }>({ status: "loading", items: [], more: false });
+  // The address counts pages from 1, like the page says; the API counts from 0.
+  const page = Math.max(0, Math.floor(Number(q.page) || 1) - 1);
+  const goToPage = (n: number) => update({ page: n > 0 ? String(n + 1) : "" });
   const [saved, setSaved] = useState<Saved[]>(readSaved);
   const [note, setNote] = useState("");
 
@@ -106,9 +108,10 @@ export default function Filters() {
     setState((s) => ({ ...s, status: "loading" }));
     const { skin: _skin, ...listQ } = q;
     const params = new URLSearchParams({ ...listQ, kind: q.kind ?? "filter" });
+    if (page > 0) params.set("page", String(page)); else params.delete("page");
     let gone = false;
-    api<{ items: FilterCardData[]; more: boolean }>(`/api/filters?${params}`)
-      .then((r) => { if (!gone) setState({ status: "ready", items: r.items, more: r.more }); })
+    api<{ items: FilterCardData[]; more: boolean; total?: number; pages?: number }>(`/api/filters?${params}`)
+      .then((r) => { if (!gone) setState({ status: "ready", items: r.items, more: r.more, total: r.total, pages: r.pages }); })
       .catch((e: Error) => { if (!gone) setState({ status: "error", items: [], more: false, error: e.message }); });
     return () => { gone = true; };
   }, [JSON.stringify({ ...q, skin: undefined })]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,6 +134,7 @@ export default function Filters() {
   const count = (...ks: string[]) => ks.filter((k) => q[k]).length;
   const chips = CHIP_ORDER.filter((k) => q[k]).map((k) => [k, chipLabel(k, q[k])] as const).filter(([, l]) => l);
   const clearAll = () => { setSearch(""); update(Object.fromEntries(CHIP_ORDER.map((k) => [k, ""]))); };
+  const pageLabel = `Page ${page + 1}${state.pages ? ` of ${Math.max(state.pages, page + 1)}` : ""}`;
   const queryString = useMemo(() => { const x = { ...q }; delete x.page; return new URLSearchParams(x).toString(); }, [q]);
   const flash = (t: string) => { setNote(t); window.setTimeout(() => setNote(""), 2500); };
   const share = async () => {
@@ -260,7 +264,7 @@ export default function Filters() {
       )}
 
       <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"}
-        lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length}${state.more ? "+" : ""} found` : ""}. Press Preview on any filter to see its loot as in game.` : "Loading the list…"}
+        lead={state.status === "ready" ? `${pageLabel}${state.items.length ? `, ${state.total ?? `${state.items.length}${state.more ? "+" : ""}`} found` : ""}. Press Preview on any filter to see its loot as in game.` : "Loading the list…"}
         actions={!previewOpen && <Button size="sm" color="secondary" iconLeading={Eye} onClick={() => setPreviewOpen(true)}>Preview your own filter</Button>}>
         {chips.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5" aria-label="Your choices">
@@ -293,11 +297,11 @@ export default function Filters() {
             <p>Try fewer choices or another search. Or make the first one and share it.</p>
           </EmptyPanel>
         )}
-        {state.status === "ready" && (page > 0 || state.more) && (
+        {state.status === "ready" && (page > 0 || state.items.length > 0) && (
           <nav aria-label="Pages" className="flex items-center justify-between border-t border-secondary pt-4">
-            <Button color="secondary" isDisabled={page === 0} onClick={() => update({ page: String(page - 1) })}>Previous</Button>
-            <span className="text-md text-tertiary">Page {page + 1}</span>
-            <Button color="secondary" isDisabled={!state.more} onClick={() => update({ page: String(page + 1) })}>Next</Button>
+            <Button color="secondary" isDisabled={page === 0} onClick={() => goToPage(page - 1)}>Previous</Button>
+            <span className="text-md text-tertiary" aria-current="page">{pageLabel}</span>
+            <Button color="secondary" isDisabled={!state.more} onClick={() => goToPage(page + 1)}>Next</Button>
           </nav>
         )}
       </Section>
