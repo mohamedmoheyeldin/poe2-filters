@@ -1,0 +1,56 @@
+/* The site's dropdown list: what every <select> opens instead of the browser's own menu.
+   Behavior: cloud/src/shared/forged-select.ts. Every value comes from the design tokens (/tokens.css).
+   Loaded by the React pages (web/src/styles/globals.css) and the editor (editor.html). */
+
+.p2-dropdown {
+  position: fixed; z-index: 1000; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--p2-space-1);
+  background: var(--p2-plate); color: var(--p2-text-2);
+  border: var(--p2-border) solid var(--p2-panel-line); border-radius: var(--p2-radius-control);
+  box-shadow: var(--p2-shadow-plate), var(--p2-shadow-pop);
+  font: var(--p2-type-ui); text-align: start;
+  scrollbar-width: thin; scrollbar-color: var(--p2-brand-700) transparent;
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--p2-duration) var(--p2-ease), transform var(--p2-duration) var(--p2-ease);
+}
+.p2-dropdown[data-side="top"] { transform: translateY(4px); }
+.p2-dropdown.is-open { opacity: 1; transform: none; }
+.p2-dropdown:focus { outline: none; }
+
+.p2-dropdown-group + .p2-dropdown-group,
+.p2-dropdown-option + .p2-dropdown-group { margin-top: var(--p2-space-1); padding-top: var(--p2-space-1); border-top: var(--p2-border) solid var(--p2-line); }
+
+/* Group heading: gold Cinzel, like the kicker line above every page title. */
+.p2-dropdown-heading {
+  padding: var(--p2-space-2) var(--p2-space-3) var(--p2-space-1);
+  font: var(--p2-type-kicker); font-size: var(--p2-fs-hint); letter-spacing: var(--p2-track-heading);
+  color: var(--p2-kicker); cursor: default; user-select: none;
+}
+
+.p2-dropdown-option {
+  display: flex; align-items: center; gap: var(--p2-space-2);
+  min-height: var(--p2-control-h-sm); padding: var(--p2-space-1) var(--p2-space-3) var(--p2-space-1) var(--p2-space-2);
+  border-radius: calc(var(--p2-radius-control) - 2px); cursor: pointer; user-select: none;
+  white-space: nowrap;
+}
+.p2-dropdown-label { overflow: hidden; text-overflow: ellipsis; }
+.p2-dropdown-check { flex: none; width: 16px; height: 16px; }
+.p2-dropdown-option.is-active { background: var(--p2-raised); color: var(--p2-text); box-shadow: inset 2px 0 0 var(--p2-brand); }
+.p2-dropdown-option[aria-selected="true"] { color: var(--p2-brand-text); font-weight: var(--p2-fw-strong); }
+.p2-dropdown-option[aria-selected="true"] .p2-dropdown-check {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.p2-dropdown-option[aria-disabled="true"] { color: var(--p2-text-3); opacity: .6; cursor: not-allowed; }
+
+/* The select while its list is open looks focused, like the gold ring on an open picker. */
+select.p2-dropdown-open { border-color: var(--p2-brand) !important; }
+
+/* Phones and touch screens: bigger rows for fingers. */
+@media (pointer: coarse) { .p2-dropdown-option { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .p2-dropdown { transition: none; transform: none; } }
+@media (forced-colors: active) {
+  .p2-dropdown { border-color: CanvasText; }
+  .p2-dropdown-option.is-active { outline: 2px solid Highlight; outline-offset: -2px; }
+}

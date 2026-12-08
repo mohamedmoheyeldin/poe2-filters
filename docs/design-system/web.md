@@ -53,6 +53,7 @@ Use the shared pieces before making anything new:
 | `FilterPreview`, `LootPreview`, `ItemLabel` | `components/poe2/` | Every loot preview looks the same |
 | `FilterCard`, `FilterCardSkeleton`, `RatingStars`, `DiffView` | `components/poe2/community.tsx` | Lists of filters |
 | `FilterPrintCard` | `components/poe2/filter-print-card.tsx` | A filter on one card ([print.md](print.md)) |
+| Dropdowns: any plain `<select>` (or `NativeSelect`) | `cloud/src/shared/forged-select.ts`, `cloud/public/forged-select.css` | Opens the site's own dark gold list (grouped headings, keyboard, screen readers, phones), on React pages and in the editor alike. Nothing to import; `data-native-select` opts out |
 
 All of them in every state: `/design-system`. The reusable ones with guidance: `/design`.
 

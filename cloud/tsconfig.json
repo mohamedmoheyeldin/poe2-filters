@@ -12,5 +12,5 @@
     "noUnusedLocals": true
   },
   "include": ["src", "test", "vitest.config.ts"],
-  "exclude": ["src/editor", "src/filter/sound.ts", "src/filter/ground.ts"]
+  "exclude": ["src/editor", "src/filter/sound.ts", "src/filter/ground.ts", "src/shared/forged-select.ts"]
 }

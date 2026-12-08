@@ -1,6 +1,10 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/globals.css";
+import { installForgedSelects } from "@shared/forged-select";
+
+// Every <select> opens the site's own dark gold list, not the browser's menu.
+installForgedSelects();
 
 // Small path router: the Worker serves this app for these routes (cloud/src/index.ts).
 const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [

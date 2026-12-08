@@ -6,6 +6,7 @@ import { chooseGameFolder, consoleDialog, savedDialog } from "./gamefolder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
+import { installForgedSelects } from "../shared/forged-select";
 
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
@@ -435,4 +436,5 @@ async function boot(): Promise<void> {
   }
 }
 
+installForgedSelects(); // every <select> opens the site's own dark gold list
 boot();
