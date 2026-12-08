@@ -289,6 +289,10 @@ function hashOf(s: string): string {
   return (h >>> 0).toString(36);
 }
 
+/** The starter list's hash, worked out once per isolate (syncListed runs on every cron). */
+let startersHashMemo: string | null = null;
+const startersHash = () => (startersHashMemo ??= hashOf(JSON.stringify(starters())));
+
 /** Brings the listed filters in line with the latest NeverSink release. Returns how many rows changed. */
 export async function syncListed(env: Env, deps: Deps, force = false): Promise<number> {
   const catalog = await latestCatalog(env);
@@ -302,7 +306,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   }
   const listed = await getMeta(env, "listed_sha");
   // The list of the site's own filters is part of the marker, so a code change re-syncs them.
-  const done = `${catalog.sha}|${relVersion ?? ""}|${hashOf(JSON.stringify(starters()))}`;
+  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}`;
   if (!force && listed === done) return 0;
   const now = nowSec(deps);
   const sha7 = catalog.sha.slice(0, 7);
