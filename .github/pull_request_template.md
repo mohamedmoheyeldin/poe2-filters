@@ -10,6 +10,7 @@
 
 ## Checklist
 
+- [ ] This pull request targets `dev` (only release pull requests go from `dev` to `main`)
 - [ ] No secrets, tokens or tester codes in the code or the description
 - [ ] The desktop app still never calls GGG's API
 - [ ] No third-party scripts, analytics or trackers added to the website

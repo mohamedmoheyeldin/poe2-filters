@@ -1,6 +1,6 @@
 name: Website
 
-# Run by hand only ("Run workflow" on the Actions tab, pick a branch such as website-v2).
+# Run by hand only ("Run workflow" on the Actions tab, pick a branch such as dev).
 # Checks the whole website: the React pages (web/), the editor bundle and the Worker, then keeps
 # the built site (cloud/public) as a download, to look at a branch without deploying anything.
 # Nothing here deploys and no secrets are used.
