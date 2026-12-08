@@ -19,17 +19,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Optional parts of the site, set on the server. poeSync: pathofexile.com sign-in (parked until GGG approves). */
-/** turnstileSiteKey: Cloudflare Turnstile robot check (null when it isn't set up). */
-export interface Features { poeSync: boolean; turnstileSiteKey: string | null }
-let featuresPromise: Promise<Features> | null = null;
-export function getFeatures(): Promise<Features> {
-  const none: Features = { poeSync: false, turnstileSiteKey: null };
-  featuresPromise ??= fetch("/api/features", { credentials: "same-origin" })
-    .then((r) => (r.ok ? (r.json() as Promise<Features>) : none))
-    .catch(() => none);
-  return featuresPromise;
-}
+export { getFeatures, type Features } from "./site-info";
+import { getFeatures, publicFetch } from "./site-info";
 
 let mePromise: Promise<Me | null> | null = null;
 /** The signed-in account, or null (always null while pathofexile.com sign-in is parked). */
@@ -54,7 +45,10 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   }
   let res: Response;
   try {
-    res = await fetch(path, { method: opts.method ?? "GET", headers, credentials: "same-origin", body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+    const viaApi = (p: string) => fetch(p, { method: opts.method ?? "GET", headers, credentials: "same-origin", body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+    // Plain reads go through publicFetch: answers that are the same for everyone come from a file
+    // on the data address, without running the Worker (shared/mirror.ts).
+    res = (opts.method ?? "GET") === "GET" && opts.body === undefined ? await publicFetch(path, viaApi) : await viaApi(path);
   } catch {
     throw new ApiError(0, "offline", "Can't reach poe2filters.com. Check your connection and try again.", null);
   }

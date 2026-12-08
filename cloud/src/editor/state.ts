@@ -4,6 +4,7 @@ import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type Apply
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
 import { type PriceSheet } from "../filter/prices";
+import { publicFetch } from "../shared/public-fetch";
 
 export interface CatalogFilter {
   key: string;
@@ -122,7 +123,7 @@ export async function loadBase(level: number, style: string): Promise<void> {
   const key = `${level}|${style}`;
   let text = baseCache.get(key);
   if (text === undefined) {
-    const res = await fetchRetry(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, { credentials: "same-origin" });
+    const res = await publicFetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, (p) => fetchRetry(p, { credentials: "same-origin" }));
     if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: { message: string } }).error?.message ?? "Couldn't load the NeverSink filter");
     text = await res.text();
     baseCache.set(key, text);

@@ -87,7 +87,6 @@ export default function FilterPage() {
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
         setF(d);
-        document.title = `${d.name} - PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator`;
         // The page still works when only the file can't be read: the preview says so.
         apiText(`/api/filters/${d.id}/text`).then(setText).catch(() => setTextErr(true));
       })
@@ -162,7 +161,7 @@ export default function FilterPage() {
               <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
             </div>
             {saveMsg && <p role="status" className={`w-full text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
-            <p className="w-full text-sm text-tertiary">{f.downloads.toLocaleString()} downloads · updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
+            <p className="w-full text-sm text-tertiary">Updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
             <p className="w-full text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Use it on console</a></p>
           </>
         }

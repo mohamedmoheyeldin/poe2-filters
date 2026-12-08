@@ -12,7 +12,8 @@ import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { isFileDates, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { isFileDates, isMirror, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { mirrorPublicData } from "../publicdata";
 import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
@@ -229,9 +230,19 @@ async function finish(env: Env, deps: Deps, uuid: string, r: JobResult): Promise
 
 /** Queue consumer: one message per user, max_batch_size 1 (spec §6.4). */
 /** Queue: per-user sync jobs, and the remaining parts of a NeverSink release download. */
-export async function runQueueBatch(batch: MessageBatch<QueueMessage>, env: Env, deps: Deps): Promise<void> {
+export async function runQueueBatch(
+  batch: MessageBatch<QueueMessage>, env: Env, deps: Deps,
+  /** The Worker's own request handler, for copying public API answers into the public data bucket. */
+  handle?: (req: Request, env: Env, deps: Deps) => Promise<Response>,
+): Promise<void> {
   for (const msg of batch.messages) {
     const body = msg.body;
+    if (isMirror(body)) {
+      // Best effort: the next scheduled run queues it again, so a failure isn't retried.
+      if (handle) await mirrorPublicData(env, deps, handle, body.part).catch((e) => log("mirror_failed", { part: body.part, error: String(e) }));
+      msg.ack();
+      continue;
+    }
     if (isFileDates(body)) {
       try {
         if (await lookUpDates(env, deps)) await env.SYNC_QUEUE.send({ kind: "file_dates" }, { delaySeconds: 5 });

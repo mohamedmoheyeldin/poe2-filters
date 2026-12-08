@@ -10,13 +10,50 @@
   // Bundles the browser filter editor (src/editor -> public/editor.js) before dev and deploy.
   "build": { "command": "node scripts/build-editor.mjs", "watch_dir": "src" },
 
-  // The Worker runs first for every request so every page gets the security headers
-  // (CSP, HSTS). Pages are then served from ./public through the ASSETS binding.
+  // Security headers (CSP, HSTS) are on every response: from the Worker for what it answers, and
+  // from public/_headers for what's served without it.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": true
+    // What's listed with "!" is served straight from the asset store, without running the Worker:
+    // free, and not counted against the Workers Free plan's 100,000 requests a day. That's the plain
+    // files (scripts, styles, fonts, pictures) and the pre-built pages (src/prerender.ts; public/_redirects
+    // maps each address to its file). Their headers come from public/_headers. The Worker runs for
+    // everything else: the API, downloads, filter and creator pages, publishing, unknown addresses.
+    // "node scripts/prerender.mjs --check" (CI) fails if a pre-built page is missing from this list.
+    "run_worker_first": [
+      "/*",
+      "!/app/assets/*",
+      "!/fonts/*",
+      "!/img/*",
+      "!/favicon.ico",
+      "!/editor.js",
+      "!/editor.css",
+      "!/site.css",
+      "!/tokens.css",
+      "!/forged-select.css",
+      "!/home.js",
+      "!/footer-updates.js",
+      "!/dashboard.js",
+      "!/app/data/*",
+      "!/",
+      "!/filters",
+      "!/editor",
+      "!/guide",
+      "!/desktop",
+      "!/desktop/whats-new",
+      "!/console",
+      "!/charts",
+      "!/about",
+      "!/contact",
+      "!/privacy",
+      "!/terms",
+      "!/design",
+      "!/design-system",
+      "!/embed/preview",
+      "!/f/flt_p2f*"
+    ]
   },
   // poe2filters.com is the public address. www is attached too and redirects to it
   // (ALIAS_HOSTS). Cloudflare creates the DNS records.
@@ -37,7 +74,13 @@
   ],
   // Deploy time of this version: the footer's "Website last updated".
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
-  "r2_buckets": [{ "binding": "FILTERS", "bucket_name": "poe2fu-filters" }],
+  // FILTERS is private (every filter's files). PUBLIC_DATA holds only what the site shows everyone
+  // (top lists, item pictures, NeverSink's base filters); it's connected to DATA_ORIGIN below and
+  // served from Cloudflare's cache without running the Worker (src/shared/mirror.ts).
+  "r2_buckets": [
+    { "binding": "FILTERS", "bucket_name": "poe2fu-filters" },
+    { "binding": "PUBLIC_DATA", "bucket_name": "poe2fu-public" }
+  ],
   "queues": {
     "producers": [{ "binding": "SYNC_QUEUE", "queue": "poe2fu-sync" }],
     "consumers": [
@@ -50,7 +93,12 @@
       }
     ]
   },
-  "triggers": { "crons": ["*/30 * * * *", "17 4 * * *"] },
+  // Every 30 min: release check. Daily: maintenance. Hourly at :45: free-plan usage alerts
+  // (src/ops/usage.ts). The free plan allows 5 cron triggers per account.
+  "triggers": { "crons": ["*/30 * * * *", "17 4 * * *", "45 * * * *"] },
+  // Usage alert emails (src/ops/usage.ts) go out through Email Routing, free to a verified
+  // destination address. The address itself is the ALERT_EMAIL_TO secret, not in this file.
+  "send_email": [{ "name": "ALERT_EMAIL" }],
   "ratelimits": [
     { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
     { "name": "BETA_LIMITER", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }
@@ -60,6 +108,9 @@
     "APP_NAME": "PoE2 Filters",
     "APP_VERSION": "1.0.0",
     "PUBLIC_ORIGIN": "https://poe2filters.com",
+    // The public data bucket's address. Leave empty until the bucket is connected to it (R2 > poe2fu-public >
+    // Settings > Custom Domains) with a CORS policy for PUBLIC_ORIGIN and a cache rule: docs/FREE-PLAN.md.
+    "DATA_ORIGIN": "",
     "ALIAS_HOSTS": "www.poe2filters.com",
     // Empty until GGG approves the application; cloud sign-in stays closed until then.
     "GGG_CLIENT_ID": "",

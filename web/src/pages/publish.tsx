@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
 import { summaryFromRecipe } from "@filter/summary";
-import { PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { gameVersionAt, PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
@@ -24,6 +24,7 @@ import { previewFromText } from "@/lib/preview";
 import { suggest, type Field, type Published } from "@/lib/autofill";
 import { CommunityUpdate } from "@/components/poe2/community-update";
 import { UpdatePolicyChoice, type UpdatePolicy } from "@/components/poe2/update-policy";
+import { publicFetch } from "@/lib/site-info";
 
 interface Draft {
   id: string;
@@ -76,7 +77,7 @@ function PublishOwn() {
     ascendancies: [],
     buildTags: [],
     strictness: STRICTNESS[draft?.recipe.base.level ?? 2] as Strictness,
-    gameVersion: "0.5",
+    gameVersion: gameVersionAt(),
     changelog: "",
   }));
   const [tags, setTags] = useState("");
@@ -89,7 +90,7 @@ function PublishOwn() {
 
   useEffect(() => {
     if (draft) {
-      fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
+      publicFetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`)
         .then((r) => (r.ok ? r.text() : null))
         .then(setBase)
         .catch(() => setBase(null));

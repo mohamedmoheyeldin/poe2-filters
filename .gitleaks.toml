@@ -1,0 +1,13 @@
+# Secret scan settings (see .github/workflows/secret-scan.yml).
+# Uses every built-in gitleaks rule, and skips only the known harmless matches below.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only values and browser storage key names, not real secrets"
+regexes = [
+  # Fake keys for the test run in cloud/vitest.config.ts ("test-key-v1-32-bytes-long-...")
+  '''dGVzdC1rZXktdj[A-Za-z0-9+/=]+''',
+  # Name of a browser localStorage entry on the campaign page
+  '''poe2f\.campaign''',
+]

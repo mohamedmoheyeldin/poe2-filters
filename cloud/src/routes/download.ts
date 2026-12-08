@@ -12,7 +12,7 @@ export const APP_REPO = "mohamedmoheyeldin/poe2-filters";
 const CACHE_S = 600;
 
 /** Which release file each download link serves (matched by the end of its name). */
-const KINDS: Record<string, { suffix: RegExp; type: string }> = {
+export const KINDS: Record<string, { suffix: RegExp; type: string }> = {
   windows: { suffix: /_x64-setup\.exe$/, type: "application/vnd.microsoft.portable-executable" },
   "windows-msi": { suffix: /_x64_en-US\.msi$/, type: "application/x-msi" },
   "linux-appimage": { suffix: /_amd64\.AppImage$/, type: "application/octet-stream" },

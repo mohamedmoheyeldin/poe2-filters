@@ -12,5 +12,5 @@
     "isolatedModules": true,
     "noUnusedLocals": true
   },
-  "include": [".", "../filter"]
+  "include": [".", "../filter", "../shared/forged-select.ts"]
 }

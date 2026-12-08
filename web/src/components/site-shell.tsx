@@ -5,6 +5,7 @@ import { Button } from "@/components/base/buttons/button";
 import { SITE_VERSION } from "@shared/version";
 import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
+import { getUpdates, type Updates } from "@/lib/site-info";
 
 const NAV = [
   { href: "/filters", label: "Filters" },
@@ -82,16 +83,13 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   );
 }
 
-interface Updates { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null }
-let updatesReq: Promise<Updates | null> | null = null;
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 /** "Beta V1 · Website updated Dec 7, 2026 · Desktop app updated Nov 30, 2026": small, in the footer of every page. */
 function UpdatesLine() {
   const [u, setU] = useState<Updates | null>(null);
   useEffect(() => {
-    updatesReq ??= fetch("/api/updates").then((r) => (r.ok ? (r.json() as Promise<Updates>) : null)).catch(() => null);
-    updatesReq.then(setU);
+    void getUpdates().then(setU);
   }, []);
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-quaternary">

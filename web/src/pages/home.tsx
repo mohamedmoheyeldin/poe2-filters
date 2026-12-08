@@ -16,6 +16,8 @@ import { api, filterHref } from "@/lib/api";
 import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
+import { LaunchBanner } from "@/components/poe2/launch-banner";
+import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
 
 
 type RGB = [number, number, number, number];
@@ -88,18 +90,13 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
-interface DownloadInfo {
-  version: string;
-  files: Record<string, { name: string; size: number }>;
-}
-
 export default function Home() {
   const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
   // undefined while loading, null when the download server can't be reached.
   const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
   useEffect(() => {
     api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
-    api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
+    void getDownloadInfo().then(setDl);
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
   // the site's own looks (or NeverSink's). Switches: strictness, look, and the game stage.
@@ -112,7 +109,7 @@ export default function Home() {
   const [built, setBuilt] = useState<{ text: string; toItems: typeof import("@/lib/preview").previewFromText } | null>(null);
   useEffect(() => {
     let gone = false;
-    fetch(`/api/editor/base?level=${level}&style=NORMAL`, { credentials: "same-origin" })
+    publicFetch(`/api/editor/base?level=${level}&style=NORMAL`)
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then(async (base) => {
         const [{ previewFromText }, { applyRecipe }] = await Promise.all([import("@/lib/preview"), import("@filter/recipe")]);
@@ -128,7 +125,18 @@ export default function Home() {
     const items = built.toItems(built.text, stageArea(stage), drop.drop);
     if (items.length > 8) { setLoot(items); setLive(true); }
   }, [built, stage, drop.drop]);
-  const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const isLinux = /Linux/.test(ua) && !/Android/.test(ua);
+  const isMac = /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua);
+  // The visitor's own system first, then the others (same choice as the /desktop page).
+  const systems = [
+    { kind: "windows", label: "Windows" },
+    { kind: "mac", label: "Mac" },
+    { kind: "linux-appimage", label: "Linux (AppImage)" },
+    { kind: "linux-deb", label: "Linux (.deb)" },
+  ];
+  const mainKind = isLinux ? "linux-appimage" : isMac ? "mac" : "windows";
+  const mainLabel = isLinux ? "Linux" : isMac ? "Mac" : "Windows";
 
   return (
     <SiteShell active="/">
@@ -144,6 +152,7 @@ export default function Home() {
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
           <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Our own filter looks</li>
         </ul>
+        <LaunchBanner />
       </PageHeader>
 
       <Section id="preview" title="This is how your loot will look"
@@ -192,11 +201,12 @@ export default function Home() {
         <div className="flex flex-wrap justify-center gap-3">
           {dl ? (
             <>
-              <Button size="lg" iconLeading={Download01} href={isLinux ? "/download/linux-appimage" : "/download/windows"}>
-                Download for {isLinux ? "Linux" : "Windows"} · v{dl.version}
+              <Button size="lg" iconLeading={Download01} href={`/download/${mainKind}`}>
+                Download for {mainLabel} · v{dl.version}
               </Button>
-              <Button size="lg" color="secondary" href={isLinux ? "/download/windows" : "/download/linux-appimage"}>{isLinux ? "Windows" : "Linux (AppImage)"}</Button>
-              {dl.files["linux-deb"] && <Button size="lg" color="secondary" href="/download/linux-deb">Linux (.deb)</Button>}
+              {systems.filter((x) => x.kind !== mainKind && dl.files[x.kind]).map((x) => (
+                <Button key={x.kind} size="lg" color="secondary" href={`/download/${x.kind}`}>{x.label}</Button>
+              ))}
             </>
           ) : dl === undefined ? (
             <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />

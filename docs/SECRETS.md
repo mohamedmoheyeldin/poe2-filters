@@ -48,6 +48,10 @@ New-Key | npx wrangler secret put SESSION_PEPPER      # changing it signs everyo
 Get-Clipboard | npx wrangler secret put GITHUB_TOKEN   # fine-grained, public repos read-only
 ```
 
+Usage alerts (optional, [USAGE-ALERTS.md](USAGE-ALERTS.md)): `CF_ACCOUNT_ID`, `CF_ANALYTICS_TOKEN`
+(Account Analytics: Read only) and `ALERT_EMAIL_TO` (a verified Email Routing address). Off until all
+three are set.
+
 After GGG approves the application: `npx wrangler secret put GGG_CLIENT_SECRET`, put the
 client ID in `wrangler.jsonc` → `GGG_CLIENT_ID`, and set `GGG_DEMO` to `"off"`.
 

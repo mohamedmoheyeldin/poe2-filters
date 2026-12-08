@@ -5,6 +5,7 @@
  */
 import type { Recipe } from "@filter/recipe";
 import { NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
+import { publicFetch } from "@/lib/site-info";
 
 const bases = new Map<string, Promise<string>>();
 /** NeverSink's filter at this strictness and style (cached per page). */
@@ -12,7 +13,7 @@ export function loadBase(level: number, style: string): Promise<string> {
   const k = `${level}|${style}`;
   let p = bases.get(k);
   if (!p) {
-    p = fetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, { credentials: "same-origin" })
+    p = publicFetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Couldn't load NeverSink's filter"))));
     p.catch(() => bases.delete(k));
     bases.set(k, p);

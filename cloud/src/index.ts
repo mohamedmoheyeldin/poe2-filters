@@ -1,6 +1,7 @@
 import { handleApi } from "./routes/api";
 import { handleOAuth } from "./routes/oauth";
 import { runQueueBatch } from "./sync/job";
+import { queueMirror } from "./publicdata";
 import { runScheduled } from "./sync/scheduler";
 import { realDeps, type Deps, type Env, type QueueMessage } from "./types";
 import { betaCookie, betaOn, checkPass, gatePage, passForCode, passFromRequest } from "./util/beta";
@@ -62,7 +63,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     log("request_failed", { path, error: String(e) });
     res = apiError(500, "internal", "Something went wrong");
   }
-  const out = withSecurityHeaders(res, path.startsWith("/embed/"), !!env.TURNSTILE_SITE_KEY);
+  const out = withSecurityHeaders(res, path.startsWith("/embed/"), !!env.TURNSTILE_SITE_KEY, env.DATA_ORIGIN);
   // Not on a local dev server (wrangler dev), where files change without changing names.
   const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   const longCache = req.method === "GET" && out.status === 200 && !local ? staticCache(path) : null;
@@ -105,7 +106,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
 const REACT_ROUTES = /^\/(|index\.html|guide|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
-const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/linux", "/fonts/", "/app/assets/"];
+const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/mac", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
   "/", "/index.html", "/home.js",
   "/api/health", "/api/features", "/api/updates", "/footer-updates.js", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
@@ -218,9 +219,11 @@ export default {
   async scheduled(controller, env, _ctx) {
     const w = wire(env);
     await runScheduled(controller.cron, w.env, w.deps);
+    // Public data as files, so most visits never run the Worker (publicdata.ts).
+    await queueMirror(w.env).catch((e) => log("mirror_failed", { error: String(e) }));
   },
   async queue(batch, env, _ctx) {
     const w = wire(env);
-    await runQueueBatch(batch, w.env, w.deps);
+    await runQueueBatch(batch, w.env, w.deps, handleFetch);
   },
 } satisfies ExportedHandler<Env, QueueMessage>;

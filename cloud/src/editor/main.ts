@@ -6,6 +6,7 @@ import { chooseGameFolder, consoleDialog, savedDialog } from "./gamefolder";
 import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
+import { installForgedSelects } from "../shared/forged-select";
 
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
@@ -24,6 +25,7 @@ import { renderRules } from "./views/rules";
 import { renderSettings } from "./views/settings";
 import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
 import { openTier, renderTiers } from "./views/tiers";
+import { publicFetch, siteJson } from "../shared/public-fetch";
 
 const LEFT: [string, string, string, string][] = [
   ["presets", "Presets", "presets", "p"],
@@ -395,9 +397,10 @@ function shell(): void {
 
 async function boot(): Promise<void> {
   try {
-    const features = await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false }));
+    // Written when the site is built, served without the Worker; the API if the file isn't there.
+    const features = (await siteJson())?.features ?? (await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false })));
     S.poeSync = features.poeSync;
-    const [catalog, me] = await Promise.all([api<Catalog>("/api/catalog"), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
+    const [catalog, me] = await Promise.all([publicFetch("/api/catalog").then((r) => (r.ok ? (r.json() as Promise<Catalog>) : api<Catalog>("/api/catalog"))), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
     S.catalog = catalog;
     S.me = me;
     if (!catalog.filters.length) throw new Error("NeverSink's filters are still loading on the server. Try again in a minute.");
@@ -435,4 +438,5 @@ async function boot(): Promise<void> {
   }
 }
 
+installForgedSelects(); // every <select> opens the site's own dark gold list
 boot();

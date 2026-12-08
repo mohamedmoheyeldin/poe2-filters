@@ -13,6 +13,7 @@ import { getPublisher, raterOf, turnstileOk } from "./publishers";
 import { addChange, changesSince, filterKey } from "./store";
 import { communityPart } from "./updates";
 import { cardFacets, facetWhere } from "./facets";
+import { featuredIds } from "./listed";
 
 /** Filter rows with their author's name and, for publishers, tag and avatar. */
 export const FILTER_SELECT = "f.*, u.account_name AS author, p.tag AS author_tag, p.avatar AS author_avatar, p.verified AS author_verified";
@@ -67,7 +68,8 @@ export function card(r: Row) {
 
 async function edgeCached(req: Request, deps: Deps, make: () => Promise<Response>): Promise<Response> {
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  if (!cache || req.method !== "GET") return make();
+  // The copy for the public data bucket (publicdata.ts) is always made fresh.
+  if (!cache || req.method !== "GET" || req.headers.has("x-mirror")) return make();
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await make();
@@ -119,7 +121,14 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     let sort = SORTS[sortKey] ?? SORTS.top;
     // The default order leads with the site's own filters, then players', then NeverSink's.
     // Among equals (new filters have no ratings yet), filters for every class come before class ones.
-    if (sortKey === "top" && !source) sort = `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
+    // With nothing picked at all, a short list of picks for new players leads (listed.ts featuredIds).
+    const plain = [...p.keys()].every((k) => k === "kind" || k === "sort" || k === "page");
+    if (sortKey === "top" && plain) {
+      sort = `COALESCE((SELECT CAST(j.key AS INTEGER) FROM json_each(?) j WHERE j.value = f.id), 9999), ` +
+        `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
+      args.push(JSON.stringify(featuredIds()));
+    }
+    else if (sortKey === "top" && !source) sort = `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
     else sort = `${sort}, f.name`;
     const page = Math.max(0, Math.min(100, Number(p.get("page")) || 0));
     const rows = await env.DB.prepare(
@@ -177,9 +186,19 @@ export async function filterVersions(url: URL, env: Env): Promise<Response> {
   }, 200, { "cache-control": "public, max-age=60" });
 }
 
-export async function filterText(env: Env, idOrSlug: string, version: string | null): Promise<Response> {
+/** The desktop app's User-Agent (src-tauri/src/site.rs ua()). */
+const APP_UA = /^poe2-filter-updater\//;
+
+export async function filterText(env: Env, idOrSlug: string, version: string | null, req?: Request, deps?: Deps): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "Filter not found");
+  // The desktop app installs and updates site filters through this route: count those as
+  // downloads (once per person per filter per day, like /download/filter). The website reads it
+  // for previews, so only the app counts.
+  if (req && deps && APP_UA.test(req.headers.get("user-agent") ?? "")) {
+    const count = countDownload(env, req, deps, null, String(r.id)).catch(() => {});
+    if (deps.waitUntil) deps.waitUntil(count); else await count;
+  }
   const v = version && /^\d+\.\d+\.\d+$/.test(version) ? version : String(r.version);
   const obj = await env.FILTERS.get(r.text_key ? String(r.text_key) : filterKey(String(r.id), v));
   if (!obj) return apiError(404, "not_found", "That version isn't stored");
@@ -192,15 +211,20 @@ async function who(env: Env, req: Request, auth: Auth | null, day: number): Prom
   return [...d.slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** One download, counted once per person per filter per day. */
+async function countDownload(env: Env, req: Request, deps: Deps, auth: Auth | null, filterId: string): Promise<void> {
+  const day = Math.floor(nowSec(deps) / 86400);
+  const res = await env.DB.prepare("INSERT OR IGNORE INTO download_days (filter_id, who, day) VALUES (?, ?, ?)").bind(filterId, await who(env, req, auth, day), day).run();
+  if (res.meta.changes) await env.DB.prepare("UPDATE filters SET downloads = downloads + 1 WHERE id = ?").bind(filterId).run();
+}
+
 /** /download/filter/<id>: the .filter file. Counts once per person per filter per day. */
 export async function downloadFilter(req: Request, env: Env, deps: Deps, idOrSlug: string, auth: Auth | null): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
   if (!r) return apiError(404, "not_found", "Filter not found");
   const obj = await env.FILTERS.get(r.text_key ? String(r.text_key) : filterKey(String(r.id), String(r.version)));
   if (!obj) return apiError(404, "not_found", "Filter file missing");
-  const day = Math.floor(nowSec(deps) / 86400);
-  const res = await env.DB.prepare("INSERT OR IGNORE INTO download_days (filter_id, who, day) VALUES (?, ?, ?)").bind(r.id, await who(env, req, auth, day), day).run();
-  if (res.meta.changes) await env.DB.prepare("UPDATE filters SET downloads = downloads + 1 WHERE id = ?").bind(r.id).run();
+  await countDownload(env, req, deps, auth, String(r.id));
   const name = String(r.name).replace(/[^\w .()-]/g, "_").trim() || "filter";
   return new Response(obj.body, {
     headers: { "content-type": "text/plain; charset=utf-8", "content-disposition": `attachment; filename="${name}.filter"`, "cache-control": "no-store" },

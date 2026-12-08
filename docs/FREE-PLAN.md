@@ -1,0 +1,70 @@
+# Staying on Cloudflare's free plan
+
+The Workers Free plan allows **100,000 Worker requests a day** (it resets at midnight UTC). Requests
+that Cloudflare answers from static files or from its cache, without running the Worker, are free
+and unlimited. So the site is built to run the Worker only when it has to.
+
+## What runs the Worker, and what doesn't
+
+| A visitor does this | Worker requests |
+|---|---|
+| Opens the home page, /filters, /guide, /desktop, /console, /charts, /about, the editor | 0 |
+| Loads scripts, styles, fonts, pictures | 0 |
+| Sees the top lists, the default filter list, item pictures, the loot preview | 0 (once the data address is connected, below) |
+| Searches or narrows the filter list | 1 per change |
+| Opens a filter or creator page | 1 for the page, 1 or 2 for its data |
+| Downloads a filter, or saves it to the game folder | 1 |
+| Publishes, rates, reports, shares an editor link | 1 each |
+| Desktop app checks its filters for updates | 1 per check, plus 1 per changed filter |
+
+Before this work a home page visit cost 30 to 40 Worker requests.
+
+## How
+
+1. **Plain files skip the Worker.** `run_worker_first` in `cloud/wrangler.jsonc` lists what is
+   served straight from the asset store with a `!`. Headers for those come from `cloud/public/_headers`.
+2. **Pre-built pages.** `cloud/src/prerender.ts` plans and `cloud/scripts/prerender.mjs` writes one
+   HTML file per page at build time, with the title, description and share cards the Worker would
+   have written. `cloud/public/_redirects` answers each address with its file. The same script writes
+   `/app/data/site.json` (features, update dates, app downloads). `node scripts/prerender.mjs --check`
+   runs in CI and fails when `wrangler.jsonc`, `_redirects` or `_headers` are out of step.
+3. **Public data as files.** A few API answers are the same for everyone: the top lists, the default
+   filter list, the item pictures, NeverSink's catalog and his base filters. After every scheduled run
+   the queue copies them into the public bucket `poe2fu-public` (`cloud/src/publicdata.ts`). Pages read
+   the file first (`cloud/src/shared/public-fetch.ts`) and ask the API only if that fails.
+   `cloud/src/shared/mirror.ts` says which API paths have a file.
+
+To add a page to the pre-built ones: give it an entry in `STATIC_PAGES` (`cloud/src/seo.ts`), add
+`"!/your-page"` to `run_worker_first`, run `node scripts/prerender.mjs` in `cloud/` and commit.
+
+## One-time setup of the data address
+
+The public bucket only holds what the site already shows everyone. Nothing private goes in it.
+
+1. **R2 > Create bucket** named `poe2fu-public` (it must exist before the Worker is deployed with
+   the `PUBLIC_DATA` binding).
+2. **R2 > poe2fu-public > Settings > Custom Domains > Add**: `data.poe2filters.com`.
+3. **Same page > CORS Policy > Add**:
+   ```json
+   [{ "AllowedOrigins": ["https://poe2filters.com"], "AllowedMethods": ["GET", "HEAD"], "MaxAgeSeconds": 86400 }]
+   ```
+4. **poe2filters.com > Caching > Cache Rules > Create rule**: when Hostname equals
+   `data.poe2filters.com`, "Eligible for cache", Edge TTL "Use cache-control header if present".
+   Without it Cloudflare doesn't cache `.json` files, and every read would count as an R2 read
+   (10 million a month are free).
+5. Set `"DATA_ORIGIN": "https://data.poe2filters.com"` in `cloud/wrangler.jsonc`, run
+   `node scripts/prerender.mjs` in `cloud/` (it adds the address to the pages' CSP), commit, deploy.
+
+Check: `curl -sI -H "Origin: https://poe2filters.com" https://data.poe2filters.com/v1/charts.json`
+shows `access-control-allow-origin` and, on the second try, `cf-cache-status: HIT`.
+
+Until step 5 the pages use the API exactly as before, so the order is safe.
+
+## If the limit is ever reached
+
+Requests that need the Worker get an error from Cloudflare until midnight UTC. Pre-built pages,
+files and the public data keep working, so visitors can still read the site, browse the default
+list and use the editor. The Workers Paid plan ($5 a month, 10 million requests included) removes
+the daily limit within minutes of switching, with no code change.
+
+Watch the count: Cloudflare dashboard > Workers & Pages > poe2-filter-updater-cloud > Metrics > Requests.

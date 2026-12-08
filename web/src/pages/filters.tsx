@@ -4,16 +4,17 @@
  * chips, a link to share the search and saved searches. Every choice lives in the URL.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link01, SearchLg, Star01, XClose } from "@untitledui/icons";
+import { Eye, Link01, SearchLg, Star01, XClose } from "@untitledui/icons";
 import { CLASSES, PURPOSES, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
 import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { PageHeader, Section, SiteShell } from "@/components/site-shell";
-import { ChipChoice, MinMax, Picker, SearchRow, SearchSection, type PickOption } from "@/components/poe2/search-panel";
+import { ChipChoice, Picker, SearchRow, SearchSection, type PickOption } from "@/components/poe2/search-panel";
 import { api, filterHref } from "@/lib/api";
 import { FiltersPreview, LOOK_OPTIONS, downloadInLook } from "@/components/poe2/filters-preview";
 import { FAMILIES, SOUND_PACKS, TEMPLATES } from "@filter/template";
+import { LaunchBanner } from "@/components/poe2/launch-banner";
 
 const SORTS = [
   { label: "Top rated & popular", value: "top" },
@@ -72,8 +73,6 @@ function chipLabel(k: string, v: string): string | null {
     case "pack": return `Sound pack: ${find(PACKS)}`;
     case "economy": return find(ECONOMY);
     case "priceRules": return "Has price rules";
-    case "minDownloads": return `${v}+ downloads`;
-    case "maxDownloads": return `Up to ${v} downloads`;
     case "minRating": return find(RATINGS);
     case "updatedWithin": return `Updated ${find(UPDATED).toLowerCase()}`;
     case "sort": return v === "top" ? null : `Sorted: ${SORTS.find((s) => s.value === v)?.label ?? v}`;
@@ -119,7 +118,14 @@ export default function Filters() {
   const skin = q.skin ?? "";
   const setSkin = (v: string) => update({ skin: v, page: q.page ?? "" });
   const previewRef = useRef<HTMLDivElement>(null);
-  const pick = (f: FilterCardData | null) => { setPicked(f); if (f) previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // The list comes first; the preview opens above it when a filter is previewed (or a look is picked).
+  const [previewOpen, setPreviewOpen] = useState(() => !!q.skin);
+  const scrollToPreview = useRef(false);
+  const pick = (f: FilterCardData | null) => { setPicked(f); if (f) { setPreviewOpen(true); scrollToPreview.current = true; } };
+  useEffect(() => {
+    if (previewOpen && scrollToPreview.current) { scrollToPreview.current = false; previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }, [previewOpen, picked]);
+  const closePreview = () => { setPicked(null); setPreviewOpen(false); if (q.skin) update({ skin: "", page: q.page ?? "" }); };
 
   const cls = q.class ?? "";
   const count = (...ks: string[]) => ks.filter((k) => q[k]).length;
@@ -159,12 +165,8 @@ export default function Filters() {
         actions={<Button size="lg" href="/editor">Make your own</Button>}
       >
         <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
+        <LaunchBanner />
       </PageHeader>
-      <Section title="Preview" lead="Your own filter from the editor, with your changes, or any filter from the list. Pick a look to see every filter in it, and download them in that look.">
-        <div ref={previewRef} className="scroll-mt-24">
-          <FiltersPreview picked={picked} onPick={pick} skin={skin} onSkin={setSkin} />
-        </div>
-      </Section>
       <Section title="Find a filter" lead="Type to search names, authors, build tags and items. Narrow it down by class, look, mood, sounds, prices and popularity. Results update as you go.">
         <div className="sp-panel" role="search">
           <div className="sp-top">
@@ -215,7 +217,7 @@ export default function Filters() {
               </SearchSection>
             </div>
             <div className="sp-col">
-              <SearchSection id="look" title="Look and mood" defaultOpen count={count("look", "mood")}>
+              <SearchSection id="look" title="Look and mood" count={count("look", "mood")}>
                 <SearchRow label="Mood" wide>
                   <ChipChoice label="Mood" value={q.mood ?? ""} options={MOODS} onChange={(v) => update({ mood: v })} />
                 </SearchRow>
@@ -224,9 +226,6 @@ export default function Filters() {
                 </SearchRow>
               </SearchSection>
               <SearchSection id="popular" title="Popularity" count={count("minDownloads", "maxDownloads", "minRating", "updatedWithin")}>
-                <SearchRow label="Downloads">
-                  <MinMax label="Downloads" min={q.minDownloads ?? ""} max={q.maxDownloads ?? ""} onChange={(a, b) => update({ minDownloads: a, maxDownloads: b })} />
-                </SearchRow>
                 <SearchRow label="Rating">
                   <Picker label="Rating" value={q.minRating ?? ""} onChange={(v) => update({ minRating: v })} options={RATINGS} />
                 </SearchRow>
@@ -251,7 +250,18 @@ export default function Filters() {
         </div>
       </Section>
 
-      <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"} lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length}${state.more ? "+" : ""} found` : ""}.` : "Loading the list…"}>
+      {previewOpen && (
+        <Section title="Preview" lead="Your own filter from the editor, with your changes, or any filter from the list. Pick a look to see every filter in it, and download them in that look."
+          actions={<Button size="sm" color="secondary" iconLeading={XClose} onClick={closePreview}>Close the preview</Button>}>
+          <div ref={previewRef} className="scroll-mt-24">
+            <FiltersPreview picked={picked} onPick={pick} skin={skin} onSkin={setSkin} />
+          </div>
+        </Section>
+      )}
+
+      <Section last title={(q.kind ?? "filter") === "skin" ? "Skins" : "Filters"}
+        lead={state.status === "ready" ? `Page ${page + 1}${state.items.length ? `, ${state.items.length}${state.more ? "+" : ""} found` : ""}. Press Preview on any filter to see its loot as in game.` : "Loading the list…"}
+        actions={!previewOpen && <Button size="sm" color="secondary" iconLeading={Eye} onClick={() => setPreviewOpen(true)}>Preview your own filter</Button>}>
         {chips.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5" aria-label="Your choices">
             {chips.map(([k, l]) => (

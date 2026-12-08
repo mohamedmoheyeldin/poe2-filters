@@ -177,7 +177,7 @@ Add each new version at the top of `cloud/src/shared/app-releases.ts` (shown on 
 and to `RELEASE_NAMES` in `ui/app.js`.
 
 The website deploys to poe2filters.com on every push to `main` that touches `cloud/` (after the tests pass).
-Work happens on `website-v2` and reaches `main` through a pull request; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
+The repository has two branches: `main` is what runs on poe2filters.com, and all new work goes to `dev` first (from `feature/<short-name>` branches), then reaches `main` through a pull request; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Contributing
 

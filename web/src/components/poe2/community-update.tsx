@@ -18,6 +18,7 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { api, ApiError } from "@/lib/api";
 import { savedPublisher, type SavedPublisher } from "@/lib/publisher";
 import { previewFromText } from "@/lib/preview";
+import { publicFetch } from "@/lib/site-info";
 
 interface Target {
   id: string;
@@ -55,7 +56,7 @@ export function CommunityUpdate({ draft, storageKey }: { draft: { name: string; 
   useEffect(() => {
     // Ask with the key, so the page knows whether this player may publish directly or suggests.
     api<Target>(`/api/filters/${encodeURIComponent(draft.updateOf.id)}`).then(setT).catch(() => setT(null));
-    fetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`, { credentials: "same-origin" })
+    publicFetch(`/api/editor/base?level=${draft.recipe.base.level}&style=${encodeURIComponent(draft.recipe.base.style)}`)
       .then((r) => (r.ok ? r.text() : null)).then(setBase).catch(() => setBase(null));
   }, [pub?.key]);
 

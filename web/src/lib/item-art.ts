@@ -4,12 +4,13 @@
  * .filter can't carry images, so nothing in the game changes. Item art © Grinding Gear Games.
  */
 import { useEffect, useState } from "react";
+import { publicFetch } from "@/lib/site-info";
 
 type Art = { host: string; items: Record<string, string> };
 let art: Promise<Art | null> | null = null;
 let ready: Art | null = null;
 export const loadArt = () =>
-  (art ??= fetch("/api/icons", { credentials: "same-origin" })
+  (art ??= publicFetch("/api/icons")
     .then((r) => (r.ok ? r.json() : null))
     .then((j: Art | null) => (ready = j && j.host === "https://web.poecdn.com" && j.items ? j : null))
     .catch(() => null));

@@ -72,6 +72,9 @@ These come from Grinding Gear Games' developer rules and the project spec (`docs
 
 ## Pull requests
 
+- Branch from `dev` with a name like `feature/<short-name>` (for example `feature/editor-undo`),
+  and open the pull request against `dev`. `main` is what runs on poe2filters.com;
+  the maintainer promotes `dev` to `main` for each release.
 - One topic per pull request; small is better.
 - Add or update tests for what you change. `npm test` (cloud) and `cargo test` (app) must pass;
   CI runs them on every pull request.

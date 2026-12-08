@@ -2,6 +2,8 @@
 export interface Env {
   DB: D1Database;
   FILTERS: R2Bucket;
+  /** Public, read-only copies of a few API answers, served on DATA_ORIGIN without the Worker (publicdata.ts). */
+  PUBLIC_DATA?: R2Bucket;
   SYNC_QUEUE: Queue<QueueMessage>;
   ASSETS: Fetcher;
   /** This Worker version: its deploy time is the website's "last updated" (wrangler version_metadata). */
@@ -13,6 +15,8 @@ export interface Env {
   APP_NAME: string;
   APP_VERSION: string;
   PUBLIC_ORIGIN: string;
+  /** The public data bucket's address (e.g. https://data.poe2filters.com); empty until it's connected. */
+  DATA_ORIGIN?: string;
   GGG_CLIENT_ID: string;
   GGG_CONTACT: string;
   NEVERSINK_REPO: string;
@@ -58,6 +62,15 @@ export interface Env {
    * Parked until GGG approves API access: off closes /oauth and /demo and hides every way in.
    */
   FEATURE_POE_SYNC?: string;
+  /**
+   * Free-plan usage alerts (src/ops/usage.ts, docs/USAGE-ALERTS.md). All four set = on.
+   * ALERT_EMAIL: send_email binding. The rest are secrets: the Cloudflare account ID, an API token
+   * with Account Analytics: Read, and the verified Email Routing address the alerts go to.
+   */
+  ALERT_EMAIL?: SendEmail;
+  CF_ACCOUNT_ID?: string;
+  CF_ANALYTICS_TOKEN?: string;
+  ALERT_EMAIL_TO?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */
@@ -100,7 +113,11 @@ export interface RebaseMessage {
   step?: "build" | "finish";
 }
 
-export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage;
+export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage | MirrorMessage;
+
+/** Copy public API answers into the public data bucket (publicdata.ts). */
+export interface MirrorMessage { kind: "mirror"; part: "api" | "bases" }
+export const isMirror = (m: QueueMessage): m is MirrorMessage => (m as MirrorMessage).kind === "mirror";
 
 export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
   (m as ReleasePartMessage).kind === "release_part";
