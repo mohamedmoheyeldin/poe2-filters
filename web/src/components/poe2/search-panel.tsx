@@ -1,6 +1,7 @@
 /**
  * Search panel pieces for /filters: compact grouped rows (a label cell next to its control),
- * collapsible sections, a searchable dropdown and min/max fields. Laid out like a trade search
+ * collapsible sections, a searchable dropdown and min/max fields. The dropdown's open list uses the
+ * same panel, headings, check mark and rows as every <select> on the site (cloud/public/forged-select.css). Laid out like a trade search
  * panel, drawn in the site's Forged tokens (search-panel CSS in poe2-theme.css).
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -45,7 +46,13 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const list = useId();
-  const all: PickOption[] = useMemo(() => [{ value: "", label: placeholder }, ...options], [options, placeholder]);
+  // Options of one group sit together under one heading, groups in the order they first appear.
+  const all: PickOption[] = useMemo(() => {
+    const order = new Map<string, number>();
+    for (const o of options) if (!order.has(o.group ?? "")) order.set(o.group ?? "", order.size);
+    const sorted = options.map((o, i) => ({ o, i })).sort((a, b) => order.get(a.o.group ?? "")! - order.get(b.o.group ?? "")! || a.i - b.i).map((x) => x.o);
+    return [{ value: "", label: placeholder }, ...sorted];
+  }, [options, placeholder]);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? all.filter((o) => o.value === "" || `${o.label} ${o.group ?? ""} ${o.hint ?? ""}`.toLowerCase().includes(s)) : all;
@@ -67,7 +74,7 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
         <span className="sp-caret" aria-hidden />
       </button>
       {open && (
-        <div className="sp-pop" role="dialog" aria-label={label}>
+        <div className="sp-pop p2-dropdown-panel" role="dialog" aria-label={label}>
           <input autoFocus className="sp-find" placeholder={`Search ${label.toLowerCase()}…`} value={q} aria-controls={list}
             aria-activedescendant={shown[active] ? `${list}-${active}` : undefined}
             onChange={(e) => { setQ(e.target.value); setActive(0); }}
@@ -80,11 +87,12 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
           <ul id={list} role="listbox" aria-label={label} className="sp-list">
             {shown.map((o, i) => (
               <li key={o.value || "any"} role="presentation">
-                {o.group && o.group !== shown[i - 1]?.group && <span className="sp-group">{o.group}</span>}
-                <div id={`${list}-${i}`} role="option" aria-selected={o.value === value} className={cx("sp-opt", i === active && "sp-opt-active", o.value === value && "sp-opt-on")}
+                {o.group && o.group !== shown[i - 1]?.group && <span className={cx("p2-dropdown-heading block", i > 0 && "is-split")}>{o.group}</span>}
+                <div id={`${list}-${i}`} role="option" aria-selected={o.value === value} className={cx("p2-dropdown-option", i === active && "is-active")}
                   onMouseEnter={() => setActive(i)} onClick={() => choose(o)}>
+                  <span className="p2-dropdown-check" aria-hidden />
                   {o.swatch && <Swatch colors={o.swatch} />}
-                  <span className="truncate">{o.label}</span>
+                  <span className="p2-dropdown-label">{o.label}</span>
                   {o.hint && <span className="sp-hint">{o.hint}</span>}
                 </div>
               </li>

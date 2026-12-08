@@ -856,16 +856,17 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 .ed .menu { position: relative; }
 .ed .menu-btn .ico:last-child { margin-left: calc(var(--p2-space-1) * -1); opacity: .7; }
 .ed .menu-btn[aria-expanded="true"] { border-color: var(--p2-brand); color: var(--p2-text); }
-.ed .menu-list { position: absolute; left: 0; z-index: 45; display: flex; flex-direction: column; gap: 2px; min-width: 320px; padding: var(--p2-space-2);
-  background: var(--p2-surface); border: var(--p2-border) solid var(--p2-line-strong); border-radius: var(--p2-radius-panel); box-shadow: var(--p2-shadow-pop); }
+/* Same panel as every dropdown list on the site (.p2-dropdown in forged-select.css). */
+.ed .menu-list { position: absolute; left: 0; z-index: 45; display: flex; flex-direction: column; gap: 2px; min-width: 320px; padding: var(--p2-space-1);
+  background: var(--p2-plate); border: var(--p2-border) solid var(--p2-panel-line); border-radius: var(--p2-radius-control); box-shadow: var(--p2-shadow-plate), var(--p2-shadow-pop); }
 .ed .menu-list[hidden] { display: none; }
 .ed .menu-list.up { bottom: calc(100% + var(--p2-space-2)); top: auto; }
 .ed .menu-list.down { top: calc(100% + var(--p2-space-2)); bottom: auto; }
 .ed .ed-right .menu-list.down { left: auto; right: 0; }
 .ed .fcard-acts .menu:first-child .menu-list.down { left: 0; right: auto; }
 .ed .menu-list .menu-item { display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--p2-space-3); width: 100%; min-height: 0; padding: var(--p2-space-2) var(--p2-space-3);
-  text-align: left; background: none; border: 0; border-radius: var(--p2-radius-control); box-shadow: none; color: var(--p2-text-2); }
-.ed .menu-list .menu-item:hover, .ed .menu-list .menu-item:focus-visible { background: var(--p2-raised); color: var(--p2-text); }
+  text-align: left; background: none; border: 0; border-radius: calc(var(--p2-radius-control) - 2px); box-shadow: none; color: var(--p2-text-2); }
+.ed .menu-list .menu-item:hover, .ed .menu-list .menu-item:focus-visible { background: var(--p2-raised); color: var(--p2-text); box-shadow: inset 2px 0 0 var(--p2-brand); outline: none; }
 .ed .menu-item .ico { margin-top: 3px; color: var(--p2-brand-text); flex: none; }
 .ed .menu-text { display: flex; flex-direction: column; gap: 2px; }
 .ed .menu-text b { font: var(--p2-fw-button) var(--p2-fs-ui)/var(--p2-lh-ui) var(--p2-font-body); color: var(--p2-text); }
