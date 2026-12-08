@@ -138,7 +138,12 @@ async function filterMeta(env: Env, idOrSlug: string): Promise<PageMeta | null> 
      FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
      WHERE (f.id = ?1 OR f.slug = ?1) AND f.status NOT IN ('removed', 'hidden') ORDER BY f.score DESC LIMIT 1`,
   ).bind(idOrSlug).first<Row>().catch(() => null);
-  if (!r) return null;
+  return r ? filterMetaFrom(env, r) : null;
+}
+
+/** A filter page's title, description and cards from its row (also used at build time for the
+ *  site's own filters, whose pages are pre-built: src/prerender.ts). */
+export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMeta {
   const name = String(r.name);
   const author = r.source === "neversink" ? "NeverSink" : r.source === "poe2filters" ? SITE_NAME : String(r.author ?? "a player");
   const kind = r.kind === "module" ? "loot filter module" : "loot filter";

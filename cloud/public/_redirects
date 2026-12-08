@@ -15,3 +15,5 @@
 /design /app/pages/design 200
 /design-system /app/pages/design-system 200
 /embed/preview /app/pages/embed-preview 200
+# The site's own filters (ids flt_p2f...): one file each. Other filter pages never get here: the Worker answers them.
+/f/:id /app/pages/f/:id 200

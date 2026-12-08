@@ -12,6 +12,8 @@ import { pathToFileURL } from "node:url";
 const check = process.argv.includes("--check");
 const out = join(tmpdir(), `p2f-prerender-${process.pid}.mjs`);
 await build({ entryPoints: ["src/prerender.ts"], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "warning" });
+// Pages are made as if PoE2 1.0 were out, so the new classes' filter pages exist ahead of launch (shared/lists.ts).
+globalThis.P2F_FORCE_1_0 = true;
 const plan = await import(pathToFileURL(out).href);
 rmSync(out, { force: true });
 
@@ -38,9 +40,11 @@ if (!existsSync(shells.app)) {
   console.warn("public/app/index.html is missing: pages not pre-built");
   process.exit(0);
 }
-mkdirSync("public/app/pages", { recursive: true });
+rmSync("public/app/pages", { recursive: true, force: true });
+mkdirSync("public/app/pages/f", { recursive: true });
 mkdirSync("public/app/data", { recursive: true });
-for (const page of plan.prebuiltPages()) {
+const pages = [...plan.prebuiltPages(), ...plan.filterPages()];
+for (const page of pages) {
   writeFileSync(`public/app/pages/${page.name}.html`, plan.renderPage(readFileSync(shells[page.shell], "utf8"), page, vars));
 }
 
@@ -65,4 +69,4 @@ if (!process.env.PRERENDER_OFFLINE) {
   }
 }
 writeFileSync("public/app/data/site.json", JSON.stringify(plan.siteInfo(vars, new Date().toISOString(), release, repo)));
-console.log(`Pre-built ${plan.prebuiltPages().length} pages.`);
+console.log(`Pre-built ${pages.length} pages (${plan.filterPages().length} of them filter pages).`);

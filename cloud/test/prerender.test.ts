@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { headersFile, prebuiltPages, redirectsFile, renderPage, siteInfo, workerFirst } from "../src/prerender";
+import { starters } from "../src/community/listed";
+import { filterPages, headersFile, prebuiltPages, redirectsFile, renderPage, siteInfo, workerFirst } from "../src/prerender";
 import { withPageMeta } from "../src/seo";
 import { withSecurityHeaders } from "../src/util/http";
 
@@ -39,6 +40,22 @@ describe("pre-built pages", () => {
     expect(redirects).toContain("\n/desktop/whats-new /app/pages/desktop-whats-new 200\n");
     for (const p of prebuiltPages()) expect(workerFirst()).toContain(`!${p.route}`);
     expect(workerFirst()).toContain("!/app/data/*");
+  });
+
+  it("pre-builds a page for each of the site's own filters, and only those", () => {
+    const pages = filterPages();
+    expect(pages.length).toBe(starters().length);
+    expect(pages.every((p) => /^\/f\/flt_p2f[a-z0-9]+$/.test(p.route))).toBe(true);
+    const ember = pages.find((p) => p.route === "/f/flt_p2femberstrict")!;
+    const html = renderPage(SHELL, ember, vars);
+    expect(html).toContain("<title>Emberforge Strict by PoE2 Filters - PoE2 loot filter - PoE2 Filters</title>");
+    expect(html).toContain('<link rel="canonical" href="https://poe2filters.com/f/flt_p2femberstrict">');
+    expect(html).toContain('<meta property="og:type" content="article">');
+    expect(html).toContain('<meta name="description" content="Warm charcoal');
+    // One rewrite rule and one Worker exception cover them; NeverSink's and players' filters still reach the Worker.
+    expect(redirectsFile()).toContain("\n/f/:id /app/pages/f/:id 200\n");
+    expect(workerFirst()).toContain("!/f/flt_p2f*");
+    expect(headersFile(vars)).toMatch(/\n\/f\/\*\n  Content-Security-Policy: /);
   });
 
   it("gives pre-built pages the Worker's security headers", () => {
