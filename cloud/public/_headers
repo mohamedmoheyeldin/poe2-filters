@@ -25,81 +25,81 @@
 
 # Pre-built pages: the page-only security headers.
 /
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /filters
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /editor
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /guide
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /desktop
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /desktop/whats-new
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /console
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /charts
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /about
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /contact
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /privacy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /terms
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /design
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /design-system
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /embed/preview
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
 /f/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self'; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin

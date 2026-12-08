@@ -51,7 +51,7 @@ jobs:
         working-directory: cloud
         run: npx vitest run
       - name: Keep the built site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: website-${{ github.ref_name }}-${{ github.sha }}
           path: cloud/public
