@@ -19,17 +19,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Optional parts of the site, set on the server. poeSync: pathofexile.com sign-in (parked until GGG approves). */
-/** turnstileSiteKey: Cloudflare Turnstile robot check (null when it isn't set up). */
-export interface Features { poeSync: boolean; turnstileSiteKey: string | null }
-let featuresPromise: Promise<Features> | null = null;
-export function getFeatures(): Promise<Features> {
-  const none: Features = { poeSync: false, turnstileSiteKey: null };
-  featuresPromise ??= fetch("/api/features", { credentials: "same-origin" })
-    .then((r) => (r.ok ? (r.json() as Promise<Features>) : none))
-    .catch(() => none);
-  return featuresPromise;
-}
+export { getFeatures, type Features } from "./site-info";
+import { getFeatures } from "./site-info";
 
 let mePromise: Promise<Me | null> | null = null;
 /** The signed-in account, or null (always null while pathofexile.com sign-in is parked). */

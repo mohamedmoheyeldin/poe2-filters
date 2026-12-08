@@ -396,7 +396,9 @@ function shell(): void {
 
 async function boot(): Promise<void> {
   try {
-    const features = await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false }));
+    // Written when the site is built, served without the Worker; the API if the file isn't there.
+    const built = await fetch("/app/data/site.json").then((r) => (r.ok ? (r.json() as Promise<{ features?: { poeSync: boolean } }>) : null)).catch(() => null);
+    const features = built?.features ?? (await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false })));
     S.poeSync = features.poeSync;
     const [catalog, me] = await Promise.all([api<Catalog>("/api/catalog"), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
     S.catalog = catalog;

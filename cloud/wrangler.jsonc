@@ -10,16 +10,18 @@
   // Bundles the browser filter editor (src/editor -> public/editor.js) before dev and deploy.
   "build": { "command": "node scripts/build-editor.mjs", "watch_dir": "src" },
 
-  // The Worker runs first for every request so every page gets the security headers
-  // (CSP, HSTS). Pages are then served from ./public through the ASSETS binding.
+  // Security headers (CSP, HSTS) are on every response: from the Worker for what it answers, and
+  // from public/_headers for what's served without it.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // The Worker runs for pages and the API (page titles, share cards, security headers). Plain files
-    // (the React build's hashed scripts, fonts, pictures, the editor's script and styles) are served
-    // straight from the asset store: free and not counted against the daily Workers request limit.
-    // Their headers come from public/_headers.
+    // What's listed with "!" is served straight from the asset store, without running the Worker:
+    // free, and not counted against the Workers Free plan's 100,000 requests a day. That's the plain
+    // files (scripts, styles, fonts, pictures) and the pre-built pages (src/prerender.ts; public/_redirects
+    // maps each address to its file). Their headers come from public/_headers. The Worker runs for
+    // everything else: the API, downloads, filter and creator pages, publishing, unknown addresses.
+    // "node scripts/prerender.mjs --check" (CI) fails if a pre-built page is missing from this list.
     "run_worker_first": [
       "/*",
       "!/app/assets/*",
@@ -33,7 +35,23 @@
       "!/forged-select.css",
       "!/home.js",
       "!/footer-updates.js",
-      "!/dashboard.js"
+      "!/dashboard.js",
+      "!/app/data/*",
+      "!/",
+      "!/filters",
+      "!/editor",
+      "!/guide",
+      "!/desktop",
+      "!/desktop/whats-new",
+      "!/console",
+      "!/charts",
+      "!/about",
+      "!/contact",
+      "!/privacy",
+      "!/terms",
+      "!/design",
+      "!/design-system",
+      "!/embed/preview"
     ]
   },
   // poe2filters.com is the public address. www is attached too and redirects to it

@@ -5,7 +5,9 @@
   if (!box) return;
   const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.textContent = text; return a; };
-  fetch("/api/updates").then((r) => (r.ok ? r.json() : null)).then((u) => {
+  // From the file written when the site is built (no Worker request); the API if it isn't there.
+  const get = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  get("/app/data/site.json").then((s) => (s && s.updates && s.updates.app ? s.updates : get("/api/updates"))).then((u) => {
     if (!u) return;
     const parts = [];
     if (u.site) parts.push(link("https://github.com/mohamedmoheyeldin/poe2-filters/commits/", `Website updated ${day(u.site.updatedAt)}`));

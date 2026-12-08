@@ -17,6 +17,7 @@ import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
+import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
 
 
 type RGB = [number, number, number, number];
@@ -89,18 +90,13 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
-interface DownloadInfo {
-  version: string;
-  files: Record<string, { name: string; size: number }>;
-}
-
 export default function Home() {
   const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
   // undefined while loading, null when the download server can't be reached.
   const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
   useEffect(() => {
     api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
-    api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null));
+    void getDownloadInfo().then(setDl);
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
   // the site's own looks (or NeverSink's). Switches: strictness, look, and the game stage.

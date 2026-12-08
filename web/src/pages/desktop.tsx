@@ -8,9 +8,8 @@ import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Globe01, Refr
 import { Button } from "@/components/base/buttons/button";
 import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
-import { api } from "@/lib/api";
+import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
 
-interface DownloadInfo { version: string; files: Record<string, { name: string; size: number }> }
 
 const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest";
 const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
@@ -34,7 +33,7 @@ const STEPS = [
 export default function Desktop() {
   // undefined while loading, null when the download server can't be reached.
   const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
-  useEffect(() => { api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null)); }, []);
+  useEffect(() => { void getDownloadInfo().then(setDl); }, []);
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const isLinux = /Linux/.test(ua) && !/Android/.test(ua);
   const isMac = /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua);

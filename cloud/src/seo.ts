@@ -104,8 +104,9 @@ const normal = (path: string) => {
 
 type Row = Record<string, string | number | null>;
 
-/** The title, description and cards for a page. Null for paths that aren't pages. */
-export async function pageMeta(env: Env, path: string): Promise<PageMeta | null> {
+/** The title, description and cards for a page that doesn't need the database (also used at
+ *  build time for the pre-built pages: src/prerender.ts). Null for every other path. */
+export function staticPageMeta(path: string, env: Pick<Env, "PUBLIC_ORIGIN">): PageMeta | null {
   const p = normal(path);
   const fixed = STATIC_PAGES[p];
   if (fixed) {
@@ -115,6 +116,14 @@ export async function pageMeta(env: Env, path: string): Promise<PageMeta | null>
     return meta;
   }
   if (PRIVATE.test(p)) return { title: PRIVATE_TITLES[p] ?? SITE_NAME, description: DEFAULT_DESC, canonical: p, noindex: true };
+  return null;
+}
+
+/** The title, description and cards for a page. Null for paths that aren't pages. */
+export async function pageMeta(env: Env, path: string): Promise<PageMeta | null> {
+  const p = normal(path);
+  const fixed = staticPageMeta(p, env);
+  if (fixed) return fixed;
   const f = /^\/f\/([^/]+)$/.exec(p);
   if (f) return filterMeta(env, decodeURIComponent(f[1]));
   const pub = /^\/p\/(pub_[a-z0-9]{10})$/.exec(p);
@@ -173,10 +182,10 @@ async function publisherMeta(env: Env, id: string): Promise<PageMeta | null> {
 }
 
 const iso = (s: unknown) => (Number(s) ? new Date(Number(s) * 1000).toISOString() : undefined);
-const origin = (env: Env, fallback?: string) => (env.PUBLIC_ORIGIN || fallback || "https://poe2filters.com").replace(/\/$/, "");
-const abs = (env: Env, path: string, fallback?: string) => origin(env, fallback) + path;
+const origin = (env: Pick<Env, "PUBLIC_ORIGIN">, fallback?: string) => (env.PUBLIC_ORIGIN || fallback || "https://poe2filters.com").replace(/\/$/, "");
+const abs = (env: Pick<Env, "PUBLIC_ORIGIN">, path: string, fallback?: string) => origin(env, fallback) + path;
 
-function siteLd(env: Env) {
+function siteLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -200,7 +209,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 const ldJson = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
 
 /** The tags to add to <head>. */
-export function headTags(env: Env, meta: PageMeta, reqOrigin?: string): string {
+export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOrigin?: string): string {
   const url = abs(env, meta.canonical, reqOrigin);
   const image = abs(env, SHARE_IMAGE, reqOrigin);
   const tags = [

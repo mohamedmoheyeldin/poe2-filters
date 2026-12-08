@@ -1,6 +1,7 @@
 // Builds the browser code before `wrangler dev` / `wrangler deploy` ("build" in wrangler.jsonc):
 //   - src/editor -> public/editor.js (esbuild)
 //   - ../web (React + Untitled UI) -> public/app/ (Vite), when its packages are installed
+//   - the pre-built pages (scripts/prerender.mjs): plain HTML served without the Worker
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -21,3 +22,5 @@ if (existsSync("../web/node_modules/.bin") && !process.env.SKIP_WEB_BUILD) {
 } else {
   console.warn("web/ not installed (npm ci in web/): React pages not rebuilt");
 }
+
+execSync("node scripts/prerender.mjs", { stdio: "inherit" });

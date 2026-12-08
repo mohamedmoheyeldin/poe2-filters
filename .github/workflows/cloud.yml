@@ -68,6 +68,9 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npx tsc --noEmit
+      # Pre-built pages: wrangler.jsonc, public/_redirects and public/_headers match src/prerender.ts.
+      - name: Pre-built page settings are up to date
+        run: node scripts/prerender.mjs --check
       # The website tests read the built React pages (/privacy, /terms, /contact) from public/app.
       - name: Build the website pages
         working-directory: web
@@ -127,6 +130,10 @@ jobs:
       - name: Apply D1 migrations
         if: steps.creds.outputs.ok == 'true'
         run: npx wrangler d1 migrations apply DB --remote
+      # wrangler's build step also pre-builds the pages (scripts/prerender.mjs), which asks GitHub
+      # for the newest app release: the token keeps that from being rate limited on shared runners.
       - name: Deploy
         if: steps.creds.outputs.ok == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npx wrangler deploy
