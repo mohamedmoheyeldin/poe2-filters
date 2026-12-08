@@ -2,6 +2,7 @@ import { importDueSources, sourcePaused } from "../admin/sources";
 /**
  * Cron work (spec §6.1, §6.3):
  *   every 30 min -> check NeverSink for a release; if one is stored, queue the users it affects
+ *   hourly       -> free-plan usage alerts (ops/usage.ts)
  *   daily        -> expiry states, purges, R2 pruning, one retry for failed selections
  * No GGG call is made here; GGG is only called from queued sync jobs.
  */
@@ -16,12 +17,14 @@ import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
 import { refreshIcons } from "../art/icons";
 import { checkUnbuilt } from "../community/unbuilt";
+import { USAGE_CRON, checkUsage } from "../ops/usage";
 
 export const DAILY_CRON = "17 4 * * *";
 const DAY = 24 * 3600;
 
 export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<void> {
-  if (cron === DAILY_CRON) await dailyMaintenance(env, deps);
+  if (cron === USAGE_CRON) await checkUsage(env, deps).catch((e) => log("usage_failed", { error: String(e) }));
+  else if (cron === DAILY_CRON) await dailyMaintenance(env, deps);
   else await releaseCheck(env, deps);
 }
 

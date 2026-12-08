@@ -58,6 +58,15 @@ export interface Env {
    * Parked until GGG approves API access: off closes /oauth and /demo and hides every way in.
    */
   FEATURE_POE_SYNC?: string;
+  /**
+   * Free-plan usage alerts (src/ops/usage.ts, docs/USAGE-ALERTS.md). All four set = on.
+   * ALERT_EMAIL: send_email binding. The rest are secrets: the Cloudflare account ID, an API token
+   * with Account Analytics: Read, and the verified Email Routing address the alerts go to.
+   */
+  ALERT_EMAIL?: SendEmail;
+  CF_ACCOUNT_ID?: string;
+  CF_ANALYTICS_TOKEN?: string;
+  ALERT_EMAIL_TO?: string;
 }
 
 /** Things that differ between production and tests: network, clock, waiting. */
