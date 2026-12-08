@@ -50,14 +50,14 @@ const PLATFORMS: { id: Platform; label: string; title: string; lead: string; ste
     id: "mac",
     label: "Mac",
     title: "Install it on a Mac",
-    lead: "The desktop app isn't on Mac yet, so you copy the file in yourself. It takes a minute, and once is enough until you want an update.",
+    lead: "The desktop app does this for you and keeps the filter updated. Or copy the file in yourself: it takes a minute.",
     steps: [
       { title: "1. Get a filter", text: <>Pick one on <a className="underline" href="/filters">Filters</a> or make your own in the <a className="underline" href="/editor">editor</a>, and press {b("Download")}. The file lands in your Downloads folder.</> },
       { title: "2. Find the game's filter folder", text: <>It's usually {code("~/Documents/My Games/Path of Exile 2")} or {code("~/Library/Application Support/Path of Exile 2")}. In Finder press {b("Cmd+Shift+G")} and paste one of them.</> },
       { title: "3. Move it in and pick it", text: <>Drag the {b(".filter")} file into that folder. {PICK_IN_GAME}</> },
     ],
     help: <>Playing through CrossOver or another Windows layer? The folder is inside the bottle, under {code("drive_c/users/<you>/Documents/My Games/Path of Exile 2")}. Still not sure? Open Terminal and run {code("find ~ -name poe2_production_Config.ini 2>/dev/null")}: the filter goes in the folder it prints. In Chrome or Edge you can also use {b("Save to game folder")}; press {b("Cmd+Shift+.")} in the folder picker to see the hidden Library folder.</>,
-    actions: [{ href: "/console", label: "Playing through GeForce Now? Use the console way" }],
+    actions: [{ href: "/desktop", label: "Get the desktop app for Mac" }, { href: "/console", label: "Playing through GeForce Now? Use the console way" }],
   },
   {
     id: "linux",

@@ -1,7 +1,7 @@
 # PoE2 Filters
 
 Free loot filters for **Path of Exile 2**, at [poe2filters.com](https://poe2filters.com) and in a small
-desktop app for Windows and Linux. Pick a filter, see how it looks in game before you use it, change any
+desktop app for Windows, macOS and Linux. Pick a filter, see how it looks in game before you use it, change any
 rule you like, and keep it up to date. No account, no ads, no paid features.
 
 > **Beta V1 is out:** the website is open to everyone, and the desktop app, **PoE2 Filter**
@@ -47,7 +47,7 @@ Run the website locally: see [CONTRIBUTING.md](CONTRIBUTING.md#run-it).
 
 ## Desktop app: PoE2 Filter
 
-A small app for **Windows and Linux** (macOS builds are paused) that installs loot filters into the game
+A small app for **Windows, macOS and Linux** that installs loot filters into the game
 folder and keeps them up to date. It looks like the website and has three pages: **Filters**, **Settings**
 and **About & updates**. What changed in each version: [/desktop/whats-new](https://poe2filters.com/desktop/whats-new).
 
@@ -84,6 +84,7 @@ Get it from [poe2filters.com/desktop](https://poe2filters.com/desktop) or the la
 | System | File |
 |---|---|
 | Windows | `PoE2-Filter_0.3.0_x64-setup.exe` (or `.msi`) |
+| macOS (Apple Silicon and Intel) | `PoE2-Filter_0.3.0_universal.dmg` |
 | Linux | `PoE2-Filter_0.3.0_amd64.AppImage`, `.deb` or `.rpm` |
 
 Coming from the first version (0.1.0, called "PoE2 Filter Updater")? Download Beta V1 once by hand: the
@@ -93,6 +94,7 @@ install by themselves.
 The builds are not code-signed yet:
 
 - **Windows** SmartScreen: *More info → Run anyway*.
+- **macOS**: the first time, open *System Settings → Privacy & Security* and click *Open Anyway*.
 - **Linux AppImage**: `chmod +x` the file first. It needs WebKitGTK 4.1, which is preinstalled on most desktops.
 
 ### Where the filters go
@@ -169,7 +171,7 @@ git tag -a v0.4.0 -m "PoE2 Filter 0.4.0" && git push origin v0.4.0
 gh release create v0.4.0 --verify-tag --title "PoE2 Filter 0.4.0" --notes "..."
 ```
 
-GitHub Actions tests and builds Windows and Linux (macOS is paused in the workflow), and attaches
+GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches
 the installers to the release. Installer files are named `PoE2-Filter_<version>_…` (no spaces).
 Add each new version at the top of `cloud/src/shared/app-releases.ts` (shown on /desktop/whats-new)
 and to `RELEASE_NAMES` in `ui/app.js`.

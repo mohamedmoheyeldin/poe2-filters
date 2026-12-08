@@ -18,6 +18,7 @@ const KINDS: Record<string, { suffix: RegExp; type: string }> = {
   "linux-appimage": { suffix: /_amd64\.AppImage$/, type: "application/octet-stream" },
   "linux-deb": { suffix: /_amd64\.deb$/, type: "application/vnd.debian.binary-package" },
   "linux-rpm": { suffix: /\.x86_64\.rpm$/, type: "application/x-rpm" },
+  mac: { suffix: /_universal\.dmg$/, type: "application/x-apple-diskimage" },
 };
 
 interface Asset {

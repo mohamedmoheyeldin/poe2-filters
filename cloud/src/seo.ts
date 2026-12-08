@@ -42,8 +42,8 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     priority: 0.8,
   },
   "/desktop": {
-    title: `Desktop app for Windows and Linux - ${SITE_NAME}`,
-    description: "A free app that installs NeverSink's PoE2 filters into your game folder and keeps them updated in the background.",
+    title: `Desktop app for Windows, Mac and Linux - ${SITE_NAME}`,
+    description: "A free app for Windows, Mac and Linux that installs PoE2 loot filters into your game folder and keeps them updated in the background.",
     priority: 0.8,
   },
   "/desktop/whats-new": {
