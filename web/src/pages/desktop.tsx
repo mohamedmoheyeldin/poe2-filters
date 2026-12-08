@@ -1,6 +1,6 @@
 /**
  * /desktop: the desktop app's product page. What it does, how it keeps filters and itself up to
- * date, what it needs, and the downloads (Windows and Linux; macOS builds are paused).
+ * date, what it needs, and the downloads (Windows, macOS and Linux).
  * The screenshots are the real app UI (design/app-screenshots.cjs renders them).
  */
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,7 +16,7 @@ const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/lat
 const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
 
 const FEATURES: { icon: typeof Download01; title: string; text: ReactNode }[] = [
-  { icon: FolderCheck, title: "Finds your game folder", text: "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), and every Steam library on Linux, Proton included. Or pick it yourself." },
+  { icon: FolderCheck, title: "Finds your game folder", text: "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), every Steam library on Linux, Proton included, and Documents or Application Support on a Mac. Or pick it yourself." },
   { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. It downloads only the filters that changed, so a check takes a second. The app updates itself too." },
   { icon: Edit05, title: "Never overwrites your edits", text: "Turn on Keep my edits and any filter file you changed by hand is left alone. It only ever removes files it put there itself." },
   { icon: Bell01, title: "Tells you what changed", text: "A notification when a background update lands, and NeverSink's own changelog inside the app." },
@@ -35,19 +35,22 @@ export default function Desktop() {
   // undefined while loading, null when the download server can't be reached.
   const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
   useEffect(() => { api<DownloadInfo>("/download/info").then(setDl).catch(() => setDl(null)); }, []);
-  const isLinux = typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-  const main = isLinux ? "linux-appimage" : "windows";
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const isLinux = /Linux/.test(ua) && !/Android/.test(ua);
+  const isMac = /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua);
+  const main = isLinux ? "linux-appimage" : isMac ? "mac" : "windows";
+  const system = isLinux ? "Linux" : isMac ? "Mac" : "Windows";
 
   return (
     <SiteShell active="/desktop">
       <PageHeader
         kicker="Free desktop app"
         title="Your loot filter, always up to date"
-        lead="A small app for Windows and Linux that puts NeverSink's filters, this site's filters and your own straight into your game folder, and keeps them and itself up to date in the background. Pick once, play forever."
+        lead="A small app for Windows, Mac and Linux that puts NeverSink's filters, this site's filters and your own straight into your game folder, and keeps them and itself up to date in the background. Pick once, play forever."
         actions={
           dl ? (
             <>
-              <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {isLinux ? "Linux" : "Windows"}</Button>
+              <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {system}</Button>
               <p className="w-full text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="/desktop/whats-new">What's new</a> · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
             </>
           ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
@@ -57,7 +60,7 @@ export default function Desktop() {
 
       <Section label="The app">
         <figure className="p2-plate overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filters app: its title band, then one Filters list with poe2filters.com filters and NeverSink's styles, each NeverSink one with its NEVERSINK tag." className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filter app: its title band, then one Filters list with poe2filters.com filters and NeverSink's styles, each NeverSink one with its NEVERSINK tag." className="block h-auto w-full" />
         </figure>
       </Section>
 
@@ -125,7 +128,7 @@ export default function Desktop() {
           <Panel title="Windows">
             <p className="text-md text-secondary">Windows 10 or 11, 64-bit. Updates itself.</p>
             <div className="mt-auto flex flex-wrap gap-2">
-              <DlButton dl={dl} kind="windows" label="Installer (.exe)" primary={!isLinux} />
+              <DlButton dl={dl} kind="windows" label="Installer (.exe)" primary={!isLinux && !isMac} />
               <DlButton dl={dl} kind="windows-msi" label=".msi" />
             </div>
           </Panel>
@@ -138,10 +141,13 @@ export default function Desktop() {
             </div>
           </Panel>
           <Panel title="macOS">
-            <p className="text-md text-secondary">Mac builds are paused for now. On a Mac, use the <a className="underline hover:text-primary" href="/editor">editor</a> and save the .filter file into your game folder.</p>
-            <p className="mt-auto text-sm text-tertiary">Playing on PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Here's how to get a filter onto your account</a>.</p>
+            <p className="text-md text-secondary">One app for Apple Silicon and Intel Macs. Updates itself. The first time you open it, go to System Settings › Privacy & Security and click Open Anyway.</p>
+            <div className="mt-auto flex flex-wrap gap-2">
+              <DlButton dl={dl} kind="mac" label="Disk image (.dmg)" primary={isMac} />
+            </div>
           </Panel>
         </div>
+        <p className="text-sm text-tertiary">Playing on PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Here's how to get a filter onto your account</a>.</p>
         {dl === null && <p className="text-md text-tertiary">The download server didn't answer. Every version is also on <a className="underline hover:text-secondary" href={RELEASES}>GitHub</a>.</p>}
       </Section>
 

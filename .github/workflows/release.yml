@@ -42,9 +42,8 @@ jobs:
         include:
           - platform: windows-latest
             args: ''
-          # macOS is paused for now. To turn it back on, remove the # from these two lines:
-          # - platform: macos-latest          # one app for Apple Silicon and Intel
-          #   args: '--target universal-apple-darwin'
+          - platform: macos-latest          # one app for Apple Silicon and Intel
+            args: '--target universal-apple-darwin'
           - platform: ubuntu-22.04          # .deb, .rpm and .AppImage
             args: ''
     runs-on: ${{ matrix.platform }}
@@ -78,11 +77,11 @@ jobs:
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: 'PoE2 Filters __VERSION__'
+          releaseName: 'PoE2 Filter __VERSION__'
           releaseBody: |
             Download the file for your system:
             - **Windows**: the `-setup.exe` (or `.msi`)
-            - **macOS**: the `.dmg` (Apple Silicon and Intel)
+            - **macOS**: the `.dmg` (Apple Silicon and Intel). The first time, open it from System Settings › Privacy & Security › Open Anyway.
             - **Linux**: the `.AppImage`, or `.deb` / `.rpm`
           releaseDraft: false
           generateReleaseNotes: true
