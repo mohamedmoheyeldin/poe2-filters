@@ -1,20 +1,49 @@
 name: App
 
-# Builds and tests the desktop app on every pull request and push to main that touches it.
+# Builds and tests the desktop app, only when the app changed: src-tauri/, ui/, the root
+# package files (the Tauri CLI) or this file. Website-only changes don't run it (see cloud.yml).
 # No secrets are used, so this is safe for pull requests from forks.
 on:
   push:
     branches: [main]
     paths: ['src-tauri/**', 'ui/**', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
-  # Every pull request runs the tests: they're a required check on main.
+  # Every pull request starts this workflow, because "App tests" is a required check on main.
+  # The "changes" job then skips the real tests when the pull request doesn't touch the app,
+  # and the "App tests" job reports a pass so the merge isn't blocked.
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  changes:
+    name: Did the app change?
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.check.outputs.app }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Pushes are already filtered by the paths above; "Run workflow" always tests.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh api "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          echo "$files"
+          if echo "$files" | grep -qE '^(src-tauri/|ui/|package\.json$|package-lock\.json$|\.github/workflows/app\.yml$)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No app files changed; skipping the app tests."
+          fi
+
   test:
     name: App tests (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -37,3 +66,16 @@ jobs:
       - name: Release build compiles
         working-directory: src-tauri
         run: cargo build --release
+
+  # The required check on main. Passes when the tests passed or were skipped (no app changes),
+  # fails when any of them failed or was canceled.
+  gate:
+    name: App tests
+    needs: [changes, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "changes: ${{ needs.changes.result }}, tests: ${{ needs.test.result }}"
+          if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
+          case "${{ needs.test.result }}" in success|skipped) ;; *) exit 1 ;; esac
