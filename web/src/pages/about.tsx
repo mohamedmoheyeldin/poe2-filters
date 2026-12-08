@@ -38,6 +38,17 @@ export default function About() {
           understand and always current, on every device. It isn't a company and it isn't a business. It's free, it will stay
           free, and it's open to anyone who wants to help.
         </p>
+        <p className="mx-auto max-w-3xl text-center text-md text-secondary">
+          Want to say hi in game? My Path of Exile account is{" "}
+          <a
+            className="font-medium text-brand-secondary underline hover:text-primary"
+            href="https://www.pathofexile.com/account/view-profile/GamzoTop-9492"
+            rel="noopener"
+          >
+            GamzoTop#9492
+          </a>
+          .
+        </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" href="/filters">Browse filters</Button>
           <Button size="lg" color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Contribute on GitHub</Button>
