@@ -348,7 +348,7 @@ fn percent_decode(s: &str) -> String {
 
 const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Connected</title>\
 <body style=\"background:#0a0908;color:#ddd3c1;font:18px Georgia,serif;text-align:center;padding-top:15vh\">\
-<h1 style=\"color:#f0d79a\">Connected</h1><p>You can close this tab and go back to PoE2 Filters.</p></body>";
+<h1 style=\"color:#f0d79a\">Connected</h1><p>You can close this tab and go back to PoE2 Filter.</p></body>";
 const FAIL_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Not connected</title>\
 <body style=\"background:#0a0908;color:#ddd3c1;font:18px Georgia,serif;text-align:center;padding-top:15vh\">\
 <h1 style=\"color:#d0574a\">Not connected</h1><p>Something didn't match. Go back to the app and try again.</p></body>";

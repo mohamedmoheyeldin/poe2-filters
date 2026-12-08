@@ -16,7 +16,10 @@ use tauri_plugin_updater::UpdaterExt;
 
 /// Name of the login entry (Windows Run value, macOS LaunchAgent, Linux .desktop).
 /// The Windows uninstaller removes the same name (see windows/hooks.nsh).
-const LOGIN_ENTRY: &str = "PoE2 Filter Updater";
+const LOGIN_ENTRY: &str = "PoE2 Filter";
+/// The login entry's name before Beta V1, when the app was called "PoE2 Filter Updater".
+#[cfg(not(target_os = "macos"))]
+const OLD_LOGIN_ENTRY: &str = "PoE2 Filter Updater";
 
 /// How often the background checker wakes up to see if an update is due.
 const WAKE_EVERY: Duration = Duration::from_secs(15 * 60);
@@ -77,6 +80,7 @@ fn main() {
                 });
                 return Ok(());
             }
+            migrate_login_entry(app.handle());
             // First start: save the defaults (nothing runs automatically until the
             // user clicks Install, which also sets up the chosen schedule).
             if !filters::data_dir().join("settings.json").exists() {
@@ -92,6 +96,27 @@ fn main() {
         .run(tauri::generate_context!())
         .expect("error while running the app");
 }
+
+/// Before Beta V1 the login entry was called "PoE2 Filter Updater". Remove that one and, if it
+/// was on, add it again under the new name, so updates at login keep working.
+#[cfg(not(target_os = "macos"))]
+fn migrate_login_entry(app: &tauri::AppHandle) {
+    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(old) = auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(OLD_LOGIN_ENTRY)
+        .set_app_path(&exe.to_string_lossy())
+        .build()
+    else {
+        return;
+    };
+    if old.is_enabled().unwrap_or(false) {
+        let _ = old.disable();
+        let _ = app.autolaunch().enable();
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn migrate_login_entry(_app: &tauri::AppHandle) {}
 
 /// Windowless mode started at login. Updates the local filters when the user's schedule
 /// says so, and, while cloud sync is connected, checks the account's cloud status every few
@@ -176,12 +201,12 @@ fn check_cloud_status() {
         if (status == "expiring" || status == "needs_reconnect") && c.notified_day != today {
             c.notified_day = today;
             let body = if status == "expiring" {
-                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filters and click Reconnect."
+                "Your Path of Exile sign-in for cloud sync ends soon. Open PoE2 Filter and click Reconnect."
             } else {
-                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filters and click Reconnect. Local filters keep updating."
+                "Cloud sync stopped: your Path of Exile sign-in ended. Open PoE2 Filter and click Reconnect. Local filters keep updating."
             };
             let mut n = notify_rust::Notification::new();
-            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filters");
+            n.summary("Reconnect cloud sync").body(body).appname("PoE2 Filter");
             #[cfg(windows)]
             n.app_id("io.github.mohamedmoheyeldin.poe2filters");
             let _ = n.show();
@@ -233,9 +258,9 @@ fn check_app_update_background(settings: &Settings) -> bool {
             handed_over = spawn_self(&["--self-update"]);
         } else if c.notified_version != v && settings.notify {
             let mut n = notify_rust::Notification::new();
-            n.summary("PoE2 Filters update available")
+            n.summary("PoE2 Filter update available")
                 .body(&format!("Version {v} is ready on poe2filters.com/desktop. Your filters and settings stay as they are."))
-                .appname("PoE2 Filters");
+                .appname("PoE2 Filter");
             let _ = n.show();
             c.notified_version = v;
         }
@@ -256,9 +281,9 @@ fn install_update_quietly(app: &tauri::AppHandle) {
     }
     if Settings::load().notify {
         let mut n = notify_rust::Notification::new();
-        n.summary("PoE2 Filters updated")
-            .body(&format!("PoE2 Filters is now version {version}. Nothing to do: your filters and settings stay as they are."))
-            .appname("PoE2 Filters");
+        n.summary("PoE2 Filter updated")
+            .body(&format!("PoE2 Filter is now version {version}. Nothing to do: your filters and settings stay as they are."))
+            .appname("PoE2 Filter");
         #[cfg(windows)]
         n.app_id("io.github.mohamedmoheyeldin.poe2filters");
         let _ = n.show();
@@ -281,7 +306,7 @@ fn notify_updated(r: &filters::Report, state: &State) {
 If Path of Exile 2 is open, select the filter again in Options to load it."
     );
     let mut n = notify_rust::Notification::new();
-    n.summary("Loot filters updated").body(&body).appname("PoE2 Filters");
+    n.summary("Loot filters updated").body(&body).appname("PoE2 Filter");
     // Windows shows toasts under the app's Start-menu shortcut, which the installer
     // registers with the bundle identifier.
     #[cfg(windows)]

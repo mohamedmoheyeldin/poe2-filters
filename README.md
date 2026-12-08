@@ -4,8 +4,8 @@ Free loot filters for **Path of Exile 2**, at [poe2filters.com](https://poe2filt
 desktop app for Windows and Linux. Pick a filter, see how it looks in game before you use it, change any
 rule you like, and keep it up to date. No account, no ads, no paid features.
 
-> **Status:** the website is in a private beta (testers only) until launch. The desktop app is
-> available from [Releases](../../releases/latest).
+> **Beta V1 is out:** the website is open to everyone, and the desktop app, **PoE2 Filter**
+> (version 0.3.0), is on [Releases](../../releases/latest).
 
 ## What you can do
 
@@ -17,8 +17,8 @@ rule you like, and keep it up to date. No account, no ads, no paid features.
 - **Share and publish**: a share link, or publish to the community with a publisher profile (no account).
   Creators choose whether other players may suggest or make updates.
 - **Install it** on any platform: the [guide](https://poe2filters.com/guide) covers Windows, Mac, Linux,
-  Steam Deck, PlayStation and Xbox. The [desktop app](https://poe2filters.com/desktop) installs NeverSink's
-  filters and keeps them updated in the background.
+  Steam Deck, PlayStation and Xbox. The [desktop app](https://poe2filters.com/desktop) installs any filter
+  from the site and keeps it updated in the background.
 - **Campaign checklist** ([/campaign](https://poe2filters.com/campaign)): every permanent campaign reward, act by act.
 
 ## Where things live
@@ -45,11 +45,16 @@ Run the website locally: see [CONTRIBUTING.md](CONTRIBUTING.md#run-it).
 - Path of Exile is a trademark of Grinding Gear Games. PoE2 Filters is fan-made and isn't affiliated with or
   endorsed by Grinding Gear Games.
 
-## Desktop app
+## Desktop app: PoE2 Filter
 
-A small app for **Windows and Linux** (macOS builds are paused) that installs
-[NeverSink's loot filters](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) into the game folder
-and keeps them up to date. It's styled after the PoE2 menus.
+A small app for **Windows and Linux** (macOS builds are paused) that installs loot filters into the game
+folder and keeps them up to date. It looks like the website and has three pages: **Filters**, **Settings**
+and **About & updates**. What changed in each version: [/desktop/whats-new](https://poe2filters.com/desktop/whats-new).
+
+- **Any filter from poe2filters.com**: the site's own filters, community filters, and share links from the
+  editor. Every filter you install is kept up to date for you.
+- **NeverSink's filters**, installed exactly as [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
+  makes them:
 
 1. **Filter style**: Normal, Dark Mode, Aura, Cobalt, Custom Sounds, Mythic, Vaal, Zen (pick one or more)
 2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between). The list is read
@@ -73,12 +78,17 @@ switched off until Grinding Gear Games approves the application. Design: [docs/C
 
 ### Download
 
-Get the latest version from [Releases](../../releases/latest):
+Get it from [poe2filters.com/desktop](https://poe2filters.com/desktop) or the latest
+[release](../../releases/latest):
 
 | System | File |
 |---|---|
-| Windows | `…-setup.exe` (or `.msi`) |
-| Linux | `.AppImage`, `.deb` or `.rpm` |
+| Windows | `PoE2-Filter_0.3.0_x64-setup.exe` (or `.msi`) |
+| Linux | `PoE2-Filter_0.3.0_amd64.AppImage`, `.deb` or `.rpm` |
+
+Coming from the first version (0.1.0, called "PoE2 Filter Updater")? Download Beta V1 once by hand: the
+Windows installer removes the old copy for you, and your settings and filters stay. After that, updates
+install by themselves.
 
 The builds are not code-signed yet:
 
@@ -155,15 +165,17 @@ Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `pack
 a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
 
 ```sh
-git tag -a v0.2.0 -m "PoE2 Filters 0.2.0" && git push origin v0.2.0
-gh release create v0.2.0 --verify-tag --title "PoE2 Filters 0.2.0" --notes "..."
+git tag -a v0.4.0 -m "PoE2 Filter 0.4.0" && git push origin v0.4.0
+gh release create v0.4.0 --verify-tag --title "PoE2 Filter 0.4.0" --notes "..."
 ```
 
 GitHub Actions tests and builds Windows and Linux (macOS is paused in the workflow), and attaches
-the installers to the release.
+the installers to the release. Installer files are named `PoE2-Filter_<version>_…` (no spaces).
+Add each new version at the top of `cloud/src/shared/app-releases.ts` (shown on /desktop/whats-new)
+and to `RELEASE_NAMES` in `ui/app.js`.
 
 The website deploys to poe2filters.com on every push to `main` that touches `cloud/` (after the tests pass).
-Work happens on `website-v2`; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
+Work happens on `website-v2` and reaches `main` through a pull request; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Contributing
 

@@ -428,12 +428,12 @@ async function checkAppUpdate(atStart = false) {
     if (!u) return;
     $("appupdate").hidden = false;
     if (!u.can_install) {
-      $("appupdate-text").textContent = `PoE2 Filters ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
+      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
       $("appupdate-btn").textContent = "Open the download page";
       return;
     }
     if (atStart) return installAppUpdate();
-    $("appupdate-text").textContent = `PoE2 Filters ${u.version} is ready. Your filters and settings stay as they are.`;
+    $("appupdate-text").textContent = `PoE2 Filter ${u.version} is ready. Your filters and settings stay as they are.`;
     $("appupdate-btn").textContent = "Update now";
   } catch { /* offline or no release yet: say nothing */ }
 }
@@ -450,7 +450,7 @@ async function checkNow() {
     } else if (!u.can_install) {
       aboutStatus(`Version ${u.version} is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
       $("appupdate").hidden = false;
-      $("appupdate-text").textContent = `PoE2 Filters ${u.version} is out.`;
+      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out.`;
       $("appupdate-btn").textContent = "Open the download page";
     } else {
       aboutStatus(`Version ${u.version} found. Installing it now: the app closes and opens again in a few seconds.`, "ok");
@@ -471,7 +471,7 @@ async function installAppUpdate() {
   busy(true);
   $("appupdate").hidden = false;
   $("appupdate-btn").hidden = true;
-  $("appupdate-text").textContent = `Updating PoE2 Filters${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
+  $("appupdate-text").textContent = `Updating PoE2 Filter${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
   try {
     await invoke("install_app_update");
   } catch (e) {

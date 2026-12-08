@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PoE2 Filter Updater",
-  "mainBinaryName": "poe2-filter-updater",
+  "productName": "PoE2-Filter",
+  "mainBinaryName": "poe2-filter",
   "version": "0.3.0",
   "identifier": "io.github.mohamedmoheyeldin.poe2filters",
   "build": {
@@ -13,7 +13,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator",
+        "title": "PoE2 Filter",
         "width": 760,
         "height": 820,
         "minWidth": 480,
