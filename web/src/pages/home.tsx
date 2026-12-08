@@ -135,7 +135,7 @@ export default function Home() {
       <PageHeader
         kicker="From one PoE2 player to another"
         title="Loot filters, made with you"
-        lead="What started as a small app to keep NeverSink's filter up to date grew into a place to make, preview and share your own. This is how it happened, and where it is today."
+        lead="What started as a small app to keep filters up to date grew into a place to make, preview and share your own. This is how it happened, and where it is today."
         actions={<div className="flex flex-wrap gap-3">
           <Button size="lg" href="/editor">Get your filter</Button>
           <Button size="lg" color="secondary" href="#story">Start at the beginning</Button>
