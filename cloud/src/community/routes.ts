@@ -117,6 +117,8 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     const style = p.get("style");
     if (style && /^[A-Z]{3,20}$/.test(style)) { where.push("f.base_key LIKE ?"); args.push(`%|${style}`); }
     else if (source !== "neversink" && !q) where.push("(f.source != 'neversink' OR f.base_key LIKE '%|NORMAL')");
+    // The count of everything that matches, so the page can say "Page 2 of 9".
+    const countArgs = [...args];
     const sortKey = p.get("sort") ?? "top";
     let sort = SORTS[sortKey] ?? SORTS.top;
     // The default order leads with the site's own filters, then players', then NeverSink's.
@@ -131,12 +133,16 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     else if (sortKey === "top" && !source) sort = `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
     else sort = `${sort}, f.name`;
     const page = Math.max(0, Math.min(100, Number(p.get("page")) || 0));
-    const rows = await env.DB.prepare(
-      `SELECT ${FILTER_SELECT} ${FILTER_FROM}
-       WHERE ${where.join(" AND ")} ORDER BY ${sort} LIMIT ${PAGE + 1} OFFSET ${page * PAGE}`,
-    ).bind(...args).all<Row>();
+    const [rows, count] = await Promise.all([
+      env.DB.prepare(
+        `SELECT ${FILTER_SELECT} ${FILTER_FROM}
+         WHERE ${where.join(" AND ")} ORDER BY ${sort} LIMIT ${PAGE + 1} OFFSET ${page * PAGE}`,
+      ).bind(...args).all<Row>(),
+      env.DB.prepare(`SELECT COUNT(*) AS n ${FILTER_FROM} WHERE ${where.join(" AND ")}`).bind(...countArgs).first<{ n: number }>(),
+    ]);
     const items = rows.results.slice(0, PAGE).map(card);
-    return json({ items, page, more: rows.results.length > PAGE });
+    const total = Math.max(count?.n ?? 0, page * PAGE + items.length);
+    return json({ items, page, more: rows.results.length > PAGE, total, pages: Math.max(1, Math.ceil(total / PAGE)) });
   });
 }
 

@@ -24,6 +24,12 @@ describe("filters the site lists itself", () => {
     const list = await j(await request(w, "/api/filters?source=neversink"));
     expect(list.items.length).toBe(Math.min(c.entries.length, 24));
     expect(list.items[0]).toMatchObject({ source: "neversink", author: "NeverSink", classes: ["Any"] });
+    // The list says how many match in all, so the page can show "Page 2 of N".
+    expect(list.total).toBe(c.entries.length);
+    expect(list.pages).toBe(Math.max(1, Math.ceil(c.entries.length / 24)));
+    const plain = await j(await request(w, "/api/filters"));
+    expect(plain.total).toBeGreaterThanOrEqual(plain.items.length);
+    expect(plain.pages).toBe(Math.max(1, Math.ceil(plain.total / 24)));
     // The text is NeverSink's release copy; the editor can start from it.
     const id = neverSinkId(c.entries[0].key);
     expect(await (await request(w, `/api/filters/${id}/text`)).text()).toBe(MINI);

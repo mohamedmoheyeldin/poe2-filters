@@ -2,14 +2,19 @@
    Behavior: cloud/src/shared/forged-select.ts. Every value comes from the design tokens (/tokens.css).
    Loaded by the React pages (web/src/styles/globals.css) and the editor (editor.html). */
 
-.p2-dropdown {
-  position: fixed; z-index: 1000; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+/* The panel look, shared by every dropdown-style list on the site: the <select> list below, the
+   searchable pickers on /filters (.sp-pop) and the editor's Import / Export / Share menus. */
+.p2-dropdown, .p2-dropdown-panel {
+  box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
   padding: var(--p2-space-1);
   background: var(--p2-plate); color: var(--p2-text-2);
   border: var(--p2-border) solid var(--p2-panel-line); border-radius: var(--p2-radius-control);
   box-shadow: var(--p2-shadow-plate), var(--p2-shadow-pop);
   font: var(--p2-type-ui); text-align: start;
   scrollbar-width: thin; scrollbar-color: var(--p2-brand-700) transparent;
+}
+.p2-dropdown {
+  position: fixed; z-index: 1000;
   opacity: 0; transform: translateY(-4px);
   transition: opacity var(--p2-duration) var(--p2-ease), transform var(--p2-duration) var(--p2-ease);
 }
@@ -19,6 +24,9 @@
 
 .p2-dropdown-group + .p2-dropdown-group,
 .p2-dropdown-option + .p2-dropdown-group { margin-top: var(--p2-space-1); padding-top: var(--p2-space-1); border-top: var(--p2-border) solid var(--p2-line); }
+
+/* A heading that starts a new group in a flat list (the /filters pickers) gets the same rule line. */
+.p2-dropdown-heading.is-split { margin-top: var(--p2-space-1); border-top: var(--p2-border) solid var(--p2-line); }
 
 /* Group heading: gold Cinzel, like the kicker line above every page title. */
 .p2-dropdown-heading {
