@@ -3,7 +3,7 @@ import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
-import { type PriceSheet } from "../filter/prices";
+import { freshSheet, isPriceSheet, type PriceSheet } from "../filter/prices";
 import { publicFetch } from "../shared/public-fetch";
 import { mainName } from "../filter/mains";
 import { DEFAULT_TEMPLATE, isOriginalLook } from "../filter/template";
@@ -63,7 +63,7 @@ export const S = {
   /** type -> item -> tier, in the NeverSink base (to show what moved, and to undo moves). */
   baseItemTiers: new Map<string, Map<string, string>>(),
   baseStyles: new Map<string, Style>(),
-  /** Trade prices: none (the site has no price source; filters use NeverSink's tiers). */
+  /** Today's trade prices (via /api/prices): a poe2filters.com look sorts currency with them. */
   prices: null as PriceSheet | null,
   out: { text: "", nodes: [] as Node[], report: { skipped: [] } as ApplyReport, lists: new Map<string, TierInfo[]>(), lineOf: [] as number[] },
   groups: [] as TypeGroup[],
@@ -133,10 +133,19 @@ export async function loadBase(level: number, style: string): Promise<void> {
   S.baseText = text;
   S.baseKey = key;
   lookedKey = "";
+  if (!pricesTried) {
+    pricesTried = true;
+    // From the public data file when there is one (no Worker request), else the API.
+    const res = await publicFetch("/api/prices", (path) => fetchRetry(path, { credentials: "same-origin" })).catch(() => null);
+    const p = res?.ok ? await res.json().catch(() => null) : null;
+    // Prices too old aren't used: the tiers stay fixed instead of following wrong ones.
+    S.prices = isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null;
+  }
   refreshLookedBase();
 }
 
 let lookedKey = "";
+let pricesTried = false;
 /**
  * The base as the player sees it before their own changes: NeverSink's rules drawn with the
  * filter's look (a poe2filters.com template, or NeverSink's own). "What changed" is measured

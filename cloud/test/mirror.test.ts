@@ -14,6 +14,7 @@ describe("public data as files", () => {
     expect(mirrorKey("/api/charts")).toBe("v1/charts.json");
     expect(mirrorKey("/api/icons")).toBe("v1/icons.json");
     expect(mirrorKey("/api/catalog")).toBe("v1/catalog.json");
+    expect(mirrorKey("/api/prices")).toBe("v1/prices.json");
     expect(mirrorKey("/api/filters?kind=filter")).toBe("v1/filters.json");
     expect(mirrorKey("/api/filters")).toBe("v1/filters.json");
     expect(mirrorKey("/api/filters?kind=filter&sort=top&page=0")).toBe("v1/filters.json");

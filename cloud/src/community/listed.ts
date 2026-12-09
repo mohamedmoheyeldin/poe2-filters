@@ -128,7 +128,7 @@ export function starters(): Starter[] {
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
         fields: {
           name: `${t.name} ${levelName(level)}`,
-          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. poe2filters.com's own item tiers, kept up to date automatically.`,
+          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. poe2filters.com's own item tiers, kept up to date automatically, with currency following live trade prices daily.`,
           purpose: LEVEL_PURPOSE[level], classes: ["Any"], strictness: STRICTNESS[level], buildTags: lookTags(t.id),
         },
         recipe: recipeWith(level, { id: t.id }),

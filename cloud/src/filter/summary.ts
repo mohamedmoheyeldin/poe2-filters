@@ -93,8 +93,8 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     });
     if (parts.length) out.unshift({ area: "Price rules", change: parts.join("; ") });
   }
-  if (prices && isOriginalLook(r.look) && (r.economy === "live" || r.economy === "hardcore")) {
-    out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices (${pricesLabel(prices)}), refreshed daily` });
+  if (prices && Object.keys(prices.items).length && isOriginalLook(r.look) && r.economy !== "neversink") {
+    out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices (${pricesLabel({ ...prices, source: undefined })}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {
     const t = templateById(r.look?.id)!;

@@ -16,6 +16,7 @@ import { rebuildCharts } from "../community/charts";
 import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
 import { refreshIcons } from "../art/icons";
+import { refreshPrices } from "../prices/ninja";
 import { checkUnbuilt } from "../community/unbuilt";
 import { USAGE_CRON, checkUsage } from "../ops/usage";
 
@@ -33,6 +34,9 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   await rebuildCharts(env, deps).catch((e) => log("charts_failed", { error: String(e) }));
   // Other filter sources added in the admin panel (each on its own interval).
   await importDueSources(env, deps).catch((e) => log("sources_failed", { error: String(e) }));
+  // Trade prices every PRICE_UPDATE_HOURS (one small read otherwise); the site's filters are rebuilt
+  // only where today's prices move an item to another tier (prices/ninja.ts).
+  await refreshPrices(env, deps).catch((e) => log("prices_failed", { error: String(e) }));
   if (!force && (await sourcePaused(env, "neversink"))) return 0;
   const sha = await checkForRelease(env, deps);
   if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});

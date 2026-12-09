@@ -17,8 +17,9 @@ describe("live currency tiers", () => {
     // Orb of Transmutation is a visible tier in the site's own rules, so a price can raise it.
     const out = applyRecipe(MINI, { ...base, economy: "live" }, "x", { prices: p }).text;
     expect(currency(out).get("Exalted Orb")).toBe("s");
-    // Trade prices are opt-in: without economy "live" NeverSink's tiers stay.
-    expect(currency(applyRecipe(MINI, base, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
+    // Prices are on by default (Eldin, 2026-12-09); economy "neversink" keeps the tiers fixed.
+    expect(currency(applyRecipe(MINI, base, "x", { prices: p }).text).get("Exalted Orb")).toBe("s");
+    expect(currency(applyRecipe(MINI, { ...base, economy: "neversink" }, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
     expect(currency(out).get("Orb of Transmutation")).toBe("s");
     expect(out).toMatch(/^#  currency \.+ sorted by live trade prices \(Test League, 7 Dec 2026\)$/m);
     expect(out).toContain("re-sorted by trade prices");
@@ -51,7 +52,7 @@ describe("live currency tiers", () => {
     expect(recipeProblem({ ...base, priceRules: { currency: { unit: "chaos" } } } as never)).toMatch(/unit/);
     // Hardcore: Exalted is worth a lot there, so it moves to the top tier only with economy "hardcore".
     const both: PriceSheet = { ...p, hardcore: { league: "HC Test League", items: { ...p.items, "Exalted Orb": { div: 0.9, vol: 50 } } } };
-    expect(currency(applyRecipe(MINI, base, "x", { prices: both }).text).get("Exalted Orb")).not.toBe("s");
+    expect(currency(applyRecipe(MINI, { ...base, economy: "live" }, "x", { prices: both }).text).get("Exalted Orb")).not.toBe("s");
     const hc = applyRecipe(MINI, { ...base, economy: "hardcore" }, "x", { prices: both }).text;
     expect(currency(hc).get("Exalted Orb")).toBe("s");
     expect(hc).toMatch(/\(HC Test League/);

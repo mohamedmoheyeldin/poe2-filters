@@ -10,7 +10,8 @@ import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
 import { customizedLine } from "../filter/header";
-import { type PriceSheet } from "../filter/prices";
+import { freshSheet, type PriceSheet } from "../filter/prices";
+import { latestPrices } from "../prices/ninja";
 import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
@@ -227,8 +228,8 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");
-    // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
-    prices = null;
+    // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
+    prices = freshSheet(await latestPrices(env), nowSec(deps));
     text = applyRecipe(bt, recipe, f.name, { prices }).text;
   } else if (typeof input.text === "string") {
     text = input.text.replace(/\r\n?/g, "\n");
@@ -431,8 +432,8 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its NeverSink base filter is no longer available. Pick another strictness or style.", id).run();
     return "attention: base gone";
   }
-  // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
-  const prices = null;
+  // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
@@ -479,13 +480,14 @@ export async function finishRebase(env: Env, deps: Deps, id: string): Promise<st
 
 async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Recipe, catalog: Catalog, entry: CatalogEntry, bt: string, text: string): Promise<string> {
   const id = String(row.id);
-  const prices = null;
+  // The prices the text was built with (for the change summary).
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = { text };
   const fp = await fingerprint(applied.text);
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).
   const first = row.version === "0.0.0";
-  // A rebuild queued by the old daily price refresh: a patch version, and none when nothing moved.
+  // A rebuild queued by the daily price refresh (prices/ninja.ts): a patch version, and none when nothing moved.
   const priceRefresh = row.base_version === "prices";
   // Nothing changed (a NeverSink release doesn't touch a poe2filters.com look, and the other way round): no new version.
   if (!first && fp.contentHash === row.content_hash) {
