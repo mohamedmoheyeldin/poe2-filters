@@ -107,12 +107,12 @@ export function priceMoves(nodes: Node[], prices: PriceSheet): NonNullable<Recip
   return out;
 }
 
-/** The lowest rank each of our own tier lists may hide at higher strictness (own/dictionary.ts). */
+/** The lowest rank each of the site's own tier lists may hide at higher strictness (own/dictionary.ts). */
 const HIDE_FROM = new Map(FAMILIES.filter((f) => f.hideFrom).map((f) => [f.type, f.hideFrom!.toLowerCase()]));
 
 /**
  * Prices may raise an item as far as its price says, but lower it by one tier at most, and never
- * into a tier a stricter filter hides: a cheap day on the market never hides an item our tiers
+ * into a tier a stricter filter hides: a cheap day on the market never hides an item the site's tiers
  * show (an Exalted Orb stays visible however many of them trade).
  */
 function safeTarget(type: string, from: string, to: string, have: string[]): string {
