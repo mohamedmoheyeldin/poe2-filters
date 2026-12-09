@@ -327,7 +327,11 @@ async function sendEmail(env: Env, subject: string, text: string): Promise<boole
   }
 }
 
+/** A pasted token with the test command or a second line in it can't go in a header: say so plainly. */
+export const BAD_TOKEN = "the token has spaces or line breaks in it, so more than the token itself was copied (store just the one-line token)";
+
 async function ask(env: Env, deps: Deps, query: string): Promise<Account> {
+  if (/\s/.test(env.CF_ANALYTICS_TOKEN?.trim() ?? "")) throw new Error(BAD_TOKEN);
   const res = await deps.fetch(GRAPHQL, {
     method: "POST",
     headers: { authorization: `Bearer ${env.CF_ANALYTICS_TOKEN?.trim()}`, "content-type": "application/json" },

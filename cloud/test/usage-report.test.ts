@@ -80,6 +80,13 @@ describe("Cloudflare usage report (GitHub Action)", () => {
   });
 });
 
+describe("pasted token check", () => {
+  it("explains a token with a line break or the test command in it, without calling Cloudflare", async () => {
+    const r = buildReport(await collect(async () => { throw new Error("should not be called"); }, "abc\ncurl -H x", ACCOUNT, NOW));
+    expect(r.failures[0]).toMatch(/spaces or line breaks/);
+  });
+});
+
 describe("R2 month query range", () => {
   it("stays within GraphQL's 30-day limit on the last day of a 31-day month", async () => {
     const { monthQueryStart, windowAt } = await import("../src/ops/usage");

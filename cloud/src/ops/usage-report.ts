@@ -9,7 +9,7 @@
  *
  * Plain functions, no Worker bindings: scripts/usage-report.mjs runs it in Node on GitHub's runners.
  */
-import { LIMITS, fmt, levelFor, queries, readUsage, windowAt, type Level, type Usage } from "./usage";
+import { BAD_TOKEN, LIMITS, fmt, levelFor, queries, readUsage, windowAt, type Level, type Usage } from "./usage";
 
 const GRAPHQL = "https://api.cloudflare.com/client/v4/graphql";
 
@@ -24,9 +24,10 @@ type Row = {
 type Account = Record<string, Row[] | undefined>;
 
 export async function gql(fetch: Fetch, token: string, query: string): Promise<Account> {
+  if (/\s/.test(token.trim())) throw new Error(BAD_TOKEN);
   const res = await fetch(GRAPHQL, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${token.trim()}`, "content-type": "application/json" },
     body: JSON.stringify({ query }),
   });
   const body = (await res.json().catch(() => null)) as {
