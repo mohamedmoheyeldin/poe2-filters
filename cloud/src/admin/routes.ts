@@ -10,6 +10,7 @@ import { nowSec, type Deps, type Env } from "../types";
 import { checkPass, passFromRequest } from "../util/beta";
 import { apiError, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
+import { listClientErrors } from "../ops/client-errors";
 import { importUrlSource, type Source } from "./sources";
 import { accessEmail, accessOn } from "./access";
 
@@ -94,6 +95,14 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
         },
         sources: (await env.DB.prepare("SELECT * FROM sources ORDER BY created_at").all<Source>()).results,
       });
+    }
+    // Errors players hit in their browser (ops/client-errors.ts).
+    case "GET /client-errors":
+      return listClientErrors(env);
+    case "DELETE /client-errors": {
+      await env.DB.prepare("DELETE FROM client_errors").run();
+      log("admin_client_errors_cleared", { admin: name });
+      return json({ cleared: true });
     }
     case "POST /sources": {
       const { fields, error } = sourceFields({ ...body, status: "active" }, false);

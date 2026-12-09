@@ -16,6 +16,7 @@ import type { PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { Picker } from "@/components/poe2/search-panel";
 import { api } from "@/lib/api";
+import { downloadFilter } from "@/lib/downloads";
 import { buildFilter, fileName, saveFile, shareCode } from "@/lib/filter-build";
 import { cx } from "@/utils/cx";
 
@@ -106,9 +107,11 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
   const flash = (text: string) => { setNote(text); window.setTimeout(() => setNote(""), 4000); };
 
   const download = async () => {
-    if (ns && nsFile) { location.href = `/download/filter/${nsFile.id}`; return; }
     setBusy(true);
-    try { saveFile(fileName(name), await buildFilter(recipe, name)); } catch { flash("The download didn't work. Try again in a moment."); } finally { setBusy(false); }
+    try {
+      if (ns && nsFile) await downloadFilter(nsFile.id, nsFile.name);
+      else saveFile(fileName(name), await buildFilter(recipe, name));
+    } catch { flash("The download didn't work. Try again in a moment."); } finally { setBusy(false); }
   };
   const editorLink = async () => `${location.origin}/editor#f=${await shareCode(name, recipe)}`;
   const customize = async () => { location.href = await editorLink(); };

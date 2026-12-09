@@ -10,7 +10,7 @@ import { siteJson } from "@shared/public-fetch";
 export { publicFetch } from "@shared/public-fetch";
 export interface Features { poeSync: boolean; turnstileSiteKey: string | null }
 export interface Updates { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null }
-export interface DownloadInfo { version: string; publishedAt?: string | null; files: Record<string, { name: string; size: number }> }
+export interface DownloadInfo { version: string; publishedAt?: string | null; files: Record<string, { name: string; size: number; url?: string }> }
 const siteInfo = siteJson;
 
 const fromApi = <T,>(path: string): Promise<T | null> =>

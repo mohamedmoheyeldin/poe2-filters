@@ -1,5 +1,6 @@
 import { ICON_HOST, itemIcons } from "../art/icons";
 import { handleAdmin } from "../admin/routes";
+import { clientError } from "../ops/client-errors";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
@@ -36,6 +37,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   // Public routes
   if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
+  if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "GET /api/filter-changes") {
     // Public NeverSink info (no account data): also read by the desktop app.
     if (deps.waitUntil) deps.waitUntil(ensureChanges(env, await latestCatalog(env)).catch(() => {}));

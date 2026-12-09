@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { syncListed } from "../src/community/listed";
 import { latestCatalog } from "../src/github/release";
 import { handleFetch } from "../src/index";
-import { mirrorPublicData, queueMirror } from "../src/publicdata";
-import { mirrorKey, mirrorUrl, MIRRORED_PATHS } from "../src/shared/mirror";
+import { mirrorFilterTexts, mirrorPublicData, queueMirror } from "../src/publicdata";
+import { filterTextKey, filterTextUrl, mirrorKey, mirrorUrl, MIRRORED_PATHS } from "../src/shared/mirror";
 import { isMirror } from "../src/types";
 import { csp } from "../src/util/http";
 import { MINI } from "./fixtures/mini-filter";
@@ -39,7 +39,7 @@ describe("public data as files", () => {
     const bucket = w.env.PUBLIC_DATA!;
 
     await queueMirror(w.env);
-    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases"]);
+    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
 
     await mirrorPublicData(w.env, w.deps, handleFetch, "api");
     for (const path of ["/api/charts", "/api/catalog", "/api/filters?kind=filter"]) {
@@ -67,6 +67,37 @@ describe("public data as files", () => {
     const settled = w.queue.sent.length;
     await mirrorPublicData(w.env, w.deps, handleFetch, "bases");
     expect(w.queue.sent.length).toBe(settled);
+  });
+
+  it("copies every listed filter's file for downloads when the Worker can't answer, and keeps it current", async () => {
+    expect(filterTextKey("flt_abc123")).toBe("v1/text/flt_abc123.filter");
+    expect(filterTextKey("../x")).toBeNull();
+    expect(filterTextUrl("https://data.example.com/", "flt_abc123")).toBe("https://data.example.com/v1/text/flt_abc123.filter");
+    expect(filterTextUrl(null, "flt_abc123")).toBeNull();
+
+    const w = await world();
+    await release(w, "b".repeat(40), "0.10.4");
+    const c = (await latestCatalog(w.env))!;
+    for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
+    await syncListed(w.env, w.deps);
+    const bucket = w.env.PUBLIC_DATA!;
+    const live = (await w.env.DB.prepare("SELECT id FROM filters WHERE status NOT IN ('removed', 'hidden')").all<{ id: string }>()).results.map((r) => r.id);
+    expect(live.length).toBeGreaterThan(0);
+
+    for (let i = 0; i < 60; i++) await mirrorFilterTexts(w.env);
+    const ns = (await w.env.DB.prepare("SELECT id FROM filters WHERE source = 'neversink' AND status = 'live' LIMIT 1").first<{ id: string }>())!.id;
+    const file = await bucket.get(filterTextKey(ns)!);
+    expect(await file!.text()).toBe(MINI);
+    expect(file!.httpMetadata?.contentType).toContain("text/plain");
+    // Settled: nothing changes, nothing is queued.
+    const settled = w.queue.sent.length;
+    expect(await mirrorFilterTexts(w.env)).toBe(0);
+    expect(w.queue.sent.length).toBe(settled);
+
+    // A filter that's taken down loses its file.
+    await w.env.DB.prepare("UPDATE filters SET status = 'removed' WHERE id = ?").bind(ns).run();
+    await mirrorFilterTexts(w.env);
+    expect(await bucket.get(filterTextKey(ns)!)).toBeNull();
   });
 
   it("lets pages read from the data address, and only a plain https one", () => {

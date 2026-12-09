@@ -14,7 +14,7 @@ export interface SiteJson {
   dataOrigin?: string | null;
   features?: { poeSync: boolean; turnstileSiteKey: string | null };
   updates?: { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null };
-  download?: { version: string; publishedAt?: string | null; files: Record<string, { name: string; size: number }> } | null;
+  download?: { version: string; publishedAt?: string | null; files: Record<string, { name: string; size: number; url?: string }> } | null;
 }
 
 let site: Promise<SiteJson | null> | null = null;

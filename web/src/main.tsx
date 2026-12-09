@@ -1,10 +1,14 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/globals.css";
+import { installErrorReporting } from "@shared/client-errors";
 import { installForgedSelects } from "@shared/forged-select";
+import { ErrorBoundary } from "@/components/poe2/error-boundary";
 
 // Every <select> opens the site's own dark gold list, not the browser's menu.
 installForgedSelects();
+// Errors nothing caught go to the site's own log (admin page), never to a third party.
+installErrorReporting("site");
 
 // Small path router: the Worker serves this app for these routes (cloud/src/index.ts).
 const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [
@@ -34,9 +38,11 @@ function App() {
   const path = location.pathname;
   const Page = routes.find(([re]) => re.test(path))?.[1] ?? NotFound;
   return (
-    <Suspense fallback={<p className="p-10 text-center text-tertiary">Loading…</p>}>
-      <Page />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<p className="p-10 text-center text-tertiary">Loading…</p>}>
+        <Page />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

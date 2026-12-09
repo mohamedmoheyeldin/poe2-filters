@@ -14,6 +14,7 @@ import type { PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, PreviewChoice, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { Picker, type PickOption } from "@/components/poe2/search-panel";
 import { api, filterHref } from "@/lib/api";
+import { downloadFilter } from "@/lib/downloads";
 import { buildFilter, changeCount, fileName, lookName, saveFile, withLook } from "@/lib/filter-build";
 
 const FAMILY_NAME = Object.fromEntries(FAMILIES.map((f) => [f.id, f.name]));
@@ -51,9 +52,9 @@ const detail = (id: string) => { let p = details.get(id); if (!p) { p = api<Deta
 
 /** Download a filter in the look picked on the page (counted like a normal download). */
 export async function downloadInLook(f: FilterCardData, skin: string): Promise<void> {
-  if (!skin || !f.look) { location.href = `/download/filter/${f.id}`; return; }
+  if (!skin || !f.look) { await downloadFilter(f.id, f.name); return; }
   const d = await detail(f.id);
-  if (!d.recipe) { location.href = `/download/filter/${f.id}`; return; }
+  if (!d.recipe) { await downloadFilter(f.id, f.name); return; }
   const name = `${f.name} (${lookName(skin)})`;
   saveFile(fileName(name), await buildFilter(withLook(d.recipe, f.source, skin), name));
   void fetch(`/download/filter/${f.id}`, { credentials: "same-origin" }).catch(() => {});

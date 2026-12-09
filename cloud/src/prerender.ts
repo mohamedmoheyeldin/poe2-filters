@@ -154,15 +154,16 @@ export interface SiteInfo {
   features: { poeSync: boolean; turnstileSiteKey: string | null };
   updates: { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null };
   /** Null when GitHub couldn't be asked at build time: the pages then ask the API as before. */
-  download: { version: string; publishedAt: string | null; files: Record<string, { name: string; size: number }> } | null;
+  download: { version: string; publishedAt: string | null; files: Record<string, { name: string; size: number; url?: string }> } | null;
 }
 
 export function siteInfo(vars: BuildVars, builtAt: string, release: GithubRelease | null, repo: string): SiteInfo {
   const version = release?.tag_name.replace(/^v/, "") ?? "";
-  const files: Record<string, { name: string; size: number }> = {};
+  const files: Record<string, { name: string; size: number; url?: string }> = {};
   for (const [kind, k] of Object.entries(KINDS)) {
     const a = release?.assets.find((x) => k.suffix.test(x.name));
-    if (a) files[kind] = { name: a.name, size: a.size };
+    // url: the file on GitHub, so the download button works even when the Worker can't answer.
+    if (a && release) files[kind] = { name: a.name, size: a.size, url: `https://github.com/${repo}/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(a.name)}` };
   }
   return {
     dataOrigin: vars.DATA_ORIGIN || null,

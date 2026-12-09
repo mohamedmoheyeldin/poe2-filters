@@ -41,3 +41,16 @@ export function mirrorUrl(dataOrigin: string | null | undefined, pathAndQuery: s
   const key = dataOrigin ? mirrorKey(pathAndQuery) : null;
   return key ? `${dataOrigin!.replace(/\/$/, "")}/${key}` : null;
 }
+
+/**
+ * Every listed filter's file (site starters, NeverSink's, players'), copied into the bucket so a
+ * download still works when the Worker can't answer (the free plan's daily limit is used up).
+ * Downloads ask the Worker first, which counts them; the file is only the fallback.
+ */
+export const filterTextKey = (id: string): string | null => (/^[\w-]{1,80}$/.test(id) ? `${ROOT}/text/${id}.filter` : null);
+
+/** Where a filter's fallback file is read from, or null without a public data address. */
+export function filterTextUrl(dataOrigin: string | null | undefined, id: string): string | null {
+  const key = dataOrigin ? filterTextKey(id) : null;
+  return key ? `${dataOrigin!.replace(/\/$/, "")}/${key}` : null;
+}

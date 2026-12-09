@@ -17,6 +17,7 @@ import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
+import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
 
 
@@ -75,7 +76,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "ch-editor", kicker: "Chapter five", title: "An editor for every rule",
-    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of our own looks, and whatever you change sits on top of NeverSink's item tiers, so every new release is applied for you again.</p>,
+    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of this site's own looks, and whatever you change sits on top of NeverSink's item tiers, so every new release is applied for you again.</p>,
     action: { label: "Open the editor", href: "/editor" },
   },
   {
@@ -201,11 +202,11 @@ export default function Home() {
         <div className="flex flex-wrap justify-center gap-3">
           {dl ? (
             <>
-              <Button size="lg" iconLeading={Download01} href={`/download/${mainKind}`}>
-                Download for {mainLabel} · v{dl.version}
+              <Button size="lg" iconLeading={Download01} href={appDownloadHref(dl, mainKind)} onPress={() => countAppDownload(dl, mainKind)}>
+                Download for {mainLabel}
               </Button>
               {systems.filter((x) => x.kind !== mainKind && dl.files[x.kind]).map((x) => (
-                <Button key={x.kind} size="lg" color="secondary" href={`/download/${x.kind}`}>{x.label}</Button>
+                <Button key={x.kind} size="lg" color="secondary" href={appDownloadHref(dl, x.kind)} onPress={() => countAppDownload(dl, x.kind)}>{x.label}</Button>
               ))}
             </>
           ) : dl === undefined ? (

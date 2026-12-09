@@ -83,7 +83,7 @@ describe("pre-built pages", () => {
     const info = siteInfo(vars, "2026-12-08T12:00:00Z", rel, "o/r");
     expect(info.features).toEqual({ poeSync: false, turnstileSiteKey: null });
     expect(info.updates).toEqual({ site: { updatedAt: "2026-12-08T12:00:00Z" }, app: { version: "0.3.0", publishedAt: "2026-12-08T01:00:00Z", url: "https://github.com/o/r/releases/tag/v0.3.0" } });
-    expect(info.download).toEqual({ version: "0.3.0", publishedAt: "2026-12-08T01:00:00Z", files: { windows: { name: "PoE2-Filter_0.3.0_x64-setup.exe", size: 5 }, mac: { name: "PoE2-Filter_0.3.0_universal.dmg", size: 7 } } });
+    expect(info.download).toEqual({ version: "0.3.0", publishedAt: "2026-12-08T01:00:00Z", files: { windows: { name: "PoE2-Filter_0.3.0_x64-setup.exe", size: 5, url: expect.stringMatching(/\/releases\/download\/v0\.3\.0\/PoE2-Filter_0\.3\.0_x64-setup\.exe$/) }, mac: { name: "PoE2-Filter_0.3.0_universal.dmg", size: 7, url: expect.stringMatching(/_universal\.dmg$/) } } });
     // GitHub not reached at build time: the pages ask the API instead.
     expect(siteInfo(vars, "x", null, "o/r").download).toBeNull();
   });

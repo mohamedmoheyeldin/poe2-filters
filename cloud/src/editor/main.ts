@@ -7,6 +7,7 @@ import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
 import { installForgedSelects } from "../shared/forged-select";
+import { installErrorReporting, reportError } from "../shared/client-errors";
 
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
@@ -435,6 +436,7 @@ async function boot(): Promise<void> {
     if (upd && (await openUpdate(upd))) history.replaceState(null, "", "#tiers");
     checkFollowUpdate();
   } catch (e) {
+    reportError(e, "editor", "boot");
     clear($("#view"), h("div", { class: "panel" },
       h("h2", { text: "The editor couldn't start" }),
       h("p", { text: `${(e as Error).message.replace(/\.+$/, "")}. Your filters are safe in this browser.` }),
@@ -443,4 +445,5 @@ async function boot(): Promise<void> {
 }
 
 installForgedSelects(); // every <select> opens the site's own dark gold list
+installErrorReporting("editor"); // uncaught errors go to the site's own log (admin page)
 boot();

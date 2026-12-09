@@ -13,6 +13,7 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
 import { api, apiText, ApiError } from "@/lib/api";
+import { downloadFilter, filterText } from "@/lib/downloads";
 import { previewFromText } from "@/lib/preview";
 import { isOriginalLook, templateById, type LookOptions } from "@filter/template";
 
@@ -138,17 +139,19 @@ export default function FilterPage() {
         actions={
           <>
             <div className="flex flex-wrap justify-center gap-2">
-              <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`} color={folderSupported() ? "secondary" : "primary"}>Download</Button>
+              <Button size="lg" iconLeading={Download01} isDisabled={saving} color={folderSupported() ? "secondary" : "primary"} onClick={async () => {
+                setSaveMsg(null);
+                try { await downloadFilter(f.id, f.name); } catch (e) { setSaveMsg({ ok: false, text: (e as Error).message }); }
+              }}>Download</Button>
               {folderSupported() && (
                 <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} onClick={async () => {
                   setSaving(true);
                   setSaveMsg(null);
                   try {
                     // The download route also counts the download, once per person per day.
-                    const res = await fetch(`/download/filter/${f.id}`, { credentials: "same-origin" });
-                    if (!res.ok) throw new Error("The filter file didn't load. Try again in a minute.");
+                    const text = await filterText(f.id);
                     const file = filterFileName(f.name);
-                    const folder = await saveToGameFolder(file, await res.text());
+                    const folder = await saveToGameFolder(file, text);
                     setSaveMsg({ ok: true, text: `Saved ${file} in ${folder}. In the game, type /itemfilter ${file.replace(/\.filter$/, "")} in chat, or pick it under Options › Game › Item Filter and press reload.` });
                   } catch (e) {
                     if ((e as Error).name !== "AbortError") setSaveMsg({ ok: false, text: (e as Error).message || "Couldn't save the file" });

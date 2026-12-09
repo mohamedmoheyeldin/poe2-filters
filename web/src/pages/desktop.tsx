@@ -8,6 +8,7 @@ import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Globe01, Refr
 import { Button } from "@/components/base/buttons/button";
 import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
+import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
 import { APP_VERSION } from "@shared/version";
 
@@ -185,7 +186,7 @@ function DlButton({ dl, kind, label, primary }: { dl: DownloadInfo | null | unde
   if (dl === undefined) return <Skeleton className="h-10 w-32 rounded-lg" label="Loading" />;
   if (dl && !dl.files[kind]) return null;
   return (
-    <Button size="md" color={primary ? "primary" : "secondary"} iconLeading={primary ? Download01 : undefined} href={dl ? `/download/${kind}` : RELEASES}>
+    <Button size="md" color={primary ? "primary" : "secondary"} iconLeading={primary ? Download01 : undefined} href={dl ? appDownloadHref(dl, kind) : RELEASES} onPress={() => countAppDownload(dl, kind)}>
       {label}{dl ? <span className="font-normal opacity-75"> · {mb(dl.files[kind].size)}</span> : null}
     </Button>
   );
