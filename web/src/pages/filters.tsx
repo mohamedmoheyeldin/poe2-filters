@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, SearchLg, XClose } from "@untitledui/icons";
-import { CLASSES, PURPOSES, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { CLASSES, CLASSES_SOON, PURPOSES, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
 import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
@@ -141,6 +141,9 @@ export default function Filters() {
             {Object.keys(CLASSES).map((c) => (
               <Button key={c} size="sm" color={q.cls === c ? "primary" : "tertiary"} aria-pressed={q.cls === c} onClick={() => update({ cls: q.cls === c ? "" : c })}>{c}</Button>
             ))}
+            {CLASSES_SOON.map((c) => (
+              <Button key={c} size="sm" color="tertiary" isDisabled aria-label={`${c}: ${SOON_TEXT}`}>{c} <span className="p2-soon">{SOON_TEXT}</span></Button>
+            ))}
           </div>
           <label className="sp-search w-full max-w-xl">
             <SearchLg className="size-5 shrink-0 text-tertiary" aria-hidden />
@@ -190,7 +193,7 @@ export default function Filters() {
                 onKeyDown={(e) => { if (e.key === "Enter") update({ q: search.trim() }); }} />
             </label>
             <Picker label="Class" value={q.class ?? ""} placeholder="All classes" onChange={(v) => update({ class: v })}
-              options={[{ value: "Any", label: "Made for every class" }, ...Object.keys(CLASSES).map((c) => ({ value: c, label: c }))]} />
+              options={[{ value: "Any", label: "Made for every class" }, ...Object.keys(CLASSES).map((c) => ({ value: c, label: c })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} />
             <Picker label="Purpose" value={q.purpose ?? ""} placeholder="Any purpose" onChange={(v) => update({ purpose: v })} options={Object.entries(PURPOSES).map(([v, l]) => ({ value: v, label: l }))} />
           </div>
           <div className="sp-foot">

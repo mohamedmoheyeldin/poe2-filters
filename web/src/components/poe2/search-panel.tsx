@@ -37,7 +37,7 @@ export function SearchRow({ label, children, wide }: { label: string; children: 
   );
 }
 
-export interface PickOption { value: string; label: string; group?: string; hint?: string; swatch?: string[] }
+export interface PickOption { value: string; label: string; group?: string; hint?: string; swatch?: string[]; /** Shown but not choosable (e.g. a class that is coming soon). */ disabled?: boolean }
 
 /** A dropdown with a search box: type to narrow, arrows and Enter to pick, Escape to close. */
 export function Picker({ label, value, options, onChange, placeholder = "Any", disabled }: { label: string; value: string; options: PickOption[]; onChange: (v: string) => void; placeholder?: string; disabled?: boolean }) {
@@ -65,7 +65,7 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
   useEffect(() => { if (open) { setQ(""); setActive(Math.max(0, all.findIndex((o) => o.value === value))); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const choose = (o: PickOption | undefined) => { if (!o) return; onChange(o.value); setOpen(false); };
+  const choose = (o: PickOption | undefined) => { if (!o || o.disabled) return; onChange(o.value); setOpen(false); };
   return (
     <div ref={root} className="sp-picker">
       <button type="button" className="sp-select" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${current.label}`} onClick={() => setOpen(!open)}>
@@ -88,12 +88,12 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
             {shown.map((o, i) => (
               <li key={o.value || "any"} role="presentation">
                 {o.group && o.group !== shown[i - 1]?.group && <span className={cx("p2-dropdown-heading block", i > 0 && "is-split")}>{o.group}</span>}
-                <div id={`${list}-${i}`} role="option" aria-selected={o.value === value} className={cx("p2-dropdown-option", i === active && "is-active")}
+                <div id={`${list}-${i}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled || undefined} className={cx("p2-dropdown-option", i === active && "is-active", o.disabled && "is-disabled")}
                   onMouseEnter={() => setActive(i)} onClick={() => choose(o)}>
                   <span className="p2-dropdown-check" aria-hidden />
                   {o.swatch && <Swatch colors={o.swatch} />}
                   <span className="p2-dropdown-label">{o.label}</span>
-                  {o.hint && <span className="sp-hint">{o.hint}</span>}
+                  {o.hint && <span className={o.disabled ? "p2-soon" : "sp-hint"}>{o.hint}</span>}
                 </div>
               </li>
             ))}

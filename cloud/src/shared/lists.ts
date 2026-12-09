@@ -51,6 +51,10 @@ export const CLASSES: Record<string, string[]> = {
   ...(LAUNCH_1_0 ? CLASSES_1_0 : {}),
 };
 export const CLASS_NAMES = Object.keys(CLASSES);
+/** Before launch the 1.0 classes still show in every class picker, grayed out with a "Coming soon"
+ *  tag and not selectable (Eldin, 2026-12-09). Empty from LAUNCH_1_0_AT: they become normal choices. */
+export const CLASSES_SOON: string[] = LAUNCH_1_0 ? [] : Object.keys(CLASSES_1_0);
+export const SOON_TEXT = "Coming soon";
 export const ASCENDANCIES = Object.values(CLASSES).flat();
 
 /** Weapon item classes each class levels with (used by the class preset). */
