@@ -4,6 +4,7 @@
  * crawlers and chat apps (Discord, Reddit, Slack) that don't run JavaScript would otherwise see
  * the same title on every page. The Worker writes the right tags into the shell as it serves it.
  */
+import { APP_RELEASES } from "./shared/app-releases";
 import type { Env } from "./types";
 import { betaOn } from "./util/beta";
 import { FAQ } from "./shared/guide";
@@ -113,6 +114,7 @@ export function staticPageMeta(path: string, env: Pick<Env, "PUBLIC_ORIGIN">): P
     const meta: PageMeta = { title: fixed.title, description: fixed.description, canonical: p };
     if (p === "/") meta.jsonLd = [siteLd(env)];
     if (p === "/guide") meta.jsonLd = [faqLd()];
+    if (p === "/desktop") meta.jsonLd = [desktopLd(env)];
     return meta;
   }
   if (PRIVATE.test(p)) return { title: PRIVATE_TITLES[p] ?? SITE_NAME, description: DEFAULT_DESC, canonical: p, noindex: true };
@@ -198,6 +200,28 @@ function siteLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
     url: abs(env, "/"),
     description: DEFAULT_DESC,
     potentialAction: { "@type": "SearchAction", target: `${abs(env, "/filters")}?q={search_term_string}`, "query-input": "required name=search_term_string" },
+  };
+}
+
+/** /desktop: the app as a free download for Windows, Mac and Linux. Version is the release name players see. */
+function desktopLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: `${SITE_NAME} desktop app`,
+    url: abs(env, "/desktop"),
+    description: STATIC_PAGES["/desktop"].description,
+    applicationCategory: "GameApplication",
+    applicationSubCategory: "Path of Exile 2 loot filter manager",
+    operatingSystem: "Windows 10, Windows 11, macOS, Linux",
+    softwareVersion: APP_RELEASES[0]?.name,
+    downloadUrl: abs(env, "/desktop"),
+    image: abs(env, "/img/app/app-top.webp"),
+    screenshot: ["app-top", "app-site", "app-updates"].map((n) => abs(env, `/img/app/${n}.webp`)),
+    isAccessibleForFree: true,
+    license: "https://opensource.org/licenses/MIT",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: { "@type": "Organization", name: SITE_NAME, url: abs(env, "/") },
   };
 }
 

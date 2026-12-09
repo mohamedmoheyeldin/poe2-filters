@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { browserName } from "../src/ops/client-errors";
 import { request, world } from "./helpers";
 
-const report = (body: unknown, origin?: string) => ({ method: "POST", body: JSON.stringify(body), headers: origin ? { origin } : {} });
+const report = (body: unknown, origin?: string): RequestInit => ({ method: "POST", body: JSON.stringify(body), headers: origin ? { origin } : undefined });
 
 describe("errors players hit in their browser", () => {
   it("keeps one row per distinct error with a count, from this site only", async () => {

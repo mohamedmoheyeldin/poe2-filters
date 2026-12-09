@@ -71,3 +71,14 @@ describe("search and sharing", () => {
     expect((await pageMeta(w.env, "/publish"))!.title).toBe("Publish a filter - PoE2 Filters");
   });
 });
+
+describe("the desktop app page", () => {
+  it("describes the app for search engines: free, three systems, the release name players see", async () => {
+    const { staticPageMeta } = await import("../src/seo");
+    const ld = staticPageMeta("/desktop", { PUBLIC_ORIGIN: "https://poe2filters.com" })!.jsonLd![0] as Record<string, unknown>;
+    expect(ld["@type"]).toBe("SoftwareApplication");
+    expect(ld.operatingSystem).toContain("macOS");
+    expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
+    expect(ld.softwareVersion).toBe("Beta V1");
+  });
+});
