@@ -5,8 +5,8 @@
  * them through /api/prices.
  *
  * Kept cheap for the Workers Free plan (Eldin, 2026-12-09):
- *   - one fetch every PRICE_UPDATE_HOURS: 12 small requests (the league list and the 11 exchange
- *     categories the site's tiers use; no unique prices), plus 11 for Hardcore only when a filter
+ *   - one fetch every PRICE_UPDATE_HOURS: 13 small requests (the league list and the 12 exchange
+ *     categories the site's tiers use; no unique prices), plus 12 for Hardcore only when a filter
  *     asks for Hardcore prices;
  *   - after a fetch, one queue message per strictness works out which tier every priced item lands
  *     in (tierSignature). Only when that changed since the last fetch are that strictness's filters
@@ -34,9 +34,9 @@ const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
 /**
  * Exchange categories (the price source's PoE2 "exchange" types) holding the items the site's tiers sort
  * by price: currency, Vaal currency, omens (Ritual), essences, emotions (Delirium), catalysts
- * (Breach), abyss bones, expedition items, runes, soul cores, idols and fragments.
+ * (Breach), abyss bones, expedition items and Verisium (the expedition list), runes, soul cores, idols and fragments.
  */
-export const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Idols", "Ritual", "Delirium", "Breach", "Abyss", "Expedition"];
+export const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Idols", "Ritual", "Delirium", "Breach", "Abyss", "Expedition", "Verisium"];
 const HOUR = 3600;
 /** A price that moves more than this many times since the last fetch, on thin trade, is held back. */
 const JUMP = 5;
