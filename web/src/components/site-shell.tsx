@@ -6,15 +6,56 @@ import { SITE_VERSION } from "@shared/version";
 import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
 import { getUpdates, type Updates } from "@/lib/site-info";
+import { basePath, href, isTranslated, lang, LANG_NAMES, LANGS, locale, SAVED_LANG, t, type Lang } from "@/i18n";
+import { UI } from "@/i18n/ui";
+import { localPath } from "@shared/i18n";
 
-const NAV = [
-  { href: "/filters", label: "Filters" },
-  { href: "/charts", label: "Top lists" },
-  { href: "/editor", label: "Editor" },
-  { href: "/guide", label: "Guide" },
-  { href: "/desktop", label: "Desktop app" },
-  { href: "/about", label: "About" },
-];
+const NAV = ["/filters", "/charts", "/editor", "/guide", "/desktop", "/about"].map((p) => ({ href: href(p), base: p, label: t(UI.nav[p]) }));
+
+const savedLang = (): Lang | null => { try { return localStorage.getItem(SAVED_LANG) as Lang | null; } catch { return null; } };
+const saveLang = (l: Lang) => { try { localStorage.setItem(SAVED_LANG, l); } catch { /* private mode */ } };
+/** The same page in another language, or that language's home page when this page isn't translated. */
+const switchTo = (l: Lang) => { saveLang(l); location.href = localPath(isTranslated(basePath) ? basePath : "/", l) + location.hash; };
+
+/** The language picker: a plain select (the site's own dropdown look), in the header and the footer. */
+export function LangPicker({ className }: { className?: string }) {
+  return (
+    <label className={cx("flex items-center gap-1.5 text-sm text-tertiary", className)}>
+      <span className="sr-only">{t(UI.language)}</span>
+      <span aria-hidden>🌐</span>
+      <select value={lang} onChange={(e) => switchTo(e.target.value as Lang)}
+        className="rounded-md border border-secondary bg-primary px-2 py-1 text-sm text-secondary outline-focus-ring focus-visible:outline-2">
+        {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANG_NAMES[l]}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** On an English page, offer the visitor's own language once (when the browser asks for one the site has). */
+function LangSuggest() {
+  const [want, setWant] = useState<Lang | null>(null);
+  useEffect(() => {
+    if (lang !== "en" || savedLang() || !isTranslated(basePath)) return;
+    const l = (navigator.languages?.[0] ?? navigator.language ?? "").slice(0, 2).toLowerCase() as Lang;
+    if (l !== "en" && (LANGS as readonly string[]).includes(l)) setWant(l);
+  }, []);
+  if (!want) return null;
+  return (
+    <div lang={want} role="note" className="flex flex-wrap items-center justify-center gap-3 border-b border-secondary bg-secondary px-4 py-2 text-sm text-secondary">
+      <span>{UI.suggest[want]}</span>
+      <Button size="sm" onClick={() => switchTo(want)}>{UI.suggestGo[want]}</Button>
+      <Button size="sm" color="tertiary" onClick={() => { saveLang("en"); setWant(null); }}>{UI.suggestNo[want]}</Button>
+    </div>
+  );
+}
+
+/** On an English-only page, for a visitor who chose another language. */
+function EnglishOnlyNote() {
+  const [l, setL] = useState<Lang | null>(null);
+  useEffect(() => { const s = savedLang(); if (lang === "en" && s && s !== "en" && !isTranslated(basePath)) setL(s); }, []);
+  if (!l) return null;
+  return <p lang={l} role="note" className="border-b border-secondary bg-secondary px-4 py-2 text-center text-sm text-tertiary">{UI.englishOnly[l]} <a className="underline hover:text-secondary" href={localPath("/", l)}>{LANG_NAMES[l]}</a></p>;
+}
 
 export function SiteShell({ children, active }: { children: ReactNode; active?: string }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -26,10 +67,12 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   }, []);
   return (
     <div className="p2-page flex min-h-dvh flex-col bg-primary">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2">{t(UI.skip)}</a>
+      <LangSuggest />
+      <EnglishOnlyNote />
       <header className="p2-header sticky top-0 z-30 backdrop-blur">
         <div className="flex h-16 w-full items-center gap-6 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-8">
-          <a href="/" className="flex w-fit items-center gap-2 outline-focus-ring focus-visible:outline-2">
+          <a href={href("/")} className="flex w-fit items-center gap-2 outline-focus-ring focus-visible:outline-2">
             <img src="/img/logo-emblem.webp" alt="" width={36} height={36} className="size-9" />
             <span className="font-display text-lg text-primary">PoE2 Filters</span>
           </a>
@@ -38,10 +81,10 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
               <a
                 key={n.href}
                 href={n.href}
-                aria-current={active === n.href ? "page" : undefined}
+                aria-current={active === n.base ? "page" : undefined}
                 className={cx(
                   "rounded-md px-3 py-2 text-sm font-semibold outline-focus-ring transition focus-visible:outline-2",
-                  active === n.href ? "p2-nav-active" : "text-tertiary hover:bg-secondary hover:text-secondary",
+                  active === n.base ? "p2-nav-active" : "text-tertiary hover:bg-secondary hover:text-secondary",
                 )}
               >
                 {n.label}
@@ -49,17 +92,19 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             ))}
           </nav>
           <div className="ml-auto hidden items-center justify-end gap-3 md:flex">
-            {me ? <span className="text-sm text-tertiary">Signed in as <b className="text-secondary">{me.account_name}</b></span> : poeSync ? <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">Sign in</a> : null}
-            <Button size="sm" href="/editor">Get a filter</Button>
+            <LangPicker className="hidden lg:flex" />
+            {me ? <span className="text-sm text-tertiary">{t(UI.signedInAs)} <b className="text-secondary">{me.account_name}</b></span> : poeSync ? <a href="/oauth/start?flow=web" className="text-sm font-semibold text-tertiary hover:text-secondary">{t(UI.signIn)}</a> : null}
+            <Button size="sm" href="/editor">{t(UI.getFilter)}</Button>
           </div>
-          <button type="button" className="ml-auto rounded-md p-2 text-secondary outline-focus-ring focus-visible:outline-2 md:hidden" aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" className="ml-auto rounded-md p-2 text-secondary outline-focus-ring focus-visible:outline-2 md:hidden" aria-controls="mobile-menu" aria-label={open ? t(UI.closeMenu) : t(UI.openMenu)} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <XClose className="size-5" /> : <Menu02 className="size-5" />}
           </button>
         </div>
         {open && (
           <nav id="mobile-menu" aria-label="Main menu" className="flex flex-col gap-1 border-t border-secondary px-4 py-3 md:hidden">
-            {NAV.map((n) => <a key={n.href} href={n.href} aria-current={active === n.href ? "page" : undefined} className={cx("rounded-md px-3 py-2 text-md font-semibold outline-focus-ring hover:bg-secondary focus-visible:outline-2", active === n.href ? "bg-secondary text-primary" : "text-secondary")}>{n.label}</a>)}
-            <Button size="md" href="/editor" className="mt-2">Get a filter</Button>
+            {NAV.map((n) => <a key={n.href} href={n.href} aria-current={active === n.base ? "page" : undefined} className={cx("rounded-md px-3 py-2 text-md font-semibold outline-focus-ring hover:bg-secondary focus-visible:outline-2", active === n.base ? "bg-secondary text-primary" : "text-secondary")}>{n.label}</a>)}
+            <LangPicker className="px-3 py-2" />
+            <Button size="md" href="/editor" className="mt-2">{t(UI.getFilter)}</Button>
           </nav>
         )}
       </header>
@@ -67,15 +112,16 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
       <footer className="p2-rule-top relative bg-gradient-to-b from-transparent to-black/40">
         <div className="flex w-full flex-col items-center gap-3 px-4 py-8 text-center text-sm text-tertiary md:px-8">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-medium text-secondary">
-            <a className="hover:text-primary" href="/guide">Install guide</a>
-            <a className="hover:text-primary" href="/about">About</a>
-            <a className="hover:text-primary" href="/privacy">Privacy</a>
-            <a className="hover:text-primary" href="/terms">Terms</a>
-            <a className="hover:text-primary" href="/contact">Contact</a>
+            <a className="hover:text-primary" href={href("/guide")}>{t(UI.footer.guide)}</a>
+            <a className="hover:text-primary" href="/about">{t(UI.footer.about)}</a>
+            <a className="hover:text-primary" href="/privacy">{t(UI.footer.privacy)}</a>
+            <a className="hover:text-primary" href="/terms">{t(UI.footer.terms)}</a>
+            <a className="hover:text-primary" href="/contact">{t(UI.footer.contact)}</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
           </nav>
-          <p>NeverSink's filters on this site are by <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>, used as-is. Everything else is made by poe2filters.com. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software. <a className="underline hover:text-secondary" href="/about#credits">Credits</a></p>
-          <p>Path of Exile is a trademark of Grinding Gear Games. This site is fan-made and isn't affiliated with or endorsed by Grinding Gear Games. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.</p>
+          <p>{t(UI.footer.neverSinkBefore)} <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>{t(UI.footer.neverSinkAfter)} <a className="underline hover:text-secondary" href="/about#credits">{t(UI.footer.credits)}</a></p>
+          <p>{t(UI.footer.trademark)}</p>
+          <LangPicker />
           <UpdatesLine />
         </div>
       </footer>
@@ -83,7 +129,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   );
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString(lang === "en" ? undefined : locale, { month: "short", day: "numeric", year: "numeric" });
 
 /** "Beta V1 · Website updated Dec 7, 2026 · Desktop app updated Nov 30, 2026": small, in the footer of every page. */
 function UpdatesLine() {
@@ -95,9 +141,9 @@ function UpdatesLine() {
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-quaternary">
       <span className="p2-version">{SITE_VERSION}</span>
       {u?.site && <span aria-hidden className="text-brand-secondary">◆</span>}
-      {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">Website updated <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
+      {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">{t(UI.footer.siteUpdated)} <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
       {u?.app && <span aria-hidden className="text-brand-secondary">◆</span>}
-      {u?.app && <a className="hover:text-secondary" href={u.app.url}>{u.app.publishedAt ? <>Desktop app updated <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : "Desktop app"}</a>}
+      {u?.app && <a className="hover:text-secondary" href={u.app.url}>{u.app.publishedAt ? <>{t(UI.footer.appUpdated)} <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : t(UI.footer.app)}</a>}
     </p>
   );
 }

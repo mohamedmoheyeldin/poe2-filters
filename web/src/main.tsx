@@ -4,6 +4,7 @@ import "./styles/globals.css";
 import { installErrorReporting } from "@shared/client-errors";
 import { installForgedSelects } from "@shared/forged-select";
 import { ErrorBoundary } from "@/components/poe2/error-boundary";
+import { basePath, isTranslated, lang, locale } from "@/i18n";
 
 // Every <select> opens the site's own dark gold list, not the browser's menu.
 installForgedSelects();
@@ -34,9 +35,13 @@ const routes: [RegExp, React.LazyExoticComponent<() => React.JSX.Element>][] = [
 ];
 const NotFound = lazy(() => import("./pages/not-found"));
 
+// /pt/guide is the guide in Portuguese (cloud/src/shared/i18n.ts): same page, other words.
+document.documentElement.lang = locale;
+
 function App() {
-  const path = location.pathname;
-  const Page = routes.find(([re]) => re.test(path))?.[1] ?? NotFound;
+  const path = basePath;
+  const known = lang === "en" || isTranslated(path);
+  const Page = (known && routes.find(([re]) => re.test(path))?.[1]) || NotFound;
   return (
     <ErrorBoundary>
       <Suspense fallback={<p className="p-10 text-center text-tertiary">Loading…</p>}>

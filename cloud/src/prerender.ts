@@ -24,6 +24,7 @@
 import { KINDS } from "./routes/download";
 import { SITE_OWNER, starters } from "./community/listed";
 import { filterMetaFrom, headTags, STATIC_PAGES, staticPageMeta, type PageMeta } from "./seo";
+import { HTML_LANG } from "./shared/i18n";
 import { csp, SECURITY_HEADERS } from "./util/http";
 
 /** The settings the pages depend on (the "vars" of wrangler.jsonc). */
@@ -92,7 +93,7 @@ export function renderPage(shell: string, page: PrebuiltPage, vars: BuildVars): 
     .replace(/[ \t]*<meta name="description"[^>]*>\n?/, "")
     .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/, "");
   if (!out.includes("</head>")) throw new Error(`No </head> in the ${page.shell} shell`);
-  return out.replace("</head>", `${headTags(env, meta)}</head>`);
+  return out.replace(/<html lang="[^"]*"/, `<html lang="${HTML_LANG[meta.lang ?? "en"]}"`).replace("</head>", `${headTags(env, meta)}</head>`);
 }
 
 /** Paths that must be listed with "!" under run_worker_first in wrangler.jsonc. */

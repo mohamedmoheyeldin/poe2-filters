@@ -7,6 +7,8 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportError } from "@shared/client-errors";
 import { Button } from "@/components/base/buttons/button";
 import { EmberSigil } from "./states";
+import { href, t } from "@/i18n";
+import { UI } from "@/i18n/ui";
 
 /** A page's code file that's gone: the site was updated while this tab was open. */
 const isStaleChunk = (e: unknown) => /dynamically imported module|Loading chunk|Importing a module script failed|error loading dynamically/i.test(String((e as Error)?.message ?? e));
@@ -35,15 +37,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: u
       <main className="flex min-h-screen items-center justify-center bg-primary p-6">
         <div role="alert" className="p2-plate flex max-w-lg flex-col items-center gap-4 rounded-xl border border-secondary bg-secondary p-8 text-center">
           <EmberSigil className="size-12" />
-          <h1 className="font-display text-display-xs text-primary">{stale ? "The site was just updated" : "Something broke on this page"}</h1>
+          <h1 className="font-display text-display-xs text-primary">{stale ? t(UI.error.staleTitle) : t(UI.error.title)}</h1>
           <p className="text-md text-tertiary">
-            {stale
-              ? "Reload to get the newest version."
-              : "It's been logged so it can be fixed. Reloading usually helps. Your filters and settings are safe in this browser."}
+            {stale ? t(UI.error.staleText) : t(UI.error.text)}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button size="lg" onClick={() => location.reload()}>Reload</Button>
-            <Button size="lg" color="secondary" href="/">Home page</Button>
+            <Button size="lg" onClick={() => location.reload()}>{t(UI.error.reload)}</Button>
+            <Button size="lg" color="secondary" href={href("/")}>{t(UI.error.home)}</Button>
           </div>
         </div>
       </main>
