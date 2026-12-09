@@ -6,7 +6,7 @@
 import { t } from "@/i18n";
 import { UI } from "@/i18n/ui";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { RANDOM, SCENARIOS } from "@filter/loot";
+import { RANDOM } from "@filter/loot";
 import type { Drop } from "@/lib/preview";
 import { LootPreview } from "./loot-preview";
 
@@ -34,52 +34,30 @@ export function StageChoice({ value, onChange }: { value: string; onChange: (v: 
   return <PreviewChoice label={t(UI.preview.stage)} value={value} options={STAGES.map(([k, n]) => [k, n] as [string, string])} onChange={onChange} />;
 }
 
-const DROP_KEY = "poe2f.preview.drop";
-/** Which loot the preview shows (kept between pages), and a new random drop on demand. */
+/**
+ * The loot the preview shows: always a random pile (Eldin, 2026-12-09: the Loot row has only the
+ * Random loot button), and a fresh, differently mixed one on every press.
+ */
 export function useDrop() {
-  const newSeed = () => 1 + Math.floor(Math.random() * 1e6);
-  const [drop, setDrop] = useState<Drop>(() => {
-    let scenario: Drop["scenario"] = "area";
-    try { const s = localStorage.getItem(DROP_KEY); if (s === "showcase" || s === RANDOM.id || SCENARIOS.some((x) => x.id === s)) scenario = s as Drop["scenario"]; } catch { /* private mode */ }
-    return { scenario, seed: newSeed() };
-  });
-  const remember = (s: Drop["scenario"]) => { try { localStorage.setItem(DROP_KEY, s); } catch { /* private mode */ } };
-  const set = (scenario: Drop["scenario"]) => { remember(scenario); setDrop((d) => ({ scenario, seed: scenario === d.scenario ? d.seed : newSeed() })); };
+  const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
+  const [drop, setDrop] = useState<Drop>(() => ({ scenario: RANDOM.id, seed: newSeed() }));
   return {
     drop,
-    setScenario: set,
-    /** Another drop of the same kind ("Every tier" has only one, so it rolls a typical area). */
-    reroll: () => setDrop((d) => { const scenario = d.scenario === "showcase" ? "area" : d.scenario; remember(scenario); return { scenario, seed: newSeed() }; }),
-    /** The random loot generator: a fresh, fully random pile every press. */
-    random: () => { remember(RANDOM.id); setDrop({ scenario: RANDOM.id, seed: newSeed() }); },
+    /** Another random pile. */
+    random: () => setDrop({ scenario: RANDOM.id, seed: newSeed() }),
   };
 }
 export type DropControl = ReturnType<typeof useDrop>;
 
 const DICE = <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><rect x="3" y="3" width="14" height="14" rx="3" /><circle cx="7" cy="7" r="1" fill="currentColor" /><circle cx="13" cy="13" r="1" fill="currentColor" /><circle cx="13" cy="7" r="1" fill="currentColor" /><circle cx="7" cy="13" r="1" fill="currentColor" /><circle cx="10" cy="10" r="1" fill="currentColor" /></svg>;
 
-/**
- * The loot row: preset drops (every tier once, a typical area, a boss, a juiced map; press the
- * chosen one again for another pile) and the Random loot button: a fully random pile on every press.
- * Eldin (2026-12-09): New drop did the same as Random loot, so it's gone; the button is just "Random loot".
- */
+/** The loot row: just the Random loot button, a new pile on every press. */
 export function DropChoice({ control }: { control: DropControl }) {
-  const { drop, setScenario, reroll, random } = control;
-  const isRandom = drop.scenario === RANDOM.id;
   return (
     <div className="flex flex-wrap items-center justify-center gap-1.5">
       <span className="mr-1 text-sm text-tertiary select-none" aria-hidden>{t(UI.preview.loot)}</span>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t(UI.preview.presets)}>
-        {[["showcase", t(UI.preview.everyTier), t(UI.preview.everyTierText)] as const, ...SCENARIOS.map((s) => [s.id, s.name, s.text] as const)].map(([v, name, text]) => (
-          <button key={v} type="button" aria-pressed={v === drop.scenario} title={v === drop.scenario && v !== "showcase" ? `${text} · ${t(UI.preview.rollPreset)}` : text} onClick={() => (v === drop.scenario && v !== "showcase" ? reroll() : setScenario(v))}
-            className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === drop.scenario ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <span className="mx-1 h-6 w-px bg-[var(--p2-panel-border)]" aria-hidden />
-      <button type="button" onClick={random} aria-pressed={isRandom} title={RANDOM.text}
-        className={`p2-random inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-semibold transition outline-focus-ring focus-visible:outline-2 ${isRandom ? "p2-random-on" : ""}`}>
+      <button type="button" onClick={control.random} title={RANDOM.text}
+        className="p2-random p2-random-on inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-semibold transition outline-focus-ring focus-visible:outline-2">
         {DICE}{t(UI.preview.random)}
       </button>
     </div>
