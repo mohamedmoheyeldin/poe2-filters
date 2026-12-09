@@ -9,7 +9,7 @@
  *   ...rules...
  *   #:: CREDITS                          <- NeverSink's MIT notice for the tiering data
  */
-import { DEFAULT_FILTER_VERSION, neverSinkField, neverSinkHeaderEnd, NEVERSINK_MIT, oneLine, SITE, type FilterMeta } from "./header";
+import { DEFAULT_FILTER_VERSION, neverSinkHeaderEnd, oneLine, OWN_LICENSE, SITE, type FilterMeta } from "./header";
 import type { Node } from "./parse";
 import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { ALERT_KEYS, ALERT_PICK, libraryOf, soundPackById, templateById, type LookOptions, type TemplateLook } from "./template";
@@ -148,17 +148,15 @@ export interface HeaderInfo {
   name?: string;
   meta?: FilterMeta;
   look?: LookOptions;
-  /** NeverSink's header (for his version, strictness and style). */
-  nsHeader: string;
+  /** Strictness (0-6) and version of the poe2filters.com base rules (own/rules.ts). */
+  level: number;
+  baseVersion: string;
   sections: { num: string; title: string }[];
   /** Live prices used for the currency tiers, if any. */
   prices?: PriceSheet | null;
 }
 
-const strictnessName = (type: string) => {
-  const n = Number(/^(\d+)/.exec(type)?.[1]);
-  return Number.isInteger(n) && STRICTNESS[n] ? STRICTNESS_NAMES[STRICTNESS[n]] : oneLine(type, 30);
-};
+const strictnessName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level] ?? "strict"];
 
 /** Our header, for filters drawn with a poe2filters.com look. */
 export function originalHeader(h: HeaderInfo): Node[] {
@@ -168,9 +166,6 @@ export function originalHeader(h: HeaderInfo): Node[] {
   const version = oneLine(meta.version || DEFAULT_FILTER_VERSION, 20) || DEFAULT_FILTER_VERSION;
   const coauthor = oneLine(meta.coauthor ?? "", 40);
   const description = oneLine(meta.description ?? "", 200);
-  const type = neverSinkField(h.nsHeader, "TYPE");
-  const style = neverSinkField(h.nsHeader, "STYLE") || "DEFAULT";
-  const nsVersion = neverSinkField(h.nsHeader, "VERSION");
   const pack = soundPackById(h.look?.pack);
   const extras = [h.look?.minimal ? "minimal" : "", h.look?.sounds && h.look.sounds !== "normal" ? `${h.look.sounds} sounds` : "", pack ? `${pack.name} sounds` : "", h.look?.alerts && Object.keys(h.look.alerts).length ? "own alert picks" : ""].filter(Boolean).join(", ");
   const lines = [
@@ -186,10 +181,11 @@ export function originalHeader(h: HeaderInfo): Node[] {
     `#  made by ........ poe2filters.com${coauthor ? ` with ${coauthor}` : ""}`,
     `#  look ........... ${t.name}${extras ? ` (${extras})` : ""}, an original poe2filters.com look [look:${lookMarker(h.look)}]`,
     ...soundsLines(t, h.look),
-    ...(type ? [`#  strictness ..... ${strictnessName(type)}`] : []),
+    `#  strictness ..... ${strictnessName(h.level)}`,
     ...(h.prices ? [`#  currency ....... sorted by live trade prices (${oneLine(pricesLabel(h.prices), 60)})`] : []),
-    `#  item tiers ..... NeverSink's loot filter${nsVersion ? ` ${oneLine(nsVersion, 20)}` : ""} (MIT license, see CREDITS at the end)`,
-    ...(type ? [`#  base ........... ${oneLine(type, 30)} ${oneLine(style, 20)}`] : []),
+    `#  item tiers ..... poe2filters.com's own item dictionary and rules (${oneLine(h.baseVersion, 20)})`,
+    "#  license ........ MIT, (c) poe2filters.com. Keep the notice at the end of this file in",
+    "#                   every copy and edited version (see LICENSE at the end).",
     ...(description ? ["#", `#  ${description}`] : []),
     "#",
     "#  install  Put this file in Documents/My Games/Path of Exile 2, then pick it in the",
@@ -209,25 +205,24 @@ export function originalHeader(h: HeaderInfo): Node[] {
   return lines.map(raw);
 }
 
-/** Credits at the end of the file: what is ours and what is NeverSink's, with his MIT notice. */
+/** The end of the file: who made what, and the license notice that has to stay in the file. */
 export function credits(h: HeaderInfo): Node[] {
   const t = templateById(h.look?.id)!;
-  const nsVersion = neverSinkField(h.nsHeader, "VERSION");
   return [
     "",
     BAR,
-    "#:: CREDITS",
+    "#:: CREDITS AND LICENSE",
     BAR,
     "#",
-    `#  Look, label sizes, beams, map icons, sounds and file layout: poe2filters.com`,
-    `#  (the ${t.name} look).${t.credit ? ` ${t.credit}` : ""}`,
+    "#  This filter is made by poe2filters.com: its rules, item tiers, look, label sizes, beams,",
+    `#  map icons, sounds and file layout (the ${t.name} look).${t.credit ? ` ${t.credit}` : ""}`,
+    "#  Item names are the game's own (Path of Exile 2 by Grinding Gear Games).",
     "#",
     ...(h.prices ? ["#  Currency, omens, essences, fragments, runes and soul cores are re-sorted by trade prices.", "#"] : []),
-    `#  Item tiers and the rules that find items come from NeverSink's Indepth Loot Filter`,
-    `#  for Path of Exile 2${nsVersion ? ` (${oneLine(nsVersion, 20)})` : ""}: https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2`,
-    "#  used under the MIT license:",
+    "#  LICENSE: you may use, share and change this filter freely. The one condition is that",
+    "#  this notice stays in the file, in every copy and edited version:",
     "#",
-    ...NEVERSINK_MIT.map((l) => (l ? `#  ${l}` : "#")),
+    ...OWN_LICENSE.map((l) => (l ? `#  ${l}` : "#")),
   ].map(raw);
 }
 
