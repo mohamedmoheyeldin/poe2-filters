@@ -9,7 +9,7 @@ import { betaOn } from "./util/beta";
 import { FAQ } from "./shared/guide";
 
 export const SITE_NAME = "PoE2 Filters";
-const SHARE_IMAGE = "/img/share-card.png";
+const SHARE_IMAGE = "/img/share-card.jpg";
 const DEFAULT_DESC =
   "Free Path of Exile 2 loot filters: pick one, preview it like in game, customize every rule and keep it up to date. Built on NeverSink's filters.";
 

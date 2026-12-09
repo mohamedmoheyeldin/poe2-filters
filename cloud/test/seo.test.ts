@@ -32,7 +32,7 @@ describe("search and sharing", () => {
   it("pages get their own title, description and share card", async () => {
     const w = await world();
     const html = await (await request(w, "/", { headers: { accept: "text/html" } })).text();
-    expect(html).toContain('property="og:image" content="https://poe2fu.test/img/share-card.png"');
+    expect(html).toContain('property="og:image" content="https://poe2fu.test/img/share-card.jpg"');
     expect(html).toContain('<link rel="canonical" href="https://poe2fu.test/">');
     expect(html).toContain('"@type":"WebSite"');
     expect(html.match(/<meta name="description"/g)).toHaveLength(1);
