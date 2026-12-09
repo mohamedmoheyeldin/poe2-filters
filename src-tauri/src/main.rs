@@ -890,8 +890,8 @@ fn cloud_open_dashboard() -> Result<(), String> {
 
 /// One page of the site's filters (its own looks and starters, and players' shared filters).
 #[tauri::command]
-async fn site_browse(q: String, source: String, sort: String, page: u32) -> Result<Value, String> {
-    blocking(move || site::browse(&q, &source, &sort, page)).await?
+async fn site_browse(q: String, source: String, sort: String, page: u32, pick: Option<String>) -> Result<Value, String> {
+    blocking(move || site::browse(&q, &source, &sort, page, pick.as_deref().unwrap_or(""))).await?
 }
 
 /// A pasted share link, code or filter page link: checked with the site, returned as a choice.

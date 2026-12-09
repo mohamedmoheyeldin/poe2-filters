@@ -803,7 +803,7 @@ for (const a of document.querySelectorAll("a[data-link]")) {
 
 // The site's own filters and the players' ones are paged apart, so "All" shows the start of each
 // group (with NeverSink's styles between them) instead of a long run of one kind.
-const site = { q: "", source: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
+const site = { q: "", source: "", pick: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
 const isChosen = (id) => sel.site.some((c) => c.id === id);
 const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
 
@@ -814,7 +814,7 @@ function siteMsg(id, text, cls = "") {
 
 async function loadGroup(key) {
   const g = site.groups[key];
-  const r = await invoke("site_browse", { q: site.q, source: key, sort: "top", page: g.page });
+  const r = await invoke("site_browse", { q: site.q, source: key, sort: "top", page: g.page, pick: site.pick });
   g.items = g.items.concat(r.items || []);
   g.more = !!r.more;
 }
@@ -916,6 +916,17 @@ function neverSinkMatches() {
   });
 }
 
+/** "today", "3 days ago", "2 months ago" for a time in milliseconds or an ISO date. */
+function agoWords(t) {
+  const ms = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t || "");
+  if (!ms || Number.isNaN(ms)) return "";
+  const d = Math.floor((Date.now() - ms) / 86400000);
+  if (d < 1) return "today";
+  if (d < 30) return `${d} day${d === 1 ? "" : "s"} ago`;
+  const m = Math.floor(d / 30);
+  return m < 12 ? `${m} month${m === 1 ? "" : "s"} ago` : "over a year ago";
+}
+
 function siteCard(f) {
   const on = isChosen(f.id);
   const by = f.source === "poe2filters" ? "poe2filters.com" : (f.author || "A player");
@@ -924,6 +935,9 @@ function siteCard(f) {
   if (f.strictness) meta.push(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
   if (f.rating) meta.push(el("span", "tag", `★ ${f.rating}`));
   if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.push(el("span", "tag", f.classes.slice(0, 2).join(", ")));
+  if (f.library) meta.push(el("span", "tag", "Own sounds"));
+  const ago = agoWords(f.updatedAt);
+  if (ago) meta.push(el("span", "tag quiet", `Updated ${ago}`));
   return lookRow({
     on,
     swatch: swatchBox(sw[0], [["Divine Orb", sw[1]], ["Exalted Orb", sw[2]], ["Unique Belt", sw[3]]]),
@@ -988,6 +1002,18 @@ function setupSite() {
     clearTimeout(t);
     t = setTimeout(() => { site.q = e.target.value; loadSite(true); }, 300);
   });
+  for (const b of document.querySelectorAll("#site-picks .pick-btn")) {
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      site.pick = site.pick === b.dataset.pick ? "" : b.dataset.pick;
+      for (const o of document.querySelectorAll("#site-picks .pick-btn")) {
+        const on = o.dataset.pick === site.pick;
+        o.classList.toggle("on", on);
+        o.setAttribute("aria-pressed", String(on));
+      }
+      loadSite(true);
+    });
+  }
   for (const b of document.querySelectorAll("#site-source .seg-btn")) {
     b.addEventListener("click", () => {
       for (const o of document.querySelectorAll("#site-source .seg-btn")) {

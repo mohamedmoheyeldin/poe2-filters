@@ -427,3 +427,11 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 @media (max-width: 520px) { .look-swatch { width: 96px; } }
 #site-grid > .look-row, #site-grid > .look-group, #site-grid > .site-empty { flex: none; width: auto; max-width: none; }
 #site-grid > .look-more { align-self: center; flex: none; margin: 2px 0 6px; }
+
+/* Quick picks above the site's filter list: one tap narrows the list. */
+.site-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+.pick-btn { font: 600 13px var(--body); color: var(--p2-text-2); background: transparent; border: 1px solid var(--p2-line-strong); border-radius: var(--radius); padding: 0 12px; min-height: 34px; cursor: pointer; }
+.pick-btn:hover { color: var(--p2-text); background: rgba(201, 160, 88, .08); }
+.pick-btn.on { color: var(--p2-on-brand); background: var(--p2-gild); border-color: transparent; }
+.pick-btn:focus-visible { outline: 2px solid var(--p2-brand); outline-offset: 2px; }
+.tag.quiet { border-color: transparent; padding: 1px 2px; }
