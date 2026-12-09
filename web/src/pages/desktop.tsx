@@ -12,6 +12,7 @@ import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
 
 
 const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest";
+const SIGNING_POLICY = "https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md";
 const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
 
 const FEATURES: { icon: typeof Download01; title: string; text: ReactNode }[] = [
@@ -147,6 +148,7 @@ export default function Desktop() {
           </Panel>
         </div>
         <p className="text-sm text-tertiary">Playing on PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">Here's how to get a filter onto your account</a>.</p>
+        <p className="text-sm text-tertiary">Free code signing provided by <a className="underline hover:text-secondary" href="https://about.signpath.io">SignPath.io</a>, certificate by <a className="underline hover:text-secondary" href="https://signpath.org">SignPath Foundation</a>. <a className="underline hover:text-secondary" href={SIGNING_POLICY}>Code signing policy</a></p>
         {dl === null && <p className="text-md text-tertiary">The download server didn't answer. Every version is also on <a className="underline hover:text-secondary" href={RELEASES}>GitHub</a>.</p>}
       </Section>
 
@@ -164,7 +166,7 @@ export default function Desktop() {
       <Section last title="Questions">
         <div className="flex flex-col gap-3">
           <Disclosure title="Windows says “Windows protected your PC”. Is it safe?">
-            <p>The app isn't code-signed yet, so SmartScreen doesn't know it. Choose <b>More info</b>, then <b>Run anyway</b>. The source is public and every release is built by GitHub from it.</p>
+            <p>Code signing through SignPath Foundation is being set up. Until a signed release is out, SmartScreen doesn't know the app: choose <b>More info</b>, then <b>Run anyway</b>. The source is public and every release is built by GitHub from it. See the <a className="underline hover:text-primary" href={SIGNING_POLICY}>code signing policy</a>.</p>
           </Disclosure>
           <Disclosure title="Can it install filters I made on this site?">
             <p>Yes. Find it under <b>Filters from poe2filters.com</b> in the app, or press <b>Share link</b> in the editor and paste the link into <b>Your own filter</b>. The app installs it and keeps it updated: when NeverSink updates his filters, your changes are put on top of the new version.</p>

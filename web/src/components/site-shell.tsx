@@ -70,6 +70,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             <a className="hover:text-primary" href="/guide">Install guide</a>
             <a className="hover:text-primary" href="/about">About</a>
             <a className="hover:text-primary" href="/privacy">Privacy</a>
+            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md">Code signing policy</a>
             <a className="hover:text-primary" href="/terms">Terms</a>
             <a className="hover:text-primary" href="/contact">Contact</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
