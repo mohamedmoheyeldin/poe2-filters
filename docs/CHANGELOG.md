@@ -10,6 +10,8 @@ What changed for players. Newest first.
 - 300 main filters, one per look. The Filters page shows each look once; you choose its strictness, your class and its sounds on the card, see it on real loot, and download it.
 - 210 new looks in seven groups: Elements and weather, Gems and metals, Seasons and skies, Wild places, Myth and legend, Art and craft, Ancient realms.
 - A new "Your armor" choice in the editor.
+- Name your filter where you save it: the name, your name, version and description are in the editor's Save step, in Export and import, and behind Rename on the Active filter box.
+- The filter's name follows your choices: pick another look, strictness or class and it renames itself ("Emberforge Very Strict (Monk)"), unless you typed your own name.
 - The editor's Simple mode is three steps: pick a look, set strictness and class, save.
 - Shorter Credits on the About page.
 - Filter cards show when the filter was last updated and what is in it.

@@ -23,6 +23,7 @@ import { renderPresets } from "./views/presets";
 import { lookScene, renderPreview, testPasted } from "./views/preview";
 import { renderRules } from "./views/rules";
 import { renderSettings } from "./views/settings";
+import { detailsDialog } from "./views/details";
 import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
 import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
@@ -158,7 +159,8 @@ function topBar(): void {
       h("div", { class: "fcard-top" },
         h("span", { class: "fcard-kicker", text: "Active filter" }),
         h("button", { class: "link", text: "Change", title: "Open another filter or start a new one", onclick: () => openSelector("mine") })),
-      h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name })),
+      h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name }),
+        h("button", { class: "link", text: "Rename", title: "Change the name, version, your name and description", onclick: () => detailsDialog() })),
       h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
       (() => { const c = tierChanges(); return c ? h("a", { class: "fcard-news", href: "#tiers", text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }) : null; })(),
       h("div", { class: "fcard-acts" },
@@ -258,8 +260,9 @@ function importMenu(dir: "up" | "down"): HTMLElement {
 
 function exportMenu(dir: "up" | "down"): HTMLElement {
   return menu("Export", "download", [
+    ["Name and details", "The filter's name, version, your name and description", "filter", detailsDialog],
     ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
-    ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
+    ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "output", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
     ["For Xbox or PlayStation", "Put it on your pathofexile.com account, step by step", "share", openConsole],
     ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],

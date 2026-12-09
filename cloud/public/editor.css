@@ -1362,3 +1362,18 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .panel:hover { border-color: var(--p2-panel-border); }
 .ed .cls-feature .feature-controls, .ed .cls-feature .look-opts { border-color: var(--p2-panel-border); }
 .ed .panel > .row:last-child, .ed .panel > .actions:last-child { justify-content: center; }
+
+/* Filter details: name, version, your name, description (save step, Export and import, dialog). */
+.ed .details-form, .modal .details-form { text-align: start; }
+.ed .details-form .field, .modal .details-form .field { margin: 0; }
+.ed .details-form .field small, .modal .details-form .field small { font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.ed .details-grid, .modal .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--p2-space-4); }
+.ed .details-form .wide-input, .modal .details-form .wide-input { max-width: none; width: 100%; }
+.ed .details-form.compact { display: flex; flex-direction: column; gap: var(--p2-space-3); }
+.ed .details-more summary { cursor: pointer; color: var(--p2-brand-text); font-size: var(--p2-fs-ui); }
+.ed .details-more .details-grid { margin-top: var(--p2-space-3); }
+.ed .name-panel h3, .ed .save-panel h3 { margin: 0 0 var(--p2-space-3); }
+.ed .save-panel { margin-top: var(--p2-space-4); }
+.ed .io-details { margin-top: var(--p2-space-4); }
+.ed .io-details p { margin: 0 0 var(--p2-space-2); }
+.ed .fcard-name .link { font-size: var(--p2-fs-hint); }

@@ -5,6 +5,8 @@ import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
 import { type PriceSheet } from "../filter/prices";
 import { publicFetch } from "../shared/public-fetch";
+import { mainName } from "../filter/mains";
+import { DEFAULT_TEMPLATE } from "../filter/template";
 
 export interface CatalogFilter {
   key: string;
@@ -228,9 +230,27 @@ export function change(fn: (r: Recipe) => void): void {
   S.history.push(JSON.stringify(S.doc.recipe));
   if (S.history.length > 200) S.history.shift();
   S.future = [];
+  const before = autoName(S.doc.recipe);
   fn(S.doc.recipe);
   tidy(S.doc.recipe);
+  followName(before);
   commit();
+}
+
+/** The name a filter gets from its look, strictness and class: "Emberforge Strict (Monk)". */
+export function autoName(r: Recipe): string {
+  const cls = typeof r.prefs?.cls === "string" ? r.prefs.cls : undefined;
+  return mainName({ look: r.look?.id ?? DEFAULT_TEMPLATE, level: r.base.level, cls });
+}
+
+/**
+ * Keeps the name in step with the choices: while the filter still has the name its choices gave
+ * it (or the starting "My filter"), a new look, strictness or class renames it. A name the player
+ * typed is never touched.
+ */
+function followName(before: string): void {
+  const after = autoName(S.doc.recipe);
+  if (after !== before && (S.doc.name === before || S.doc.name === "My filter")) S.doc.name = after;
 }
 
 /** Drop empty containers so recipes (and their hashes) stay minimal. */
@@ -260,14 +280,18 @@ export function undo(): void {
   const prev = S.history.pop();
   if (!prev) return;
   S.future.push(JSON.stringify(S.doc.recipe));
+  const before = autoName(S.doc.recipe);
   S.doc.recipe = JSON.parse(prev);
+  followName(before);
   commit();
 }
 export function redo(): void {
   const next = S.future.pop();
   if (!next) return;
   S.history.push(JSON.stringify(S.doc.recipe));
+  const before = autoName(S.doc.recipe);
   S.doc.recipe = JSON.parse(next);
+  followName(before);
   commit();
 }
 

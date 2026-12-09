@@ -20,6 +20,7 @@ import type { Block } from "../../filter/parse";
 import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank } from "../../filter/template";
 import { lookOptions } from "./themes";
 import { publicFetch } from "../../shared/public-fetch";
+import { filterDetails } from "./details";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -398,7 +399,11 @@ function saveStep(): (Node | null)[] {
   const row = (title: string, text: string, btn: HTMLElement) => h("div", { class: "io-row" }, h("div", { class: "io-text" }, h("b", { text: title }), h("span", { text })), btn);
   return [
     sectionTitle("Save your filter", "Put it in your game. In game: Options › Game › Item filter, pick it, and press Refresh after every change."),
+    h("div", { class: "panel name-panel" },
+      h("h3", { text: "1. Name it" }),
+      filterDetails(true)),
     h("div", { class: "panel save-panel" },
+      h("h3", { text: "2. Save it" }),
       h("div", { class: "io-col" },
         row("Save it to your game folder", "Pick Documents › My Games › Path of Exile 2 once; after that one click saves it there. Chrome and Edge only.", h("button", { class: "primary", text: "Save to game folder", onclick: () => window.dispatchEvent(new CustomEvent("poe2f:save")) })),
         row("Download the .filter file", "Then move it to Documents › My Games › Path of Exile 2.", h("button", { text: "Download .filter", onclick: () => { snapshot("Downloaded"); download(`${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`, S.out.text); } })),
