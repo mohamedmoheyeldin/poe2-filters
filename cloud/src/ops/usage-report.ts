@@ -74,6 +74,8 @@ export interface Report {
   failures: string[];
   /** Worth a look, but not failing: shown as yellow annotations. */
   warnings: string[];
+  /** One line with the headline numbers, shown on the run itself (and readable through the API). */
+  headline: string;
   usage: Usage;
 }
 
@@ -205,8 +207,19 @@ export function buildReport(data: Awaited<ReturnType<typeof collect>>): Report {
     }
   }
 
+  const visits = (extra.ok.visitorsByDay?.rumPageloadEventsAdaptiveGroups ?? []).at(-1);
+  const unreadable = [...Object.keys(core.failed), ...Object.keys(extra.failed)];
+  const headline = [
+    usage.worker_requests !== undefined ? `Worker requests today: ${n(usage.worker_requests)} of 100,000` : "Worker requests: not readable",
+    usage.d1_rows_read !== undefined ? `D1 rows read today: ${n(usage.d1_rows_read)}` : "",
+    visits ? `visits ${visits.dimensions?.date}: ${n(visits.sum?.visits)} (${n(visits.count)} page views)` : extra.ok.visitorsByDay ? "no visits recorded" : "",
+    unreadable.length ? `not readable: ${unreadable.sort().join(", ")}` : "every section read",
+  ]
+    .filter(Boolean)
+    .join("; ");
+
   out.push(`---`, `Live dashboards: Cloudflare > Workers & Pages > poe2-filter-updater-cloud > Metrics, and Observability > Analytics > Web analytics. How this works: docs/USAGE-ALERTS.md.`);
   if (failures.length) out.splice(2, 0, `> [!CAUTION]`, ...failures.map((f) => `> - ${f}`), "");
   else if (warnings.length) out.splice(2, 0, `> [!WARNING]`, ...warnings.map((f) => `> - ${f}`), "");
-  return { markdown: out.join("\n"), failures, warnings, usage };
+  return { markdown: out.join("\n"), failures, warnings, usage, headline };
 }

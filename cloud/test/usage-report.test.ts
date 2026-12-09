@@ -48,6 +48,7 @@ describe("Cloudflare usage report (GitHub Action)", () => {
     expect(r.markdown).toContain("| reddit.com |");
     expect(r.markdown).toContain("exceededCpu");
     expect(r.markdown).toContain("1.2 ms");
+    expect(r.headline).toBe("Worker requests today: 1,003 of 100,000; D1 rows read today: 1,000; visits 2026-12-09: 120 (300 page views); every section read");
   });
 
   it("fails at 80% of a limit and warns when a Worker's error rate is high", async () => {
@@ -71,6 +72,7 @@ describe("Cloudflare usage report (GitHub Action)", () => {
     expect(r.markdown).toContain("| D1 rows read today | not readable |");
     expect(r.markdown).toContain("| Worker requests today | 1,003 |");
     expect(r.markdown).toContain("Not readable: HTTP 200: no access");
+    expect(r.headline).toContain("not readable: d1, topCountries, topPages, topReferrers, visitorsByDay");
   });
 
   it("fails with a clear reason when the token can't read anything", async () => {

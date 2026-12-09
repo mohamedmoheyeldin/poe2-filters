@@ -37,6 +37,7 @@ try {
   const report = buildReport(await collect(fetch, token, account, Date.now()));
   if (summary) appendFileSync(summary, report.markdown + "\n");
   console.log(report.markdown);
+  note("notice", report.headline);
   for (const w of report.warnings) note("warning", w);
   for (const f of report.failures) note("error", f);
   process.exitCode = report.failures.length ? 1 : 0;

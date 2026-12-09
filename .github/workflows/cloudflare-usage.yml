@@ -10,9 +10,13 @@ name: Cloudflare usage
 on:
   schedule:
     - cron: '20 */6 * * *'
-  # Runs once when the report itself changes on dev or main, so a change is checked against real data.
+  # Also runs when the report itself changes (a pull request, or a merge into dev or main), so every
+  # change is checked against real data before and after it lands. "Run workflow" only appears once
+  # this file is on main.
   push:
     branches: [dev, main]
+    paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
+  pull_request:
     paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
   workflow_dispatch:
 
