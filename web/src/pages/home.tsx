@@ -18,6 +18,7 @@ import { HOME } from "@/i18n/home";
 import { UI } from "@/i18n/ui";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
+import { AutoSwitch } from "@/components/poe2/auto-switch";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
 import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
@@ -158,6 +159,8 @@ export default function Home() {
           <StageChoice value={stage} onChange={setStage} />
         </>} />
       </Section>
+
+      <AutoSwitch />
 
       <Section id="story" title={T.storyTitle} lead={T.storyLead}>
         <Story

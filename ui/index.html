@@ -136,14 +136,15 @@
 
     <section data-page="settings" class="sec" id="match-panel">
       <h2>Match my character</h2>
-      <p class="lead">The app can follow your character while you play and pick the poe2filters.com filter that fits:
-        your class, and a stricter filter once you move from the campaign into maps. Off unless you turn it on.</p>
+      <p class="lead">Pick any filter, and the app keeps it at the right strictness while you play: looser in the campaign,
+        stricter once you reach maps, and with your class's weapons and armor on poe2filters.com looks. Off unless you turn it on.</p>
       <div class="panel brand">
         <div id="match-mode" class="schedule match-mode" role="radiogroup" aria-label="Match my character"></div>
         <div id="match-options" hidden>
           <div class="match-grid">
-            <label>Filter look<select id="match-look"></select></label>
-            <label>Class<select id="match-class"></select></label>
+            <label>Filter<select id="match-look"></select></label>
+            <label id="match-style-box" hidden>NeverSink's color style<select id="match-style"></select></label>
+            <label id="match-class-box">Class<select id="match-class"></select></label>
             <label>In the campaign<select id="match-campaign"></select></label>
             <label>In maps<select id="match-maps"></select></label>
             <label>Maps start at area level<input id="match-from" type="number" min="1" max="100" step="1"></label>

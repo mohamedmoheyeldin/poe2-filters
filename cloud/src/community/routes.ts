@@ -4,6 +4,7 @@
  * Publisher key (or the parked sign-in): publish, remove your own, list your own.
  * Lists and charts are cached at the edge for a minute; charts are computed by the cron.
  */
+import type { Recipe } from "../filter/recipe";
 import type { Auth } from "../db/sessions";
 import { CLASS_NAMES, PURPOSES, STRICTNESS } from "../shared/lists";
 import { nowSec, type Deps, type Env } from "../types";
@@ -150,6 +151,20 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
 function neverSinkRecipe(baseKey: string) {
   const m = /^(\d+)-[A-Z0-9-]+\|(\w+)$/.exec(baseKey);
   return m ? { v: 1, base: { level: Number(m[1]), style: m[2] } } : null;
+}
+
+/**
+ * A listed filter as a recipe the site can rebuild at another strictness ("Match my character"):
+ * a player's editor filter, a site starter, or NeverSink's own. Null when it doesn't exist; "fixed"
+ * when it's an uploaded file with no recipe (one strictness only).
+ */
+export async function listedRecipe(env: Env, idOrSlug: string): Promise<{ recipe: Recipe; name: string } | "fixed" | null> {
+  const r = await findFilter(env, idOrSlug);
+  if (!r) return null;
+  const name = String(r.name);
+  if (r.recipe_json) return { recipe: JSON.parse(String(r.recipe_json)) as Recipe, name };
+  const ns = r.source === "neversink" ? neverSinkRecipe(String(r.base_key)) : null;
+  return ns ? { recipe: { ...ns, look: { id: "neversink" } } as Recipe, name } : "fixed";
 }
 
 async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {

@@ -209,18 +209,46 @@ pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
     failed
 }
 
-/// One main filter from the site, built for a look, strictness and class ("" = every class):
-/// (text, name, rev). The same file /filters downloads for those choices.
-pub fn main_filter(look: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
-    let mut path = format!("/api/main-filter?look={}&level={level}", enc(look));
-    if !class.is_empty() {
-        path += &format!("&cls={}", enc(class));
+/// Strictness names, 0..=6, as the site writes them.
+pub const LEVEL_NAMES: [&str; 7] = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+
+/// Any filter "Match my character" can use, at one strictness: (text, name, rev).
+/// `source` is a look id ("frost", "neversink"), "filter:<id>" for a listed filter (players',
+/// starters, NeverSink's), or "code:<share code>" for the player's own editor filter. A class
+/// ("" = every class) applies to looks only; `style` is NeverSink's color style.
+pub fn main_filter(source: &str, level: u8, class: &str, style: &str) -> Result<(String, String, String), String> {
+    let mut path = format!("/api/main-filter?level={level}");
+    let own_name = if let Some(id) = source.strip_prefix("filter:") {
+        path += &format!("&filter={}", enc(id));
+        true
+    } else if let Some(code) = source.strip_prefix("code:") {
+        path += &format!("&f={}", enc(code));
+        true
+    } else {
+        path += &format!("&look={}", enc(source));
+        if !class.is_empty() {
+            path += &format!("&cls={}", enc(class));
+        }
+        if !style.is_empty() {
+            path += &format!("&style={}", enc(style));
+        }
+        false
+    };
+    let (status, text, name, rev) = get(&path)?;
+    if status == 409 {
+        return Err("this filter was uploaded as a file, so it has one strictness only. Pick a poe2filters.com look, NeverSink's filter or one made in the editor".into());
     }
-    let (text, name, rev) = get_ok(&path)?;
+    if !(200..300).contains(&status) {
+        return Err(error_text(status, &text));
+    }
     if !text.contains("Show") && !text.contains("Hide") {
         return Err("poe2filters.com sent something that isn't a filter".into());
     }
-    let name = name.map(|n| decode_uri(&n)).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "poe2filters".into());
+    let mut name = name.map(|n| decode_uri(&n)).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "poe2filters".into());
+    if own_name {
+        // A player's filter keeps its name at every strictness: say which one this is.
+        name = format!("{name} - {}", LEVEL_NAMES[level.min(6) as usize]);
+    }
     Ok((text, name, rev.unwrap_or_default()))
 }
 

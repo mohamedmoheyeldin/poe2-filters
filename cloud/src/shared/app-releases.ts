@@ -15,7 +15,7 @@ export const APP_RELEASES: AppRelease[] = [
       "A clearer Install box: the exact filter names to pick in game, ready to copy.",
       "Quick picks in the filter list (Campaign, Maps, Endgame and more) and a last-update tag on every filter.",
       "Sound packs are copied next to the filter, so filters with their own sounds work right away.",
-      "Match my character: the app can suggest or switch the filter when your class or game stage changes. It is off until you turn it on.",
+      "Match my character: pick any filter and the app makes it stricter as you move from the campaign into maps, with your class on poe2filters.com looks. One click on reload in game loads it. It only reads the game's log, never sends anything to the game, and is off until you turn it on.",
       "The app shows release names only, like Beta V2.",
     ],
   },

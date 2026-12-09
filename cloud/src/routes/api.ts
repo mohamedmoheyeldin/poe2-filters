@@ -21,7 +21,7 @@ import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/r
 import { isOriginalLook } from "../filter/template";
 import { OWN_BASE_VERSION } from "../filter/own/rules";
 import type { Catalog, CatalogEntry } from "../github/catalog";
-import { browse, changes, charts, detail, doPublish, filterText, filterVersions, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
+import { browse, changes, charts, detail, doPublish, filterText, filterVersions, listedRecipe, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
@@ -412,18 +412,51 @@ function mainLooks(): { looks: { id: string; name: string }[]; classes: string[]
 }
 
 /**
- * GET /api/main-filter?look=<id>&level=<0-6>&cls=<class>: the finished .filter for one main filter
- * (the same file /filters downloads for these choices). The desktop app writes it when the player's
- * character changes class or moves from the campaign into maps. Unknown choices are refused, not guessed.
+ * GET /api/main-filter: the finished .filter for "Match my character" in the desktop app, at the
+ * strictness the character needs now. The filter is one of:
+ *   look=<id>&cls=<class>&style=<NeverSink style>  a main filter (any poe2filters.com look, or "neversink")
+ *   filter=<id or slug>                              any listed filter with a recipe (players', starters, NeverSink's)
+ *   f=<share code>                                   the player's own filter from the editor
+ * and level=<0-6> is the strictness. Listed and share-code filters keep their own rules and only
+ * change strictness; a class is applied to main filters only. Unknown choices are refused, not
+ * guessed; an uploaded file with no recipe answers 409 "fixed" (it has one strictness only).
  */
 async function mainFilter(url: URL, env: Env): Promise<Response> {
-  const look = url.searchParams.get("look") ?? "";
-  const level = Number(url.searchParams.get("level"));
-  const cls = url.searchParams.get("cls") ?? "";
-  if (look !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
+  const q = url.searchParams;
+  const level = Number(q.get("level"));
   if (!Number.isInteger(level) || level < 0 || level > 6) return apiError(400, "bad_level", "Strictness must be 0 to 6");
+  const at = (r: Recipe): Recipe => ({ ...r, base: { ...r.base, level } });
+  const id = q.get("filter");
+  if (id) {
+    if (!/^[\w-]{1,80}$/.test(id)) return apiError(400, "bad_filter", "Unknown filter");
+    const found = await listedRecipe(env, id);
+    if (!found) return apiError(404, "not_found", "Filter not found");
+    if (found === "fixed") return apiError(409, "fixed", "This filter was uploaded as a file, so it has one strictness only");
+    const problem = recipeProblem(found.recipe);
+    if (problem) return apiError(400, "bad_recipe", problem);
+    return recipeResponse(env, at(found.recipe), found.name);
+  }
+  const code = q.get("f");
+  if (code) {
+    if (code.length > 60_000 || !/^[\w-]+$/.test(code)) return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+    let doc: { name?: unknown; recipe?: unknown };
+    try {
+      doc = await decodeShareCode(code);
+    } catch {
+      return apiError(400, "bad_code", "That isn't a share link or code from the editor");
+    }
+    const problem = recipeProblem(doc.recipe);
+    if (problem) return apiError(400, "bad_recipe", problem);
+    const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
+    return recipeResponse(env, at(doc.recipe as Recipe), name);
+  }
+  const look = q.get("look") ?? "";
+  const cls = q.get("cls") ?? "";
+  const style = (q.get("style") ?? "").toUpperCase();
+  if (look !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
   if (cls && !CLASS_WEAPONS[cls]) return apiError(400, "bad_class", "Unknown class");
-  const choice = { look, level, cls };
+  if (style && !/^[A-Z0-9-]{1,30}$/.test(style)) return apiError(400, "bad_style", "Unknown style");
+  const choice = { look, level, cls, style };
   return recipeResponse(env, mainRecipe(choice), look === NEVERSINK_LOOK ? mainName(choice) : mainName({ ...choice, look: templateById(look)!.id }));
 }
 

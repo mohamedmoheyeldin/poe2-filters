@@ -14,7 +14,7 @@ const styles = ["", "(STYLE) DARKMODE", "(STYLE) AURA", "(STYLE) COBALT", "(STYL
 const names = ["SOFT","REGULAR","SEMI-STRICT","STRICT","VERY-STRICT","UBER-STRICT","UBER-PLUS-STRICT"];
 const now = Math.floor(Date.now()/1000);
 const view = {
-  version: "0.3.0", release: "Beta V1", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
+  version: "0.4.0", release: "Beta V2", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
   catalog: { styles, levels: names.map((n,i)=>({level:i,name:n})) },
   folders: [{ path: "C:\\Users\\Exile\\Documents\\My Games\\Path of Exile 2", exists: true }],
   settings: { styles: ["(STYLE) DARKMODE"], levels: [1,3], folder: null, schedule: "daily", notify: true, keep_edits: true, keep_running: true,
@@ -34,6 +34,13 @@ const site = { items: [
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(([view, site]) => {
     const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null, set_keep_running: view,
+      match_looks: { looks: [{ id: "ember", name: "Emberforge" }, { id: "frost", name: "Frostbound" }, { id: "neon", name: "Neon Rift" }], classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid"] },
+      match_view: { settings: { mode: "switch", look: "frost", style: "", campaign_level: 1, maps_level: 3, maps_from: 65, class: "", character: "", log_file: null },
+        log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", auto_file: "poe2filters Match My Character.filter",
+        reload_hint: "Press the reload button next to it in Options > Game > Item Filter to use it now: the game doesn't reload filter files by itself.",
+        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Strict (Monk)", file: "poe2filters Match My Character.filter",
+          last: 'Wrote Frostbound Strict (Monk) to "poe2filters Match My Character.filter"', last_at: Math.floor(Date.now() / 1000) - 240,
+          seen: { character: "Exile", shown_class: "Invoker", class: "Monk", level: 66, area_level: 66, area_id: "MapCrypt", area_name: "Crypt", names: ["Exile"] } } },
       install_plan: { filters: [
         { file: "Emberforge Strict", site_name: "Emberforge Strict", installed: true },
         { file: "My Witch Leveling", site_name: "My Witch Leveling", installed: false },
@@ -47,7 +54,7 @@ const site = { items: [
   // No version numbers or moving embers in the pictures.
   await p.addStyleTag({ content: '#footer { visibility: hidden; } .embers { display: none; }' });
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
-  for (const [sel, name, page] of [['#keep-running', 'updates', 'settings'], ['#site-grid', 'site', 'filters']]) {
+  for (const [sel, name, page] of [['#keep-running', 'updates', 'settings'], ['#match-mode', 'match', 'settings'], ['#site-grid', 'site', 'filters']]) {
     await p.click(`.nav-btn[data-go=${page}]`);
     await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); const g = document.getElementById('site-grid'); if (g) g.scrollTop = 0; }, sel);
     await p.waitForTimeout(400);
@@ -56,7 +63,7 @@ const site = { items: [
     await p.screenshot({ path: path.join(OUT, `app-${name}.png`) });
   }
   await b.close();
-  for (const n of ['top', 'updates', 'site']) {
+  for (const n of ['top', 'updates', 'match', 'site']) {
     execFileSync('python3', ['-c', `from PIL import Image\nim = Image.open("${OUT}/app-${n}.png").convert("RGB")\nim = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)\nim.save("${DEST}/app-${n}.webp", "WEBP", quality=86)`]);
   }
 })();

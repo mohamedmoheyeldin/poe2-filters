@@ -52,8 +52,13 @@ pub enum Mode {
 #[serde(default)]
 pub struct MatchSettings {
     pub mode: Mode,
-    /// A poe2filters.com look id ("ember"), or "neversink" for NeverSink's own filter.
+    /// The filter to keep matched: a poe2filters.com look id ("frost"), "neversink" for NeverSink's
+    /// own filter, "filter:<id>" for a filter listed on the site, or "code:<share code>" for the
+    /// player's own filter from the editor. Any of them works: only the strictness (and, for
+    /// looks, the class) changes.
     pub look: String,
+    /// NeverSink's color style ("DARKMODE"); "" = normal. NeverSink's own filter only.
+    pub style: String,
     /// Strictness (0 Soft .. 6 Uber Plus Strict) in the campaign, and from `maps_from` on.
     pub campaign_level: u8,
     pub maps_level: u8,
@@ -72,6 +77,7 @@ impl Default for MatchSettings {
         MatchSettings {
             mode: Mode::Off,
             look: "ember".into(),
+            style: String::new(),
             campaign_level: 1,
             maps_level: 3,
             maps_from: 65,
@@ -329,6 +335,7 @@ impl Tail {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Target {
     pub look: String,
+    pub style: String,
     pub level: u8,
     pub class: String,
     pub in_maps: bool,
@@ -336,7 +343,7 @@ pub struct Target {
 
 impl Target {
     fn key(&self) -> String {
-        format!("{}|{}|{}", self.look, self.level, self.class)
+        format!("{}|{}|{}|{}", self.look, self.style, self.level, self.class)
     }
 }
 
@@ -345,18 +352,22 @@ pub fn target(ms: &MatchSettings, seen: &Seen) -> Option<Target> {
     // known yet (no play in the log): the campaign filter, so the file is there to pick once.
     let where_ = if seen.area_level > 0 { seen.area_level } else { seen.level };
     let in_maps = where_ >= ms.maps_from as u32;
+    // A listed or editor filter keeps its own rules: only its strictness changes.
+    let own = ms.look.starts_with("filter:") || ms.look.starts_with("code:");
     let class = match ms.class.as_str() {
+        _ if own => String::new(),
         "all" => String::new(),
         "" => seen.class.clone(),
         fixed => base_class(fixed).unwrap_or_default().to_string(),
     };
+    let style = if ms.look == "neversink" { ms.style.clone() } else { String::new() };
     let level = if in_maps { ms.maps_level } else { ms.campaign_level }.min(6);
-    Some(Target { look: ms.look.clone(), level, class, in_maps })
+    Some(Target { look: ms.look.clone(), style, level, class, in_maps })
 }
 
 /// The finished filter from the site: (text, name, rev).
 fn download(t: &Target) -> Result<(String, String, String), String> {
-    crate::site::main_filter(&t.look, t.level, &t.class)
+    crate::site::main_filter(&t.look, t.level, &t.class, &t.style)
 }
 
 /// What the player sees after a change, in plain words.
@@ -609,6 +620,11 @@ mod tests {
         // Fixed class and "every class".
         assert_eq!(target(&MatchSettings { class: "Ranger".into(), ..ms.clone() }, &seen).unwrap().class, "Ranger");
         assert_eq!(target(&MatchSettings { class: "all".into(), ..ms.clone() }, &seen).unwrap().class, "");
+        // Any filter works: a player's own keeps its rules (no class), only strictness moves.
+        let own = target(&MatchSettings { look: "code:abc".into(), ..ms.clone() }, &seen).unwrap();
+        assert_eq!((own.class.as_str(), own.level), ("", 3));
+        let ns = target(&MatchSettings { look: "neversink".into(), style: "DARKMODE".into(), ..ms.clone() }, &seen).unwrap();
+        assert_eq!((ns.style.as_str(), ns.class.as_str()), ("DARKMODE", "Monk"));
     }
 
     #[test]
