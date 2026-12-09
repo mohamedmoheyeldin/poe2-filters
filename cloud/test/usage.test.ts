@@ -163,3 +163,16 @@ describe("hourly usage check", () => {
     expect(tries).toBe(4); // hello + warning, twice
   });
 });
+
+describe("pasted secret values", () => {
+  it("finds the account ID and the email address inside quotes, spaces or extra text", async () => {
+    const { accountId, recipient } = await import("../src/ops/usage");
+    expect(accountId(` "${ACCOUNT.toUpperCase()}"\r\n`)).toBe(ACCOUNT);
+    expect(accountId(`https://dash.cloudflare.com/${ACCOUNT}/workers`)).toBe(ACCOUNT);
+    expect(accountId("not an id")).toBeNull();
+    expect(accountId(`${ACCOUNT}0`)).toBeNull();
+    expect(recipient(' "me@example.com"\r\n')).toBe("me@example.com");
+    expect(recipient("Me <me@example.com>")).toBe("me@example.com");
+    expect(recipient("nobody")).toBeNull();
+  });
+});
