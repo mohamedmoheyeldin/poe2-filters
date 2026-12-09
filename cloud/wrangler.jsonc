@@ -53,6 +53,22 @@
       "!/design",
       "!/design-system",
       "!/embed/preview",
+      // The translated pages (src/shared/i18n.ts).
+      "!/pt",
+      "!/pt/desktop",
+      "!/pt/guide",
+      "!/es",
+      "!/es/desktop",
+      "!/es/guide",
+      "!/de",
+      "!/de/desktop",
+      "!/de/guide",
+      "!/ru",
+      "!/ru/desktop",
+      "!/ru/guide",
+      "!/ko",
+      "!/ko/desktop",
+      "!/ko/guide",
       "!/f/flt_p2f*"
     ]
   },

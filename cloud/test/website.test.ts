@@ -14,7 +14,7 @@ describe("website", () => {
       expect(html.replace(/&#39;/g, "'")).toContain(NOTICE);
       expect(html).not.toMatch(/<script(?![^>]*\bsrc=")(?![^>]*type="application\/ld\+json")[^>]*>/); // only external same-origin scripts (JSON-LD data is not a script)
       expect(html).not.toMatch(/\sstyle="/);
-      expect(html).not.toMatch(/<(script|link)(?![^>]*rel="canonical")[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts (the canonical link is our own address)
+      expect(html).not.toMatch(/<(script|link)(?![^>]*rel="(?:canonical|alternate)")[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts (canonical and hreflang links are the site's own addresses)
       expect(res.headers.get("content-security-policy")).toContain("script-src 'self'");
     });
   }

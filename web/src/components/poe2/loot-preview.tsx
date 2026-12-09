@@ -9,6 +9,8 @@
  * Grounds are our own canvas art (no game screenshots) or images the site owner placed in
  * /img/grounds.
  */
+import { t } from "@/i18n";
+import { UI } from "@/i18n/ui";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Style } from "@filter/style";
 import { EFFECT_CSS, labelPx } from "@filter/look";
@@ -447,7 +449,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         </div>
         <div aria-hidden className={cx("lp2-frame pointer-events-none absolute inset-0 z-10", compact ? "rounded-lg" : "rounded-t-lg")} />
 
-        {isLoading && <p className="absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 text-center text-sm text-secondary">Loading the preview…</p>}
+        {isLoading && <p className="absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 text-center text-sm text-secondary">{t(UI.preview.loading)}</p>}
         {!isLoading && W > 0 && placed.length === 0 && (
           <p className="absolute top-1/2 left-1/2 z-20 w-fit -translate-x-1/2 -translate-y-1/2 rounded-md bg-primary/80 px-3 py-2 text-sm text-secondary">{emptyText}</p>
         )}
@@ -476,7 +478,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <ItemLabel
               text={p.it.text}
               look={p.look}
-              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
+              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? t(UI.preview.clickSound) : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
               scale={scale}
               showHidden
               playSound
@@ -503,8 +505,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         )}
         {!compact && !narrow && (
           <div className="lp2-toolbar absolute top-3 left-3 z-20 flex items-center">
-            <button type="button" onClick={switchLayout} title={mode === "pile" ? "Switch to rows" : "Switch to a pile, like in game"}
-              aria-label={mode === "pile" ? "Switch to rows" : "Switch to a pile, like in game"}
+            <button type="button" onClick={switchLayout} title={mode === "pile" ? t(UI.preview.toRows) : t(UI.preview.toPile)}
+              aria-label={mode === "pile" ? t(UI.preview.toRows) : t(UI.preview.toPile)}
               className="lp2-tool grid size-8 place-items-center outline-focus-ring focus-visible:outline-2">
               <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                 {mode === "pile"
@@ -513,7 +515,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
               </svg>
             </button>
             <span className={cx("lp2-alt px-2.5 text-xs font-semibold", revealHidden && "lp2-alt-on")}>
-              {revealHidden ? "Showing hidden items" : <>Hold <kbd>Alt</kbd> for hidden</>}
+              {revealHidden ? t(UI.preview.showingHidden) : t(UI.preview.holdAlt)}
             </span>
           </div>
         )}
@@ -540,10 +542,10 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             </div>
           )}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Preview options">
-            {chip("Beams", opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, "Light beams as in the game: standing beams stay, short beams flare when the item drops, then go. Off: only the label under the mouse shows its beam")}
-            {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
-            {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
-            {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
+            {chip(t(UI.preview.beams), opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, t(UI.preview.beamsText))}
+            {chip(t(UI.preview.hidden), opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, t(UI.preview.hiddenText))}
+            {chip(t(UI.preview.minimap), opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, t(UI.preview.minimapText))}
+            {chip(t(UI.preview.sound), opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, t(UI.preview.soundText))}
           </div>
         </div>
       )}
