@@ -15,6 +15,7 @@ import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
 import type { Catalog, CatalogEntry } from "../github/catalog";
+import { buildStamp, OWN_BASE_VERSION } from "../filter/own/rules";
 import { latestCatalog } from "../github/release";
 import { bumpVersion, checkFields, makeSlug, SCHEMA_VERSION, type DiffLine, type FieldProblem, type Manifest, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
@@ -327,7 +328,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     strictness: f.strictness,
     gameVersion: f.gameVersion,
     basedOn: entry
-      ? { type: input.forkOf ? "community" : "template", source: isOriginalLook(recipe?.look) ? "poe2filters.com" : "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) }
+      ? { type: input.forkOf ? "community" : "template", source: isOriginalLook(recipe?.look) ? "poe2filters.com" : "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: isOriginalLook(recipe?.look) ? OWN_BASE_VERSION : catalog.sha.slice(0, 7) }
       : { type: "scratch" },
     version,
     changelog: (f.changelog ?? (existing ? "" : "First version")).slice(0, 400),
@@ -344,7 +345,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
 
   const cols = [
     manifest.slug, kind, manifest.name, manifest.description, list(f.purpose), list(f.classes), list(manifest.ascendancies), list(manifest.buildTags),
-    f.strictness, f.gameVersion, entry?.key ?? "scratch", manifest.basedOn.version ?? null, input.forkOf ?? existing?.fork_of ?? null, version,
+    f.strictness, f.gameVersion, entry?.key ?? "scratch", entry ? buildStamp(catalog.sha) : null, input.forkOf ?? existing?.fork_of ?? null, version,
     fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), recipe ? JSON.stringify(recipe) : null,
   ];
   const stmts: D1PreparedStatement[] = [
@@ -422,7 +423,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = await latestCatalog(env);
   if (!catalog) return "skipped: no catalog";
-  if (row.base_version === catalog.sha.slice(0, 7)) return "skipped: already on this release";
+  if (row.base_version === buildStamp(catalog.sha)) return "skipped: already on this release";
   const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
   const entry = baseEntry(catalog, recipe.base);
   const bt = await baseText(env, entry);
@@ -456,7 +457,7 @@ export async function finishRebase(env: Env, deps: Deps, id: string): Promise<st
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = await latestCatalog(env);
   if (!catalog) return "skipped: no catalog";
-  if (row.base_version === catalog.sha.slice(0, 7)) {
+  if (row.base_version === buildStamp(catalog.sha)) {
     await env.FILTERS.delete(stagedKey(id));
     return "skipped: already on this release";
   }
@@ -486,8 +487,9 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
   const first = row.version === "0.0.0";
   // A rebuild queued by the old daily price refresh: a patch version, and none when nothing moved.
   const priceRefresh = row.base_version === "prices";
-  if (priceRefresh && fp.contentHash === row.content_hash) {
-    await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(catalog.sha.slice(0, 7), id).run();
+  // Nothing changed (a NeverSink release doesn't touch a poe2filters.com look, and the other way round): no new version.
+  if (!first && fp.contentHash === row.content_hash) {
+    await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(buildStamp(catalog.sha), id).run();
     return "unchanged";
   }
   const version = first ? "1.0.0" : bumpVersion(String(row.version), priceRefresh ? "patch" : "minor");
@@ -506,7 +508,7 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
     buildTags: unlist(String(row.build_tags)),
     strictness: String(row.strictness) as Manifest["strictness"],
     gameVersion: String(row.game_version),
-    basedOn: { type: row.fork_of ? "community" : "template", source: isOriginalLook(recipe.look) ? "poe2filters.com" : "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
+    basedOn: { type: row.fork_of ? "community" : "template", source: isOriginalLook(recipe.look) ? "poe2filters.com" : "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: isOriginalLook(recipe.look) ? OWN_BASE_VERSION : catalog.sha.slice(0, 7) },
     version,
     changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : isOriginalLook(recipe.look) ? "Item tiers updated; your changes were applied again." : "Updated to NeverSink's newest release; your changes were applied again.",
     diffSummary,
@@ -521,7 +523,7 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
   await writeVersion(env, manifest, applied.text);
   await env.DB.batch([
     env.DB.prepare("UPDATE filters SET version = ?, content_hash = ?, block_hashes = ?, diff_json = ?, base_key = ?, base_version = ?, status = 'live', attention = NULL, updated_at = ? WHERE id = ?")
-      .bind(version, fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), entry.key, catalog.sha.slice(0, 7), now, id),
+      .bind(version, fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), entry.key, buildStamp(catalog.sha), now, id),
     env.DB.prepare("INSERT OR IGNORE INTO filter_versions (filter_id, version, content_hash, changelog, base_version, created_at, how, recipe_json) VALUES (?, ?, ?, ?, ?, ?, 'rebase', ?)")
       .bind(id, version, fp.contentHash, manifest.changelog, catalog.sha.slice(0, 7), now, String(row.recipe_json)),
     env.DB.prepare("INSERT OR REPLACE INTO content_hashes (hash, filter_id) VALUES (?, ?)").bind(fp.contentHash, id),
