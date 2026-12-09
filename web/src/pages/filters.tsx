@@ -137,6 +137,7 @@ export default function Filters() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Your class">
             <span className="sp-label-inline">Playing a</span>
+            <Button size="sm" color={!q.cls ? "primary" : "tertiary"} aria-pressed={!q.cls} onClick={() => update({ cls: "" })}>Any class</Button>
             {Object.keys(CLASSES).map((c) => (
               <Button key={c} size="sm" color={q.cls === c ? "primary" : "tertiary"} aria-pressed={q.cls === c} onClick={() => update({ cls: q.cls === c ? "" : c })}>{c}</Button>
             ))}
