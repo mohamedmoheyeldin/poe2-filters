@@ -4,7 +4,7 @@ An opt-in setting in the desktop app (Settings > Match my character) that follow
 character and picks the poe2filters.com filter that fits: the class version of the chosen look, and
 a stricter filter once the character moves from the campaign into maps.
 
-Status: in dev (2026-12-09), off by default. Still open: Eldin's in-game reload test and the real PoE2 level-up line (below).
+Status: in dev (2026-12-09), off by default. Still open: the real PoE2 level-up line (below).
 
 ## Modes
 
@@ -15,6 +15,8 @@ Status: in dev (2026-12-09), off by default. Still open: Eldin's in-game reload 
 | Switch automatically | The player picks "poe2filters Match My Character" once in game. The app rewrites that one file when the class or the area level calls for another filter, so the name never changes. |
 
 Turning it off (or switching between the two modes) removes the files it wrote. "Remove everything" does too.
+
+Works with any filter: a poe2filters.com look, NeverSink's own filter in any of his color styles, a filter listed on the site (`filter:<id>`) or the player's own editor filter (`code:<share code>`). Listed and editor filters keep their own rules and only change strictness; a filter uploaded as a file has no recipe and is refused (409). Website: headline section on / and /desktop (web/src/components/poe2/auto-switch.tsx, words in web/src/i18n/auto-switch.ts, six languages). No "only tool" claim: Exile Advisor also picks NeverSink's strictness by level.
 
 Choices: look (any poe2filters.com look, or NeverSink's own filter), class (from the game, every
 class, or a fixed class), strictness in the campaign and in maps, the area level where maps start
@@ -35,7 +37,10 @@ Lines it uses (checked on Eldin's PC, 2026-12-09):
 [INFO Client 1] : Eldin (Invoker) is now level 34                                level-up (PoE1 format; to confirm in PoE2)
 ```
 
-- Hideouts always say area level 65, so they're ignored for strictness.
+- Hideouts always say area level 65 and towns sit above their act's areas (`G3_town` 44 next to
+  `G3_7` 40), so both are ignored for strictness. Act areas look like `G3_7`.
+- 2026-12-09 Act 3 session: no "is now level" or class lines at all (and no level was gained), so
+  the level-up line is still unconfirmed. Until it shows up the player can pick the class in the app.
 - A level-up line is a system line (`] : Name (...)`). Chat lines start with `#`, `@From`, `$`, `%`, `&`
   or a name, so typing the same words in chat can't fake one.
 - The class in brackets becomes the ascendancy after ascending; the app maps it back to the class.
@@ -48,11 +53,17 @@ reads the log and writes its own filter files.
 
 ## Can it be fully automatic?
 
-Open question, answered by `C:\Projects\poe2-reload-test.ps1` on Eldin's PC (also in project
-files, auto-match/reload-test.ps1). The script rewrites a test filter red > blue > green and asks
-which step made the game show the change: by itself, after an area change, after the reload button,
-after picking the filter again, or `/itemfilter`. The Switch notice (`RELOAD_HINT` in
-src-tauri/src/matcher.rs) gets reworded once the answer is in.
+No, not within GGG's rules. Tested on Eldin's PC on 2026-12-09 with
+`C:\Projects\poe2-reload-test.ps1` (copy in project files, auto-match/reload-test.ps1), which
+rewrote a selected test filter red > blue > green:
+
+- The game did NOT pick up the changed file by itself, and not after an area change either.
+- The reload button next to the filter in Options > Game > Item Filter did load it.
+- `/itemfilter <name>` in chat did not.
+
+So "Switch automatically" writes the right filter and the notification asks for one click on
+reload (`RELOAD_HINT` in src-tauri/src/matcher.rs); the next login loads it too. Pressing that
+button for the player would mean sending input to the game, which the app never does.
 
 ## Code
 

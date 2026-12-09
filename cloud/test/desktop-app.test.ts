@@ -62,8 +62,40 @@ describe("desktop app: Match my character", () => {
     expect(decodeURIComponent(all.headers.get("x-filter-name")!)).toBe(`${look.name} Strict`);
   });
 
+  it("changes the strictness of any filter: the player's own and listed ones", async () => {
+    const w = await ready();
+    const mine: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "frost" }, tiers: { currency: { "Chaos Orb": "s" } } };
+    const code = await shareCode({ name: "My Frost", recipe: mine });
+    const soft = await request(w, `/api/main-filter?f=${code}&level=1`);
+    const strict = await request(w, `/api/main-filter?f=${code}&level=5`);
+    expect(soft.status, await soft.clone().text()).toBe(200);
+    expect(decodeURIComponent(strict.headers.get("x-filter-name")!)).toBe("My Frost");
+    const [a, b] = [await soft.text(), await strict.text()];
+    expect(b).toContain("Chaos Orb"); // the player's own changes stay
+    expect(a).not.toBe(b); // and the strictness changed
+    expect(soft.headers.get("x-filter-rev")).not.toBe(strict.headers.get("x-filter-rev"));
+    // A published filter, by id.
+    const who = await signInWeb(w, "uuid-m", "Mia#1");
+    const fields: PublishFields = {
+      name: "Frost Leveling", description: "Frostbound look with louder chaos orbs, for leveling and maps.",
+      purpose: ["leveling"], classes: ["Monk"], ascendancies: [], buildTags: ["frost"], strictness: "regular", gameVersion: "0.5",
+    };
+    const pub = await request(w, "/api/publish", { method: "POST", cookie: who.sid, csrf: who.csrf, body: JSON.stringify({ fields, recipe: mine }) });
+    expect(pub.status, await pub.clone().text()).toBe(200);
+    const id = ((await pub.json()) as any).manifest.id;
+    const listed = await request(w, `/api/main-filter?filter=${id}&level=4`);
+    expect(listed.status, await listed.clone().text()).toBe(200);
+    expect(decodeURIComponent(listed.headers.get("x-filter-name")!)).toBe("Frost Leveling");
+    expect(await listed.text()).toContain("Chaos Orb");
+    expect((await request(w, "/api/main-filter?filter=flt_nope&level=4")).status).toBe(404);
+    // NeverSink's own filter in one of his color styles.
+    const ns = await request(w, "/api/main-filter?look=neversink&level=3&style=normal");
+    expect(ns.status, await ns.clone().text()).toBe(200);
+  });
+
   it("refuses unknown choices", async () => {
     const w = await ready();
+    expect((await request(w, "/api/main-filter?look=ember&level=3&style=bad%20style")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=nope&level=3")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=ember&level=9")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=ember&level=3&cls=Bard")).status).toBe(400);

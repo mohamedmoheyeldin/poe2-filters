@@ -316,10 +316,21 @@ const FOOTER = [
   "How these alerts work: docs/USAGE-ALERTS.md in the poe2-filters repository.",
 ].join("\n");
 
+/** The account ID inside a secret, even with quotes, spaces or a pasted URL around it. */
+export function accountId(value: string | undefined): string | null {
+  return value?.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/i)?.[0].toLowerCase() ?? null;
+}
+
+/** The one email address inside a secret, without quotes, spaces or a display name around it. */
+export function recipient(value: string | undefined): string | null {
+  return value?.match(/[^\s<>"',;]+@[^\s<>"',;]+\.[^\s<>"',;]+/)?.[0] ?? null;
+}
+
 async function sendEmail(env: Env, subject: string, text: string): Promise<boolean> {
-  if (!env.ALERT_EMAIL || !env.ALERT_EMAIL_TO) return false;
+  const to = recipient(env.ALERT_EMAIL_TO);
+  if (!env.ALERT_EMAIL || !to) return false;
   try {
-    await env.ALERT_EMAIL.send({ from: { email: SENDER, name: "poe2filters.com alerts" }, to: env.ALERT_EMAIL_TO, subject, text });
+    await env.ALERT_EMAIL.send({ from: { email: SENDER, name: "poe2filters.com alerts" }, to, subject, text });
     return true;
   } catch (e) {
     log("usage_email_failed", { error: String(e) });
@@ -356,12 +367,21 @@ export function usageAlertsOn(env: Env): boolean {
 /** The hourly check. Never throws: a broken check must not break the rest of the cron. */
 export async function checkUsage(env: Env, deps: Deps): Promise<{ usage: Usage; alerts: Alert[]; failed: string[] } | null> {
   if (!usageAlertsOn(env)) return null;
-  const account = env.CF_ACCOUNT_ID!.trim();
-  if (!/^[0-9a-f]{32}$/i.test(account)) {
+  const w = windowAt(deps.now());
+  // Pasted secrets can carry quotes, spaces or extra text: take the 32-character ID out of them.
+  const account = accountId(env.CF_ACCOUNT_ID);
+  if (!account) {
     log("usage_bad_account_id", {});
+    if ((await getMeta(env, BROKEN_KEY).catch(() => null)) !== w.day) {
+      const sent = await sendEmail(
+        env,
+        "poe2filters.com: usage alerts can't start",
+        `The CF_ACCOUNT_ID secret doesn't contain a Cloudflare account ID (32 letters and numbers, from the dashboard address dash.cloudflare.com/<account ID>/...), so the hourly usage check can't run.\n\nSet it again inside cloud/: npx wrangler secret put CF_ACCOUNT_ID\n${FOOTER}`,
+      );
+      if (sent) await setMeta(env, BROKEN_KEY, w.day).catch(() => {});
+    }
     return null;
   }
-  const w = windowAt(deps.now());
   const parts: Partial<Record<string, Account>> = {};
   const failed: string[] = [];
   const errors: string[] = [];

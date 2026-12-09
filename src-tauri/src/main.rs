@@ -549,7 +549,7 @@ fn notify_updated(r: &filters::Report, state: &State) {
     let filters = r.updated.iter().filter(|f| f.ends_with(".filter")).count();
     let body = format!(
         "{filters} filter(s) updated to NeverSink's {version}.
-If Path of Exile 2 is open, select the filter again in Options to load it."
+If Path of Exile 2 is open, press the reload button next to the filter in Options > Game > Item Filter to load it."
     );
     notify("Loot filters updated", &body);
 }

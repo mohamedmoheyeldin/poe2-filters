@@ -151,7 +151,7 @@ function render() {
     if (st.last_ok) setStatus(`Your filters were last updated ${ago(st.last_success || st.last_check)}.`);
     else setStatus(`The last update didn't work: ${st.last_result}`, "bad");
   }
-  $("footer").textContent = view.release + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  $("footer").textContent = view.release;
   renderSiteChosen();
 }
 
@@ -1055,7 +1055,7 @@ init();
 const MATCH_MODES = [
   { key: "off", name: "Off", desc: "Nothing is read" },
   { key: "suggest", name: "Tell me when to switch", desc: "A notification, with the filter ready" },
-  { key: "switch", name: "Switch automatically", desc: "One filter you pick once" },
+  { key: "switch", name: "Switch automatically", desc: "One filter, one click on reload" },
 ];
 const MATCH_LEVELS = ["Soft", "Regular", "Semi-strict", "Strict", "Very strict", "Uber strict", "Uber plus strict"];
 const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
@@ -1090,8 +1090,32 @@ function renderMatch() {
     modes.append(t);
   }
   $("match-options").hidden = ms.mode === "off";
-  const looks = matchLooks || [{ id: ms.look, name: ms.look }];
-  options($("match-look"), [...looks.map((l) => [l.id, l.name]), ["neversink", "NeverSink's filter"]], ms.look);
+  // Any filter: the player's own and picked ones from this app, every poe2filters.com look, NeverSink's.
+  const look = $("match-look");
+  look.replaceChildren();
+  const group = (label, list) => {
+    if (!list.length) return;
+    const g = el("optgroup");
+    g.label = label;
+    for (const [v, t] of list) { const o = el("option", null, t); o.value = v; g.append(o); }
+    look.append(g);
+  };
+  const picked = (view && view.settings.site || []).map((c) => [c.code ? `code:${c.code}` : `filter:${c.id}`, c.name]);
+  const looks = (matchLooks || []).map((l) => [l.id, l.name]);
+  if (!picked.some(([v]) => v === ms.look) && !looks.some(([v]) => v === ms.look) && ms.look !== "neversink") looks.unshift([ms.look, ms.look]);
+  group("Your filters in this app", picked);
+  group("poe2filters.com looks", looks);
+  group("By NeverSink", [["neversink", "NeverSink's filter"]]);
+  look.value = ms.look;
+  const ns = ms.look === "neversink";
+  const own = /^(filter|code):/.test(ms.look);
+  $("match-style-box").hidden = !ns;
+  if (ns) {
+    const styles = (view && view.catalog.styles.length ? view.catalog.styles.map((s) => s.key) : [""])
+      .map((k) => [k.replace(/^\(STYLE\) /, ""), (STYLE_INFO[k] || { name: titleCase(k.replace(/^\(STYLE\) /, "")) }).name]);
+    options($("match-style"), styles, ms.style || "");
+  }
+  $("match-class-box").hidden = own;
   const seen = match.status && match.status.seen;
   const auto = seen && seen.class ? `From the game (${seen.class} now)` : "From the game";
   const classes = (matchLooks && matchLooks.classes) || MATCH_CLASSES;
@@ -1106,10 +1130,11 @@ function renderMatch() {
   options($("match-character"), chars, ms.character);
 
   const file = match.auto_file.replace(/\.filter$/, "");
+  const keeps = own ? " It keeps the filter's own rules and only changes its strictness." : "";
   $("match-howto").textContent = ms.mode === "switch"
-    ? `Pick "${file}" once in Options > Game > Item Filter. The app keeps that file matched to your character. ${match.reload_hint}`
+    ? `Pick "${file}" once in Options > Game > Item Filter. The app keeps that file matched to your character.${keeps} ${match.reload_hint}`
     : ms.mode === "suggest"
-      ? "When another filter fits, you get a notification with its name. It's already in your filter folder: pick it in Options > Game > Item Filter."
+      ? `When another strictness fits, you get a notification with the filter's name. It's already in your filter folder: pick it in Options > Game > Item Filter.${keeps}`
       : "";
 
   const log = match.status && match.status.log ? match.status.log : match.log;
@@ -1125,7 +1150,7 @@ function renderMatch() {
   if (ms.mode !== "off" && st) {
     const line = (label, value) => { const p = el("div"); p.append(document.createTextNode(`${label}: `), el("b", null, value)); live.append(p); };
     if (st.seen.character) line("Character", `${st.seen.character} (${st.seen.shown_class}${st.seen.class && st.seen.class !== st.seen.shown_class ? `, ${st.seen.class}` : ""}), level ${st.seen.level}`);
-    else line("Character", "not seen yet: it shows after your next level-up");
+    else line("Character", ms.class && ms.class !== "all" ? `not seen yet (using ${ms.class})` : "not seen yet: it shows after your next level-up, or pick your class above");
     if (st.seen.area_level) line("Area level", `${st.seen.area_level}${st.seen.area_name ? ` (${st.seen.area_name})` : ""}`);
     if (st.fits) line("Fits now", st.fits);
     if (st.last) {
@@ -1174,6 +1199,7 @@ async function setupMatch() {
   invoke("match_looks").then((v) => { matchLooks = Object.assign(v.looks || [], { classes: v.classes }); renderMatch(); }).catch(() => {});
   const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   $("match-look").addEventListener("change", (e) => saveMatch({ look: e.target.value }));
+  $("match-style").addEventListener("change", (e) => saveMatch({ style: e.target.value }));
   $("match-class").addEventListener("change", (e) => saveMatch({ class: e.target.value }));
   $("match-campaign").addEventListener("change", (e) => saveMatch({ campaign_level: Number(e.target.value) }));
   $("match-maps").addEventListener("change", (e) => saveMatch({ maps_level: Number(e.target.value) }));
