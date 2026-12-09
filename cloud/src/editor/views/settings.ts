@@ -1,22 +1,11 @@
-/** Settings: filter name, game folder, account, import/export, help boxes, local data. */
+/** Settings: export/import with the filter's name and details, game folder, account, import/export, help boxes, local data. */
 import { clear, h, toast } from "../dom";
 import { exportBackup, exportFilterFile, exportFilterSettings, pickBackup } from "../backup";
 import { folderSupported, forgetFolder, savedFolder } from "../folder";
 import { chooseGameFolder } from "../gamefolder";
-import { DEFAULT_FILTER_VERSION, type FilterMeta } from "../../filter/header";
-import { change, commit, S, savedPublisher } from "../state";
+import { S, savedPublisher } from "../state";
+import { filterDetails } from "./details";
 
-/** One header detail (printable text only); empty removes it. */
-function setMeta(key: keyof FilterMeta, raw: string, max: number) {
-  const v = raw.replace(/[^\x20-\x7E]/g, "").trim().slice(0, max);
-  change((r) => {
-    const m = { ...(r.meta ?? {}) };
-    if (v) m[key] = v;
-    else delete m[key];
-    if (Object.keys(m).length) r.meta = m;
-    else delete r.meta;
-  });
-}
 import { resetExplainers, sectionTitle } from "../ui";
 import { importDialog } from "./start";
 
@@ -24,18 +13,7 @@ export function renderSettings(root: HTMLElement): void {
   const folderLine = h("span", { class: "muted", text: "…" });
   savedFolder().then((d) => (folderLine.textContent = d ? `Saving into: ${d.name}` : "No folder selected yet"));
   clear(root, h("div", { class: "settings" },
-    sectionTitle("Settings", "Your filter's name and details, where it's saved, export and import, your publisher profile, and data kept in this browser."),
-    h("section", { class: "panel" },
-      h("h3", { text: "Filter details" }),
-      h("p", { class: "muted", text: "Shown at the top of your filter file. PoE2 Filters is the author and you're the co-author. Change the version whenever you like; it starts at 0.1.0." }),
-      h("label", { class: "field" }, h("span", { text: "Name (the file and the filter in game)" }),
-        h("input", { class: "wide-input", value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").trim().slice(0, 64) || "My filter"; commit(); } })),
-      h("label", { class: "field" }, h("span", { text: "Version" }),
-        h("input", { class: "wide-input", value: S.doc.recipe.meta?.version ?? DEFAULT_FILTER_VERSION, maxLength: 20, onchange: (e: Event) => setMeta("version", (e.target as HTMLInputElement).value, 20) })),
-      h("label", { class: "field" }, h("span", { text: "Co-author (your name, optional)" }),
-        h("input", { class: "wide-input", value: S.doc.recipe.meta?.coauthor ?? "", maxLength: 40, placeholder: "Your player name", onchange: (e: Event) => setMeta("coauthor", (e.target as HTMLInputElement).value, 40) })),
-      h("label", { class: "field" }, h("span", { text: "Description (optional)" }),
-        h("input", { class: "wide-input", value: S.doc.recipe.meta?.description ?? "", maxLength: 200, placeholder: "What this filter is for", onchange: (e: Event) => setMeta("description", (e.target as HTMLInputElement).value, 200) }))),
+    sectionTitle("Settings", "Your filter's name, export and import, where it's saved, your publisher profile, and data kept in this browser."),
     ioPanel(),
     h("section", { class: "panel" },
       h("h3", { text: "Game folder" }),
@@ -91,6 +69,10 @@ export function ioPanel(): HTMLElement {
   return h("section", { class: "panel io-panel", id: "export" },
     h("h3", { text: "Export and import" }),
     h("p", { class: "muted", text: "Your filters are saved in this browser. Export them to keep a copy, or to move them to another browser or computer." }),
+    h("div", { class: "io-col io-details" },
+      h("h4", { text: "Name and details" }),
+      h("p", { class: "muted", text: "Shown at the top of your filter file. PoE2 Filters is the author and you're the co-author." }),
+      filterDetails()),
     h("div", { class: "io-grid" },
       h("div", { class: "io-col" },
         h("h4", { text: "Export" }),

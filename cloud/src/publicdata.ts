@@ -5,7 +5,8 @@
  */
 import { getMeta, setMeta } from "./db/meta";
 import { latestCatalog } from "./github/release";
-import { MIRRORED_PATHS, mirrorKey } from "./shared/mirror";
+import { filterKey } from "./community/store";
+import { filterTextKey, MIRRORED_PATHS, mirrorKey } from "./shared/mirror";
 import type { Deps, Env } from "./types";
 import { log } from "./util/log";
 
@@ -13,6 +14,8 @@ import { log } from "./util/log";
 const CACHE = "public, max-age=300";
 /** NeverSink's base filters copied per run: each is a read and a write, and a run may make 50 requests in all. */
 const BASES_PER_RUN = 8;
+/** Filter files copied per run (a read and a write each), then it queues itself again. */
+const TEXTS_PER_RUN = 20;
 
 type Handle = (req: Request, env: Env, deps: Deps) => Promise<Response>;
 
@@ -34,10 +37,12 @@ async function copy(env: Env, deps: Deps, handle: Handle, path: string): Promise
  *   "bases" NeverSink's base filters, which only change with a release: a few per run, then it
  *           queues itself again until all are there. Until a file is there the pages use the API.
  */
-export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, part: "api" | "bases"): Promise<void> {
+export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, part: "api" | "bases" | "texts"): Promise<void> {
   if (!env.PUBLIC_DATA) return;
   let done = 0;
-  if (part === "api") {
+  if (part === "texts") {
+    done = await mirrorFilterTexts(env);
+  } else if (part === "api") {
     for (const path of MIRRORED_PATHS) {
       if (await copy(env, deps, handle, path).catch((e) => (log("mirror_failed", { path, error: String(e) }), false))) done++;
     }
@@ -61,8 +66,59 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
   log("mirror_done", { part, files: done });
 }
 
-/** Called by the scheduled job: queue both parts. */
+/**
+ * "texts": every listed filter's file, for downloads when the Worker can't answer (shared/mirror.ts).
+ * The meta row "mirror_texts" remembers which copy of each filter is in the bucket, so a run only
+ * copies what changed and deletes files of filters that are gone. Returns how many files changed.
+ */
+export async function mirrorFilterTexts(env: Env): Promise<number> {
+  const bucket = env.PUBLIC_DATA;
+  if (!bucket) return 0;
+  const { results } = await env.DB.prepare("SELECT id, version, text_key FROM filters WHERE status NOT IN ('removed', 'hidden')")
+    .all<{ id: string; version: string; text_key: string | null }>();
+  const want = new Map(results.map((r) => [String(r.id), r.text_key ? String(r.text_key) : filterKey(String(r.id), String(r.version))]));
+  let have: Record<string, string> = {};
+  try { have = JSON.parse((await getMeta(env, "mirror_texts")) ?? "{}") as Record<string, string>; } catch { have = {}; }
+  const before = JSON.stringify(have);
+
+  // Each read, write or delete is one request; a run stops at the budget and queues the rest.
+  let budget = TEXTS_PER_RUN * 2;
+  let changed = 0;
+  for (const id of Object.keys(have)) {
+    if (budget <= 0) break;
+    if (want.has(id)) continue;
+    const key = filterTextKey(id);
+    if (key) { await bucket.delete(key); budget--; }
+    delete have[id];
+    changed++;
+  }
+  // A file that wasn't in storage last time ("?" mark) is tried again after everything else.
+  const todo = [...want].filter(([id, src]) => have[id] !== src).sort(([a], [b]) => Number(have[a]?.startsWith("?") ?? false) - Number(have[b]?.startsWith("?") ?? false));
+  let left = 0;
+  for (const [id, src] of todo) {
+    const key = filterTextKey(id);
+    if (!key) continue;
+    if (budget < 2) { left++; continue; }
+    const obj = await env.FILTERS.get(src);
+    budget--;
+    if (!obj) { have[id] = `?${src}`; continue; }
+    await bucket.put(key, await obj.arrayBuffer(), { httpMetadata: { contentType: "text/plain; charset=utf-8", cacheControl: CACHE } });
+    budget--;
+    have[id] = src;
+    changed++;
+  }
+  if (JSON.stringify(have) !== before) await setMeta(env, "mirror_texts", JSON.stringify(have));
+  // More to copy: carry on in a few seconds with a fresh request budget (only while it's getting somewhere).
+  if (left > 0 && changed > 0) await env.SYNC_QUEUE.send({ kind: "mirror", part: "texts" }, { delaySeconds: 5 });
+  return changed;
+}
+
+/** Called by the scheduled job: queue every part. */
 export async function queueMirror(env: Env): Promise<void> {
   if (!env.PUBLIC_DATA) return;
-  await env.SYNC_QUEUE.sendBatch([{ body: { kind: "mirror", part: "api" } }, { body: { kind: "mirror", part: "bases" } }]);
+  await env.SYNC_QUEUE.sendBatch([
+    { body: { kind: "mirror", part: "api" } },
+    { body: { kind: "mirror", part: "bases" } },
+    { body: { kind: "mirror", part: "texts" } },
+  ]);
 }

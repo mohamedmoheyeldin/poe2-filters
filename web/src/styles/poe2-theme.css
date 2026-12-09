@@ -152,13 +152,12 @@
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
 
-/* Loot preview: beam phases (puff in / out from the bottom), focus dimming and hover glow. */
+/* Loot preview: beam phases (puff in / out from the bottom), and focus dimming. */
 .lp-slot { position: relative; transition: opacity var(--duration-ui) ease, filter var(--duration-ui) ease; }
 .lp-slot .lp-beam, .lp-slot [aria-hidden].pointer-events-none.absolute { transform-origin: 50% 100%; }
 .lp-beam-in [aria-hidden].bottom-full { animation: lp-puff-in 150ms ease-out both; }
 .lp-beam-out [aria-hidden].bottom-full { animation: lp-puff-out 100ms ease-out forwards; }
 .lp-dim { opacity: 0.55; filter: saturate(0.7); }
-.lp-glow:hover > span > :first-child, .lp-glow:focus-within > span > :first-child { box-shadow: 0 0 14px 3px var(--glow); }
 @keyframes lp-puff-in { from { transform: scale(2); filter: blur(4px); opacity: 0; } to { transform: scale(1); filter: blur(0.6px); } }
 @keyframes lp-puff-out { from { transform: scale(1); opacity: 1; } to { transform: scale(2); filter: blur(4px); opacity: 0; } }
 
@@ -216,11 +215,6 @@
 .lp2-face { letter-spacing: .01em; line-height: 1.2; padding: 1px .5em 0; border-width: 1.5px;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 6px rgba(0, 0, 0, .55); transition: box-shadow 120ms ease, filter 120ms ease; }
-/* Label glow on: every label carries a soft halo in its own color; off: flat labels. */
-.lp2-glow .lp2-face { filter: brightness(1.18) saturate(1.15);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 0 10px var(--glow-soft);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 6px 1px var(--glow), 0 0 22px 6px var(--glow-soft), 0 3px 6px rgba(0, 0, 0, .55); }
-.lp2-glow:hover .lp2-face, .lp2-label:focus-within .lp2-face { filter: brightness(1.2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 18px 3px var(--glow); }
 .lp2-face.lp2-hidden { opacity: .5; filter: grayscale(.7); }
 
 /* Overlay controls and the bar under the scene. */
@@ -265,10 +259,12 @@
 .medal-name { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; color: var(--color-text-tertiary); }
 .medal-name.on { color: #e8c27a; }
 
-/* ---------- Preview: pile layout figure, proximity glow ---------- */
-.lp2-near { transform: scale(calc(1 + var(--near) * .06)); z-index: 25; transition: transform 90ms linear, opacity var(--duration-ui) ease; }
-.lp2-near .lp2-face { filter: brightness(calc(1 + var(--near) * .6)) saturate(calc(1 + var(--near) * .3));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, calc(var(--near) * .7)), 0 0 calc(6px + var(--near) * 26px) calc(1px + var(--near) * 6px) var(--glow); }
+/* "Coming soon" tag (1.0 classes before launch, CLASSES_SOON in shared/lists.ts) and their grayed-out medallions. */
+.p2-soon { display: inline-block; font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; line-height: 1.4;
+  color: var(--p2-kicker); border: var(--p2-border) solid currentColor; border-radius: var(--p2-radius-pill); padding: 0 8px; margin-left: 6px; white-space: nowrap; }
+.medal.is-soon { cursor: not-allowed; opacity: .45; filter: grayscale(.6); }
+.medal.is-soon:hover { transform: none; }
+.p2-dropdown-option.is-disabled { cursor: not-allowed; opacity: .55; }
 
 /* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */
 .story-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; width: 2px;

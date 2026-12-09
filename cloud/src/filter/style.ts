@@ -8,7 +8,12 @@ export interface Sound {
   vol: number; // 0..300
   /** Played from where the item dropped (PlayAlertSoundPositional), not at the player. */
   positional?: boolean;
-  /** The player's own sound file, next to the filter (CustomAlertSoundOptional): then id is ignored. */
+  /**
+   * A sound file next to the filter (CustomAlertSoundOptional): one of our sound library's files or
+   * the player's own. Several files split by ";" play one at random. When id is a game alert
+   * (1-16), that alert is written too and plays whenever the file isn't there (consoles, or a
+   * player without the sound pack). id "file" means the file alone.
+   */
   file?: string;
 }
 export interface Effect {
@@ -35,6 +40,11 @@ export interface Style {
   icon?: Icon | null;
   /** The game's own drop sound: true EnableDropSound, false DisableDropSound, null the game's default. */
   dropSound?: boolean | null;
+  /**
+   * The game's drop sound when this rule also plays an alert: false DisableDropSoundIfAlertSound
+   * (the alert plays alone, clean), true EnableDropSoundIfAlertSound, null the game's default.
+   */
+  dropSoundIfAlert?: boolean | null;
   hide?: boolean;
 }
 
@@ -70,15 +80,28 @@ export function readStyle(b: Block): Style {
         s.size = Number(t[1]) || null;
         break;
       case "PlayAlertSound":
-      case "PlayAlertSoundPositional":
-        s.sound = { id: t[1] ?? "1", vol: t[2] !== undefined ? Number(t[2]) : 100, ...(t[0] === "PlayAlertSoundPositional" ? { positional: true } : {}) };
+      case "PlayAlertSoundPositional": {
+        if (t[1] === "None") break;
+        const file = s.sound?.file;
+        s.sound = { id: t[1] ?? "1", vol: t[2] !== undefined ? Number(t[2]) : 100, ...(t[0] === "PlayAlertSoundPositional" ? { positional: true } : {}), ...(file ? { file } : {}) };
         break;
+      }
       case "CustomAlertSound":
       case "CustomAlertSoundOptional": {
         const m = /"([^"]+)"\s*(\d+)?/.exec(line);
-        if (m) s.sound = { id: "file", vol: m[2] !== undefined ? Number(m[2]) : 100, file: m[1] };
+        if (m && m[1] !== "None") {
+          const vol = m[2] !== undefined ? Number(m[2]) : 100;
+          // Next to a game alert, the file plays in its place and the alert is the fallback.
+          s.sound = s.sound && s.sound.id !== "file" ? { ...s.sound, file: m[1] } : { id: "file", vol, file: m[1] };
+        }
         break;
       }
+      case "EnableDropSoundIfAlertSound":
+        s.dropSoundIfAlert = t[1] !== "False";
+        break;
+      case "DisableDropSoundIfAlertSound":
+        s.dropSoundIfAlert = t[1] === "False";
+        break;
       case "EnableDropSound":
         s.dropSound = t[1] !== "False";
         break;
@@ -124,29 +147,39 @@ export function applyStyle(b: Block, s: Style): void {
   if (s.bg !== undefined) setLine(b, ["SetBackgroundColor"], s.bg && `SetBackgroundColor ${fmt(s.bg)}`);
   if (s.size !== undefined) setLine(b, ["SetFontSize"], s.size ? `SetFontSize ${Math.round(s.size)}` : null);
   if (s.sound !== undefined) {
-    setLine(
-      b,
-      ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSound", "CustomAlertSoundOptional"],
-      s.sound && soundLine(s.sound),
-    );
+    const kws = ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSound", "CustomAlertSoundOptional"];
+    const lines = s.sound ? soundLines(s.sound) : [];
+    setLine(b, kws, lines[0] ?? null);
+    // A second line (the sound file next to its game-alert fallback) goes right after the first.
+    if (lines[1]) b.lines.splice(b.lines.indexOf(lines[0]) + 1, 0, lines[1]);
   }
   if (s.dropSound !== undefined) setLine(b, ["EnableDropSound", "DisableDropSound"], s.dropSound === null ? null : s.dropSound ? "EnableDropSound" : "DisableDropSound");
+  if (s.dropSoundIfAlert !== undefined) setLine(b, ["EnableDropSoundIfAlertSound", "DisableDropSoundIfAlertSound"], s.dropSoundIfAlert === null ? null : s.dropSoundIfAlert ? "EnableDropSoundIfAlertSound" : "DisableDropSoundIfAlertSound");
   if (s.effect !== undefined) setLine(b, ["PlayEffect"], s.effect && `PlayEffect ${s.effect.color}${s.effect.temp ? " Temp" : ""}`);
   if (s.icon !== undefined) setLine(b, ["MinimapIcon"], s.icon && `MinimapIcon ${s.icon.size} ${s.icon.color} ${s.icon.shape}`);
 }
 
-/** A safe sound file name: no quotes or line breaks, a sound extension, at most 120 characters. */
+/**
+ * A safe sound file name: no quotes or line breaks, a sound extension, at most 120 characters.
+ * Several files split by ";" (the game picks one at random) are each checked.
+ */
 export function cleanSoundFile(f: string): string | null {
-  const v = f.replace(/["\r\n]/g, "").trim().slice(0, 120);
-  return /\.(mp3|wav|ogg)$/i.test(v) ? v : null;
+  const parts = f.replace(/["\r\n]/g, "").split(";").map((x) => x.trim()).filter(Boolean);
+  if (!parts.length || parts.some((x) => !/\.(mp3|wav|ogg)$/i.test(x))) return null;
+  const v = parts.join(";");
+  return v.length <= 240 && parts.every((x) => x.length <= 120) ? v : null;
 }
 
-function soundLine(x: Sound): string {
+const GAME_ALERT = /^([1-9]|1[0-6])$/;
+
+/** The lines a sound writes: the game alert first, then the sound file that plays in its place when present. */
+export function soundLines(x: Sound): string[] {
   const vol = Math.max(0, Math.min(300, Math.round(x.vol)));
   const file = x.file ? cleanSoundFile(x.file) : null;
-  // Optional: the filter still loads when the player doesn't have the file.
-  if (file) return `CustomAlertSoundOptional "${file}" ${vol}`;
-  return `${x.positional ? "PlayAlertSoundPositional" : "PlayAlertSound"} ${x.id} ${vol}`;
+  const alert = GAME_ALERT.test(x.id) || !file ? `${x.positional ? "PlayAlertSoundPositional" : "PlayAlertSound"} ${x.id} ${vol}` : null;
+  // Optional: the filter still loads when the player doesn't have the file, and the alert plays.
+  const custom = file ? `CustomAlertSoundOptional "${file}" ${vol}` : null;
+  return [alert, custom].filter((l): l is string => !!l);
 }
 
 /** Style lines for a new rule (custom rules). */

@@ -22,8 +22,14 @@ export const CLASSES_1_0: Record<string, string[]> = {
   Duelist: ["Knight", "Master-at-Arms"],
   Shadow: ["Assassin", "Infiltrator"],
 };
+/**
+ * 1.0 is reported to split shields into three item classes (bucklers stay shields). Rules only
+ * ever write a class name NeverSink's filter already uses (recipe.ts fitClasses), so listing
+ * them is safe before his 1.0 release and they switch on by themselves after it.
+ */
+export const SHIELDS_1_0 = ["Tower Shields", "Crest Shields", "Targes"];
 export const CLASS_WEAPONS_1_0: Record<string, string[]> = {
-  Duelist: ["One Hand Swords", "Two Hand Swords", "Shields"],
+  Duelist: ["One Hand Swords", "Two Hand Swords", "Shields", ...SHIELDS_1_0],
   Shadow: ["Daggers", "Traps"],
 };
 
@@ -45,6 +51,10 @@ export const CLASSES: Record<string, string[]> = {
   ...(LAUNCH_1_0 ? CLASSES_1_0 : {}),
 };
 export const CLASS_NAMES = Object.keys(CLASSES);
+/** Before launch the 1.0 classes still show in every class picker, grayed out with a "Coming soon"
+ *  tag and not selectable (Eldin, 2026-12-09). Empty from LAUNCH_1_0_AT: they become normal choices. */
+export const CLASSES_SOON: string[] = LAUNCH_1_0 ? [] : Object.keys(CLASSES_1_0);
+export const SOON_TEXT = "Coming soon";
 export const ASCENDANCIES = Object.values(CLASSES).flat();
 
 /** Weapon item classes each class levels with (used by the class preset). */
@@ -59,6 +69,22 @@ export const CLASS_WEAPONS: Record<string, string[]> = {
   Druid: ["Talismans", "Staves"],
   ...(LAUNCH_1_0 ? CLASS_WEAPONS_1_0 : {}),
 };
+
+/** The defenses on armor pieces, as filters name them. */
+export const DEFENSES = { armor: "BaseArmour", evasion: "BaseEvasion", es: "BaseEnergyShield" } as const; // us-english-ok (game keyword)
+export type Defense = keyof typeof DEFENSES;
+export const DEFENSE_NAMES: Record<Defense, string> = { armor: "armor", evasion: "evasion", es: "energy shield" };
+/**
+ * The defenses each class's starting attributes give (Strength: armor, Dexterity: evasion,
+ * Intelligence: energy shield). A player can pick others in the editor.
+ */
+export const CLASS_DEFENSES: Record<string, Defense[]> = {
+  Warrior: ["armor"], Mercenary: ["armor", "evasion"], Ranger: ["evasion"], Huntress: ["evasion"], Monk: ["evasion", "es"],
+  Witch: ["es"], Sorceress: ["es"], Druid: ["armor", "es"], Duelist: ["armor", "evasion"], Shadow: ["evasion", "es"],
+};
+/** Armor item classes (their defense type is read from the item, not its class). */
+export const ARMOR_CLASSES = ["Body Armours", "Helmets", "Gloves", "Boots"];
+
 
 export const PURPOSES: Record<string, string> = {
   leveling: "Leveling",

@@ -1,6 +1,6 @@
 /** StrictnessSelector, ClassAscendancyPicker, GameStagePicker, UpdatePrompt. */
 import { ArrowUpRight } from "@untitledui/icons";
-import { CLASSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { CLASSES, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { CLASS_GLYPH } from "@shared/class-emblems";
 import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
@@ -43,6 +43,13 @@ export function ClassAscendancyPicker({ cls, ascendancy, onChange }: { cls: stri
           <div key={c} className="flex flex-col items-center gap-1.5">
             <ClassMedal cls={c} on={c === cls} onClick={() => onChange(c, null)} />
             <span className={cx("medal-name", c === cls && "on")}>{c === "Any" ? "All" : c}</span>
+          </div>
+        ))}
+        {CLASSES_SOON.map((c) => (
+          <div key={c} className="flex flex-col items-center gap-1.5">
+            <ClassMedal cls={c} on={false} soon onClick={() => {}} />
+            <span className="medal-name">{c}</span>
+            <span className="p2-soon">{SOON_TEXT}</span>
           </div>
         ))}
       </div>
@@ -105,11 +112,11 @@ export function UpdatePrompt({ version, notes, onUpdate, onLater, isUpdating }: 
 }
 
 /** A round class medallion (same look as the editor's class picker). */
-export function ClassMedal({ cls, on, onClick, size = "lg" }: { cls: string; on: boolean; onClick: () => void; size?: "lg" | "sm" }) {
+export function ClassMedal({ cls, on, onClick, size = "lg", soon }: { cls: string; on: boolean; onClick: () => void; size?: "lg" | "sm"; soon?: boolean }) {
   const px = size === "lg" ? 46 : 30;
   return (
-    <button type="button" role="radio" aria-checked={on} aria-label={cls === "Any" ? "Any class" : cls} title={cls} onClick={onClick}
-      className={cx("medal outline-focus-ring focus-visible:outline-2", size === "lg" ? "medal-lg" : "medal-sm", on && "on")}>
+    <button type="button" role="radio" aria-checked={on} aria-label={cls === "Any" ? "Any class" : soon ? `${cls}: ${SOON_TEXT}` : cls} title={soon ? `${cls}: ${SOON_TEXT}` : cls} onClick={onClick} disabled={soon}
+      className={cx("medal outline-focus-ring focus-visible:outline-2", size === "lg" ? "medal-lg" : "medal-sm", on && "on", soon && "is-soon")}>
       <svg viewBox="0 0 100 100" width={px} height={px} className="medal-glyph" aria-hidden>
         <path d={CLASS_GLYPH[cls] ?? CLASS_GLYPH.Any} fill="none" strokeLinejoin="round" strokeLinecap="round" />
       </svg>

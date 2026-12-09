@@ -1,0 +1,31 @@
+# family realms: Ancient realms
+pharaoh|Pharaoh's Gold|Lapis blue and heavy gold with a line of turquoise.|06102a|fff2c8|ffc82a|2ad0c8|fbe8b0|4a7aff|8a90c0|dark,warm
+papyrus|Papyrus Reed|Dry reed-tan with black and red ochre marks.|1a160c|f6ecc8|d8b86a|c8442a|eee0b8|7aa88a|a89a70|dark,warm,natural
+marblehall|Marble Hall|White marble with gray veins and laurel green.|101214|fbfbf8|f4f4f0|6ab87a|ffffff|c8b06a|a0a4a8|dark,sharp
+legion|Legion Scarlet|Scarlet cloaks, polished iron and an eagle of gold.|180406|ffe8e0|e82a2a|ffc83a|f0d8d0|c8d0d8|a87878|dark,warm,loud
+longship|Longship|Tarred oak, gray sea and a striped red sail.|0c0e10|f0ece4|d83a3a|c8a06a|e4e0d8|7aa8c0|8a8c8c|dark,cool
+runestone|Runestone|Gray granite with red-painted carved lines.|121314|ecebe8|e04a3a|c8c8c4|e0dfdc|7ab0b8|8a8a88|dark,minimal
+samurai|Lacquered Armor|Black plates laced with red and indigo cord.|08080c|f6eee6|e83a3a|4a5ae0|eae2da|f0c04a|8a8490|dark,sharp
+jadecourt|Jade Court|Imperial yellow, jade green and vermilion.|0c1208|fbf4d0|ffd02a|e8402a|f4ecc0|4ac88a|8a9a68|dark,warm,vivid
+silkroad|Silk Road|Saffron, indigo and rose silk in a dusty market.|160e0c|fbeedc|f0a82a|e85a8a|f2e2cc|4a6ae0|a88a80|dark,warm,vivid
+ziggurat|Ziggurat|Sun-dried brick with glazed blue tiles.|18100a|f6e6d0|c88a4a|2a8ae8|eedcc0|e8c84a|a88c70|dark,warm,natural
+suntemple|Sun Temple|Jungle stone, feather green and blazing gold.|0c1208|f8f2cc|ffc41a|3ac86a|f0e8b8|e84a3a|8a9460|dark,natural,loud
+obsidianblade|Obsidian Blade|Chipped black glass edge with turquoise inlay.|060808|eef6f6|3ad8d0|e0e8e8|e0eaea|e8b03a|7a8a8a|dark,cool,sharp
+bazaar|Lantern Bazaar|Colored glass lamps: amber, ruby and teal in the dark.|100808|fff0e0|ffa82a|e83a5a|f6e2d0|3ac8c0|a8807a|dark,warm,vivid
+minaret|Blue Minaret|White plaster, sky-blue tile and brass.|0a1422|f6fbff|4ab0ff|e8c04a|ffffff|6ae0d8|8aa0c8|dark,cool
+highland|Highland Tartan|Deep green and navy crossed with thin red and gold.|06100e|eef4ec|3a9a6a|e03a3a|e0e8de|f0c84a|5a8478|dark,natural
+castlekeep|Castle Keep|Cold gray stone, torch orange and banner blue.|101214|eeeef0|ff9a3a|4a7ae0|e2e2e6|c8c8d0|8a8c94|dark,cool
+rosewindow|Rose Window|Dark vaults with rose-window red and blue.|0a0810|f6eef8|e83a5a|4a6aff|eae2ee|f0c85a|8a80a0|dark,cool,vivid
+apothecary|Apothecary|Rows of amber and green bottles on dark oak.|120e08|f6eedc|e89a2a|5ab86a|ece2cc|a8c8d0|9a8a68|dark,warm,natural
+alchemist|Alchemist's Bench|Mercury silver, sulfur yellow and a violet flame.|0c0a12|f4f2f8|e8dc3a|b06aff|e8e6f0|c8d0d8|8c88a0|dark,vivid
+scriptorium|Scriptorium|Candlelit vellum, oak-gall ink and a gilded capital.|140e08|fbf2dc|f0c43a|c8362a|f2e6c8|5a8ad0|a09070|dark,warm,quiet
+tradewind|Trade Winds|Sun-bleached sailcloth, teak and tropical blue.|0c1218|fbf6e8|f0e4c8|2ab0e8|f6f0e0|e8a04a|94a0a8|dark,cool,natural
+citadel|Desert Citadel|Rose-red carved rock glowing at sunset.|180a0a|ffe8e0|e86a5a|ffc07a|f6d8d0|c88ad8|b88078|dark,warm
+frontier|Frontier Town|Weathered boards, brass badges and denim blue.|14100c|f4ecdc|d8a84a|4a7ac0|e8e0d0|c8684a|9a8c78|dark,warm,natural
+steppeking|Horse Lords|Felt gray, sky blue and bright ribbon red.|101214|f0f0ee|4aa8f0|e83a3a|e4e4e2|f0c84a|8c9094|dark,cool
+icefort|Ice Fortress|Blue-white walls and a single orange watch-fire.|08121e|f0f8ff|c8e8ff|ff8a2a|ffffff|6ad0e8|8aa8c8|dark,cool
+sunkencity|Sunken City|Green-blue ruins under water with gold glints.|041418|e4f8f4|3ac8b0|f0c84a|d8f0ec|4a9ae0|5a9890|dark,cool
+stoneage|Cave Painting|Red ochre, charcoal and bone white on rock.|16100c|f2e8dc|c8482a|f0e6d8|e6dacc|c8a04a|9a8674|dark,warm,natural,minimal
+clockwork|Clockwork|Brass gears, steel springs and a ruby bearing.|100e0a|f8f0d8|e0b83a|e03a4a|eee4c8|b8c0c8|a09468|dark,warm,sharp
+lighthouse|Lighthouse|Black night sea and one sweeping white-yellow beam.|04080e|fffbe0|fff06a|ffffff|e8f0f8|4a9ae0|6a7c94|dark,cool,minimal
+limewash|Whitewashed Wall|Sunlit white plaster labels with deep blue ink. A light look.|f8f8f4|0a1430|0a3ab0|c83a1a|101a36|0a8a6a|3a4a8a|light,cool

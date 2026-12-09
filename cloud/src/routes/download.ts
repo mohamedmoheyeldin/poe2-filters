@@ -58,15 +58,22 @@ export async function handleDownload(req: Request, env: Env, deps: Deps): Promis
   if (!(await env.API_LIMITER.limit({ key: `dl:${clientIp(req)}` })).success) {
     return apiError(429, "rate_limited", "Too many downloads. Try again in a minute.", { "retry-after": "60" });
   }
+  // ?count=1: the page downloads the file straight from GitHub and only tells the Worker, so the
+  // download still works when the Worker can't answer (the free plan's daily limit is used up).
+  const counted = url.pathname.slice("/download/".length);
+  if (url.searchParams.get("count") === "1" && KINDS[counted]) {
+    log("app_download", { kind: counted, direct: true });
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
   const rel = await latestAssets(env, deps);
   if (!rel) return apiError(503, "unavailable", "The download isn't available right now. Try again in a minute.");
 
   // /download/info: what's available (for the home page's download buttons).
   if (url.pathname === "/download/info") {
-    const files: Record<string, { name: string; size: number }> = {};
+    const files: Record<string, { name: string; size: number; url: string }> = {};
     for (const [kind, k] of Object.entries(KINDS)) {
       const a = rel.assets.find((x) => k.suffix.test(x.name));
-      if (a) files[kind] = { name: a.name, size: a.size };
+      if (a) files[kind] = { name: a.name, size: a.size, url: a.url };
     }
     return new Response(JSON.stringify({ version: rel.tag.replace(/^v/, ""), publishedAt: rel.publishedAt ?? null, files }), {
       headers: { "content-type": "application/json", "cache-control": "public, max-age=300" },

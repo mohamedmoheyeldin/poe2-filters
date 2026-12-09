@@ -30,7 +30,7 @@ describe("desktop app: share-link filters", () => {
     const res = await request(w, `/api/recipe-filter?f=${code}`);
     expect(res.status).toBe(200);
     expect(decodeURIComponent(res.headers.get("x-filter-name")!)).toBe("My Ranger");
-    expect(res.headers.get("x-filter-rev")).toMatch(/^a{40}:[0-9a-f]{20}$/);
+    expect(res.headers.get("x-filter-rev")).toMatch(/^own-\d+\.\d+\.\d+:[0-9a-f]{20}$/);
     const text = await res.text();
     expect(text).toContain("Chaos Orb");
     expect(text.length).toBeGreaterThan(100);
@@ -42,6 +42,31 @@ describe("desktop app: share-link filters", () => {
     expect((await request(w, "/api/recipe-filter")).status).toBe(400);
     const wrong = await shareCode({ name: "x", recipe: { v: 9 } });
     expect((await request(w, `/api/recipe-filter?f=${wrong}`)).status).toBe(400);
+  });
+});
+
+describe("desktop app: Match my character", () => {
+  it("builds a main filter for a look, strictness and class", async () => {
+    const w = await ready();
+    const looks = (await (await request(w, "/api/main-looks")).json()) as { looks: { id: string; name: string }[]; classes: string[] };
+    expect(looks.looks.length).toBeGreaterThan(10);
+    expect(looks.classes).toContain("Monk");
+    const look = looks.looks[0];
+    const res = await request(w, `/api/main-filter?look=${look.id}&level=3&cls=Monk`);
+    expect(res.status).toBe(200);
+    expect(decodeURIComponent(res.headers.get("x-filter-name")!)).toBe(`${look.name} Strict (Monk)`);
+    expect(res.headers.get("x-filter-rev")).toMatch(/^own-\d+\.\d+\.\d+:/);
+    expect((await res.text()).length).toBeGreaterThan(100);
+    // Without a class: the look for every class.
+    const all = await request(w, `/api/main-filter?look=${look.id}&level=3`);
+    expect(decodeURIComponent(all.headers.get("x-filter-name")!)).toBe(`${look.name} Strict`);
+  });
+
+  it("refuses unknown choices", async () => {
+    const w = await ready();
+    expect((await request(w, "/api/main-filter?look=nope&level=3")).status).toBe(400);
+    expect((await request(w, "/api/main-filter?look=ember&level=9")).status).toBe(400);
+    expect((await request(w, "/api/main-filter?look=ember&level=3&cls=Bard")).status).toBe(400);
   });
 });
 

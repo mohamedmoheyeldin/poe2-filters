@@ -7,6 +7,7 @@ import { icon } from "./icons";
 import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
 import { installForgedSelects } from "../shared/forged-select";
+import { installErrorReporting, reportError } from "../shared/client-errors";
 
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
@@ -23,12 +24,13 @@ import { renderPresets } from "./views/presets";
 import { lookScene, renderPreview, testPasted } from "./views/preview";
 import { renderRules } from "./views/rules";
 import { renderSettings } from "./views/settings";
+import { detailsDialog } from "./views/details";
 import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
 import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
 
 const LEFT: [string, string, string, string][] = [
-  ["presets", "Presets", "presets", "p"],
+  ["presets", "Setup", "presets", "p"],
   ["rules", "Rules", "rules", "r"],
   ["tiers", "Tier Lists", "tiers", "t"],
   ["custom", "Custom Rules", "custom", "c"],
@@ -43,7 +45,7 @@ const RIGHT: [string, string, string][] = [
   ["settings", "Settings", "settings"],
 ];
 /** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
-const SIMPLE = new Set(["presets", "themes", "sounds", "preview", "settings"]);
+const SIMPLE = new Set(["presets", "sounds", "preview", "settings"]);
 type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
@@ -131,7 +133,7 @@ function studio(tab: string): HTMLElement {
         h("div", { class: "live-head" },
           h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, hold Alt for hidden items." })),
           h("div", { class: "live-acts" },
-            h("button", { text: "New drop", title: "Roll a new pile of loot", onclick: () => lookScene(true) }),
+            h("button", { class: "live-random", text: "Random loot", title: "A fully random drop from every kind of item, any tier", onclick: () => lookScene(true) }),
             h("button", { class: "live-hide", title: "Hide the preview", "aria-label": "Hide the preview", onclick: () => { localStorage.setItem(LS_LIVE, "0"); render(); } }, icon("close", 16)))),
         h("div", { class: "live-slot" })),
       h("button", { class: "live-show", onclick: () => { localStorage.setItem(LS_LIVE, "1"); render(); } }, icon("preview"), h("span", { text: "Show live preview" })));
@@ -158,7 +160,8 @@ function topBar(): void {
       h("div", { class: "fcard-top" },
         h("span", { class: "fcard-kicker", text: "Active filter" }),
         h("button", { class: "link", text: "Change", title: "Open another filter or start a new one", onclick: () => openSelector("mine") })),
-      h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name })),
+      h("div", { class: "fcard-name" }, icon("filter", 18), h("b", { text: S.doc.name }),
+        h("button", { class: "link", text: "Rename", title: "Change the name, version, your name and description", onclick: () => detailsDialog() })),
       h("div", { class: "fcard-meta", text: `${n} change${n === 1 ? "" : "s"} · saved in this browser${acct ? (acct.synced ? " · on your PoE account" : " · saved to account") : ""}` }),
       (() => { const c = tierChanges(); return c ? h("a", { class: "fcard-news", href: "#tiers", text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }) : null; })(),
       h("div", { class: "fcard-acts" },
@@ -194,7 +197,7 @@ async function shareLink(): Promise<void> {
   const code = await encodeRecipe({ name: S.doc.name, recipe: S.doc.recipe });
   const url = `${location.origin}/editor#f=${code}`;
   modal("Share link", h("div", {},
-    h("p", { text: "Anyone with this link opens a copy of your filter: your changes on top of NeverSink's newest version." }),
+    h("p", { text: "Anyone with this link opens a copy of your filter: your look, choices and changes." }),
     h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() })),
     [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
 }
@@ -212,7 +215,7 @@ function syncDialog(): void {
   const sync = h("input", { type: "checkbox", checked: acct?.synced ?? true });
   const m = modal("Sync to your account", h("div", {},
     h("p", { text: `Save “${S.doc.name}” to your account.` }),
-    h("label", { class: "chk" }, sync, h("span", { text: "Keep it on my Path of Exile account, updated automatically when NeverSink or I change it" })),
+    h("label", { class: "chk" }, sync, h("span", { text: "Keep it on my Path of Exile account, updated automatically when the filter or I change it" })),
     h("p", { class: "muted small", text: "In game: Options › Game › Item filter, then pick it by name. Works on PC, Xbox and PlayStation." })),
     [h("button", { class: "primary", text: "Save", onclick: async () => {
       try {
@@ -258,8 +261,9 @@ function importMenu(dir: "up" | "down"): HTMLElement {
 
 function exportMenu(dir: "up" | "down"): HTMLElement {
   return menu("Export", "download", [
+    ["Name and details", "The filter's name, version, your name and description", "filter", detailsDialog],
     ["Download .filter file", "The finished filter, ready for your game folder", "download", exportFilterFile],
-    ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "filter", exportFilterSettings],
+    ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "output", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
     ["For Xbox or PlayStation", "Put it on your pathofexile.com account, step by step", "share", openConsole],
     ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
@@ -287,7 +291,7 @@ async function bottomBar(): Promise<void> {
         : h("button", { class: "publish", title: "List your filter on the Filters page so anyone can use it", onclick: () => publishDialog() }, icon("upload"), h("span", { class: "lbl-long", text: "Publish to the community" }), h("span", { class: "lbl-short", text: "Publish" }))),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
-      h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
+      h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to the filter as it started?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
 }
 
 // ---------- output dock ----------
@@ -325,10 +329,11 @@ function shell(): void {
     h("button", { data: { mode: m }, title: hint, onclick: () => {
       setMode(m);
       if (m === "simple" && !SIMPLE.has(route().tab)) location.hash = "#presets";
+      else render(); // the Setup steps differ between the modes
     } }, h("span", { text: label }));
   clear($("#ed-nav"),
     h("div", { class: "mode-seg", role: "group", "aria-label": "Editor mode" },
-      modeBtn("simple", "Simple", "The essentials: presets, looks, preview and saving"),
+      modeBtn("simple", "Simple", "Three steps: pick a look, set strictness and class, save"),
       modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
@@ -403,12 +408,12 @@ async function boot(): Promise<void> {
     const [catalog, me] = await Promise.all([publicFetch("/api/catalog").then((r) => (r.ok ? (r.json() as Promise<Catalog>) : api<Catalog>("/api/catalog"))), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
     S.catalog = catalog;
     S.me = me;
-    if (!catalog.filters.length) throw new Error("NeverSink's filters are still loading on the server. Try again in a minute.");
+    if (!catalog.filters.length) throw new Error("The filters are still loading on the server. Try again in a minute.");
     const f = /[#&]f=([\w-]+)/.exec(location.hash)?.[1];
     if (f) {
       const shared = await decodeRecipe(f);
       S.doc = { id: newId(), name: String(shared.name || "Shared filter").slice(0, 64), recipe: shared.recipe };
-      history.replaceState(null, "", "#tiers");
+      history.replaceState(null, "", "#presets");
       toast("Opened the shared filter as your own copy");
     } else {
       const saved = currentLocal();
@@ -431,6 +436,7 @@ async function boot(): Promise<void> {
     if (upd && (await openUpdate(upd))) history.replaceState(null, "", "#tiers");
     checkFollowUpdate();
   } catch (e) {
+    reportError(e, "editor", "boot");
     clear($("#view"), h("div", { class: "panel" },
       h("h2", { text: "The editor couldn't start" }),
       h("p", { text: `${(e as Error).message.replace(/\.+$/, "")}. Your filters are safe in this browser.` }),
@@ -439,4 +445,5 @@ async function boot(): Promise<void> {
 }
 
 installForgedSelects(); // every <select> opens the site's own dark gold list
+installErrorReporting("editor"); // uncaught errors go to the site's own log (admin page)
 boot();

@@ -1,0 +1,31 @@
+# family wilds: Wild places
+rainforest|Rainforest Canopy|Dripping dark green with bright parrot colors.|04140a|e8fbe8|3ae06a|ff5a3a|dcf6dc|3ad0f0|5a9a68|dark,natural,vivid
+mangrove|Mangrove Roots|Brackish brown water and tangled olive roots.|10140c|eef0dc|a8b84a|c8844a|e4e8d0|6ab8a0|8a9070|dark,natural,quiet
+savanna|Savanna Dusk|Dry gold grass under an orange-violet sky.|1a1208|fbeccc|e8b03a|ff6a3a|f4e0b8|b88ad8|b89a60|dark,warm,natural
+tundra|Open Tundra|Pale lichen green and cold stone gray.|121614|eef2ea|c0d8a8|d8dce0|e6ebe4|9ad0c8|98a498|dark,cool,quiet
+taiga|Taiga Pines|Black-green needles with snow on the branches.|06100c|ecf6f0|4ab07a|ffffff|e0eee6|6ac8d8|5a8a70|dark,cool,natural
+redwood|Redwood Grove|Huge red-brown trunks in green half-light.|140a06|f6e6dc|c8583a|8ac86a|ecd8cc|d8a84a|9a7460|dark,warm,natural
+bamboo|Bamboo Grove|Straight green stalks and soft yellow light.|0e1608|f4fbdc|a8d84a|f0e08a|f0f8d8|6ac88a|8aa860|dark,natural
+coralreef|Coral Reef|Clear blue water full of pink, orange and yellow.|04142a|e8f8ff|ff6a8a|ffb83a|e0f4ff|3ad8e0|4a98d8|dark,cool,vivid
+kelpforest|Kelp Forest|Green-gold fronds swaying in dim blue-green water.|04141a|e4f6ee|8ac84a|e0c04a|d8f0e6|3ac0c8|5a988a|dark,natural
+deeptrench|Deep Trench|Total black water with tiny glowing blue life.|020408|e0f0ff|3ad0ff|a06aff|c8e4f8|3af0c0|4a6a98|dark,cool,minimal
+saltflat|Salt Flat|Endless cracked white under pale blue.|101418|f8fbff|ffffff|a8d0f0|f0f6fb|c8e0e8|a8b4c0|dark,cool,minimal
+canyon|Red Canyon|Layered red and orange rock with a strip of sky.|180a06|ffe8d8|e8562a|ffb05a|f8dcc8|5ab8f0|b87a60|dark,warm,natural
+oasis|Hidden Oasis|Palm green and cool water in the middle of sand.|18140a|fbf2d8|3ad0a8|f0c85a|f4e8c8|4ab8e8|a8a070|dark,natural
+badlands|Badlands|Striped clay hills: rust, cream and gray-purple.|16100e|f6eae0|d8683a|e8d0a8|eee0d4|a88ac0|a88a7a|dark,warm
+highmoor|High Moor|Purple heather and brown peat under low cloud.|120e14|f0eaf2|b07ad0|c8a05a|e6e0e8|8ab8a0|94889a|dark,natural,quiet
+fen|Misty Fen|Still green water, reeds and a thin white mist.|0c1410|ecf4ea|9ac87a|e8f0e8|e2ece0|7ac8c0|88a090|dark,natural,quiet
+cavern|Crystal Cavern|Wet black rock with clusters of blue-white crystal.|08080e|eef4ff|8ad0ff|e8c8ff|e4ecf8|7af0e0|7a88a8|dark,cool
+lavafield|Lava Field|Fresh black crust over glowing orange cracks.|0a0605|ffe8d8|ff6a1a|ffd04a|f0d8c8|ff3a3a|a87a68|dark,warm,loud
+glowworm|Glowworm Cave|Thousands of soft blue-green points in the dark.|04080a|e4fbf6|6af0d0|b8f08a|d4f4ee|6ac8ff|5a9088|dark,cool,quiet
+alpine|Alpine Meadow|Thin bright air, white peaks and tiny blue flowers.|0c141c|f4faff|6ab0ff|ffffff|eef6ff|8ae0a8|8aa8c0|dark,cool
+steppe|Windy Steppe|Miles of pale grass under a huge empty sky.|161608|f6f6dc|d8d06a|c8a85a|f0f0d0|8ac0e0|a8a878|dark,natural,quiet
+jungleruin|Jungle Ruin|Mossy gray stone swallowed by vines and orchids.|0c120c|eaf0e6|7ac85a|e87ac0|e0e8dc|e0c05a|88987e|dark,natural
+iceberg|Iceberg|White above, deep glowing blue below.|04122a|f0faff|ffffff|3a9aff|e0f2ff|5ae0f0|6a98d0|dark,cool,sharp
+blacksand|Black Sand Beach|Volcanic black shore with white surf and sea-green.|080a0a|eef6f4|ffffff|4ad0b0|e0ecea|6ab8e0|7a9090|dark,cool,minimal
+dunesea|Dune Sea|Smooth golden waves of sand with long blue shadows.|1a1408|fff2cc|f0c04a|6a8ad8|fbe8b8|e89a4a|c0a468|dark,warm
+hotspring|Hot Spring|Milky blue water ringed with orange and yellow minerals.|0c161a|f0fbfb|7ae0e8|ff9a3a|e8f8f8|f0d84a|8ab0b0|dark,vivid
+mushroomwood|Mushroom Wood|Damp brown shade lit by red caps and pale gills.|140e0c|f6ece4|e8483a|f0e0c8|ece0d6|a8c86a|9a8478|dark,warm,natural
+lotuspond|Lotus Pond|Dark still water with pink flowers and round leaves.|08120e|f4f0f4|ff8ac0|6ac88a|eee8ee|f0e07a|7a9a8a|dark,natural,quiet
+thornwood|Thornwood|Bare black branches, gray sky, a few red berries.|0c0c0c|eceae8|d83a3a|b8b8b8|e0dedc|8aa88a|888480|dark,minimal
+chalkcliff|Chalk Cliff|Bright chalk-white labels with sea-blue ink. A light look.|f6f6f0|0c1a26|0a5ab0|b84a2a|12222e|0a8a7a|3a5a7a|light,cool,natural

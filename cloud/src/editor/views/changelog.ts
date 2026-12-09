@@ -2,6 +2,8 @@
 import { ago, clear, h } from "../dom";
 import { api, changeCount, niceTier, restoreSnapshot, S, snapshot, versions } from "../state";
 import { sectionTitle } from "../ui";
+import { isOriginalLook } from "../../filter/template";
+import { OWN_BASE_VERSION } from "../../filter/own/rules";
 import { renderChanges } from "./changes";
 
 interface Move { type: string; item: string; from: string | null; to: string | null }
@@ -48,12 +50,16 @@ export function renderChangelog(root: HTMLElement): void {
           h("td", {}, h("b", { text: v.label }), h("div", { class: "muted small", text: `${new Date(v.at * 1000).toLocaleString()} · ${v.name}` })),
           h("td", {}, h("button", { text: "Restore", onclick: () => { if (confirm("Go back to this version? Your current filter is saved in the history first.")) restoreSnapshot(v); } })))))
       : h("p", { class: "muted", text: "No saved versions yet. One is saved each time you download, save to file or publish." })),
-    sectionTitle(`Your changes (${changeCount(S.doc.recipe)})`, "Your filter is NeverSink's filter plus these changes, applied again to every new NeverSink release."),
+    sectionTitle(`Your changes (${changeCount(S.doc.recipe)})`, "Your filter is the filter you picked plus these changes, applied again whenever its item tiers are updated."),
     mine,
-    sectionTitle("NeverSink's changes", rel?.committed_at ? `Version ${rel.version ?? "?"}, released ${ago(rel.committed_at)}. Your filter already uses it.` : "From NeverSink's repository."),
-    sectionTitle("What moved", "Items NeverSink put in a different tier in this release."),
-    movedPanel(root),
-    ...(rel?.changes ?? []).map((c) => h("section", { class: "panel" }, h("h3", { text: c.title }), h("ul", {}, ...c.lines.map((l) => h("li", { text: l }))))),
-    rel ? h("p", { class: "center" }, h("a", { href: rel.source, text: "NeverSink's filter repository" })) : null,
+    ...(isOriginalLook(S.doc.recipe.look)
+      ? [sectionTitle("Item tier updates", `This filter uses poe2filters.com's own item tiers (version ${OWN_BASE_VERSION}). When they change, your filter picks them up and keeps your changes.`)]
+      : [
+          sectionTitle("NeverSink's changes", rel?.committed_at ? `Version ${rel.version ?? "?"}, released ${ago(rel.committed_at)}. Your filter already uses it.` : "From NeverSink's repository."),
+          sectionTitle("What moved", "Items NeverSink put in a different tier in this release."),
+          movedPanel(root),
+          ...(rel?.changes ?? []).map((c) => h("section", { class: "panel" }, h("h3", { text: c.title }), h("ul", {}, ...c.lines.map((l) => h("li", { text: l }))))),
+          rel ? h("p", { class: "center" }, h("a", { href: rel.source, text: "NeverSink's filter repository" })) : null,
+        ]),
   ));
 }

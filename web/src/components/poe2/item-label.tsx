@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import type { Icon, Style } from "@filter/style";
 import { describeLook, EFFECT_CSS, ICON_PATH, labelLook } from "@filter/look";
-import { playAlert } from "@filter/sound";
+import { playSound as playRuleSound } from "@filter/sound";
 import { cx } from "@/utils/cx";
 import { artUrl, useArt } from "@/lib/item-art";
 
@@ -124,7 +124,7 @@ function ItemLabelBody({ text, look, scale = 1, showBeam = false, showIcon = tru
       title={title}
       aria-label={`${text}: ${describeLook(look)}`}
       onClick={() => {
-        if (playSound && look.sound && !look.hide) playAlert(look.sound.id, look.sound.vol);
+        if (playSound && look.sound && !look.hide) playRuleSound(look.sound);
         onSelect?.();
       }}
     >

@@ -9,7 +9,7 @@ const GLOBAL_NAMES: Record<string, string> = {
   noSounds: "All sounds removed", noIcons: "All map icons removed", noBeams: "All beams removed", maxSize: "All labels at maximum size",
   sizeShift: "All sizes moved by", sizeMin: "Sizes squeezed, smallest", bgOpacity: "Background opacity %",
 };
-const WHAT: Record<keyof Style, string> = { text: "text color", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility", dropSound: "drop sound" };
+const WHAT: Record<keyof Style, string> = { text: "text color", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility", dropSound: "drop sound", dropSoundIfAlert: "drop sound with an alert" };
 
 export function renderChanges(root: HTMLElement, embedded = false): void {
   const r = S.doc.recipe;
@@ -20,9 +20,9 @@ export function renderChanges(root: HTMLElement, embedded = false): void {
 
   clear(root, h("div", { class: "changes" },
     embedded ? null : h("h2", { text: `My changes (${total})` }),
-    embedded ? null : h("p", { class: "explain", text: "Your filter is NeverSink's filter plus these changes. When NeverSink releases a new version, the changes are applied to it again, so your filter stays current without redoing anything." }),
-    total === 0 ? h("div", { class: "panel empty-state" }, h("p", { class: "muted", text: "No changes yet: this is NeverSink's filter as it is. Everything you change on the other tabs shows up here, each with its own Undo." })) : null,
-    S.out.report.skipped.length ? h("div", { class: "banner", text: `Left out (they don't fit the newest NeverSink filter): ${S.out.report.skipped.join("; ")}` }) : null,
+    embedded ? null : h("p", { class: "explain", text: "Your filter is the filter you picked plus these changes. When its item tiers are updated, the changes are applied again, so your filter stays current without redoing anything." }),
+    total === 0 ? h("div", { class: "panel empty-state" }, h("p", { class: "muted", text: "No changes yet: this is the filter as you picked it. Everything you change on the other tabs shows up here, each with its own Undo." })) : null,
+    S.out.report.skipped.length ? h("div", { class: "banner", text: `Left out (they don't fit the newest version of the filter): ${S.out.report.skipped.join("; ")}` }) : null,
     moves.length
       ? h("section", { class: "panel" }, h("h3", { text: `Tier moves (${moves.length})` }),
           h("table", { class: "list" }, ...moves.map((m) =>
@@ -66,6 +66,6 @@ export function renderChanges(root: HTMLElement, embedded = false): void {
           h("a", { href: "#custom", text: "Edit custom rules" }))
       : null,
     r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#custom", text: "Edit free-text rules" })) : null,
-    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; delete x.global; if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.cls; } }); } }) : null,
+    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to the filter as it started?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; delete x.global; if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.cls; delete x.prefs.asc; delete x.prefs.defense; delete x.prefs.defenseHide; } }); } }) : null,
   ));
 }

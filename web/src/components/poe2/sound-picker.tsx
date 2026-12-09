@@ -1,7 +1,7 @@
 /** SoundPlayButton and SoundPicker: the alert sound of a rule, with volume and a preview. */
 import { PlayCircle, VolumeX } from "@untitledui/icons";
 import type { Sound } from "@filter/style";
-import { ALERT_IDS, playAlert } from "@filter/sound";
+import { ALERT_IDS, playAlert, playSound } from "@filter/sound";
 import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { Slider } from "@/components/base/slider/slider";
@@ -13,7 +13,7 @@ export function SoundPlayButton({ sound, size = "sm" }: { sound: Sound | null | 
       color="secondary"
       iconLeading={sound ? PlayCircle : VolumeX}
       isDisabled={!sound}
-      onClick={() => sound && playAlert(sound.id, sound.vol)}
+      onClick={() => sound && playSound(sound)}
       aria-label={sound ? `Play sound ${sound.id}` : "No sound"}
     >
       {sound ? `Sound ${sound.id}` : "No sound"}

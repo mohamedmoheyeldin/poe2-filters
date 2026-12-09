@@ -32,7 +32,7 @@ describe("search and sharing", () => {
   it("pages get their own title, description and share card", async () => {
     const w = await world();
     const html = await (await request(w, "/", { headers: { accept: "text/html" } })).text();
-    expect(html).toContain('property="og:image" content="https://poe2fu.test/img/share-card.png"');
+    expect(html).toContain('property="og:image" content="https://poe2fu.test/img/share-card.jpg"');
     expect(html).toContain('<link rel="canonical" href="https://poe2fu.test/">');
     expect(html).toContain('"@type":"WebSite"');
     expect(html.match(/<meta name="description"/g)).toHaveLength(1);
@@ -69,5 +69,16 @@ describe("search and sharing", () => {
     }
     const { pageMeta } = await import("../src/seo");
     expect((await pageMeta(w.env, "/publish"))!.title).toBe("Publish a filter - PoE2 Filters");
+  });
+});
+
+describe("the desktop app page", () => {
+  it("describes the app for search engines: free, three systems, the release name players see", async () => {
+    const { staticPageMeta } = await import("../src/seo");
+    const ld = staticPageMeta("/desktop", { PUBLIC_ORIGIN: "https://poe2filters.com" })!.jsonLd![0] as Record<string, unknown>;
+    expect(ld["@type"]).toBe("SoftwareApplication");
+    expect(ld.operatingSystem).toContain("macOS");
+    expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
+    expect(ld.softwareVersion).toBe("Beta V1");
   });
 });

@@ -9,10 +9,11 @@ import { getMeta, setMeta } from "../db/meta";
 import { latestCatalog } from "../github/release";
 import { type Env } from "../types";
 import { log } from "../util/log";
+import { buildStamp } from "../filter/own/rules";
 
 /** Cron rounds (30 minutes apart) a filter may stay behind before it is marked for attention. */
 export const GIVE_UP_AFTER = 6;
-export const GAVE_UP_NOTE = "This filter couldn't be rebuilt automatically for NeverSink's newest release. It will be tried again on the next release, or from the admin panel.";
+export const GAVE_UP_NOTE = "This filter couldn't be rebuilt automatically after the newest update. It will be tried again on the next update, or from the admin panel.";
 
 export interface UnbuiltRow {
   id: string;
@@ -25,7 +26,7 @@ export interface UnbuiltRow {
 export async function unbuiltFilters(env: Env, limit = 500): Promise<{ sha7: string | null; rows: UnbuiltRow[] }> {
   const catalog = await latestCatalog(env);
   if (!catalog) return { sha7: null, rows: [] };
-  const sha7 = catalog.sha.slice(0, 7);
+  const sha7 = buildStamp(catalog.sha);
   const rows = await env.DB.prepare(
     `SELECT id, name, status, base_version FROM filters
      WHERE recipe_json IS NOT NULL AND status NOT IN ('removed', 'attention') AND (base_version IS NULL OR base_version != ?)

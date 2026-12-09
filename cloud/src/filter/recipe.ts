@@ -8,7 +8,9 @@ import { findLine, listLine, listOf, parse, serialize, type Block, type Node } f
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
-import { ALERT_KEYS, applyTemplate, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { OWN_BASE_VERSION, ownBase } from "./own/rules";
+import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 
 export interface CustomRule {
@@ -389,8 +391,13 @@ export function usesLivePrices(r: Pick<Recipe, "economy">): boolean {
 
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
+  // A poe2filters.com look runs on poe2filters.com's own rules and item tiers (own/rules.ts);
+  // the base passed in (NeverSink's file) is only used for NeverSink's own look.
+  if (isOriginalLook(recipe.look)) {
+    const own = ownBase(recipe.base.level);
+    return applyOriginal(parse(own), recipe, name, report, ctx.prices ?? null, own);
+  }
   let nodes = parse(base);
-  if (isOriginalLook(recipe.look)) return applyOriginal(nodes, recipe, name, report, ctx.prices ?? null, base);
   applyGlobal(nodes, recipe.global);
   nodes = applyTiers(nodes, recipe.tiers, report);
   applyMods(nodes, recipe.mods, report);
@@ -413,7 +420,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   // Trade prices are opt-in (Eldin, 2026-12-07): only "live" or "hardcore" re-sort tiers.
   const prices = usesLivePrices(recipe) ? sheet : null;
   applyTemplate(parsed, recipe.look);
-  const { body, sections, header } = layoutBody(parsed);
+  const { body, sections } = layoutBody(parsed);
   let nodes = body;
   applyGlobal(nodes, recipe.global);
   // Today's prices first, then the player's own moves on top (theirs win).
@@ -427,7 +434,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
-  const info = { name, meta: recipe.meta, look: recipe.look, nsHeader: header, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
+  const info = { name, meta: recipe.meta, look: recipe.look, level: recipe.base.level, baseVersion: OWN_BASE_VERSION, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
   const rules = ruleNodes(fitClasses(recipe.rules, base), true);
   // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
   houseFormat(nodes);
@@ -505,10 +512,12 @@ export function recipeProblem(r: unknown): string | null {
       if (!x.look.alerts || typeof x.look.alerts !== "object") return "Bad alert sounds";
       for (const [k, v] of Object.entries(x.look.alerts)) {
         if (!(ALERT_KEYS as readonly string[]).includes(k)) return `Unknown alert ${k}`;
-        if (typeof v !== "string" || !/^(none|[1-9]|1[0-6])$/.test(v)) return `Alert ${k} must be 1 to 16 or none`;
+        if (typeof v !== "string" || !ALERT_PICK.test(v) || (v.startsWith("lib:") && !parseLibPick(v))) return `Alert ${k} must be 1 to 16, one of the site's library sounds, or none`;
       }
     }
-    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal", "pack", "alerts"].includes(k)) return `Unknown look option ${k}`;
+    if (x.look.positional !== undefined && typeof x.look.positional !== "boolean") return "Sound from the drop's spot must be on or off";
+    if (x.look.library !== undefined && x.look.library !== "none" && !libraryById(x.look.library)) return "Unknown sound library pack";
+    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal", "pack", "alerts", "positional", "library"].includes(k)) return `Unknown look option ${k}`;
   }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";

@@ -108,7 +108,7 @@ function ruleCard(rule: CustomRule, idx: number, total: number): HTMLElement {
             h("div", { class: "sub", text: "Then show it like this:" }),
             h("div", { class: "ground mini" }, labelEl(sample, rule.style, { beam: true })),
             styleControls(rule.style, (p) => editRule(rule.id, (x) => { x.style = { ...x.style, ...p }; }), { compact: true }),
-            h("label", { class: "tiny", title: "Let NeverSink's rules below still add their beam, icon or sound" },
+            h("label", { class: "tiny", title: "Let the filter's rules below still add their beam, icon or sound" },
               h("input", { type: "checkbox", checked: rule.cont, onchange: (e: Event) => editRule(rule.id, (x) => { x.cont = (e.target as HTMLInputElement).checked; }) }),
               "Keep checking later rules (Continue)"))
         : h("p", { class: "muted", text: "Matching items are hidden (Alt still shows them in game)." })),
@@ -159,7 +159,7 @@ export function renderRules(root: HTMLElement): void {
     h("datalist", { id: "dl-bases" }, ...bases.map((b) => h("option", { value: `"${b}"` }))),
     h("datalist", { id: "dl-classes" }, ...classes.map((b) => h("option", { value: `"${b}"` }))),
     h("datalist", { id: "dl-rarity" }, ...RARITIES.map((r) => h("option", { value: r }))),
-    sectionTitle("Custom rules", "Your own rules go first in the filter, so they win over NeverSink's. Every line is checked as you type, and they stay when NeverSink updates."),
+    sectionTitle("Custom rules", "Your own rules go first in the filter, so they win over the filter's. Every line is checked as you type, and they stay when the filter updates."),
     rules.length ? null : h("div", { class: "panel empty-state" },
       h("h3", { text: "No custom rules yet" }),
       h("p", { class: "muted", text: "A rule picks items with conditions and gives them a look, or hides them. For example:" }),
@@ -180,6 +180,6 @@ export function renderRules(root: HTMLElement): void {
     sectionTitle("Free-text rules", "For filter experts: write rules by hand. They're checked line by line; a broken filter won't load in game."),
     h("div", { class: "stack free-text" },
       freeText("top", "At the very top", "Before everything, including your custom rules."),
-      freeText("bottom", "At the very bottom", "After all of NeverSink's rules: only items nothing else matched reach these.")),
+      freeText("bottom", "At the very bottom", "After all of the filter's rules: only items nothing else matched reach these.")),
   ));
 }

@@ -101,7 +101,7 @@ export function checkLine(line: string): { level: "error" | "warning"; message: 
     if (!/"/.test(raw) && args.some((a) => /\s/.test(a))) return { level: "warning", message: "Put names with spaces in quotes" };
     return null;
   }
-  return { level: "warning", message: `"${kw}" isn't a filter keyword we know; the game may reject it` };
+  return { level: "warning", message: `"${kw}" isn't a known filter keyword; the game may reject it` };
 }
 
 /** Whole filter (or a free-text part of one). */

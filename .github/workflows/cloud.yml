@@ -71,6 +71,8 @@ jobs:
       # Pre-built pages: wrangler.jsonc, public/_redirects and public/_headers match src/prerender.ts.
       - name: Pre-built page settings are up to date
         run: node scripts/prerender.mjs --check
+      - name: Sound library files are all present
+        run: node scripts/check-sounds.mjs
       # The website tests read the built React pages (/privacy, /terms, /contact) from public/app.
       - name: Build the website pages
         working-directory: web

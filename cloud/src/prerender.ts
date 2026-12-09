@@ -24,6 +24,7 @@
 import { KINDS } from "./routes/download";
 import { SITE_OWNER, starters } from "./community/listed";
 import { filterMetaFrom, headTags, STATIC_PAGES, staticPageMeta, type PageMeta } from "./seo";
+import { HTML_LANG } from "./shared/i18n";
 import { csp, SECURITY_HEADERS } from "./util/http";
 
 /** The settings the pages depend on (the "vars" of wrangler.jsonc). */
@@ -92,7 +93,7 @@ export function renderPage(shell: string, page: PrebuiltPage, vars: BuildVars): 
     .replace(/[ \t]*<meta name="description"[^>]*>\n?/, "")
     .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/, "");
   if (!out.includes("</head>")) throw new Error(`No </head> in the ${page.shell} shell`);
-  return out.replace("</head>", `${headTags(env, meta)}</head>`);
+  return out.replace(/<html lang="[^"]*"/, `<html lang="${HTML_LANG[meta.lang ?? "en"]}"`).replace("</head>", `${headTags(env, meta)}</head>`);
 }
 
 /** Paths that must be listed with "!" under run_worker_first in wrangler.jsonc. */
@@ -129,7 +130,7 @@ export function headersFile(vars: BuildVars): string {
     "/*",
     ...basic.map((k) => `  ${title(k)}: ${SECURITY_HEADERS[k]}`),
     "",
-    ...["/fonts/*", "/img/*", "/favicon.ico"].flatMap((p) => [p, `  Cache-Control: ${DAY}`, ""]),
+    ...["/fonts/*", "/img/*", "/sounds/*", "/favicon.ico"].flatMap((p) => [p, `  Cache-Control: ${DAY}`, ""]),
     "# What the pages ask for on every visit (features, last update, app downloads): rebuilt on each deploy.",
     "/app/data/*",
     "  Cache-Control: public, max-age=300",
@@ -154,15 +155,16 @@ export interface SiteInfo {
   features: { poeSync: boolean; turnstileSiteKey: string | null };
   updates: { site: { updatedAt: string } | null; app: { version: string; publishedAt: string | null; url: string } | null };
   /** Null when GitHub couldn't be asked at build time: the pages then ask the API as before. */
-  download: { version: string; publishedAt: string | null; files: Record<string, { name: string; size: number }> } | null;
+  download: { version: string; publishedAt: string | null; files: Record<string, { name: string; size: number; url?: string }> } | null;
 }
 
 export function siteInfo(vars: BuildVars, builtAt: string, release: GithubRelease | null, repo: string): SiteInfo {
   const version = release?.tag_name.replace(/^v/, "") ?? "";
-  const files: Record<string, { name: string; size: number }> = {};
+  const files: Record<string, { name: string; size: number; url?: string }> = {};
   for (const [kind, k] of Object.entries(KINDS)) {
     const a = release?.assets.find((x) => k.suffix.test(x.name));
-    if (a) files[kind] = { name: a.name, size: a.size };
+    // url: the file on GitHub, so the download button works even when the Worker can't answer.
+    if (a && release) files[kind] = { name: a.name, size: a.size, url: `https://github.com/${repo}/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(a.name)}` };
   }
   return {
     dataOrigin: vars.DATA_ORIGIN || null,

@@ -3,7 +3,7 @@
  * loud the filter is, its sound pack, its economy and price rules, and popularity. Most of these
  * live in the filter's recipe (recipe_json), read with SQLite's json_extract.
  */
-import { FAMILIES, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES } from "../filter/template";
+import { FAMILIES, libraryOf, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES } from "../filter/template";
 
 /** The filter's look: a template id, "neversink" for NeverSink's own look, or NULL (a hand-written filter). */
 export const LOOK_SQL = `(CASE WHEN f.source = 'neversink' THEN '${NEVERSINK_LOOK}' WHEN f.recipe_json IS NULL THEN NULL
@@ -65,8 +65,8 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
 
 /** Look and loudness for a filter card. `swatch` (background, currency, map, unique colors) lets the
  *  desktop app draw the look's sample labels without its own copy of the templates. */
-export function cardFacets(r: Record<string, unknown>): { look: string | null; loudness: string | null; pack: string | null; priceRules: boolean; swatch: string[] | null } {
-  let rec: { look?: { id?: string; sounds?: string; pack?: string }; global?: { noSounds?: boolean }; priceRules?: unknown } | null = null;
+export function cardFacets(r: Record<string, unknown>): { look: string | null; loudness: string | null; pack: string | null; priceRules: boolean; swatch: string[] | null; library?: string | null; build?: string[] } {
+  let rec: { look?: { id?: string; sounds?: string; pack?: string; library?: string }; global?: { noSounds?: boolean }; priceRules?: unknown; rules?: { id?: string; on?: boolean; name?: string }[] } | null = null;
   try { rec = r.recipe_json ? JSON.parse(String(r.recipe_json)) : null; } catch { rec = null; }
   if (r.source === "neversink") return { look: NEVERSINK_LOOK, loudness: "normal", pack: null, priceRules: false, swatch: null };
   if (!rec) return { look: null, loudness: null, pack: null, priceRules: false, swatch: null };
@@ -77,5 +77,9 @@ export function cardFacets(r: Record<string, unknown>): { look: string | null; l
   const loudness = rec.global?.noSounds ? "off"
     : rec.look?.sounds === "quiet" || (pack && QUIET_PACKS.includes(pack)) || (!pack && fam === "quiet") ? "quiet"
     : rec.look?.sounds === "loud" || (pack && LOUD_PACKS.includes(pack)) || (!pack && fam === "loud") ? "loud" : "normal";
-  return { look, loudness, pack, priceRules: !!rec.priceRules, swatch: tpl?.swatch ?? null };
+  // Our own sound pack the filter plays when the player has its files (null: the game's alerts only).
+  const library = !tpl || rec.global?.noSounds ? null : libraryOf(tpl, { library: rec.look?.library });
+  // What the filter's class, armor and ascendancy presets do, in their own words.
+  const build = (rec.rules ?? []).filter((x) => x.on !== false && typeof x.id === "string" && x.id.startsWith("preset-") && typeof x.name === "string").map((x) => String(x.name)).slice(0, 6);
+  return { look, loudness, pack, priceRules: !!rec.priceRules, swatch: tpl?.swatch ?? null, library, build };
 }

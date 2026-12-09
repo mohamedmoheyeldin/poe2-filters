@@ -9,7 +9,8 @@ import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
-import { NEVERSINK_LOOK, lookFor, templateById, type Group, type Rank } from "@filter/template";
+import { DEFAULT_FORM, NEVERSINK_LOOK, formWords, lookFor, soundPackById, templateById, type Group, type Rank } from "@filter/template";
+import { libraryById } from "@filter/sound-library";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
 import { PublisherName } from "./publisher";
@@ -146,6 +147,53 @@ export interface FilterCardData {
   loudness?: string | null;
   /** A few labels to preview (computed by the page from the filter's looks). */
   preview?: { text: string; look: Style }[];
+  /** When it last changed (seconds), its version, and the game version it's made for. */
+  updatedAt?: number;
+  version?: string;
+  gameVersion?: string;
+  /** Its alert pack and our own sound pack (ids), and what its class, armor and ascendancy presets do. */
+  pack?: string | null;
+  library?: string | null;
+  build?: string[];
+}
+
+/** "today", "3 days ago", "2 months ago". */
+export function agoWords(sec: number | undefined, now = Date.now()): string {
+  if (!sec) return "";
+  const d = Math.floor((now / 1000 - sec) / 86400);
+  if (d <= 0) return "today";
+  if (d === 1) return "yesterday";
+  if (d < 30) return `${d} days ago`;
+  const m = Math.floor(d / 30);
+  return m < 12 ? `${m} month${m === 1 ? "" : "s"} ago` : `${Math.floor(m / 12)} year${m >= 24 ? "s" : ""} ago`;
+}
+
+/** What a filter is made of, in plain lines: its last update, look, sounds and build rules. */
+export function aboutLines(f: FilterCardData): { title: string; text: string }[] {
+  const out: { title: string; text: string }[] = [];
+  const when = f.updatedAt ? new Date(f.updatedAt * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "";
+  const v = f.version && f.version !== "0.0.0" ? `version ${f.version}` : "";
+  if (when || v) {
+    const what = f.source === "neversink" ? "NeverSink's newest release, unchanged."
+      : f.source === "poe2filters" ? "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again."
+      : "The creator's newest version.";
+    out.push({ title: "Latest update", text: `${[when, v].filter(Boolean).join(", ")}. ${what}${f.gameVersion ? ` Made for PoE2 ${f.gameVersion}.` : ""}` });
+  }
+  const t = f.look && f.look !== NEVERSINK_LOOK ? templateById(f.look) : null;
+  if (t && t.id === f.look) {
+    const words = formWords(t.form ?? DEFAULT_FORM);
+    out.push({ title: `Look: ${t.name}`, text: `${t.description}${words.length ? ` (${words.join(" · ")}.)` : ""}` });
+    const lib = libraryById(f.library ?? undefined);
+    const pack = soundPackById(f.pack ?? undefined);
+    out.push({ title: "Sounds", text: f.loudness === "off" ? "Silent: no alert sounds."
+      : `${lib ? `The site's own ${lib.name} sound pack when you have its files (the desktop app adds them); otherwise the game's alerts` : "The game's own alerts"}${pack ? `, in the ${pack.name} alert pack` : ""}. Alerts play from where the item dropped, and the game's drop clink stays off while one plays.` });
+    out.push({ title: "In game", text: "Uses every filter tool the game offers: text, frame and background colors with see-through levels, 45 label sizes, standing and flaring beams, minimap icons in 12 shapes, alert and drop sounds." });
+  } else if (f.look === NEVERSINK_LOOK) {
+    out.push({ title: "Look", text: "NeverSink's own colors, sizes and sounds, exactly as he publishes them." });
+  }
+  if (f.build?.length) out.push({ title: "Build rules", text: `${f.build.join(". ")}.` });
+  out.push({ title: "Make it yours", text: "Open it in the editor to change the look, sounds, class, ascendancy, armor and any single rule." });
+  return out;
 }
 
 /** Where a filter comes from, said plainly on every card and filter page. */
@@ -209,6 +257,8 @@ export function lookSample(look: string | null | undefined): { text: string; loo
  * Filters uploaded as a plain file have no recipe (no look), so they always keep their own.
  */
 export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }: { f: FilterCardData; href: string; onDownload?: () => void; onPreview?: () => void; skin?: string; previewing?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ago = agoWords(f.updatedAt);
   const shown = f.look && skin ? skin : f.look;
   const sample = f.preview?.length && !skin ? f.preview.slice(0, 4) : lookSample(shown);
   const skinT = skin && f.look ? (skin === NEVERSINK_LOOK ? { name: "NeverSink's look" } : templateById(skin)) : null;
@@ -249,9 +299,24 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
             </TagLink>
           )}
         </div>
-        <div className="mt-auto flex items-center justify-between gap-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={`about-${f.id}`}
+            className="rounded text-xs text-tertiary underline decoration-dotted underline-offset-2 outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">
+            {ago ? `Updated ${ago}` : "About this filter"}{open ? " · hide" : " · what's in it"}
+          </button>
         </div>
+        {open && (
+          <dl id={`about-${f.id}`} className="flex flex-col gap-2 rounded-lg border border-secondary bg-primary p-3 text-sm">
+            {aboutLines(f).map((l) => (
+              <div key={l.title}>
+                <dt className="font-medium text-primary">{l.title}</dt>
+                <dd className="text-tertiary">{l.text}</dd>
+              </div>
+            ))}
+            <dd><a href={`/editor#fork=${f.id}`} className="text-brand-secondary underline outline-focus-ring focus-visible:outline-2">Customize in the editor</a> · <a href={href} className="text-brand-secondary underline outline-focus-ring focus-visible:outline-2">Full details</a></dd>
+          </dl>
+        )}
         {(onDownload || onPreview) && (
           <div className="flex gap-2">
             {onPreview && <Button size="sm" color={previewing ? "primary" : "secondary"} iconLeading={Eye} onClick={onPreview} aria-pressed={!!previewing} className="flex-1">{previewing ? "In the preview" : "Preview"}</Button>}

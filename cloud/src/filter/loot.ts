@@ -15,7 +15,8 @@ export const SCENARIOS: { id: Scenario; name: string; text: string }[] = [
   { id: "juiced", name: "Juiced map", text: "A full map with every mechanic: lots of everything" },
 ];
 
-/** The random loot generator: anything from the whole pool, any tier, any amount. */
+/** The random loot generator (the only loot choice on the site's previews, Eldin 2026-12-09): anything
+ * from the whole pool, any tier, any amount, with a different mix on every press. */
 export const RANDOM: { id: Scenario; name: string; text: string } = { id: "random", name: "Random loot", text: "A fully random drop from every kind of item, any tier" };
 
 /** Small seeded random numbers (mulberry32). */
@@ -113,21 +114,35 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
     if (["gear", "gold", "waystone", "gems", "flask", "charm"].includes(k)) return k !== "gear" || gearBases.length > 0;
     return all.has(k);
   });
+  const isRandom = scenario === "random";
   const lvl = (spread = 2) => Math.max(1, Math.min(86, areaLevel + int(-spread, 1)));
+  // Random loot: every kind of item the filter knows about can show up, and each press draws its own
+  // "luck" first (how much of each kind, how kind the tiers are, what rarities gear has), so one pile
+  // is mostly currency, the next is full of uniques, splinters or rare gear.
+  if (isRandom) {
+    for (const k of all.keys()) if (!mix.some(([m]) => m === k) && !/hide|exhide|restex|leveling/.test(k)) mix.push([k, 1]);
+    // Gear is one kind among dozens of currency lists: keep it about a third of an average pile.
+    for (const e of mix) if (e[0] === "gear") e[1] = mix.length * 0.5; else if (e[0] === "uniques") e[1] = 3;
+    for (const e of mix) e[1] *= Math.exp((rand() + rand() + rand() - 1.5) * 2.4);
+  }
+  const steep = isRandom ? 0.15 + rand() * 1.4 : STEEP[scenario];
+  const gearOdds: [number, number, number, number] = isRandom ? [rand(), rand(), rand(), rand() * 0.25] : [...GEAR_RARITY[scenario], 0];
   const out: Item[] = [];
-  const count = scenario === "random" ? int(18, 60) : campaign ? Math.round(COUNT[scenario] * 0.8) : COUNT[scenario];
+  const count = isRandom ? int(24, 72) : campaign ? Math.round(COUNT[scenario] * 0.8) : COUNT[scenario];
   for (let n = 0; n < count; n++) {
     const [kind] = pickW(mix, ([, w]) => w);
     if (kind === "gear") {
       const base = campaign && rand() < 0.85 ? LEVELING_BASES[int(0, LEVELING_BASES.length - 1)]
         : rand() < 0.16 && jewelry.length ? jewelry[int(0, jewelry.length - 1)] : gearBases[int(0, gearBases.length - 1)];
-      const rarity = pickW(["Normal", "Magic", "Rare"] as const, (_, i) => GEAR_RARITY[scenario][i]);
-      out.push({ baseType: base, class: classOf(base) ?? "Rings", rarity, areaLevel, itemLevel: lvl(), identified: rarity !== "Rare" ? undefined : false, quality: rand() < 0.1 ? int(5, 20) : 0, sockets: rand() < 0.12 ? int(1, 3) : 0 });
+      const rarity = pickW(["Normal", "Magic", "Rare", "Unique"] as const, (_, i) => gearOdds[i]);
+      out.push({ baseType: base, class: classOf(base) ?? "Rings", rarity, areaLevel, itemLevel: lvl(isRandom ? 8 : 2), identified: rarity === "Rare" || rarity === "Unique" ? false : undefined,
+        quality: rand() < (isRandom ? 0.25 : 0.1) ? int(5, 20) : 0, sockets: rand() < (isRandom ? 0.3 : 0.12) ? int(1, 3) : 0,
+        ...(isRandom && rand() < 0.08 ? { corrupted: true } : {}), ...(isRandom && rand() < 0.01 ? { mirrored: true } : {}) });
     } else if (kind === "gold") {
       const base = campaign ? 20 + areaLevel * 6 : 300 + (areaLevel - 60) * 60;
-      out.push({ baseType: "Gold", class: "Gold", rarity: "Normal", areaLevel, stackSize: Math.round(base * (0.4 + rand() * (scenario === "area" ? 1.2 : 2.2))) });
+      out.push({ baseType: "Gold", class: "Gold", rarity: "Normal", areaLevel, stackSize: Math.round(base * (0.4 + rand() * (scenario === "area" ? 1.2 : isRandom ? 6 : 2.2))) });
     } else if (kind === "waystone") {
-      const tier = Math.max(1, Math.min(16, areaLevel - 64 + int(-2, 1)));
+      const tier = Math.max(1, Math.min(16, isRandom ? int(1, 16) : areaLevel - 64 + int(-2, 1)));
       const rarity = pickW(["Normal", "Magic", "Rare"] as const, (_, i) => [50, 30, 20][i]);
       out.push({ baseType: `Waystone (Tier ${tier})`, class: "Waystones", rarity, areaLevel, itemLevel: lvl(), waystoneTier: tier });
     } else if (kind === "gems") {
@@ -144,10 +159,10 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
       out.push({ baseType: charms[int(0, charms.length - 1)], class: "Charms", rarity: pickW(["Normal", "Magic"] as const, (_, i) => [50, 50][i]), areaLevel, itemLevel: lvl() });
     } else {
       const b = all.get(kind)!;
-      const t = pickW(b.tiers, (_, i) => Math.pow(i + 1, STEEP[scenario]));
+      const t = pickW(b.tiers, (_, i) => Math.pow(i + 1, steep));
       const name = t.items[int(0, t.items.length - 1)];
       const cls = t.cls ?? (kind === "uniques" ? classOf(name) : null) ?? (kind.startsWith("currency") ? "Stackable Currency" : kind === "sockets->general" ? "Augment" : kind === "jewels->generic" ? "Jewels" : "Stackable Currency");
-      const stack = /^currency($|->leveling)|splinter/.test(kind) ? (t === b.tiers[b.tiers.length - 1] || /splinter/.test(kind) ? int(1, kind.includes("splinter") ? 12 : 4) : 1) : 1;
+      const stack = /^currency($|->leveling)|splinter/.test(kind) ? (t === b.tiers[b.tiers.length - 1] || /splinter/.test(kind) ? int(1, kind.includes("splinter") ? (isRandom ? 40 : 12) : isRandom ? 20 : 4) : 1) : 1;
       const rarity = kind === "jewels->generic" ? pickW(["Magic", "Rare"] as const, (_, i) => [60, 40][i]) : t.rarity;
       out.push({ baseType: name, class: cls, rarity, areaLevel, itemLevel: lvl(), stackSize: stack, identified: rarity === "Unique" ? false : undefined });
     }

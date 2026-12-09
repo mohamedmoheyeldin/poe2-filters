@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, DEFAULT_FORM, FAMILIES, lookFor, TEMPLATES, type Group, type Rank, type TemplateLook } from "../src/filter/template";
+import { contrast, DEFAULT_FORM, FAMILIES, hueFor, lookFor, TEMPLATES, type Group, type Rank, type TemplateLook } from "../src/filter/template";
 
 const KEY: Group[] = ["currency", "unique", "map", "gem", "gear"];
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -15,13 +15,16 @@ function shapeDist(a: TemplateLook, b: TemplateLook): number {
   if (a.sizes.join() !== b.sizes.join()) n++;
   if (a.sounds.S[0] !== b.sounds.S[0] || (a.sounds.A?.[0] ?? "") !== (b.sounds.A?.[0] ?? "")) n++;
   if (a.tags.includes("minimal") !== b.tags.includes("minimal")) n++;
+  // The newer build options: flaring beams, ghost labels, a map mark, color by value, growing labels.
+  for (const k of ["flare", "ghost", "value", "grow"] as const) if (!!fa[k] !== !!fb[k]) n++;
+  if (JSON.stringify(fa.mark ?? null) !== JSON.stringify(fb.mark ?? null)) n++;
   return n;
 }
 
 describe("every look is its own", () => {
   it("has plenty of looks in every family, including famous themes and game moods", () => {
     expect(TEMPLATES.length).toBeGreaterThanOrEqual(85);
-    for (const f of FAMILIES) expect(TEMPLATES.filter((t) => t.family === f.id).length, f.id).toBeGreaterThanOrEqual(f.id === "signature" ? 2 : 3);
+    for (const f of FAMILIES) expect(TEMPLATES.filter((t) => t.family === f.id).length, f.id).toBeGreaterThanOrEqual(f.id === "signature" ? 2 : f.id === "exclusive" ? 4 : 3);
   });
 
   it("differs from every other look in color and in how it's built", () => {
@@ -44,7 +47,7 @@ describe("every look is its own", () => {
       for (const g of KEY) {
         for (const r of ranks) {
           const s = lookFor(t, g, r);
-          const h = t.groups[g].hue;
+          const h = hueFor(t, g, r);
           const carries = [s.text, s.bg, s.border].some((c) => c && dist(c, t.ink) > 30 && dist(c, h) < dist(c, t.ink) + 60);
           expect(carries, `${t.id} ${g} ${r}`).toBe(true);
           const bg = s.bg ? [0, 1, 2].map((k) => Math.round(s.bg![k] * (s.bg![3] / 255) + 30 * (1 - s.bg![3] / 255))) : [30, 30, 30];

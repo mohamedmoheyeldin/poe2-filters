@@ -1,0 +1,31 @@
+# family gems: Gems and metals
+ruby|Ruby Heart|Deep blood-red facets with a rose-white gleam.|1a0508|ffe8ec|ff3a5a|ffb0c0|ffeef0|ff7a8a|d87a8a|dark,warm
+sapphire|Sapphire Deep|Royal blue stone with a bright star of white.|060a22|e6ecff|3a6aff|a8c0ff|f0f4ff|4ab8ff|6a84e0|dark,cool
+emerald|Emerald Cut|Rich green glass with crisp pale-gold edges.|041a10|e6fbee|2ad07a|f0d880|eefbf2|5ae0b0|5aa884|dark,natural
+amethyst|Amethyst Geode|Purple crystal teeth inside dark gray rock.|140c1e|f2e8ff|a85aff|e0b8ff|f4eeff|7a8aff|9a7ad0|dark,cool
+topaz|Imperial Topaz|Warm golden-orange stone with sherry-brown depths.|1c1004|fff0d4|ffae2a|ffe08a|fff6e0|ff7a3a|d8a05a|dark,warm
+opal|Fire Opal|Milky white with flashes of orange, green and blue.|141416|fbfbf6|ff8a4a|4ad8a0|ffffff|5ab0ff|b0a8c8|dark,vivid
+onyx|Onyx Band|Pure black with thin white stripes. Nothing else.|040404|f6f6f6|ffffff|c8c8c8|eeeeee|a8a8a8|888888|dark,minimal,monochrome
+jade|Carved Jade|Soft milky green with dark moss shadows.|0a1a12|e8f6ea|7ad8a0|c8e8b0|f0f8f0|4ac8a8|7aa888|dark,natural,quiet
+garnet|Garnet Wine|Dark wine red with brown-gold warmth.|180608|fbe6e0|d8324a|e0a05a|f6dcd4|b84a6a|b87a6a|dark,warm
+turquoise|Turquoise Vein|Sky-blue stone crossed with brown matrix.|081a1c|e6fbfa|2ad8d0|c8844a|eefcfb|6af0c0|5ab0b0|dark,cool,natural
+citrine|Citrine Spark|Bright lemon-gold crystal on warm brown.|1a1404|fffbd8|ffe02a|ffb84a|fffde8|d8e84a|c8b05a|dark,warm,vivid
+moonstone|Moonstone|Pearl-gray with a floating blue shimmer.|10131a|f2f4fa|b8ccff|e8ecf8|ffffff|a8e0f0|a0a8c8|dark,cool,quiet
+lapis|Lapis Lazuli|Deep ultramarine flecked with real gold.|060c26|eaeeff|2a5ae8|f0c84a|e0e8ff|4a9af0|5a78d0|dark,cool
+amberresin|Amber Resin|Honey-clear orange with something dark inside.|1c1002|fff0cc|ff9e1a|c8641a|ffe8b8|e8c43a|c8924a|dark,warm
+peridot|Peridot|Fresh yellow-green gem with olive shadow.|101a06|f4fbdc|a8e02a|e8e04a|f8fde8|5ad88a|8ab05a|dark,natural,vivid
+rosequartz|Rose Quartz|Cloudy soft pink with white veins.|1a1014|fff0f4|ff9ab8|ffd0dc|fff6f8|d8a0e0|d0a0b0|dark,warm,quiet
+obsidianmirror|Black Mirror|Polished volcanic glass with silver reflections.|060607|eef0f2|c8d0d8|8a98a8|e6e8ea|7ab0c8|8a9098|dark,minimal,sharp
+pearl|Pearl String|Creamy white pearls on deep sea-green velvet.|08181a|fbf8f0|f6eee0|e8c8a8|ffffff|8ad8c8|a8b8b0|dark,quiet
+diamond|Diamond Dust|Ice-white sparkle with rainbow pinpoints.|0c0e12|ffffff|ffffff|a8d8ff|f4f8ff|ffc0e8|c0c8d8|dark,cool,sharp
+bronze|Old Bronze|Brown metal with green patina in the grooves.|16100a|f6e8d4|c8843a|4ab090|eedcc4|7ac8a0|a88a68|dark,warm,natural
+copper|Bright Copper|Fresh-struck copper: pink-orange shine on dark brown.|1a0e08|ffe8dc|ff8a5a|ffc0a0|fff0e8|e86a4a|d8947a|dark,warm
+pewter|Pewter Mug|Dull gray metal with soft blue-gray highlights.|121416|e8ecee|a8b4bc|c8d0d4|e0e4e6|8aa8b8|8a949a|dark,quiet,minimal
+brass|Polished Brass|Yellow brass with dark engraved lines.|181204|fff4cc|e8c03a|b8862a|fbeab4|c8d04a|b8a05a|dark,warm
+platinum|Platinum|Cool white metal with a faint lilac cast.|0e0e12|f6f6fb|e0e0ec|b8b0e0|ffffff|a0c0e8|a8a8b8|dark,cool,minimal
+rosegold|Rose Gold|Pink-tinted gold on warm plum.|1a0c10|fff0ec|ffb09a|ffd8a8|fff6f2|e888a0|d8a090|dark,warm
+ironrust|Iron and Rust|Black iron plates with bright orange rust.|0e0c0a|f2e6dc|e86a2a|a8b0b8|e0d8d0|c8844a|8a8a8a|dark,warm
+cobaltglass|Cobalt Glass|Thick blue bottle glass with white light through it.|04102a|e6f0ff|2a7aff|ffffff|d8e8ff|3ad0f0|4a88e0|dark,cool,vivid
+tigereye|Tiger's Eye|Bands of gold and brown that shift in the light.|160e04|fbecc8|e8a82a|8a5a1a|f4e0b0|c8b84a|b08a4a|dark,warm,natural
+malachite|Malachite|Swirling rings of dark and bright green.|04140c|e0f8ea|1ab86a|8ae0b0|d0f2e0|3ad0b8|4a9a78|dark,natural
+alabaster|Alabaster|Smooth white stone labels with warm gray ink. A light look.|f4f0e8|1a1612|b06a1a|a8322a|241c14|1a7a6a|4a5a8a|light,warm
