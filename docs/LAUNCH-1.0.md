@@ -17,8 +17,8 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 ## What is ready (no action needed)
 
 - **Classes switch on by themselves.** `cloud/src/shared/lists.ts`: `LAUNCH_1_0` turns true at 00:00 PST on 11 Dec (`LAUNCH_1_0_AT`). From then on the Duelist and Shadow appear in every class picker, on /filters, on the charts and as avatars, and the scheduled job lists their ready-made filters: a campaign and a mapping filter per class, plus an endgame filter per ascendancy. Their medallions and blurbs are in `class-emblems.ts`, and their looks are in `listed.ts` (`CLASS_LOOK`, `ASC_LOOK`).
-- **No filter can break the game.** `recipe.ts fitClasses` only writes a `Class == ...` name that NeverSink's own filter already uses. Until NeverSink ships 1.0 tiers, swords, daggers and traps are left out of every preset and rule, and any rule left with no class is skipped. When his 1.0 release lands, the release job rebuilds every filter and the new classes appear by themselves.
-- **No trade prices.** Eldin removed the third-party price source (2026-12-07): every filter uses NeverSink's tiers, so nothing price-related changes at launch.
+- **No filter can break the game.** The site's own filters are built from `cloud/src/filter/own/` (own rules and item dictionary). They only write Class and BaseType names checked against GGG's item list (`node cloud/scripts/check-item-names.mjs`). Swords, daggers and traps are not in the own rules until their exact class names are confirmed in game; until then that gear shows through the "Other gear" and "New and unknown items" rules. NeverSink's own filters keep following his releases.
+- **No trade prices.** Eldin removed the third-party price source (2026-12-07): the site's filters use their own tiers (judged by rarity and usefulness, not prices), so nothing price-related changes at launch.
 
 ## Launch-day checklist
 

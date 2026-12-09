@@ -127,7 +127,7 @@ export function starters(): Starter[] {
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
         fields: {
           name: `${t.name} ${levelName(level)}`,
-          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. Item tiers from NeverSink's filter at that strictness, kept up to date automatically.`,
+          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. poe2filters.com's own item tiers, kept up to date automatically.`,
           purpose: LEVEL_PURPOSE[level], classes: ["Any"], strictness: STRICTNESS[level], buildTags: lookTags(t.id),
         },
         recipe: recipeWith(level, { id: t.id }),
@@ -349,10 +349,6 @@ export function starters(): Starter[] {
       recipe: recipeWith(3, { id: "ember", library: "none", positional: false }),
     },
   );
-  // NeverSink is named on every filter that uses his item tiers.
-  for (const s of out) {
-    if (!/NeverSink/.test(s.fields.description)) s.fields.description += " Item tiers by NeverSink.";
-  }
   return out;
 }
 

@@ -12,7 +12,7 @@ import { log } from "../util/log";
 
 /** Cron rounds (30 minutes apart) a filter may stay behind before it is marked for attention. */
 export const GIVE_UP_AFTER = 6;
-export const GAVE_UP_NOTE = "This filter couldn't be rebuilt automatically for NeverSink's newest release. It will be tried again on the next release, or from the admin panel.";
+export const GAVE_UP_NOTE = "This filter couldn't be rebuilt automatically after the newest update. It will be tried again on the next update, or from the admin panel.";
 
 export interface UnbuiltRow {
   id: string;

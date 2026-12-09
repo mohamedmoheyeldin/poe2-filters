@@ -30,7 +30,7 @@ describe("desktop app: share-link filters", () => {
     const res = await request(w, `/api/recipe-filter?f=${code}`);
     expect(res.status).toBe(200);
     expect(decodeURIComponent(res.headers.get("x-filter-name")!)).toBe("My Ranger");
-    expect(res.headers.get("x-filter-rev")).toMatch(/^a{40}:[0-9a-f]{20}$/);
+    expect(res.headers.get("x-filter-rev")).toMatch(/^own-\d+\.\d+\.\d+:[0-9a-f]{20}$/);
     const text = await res.text();
     expect(text).toContain("Chaos Orb");
     expect(text.length).toBeGreaterThan(100);

@@ -151,7 +151,7 @@ describe("the site's own filters", () => {
     expect(new Set(list.map((s) => s.fields.name)).size).toBe(list.length);
     for (const s of list) {
       expect(recipeProblem(s.recipe), s.id).toBeNull();
-      expect(s.fields.description, s.id).toMatch(/NeverSink/);
+      expect(s.fields.description, s.id).not.toMatch(/NeverSink/i);
     }
     // Building all of them is slow; every distinct look is built above. Here: one per kind of recipe.
     for (const id of ["flt_p2fstarfallstrict", "flt_p2fsoundresonance", "flt_p2fpathfinderendgame", "flt_p2fgamealerts", "flt_p2ffirstcharacter"]) {

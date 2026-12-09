@@ -327,7 +327,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     strictness: f.strictness,
     gameVersion: f.gameVersion,
     basedOn: entry
-      ? { type: input.forkOf ? "community" : "template", source: "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) }
+      ? { type: input.forkOf ? "community" : "template", source: isOriginalLook(recipe?.look) ? "poe2filters.com" : "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) }
       : { type: "scratch" },
     version,
     changelog: (f.changelog ?? (existing ? "" : "First version")).slice(0, 400),
@@ -397,7 +397,7 @@ export const rowLists = { list, unlist };
 export function licenseLine(recipe: Recipe | undefined): string {
   if (!recipe) return "Shared on poe2filters.com.";
   if (!isOriginalLook(recipe.look)) return `${customizedLine(recipe.meta?.coauthor)}.`;
-  return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT license).`;
+  return `Made with poe2filters.com (${templateById(recipe.look?.id)!.name} look, poe2filters.com's own item tiers). MIT license: keep the poe2filters.com notice in the file.`;
 }
 
 /** Where the queue keeps a rebuilt filter between its "build" and "finish" steps. */
@@ -435,7 +435,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
-      .bind(`NeverSink's update changed rules you edited: ${applied.report.skipped.slice(0, 5).join("; ")}`, id)
+      .bind(`${isOriginalLook(recipe.look) ? "An item tier update" : "NeverSink's update"} changed rules you edited: ${applied.report.skipped.slice(0, 5).join("; ")}`, id)
       .run();
     return "attention: changes don't fit";
   }
@@ -506,9 +506,9 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
     buildTags: unlist(String(row.build_tags)),
     strictness: String(row.strictness) as Manifest["strictness"],
     gameVersion: String(row.game_version),
-    basedOn: { type: row.fork_of ? "community" : "template", source: "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
+    basedOn: { type: row.fork_of ? "community" : "template", source: isOriginalLook(recipe.look) ? "poe2filters.com" : "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
     version,
-    changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : "Updated to NeverSink's newest release; your changes were applied again.",
+    changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : isOriginalLook(recipe.look) ? "Item tiers updated; your changes were applied again." : "Updated to NeverSink's newest release; your changes were applied again.",
     diffSummary,
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,

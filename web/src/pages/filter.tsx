@@ -130,7 +130,7 @@ export default function FilterPage() {
         lead={
           <>
             {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
-            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · item tiers from {baseName(f.baseKey)}</> : <>based on {baseName(f.baseKey)}</>}</>}
+            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}</>}
             {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
             {f.latestBy && f.latestBy.id !== f.authorId && <> · latest version by <PublisherName p={f.latestBy} size={20} /></>}
             {!isNeverSink && f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
@@ -211,7 +211,7 @@ export default function FilterPage() {
       </Section>
 
       {isNeverSink ? (
-        <Section title="About this filter" lead="NeverSink's own filter, unchanged. Every other filter on this site is built on one of these.">
+        <Section title="About this filter" lead="NeverSink's own filter, unchanged.">
           <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
         </Section>
       ) : (
@@ -272,7 +272,7 @@ function creditLine(f: Detail, look: string | null): string {
   if (f.source === "neversink") return "Made by NeverSink and listed here unchanged. All credit goes to NeverSink.";
   if (look) {
     const who = f.source === "poe2filters" ? "This filter and its" : "Its";
-    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. Which items show, and their tiers, come from NeverSink's filter, used under the MIT license.`;
+    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. MIT license: the poe2filters.com notice stays in the file.`;
   }
   if (/^\d+-/.test(f.baseKey)) return `Original filter by NeverSink, customized by ${f.author} with poe2filters.com. All credit for the original filter goes to NeverSink.`;
   return "";

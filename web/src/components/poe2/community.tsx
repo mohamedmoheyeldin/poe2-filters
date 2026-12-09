@@ -175,7 +175,7 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
   const v = f.version && f.version !== "0.0.0" ? `version ${f.version}` : "";
   if (when || v) {
     const what = f.source === "neversink" ? "NeverSink's newest release, unchanged."
-      : f.source === "poe2filters" ? "Rebuilt on NeverSink's newest item tiers, with this filter's look, sounds and rules applied again."
+      : f.source === "poe2filters" ? "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again."
       : "The creator's newest version.";
     out.push({ title: "Latest update", text: `${[when, v].filter(Boolean).join(", ")}. ${what}${f.gameVersion ? ` Made for PoE2 ${f.gameVersion}.` : ""}` });
   }

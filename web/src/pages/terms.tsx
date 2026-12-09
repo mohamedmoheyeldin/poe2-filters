@@ -22,7 +22,7 @@ export default function Terms() {
         <p>Don't try to overload, attack or misuse the service. I may limit or block access that breaks these rules.</p>
       </DocBox>
       <DocBox align="start" title="Credits">
-        <p>NeverSink's filters, and the item tiers the site's own filters use, are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> and used under the MIT license. The site's looks are its own. PoE2 Filters isn't made by NeverSink. Path of Exile is a trademark of Grinding Gear Games, and PoE2 Filters isn't affiliated with or endorsed by them.</p>
+        <p>NeverSink's filters are made by <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> and used under the MIT license, unchanged. The site's own filters (their looks, rules and item tiers) are made by poe2filters.com. PoE2 Filters isn't made by NeverSink. Path of Exile is a trademark of Grinding Gear Games, and PoE2 Filters isn't affiliated with or endorsed by them.</p>
       </DocBox>
       <DocBox align="start" title="Changes">
         <p>I may update these terms; the date at the top shows the latest version.</p>

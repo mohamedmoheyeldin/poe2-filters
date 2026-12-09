@@ -13,7 +13,7 @@ import { HTML_LANG, isTranslated, LANGS, localPath, OG_LOCALE, PAGE_META, splitL
 export const SITE_NAME = "PoE2 Filters";
 const SHARE_IMAGE = "/img/share-card.jpg";
 const DEFAULT_DESC =
-  "Free Path of Exile 2 loot filters: pick one, preview it like in game, customize every rule and keep it up to date. Built on NeverSink's filters.";
+  "Free Path of Exile 2 loot filters: pick one, preview it like in game, customize every rule and keep it up to date.";
 
 export interface PageMeta {
   title: string;
@@ -69,7 +69,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   },
   "/about": {
     title: `About - ${SITE_NAME}`,
-    description: "Who makes PoE2 Filters, how the filters are built on NeverSink's item tiers, and the credits.",
+    description: "Who makes PoE2 Filters, where the filters come from, and the credits.",
     priority: 0.4,
   },
   "/contact": { title: `Contact - ${SITE_NAME}`, description: "Report a problem or ask a question about PoE2 Filters.", priority: 0.2 },

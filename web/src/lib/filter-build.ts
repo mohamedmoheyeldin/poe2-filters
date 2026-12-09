@@ -14,7 +14,7 @@ export function loadBase(level: number, style: string): Promise<string> {
   let p = bases.get(k);
   if (!p) {
     p = publicFetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`)
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Couldn't load NeverSink's filter"))));
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Couldn't load the filter"))));
     p.catch(() => bases.delete(k));
     bases.set(k, p);
   }

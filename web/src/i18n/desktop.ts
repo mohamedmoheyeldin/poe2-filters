@@ -23,7 +23,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     lead: "A small app for Windows, Mac and Linux that puts NeverSink's filters, this site's filters and your own straight into your game folder, and keeps them and itself up to date in the background. Pick once, play forever.",
     download: "Download", meta: "Free for Windows, Mac and Linux", whatsNew: "What's new",
     appAlt: "The PoE2 Filter app: its title band, then the Filters list with a search box, quick picks like Campaign, Maps and Endgame, and poe2filters.com filters such as Emberforge Strict (added).",
-    doesTitle: "What it does", doesLead: "Everything NeverSink's filters need on your PC, and nothing else.",
+    doesTitle: "What it does", doesLead: "Everything your filters need on your PC, and nothing else.",
     features: [
       ["Finds your game folder", "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), every Steam library on Linux, Proton included, and Documents or Application Support on a Mac. Or pick it yourself."],
       ["Updates in the background", "Only when you click, at login, every 3 hours, daily or weekly. Close the window and it waits next to the clock (in the menu bar on a Mac), or turn that off and closing quits it completely. The app updates itself too."],
@@ -70,11 +70,11 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     privateTitle: "Private by design",
     privateText: "The app talks only to GitHub (for NeverSink's filters and its own updates) and to poe2filters.com. It never talks to Grinding Gear Games, and it has no ads or trackers.",
     openTitle: "Open source",
-    openText: "Every line is on [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). The filters are NeverSink's own, straight from [NeverSink's repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
+    openText: "Every line is on [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). NeverSink's filters come straight from [NeverSink's repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Questions",
     faq: [
       ["Windows says “Windows protected your PC”. Is it safe?", "The app isn't code-signed yet, so SmartScreen doesn't know it. Choose **More info**, then **Run anyway**. The source is public and every release is built by GitHub from it."],
-      ["Can it install filters I made on this site?", "Yes. Find it under **Filters from poe2filters.com** in the app, or press **Share link** in the editor and paste the link into **Your own filter**. The app installs it and keeps it updated: when NeverSink updates his filters, your changes are put on top of the new version."],
+      ["Can it install filters I made on this site?", "Yes. Find it under **Filters from poe2filters.com** in the app, or press **Share link** in the editor and paste the link into **Your own filter**. The app installs it and keeps it updated: when the filter it started from is updated, your changes are put on top of the new version."],
       ["Does it slow down my PC or the game?", "No. With the window closed it has no window open at all: it sleeps, and wakes every 15 minutes only to see if an update is due. Don't want it running? Turn off **Keep running in the background** in Settings, and closing the window quits it completely."],
       ["How do I remove it?", "Press **Remove everything…** at the bottom of the app first: it deletes the filters it installed, stops background updates and clears its settings. Then uninstall it as usual."],
     ],

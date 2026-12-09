@@ -126,7 +126,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
   ] : [
     ["Look", formWords(t?.form ?? DEFAULT_FORM).slice(0, 3).map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join(", ") || "Classic framed labels"],
     ["Sounds", lib ? `${lib.name}, a poe2filters.com sound pack. Without its files the game's alerts play.` : "The game's own alerts"],
-    ["Item tiers", "NeverSink's, at the strictness you pick, kept up to date automatically"],
+    ["Item tiers", "poe2filters.com's own, at the strictness you pick, kept up to date automatically"],
   ];
 
   return (

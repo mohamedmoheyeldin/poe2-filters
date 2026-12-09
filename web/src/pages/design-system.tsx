@@ -184,7 +184,7 @@ export default function DesignSystem() {
           <BadgeWithDot color="error">Failed</BadgeWithDot>
         </Row>
         <Row label="Tooltip">
-          <Tooltip title="Moves the item to another tier" description="Your moves stay when NeverSink updates."><TooltipTrigger><Button color="secondary" size="sm">Hover me</Button></TooltipTrigger></Tooltip>
+          <Tooltip title="Moves the item to another tier" description="Your moves stay when the filter updates."><TooltipTrigger><Button color="secondary" size="sm">Hover me</Button></TooltipTrigger></Tooltip>
         </Row>
         <Tabs>
           <TabList type="button-border" items={[{ id: "a", label: "Presets" }, { id: "b", label: "Tier lists" }, { id: "c", label: "Cosmetic" }]}>{(t) => <Tab {...t} />}</TabList>

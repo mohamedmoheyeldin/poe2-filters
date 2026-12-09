@@ -142,7 +142,7 @@ export default function Console() {
             <p className="text-md text-secondary">Yes. Item filters are a built-in feature of the game, and pathofexile.com is Grinding Gear Games' own place to keep them. This site never signs in for you and never sees your password.</p>
           </Panel>
           <Panel title="Playing on PC instead?">
-            <p className="text-md text-secondary">Easier: download the .filter file into Documents › My Games › Path of Exile 2, or let the {a("/desktop", "desktop app")} keep NeverSink's filters current for you.</p>
+            <p className="text-md text-secondary">Easier: download the .filter file into Documents › My Games › Path of Exile 2, or let the {a("/desktop", "desktop app")} keep your filters current for you.</p>
           </Panel>
         </div>
         <p className="text-sm text-tertiary">The pictures on this page are drawings, not screenshots: pathofexile.com's real pages look different and can change. Follow the labels: your account's Item Filters, a new filter for Path of Exile 2, and the box to paste into.</p>

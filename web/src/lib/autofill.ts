@@ -66,7 +66,7 @@ export function draftDescription(r: Recipe, summary: DiffLine[]): string {
   let text = `${lookName(r)} look, ${strict} strictness${who ? `, for ${who}` : ""}${r.prefs?.ssf ? ", Solo Self-Found" : ""}.`;
   const changes = summary.filter((l) => l.area !== "Look").slice(0, 3).map((l) => `${l.area}: ${l.change}`);
   if (changes.length) text += ` Changes: ${changes.join("; ")}.`;
-  if (text.length < DESCRIPTION_MIN) text += " Built on NeverSink's filter.";
+  if (text.length < DESCRIPTION_MIN) text += isOriginalLook(r.look) ? " Made with poe2filters.com." : " Built on NeverSink's filter.";
   return cap(text, DESCRIPTION_MAX);
 }
 

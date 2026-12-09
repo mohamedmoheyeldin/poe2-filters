@@ -48,7 +48,7 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
   pt: {
     "/": {
       title: "PoE2 Filters - Filtros de loot grátis para Path of Exile 2, sempre atualizados",
-      description: "Filtros de loot grátis para Path of Exile 2: escolha um, veja como fica no jogo, personalize cada regra e mantenha tudo atualizado. Feito sobre os filtros do NeverSink.",
+      description: "Filtros de loot grátis para Path of Exile 2: escolha um, veja como fica no jogo, personalize cada regra e mantenha tudo atualizado.",
     },
     "/desktop": {
       title: "App para Windows, Mac e Linux - PoE2 Filters",
@@ -62,7 +62,7 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
   es: {
     "/": {
       title: "PoE2 Filters - Filtros de loot gratis para Path of Exile 2, siempre al día",
-      description: "Filtros de loot gratis para Path of Exile 2: elige uno, mira cómo se ve en el juego, personaliza cada regla y mantenlo al día. Basados en los filtros de NeverSink.",
+      description: "Filtros de loot gratis para Path of Exile 2: elige uno, mira cómo se ve en el juego, personaliza cada regla y mantenlo al día.",
     },
     "/desktop": {
       title: "App para Windows, Mac y Linux - PoE2 Filters",
@@ -76,7 +76,7 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
   de: {
     "/": {
       title: "PoE2 Filters - Kostenlose Lootfilter für Path of Exile 2, immer aktuell",
-      description: "Kostenlose Lootfilter für Path of Exile 2: einen auswählen, wie im Spiel ansehen, jede Regel anpassen und aktuell halten. Aufgebaut auf NeverSinks Filtern.",
+      description: "Kostenlose Lootfilter für Path of Exile 2: einen auswählen, wie im Spiel ansehen, jede Regel anpassen und aktuell halten.",
     },
     "/desktop": {
       title: "Desktop-App für Windows, Mac und Linux - PoE2 Filters",
@@ -90,7 +90,7 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
   ru: {
     "/": {
       title: "PoE2 Filters - Бесплатные фильтры лута для Path of Exile 2, всегда актуальные",
-      description: "Бесплатные фильтры лута для Path of Exile 2: выберите фильтр, посмотрите, как он выглядит в игре, настройте любое правило и держите его актуальным. Основаны на фильтрах NeverSink.",
+      description: "Бесплатные фильтры лута для Path of Exile 2: выберите фильтр, посмотрите, как он выглядит в игре, настройте любое правило и держите его актуальным.",
     },
     "/desktop": {
       title: "Приложение для Windows, Mac и Linux - PoE2 Filters",
@@ -104,7 +104,7 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
   ko: {
     "/": {
       title: "PoE2 Filters - 무료 패스 오브 엑자일 2 아이템 필터, 항상 최신 상태",
-      description: "패스 오브 엑자일 2용 무료 아이템 필터: 필터를 고르고, 게임에서 어떻게 보일지 미리 보고, 모든 규칙을 바꾸고, 항상 최신으로 유지하세요. NeverSink 필터를 바탕으로 만들었습니다.",
+      description: "패스 오브 엑자일 2용 무료 아이템 필터: 필터를 고르고, 게임에서 어떻게 보일지 미리 보고, 모든 규칙을 바꾸고, 항상 최신으로 유지하세요.",
     },
     "/desktop": {
       title: "Windows, Mac, Linux용 데스크톱 앱 - PoE2 Filters",

@@ -16,6 +16,8 @@ import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
+import { isOriginalLook } from "../filter/template";
+import { OWN_BASE_VERSION } from "../filter/own/rules";
 import type { Catalog, CatalogEntry } from "../github/catalog";
 import { browse, changes, charts, detail, doPublish, filterText, filterVersions, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
@@ -377,6 +379,17 @@ async function recipeFilter(url: URL, env: Env): Promise<Response> {
   if (problem) return apiError(400, "bad_recipe", problem);
   const recipe = doc.recipe as Recipe;
   const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
+  if (isOriginalLook(recipe.look)) {
+    // A poe2filters.com look is built on the site's own rules: no NeverSink file involved.
+    return new Response(applyRecipe("", recipe, name).text, {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "x-filter-name": encodeURIComponent(name),
+        "x-filter-rev": `own-${OWN_BASE_VERSION}:${await recipeHash(recipe)}`,
+      },
+    });
+  }
   const c = await latestCatalog(env);
   if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
   const entry = c.entries.find((e) => e.level === recipe.base.level && e.style === String(recipe.base.style).toUpperCase());

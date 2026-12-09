@@ -9,6 +9,9 @@ What changed for players. Newest first.
 - A sound library with ten original sound packs made by poe2filters.com, usable with any filter, and twelve alert packs with new names. Without the sound files, and on PlayStation and Xbox, the game's own alerts play instead.
 - 300 main filters, one per look. The Filters page shows each look once; you choose its strictness, your class and its sounds on the card, see it on real loot, and download it.
 - 210 new looks in seven groups: Elements and weather, Gems and metals, Seasons and skies, Wild places, Myth and legend, Art and craft, Ancient realms.
+- Every poe2filters.com filter is now fully the site's own: its own rules and its own item tiers, built from the game's item list. Nothing of NeverSink's is underneath, and these filters no longer mention him. NeverSink's own filters stay listed, unchanged and credited to him.
+- Every poe2filters.com filter file carries the site's own MIT license notice, which has to stay in the file.
+- Items the filter doesn't know yet (new after a patch) always show, with a clear label.
 - A new "Your armor" choice in the editor.
 - Name your filter where you save it: the name, your name, version and description are in the editor's Save step, in Export and import, and behind Rename on the Active filter box.
 - The filter's name follows your choices: pick another look, strictness or class and it renames itself ("Emberforge Very Strict (Monk)"), unless you typed your own name.

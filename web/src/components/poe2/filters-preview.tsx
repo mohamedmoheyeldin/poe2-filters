@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, LinkExternal01 } from "@untitledui/icons";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import type { Recipe } from "@filter/recipe";
-import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
+import { DEFAULT_TEMPLATE, FAMILIES, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
 import { Button } from "@/components/base/buttons/button";
 import type { FilterCardData } from "@/components/poe2/community";
 import type { PreviewItem } from "@/components/poe2/loot-preview";
@@ -79,7 +79,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
   const shown = useMemo((): { recipe: Recipe; source?: string; name: string } | null => {
     if (picked) return pickedRecipe?.recipe ? { recipe: pickedRecipe.recipe, source: picked.source, name: picked.name } : null;
     if (doc) return { recipe: doc.recipe, name: doc.name };
-    return { recipe: { v: 1, base: { level: 2, style: "NORMAL" } }, name: "NeverSink Regular" };
+    return { recipe: { v: 1, base: { level: 2, style: "NORMAL" }, look: { id: DEFAULT_TEMPLATE } }, name: `${templateById(DEFAULT_TEMPLATE)?.name ?? "Filter"} Regular` };
   }, [picked, pickedRecipe, doc]);
   const recipe = shown ? withLook(shown.recipe, shown.source, skin) : null;
 
@@ -108,10 +108,11 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
 
   const ownLook = shown ? lookName(shown.recipe.look?.id ?? (shown.source === "neversink" ? NEVERSINK_LOOK : DEFAULT_TEMPLATE)) : "";
   const facts: [string, string][] = [];
+  const ours = isOriginalLook(pickedRecipe?.recipe?.look);
   if (picked) {
     facts.push(["Made by", picked.source === "neversink" ? "NeverSink" : picked.author]);
-    if (pickedRecipe?.recipe) facts.push(["Based on", baseName(pickedRecipe.recipe.base)]);
-    if (pickedRecipe?.recipe && picked.source !== "neversink") facts.push(["Changes", `${changeCount(pickedRecipe.recipe as Recipe & Record<string, unknown>)} on top of NeverSink's tiers`]);
+    if (pickedRecipe?.recipe && !ours) facts.push(["Based on", baseName(pickedRecipe.recipe.base)]);
+    if (pickedRecipe?.recipe && picked.source !== "neversink") facts.push(["Changes", `${changeCount(pickedRecipe.recipe as Recipe & Record<string, unknown>)} on top of ${ours ? "the site's own item tiers" : "NeverSink's tiers"}`]);
     facts.push(["Look", skin && picked.look ? `${ownLook}, shown here in ${lookName(skin)}` : ownLook || "Its own (uploaded as a file)"]);
     if (pickedRecipe?.updatedAt) facts.push(["Updated", `${when(pickedRecipe.updatedAt)}${pickedRecipe.version ? `, version ${pickedRecipe.version}` : ""}`]);
   } else if (doc) {
@@ -129,7 +130,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
         <div className="flex min-w-0 flex-col items-center gap-1">
           <p className="fp-kicker">{picked ? "Previewing from the list" : doc ? "Your filter in the editor" : "Make your own in the editor"}</p>
           <h3 className="font-display text-xl text-primary">{title}</h3>
-          {!picked && !doc && <p className="text-md text-tertiary">Below is NeverSink's Regular filter in the site's default look. Pick a look to try, or press Preview on any filter in the list.</p>}
+          {!picked && !doc && <p className="text-md text-tertiary">Below is the site's Regular filter in its default look. Pick a look to try, or press Preview on any filter in the list.</p>}
           {facts.length > 0 && (
             <dl className="fp-facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

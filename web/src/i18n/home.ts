@@ -30,7 +30,7 @@ export const HOME: Record<Lang, HomeText> = {
       { kicker: "Chapter two", title: "Your changes come first", text: "The first thing I wanted after that was to keep my own tweaks. The app learned to leave filters you edited alone unless you ask, to tell you what changed in each new release, and to update itself." },
       { kicker: "Chapter three", title: "A home on the web", text: "Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT license). No ads, no paid tiers, no Patreon." },
       { kicker: "Chapter four", title: "Waiting on Grinding Gear Games", text: "I'd love your filters to land straight on your Path of Exile account, on PC and console. I built it and tried it with a practice account, and asked GGG for access to their official API. Until they say yes, that part stays switched off: I'd rather wait than work around their rules.", alt: "Account sync tried out with a practice account (switched off until GGG approves it)" },
-      { kicker: "Chapter five", title: "An editor for every rule", text: "Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of this site's own looks, and whatever you change sits on top of NeverSink's item tiers, so every new release is applied for you again.", action: "Open the editor" },
+      { kicker: "Chapter five", title: "An editor for every rule", text: "Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of this site's own looks, and whatever you change is kept when the item tiers are updated.", action: "Open the editor" },
       { kicker: "Chapter six", title: "See your loot before you play", text: "A filter is only as good as what it shows you. The preview above drops a map's worth of loot next to your character: labels, beams, map icons and sounds. Hover any label to see which rule shows it, or hold Alt to see what's hidden.", action: "Back to the preview" },
       { kicker: "Chapter seven", title: "Sharing, without accounts", text: "Good filters deserve to be shared. Publish yours with just a name and an avatar: no email, no password. Anyone can rate and download it, and every filter says in plain words what it changes. Every filter made here carries your name as co-author.", action: "Browse community filters" },
     ],
@@ -42,7 +42,7 @@ export const HOME: Record<Lang, HomeText> = {
     appLead: "Installs your filters straight into the game's filter folder and keeps them updated in the background. It checks for its own updates too, and never touches filters you edited yourself without asking.",
     downloadFor: (s) => `Download for ${s}`, fromGitHub: "Get it from GitHub",
     loadingTop: "Loading the top filters", loadingDownloads: "Loading downloads",
-    demoHidden: "Hidden by the filter", demoRule: "Example look, like NeverSink's filter", currency: "Currency", item: (r) => `${r} item`,
+    demoHidden: "Hidden by the filter", demoRule: "Example look", currency: "Currency", item: (r) => `${r} item`,
   },
   pt: {
     kicker: "De um jogador de PoE2 para outro",
