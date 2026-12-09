@@ -4,8 +4,9 @@
  */
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
-import { CLASS_WEAPONS } from "../../shared/lists";
-import { applyClassRule, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
+import { CLASS_DEFENSES, CLASS_WEAPONS, CLASSES_SOON, DEFENSE_NAMES, SOON_TEXT, type Defense } from "../../shared/lists";
+import { classRules } from "../../filter/mains";
+import { applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
@@ -19,6 +20,7 @@ import type { Block } from "../../filter/parse";
 import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank } from "../../filter/template";
 import { lookOptions } from "./themes";
 import { publicFetch } from "../../shared/public-fetch";
+import { filterDetails } from "./details";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
   { name: "Campaign", level: "Level 1", strict: 1, tint: "#6b3a1a", text: "A new character: shows what helps you level, hides normal and magic clutter you don't need, and highlights every kind of currency.", glyph: "M30 58 L50 20 L70 58 Z M40 58 L50 38 L60 58 M22 64 H78" },
@@ -170,10 +172,13 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
           }))),
     }),
     medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
-
+    ...(isSimple() ? [
+      sectionTitle("Your class", "Optional. The weapons and armor your class uses stand out, and normal and magic weapons it can't use are hidden."),
+      classPicker(prefs.cls as string | undefined, true),
+    ] : []),
     ],
     look: () => [
-    sectionTitle("Filter style", "Pick a look and watch the drop beside you change. Its options are under the list. Your own changes stay on top."),
+    sectionTitle("Pick a look", "Pick one and watch the drop beside you change. Its options are under the list."),
     lookPicker(styles, () => renderPresets(root, arg)),
     styleFeature(level, styles),
     ],
@@ -183,6 +188,9 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
 
     sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
     endgamePicker(prefs),
+
+    sectionTitle("Your armor", "Pick the defenses your build uses. Rare armor pieces with only those always show in maps."),
+    defensePicker(prefs),
     ],
     tune: () => [
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
@@ -218,6 +226,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     save: () => saveStep(),
   };
   const cur = currentStep(arg);
+  if (!steps[cur]) return;
   const listTop = root.querySelector(".lp-list")?.scrollTop ?? 0;
   clear(root, h("div", { class: "presets" },
     stepBar(cur, level, r.base.style, prefs),
@@ -319,19 +328,30 @@ function styleFeature(_level: number, _styles: string[]): HTMLElement {
 const LOOK_SAMPLES: [Group, TRank, string][] = [["currency", "S", "Divine Orb"], ["currency", "A", "Exalted Orb"], ["unique", "A", "Unique Belt"], ["map", "B", "Waystone (Tier 15)"]];
 
 
-/** The Presets tab is five steps, one at a time, in order: #presets/<step>. */
+/**
+ * The Setup tab is a few steps, one at a time, in order: #presets/<step>. Simple mode has three
+ * (look, strictness and class, save); Advanced adds the endgame build and the fine-tune step.
+ */
 type StepId = "stage" | "look" | "build" | "tune" | "save";
-const STEPS: { id: StepId; title: string; text: string }[] = [
+const ALL_STEPS: { id: StepId; title: string; text: string }[] = [
   { id: "stage", title: "Game stage", text: "Where you are in the game, and how strict the filter is." },
-  { id: "look", title: "Filter style", text: "Colors, label sizes, beams and sounds." },
+  { id: "look", title: "Filter look", text: "Colors, label sizes, beams and sounds." },
   { id: "build", title: "Your build", text: "Your class for the campaign, your weapons for maps." },
   { id: "tune", title: "Fine-tune", text: "Optional: how the most valuable drops look." },
   { id: "save", title: "Save", text: "Put the filter in your game." },
 ];
+const SIMPLE_STEPS: { id: StepId; title: string; text: string }[] = [
+  { id: "look", title: "Pick a look", text: "How your loot looks and sounds." },
+  { id: "stage", title: "Strictness and class", text: "How much it hides, and who you play." },
+  { id: "save", title: "Save to your game", text: "Put the filter in your game." },
+];
+const isSimple = () => document.body.classList.contains("mode-simple");
+let STEPS = ALL_STEPS;
 const LS_STEP = "poe2f.editor.step";
 function currentStep(arg: string): StepId {
-  const want = arg || localStorage.getItem(LS_STEP) || "stage";
-  const id = (STEPS.find((x) => x.id === want)?.id ?? "stage") as StepId;
+  STEPS = isSimple() ? SIMPLE_STEPS : ALL_STEPS;
+  const want = arg || localStorage.getItem(LS_STEP) || STEPS[0].id;
+  const id = (STEPS.find((x) => x.id === want)?.id ?? STEPS[0].id) as StepId;
   localStorage.setItem(LS_STEP, id);
   return id;
 }
@@ -379,7 +399,11 @@ function saveStep(): (Node | null)[] {
   const row = (title: string, text: string, btn: HTMLElement) => h("div", { class: "io-row" }, h("div", { class: "io-text" }, h("b", { text: title }), h("span", { text })), btn);
   return [
     sectionTitle("Save your filter", "Put it in your game. In game: Options › Game › Item filter, pick it, and press Refresh after every change."),
+    h("div", { class: "panel name-panel" },
+      h("h3", { text: "1. Name it" }),
+      filterDetails(true)),
     h("div", { class: "panel save-panel" },
+      h("h3", { text: "2. Save it" }),
       h("div", { class: "io-col" },
         row("Save it to your game folder", "Pick Documents › My Games › Path of Exile 2 once; after that one click saves it there. Chrome and Edge only.", h("button", { class: "primary", text: "Save to game folder", onclick: () => window.dispatchEvent(new CustomEvent("poe2f:save")) })),
         row("Download the .filter file", "Then move it to Documents › My Games › Path of Exile 2.", h("button", { text: "Download .filter", onclick: () => { snapshot("Downloaded"); download(`${S.doc.name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`, S.out.text); } })),
@@ -416,6 +440,33 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
       check("Hide normal and magic weapons I don't use", hide, (on) => set(gear, on)),
       gear.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
     gear.length ? h("p", { class: "muted", text: `Rare ${gear.join(", ")} always show in endgame, with a gold border.` }) : null);
+}
+
+/** Armor picker: the defenses the build uses (the class's by default), for the armor preset. */
+function defensePicker(prefs: Record<string, string | number | boolean>): HTMLElement {
+  const all = Object.keys(DEFENSE_NAMES) as Defense[];
+  const mine = String(prefs.defense ?? "").split(",").filter((d): d is Defense => (all as string[]).includes(d));
+  const hide = !!prefs.defenseHide;
+  const cls = typeof prefs.cls === "string" ? prefs.cls : "";
+  const set = (next: Defense[], hideOthers = hide) => change((x) => {
+    x.prefs = { ...(x.prefs ?? {}) };
+    if (next.length) x.prefs.defense = next.join(","); else delete x.prefs.defense;
+    if (hideOthers && next.length) x.prefs.defenseHide = true; else delete x.prefs.defenseHide;
+    applyDefenseRules(x, next, hideOthers);
+  });
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  return h("div", { class: "panel endgame-panel" },
+    h("p", { class: "muted", text: "Only affects endgame areas (level 65+). Pieces that mix two of your picks count too." }),
+    h("div", { class: "chip-row", attrs: { role: "group", "aria-label": "Defenses your build uses" } },
+      ...all.map((d) => {
+        const on = mine.includes(d);
+        return h("button", { class: `chip${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, text: cap(DEFENSE_NAMES[d]), onclick: () => set(on ? mine.filter((x) => x !== d) : [...mine, d]) });
+      }),
+      CLASS_DEFENSES[cls] ? h("button", { class: "link", text: `Use the ${cls}'s (${CLASS_DEFENSES[cls].map((d) => DEFENSE_NAMES[d]).join(" and ")})`, onclick: () => set(CLASS_DEFENSES[cls]) }) : null),
+    h("div", { class: "chk-row" },
+      check("Hide normal and magic armor with other defenses", hide, (on) => set(mine, on)),
+      mine.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
+    mine.length && mine.length < all.length ? h("p", { class: "muted", text: `Rare ${mine.map((d) => DEFENSE_NAMES[d]).join(" and ")} armor always shows in endgame, with a gold border.` }) : null);
 }
 
 /**
@@ -456,9 +507,17 @@ export function medal(c: string, on: boolean, size: "lg" | "sm", onclick: () => 
 }
 
 /** Class picker like the game site's: the chosen class large, a row of medallions to pick from. */
-function classPicker(current: string | undefined): HTMLElement {
+/** whole: one pick also sets the class's endgame weapons and armor (Simple mode); otherwise only the campaign rule. */
+function classPicker(current: string | undefined, whole = false): HTMLElement {
   const sel = current && CLASSES[current] ? current : "Any";
-  const pick = (c: string) => setPref("cls", c === "Any" ? undefined : c, (x) => applyClassRule(x, c));
+  const pick = (c: string) => setPref("cls", c === "Any" ? undefined : c, (x) => {
+    applyClassRule(x, c);
+    if (!whole) return;
+    if (c !== "Any" && CLASSES[c]) { classRules(x, c); return; }
+    applyEndgameRules(x, [], false);
+    applyDefenseRules(x, [], false);
+    if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.defense; delete x.prefs.defenseHide; }
+  });
   const big = glyph(CLASS_GLYPH[sel] ?? CLASS_GLYPH.Any, 150);
   big.classList.add("cls-feature-glyph");
   return h("div", { class: "cls-picker" },
@@ -470,5 +529,16 @@ function classPicker(current: string | undefined): HTMLElement {
         h("p", { class: "cls-weapons", text: sel === "Any" ? "No weapons hidden" : `Shown while leveling: ${CLASSES[sel].join(", ")}` })),
       h("div", { class: "cls-feature-art", attrs: { "aria-hidden": "true" } }, h("span", { class: "cls-rings" }), big)),
     h("div", { class: "medals", attrs: { role: "radiogroup", "aria-label": "Class" } },
-      ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c })))));
+      ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c }))),
+      ...CLASSES_SOON.map((c) => soonMedal(c, "lg"))));
+}
+
+/** A 1.0 class before launch: shown grayed out with a "Coming soon" tag, not selectable. */
+export function soonMedal(c: string, size: "lg" | "sm"): HTMLElement {
+  const m = medal(c, false, size, () => {});
+  m.classList.add("is-soon");
+  (m as HTMLButtonElement).disabled = true;
+  m.title = `${c}: ${SOON_TEXT}`;
+  m.setAttribute("aria-label", `${c}: ${SOON_TEXT}`);
+  return h("div", { class: "medal-cell" }, m, h("span", { class: "medal-name", text: c }), h("span", { class: "p2-soon", text: SOON_TEXT }));
 }

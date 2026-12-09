@@ -1,6 +1,6 @@
 /**
  * Publish page: suggestions for every field, worked out from the filter open in the editor (its
- * choices on the Presets steps, Settings › Filter details, its changes) and, for a new version, the
+ * choices on the Presets steps, the filter details set where it is saved, its changes) and, for a new version, the
  * version already published. Each suggestion says where it came from; the player can change all of it.
  */
 import type { Recipe } from "@filter/recipe";
@@ -66,7 +66,7 @@ export function draftDescription(r: Recipe, summary: DiffLine[]): string {
   let text = `${lookName(r)} look, ${strict} strictness${who ? `, for ${who}` : ""}${r.prefs?.ssf ? ", Solo Self-Found" : ""}.`;
   const changes = summary.filter((l) => l.area !== "Look").slice(0, 3).map((l) => `${l.area}: ${l.change}`);
   if (changes.length) text += ` Changes: ${changes.join("; ")}.`;
-  if (text.length < DESCRIPTION_MIN) text += " Built on NeverSink's filter.";
+  if (text.length < DESCRIPTION_MIN) text += isOriginalLook(r.look) ? " Made with poe2filters.com." : " Built on NeverSink's filter.";
   return cap(text, DESCRIPTION_MAX);
 }
 
@@ -92,7 +92,7 @@ export function suggest(r: Recipe, name: string, summary: DiffLine[], published?
   set("name", published?.name || name, published?.name ? "your published version" : "your filter's name");
 
   const own = (r.meta?.description ?? "").trim();
-  if (own.length >= DESCRIPTION_MIN) set("description", cap(own, DESCRIPTION_MAX), "Settings › Filter details");
+  if (own.length >= DESCRIPTION_MIN) set("description", cap(own, DESCRIPTION_MAX), "your filter details");
   else if (published?.description) set("description", published.description, "your published version");
   else if (summary.length) set("description", draftDescription(r, summary), "your stage, look and changes");
 

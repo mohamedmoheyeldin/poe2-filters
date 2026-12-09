@@ -1,0 +1,32 @@
+# family elements: Elements and weather
+# id|Name|tagline|ink|paper|currency|unique|map|gem|gear|tags
+wildfire|Wildfire|Scorched black with racing orange flame and white-hot sparks.|120804|fff1e0|ff7a1a|ffd23c|fff6e8|ff4a2a|ffa46a|dark,warm,loud
+magma|Magma Vein|Cooling basalt split by glowing red-orange seams.|140a0a|ffe6d8|ff5a1e|ffb02e|f4d8c8|ff2e4a|d88a6a|dark,warm
+cinder|Cinderfall|Soft gray ash with slow-burning coral embers.|1a1716|efe6e0|f08a5c|e8b86a|e6dcd4|d86a6a|b8a79c|dark,warm,quiet
+glacierheart|Glacier Heart|Deep blue ice with pale aqua light inside.|081420|e8f8ff|6ad8ff|b8f0ff|f0fbff|7af0e0|8ab4ff|dark,cool
+permafrost|Permafrost|Frozen slate with frost-white edges and a thin mint line.|10161a|eef6f6|a8e6e0|e0f4ff|f6fbfb|8af0c0|a0b8d0|dark,cool,quiet
+hailstone|Hailstone|Hard white pellets on storm gray, with steel blue.|14171c|f4f6fa|d0dcf0|8ab0e8|ffffff|9ad8e8|7a9ad0|dark,cool,sharp
+thunderhead|Thunderhead|Towering violet-gray cloud with a yellow bolt.|14121e|f2eeff|ffe14a|c8a0ff|ece6ff|7ad0ff|9a8ae0|dark,cool,loud
+ballbolt|Ball Lightning|Crackling electric blue and white on night black.|06080f|eaf4ff|4ab8ff|ffffff|d8ecff|a06aff|6a8aff|dark,cool,vivid
+monsoon|Monsoon|Warm rain-soaked teal with heavy green and wet gold.|0a1a18|e6f6ee|3ad0a8|f0c24a|dcf2e8|5ae0d8|6ab890|dark,natural
+drizzle|Gray Drizzle|Calm rain gray with one soft blue highlight.|16191c|e8ecef|9ab8d0|c8d4dc|e4e9ec|a0c8c8|8a9aa8|dark,quiet,minimal
+tempest|Tempest Sea|Black-green storm water with white foam and a red flare.|06120f|e4f4ee|4ad0a0|ff5a4a|eaf8f2|3ab0d0|5a9a88|dark,natural,loud
+zephyr|Zephyr|Light airy sky-blue labels with thin white lines.|101a24|f0f8ff|9ad4ff|ffe0b0|ffffff|b0f0e8|a8c0f0|dark,cool,quiet
+sirocco|Sirocco|Hot desert wind: blown sand, burnt orange and dry red.|1c120a|fbeed8|f0a03c|e0522e|f6e4c4|d8b45a|c89a6a|dark,warm,natural
+dustdevil|Dust Devil|Pale tan haze with a twisting ochre core.|1e1810|f6eedc|d8a84a|b8783a|efe4cc|a8b06a|b09a78|dark,warm,quiet
+quicksilver|Quicksilver|Liquid mercury silver with a cold cyan sheen.|0e1114|f2f6f8|c8d8e0|7ae0f0|ffffff|a0f0d8|98aab8|dark,cool,sharp
+tidepool|Tidepool|Shallow turquoise water with pink anemone and sand.|082024|e8fbf8|3ae0d0|ff7aa8|f4eedc|7af0b0|5ab8c8|dark,cool,vivid
+riptide|Riptide|Fast dark-blue current with a bright aqua edge.|040e1c|e2f2ff|2ac8f0|4a7aff|d4ecff|3af0c8|4a8ad8|dark,cool
+steamvent|Steam Vent|Hot white steam over wet copper and teal.|121818|f4fbfa|e8f4f2|e8884a|ffffff|4ad0c0|8ab0a8|dark,warm
+quake|Faultline|Cracked brown rock with a molten yellow split.|16100c|f6e8d8|ffcc3a|c8643a|e8d8c4|a8c84a|a08468|dark,warm,natural
+obsidianflow|Glassrock|Volcanic glass: glossy black with purple and green sheen.|08060c|efe8f8|b07aff|4ae0a0|e6e0f0|6ad0e0|8a7ab0|dark,cool
+aurora|Aurora Veil|Polar night with flowing green and violet ribbons.|060c16|e6fff4|4af0a0|b06aff|d8fbee|4ad8f0|6a9ad8|dark,cool,vivid
+solstice|Solar Flare|Blinding yellow-white bursts on deep orange dusk.|1c0e04|fff8dc|ffe84a|ff8a2a|fffbe8|ffb84a|e0a05a|dark,warm,loud
+eclipse|Total Eclipse|A black disc ringed with thin white-gold light.|050505|fff6e0|f8e0a0|ffffff|f0e8d8|e0b86a|a89a80|dark,minimal,sharp
+moonbow|Moonbow|Night mist with a faint pastel rainbow arc.|0c1018|f0f2fa|b8d0ff|ffc0e0|eef0f8|b8f0d8|c0b8f0|dark,cool,quiet
+frostfire|Frostfire|Half ice-blue, half ember-orange: cold and hot at once.|0c1016|f4f6f8|4ac0ff|ff7a2a|f0f4f8|a0e8ff|ffb07a|dark,vivid
+brimstone|Brimstone|Sulfur yellow and smoke on scorched charcoal.|14120a|f8f4d8|e8d43a|d8782a|eee8c8|b8c84a|a89a6a|dark,warm
+galeforce|Gale Force|Slanting white streaks on dark teal-gray.|0c1618|eaf6f6|ffffff|5ad0d0|e0f0f0|8af0e0|7aa8b0|dark,cool,sharp
+mirage|Mirage|Shimmering heat haze: peach, pale blue and wavering gold.|1a1410|fff2e6|ffc48a|8ac8f0|fbead8|f0d86a|c8a890|dark,warm,quiet
+sandstorm|Sandstorm|A wall of ochre dust with dark red lightning.|1a1206|f8e8c8|e0a83a|c8402a|f0dcb4|c8b85a|b89460|dark,warm,loud
+whiteout|Whiteout|Snow-blind white labels with ice-blue ink. A light look.|eef4f8|0c1620|1a6ad0|c8402a|10202c|0a8a8a|3a5a9a|light,cool

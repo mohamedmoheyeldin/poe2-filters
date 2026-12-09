@@ -6,6 +6,20 @@ export interface AppRelease { name: string; build: string; date: string; /** As 
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    name: "Beta V2",
+    build: "0.4.0",
+    date: "December 9, 2026",
+    summary: "The app keeps your filters current from the tray, finds filters faster and can match your filter to your character.",
+    changes: [
+      "Closing the window keeps the app next to the clock (the menu bar on a Mac), so filters keep updating. Turn that off in Settings and closing quits it completely.",
+      "A clearer Install box: the exact filter names to pick in game, ready to copy.",
+      "Quick picks in the filter list (Campaign, Maps, Endgame and more) and a last-update tag on every filter.",
+      "Sound packs are copied next to the filter, so filters with their own sounds work right away.",
+      "Match my character: the app can suggest or switch the filter when your class or game stage changes. It is off until you turn it on.",
+      "The app shows release names only, like Beta V2.",
+    ],
+  },
+  {
     name: "Beta V1",
     build: "0.3.0",
     date: "December 2026",

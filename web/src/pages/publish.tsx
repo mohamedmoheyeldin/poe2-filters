@@ -241,9 +241,9 @@ function PublishOwn() {
         </Panel>
       </Section>
 
-      <Section title="2. What it changes" lead="Worked out from your edits, compared with NeverSink's filter. Players see this list.">
+      <Section title="2. What it changes" lead="Worked out from your edits, compared with the filter you started from. Players see this list.">
         <Panel>
-          {base === null ? <p className="text-md text-tertiary">Loading NeverSink's filter to compare…</p> : <DiffView lines={summary} limit={15} />}
+          {base === null ? <p className="text-md text-tertiary">Loading the filter to compare…</p> : <DiffView lines={summary} limit={15} />}
         </Panel>
         {base !== null && summary.length === 0 && <p className="text-md text-warning-primary">Nothing is changed yet. Change at least one thing in the editor first.</p>}
       </Section>

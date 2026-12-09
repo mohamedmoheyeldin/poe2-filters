@@ -170,6 +170,36 @@ function Reports() {
   );
 }
 
+interface ClientErr { hash: string; app: string; message: string; stack: string; source: string; page: string; browser: string; count: number; first_seen: number; last_seen: number }
+
+/** Errors players hit in their browser (the friendly error screen and the editor send them). */
+function ClientErrors() {
+  const [list, setList] = useState<ClientErr[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const load = useCallback(() => { api<{ errors: ClientErr[] }>("/api/admin/client-errors").then((r) => setList(r.errors)).catch(() => setList([])); }, []);
+  useEffect(load, [load]);
+  const clearAll = async () => {
+    if (!confirm("Clear the whole list? New errors are added again as players hit them.")) return;
+    await api("/api/admin/client-errors", { method: "DELETE" });
+    load();
+  };
+  return (
+    <section className={box}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-display text-lg text-primary">Errors players hit</h3>
+        {!!list?.length && <Button size="sm" color="secondary" onClick={clearAll}>Clear list</Button>}
+      </div>
+      {!list ? <p className="text-sm text-tertiary">Loading…</p> : !list.length ? <p className="text-sm text-tertiary">No errors logged.</p> : list.map((e) => (
+        <div key={e.hash} className="flex flex-col gap-1 border-t border-secondary pt-3">
+          <button type="button" className="text-left font-medium text-primary hover:underline" onClick={() => setOpen(open === e.hash ? null : e.hash)}>{e.message}</button>
+          <span className="text-sm text-tertiary">{e.app === "editor" ? "Editor" : "Site"} · {e.page || "?"} · {e.count}× · last {when(e.last_seen)} · {e.browser}{e.source ? ` · ${e.source}` : ""}</span>
+          {open === e.hash && e.stack && <pre className="max-h-64 overflow-auto rounded-lg bg-primary p-3 text-xs text-secondary">{e.stack}</pre>}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 interface ModFilter { id: string; name: string; status: string; version: string; downloads: number; updated_at: number; author: string; author_tag: string | null; open_reports: number }
 
 /** Every published filter, newest first: hide one (reversible) or show it again. */
@@ -233,6 +263,7 @@ export default function Admin() {
             </section>
             <Unbuilt list={data.unbuilt ?? []} reload={load} />
             <Reports />
+            <ClientErrors />
             <Moderation />
             {data.sources.map((s) => <SourceRow key={s.id} s={s} reload={load} />)}
             <AddSource reload={load} />

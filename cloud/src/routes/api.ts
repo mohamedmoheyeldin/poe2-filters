@@ -1,5 +1,8 @@
 import { ICON_HOST, itemIcons } from "../art/icons";
+import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
+import { staleAfter } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
+import { clientError } from "../ops/client-errors";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
 import { filterCap, getMeta, setMeta } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
@@ -15,11 +18,16 @@ import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
+import { isOriginalLook } from "../filter/template";
+import { OWN_BASE_VERSION } from "../filter/own/rules";
 import type { Catalog, CatalogEntry } from "../github/catalog";
 import { browse, changes, charts, detail, doPublish, filterText, filterVersions, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
+import { mainName, mainRecipe } from "../filter/mains";
+import { NEVERSINK_LOOK, TEMPLATES, templateById } from "../filter/template";
+import { CLASS_WEAPONS } from "../shared/lists";
 
 const SYNC_NOW_GAP_S = 600;
 const DEVICE_CODE_TTL_S = 60;
@@ -34,8 +42,25 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
 
   // Public routes
-  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha"), prices: await priceStatus(env, deps) });
+  if (route === "GET /api/prices") {
+    // Today's trade prices (stored hourly, prices/ninja.ts): the editor and the website sort currency with them.
+    const p = await latestPrices(env);
+    if (p) {
+      // How old they are, so every page can say "updated X min ago" and warn when they're stale.
+      p.age = Math.max(0, nowSec(deps) - p.at);
+      p.stale = p.age > staleAfter(p);
+    }
+    // Prices change at most every few hours: browsers keep them for an hour.
+    return p ? json(p, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
+  }
+  if (route === "GET /api/prices/history") {
+    // One price per item per day, up to 14 days, oldest first.
+    const h = await priceHistory(env);
+    return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
+  }
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
+  if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "GET /api/filter-changes") {
     // Public NeverSink info (no account data): also read by the desktop app.
     if (deps.waitUntil) deps.waitUntil(ensureChanges(env, await latestCatalog(env)).catch(() => {}));
@@ -57,6 +82,9 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   // The desktop app: current versions of the site filters it installed, and a share link's filter.
   if (route === "GET /api/filters/versions") return filterVersions(url, env);
   if (route === "GET /api/recipe-filter") return recipeFilter(url, env);
+  // The desktop app's "Match my character": a main filter for one look, strictness and class.
+  if (route === "GET /api/main-filter") return mainFilter(url, env);
+  if (route === "GET /api/main-looks") return json(mainLooks(), 200, { "cache-control": "public, max-age=3600" });
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"), req, deps);
@@ -375,6 +403,43 @@ async function recipeFilter(url: URL, env: Env): Promise<Response> {
   if (problem) return apiError(400, "bad_recipe", problem);
   const recipe = doc.recipe as Recipe;
   const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
+  return recipeResponse(env, recipe, name);
+}
+
+/** The looks the desktop app offers for "Match my character" (id and name, in the site's order). */
+function mainLooks(): { looks: { id: string; name: string }[]; classes: string[] } {
+  return { looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name })), classes: Object.keys(CLASS_WEAPONS) };
+}
+
+/**
+ * GET /api/main-filter?look=<id>&level=<0-6>&cls=<class>: the finished .filter for one main filter
+ * (the same file /filters downloads for these choices). The desktop app writes it when the player's
+ * character changes class or moves from the campaign into maps. Unknown choices are refused, not guessed.
+ */
+async function mainFilter(url: URL, env: Env): Promise<Response> {
+  const look = url.searchParams.get("look") ?? "";
+  const level = Number(url.searchParams.get("level"));
+  const cls = url.searchParams.get("cls") ?? "";
+  if (look !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
+  if (!Number.isInteger(level) || level < 0 || level > 6) return apiError(400, "bad_level", "Strictness must be 0 to 6");
+  if (cls && !CLASS_WEAPONS[cls]) return apiError(400, "bad_class", "Unknown class");
+  const choice = { look, level, cls };
+  return recipeResponse(env, mainRecipe(choice), look === NEVERSINK_LOOK ? mainName(choice) : mainName({ ...choice, look: templateById(look)!.id }));
+}
+
+/** Build a recipe on the newest base and answer with the .filter (shared by share codes and main filters). */
+async function recipeResponse(env: Env, recipe: Recipe, name: string): Promise<Response> {
+  if (isOriginalLook(recipe.look)) {
+    // A poe2filters.com look is built on the site's own rules: no NeverSink file involved.
+    return new Response(applyRecipe("", recipe, name).text, {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "x-filter-name": encodeURIComponent(name),
+        "x-filter-rev": `own-${OWN_BASE_VERSION}:${await recipeHash(recipe)}`,
+      },
+    });
+  }
   const c = await latestCatalog(env);
   if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
   const entry = c.entries.find((e) => e.level === recipe.base.level && e.style === String(recipe.base.style).toUpperCase());

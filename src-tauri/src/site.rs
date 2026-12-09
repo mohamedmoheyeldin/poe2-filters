@@ -102,13 +102,31 @@ fn enc(s: &str) -> String {
     out
 }
 
+/// The quick picks above the list, as the site's own search words. Only these fixed ones.
+fn pick_query(pick: &str) -> &'static str {
+    match pick {
+        "exclusive" => "&mood=exclusive",
+        "new" => "&purpose=leveling&strictness=regular",
+        "campaign" => "&purpose=leveling",
+        "maps" => "&purpose=mapping&strictness=strict",
+        "endgame" => "&purpose=endgame&strictness=very-strict",
+        "bossing" => "&purpose=bossing",
+        "quiet" => "&mood=quiet",
+        "accessible" => "&mood=accessible",
+        _ => "",
+    }
+}
+
 /// One page of the site's filter list (the /filters page's API, NeverSink's own left out: the
 /// app installs those straight from his repository above).
-pub fn browse(q: &str, source: &str, sort: &str, page: u32) -> Result<Value, String> {
+pub fn browse(q: &str, source: &str, sort: &str, page: u32, pick: &str) -> Result<Value, String> {
     let mut path = format!("/api/filters?page={page}&sort={}", enc(if sort.is_empty() { "top" } else { sort }));
+    // "Our own sounds" is a search word on the site, so it joins whatever the player typed.
+    let q = if pick == "sounds" { format!("{} sounds", q.trim()) } else { q.trim().to_string() };
     if !q.trim().is_empty() {
         path += &format!("&q={}", enc(q.trim()));
     }
+    path += pick_query(pick);
     if source == "poe2filters" || source == "community" {
         path += &format!("&source={source}");
     }
@@ -118,6 +136,98 @@ pub fn browse(q: &str, source: &str, sort: &str, page: u32) -> Result<Value, Str
         items.retain(|f| f["source"] != "neversink");
     }
     Ok(v)
+}
+
+/// The site's own sound files a filter asks for ("p2f-<pack>-<slot>.mp3"). The game plays them
+/// when they sit next to the filter; without them it plays its built-in alert instead.
+pub fn sound_files(text: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("p2f-") {
+        let tail = &rest[i..];
+        let n = tail.bytes().take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-').count();
+        if n > 4 && n <= 60 && tail[n..].starts_with(".mp3") {
+            out.insert(format!("{}.mp3", &tail[..n]));
+        }
+        rest = &tail[4..];
+    }
+    out
+}
+
+/// Download one sound file from the site (at most 2 MB).
+fn get_sound(name: &str) -> Result<Vec<u8>, String> {
+    let url = format!("{}/sounds/{name}", base()?);
+    let mut r = cloud::agent().get(&url).header("User-Agent", &ua());
+    if let Some(p) = cloud::beta_pass() {
+        r = r.header("X-Beta-Pass", &p);
+    }
+    let mut resp = r.call().map_err(|e| format!("Can't reach poe2filters.com ({e})"))?;
+    if !(200..300).contains(&resp.status().as_u16()) {
+        return Err(format!("poe2filters.com answered {}", resp.status().as_u16()));
+    }
+    let bytes = resp.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec().map_err(|e| format!("Download from poe2filters.com failed ({e})"))?;
+    // An MP3 starts with an ID3 tag or a frame sync; anything else (an error page) is not written.
+    if bytes.len() < 256 || !(bytes.starts_with(b"ID3") || (bytes[0] == 0xFF && bytes[1] & 0xE0 == 0xE0)) {
+        return Err("poe2filters.com sent something that isn't a sound".into());
+    }
+    Ok(bytes)
+}
+
+/// Put the sound files the installed site filters use next to them. Files already there stay.
+/// A failure is only a note: the filter still works with the game's own alerts.
+fn fetch_sounds(state: &State, dest: &Path, report: &mut Report) -> Option<String> {
+    let mut want = BTreeSet::new();
+    for s in state.site.values() {
+        if let Ok(text) = fs::read_to_string(dest.join(&s.file)) {
+            want.extend(sound_files(&text));
+        }
+    }
+    let mut failed = 0;
+    for name in want {
+        let target = dest.join(&name);
+        if target.exists() {
+            continue;
+        }
+        match get_sound(&name).and_then(|b| write_atomic(&target, &b)) {
+            Ok(()) => report.updated.push(name),
+            Err(_) => failed += 1,
+        }
+    }
+    (failed > 0).then(|| format!("{failed} sound file{} couldn't be downloaded; the game's own alerts play instead", if failed == 1 { "" } else { "s" }))
+}
+
+/// Put the site's sound files that `text` asks for next to it (files already there stay).
+/// Returns how many couldn't be downloaded; the game plays its own alerts for those.
+pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
+    let mut failed = 0;
+    for name in sound_files(text) {
+        let target = dest.join(&name);
+        if !target.exists() && get_sound(&name).and_then(|b| write_atomic(&target, &b)).is_err() {
+            failed += 1;
+        }
+    }
+    failed
+}
+
+/// One main filter from the site, built for a look, strictness and class ("" = every class):
+/// (text, name, rev). The same file /filters downloads for those choices.
+pub fn main_filter(look: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
+    let mut path = format!("/api/main-filter?look={}&level={level}", enc(look));
+    if !class.is_empty() {
+        path += &format!("&cls={}", enc(class));
+    }
+    let (text, name, rev) = get_ok(&path)?;
+    if !text.contains("Show") && !text.contains("Hide") {
+        return Err("poe2filters.com sent something that isn't a filter".into());
+    }
+    let name = name.map(|n| decode_uri(&n)).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "poe2filters".into());
+    Ok((text, name, rev.unwrap_or_default()))
+}
+
+/// The looks and classes "Match my character" can use, from the site.
+pub fn main_looks() -> Result<Value, String> {
+    let (body, _, _) = get_ok("/api/main-looks")?;
+    serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())
 }
 
 /// The share code inside an editor link ("…/editor#f=<code>"), or the code itself.
@@ -329,6 +439,10 @@ pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut 
         state.site.remove(&id);
     }
 
+    if let Some(note) = fetch_sounds(state, dest, report) {
+        errors.push(note);
+    }
+
     if errors.is_empty() {
         Ok(())
     } else {
@@ -352,6 +466,15 @@ pub fn remove_all(settings: &Settings, state: &State, dest: &Path, report: &mut 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_the_sites_sound_files_and_nothing_else() {
+        let text = "PlayAlertSound 6 300\nCustomAlertSoundOptional \"p2f-forge-jackpot.mp3\" 300\nCustomAlertSoundOptional \"p2f-resonance-great-1.mp3;p2f-resonance-great-2.mp3\" 250\nCustomAlertSound \"mine.mp3\" 100\n# p2f-x.txt p2f-../../evil.mp3";
+        let got: Vec<String> = sound_files(text).into_iter().collect();
+        assert_eq!(got, ["p2f-forge-jackpot.mp3", "p2f-resonance-great-1.mp3", "p2f-resonance-great-2.mp3"]);
+        assert_eq!(pick_query("exclusive"), "&mood=exclusive");
+        assert_eq!(pick_query("&source=x"), "");
+    }
 
     #[test]
     fn share_codes_and_links() {

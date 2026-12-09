@@ -4,87 +4,31 @@
  */
 import { useState } from "react";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
-import { FAQ, neighbors, suggestStrictness, type Stage } from "@shared/guide";
+import { faqFor, neighbors, suggestStrictness, type Stage } from "@shared/guide";
+import { href, lang, t } from "@/i18n";
+import { GUIDE } from "@/i18n/guide";
+import { rich } from "@/i18n/rich";
 import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/application/tabs/tabs";
 import { Disclosure, LinkCards, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 
-const STAGES: { value: Stage; label: string }[] = [
-  { value: "campaign", label: "Campaign (acts and interludes)" },
-  { value: "early-maps", label: "Early maps (waystone tier 1 to 10)" },
-  { value: "endgame", label: "Endgame (tier 11 and up)" },
-];
-
-const WEALTH = [
-  { value: "0", label: "Less than 1 Divine Orb" },
-  { value: "2", label: "1 to 5 Divine Orbs" },
-  { value: "20", label: "5 to 100 Divine Orbs" },
-  { value: "150", label: "More than 100 Divine Orbs" },
-];
+const T = t(GUIDE);
+const STAGES: { value: Stage; label: string }[] = (["campaign", "early-maps", "endgame"] as Stage[]).map((value, i) => ({ value, label: T.stages[i] }));
+const WEALTH = ["0", "2", "20", "150"].map((value, i) => ({ value, label: T.wealth[i] }));
 
 type Platform = "pc" | "mac" | "linux" | "console";
-/** A path or command: may wrap after a slash or backslash, never in the middle of a word. */
-const code = (t: string) => (
-  <code className="rounded bg-secondary px-1">
-    {t.split(/(?<=\S[\\/])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}
-  </code>
-);
-const b = (t: string) => <b className="text-primary">{t}</b>;
-const PICK_IN_GAME = <>In Path of Exile 2 open {b("Options")}, then {b("Game")}, then {b("Item Filter")}. Choose the filter and press the reload button next to the list. Or type {code("/itemfilter")} and the file name (without .filter) in chat.</>;
-
-const PLATFORMS: { id: Platform; label: string; title: string; lead: string; steps: { title: string; text: React.ReactNode }[]; help?: React.ReactNode; actions: { href: string; label: string }[] }[] = [
-  {
-    id: "pc",
-    label: "Windows PC",
-    title: "Install it on a Windows PC",
-    lead: "Three steps. The desktop app does steps 2 and 3 for you and keeps the filter updated.",
-    steps: [
-      { title: "1. Get a filter", text: <>Pick one on <a className="underline" href="/filters">Filters</a> (there's one for every class, stage and strictness) or make your own in the <a className="underline" href="/editor">editor</a>. Every filter has a loot preview, so you can see it before you download.</> },
-      { title: "2. Put it in your game folder", text: <>Download the {b(".filter")} file and move it to {code("Documents\\My Games\\Path of Exile 2")}. In Chrome or Edge, {b("Save to game folder")} on a filter page or in the editor does this in one click.</> },
-      { title: "3. Pick it in the game", text: PICK_IN_GAME },
-    ],
-    actions: [{ href: "/desktop", label: "Get the desktop app for Windows" }],
-  },
-  {
-    id: "mac",
-    label: "Mac",
-    title: "Install it on a Mac",
-    lead: "The desktop app does this for you and keeps the filter updated. Or copy the file in yourself: it takes a minute.",
-    steps: [
-      { title: "1. Get a filter", text: <>Pick one on <a className="underline" href="/filters">Filters</a> or make your own in the <a className="underline" href="/editor">editor</a>, and press {b("Download")}. The file lands in your Downloads folder.</> },
-      { title: "2. Find the game's filter folder", text: <>It's usually {code("~/Documents/My Games/Path of Exile 2")} or {code("~/Library/Application Support/Path of Exile 2")}. In Finder press {b("Cmd+Shift+G")} and paste one of them.</> },
-      { title: "3. Move it in and pick it", text: <>Drag the {b(".filter")} file into that folder. {PICK_IN_GAME}</> },
-    ],
-    help: <>Playing through CrossOver or another Windows layer? The folder is inside the bottle, under {code("drive_c/users/<you>/Documents/My Games/Path of Exile 2")}. Still not sure? Open Terminal and run {code("find ~ -name poe2_production_Config.ini 2>/dev/null")}: the filter goes in the folder it prints. In Chrome or Edge you can also use {b("Save to game folder")}; press {b("Cmd+Shift+.")} in the folder picker to see the hidden Library folder.</>,
-    actions: [{ href: "/desktop", label: "Get the desktop app for Mac" }, { href: "/console", label: "Playing through GeForce Now? Use the console way" }],
-  },
-  {
-    id: "linux",
-    label: "Linux and Steam Deck",
-    title: "Install it on Linux or Steam Deck",
-    lead: "The desktop app runs on Linux and finds the game's folder inside Steam's Proton prefix for you. Or copy the file in by hand.",
-    steps: [
-      { title: "1. Get a filter", text: <>Pick one on <a className="underline" href="/filters">Filters</a> or make your own in the <a className="underline" href="/editor">editor</a>, and press {b("Download")}. On Steam Deck, switch to {b("Desktop Mode")} first.</> },
-      { title: "2. Put it in the Proton folder", text: <>With Steam, the game's folder is {code("~/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2")}.</> },
-      { title: "3. Pick it in the game", text: PICK_IN_GAME },
-    ],
-    help: <>Game in another Steam library? Start from that library's {code("steamapps")} folder instead. Flatpak Steam keeps it under {code("~/.var/app/com.valvesoftware.Steam/.local/share/Steam")}. Still not sure? Run {code("find ~ -name poe2_production_Config.ini 2>/dev/null")} in a terminal: the filter goes in the folder it prints.</>,
-    actions: [{ href: "/desktop", label: "Get the desktop app for Linux" }],
-  },
-  {
-    id: "console",
-    label: "PlayStation and Xbox",
-    title: "Use it on PlayStation or Xbox",
-    lead: "Consoles can't load files, so the filter goes on your pathofexile.com account and the game picks it up from there. You need a computer or phone for a few minutes.",
-    steps: [
-      { title: "1. Copy the filter", text: <>Open your filter in the <a className="underline" href="/editor">editor</a> (or press {b("Customize it")} on any filter), then {b("Export")} › {b("For Xbox or PlayStation")} › {b("Copy the filter text")}.</> },
-      { title: "2. Paste it on pathofexile.com", text: <>Sign in at <a className="underline" href="https://www.pathofexile.com">pathofexile.com</a> with the account linked to your console (link it once under {b("Manage Account")} › {b("Secondary Login")}). Open your profile's {b("Item Filters")} tab, create a filter for Path of Exile 2, paste and save.</> },
-      { title: "3. Pick it in the game", text: <>On the console open {b("Options")} › {b("Game")} › {b("Item Filter")} and choose the filter by the name you gave it. To update it later, paste the new text over the old one on pathofexile.com.</> },
-    ],
-    actions: [{ href: "/console", label: "Step-by-step console guide with pictures" }],
-  },
-];
+const ACTION_LINKS: Record<Platform, string[]> = { pc: [href("/desktop")], mac: [href("/desktop"), "/console"], linux: [href("/desktop")], console: ["/console"] };
+/** Each platform's steps, with "{pick}" standing for how to pick the filter in game. */
+const PLATFORMS = (["pc", "mac", "linux", "console"] as Platform[]).map((id) => {
+  const p = T.platforms[id];
+  return {
+    id, label: p.label, title: p.title, lead: p.lead,
+    steps: p.steps.map(([title, text]) => ({ title, text: rich(text.replace("{pick}", T.pickInGame)) })),
+    help: p.help ? rich(p.help) : undefined,
+    actions: p.actions.map((label, i) => ({ href: ACTION_LINKS[id][i], label })),
+  };
+});
 
 const guess = (): Platform => {
   const h = location.hash.replace("#", "");
@@ -108,12 +52,12 @@ export default function Guide() {
   return (
     <SiteShell active="/guide">
       <PageHeader
-        kicker="Two minutes, start to finish"
-        title="How to install a loot filter"
-        lead="Step-by-step for Windows, Mac, Linux, Steam Deck, PlayStation and Xbox. Then choose the right strictness and keep your filter current. Everything here is free."
-        actions={<Button size="lg" href="/filters">Find a filter</Button>}
+        kicker={T.kicker}
+        title={T.title}
+        lead={T.lead}
+        actions={<Button size="lg" href="/filters">{T.findFilter}</Button>}
       />
-      <Section id="install" title="Install it" lead="Pick what you play on. Every way is free.">
+      <Section id="install" title={T.installTitle} lead={T.installLead}>
         <Tabs className="items-center gap-4" selectedKey={platform} onSelectionChange={(k) => { setPlatform(k as Platform); history.replaceState(null, "", `#${k}`); }}>
           <TabList type="button-border" className="max-w-full flex-wrap justify-center" items={PLATFORMS.map((p) => ({ id: p.id, label: p.label }))}>{(t) => <Tab {...t} />}</TabList>
           <TabPanel id={platform} className="flex w-full flex-col gap-4">
@@ -126,46 +70,41 @@ export default function Guide() {
             <Panel key={st.title} title={st.title}><p className="text-md text-secondary">{st.text}</p></Panel>
           ))}
         </div>
-        {plat.help && <Disclosure title="Can't find the folder?"><p>{plat.help}</p></Disclosure>}
+        {plat.help && <Disclosure title={T.cantFind}><p>{plat.help}</p></Disclosure>}
         <div className="flex flex-wrap justify-center gap-3">
           {plat.actions.map((x) => <Button key={x.href + x.label} size="lg" color="secondary" href={x.href}>{x.label}</Button>)}
         </div>
           </TabPanel>
         </Tabs>
       </Section>
-      <Section id="strictness" title="Which strictness should I pick?" lead="Stricter filters hide more of the cheap stuff. Tell me where you are and how rich you are and I'll suggest one, or pick any of the seven yourself.">
+      <Section id="strictness" title={T.strictTitle} lead={T.strictLead}>
         <Panel tone="brand">
           <div className="grid gap-4 md:grid-cols-3">
-            <NativeSelect label="Where are you?" value={stage} onChange={(e) => setStage(e.target.value as Stage)} options={STAGES} />
-            <NativeSelect label="Roughly how much are your items worth?" value={wealth} onChange={(e) => setWealth(e.target.value)} options={WEALTH} />
-            <NativeSelect label="Strictness" value={override} onChange={(e) => setOverride(e.target.value)} options={[{ label: `Recommended: ${STRICTNESS_NAMES[suggested]}`, value: "" }, ...STRICTNESS.map((x) => ({ label: STRICTNESS_NAMES[x], value: x }))]} />
+            <NativeSelect label={T.where} value={stage} onChange={(e) => setStage(e.target.value as Stage)} options={STAGES} />
+            <NativeSelect label={T.worth} value={wealth} onChange={(e) => setWealth(e.target.value)} options={WEALTH} />
+            <NativeSelect label={T.strictness} value={override} onChange={(e) => setOverride(e.target.value)} options={[{ label: T.recommended(STRICTNESS_NAMES[suggested]), value: "" }, ...STRICTNESS.map((x) => ({ label: STRICTNESS_NAMES[x], value: x }))]} />
           </div>
           <p className="mt-4 text-md text-secondary" aria-live="polite">
-            {override && override !== suggested ? <>You picked <b className="text-primary">{STRICTNESS_NAMES[pick]}</b> (we'd suggest {STRICTNESS_NAMES[suggested]} for this).</> : <>Start with <b className="text-primary">{STRICTNESS_NAMES[pick]}</b>.</>}
-            {near.stricter && <> If the screen feels busy, try {STRICTNESS_NAMES[near.stricter]}.</>}
-            {near.looser && <> If you're short of currency, try {STRICTNESS_NAMES[near.looser]}.</>}
+            {rich(override && override !== suggested ? T.picked(STRICTNESS_NAMES[pick], STRICTNESS_NAMES[suggested]) : T.startWith(STRICTNESS_NAMES[pick]))}
+            {near.stricter && T.busy(STRICTNESS_NAMES[near.stricter])}
+            {near.looser && T.short(STRICTNESS_NAMES[near.looser])}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button size="md" href={`/filters?strictness=${pick}`}>Filters at {STRICTNESS_NAMES[pick]}</Button>
-            <Button size="md" color="secondary" href="/editor">Make my own</Button>
+            <Button size="md" href={`/filters?strictness=${pick}`}>{T.filtersAt(STRICTNESS_NAMES[pick])}</Button>
+            <Button size="md" color="secondary" href="/editor">{T.makeOwn}</Button>
           </div>
         </Panel>
       </Section>
-      <Section title="Good habits" lead="What experienced players do with their filters.">
+      <Section title={T.habitsTitle} lead={T.habitsLead}>
         <LinkCards
           columns={2}
-          items={[
-            { href: "#hidden", title: "Hold Alt to see hidden loot", text: "Hidden items are still on the ground. Hold Alt (L3 on a controller) to show them while you hold it." },
-            { href: "/editor#presets", title: "Go stricter as you get richer", text: "Start the campaign on Regular, then move up a strictness or two in maps. One click in the editor, and your own changes stay." },
-            { href: "/desktop", title: "Keep it up to date", text: "Update after patches and as you get richer. The desktop app does it in the background for free." },
-            { href: "/editor", title: "Turn sounds down for cheap drops", text: "Keep loud sounds for drops that matter, so you notice them. The editor changes any sound in one click." },
-          ]}
+          items={T.habits.map(([title, text], i) => ({ href: ["#hidden", "/editor#presets", href("/desktop"), "/editor"][i], title, text }))}
         />
       </Section>
-      <Section id="hidden" last title="Questions" lead="What players ask most about loot filters.">
+      <Section id="hidden" last title={T.qTitle} lead={T.qLead}>
         <div className="flex flex-col gap-3">
-          {FAQ.map(([q, a]) => (
-            <Disclosure key={q} title={q}><p>{a}{/console guide/.test(a) && <> <a className="underline" href="/console">Open the console guide</a>.</>}</p></Disclosure>
+          {faqFor(lang).map(([q, a], i) => (
+            <Disclosure key={q} title={q}><p>{a}{i === 3 && <> <a className="underline" href="/console">{T.openConsole}</a>.</>}</p></Disclosure>
           ))}
         </div>
       </Section>

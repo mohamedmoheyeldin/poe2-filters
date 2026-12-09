@@ -10,7 +10,10 @@ Each one is set by you with a command that reads the value from a file or prompt
 | `TAURI_SIGNING_PRIVATE_KEY` | GitHub repo secret | Signing app updates (v0.4.0+) | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | GitHub repo secret | Same | **To do** |
 | `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Set (2026-12-07) |
-| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same | Set (2026-12-07) |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same, and the Cloudflare usage report | Set (2026-12-07) |
+| `CF_ANALYTICS_TOKEN` | GitHub repo secret **and** Worker secret | Cloudflare usage report and usage alert emails (read-only: Account Analytics Read) | **To do** ([USAGE-ALERTS.md](USAGE-ALERTS.md)) |
+| `CF_ACCOUNT_ID` | Worker secret | Usage alert emails | **To do** |
+| `ALERT_EMAIL_TO` | Worker secret | Usage alert emails (a verified Email Routing address) | **To do** |
 | `TOKEN_KEY_V1` | Worker secret | Encrypting GGG tokens at rest | Set |
 | `SESSION_PEPPER` | Worker secret | Hashing session/device tokens, tester passes | Set |
 | `GITHUB_TOKEN` | Worker secret | Required: GitHub refuses anonymous requests from Cloudflare | Set (renew yearly) |

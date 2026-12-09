@@ -4,14 +4,16 @@
  * crawlers and chat apps (Discord, Reddit, Slack) that don't run JavaScript would otherwise see
  * the same title on every page. The Worker writes the right tags into the shell as it serves it.
  */
+import { APP_RELEASES } from "./shared/app-releases";
 import type { Env } from "./types";
 import { betaOn } from "./util/beta";
-import { FAQ } from "./shared/guide";
+import { faqFor } from "./shared/guide";
+import { HTML_LANG, isTranslated, LANGS, localPath, OG_LOCALE, PAGE_META, splitLang, TRANSLATED_PAGES, type Lang } from "./shared/i18n";
 
 export const SITE_NAME = "PoE2 Filters";
-const SHARE_IMAGE = "/img/share-card.png";
+const SHARE_IMAGE = "/img/share-card.jpg";
 const DEFAULT_DESC =
-  "Free Path of Exile 2 loot filters: pick one, preview it like in game, customize every rule and keep it up to date. Built on NeverSink's filters.";
+  "Free Path of Exile 2 loot filters: pick one, preview it like in game, customize every rule and keep it up to date.";
 
 export interface PageMeta {
   title: string;
@@ -21,6 +23,10 @@ export interface PageMeta {
   noindex?: boolean;
   type?: "website" | "article" | "profile";
   jsonLd?: Record<string, unknown>[];
+  /** The page's language (shared/i18n.ts); English when not set. */
+  lang?: Lang;
+  /** The same page in every language (hreflang), for the translated pages. */
+  alternates?: { lang: string; path: string }[];
 }
 
 /** Pages people should find in search, with their title and description. */
@@ -63,13 +69,20 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   },
   "/about": {
     title: `About - ${SITE_NAME}`,
-    description: "Who makes PoE2 Filters, how the filters are built on NeverSink's item tiers, and the credits.",
+    description: "Who makes PoE2 Filters, where the filters come from, and the credits.",
     priority: 0.4,
   },
   "/contact": { title: `Contact - ${SITE_NAME}`, description: "Report a problem or ask a question about PoE2 Filters.", priority: 0.2 },
   "/privacy": { title: `Privacy - ${SITE_NAME}`, description: "What PoE2 Filters stores, and what it doesn't. No ads, no tracking cookies.", priority: 0.2 },
   "/terms": { title: `Terms - ${SITE_NAME}`, description: "Terms of use for PoE2 Filters.", priority: 0.2 },
 };
+
+// The translated pages (shared/i18n.ts): /pt, /pt/desktop, /pt/guide... A little lower in the
+// sitemap than their English page.
+for (const lang of LANGS) {
+  if (lang === "en") continue;
+  for (const page of TRANSLATED_PAGES) STATIC_PAGES[localPath(page, lang)] = { ...PAGE_META[lang][page], priority: Math.max(0.1, STATIC_PAGES[page].priority - 0.1) };
+}
 
 /** Pages that work but shouldn't show up in search. */
 const PRIVATE = /^\/(admin|publisher|publish|embed\/|design|design-system|beta|dashboard)(\/|$|\.html$)/;
@@ -110,9 +123,15 @@ export function staticPageMeta(path: string, env: Pick<Env, "PUBLIC_ORIGIN">): P
   const p = normal(path);
   const fixed = STATIC_PAGES[p];
   if (fixed) {
+    const { lang, path: base } = splitLang(p);
     const meta: PageMeta = { title: fixed.title, description: fixed.description, canonical: p };
-    if (p === "/") meta.jsonLd = [siteLd(env)];
-    if (p === "/guide") meta.jsonLd = [faqLd()];
+    if (base === "/") meta.jsonLd = [siteLd(env, lang)];
+    if (base === "/guide") meta.jsonLd = [faqLd(lang)];
+    if (base === "/desktop") meta.jsonLd = [desktopLd(env, lang)];
+    if (isTranslated(base)) {
+      meta.lang = lang;
+      meta.alternates = [...LANGS.map((l) => ({ lang: HTML_LANG[l], path: localPath(base, l) })), { lang: "x-default", path: base }];
+    }
     return meta;
   }
   if (PRIVATE.test(p)) return { title: PRIVATE_TITLES[p] ?? SITE_NAME, description: DEFAULT_DESC, canonical: p, noindex: true };
@@ -190,22 +209,47 @@ const iso = (s: unknown) => (Number(s) ? new Date(Number(s) * 1000).toISOString(
 const origin = (env: Pick<Env, "PUBLIC_ORIGIN">, fallback?: string) => (env.PUBLIC_ORIGIN || fallback || "https://poe2filters.com").replace(/\/$/, "");
 const abs = (env: Pick<Env, "PUBLIC_ORIGIN">, path: string, fallback?: string) => origin(env, fallback) + path;
 
-function siteLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
+function siteLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: abs(env, "/"),
-    description: DEFAULT_DESC,
+    url: abs(env, localPath("/", lang)),
+    inLanguage: HTML_LANG[lang],
+    description: lang === "en" ? DEFAULT_DESC : PAGE_META[lang]["/"].description,
     potentialAction: { "@type": "SearchAction", target: `${abs(env, "/filters")}?q={search_term_string}`, "query-input": "required name=search_term_string" },
   };
 }
 
-function faqLd() {
+/** /desktop: the app as a free download for Windows, Mac and Linux. Version is the release name players see. */
+function desktopLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: `${SITE_NAME} desktop app`,
+    url: abs(env, localPath("/desktop", lang)),
+    inLanguage: HTML_LANG[lang],
+    description: lang === "en" ? STATIC_PAGES["/desktop"].description : PAGE_META[lang]["/desktop"].description,
+    applicationCategory: "GameApplication",
+    applicationSubCategory: "Path of Exile 2 loot filter manager",
+    operatingSystem: "Windows 10, Windows 11, macOS, Linux",
+    softwareVersion: APP_RELEASES[0]?.name,
+    downloadUrl: abs(env, "/desktop"),
+    image: abs(env, "/img/app/app-top.webp"),
+    screenshot: ["app-top", "app-site", "app-updates"].map((n) => abs(env, `/img/app/${n}.webp`)),
+    isAccessibleForFree: true,
+    license: "https://opensource.org/licenses/MIT",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: { "@type": "Organization", name: SITE_NAME, url: abs(env, "/") },
+  };
+}
+
+function faqLd(lang: Lang = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    inLanguage: HTML_LANG[lang],
+    mainEntity: faqFor(lang).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
 }
 
@@ -231,7 +275,9 @@ export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOri
     `<meta property="og:image:alt" content="PoE2 Filters: free Path of Exile 2 loot filters">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="theme-color" content="#0c0a09">`,
+    `<meta property="og:locale" content="${OG_LOCALE[meta.lang ?? "en"]}">`,
   ];
+  for (const a of meta.alternates ?? []) tags.push(`<link rel="alternate" hreflang="${esc(a.lang)}" href="${esc(abs(env, a.path, reqOrigin))}">`);
   if (meta.noindex) tags.push(`<meta name="robots" content="noindex">`);
   if (meta === NOT_FOUND_META) return tags.filter((t) => !t.includes('rel="canonical"') && !t.includes("og:url")).join("");
   for (const ld of meta.jsonLd ?? []) tags.push(`<script type="application/ld+json">${ldJson(ld)}</script>`);
@@ -244,6 +290,7 @@ export async function withPageMeta(res: Response, env: Env, path: string, reqOri
   const meta = res.status === 404 ? NOT_FOUND_META : await pageMeta(env, path);
   if (!meta) return res;
   return new HTMLRewriter()
+    .on("html", { element: (el) => void el.setAttribute("lang", HTML_LANG[meta.lang ?? "en"]) })
     .on("head > title", { element: (el) => void el.setInnerContent(meta.title) })
     .on('head > meta[name="description"]', { element: (el) => void el.remove() })
     .on('head > link[rel="canonical"]', { element: (el) => void el.remove() })

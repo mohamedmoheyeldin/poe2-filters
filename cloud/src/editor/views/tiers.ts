@@ -59,13 +59,13 @@ function renderMods(root: HTMLElement, tabs: HTMLElement): void {
     return h("section", { class: `mod-card${changed ? " changed" : ""}` },
       h("div", { class: "mod-head" },
         withCard(labelEl(name, { ...readStyle(n), hide: false }, { scale: 0.8 }), { title: `Identified ${name.toLowerCase()} with these mods`, sub: "Shown when an identified item has at least one of the mods", nodeIndex: i, block: n, style: readStyle(n) }),
-        changed ? h("button", { class: "small-btn", text: "↺ NeverSink's list", onclick: () => change((r) => { if (r.mods) delete r.mods[key]; }) }) : null),
+        changed ? h("button", { class: "small-btn", text: "↺ Default list", onclick: () => change((r) => { if (r.mods) delete r.mods[key]; }) }) : null),
       h("div", { class: "mod-chips" }, ...mods.map((m) => h("span", { class: "mod-chip" }, m, h("button", { class: "x", text: "×", title: `Remove ${m}`, onclick: () => setMods(mods.filter((x) => x !== m)) }))),
         mods.length ? null : h("span", { class: "muted", text: "No mods: this rule is off." })),
       h("div", { class: "row" }, input, h("button", { text: "Add", onclick: add })));
   });
   clear(root, h("div", { class: "tiers" },
-    h("div", { class: "page-intro" }, h("p", { text: "NeverSink highlights identified items that have certain mods. Add or remove mods to match your build. Your lists stay when NeverSink updates." })),
+    h("div", { class: "page-intro" }, h("p", { text: "Identified items with certain mods are highlighted. Add or remove mods to match your build. Your lists stay when the filter updates." })),
     tabs,
     explainer("tiers-mods", "Mods", "Each card is one kind of item. An identified item of that kind is highlighted when it has at least one of these mods (prefix or suffix names, as shown in game). Hover the label to see the rule; Ctrl+click it to see it in the Filter Output."),
     h("datalist", { id: "dl-mods" }, ...[...all].sort().map((m) => h("option", { value: m }))),
@@ -84,7 +84,7 @@ function changesPanel(rerender: () => void): HTMLElement | null {
   return h("section", { class: "panel tier-changes" },
     h("div", { class: "tc-head" },
       h("h3", { text: `${c.list.length} item${c.list.length === 1 ? "" : "s"} changed tier since ${when(c.since)}` }),
-      h("span", { class: "muted small", text: `${up} up · ${down} down · from NeverSink's updates (your own moves aren't counted)` }),
+      h("span", { class: "muted small", text: `${up} up · ${down} down · from the filter's updates (your own moves aren't counted)` }),
       h("button", { class: "link", text: "Dismiss", onclick: () => { dismissTierChanges(); rerender(); } })),
     h("ul", { class: "tc-list" }, ...shown.map((x) => h("li", { class: x.dir > 0 ? "up" : x.dir < 0 ? "down" : "" },
       h("span", { class: "tc-dir", "aria-label": x.dir > 0 ? "Up" : x.dir < 0 ? "Down" : "Moved", text: x.dir > 0 ? "▲" : x.dir < 0 ? "▼" : "↔" }),
@@ -157,7 +157,7 @@ export function renderTiers(root: HTMLElement): void {
             return h("div", {
               class: `ti${from ? " moved" : ""}${picked?.item === it.item && picked?.type === it.type ? " picked" : ""}`,
               draggable: true,
-              title: `${it.item} · ${niceTier(it.tier)}${from ? ` (NeverSink: ${niceTier(from)})` : ""}\nDrag to another tier · Ctrl+click: show its rule`,
+              title: `${it.item} · ${niceTier(it.tier)}${from ? ` (default: ${niceTier(from)})` : ""}\nDrag to another tier · Ctrl+click: show its rule`,
               ondragstart: (e: DragEvent) => e.dataTransfer?.setData("text/x-item", JSON.stringify(it)),
               onclick: (e: MouseEvent) => {
                 if (e.ctrlKey || e.metaKey) return showRuleOf(it.type, it.tier);
@@ -166,7 +166,7 @@ export function renderTiers(root: HTMLElement): void {
               },
             },
               withCard(labelEl(it.item, look, { scale: 0.62, icon: false }), { title: it.item, sub: niceTier(it.tier), block: st?.blocks[0] ?? null, style: look, clickSound: false }),
-              from ? h("button", { class: "undo-move", text: "↺", title: "Back to NeverSink's tier", onclick: (e: MouseEvent) => { e.stopPropagation(); change((r) => { delete r.tiers?.[it.type]?.[it.item]; }); } }) : null);
+              from ? h("button", { class: "undo-move", text: "↺", title: "Back to its default tier", onclick: (e: MouseEvent) => { e.stopPropagation(); change((r) => { delete r.tiers?.[it.type]?.[it.item]; }); } }) : null);
           }))),
       count ? null : h("div", { class: "rank-empty", text: picked ? "Tap to move here" : "Nothing here" }));
   };
@@ -174,7 +174,7 @@ export function renderTiers(root: HTMLElement): void {
   clear(root, h("div", { class: "tiers" },
     changesPanel(() => renderTiers(root)),
     h("div", { class: "page-intro" },
-      h("p", { text: "Drag & drop items to the tier you want. Items keep the tier you give them when NeverSink updates; ↺ puts one back. Ctrl+click an item to see its rule." }),
+      h("p", { text: "Drag & drop items to the tier you want. Items keep the tier you give them when the filter updates; ↺ puts one back. Ctrl+click an item to see its rule." }),
       h("div", { class: "intro-btns" },
         h("button", { text: `Reset changed ${page.name} tiers`, disabled: !changedHere, onclick: () => change((r) => { for (const t of pageTypes) delete r.tiers?.[t]; }) }),
         h("button", { text: "Reset all changed tiers", disabled: !changedAll, onclick: () => change((r) => { delete r.tiers; }) }))),

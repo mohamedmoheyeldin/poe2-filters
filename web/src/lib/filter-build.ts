@@ -4,6 +4,7 @@
  * Used by /filters to preview any filter in any look, and to download it in that look.
  */
 import type { Recipe } from "@filter/recipe";
+import type { PriceSheet } from "@filter/prices";
 import { NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
 import { publicFetch } from "@/lib/site-info";
 
@@ -14,7 +15,7 @@ export function loadBase(level: number, style: string): Promise<string> {
   let p = bases.get(k);
   if (!p) {
     p = publicFetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`)
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Couldn't load NeverSink's filter"))));
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Couldn't load the filter"))));
     p.catch(() => bases.delete(k));
     bases.set(k, p);
   }
@@ -31,9 +32,25 @@ export function withLook(recipe: Recipe, source: string | undefined, look: strin
 
 /** The finished .filter text. */
 export async function buildFilter(recipe: Recipe, name?: string): Promise<string> {
-  // No trade prices: every filter uses NeverSink's tiers.
-  const [base, { applyRecipe }] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), import("@filter/recipe")]);
-  return applyRecipe(base, recipe, name).text;
+  // Today's trade prices, so a download matches the filter the site builds (currency follows prices).
+  const [base, { applyRecipe }, prices] = await Promise.all([loadBase(recipe.base.level, recipe.base.style), import("@filter/recipe"), todaysPrices()]);
+  return applyRecipe(base, recipe, name, { prices }).text;
+}
+
+let pricesOnce: Promise<PriceSheet | null> | null = null;
+/** /api/prices, read once per page; null when missing or too old (the tiers then stay fixed). */
+function todaysPrices(): Promise<PriceSheet | null> {
+  pricesOnce ??= (async () => {
+    try {
+      // From the public data file when there is one (no Worker request), else the API.
+      const [res, { freshSheet, isPriceSheet }] = await Promise.all([publicFetch("/api/prices"), import("@filter/prices")]);
+      const p: unknown = res.ok ? await res.json() : null;
+      return isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null;
+    } catch {
+      return null;
+    }
+  })();
+  return pricesOnce;
 }
 
 export const lookName = (id: string | undefined) => (id === NEVERSINK_LOOK ? "NeverSink's look" : templateById(id)?.name ?? "");
@@ -57,3 +74,12 @@ export function saveFile(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export const fileName = (name: string) => `${name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`;
+
+/** The editor's share code for a recipe (the same one the editor's Share link makes): opens in the editor and installs in the desktop app. */
+export async function shareCode(name: string, recipe: Recipe): Promise<string> {
+  const stream = new Blob([new TextEncoder().encode(JSON.stringify({ name, recipe }))]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let s = "";
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}

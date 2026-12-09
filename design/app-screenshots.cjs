@@ -14,10 +14,10 @@ const styles = ["", "(STYLE) DARKMODE", "(STYLE) AURA", "(STYLE) COBALT", "(STYL
 const names = ["SOFT","REGULAR","SEMI-STRICT","STRICT","VERY-STRICT","UBER-STRICT","UBER-PLUS-STRICT"];
 const now = Math.floor(Date.now()/1000);
 const view = {
-  version: "0.3.0", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
+  version: "0.3.0", release: "Beta V1", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
   catalog: { styles, levels: names.map((n,i)=>({level:i,name:n})) },
   folders: [{ path: "C:\\Users\\Exile\\Documents\\My Games\\Path of Exile 2", exists: true }],
-  settings: { styles: ["(STYLE) DARKMODE"], levels: [1,3], folder: null, schedule: "daily", notify: true, keep_edits: true,
+  settings: { styles: ["(STYLE) DARKMODE"], levels: [1,3], folder: null, schedule: "daily", notify: true, keep_edits: true, keep_running: true,
     site: [{ id: "flt_1", name: "Emberforge Strict", by: "poe2filters.com" }, { id: "code:1", name: "My Witch Leveling", by: "You", code: "x" }] },
   state: { installed: ["NeverSink's filter 2 - 1-REGULAR (darkmode).filter","NeverSink's filter 2 - 3-STRICT (darkmode).filter"],
     site: { flt_1: { file: "Emberforge Strict.filter", name: "Emberforge Strict", rev: "", sha: "" } },
@@ -33,7 +33,12 @@ const site = { items: [
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(([view, site]) => {
-    const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null };
+    const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null, set_keep_running: view,
+      install_plan: { filters: [
+        { file: "Emberforge Strict", site_name: "Emberforge Strict", installed: true },
+        { file: "My Witch Leveling", site_name: "My Witch Leveling", installed: false },
+        { file: "NeverSink's filter 2 - 1-REGULAR (darkmode)", site_name: null, installed: true },
+        { file: "NeverSink's filter 2 - 3-STRICT (darkmode)", site_name: null, installed: true }], remove: [] } };
     window.__TAURI__ = { core: { invoke: async (c, a) => { if (c === "site_browse") return { items: site.items.filter((f) => f.source === a.source), more: a.source === "poe2filters" }; if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
   }, [view, site]);
   p.on('pageerror', e => console.log('ERR', e.message));
@@ -42,7 +47,7 @@ const site = { items: [
   // No version numbers or moving embers in the pictures.
   await p.addStyleTag({ content: '#footer { visibility: hidden; } .embers { display: none; }' });
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
-  for (const [sel, name, page] of [['#schedule', 'updates', 'settings'], ['#site-grid', 'site', 'filters']]) {
+  for (const [sel, name, page] of [['#keep-running', 'updates', 'settings'], ['#site-grid', 'site', 'filters']]) {
     await p.click(`.nav-btn[data-go=${page}]`);
     await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); const g = document.getElementById('site-grid'); if (g) g.scrollTop = 0; }, sel);
     await p.waitForTimeout(400);

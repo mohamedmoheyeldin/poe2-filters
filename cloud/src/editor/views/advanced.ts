@@ -140,12 +140,12 @@ function testPanel(root: HTMLElement): HTMLElement {
       h("h3", { text: t.name }),
       h("p", { class: errors.length ? "bad" : "ok", text: errors.length ? `${errors.length} problem(s): the game may refuse this filter.` : `✓ No syntax problems · ${t.rules} rules` }),
       errors.length ? h("ul", {}, ...errors.slice(0, 20).map((p) => h("li", { text: `Line ${p.line}: ${p.message}` }))) : null,
-      h("p", { text: t.base ? `Built on NeverSink's filter, strictness ${t.base.level}, style ${t.base.style}.` : "Not built on NeverSink's filter (or its header was removed)." }),
+      h("p", { text: t.base ? `Strictness ${t.base.level}${t.base.style !== "NORMAL" ? `, style ${t.base.style}` : ""}.` : "No strictness found in its header (or the header was removed)." }),
       t.summary
         ? t.summary.length
-          ? h("div", {}, h("p", { class: "muted", text: "Compared with the NeverSink filter this editor uses:" }), h("ul", {}, ...t.summary.slice(0, 30).map((d) => h("li", { text: `${d.area}: ${d.change}` }))))
-          : h("p", { class: "muted", text: "Same rules as the NeverSink filter this editor uses." })
-        : t.base ? h("p", { class: "muted", text: "To see what it changes, set the same strictness and style on the Presets tab, then test it again." }) : null)
+          ? h("div", {}, h("p", { class: "muted", text: "Compared with the filter this editor starts from:" }), h("ul", {}, ...t.summary.slice(0, 30).map((d) => h("li", { text: `${d.area}: ${d.change}` }))))
+          : h("p", { class: "muted", text: "Same rules as the filter this editor starts from." })
+        : t.base ? h("p", { class: "muted", text: "To see what it changes, set the same strictness and style on the Setup tab, then test it again." }) : null)
     : null);
 }
 

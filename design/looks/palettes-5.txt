@@ -1,0 +1,31 @@
+# family myth: Myth and legend
+dragonhoard|Dragon's Hoard|Heaps of gold coins lit by red firelight.|1a0a04|fff0c0|ffc82a|ff4a2a|ffe8a8|4ad0a0|d0a04a|dark,warm,loud
+phoenix|Phoenix Ash|Gray ash bursting back into orange and gold flame.|16120e|fff2dc|ff8a1a|ffd84a|f0e6dc|ff4a4a|b8a090|dark,warm
+kraken|Kraken Deep|Ink-black sea with pale tentacle pink and cold green.|04080c|ecf4f4|ff8aa0|3ad0a0|dcecec|4ab0e0|5a8088|dark,cool
+valkyrie|Valkyrie Wing|Silver armor, white feathers and a sky-blue cloak.|0c1018|f6f8ff|e0e8f8|6ab0ff|ffffff|ffd87a|98a8c8|dark,cool,sharp
+banshee|Banshee Wail|Ghost-white and pale green on dead black.|060808|f0fbf4|d0ffe0|ffffff|e0f4e8|8ad0ff|88a898|dark,cool,minimal
+griffin|Griffin Crest|Tawny gold feathers with a royal blue banner.|14100a|fbf0d8|e8b84a|3a6ae8|f4e6c8|e86a4a|b09868|dark,warm
+unicorn|Unicorn Glade|Pearl white with soft rainbow pastel edges.|141218|ffffff|ffc0e8|c0e0ff|fffaff|c0ffd8|c0b8d0|dark,quiet
+basilisk|Basilisk Eye|Scaly dark green with a slit of poison yellow.|08100a|f0f8dc|e0f03a|4ab86a|e4f0d0|3ad0b8|6a8a68|dark,natural,loud
+minotaur|Labyrinth Stone|Sandstone walls, bronze horns and a red thread.|18120c|f6ead8|c8944a|e03a3a|ecdcc8|a8b87a|a89078|dark,warm,natural
+siren|Siren Song|Sea-foam green and pearl with a coral-pink call.|081618|eefbf8|7af0d0|ff8aa8|e6f8f4|8ac8ff|7aa8a8|dark,cool
+djinn|Djinn Smoke|Blue smoke curling from a polished gold lamp.|0a0c1c|f2f0ff|6a8aff|ffc83a|e6e6fb|c07aff|8a88c0|dark,cool,vivid
+golem|Clay Golem|Rough gray-brown clay with glowing rune-orange lines.|14120e|f0e8dc|ff9a2a|c8b8a0|e6dccc|7ac8c8|9a8e7e|dark,warm
+wraith|Wraith Shroud|Thin gray cloth and a cold violet glow.|0a0a0e|eeecf6|c0a8ff|e0e0e8|e2e0ec|8ac0e0|8a8898|dark,cool,quiet
+leviathan|Leviathan|Enormous dark-blue scales with a dull red belly.|040a16|e4ecf8|4a8ae0|d84a4a|d4e0f0|4ac8c8|5a78a8|dark,cool
+pegasus|Pegasus Sky|White wings over bright blue with a gold bridle.|0a1428|f8fbff|ffffff|ffd04a|eaf4ff|6ac0ff|8aa8d8|dark,cool
+chimera|Chimera|Three colors that shouldn't work together: lion gold, goat gray, snake green.|12100c|f4f0e4|e8b03a|4ac86a|e8e4d8|c8c8d0|989080|dark,vivid
+hydra|Hydra Marsh|Swamp green with many small heads of acid yellow.|081008|ecf6dc|c8e83a|6ad04a|e0ecd0|4ac8a0|6a8a60|dark,natural
+cyclops|Cyclops Forge|One huge white-hot eye in soot black.|080604|fff6e0|ffffff|ff8a2a|f0e4d0|ffd04a|8a7a68|dark,warm,minimal
+faerie|Faerie Ring|Tiny lights in violet dusk: mint, pink and gold.|100c1a|f8f0ff|8af0c0|ff9ad8|f0e8fb|ffe07a|a090c0|dark,vivid,quiet
+lich|Bonelord|Old ivory bone with a sickly green soul-light.|0e0e0a|f6f2e0|e8e0c0|7af06a|eee8d4|a8d8c8|a09e88|dark,natural
+titan|Titan Bronze|Massive bronze plates with storm-blue rivets.|160e06|f8e6cc|d8923a|4a9ad8|eedcbc|e8c86a|a88860|dark,warm
+oracle|Oracle Smoke|White laurel smoke and deep temple purple.|100a18|f6f0fb|e8e0f8|a86ae0|ffffff|f0c86a|9888b0|dark,cool,quiet
+norn|Thread of Fate|Three threads: white, red and black-blue.|0a0c14|f4f4f6|ffffff|e03a4a|e6e8ee|6a8ae0|8a8c9a|dark,sharp
+selkie|Selkie Coast|Gray seal-skin, cold surf and a silver moon.|0c1216|eaf0f2|b8c8d0|e8f0f4|dfe8ec|7ac0d0|8a98a0|dark,cool,quiet
+ifrit|Ifrit Blaze|Bright red-orange fire with a blue-white core.|180604|ffeee0|ff4a1a|8ad0ff|ffe0d0|ffb02a|c8806a|dark,warm,loud
+yeti|Yeti Tracks|Blue-white snow with deep gray footprints.|0e141a|f4f8fb|d8ecf8|98a8b8|ffffff|8ad0e0|98a8b0|dark,cool,minimal
+treant|Elder Treant|Bark brown, moss green and one golden leaf.|100c06|f0ecd8|8ab84a|f0c83a|e6e0cc|a87a4a|8a8460|dark,natural
+gorgon|Gorgon Stone|Everything turned to cold gray, except green eyes.|101010|ececec|6af08a|c8c8c8|e2e2e2|a8a8a8|8c8c8c|dark,minimal,monochrome
+celestial|Celestial Court|Midnight blue robes sewn with gold stars.|060824|f4f0e0|ffd84a|f0e8c8|e8e4f8|8a9aff|7a80c0|dark,cool
+scrollwork|Sage's Scroll|Warm paper labels with brown-black ink. A light look.|f2e8d0|1c140a|8a4a0a|a8281a|241a0c|1a6a5a|3a4a7a|light,warm

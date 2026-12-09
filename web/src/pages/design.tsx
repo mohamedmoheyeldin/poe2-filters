@@ -208,7 +208,7 @@ export default function Design() {
             <ul className="flex flex-col gap-2 text-md text-secondary">
               <li><b className="text-primary">I, not we.</b> One person runs this.</li>
               <li><b className="text-primary">Plain words.</b> "Hides junk you'd never pick up", not "optimizes loot visibility".</li>
-              <li><b className="text-primary">No invented numbers.</b> Only facts we can show.</li>
+              <li><b className="text-primary">No invented numbers.</b> Only facts the site can show.</li>
               <li><b className="text-primary">Credit first.</b> NeverSink by name, every time his work is used.</li>
             </ul>
           </Panel>

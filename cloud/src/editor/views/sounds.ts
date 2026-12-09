@@ -4,8 +4,10 @@
  * (look.alerts), each with a preview. One rule's own sound stays in Cosmetic and Custom rules
  * (recipe.styles / rules), which win over all of this.
  */
-import { playAlert } from "../../filter/sound";
-import { ALERT_SOUNDS, isOriginalLook, soundFor, soundPackById, SOUND_PACKS, type Group, type LookOptions, type Rank } from "../../filter/template";
+import { playSound } from "../../filter/sound";
+import { libraryById, libraryFile, SLOT_NAMES, SOUND_LIBRARY, SOUND_SLOTS, type SoundSlot } from "../../filter/sound-library";
+import type { Sound } from "../../filter/style";
+import { ALERT_SOUNDS, defaultLibrary, isOriginalLook, libraryOf, soundFor, soundPackById, SOUND_PACKS, templateById, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
 import { icon } from "../icons";
 import { change, S } from "../state";
@@ -26,9 +28,11 @@ const GROUP_ROWS: [Group & AlertKey, string][] = [
 ];
 
 /** Play a short run of alerts, one after another. */
-function playRun(list: ({ id: string; vol: number } | null)[]): void {
-  list.filter(Boolean).forEach((s, i) => setTimeout(() => playAlert(s!.id, s!.vol), i * 650));
+function playRun(list: (Sound | null)[], gap = 650): void {
+  list.filter(Boolean).forEach((s, i) => setTimeout(() => playSound(s), i * gap));
 }
+/** One of our library sounds, as a sound to play. */
+const libSound = (pack: string, slot: SoundSlot, vol = 260): Sound => ({ id: "file", vol, file: libraryFile(pack, slot) });
 
 function playBtn(label: string, run: () => void, disabled = false): HTMLElement {
   return h("button", { type: "button", class: "icon-btn snd-play", title: label, "aria-label": label, disabled, onclick: (e: MouseEvent) => { e.stopPropagation(); run(); } }, icon("play", 16));
@@ -41,12 +45,14 @@ function setAlert(key: AlertKey, value: string): void {
   setLook({ alerts });
 }
 
-/** A sound picker: the pack's choice (empty), a game alert, or none. */
+/** A sound picker: the pack's choice (empty), a game alert, any sound of our library, or none. */
 function alertSelect(key: AlertKey, label: string, current: string | undefined): HTMLElement {
   return h("select", { "aria-label": `Sound for ${label}`, onchange: (e: Event) => setAlert(key, (e.target as HTMLSelectElement).value) },
     h("option", { value: "", text: "From the pack", selected: !current }),
     h("option", { value: "none", text: "No sound", selected: current === "none" }),
-    ...ALERT_SOUNDS.map((a) => h("option", { value: a.id, text: a.name, selected: current === a.id })));
+    h("optgroup", { attrs: { label: "The game's alerts" } }, ...ALERT_SOUNDS.map((a) => h("option", { value: a.id, text: a.name, selected: current === a.id }))),
+    ...SOUND_LIBRARY.map((p) => h("optgroup", { attrs: { label: `${p.name} (poe2filters.com sounds)` } },
+      ...SOUND_SLOTS.map((sl) => { const v = `lib:${p.id}:${sl}`; return h("option", { value: v, text: `${p.name}: ${SLOT_NAMES[sl]}`, selected: current === v }); }))));
 }
 
 export function renderSounds(root: HTMLElement): void {
@@ -56,6 +62,9 @@ export function renderSounds(root: HTMLElement): void {
   const alerts = look.alerts ?? {};
   const level = look.sounds ?? "normal";
   const pack = soundPackById(look.pack);
+  const tpl = templateById(look.id)!;
+  const lib = ours ? libraryOf(tpl, look) : null;
+  const fromSpot = look.positional !== false;
 
   const setOff = (v: boolean) => change((r) => {
     const g = { ...(r.global ?? {}) };
@@ -73,9 +82,26 @@ export function renderSounds(root: HTMLElement): void {
 
   const previewOf = (opts: LookOptions) => () => playRun([soundFor(opts, "currency", "S"), soundFor(opts, "currency", "A"), soundFor(opts, "currency", "B")]);
 
+  const libCard = (id: string, name: string, text: string, mood: string, on: boolean, value: string | undefined) =>
+    h("div", { class: `snd-pack snd-lib${on ? " on" : ""}`, role: "radio", "aria-checked": String(on), tabindex: "0",
+      onclick: () => setLook({ library: value }), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setLook({ library: value }); } } },
+      h("div", { class: "snd-pack-top" }, h("b", { text: name }),
+        id ? playBtn(`Hear ${name}`, () => playRun([libSound(id, "jackpot"), libSound(id, "currency"), libSound(id, "unique"), libSound(id, "good")], 1500)) : null),
+      mood ? h("small", { class: "snd-mood", text: mood }) : null,
+      h("span", { text }),
+      id ? h("a", { class: "snd-get", href: `/sounds/p2f-${id}-sounds.zip`, attrs: { download: "" }, text: "Download the files", onclick: (e: MouseEvent) => e.stopPropagation() }) : null);
+  const libNow = lib ? libraryById(lib) : undefined;
+
   const body = ours
     ? [
-        sectionTitle("Sound pack", "Which of the game's alerts each kind of drop plays. Works with any look."),
+        sectionTitle("Sound library", "Original sounds, made by poe2filters.com. Pick a set for the whole filter and click ▶ to hear the real files."),
+        h("div", { class: "panel snd-how" },
+          h("p", {}, h("b", { text: "How they reach the game: " }), "the game plays a sound file when it sits next to your filter. The desktop app puts the files there for you; from the website, download the set and unzip it into the same folder as the filter (Documents/My Games/Path of Exile 2)."),
+          h("p", { class: "muted", text: "Without the files, and on PlayStation and Xbox, the game's own alerts from the pack below play instead, so nothing ever goes silent." })),
+        h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Sound library" },
+          libCard("", "Game alerts only", "No sound files: every alert is one of the game's 16 built-in sounds.", "", lib === null, "none"),
+          ...SOUND_LIBRARY.map((p) => libCard(p.id, p.name, p.text, p.id === defaultLibrary(tpl) ? `${p.mood} · this look's own` : p.mood, lib === p.id, p.id === defaultLibrary(tpl) ? undefined : p.id))),
+        sectionTitle("Alert pack", "Which of the game's built-in alerts each kind of drop plays, and how loud. These play when the sound files above aren't there. Works with any look."),
         h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Sound pack" },
           packCard("", "The look's own sounds", "Each look comes with its own set of alerts.", previewOf({ ...look, pack: undefined })),
           ...SOUND_PACKS.map((p) => packCard(p.id, p.name, p.text, previewOf({ ...look, pack: p.id })))),
@@ -98,7 +124,7 @@ export function renderSounds(root: HTMLElement): void {
         h("p", {}, h("a", { href: "#themes", text: "Choose a look in Themes" }), ". You can still turn every sound off above, or change single tiers in ", h("a", { href: "#cosmetic", text: "Cosmetic" }), "."))];
 
   clear(root, h("div", { class: "sounds" },
-    sectionTitle("Sounds", "What you hear when something good drops. Click ▶ to listen. These are preview chimes: in game, each number plays the game's own alert."),
+    sectionTitle("Sounds", "What you hear when something good drops. Click ▶ to listen. The site's own sounds play as they are in game; the game's 16 alerts play as preview chimes, because they belong to the game."),
     h("div", { class: "panel snd-top" },
       h("div", { class: "snd-switch", role: "radiogroup", "aria-label": "Drop sounds" },
         h("span", { class: "snd-label", text: "Drop sounds" }),
@@ -110,7 +136,13 @@ export function renderSounds(root: HTMLElement): void {
             ...([["quiet", "Quiet", "Only rank S makes a sound"], ["normal", "Normal", "Ranks S and A, some B"], ["loud", "Loud", "S, A and B at full volume"]] as const).map(([v, label, hint]) =>
               h("button", { class: level === v ? "on" : "", title: hint, "aria-pressed": String(level === v), onclick: () => setLook({ sounds: v }) }, h("span", { text: label }))))
         : null,
-      h("p", { class: "muted small", text: off ? "Every drop is silent. Light beams and map icons stay." : pack ? `Pack: ${pack.name}.` : "Using the look's own sounds." })),
+      ours && !off
+        ? h("div", { class: "snd-switch", role: "radiogroup", "aria-label": "Where alerts play from" },
+            h("span", { class: "snd-label", text: "Heard from" }),
+            h("button", { class: fromSpot ? "on" : "", title: "You hear which side of the screen the drop is on", "aria-pressed": String(fromSpot), onclick: () => setLook({ positional: undefined }) }, h("span", { text: "Where it dropped" })),
+            h("button", { class: fromSpot ? "" : "on", title: "Every alert at the same spot and volume", "aria-pressed": String(!fromSpot), onclick: () => setLook({ positional: false }) }, h("span", { text: "Your character" })))
+        : null,
+      h("p", { class: "muted small", text: off ? "Every drop is silent. Light beams and map icons stay." : [libNow ? `Sounds: ${libNow.name}.` : ours ? "Sounds: the game's alerts only." : "", pack ? `Alert pack: ${pack.name}.` : ours ? "Alert pack: the look's own." : "", ours ? "The game's own drop clink is off whenever an alert plays." : ""].filter(Boolean).join(" ") })),
     ...(off ? [] : body),
     h("p", { class: "muted snd-foot" }, "One rule's own sound and volume: ", h("a", { href: "#cosmetic", text: "Cosmetic" }), " (by tier) or ", h("a", { href: "#custom", text: "Custom Rules" }), ". Those win over everything here.")));
 }

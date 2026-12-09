@@ -109,7 +109,7 @@ export default function DesignSystem() {
       <header className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-brand-secondary">PoE2 Filters</p>
         <h1 className="font-display text-display-md text-primary">Design system</h1>
-        <p className="max-w-2xl text-md text-tertiary">Tokens, Untitled UI components (free, MIT) and our PoE2 components, in every state. Not linked from the site.</p>
+        <p className="max-w-2xl text-md text-tertiary">Tokens, Untitled UI components (free, MIT) and the PoE2 components, in every state. Not linked from the site.</p>
       </header>
 
       <Section id="tokens" title="Colors" note="Warm near-black layers, muted bronze accent, parchment text. Game colors only where they carry meaning.">
@@ -184,7 +184,7 @@ export default function DesignSystem() {
           <BadgeWithDot color="error">Failed</BadgeWithDot>
         </Row>
         <Row label="Tooltip">
-          <Tooltip title="Moves the item to another tier" description="Your moves stay when NeverSink updates."><TooltipTrigger><Button color="secondary" size="sm">Hover me</Button></TooltipTrigger></Tooltip>
+          <Tooltip title="Moves the item to another tier" description="Your moves stay when the filter updates."><TooltipTrigger><Button color="secondary" size="sm">Hover me</Button></TooltipTrigger></Tooltip>
         </Row>
         <Tabs>
           <TabList type="button-border" items={[{ id: "a", label: "Presets" }, { id: "b", label: "Tier lists" }, { id: "c", label: "Cosmetic" }]}>{(t) => <Tab {...t} />}</TabList>

@@ -487,6 +487,12 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 .ed .medal-name { font: 13px var(--display); color: var(--text-3); letter-spacing: .03em; }
 .ed .medal-name.on { color: #e8c27a; }
 @media (max-width: 760px) { .ed .cls-feature { flex-direction: column; padding: 20px; } .ed .cls-name { font-size: 44px; } .ed .cls-feature-art { width: 150px; height: 150px; } }
+/* "Coming soon" tag (1.0 classes before launch, CLASSES_SOON in shared/lists.ts) and their grayed-out medallions. */
+.ed .p2-soon { display: inline-block; font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; line-height: 1.4;
+  color: var(--p2-kicker); border: var(--p2-border) solid currentColor; border-radius: var(--p2-radius-pill); padding: 0 8px; margin-left: 6px; white-space: nowrap; }
+.ed .medal.is-soon { cursor: not-allowed; opacity: .45; filter: grayscale(.6); }
+.ed .medal.is-soon:hover { transform: none; }
+.ed .p2-dropdown-option.is-disabled { cursor: not-allowed; opacity: .55; }
 .ed .ob-medals { justify-content: flex-start; gap: 10px 12px; }
 .ed .modal .medal-name { font-size: 11px; }
 
@@ -1095,6 +1101,11 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .snd-pack-top { display: flex; align-items: center; justify-content: space-between; gap: var(--p2-space-2); }
 .ed .snd-pack b { color: var(--p2-text); font-size: var(--p2-fs-ui); }
 .ed .snd-pack > span { color: var(--p2-text-3); font-size: var(--p2-fs-hint); line-height: var(--p2-lh-ui); }
+.ed .snd-mood { color: var(--p2-brand); font-size: var(--p2-fs-hint); letter-spacing: .04em; }
+.ed .snd-get { color: var(--p2-text-2); font-size: var(--p2-fs-hint); text-decoration: underline; margin-top: auto; }
+.ed .snd-get:hover { color: var(--p2-brand); }
+.ed .snd-how p { margin: 0 0 var(--p2-space-2); font-size: var(--p2-fs-ui); line-height: var(--p2-lh-ui); }
+.ed .snd-how p:last-child { margin-bottom: 0; }
 .ed .snd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: var(--p2-space-2) var(--p2-space-6); }
 .ed .snd-grid h3 { grid-column: 1 / -1; margin: var(--p2-space-4) 0 0; font-size: var(--p2-fs-h4); }
 .ed .snd-row { display: grid; grid-template-columns: 1fr minmax(10rem, 12rem) var(--p2-control-h-sm); align-items: center; gap: var(--p2-space-2);
@@ -1357,3 +1368,18 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .panel:hover { border-color: var(--p2-panel-border); }
 .ed .cls-feature .feature-controls, .ed .cls-feature .look-opts { border-color: var(--p2-panel-border); }
 .ed .panel > .row:last-child, .ed .panel > .actions:last-child { justify-content: center; }
+
+/* Filter details: name, version, your name, description (save step, Export and import, dialog). */
+.ed .details-form, .modal .details-form { text-align: start; }
+.ed .details-form .field, .modal .details-form .field { margin: 0; }
+.ed .details-form .field small, .modal .details-form .field small { font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.ed .details-grid, .modal .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--p2-space-4); }
+.ed .details-form .wide-input, .modal .details-form .wide-input { max-width: none; width: 100%; }
+.ed .details-form.compact { display: flex; flex-direction: column; gap: var(--p2-space-3); }
+.ed .details-more summary { cursor: pointer; color: var(--p2-brand-text); font-size: var(--p2-fs-ui); }
+.ed .details-more .details-grid { margin-top: var(--p2-space-3); }
+.ed .name-panel h3, .ed .save-panel h3 { margin: 0 0 var(--p2-space-3); }
+.ed .save-panel { margin-top: var(--p2-space-4); }
+.ed .io-details { margin-top: var(--p2-space-4); }
+.ed .io-details p { margin: 0 0 var(--p2-space-2); }
+.ed .fcard-name .link { font-size: var(--p2-fs-hint); }

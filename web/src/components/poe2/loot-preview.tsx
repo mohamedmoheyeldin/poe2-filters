@@ -9,6 +9,8 @@
  * Grounds are our own canvas art (no game screenshots) or images the site owner placed in
  * /img/grounds.
  */
+import { t } from "@/i18n";
+import { UI } from "@/i18n/ui";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Style } from "@filter/style";
 import { EFFECT_CSS, labelPx } from "@filter/look";
@@ -303,22 +305,19 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     hidden: (saved.hidden as boolean | undefined) ?? showHidden,
     minimap: (saved.minimap as boolean | undefined) ?? true,
     sound: (saved.sound as boolean | undefined) ?? false,
-    // Off by default: the game draws no glow, and the preview should look like the game.
-    glow: (saved.glowPreview as boolean | undefined) ?? false,
   });
   const [mode, setMode] = useState<PreviewLayout>(saved.layout === "stacked" ? "stacked" : "pile");
-  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
   const [sizes, setSizes] = useState<Sizes>({});
   const labelEls = useRef(new Map<string, HTMLDivElement>());
   const setO = (p: Partial<typeof opt>) => {
     const next = { ...opt, ...p };
     setOpt(next);
-    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, glowPreview: next.glow, bg: bgLocal, layout: mode })); } catch { /* private mode */ }
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...next, bg: bgLocal, layout: mode })); } catch { /* private mode */ }
   };
   const switchLayout = () => {
     const next = mode === "pile" ? "stacked" : "pile";
     setMode(next);
-    try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, glowPreview: opt.glow, bg: bgLocal, layout: next })); } catch { /* private mode */ }
+    try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: bgLocal, layout: next })); } catch { /* private mode */ }
   };
   useEffect(() => { if (!compact) loadExtraGrounds().then(setExtra); }, [compact]);
   useEffect(() => {
@@ -362,7 +361,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     if (onBackgroundChange) onBackgroundChange(k);
     else {
       setBgLocal(k);
-      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, glowPreview: opt.glow, bg: k, layout: mode })); } catch { /* private mode */ }
+      try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: k, layout: mode })); } catch { /* private mode */ }
     }
   };
   const photo = bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
@@ -398,18 +397,6 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed]);
   const player = playerAt(W, H);
-  // Each label glows in its own border color (text color if it has no border), like the game's lit labels.
-  const glowOf = (p: Placed, a: number) => {
-    const c = p.look.border ?? p.look.text;
-    return c ? `rgba(${c[0]},${c[1]},${c[2]},${a})` : `rgba(230,220,200,${a * 0.7})`;
-  };
-  // Label glow: labels light up the closer the mouse is, like the game's proximity glow.
-  const nearness = (p: Placed) => {
-    if (!mouse || !opt.glow) return 0;
-    const dx = Math.max(0, Math.abs(mouse.x - (p.x + p.w / 2)) - p.w / 2), dy = Math.max(0, Math.abs(mouse.y - (p.y + p.h / 2)) - p.h / 2);
-    return Math.max(0, 1 - Math.hypot(dx, dy) / 180);
-  };
-
   const shade = useMemo(() => patches(hashSeed(bg + W)), [bg, W]);
   const iconItems = placed.filter((p) => p.look.icon && !p.look.hide);
   const lx = W ? (player.x / W) * 100 : 50, ly = H ? (player.y / H) * 100 : 60;
@@ -429,8 +416,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   return (
     <div className="lp2 flex flex-col">
       <div ref={sceneRef} className={cx("lp2-scene relative w-full overflow-x-clip", compact ? "rounded-lg" : "rounded-t-lg")} style={{ height: H }} aria-busy={isLoading}
-        onMouseLeave={() => { setHovered(null); setMouse(null); }}
-        onMouseMove={(e) => { if (!opt.glow) return; const r = e.currentTarget.getBoundingClientRect(); setMouse({ x: e.clientX - r.left, y: e.clientY - r.top }); }}>
+        onMouseLeave={() => setHovered(null)}>
         {/* Ground, light, mist and beams are clipped to the scene; labels and their cards are not. */}
         <div aria-hidden className={cx("absolute inset-0 overflow-hidden", compact ? "rounded-lg" : "rounded-t-lg")} style={{ backgroundColor: theme.base }}>
           <div className="lp2-ground" style={{
@@ -444,10 +430,12 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <span key={`s-${p.it.key}`} className="lp2-drop" style={{ left: p.dropX, top: p.dropY }} />
           ))}
           {placed.filter((p) => p.look.effect && !p.look.hide).map((p) => {
-            // Beams off: only the label under the mouse shows its beam. Short beams fade unless beams are on.
-            if (!opt.beams && hovered !== p.it.key) return null;
-            const temp = !!p.look.effect!.temp && !opt.beams;
-            const on = hovered ? hovered === p.it.key : true;
+            // As in the game: a standing beam stays, a short ("Temp") beam flares as the item lands and
+            // then goes. Pointing at a label shows its beam again. Beams off: only the pointed-at one.
+            const mine = hovered === p.it.key;
+            if (!opt.beams && !mine) return null;
+            const temp = !!p.look.effect!.temp && !mine;
+            const on = hovered ? mine : true;
             return <Beam key={`b-${p.it.key}-${temp}`} p={p} on={on} temp={temp} />;
           })}
           {fog && (
@@ -461,7 +449,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         </div>
         <div aria-hidden className={cx("lp2-frame pointer-events-none absolute inset-0 z-10", compact ? "rounded-lg" : "rounded-t-lg")} />
 
-        {isLoading && <p className="absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 text-center text-sm text-secondary">Loading the preview…</p>}
+        {isLoading && <p className="absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 text-center text-sm text-secondary">{t(UI.preview.loading)}</p>}
         {!isLoading && W > 0 && placed.length === 0 && (
           <p className="absolute top-1/2 left-1/2 z-20 w-fit -translate-x-1/2 -translate-y-1/2 rounded-md bg-primary/80 px-3 py-2 text-sm text-secondary">{emptyText}</p>
         )}
@@ -470,11 +458,11 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
           <div
             key={p.it.key}
             ref={(el) => { if (el) labelEls.current.set(p.it.key, el); else labelEls.current.delete(p.it.key); }}
-            className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30", opt.glow && "lp2-glow", nearness(p) > 0 && "lp2-near")}
-            style={{ left: p.x, top: p.y, zIndex: hovered === p.it.key ? 40 : undefined, ["--near" as string]: nearness(p).toFixed(2), ["--glow" as string]: glowOf(p, .95), ["--glow-soft" as string]: glowOf(p, .55) } as CSSProperties}
+            className={cx("lp2-label absolute z-10 flex w-max", hovered && hovered !== p.it.key && "lp2-dim", hovered === p.it.key && "z-30")}
+            style={{ left: p.x, top: p.y, zIndex: hovered === p.it.key ? 40 : undefined }}
             onMouseEnter={() => {
               setHovered(p.it.key);
-              if (opt.sound && p.look.sound && !p.look.hide) void import("@filter/sound").then((m) => m.playAlert(p.look.sound!.id, p.look.sound!.vol));
+              if (opt.sound && p.look.sound && !p.look.hide) void import("@filter/sound").then((m) => m.playSound(p.look.sound!));
             }}
             onMouseLeave={() => setHovered((h) => (h === p.it.key ? null : h))}
             onFocus={() => setHovered(p.it.key)}
@@ -490,7 +478,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             <ItemLabel
               text={p.it.text}
               look={p.look}
-              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? "Click to hear its sound" : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
+              info={{ ...(p.it.info ?? {}), hint: [p.look.sound && !p.look.hide ? t(UI.preview.clickSound) : "", onRule ? "Ctrl+click to see the rule" : ""].filter(Boolean).join(" · ") || undefined }}
               scale={scale}
               showHidden
               playSound
@@ -517,8 +505,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         )}
         {!compact && !narrow && (
           <div className="lp2-toolbar absolute top-3 left-3 z-20 flex items-center">
-            <button type="button" onClick={switchLayout} title={mode === "pile" ? "Switch to rows" : "Switch to a pile, like in game"}
-              aria-label={mode === "pile" ? "Switch to rows" : "Switch to a pile, like in game"}
+            <button type="button" onClick={switchLayout} title={mode === "pile" ? t(UI.preview.toRows) : t(UI.preview.toPile)}
+              aria-label={mode === "pile" ? t(UI.preview.toRows) : t(UI.preview.toPile)}
               className="lp2-tool grid size-8 place-items-center outline-focus-ring focus-visible:outline-2">
               <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                 {mode === "pile"
@@ -527,7 +515,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
               </svg>
             </button>
             <span className={cx("lp2-alt px-2.5 text-xs font-semibold", revealHidden && "lp2-alt-on")}>
-              {revealHidden ? "Showing hidden items" : <>Hold <kbd>Alt</kbd> for hidden</>}
+              {revealHidden ? t(UI.preview.showingHidden) : t(UI.preview.holdAlt)}
             </span>
           </div>
         )}
@@ -554,11 +542,10 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
             </div>
           )}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Preview options">
-            {chip("Beams", opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, "Light beams on every drop. Off: only the label under the mouse shows its beam")}
-            {chip("Hidden items", opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, "Show the items the filter hides")}
-            {chip("Minimap", opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, "Show map icons on a minimap")}
-            {chip("Sound on hover", opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, "Play a label's alert sound when you point at it")}
-            {chip("Glow (preview only)", opt.glow, (v) => setO({ glow: v }), <><circle cx="10" cy="10" r="3" /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4" /></>, "A preview-only effect to help you spot labels here: the game itself draws no glow. In game, labels show only their text, border and background colors, size, beam, map icon and sound.")}
+            {chip(t(UI.preview.beams), opt.beams, (v) => setO({ beams: v }), <><path d="M10 2v11" /><path d="M7 4v8M13 4v8" opacity=".5" /><ellipse cx="10" cy="15.5" rx="5" ry="1.8" /></>, t(UI.preview.beamsText))}
+            {chip(t(UI.preview.hidden), opt.hidden, (v) => setO({ hidden: v }), <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.2" /></>, t(UI.preview.hiddenText))}
+            {chip(t(UI.preview.minimap), opt.minimap, (v) => setO({ minimap: v }), <><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M10 6l2 4h-4z" /></>, t(UI.preview.minimapText))}
+            {chip(t(UI.preview.sound), opt.sound, (v) => setO({ sound: v }), <><path d="M3 8h3l4-3v10l-4-3H3z" /><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" /></>, t(UI.preview.soundText))}
           </div>
         </div>
       )}

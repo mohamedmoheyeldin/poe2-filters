@@ -44,32 +44,54 @@ emails you once a day about that too, so silence always means "fine".
 The emails come from `alerts@poe2filters.com` through Email Routing. Sending to a verified
 destination address is free on the free plan.
 
-## One-time setup (Eldin, Cloudflare dashboard, about 5 minutes)
+## One-time setup (Eldin, about 5 minutes)
 
-Alerts stay off until these three secrets exist. Nothing else in the code needs changing.
+Both the alert email and the GitHub report stay off until the secrets below exist. Nothing in the
+code needs changing.
 
 1. **Check the email address is verified.** Compute > Email Service > Email Routing > Destination
    addresses. The inbox `contact@poe2filters.com` forwards to should say **Verified**. That's the
    address the alerts go to.
-2. **Make a read-only analytics token.** Manage Account > Account API Tokens > Create Token >
-   Custom token. Name: `poe2filters usage alerts`. Permissions: **Account > Account Analytics > Read**
-   (nothing else). Create it and copy the token.
-3. **Add three secrets to the Worker.** Workers & Pages > `poe2-filter-updater-cloud` > Settings >
-   Variables and Secrets > Add, type **Secret** for each:
-   - `CF_ACCOUNT_ID`: the 32-character ID from your dashboard address bar
-     (`dash.cloudflare.com/<this part>/...`) or Account home > Account details.
-   - `CF_ANALYTICS_TOKEN`: the token from step 2.
-   - `ALERT_EMAIL_TO`: the verified address from step 1.
+2. **Make one read-only token.** Manage Account > Account API Tokens > Create Token > Custom token.
+   Name: `poe2filters usage read-only`. Permissions: **Account > Account Analytics > Read**
+   (nothing else). Create it and select **Copy**. It is separate from the deploy token on purpose:
+   the Worker keeps a copy, and a token stored in the live site should only be able to read.
+3. **Store it, and the two other values.** PowerShell, inside `cloud/`, with the token still copied:
 
-   Select **Deploy** after adding them.
+   ```powershell
+   Get-Clipboard | gh secret set CF_ANALYTICS_TOKEN --repo mohamedmoheyeldin/poe2-filters
+   Get-Clipboard | npx wrangler secret put CF_ANALYTICS_TOKEN
+   npx wrangler secret put CF_ACCOUNT_ID    # the 32-character account ID (same as the GitHub secret)
+   npx wrangler secret put ALERT_EMAIL_TO   # the verified address from step 1
+   ```
 
-Or from `cloud/` on your PC: `npx wrangler secret put CF_ACCOUNT_ID`, then the same for
-`CF_ANALYTICS_TOKEN` and `ALERT_EMAIL_TO`.
+   Or by hand: GitHub > Settings > Secrets and variables > Actions > New repository secret
+   (`CF_ANALYTICS_TOKEN`), and Workers & Pages > `poe2-filter-updater-cloud` > Settings > Variables
+   and Secrets > Add, type **Secret** (`CF_ACCOUNT_ID`, `CF_ANALYTICS_TOKEN`, `ALERT_EMAIL_TO`), then
+   **Deploy**. The GitHub report reuses the existing `CLOUDFLARE_ACCOUNT_ID` repository secret.
 
 The alerts run on the live site once this code is on `main`. Within an hour of both (code live and
 secrets set), the "usage alerts are on" email arrives. If it doesn't, Workers & Pages >
 `poe2-filter-updater-cloud` > Observability, search for `usage_`: `usage_checked` shows the numbers
 it read, `usage_email_failed` shows why an email didn't go out.
+
+## The GitHub report (`.github/workflows/cloudflare-usage.yml`)
+
+Every 6 hours GitHub reads the same numbers with the same token and writes a report on the run's
+page (Actions > Cloudflare usage > a run > **Summary**):
+
+- every free-plan limit above, used and share, with the same "on pace / 80% / reached" levels;
+- visitors from Web Analytics: visits and page views per day for a week, and for the last 24 hours
+  the top pages, where visitors came from, and countries;
+- each Worker's requests, errors, error rate and CPU time (p50 and p99), and runs that didn't succeed.
+
+The run **fails, and GitHub emails you**, when a limit is at 80% or more, or when one of the usage
+queries the hourly alert email depends on stops working (expired token, Cloudflare API change), so
+the alerts can never go quiet without you hearing about it. "On pace" and a Worker error rate over
+2% show as yellow warnings without failing. It also runs once whenever the report's code changes on
+`dev` or `main`, and any time from Actions > Cloudflare usage > **Run workflow**.
+
+Run it on your PC: `$env:CF_ANALYTICS_TOKEN = Get-Clipboard; $env:CF_ACCOUNT_ID = "<id>"; node scripts/usage-report.mjs` inside `cloud/`.
 
 ## If you get an alert
 

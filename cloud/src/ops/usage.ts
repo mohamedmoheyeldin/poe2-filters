@@ -161,6 +161,15 @@ export function windowAt(ms: number): Window {
   };
 }
 
+/**
+ * GraphQL refuses ranges wider than 30 days, and a 31-day month is wider on its last day. Losing at
+ * most that day's first hours of R2 operations is harmless for an alert.
+ */
+export function monthQueryStart(w: Window): string {
+  const max = Date.parse(w.now) - 30 * 86_400_000 + 60_000;
+  return new Date(Math.max(Date.parse(w.monthStart), max)).toISOString();
+}
+
 /** The GraphQL queries, one per product so a change in one dataset can't hide the others. */
 export function queries(account: string, w: Window): Record<string, string> {
   const acct = `viewer { accounts(filter: { accountTag: "${account}" }) {`;
@@ -174,7 +183,7 @@ export function queries(account: string, w: Window): Record<string, string> {
       d1StorageAdaptiveGroups(limit: 1000, filter: { date: "${w.day}" }) { max { databaseSizeBytes } dimensions { databaseId } }
     } } }`,
     r2: `{ ${acct}
-      r2OperationsAdaptiveGroups(limit: 1000, filter: { datetime_geq: "${w.monthStart}", datetime_leq: "${w.now}" }) { sum { requests } dimensions { actionType } }
+      r2OperationsAdaptiveGroups(limit: 1000, filter: { datetime_geq: "${monthQueryStart(w)}", datetime_leq: "${w.now}" }) { sum { requests } dimensions { actionType } }
       r2StorageAdaptiveGroups(limit: 1000, filter: { ${today} }) { max { payloadSize metadataSize } dimensions { bucketName } }
     } } }`,
     queues: `{ ${acct}
@@ -318,10 +327,14 @@ async function sendEmail(env: Env, subject: string, text: string): Promise<boole
   }
 }
 
+/** A pasted token with the test command or a second line in it can't go in a header: say so plainly. */
+export const BAD_TOKEN = "the token has spaces or line breaks in it, so more than the token itself was copied (store just the one-line token)";
+
 async function ask(env: Env, deps: Deps, query: string): Promise<Account> {
+  if (/\s/.test(env.CF_ANALYTICS_TOKEN?.trim() ?? "")) throw new Error(BAD_TOKEN);
   const res = await deps.fetch(GRAPHQL, {
     method: "POST",
-    headers: { authorization: `Bearer ${env.CF_ANALYTICS_TOKEN}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${env.CF_ANALYTICS_TOKEN?.trim()}`, "content-type": "application/json" },
     body: JSON.stringify({ query }),
   });
   const body = (await res.json().catch(() => null)) as {

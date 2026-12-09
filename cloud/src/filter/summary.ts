@@ -38,7 +38,7 @@ export function tierName(t: string): string {
 }
 
 const WHAT: Record<keyof Style, string> = {
-  text: "text color", border: "border color", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", dropSound: "game drop sound", hide: "visibility",
+  text: "text color", border: "border color", bg: "background", size: "text size", sound: "sound", effect: "light beam", icon: "minimap icon", dropSound: "game drop sound", dropSoundIfAlert: "game drop sound with an alert", hide: "visibility",
 };
 
 function styleWords(s: Style): string {
@@ -93,8 +93,8 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     });
     if (parts.length) out.unshift({ area: "Price rules", change: parts.join("; ") });
   }
-  if (prices && isOriginalLook(r.look) && (r.economy === "live" || r.economy === "hardcore")) {
-    out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices (${pricesLabel(prices)}), refreshed daily` });
+  if (prices && Object.keys(prices.items).length && isOriginalLook(r.look) && r.economy !== "neversink") {
+    out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices (${pricesLabel({ ...prices, source: undefined })}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {
     const t = templateById(r.look?.id)!;

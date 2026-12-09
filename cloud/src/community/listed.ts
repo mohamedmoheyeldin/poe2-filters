@@ -6,17 +6,23 @@
  *     purpose, built on NeverSink's filter and re-applied to every release like any editor filter.
  * syncListed is idempotent and cheap when nothing changed: run after each release and from the cron.
  */
+import { OWN_BASE_VERSION } from "../filter/own/rules";
 import { getMeta, setMeta } from "../db/meta";
-import { applyClassRule, applyEndgameRules } from "../filter/presets";
+import { applyClassRule } from "../filter/presets";
+import { SOUND_LIBRARY } from "../filter/sound-library";
 import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
 import { latestCatalog } from "../github/release";
-import { CLASSES, CLASS_NAMES, CLASS_WEAPONS, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
-import { TEMPLATES, type LookOptions } from "../filter/template";
+import { CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { GENERATED_LOOKS, TEMPLATES, type LookOptions } from "../filter/template";
 import { makeSlug, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
+import { classRules } from "../filter/mains";
+
+/** "a Titan" / "an Amazon". */
+const an = (w: string): string => `${/^[aeiou]/i.test(w) ? "an" : "a"} ${w}`;
 
 export const NEVERSINK_OWNER = "src_neversink";
 export const SITE_OWNER = "src_poe2filters";
@@ -76,6 +82,9 @@ const ASC_LOOK: Record<string, string> = {
   Knight: "frost", "Master-at-Arms": "ember", Assassin: "ashen", Infiltrator: "arcane",
 };
 
+const defenseWords = (c: string) => (CLASS_DEFENSES[c] ?? []).map((d) => DEFENSE_NAMES[d]).join(" and ");
+const buildRules = classRules;
+
 /** What each strictness level is for. */
 const LEVEL_PURPOSE: string[][] = [["leveling"], ["leveling", "mapping"], ["leveling", "mapping"], ["mapping", "endgame"], ["endgame", "farming"], ["endgame", "bossing"], ["endgame", "farming"]];
 const LEVEL_WORDS = [
@@ -97,7 +106,8 @@ const FIRST_LOOKS = ["arcane", "frost", "verdant", "clear", "ashen", "bloodmoon"
  */
 export function featuredIds(): string[] {
   return [
-    "flt_p2femberstrict", "flt_p2femberregular", "flt_p2fembersemistrict", "flt_p2femberverystrict",
+    "flt_p2femberstrict", "flt_p2femberregular", "flt_p2fstarfallstrict", "flt_p2fheraldstrict", "flt_p2ftidestrict", "flt_p2fresonancestrict",
+    "flt_p2fembersemistrict", "flt_p2femberverystrict",
     neverSinkId("3-STRICT|NORMAL"), "flt_p2fclearstrict", "flt_p2flargelabels",
     ...CLASS_NAMES.map((c) => `flt_p2f${idPart(c)}campaign`),
   ];
@@ -108,15 +118,17 @@ export function starters(): Starter[] {
 
   // 1. Every look at every common strictness.
   for (const t of TEMPLATES) {
+    // The generated looks are main filters on /filters (built from the player's choices there), with no rows of their own.
+    if (GENERATED_LOOKS.has(t.id)) continue;
     // The signature look at every strictness, the first looks at the five common ones, newer
     // looks at the three most players use (campaign, maps, late maps), app-style themes at Strict.
-    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" || t.family === "games" ? [3] : [1, 3, 4];
+    const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : t.family === "exclusive" || FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" || t.family === "games" ? [3] : [1, 3, 4];
     for (const level of levels) {
       out.push({
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
         fields: {
           name: `${t.name} ${levelName(level)}`,
-          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. Item tiers from NeverSink's filter at that strictness, kept up to date automatically.`,
+          description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. poe2filters.com's own item tiers, kept up to date automatically, with currency following live trade prices daily.`,
           purpose: LEVEL_PURPOSE[level], classes: ["Any"], strictness: STRICTNESS[level], buildTags: lookTags(t.id),
         },
         recipe: recipeWith(level, { id: t.id }),
@@ -141,14 +153,14 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}maps`,
       fields: {
         name: `${c} Mapping`,
-        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
         purpose: ["mapping", "endgame"], classes: [c], strictness: "strict", buildTags: lookTags(look),
       },
-      recipe: recipeWith(3, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
+      recipe: recipeWith(3, { id: look }, (r) => { buildRules(r, c); }),
     });
   }
 
-  // 3. Every ascendancy: an endgame filter.
+  // 3. Every ascendancy: an endgame filter (its class's rules).
   for (const c of CLASS_NAMES) {
     const weapons = CLASS_WEAPONS[c] ?? [];
     for (const a of CLASSES[c]) {
@@ -157,10 +169,10 @@ export function starters(): Starter[] {
         id: `flt_p2f${idPart(a)}endgame`,
         fields: {
           name: `${a} Endgame`,
-          description: `For a ${a} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+          description: `For ${an(a)} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
           purpose: ["endgame", "farming"], classes: [c], ascendancies: [a], strictness: "very-strict", buildTags: lookTags(look),
         },
-        recipe: recipeWith(4, { id: look }, (r) => { applyEndgameRules(r, weapons, true); r.prefs = { endgame: weapons.join(","), endgameHide: true }; }),
+        recipe: recipeWith(4, { id: look }, (r) => { buildRules(r, c); }),
       });
     }
   }
@@ -286,10 +298,58 @@ export function starters(): Starter[] {
       recipe: recipeWith(3, { id: "ember" }, (r) => { r.global = { sizeMin: 34 }; }),
     },
   );
-  // NeverSink is named on every filter that uses his item tiers.
-  for (const s of out) {
-    if (!/NeverSink/.test(s.fields.description)) s.fields.description += " Item tiers by NeverSink.";
+  // 5. A filter for each of our own sound packs, in the look it suits.
+  const PACK_LOOK: Record<string, string> = { forge: "ember", glacier: "frost", starfall: "starfall", herald: "herald", tide: "tide", resonance: "resonance", crystal: "arcane", coin: "neon", drums: "bloodmoon", hush: "ashen" };
+  for (const p of SOUND_LIBRARY) {
+    const look = PACK_LOOK[p.id] ?? "ember";
+    out.push({
+      id: `flt_p2fsound${p.id}`,
+      fields: {
+        name: `${p.name} Sounds`,
+        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Strict strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
+        purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags(look), "own sounds"],
+      },
+      recipe: recipeWith(3, { id: look, library: p.id }),
+    });
   }
+  // 6. Ways of hearing drops, built on the alert packs.
+  out.push(
+    {
+      id: "flt_p2fcurrencyhunter",
+      fields: { name: "Currency Hunter", description: "For currency farming: the Herald's Code look at Very Strict strictness with the Currency Hunter alerts. Currency rings out loud; everything else stays soft.", purpose: ["farming", "endgame"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("herald"), "currency"] },
+      recipe: recipeWith(4, { id: "herald", pack: "currency" }),
+    },
+    {
+      id: "flt_p2funiquehunter",
+      fields: { name: "Unique Hunter", description: "For chasing uniques: the Starfall look at Strict strictness with the Unique Hunter alerts. Uniques get their own loud alert; everything else stays soft.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("starfall"), "uniques"] },
+      recipe: recipeWith(3, { id: "starfall", pack: "uniques" }),
+    },
+    {
+      id: "flt_p2fwaystonerunner",
+      fields: { name: "Waystone Runner", description: "For keeping your maps going: the Rising Tide look at Strict strictness with the Waystone Runner alerts. Waystones and fragments get loud alerts of their own, and high-tier waystones grow a rank.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("tide"), "waystones"] },
+      recipe: recipeWith(3, { id: "tide", pack: "mapper" }),
+    },
+    {
+      id: "flt_p2fbossroom",
+      fields: { name: "Boss Room", description: "For pinnacle bosses: the Herald's Code look at Uber Strict strictness with the Boss Room alerts. Only the top two ranks make a sound, both at full volume.", purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict", buildTags: [...lookTags("herald"), "loud"] },
+      recipe: recipeWith(5, { id: "herald", pack: "bossroom" }),
+    },
+    {
+      id: "flt_p2ffirstcharacter",
+      fields: { name: "My First Character", description: "For your very first playthrough: the Rising Tide look at Soft strictness with the Campaign Guide alerts. Almost everything shows, valuable drops grow a rank in the campaign, and soft alerts teach you what matters.", purpose: ["leveling"], classes: ["Any"], strictness: STRICTNESS[0], buildTags: [...lookTags("tide"), "new players"] },
+      recipe: recipeWith(0, { id: "tide", pack: "campaign" }),
+    },
+    {
+      id: "flt_p2fnightowl",
+      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Strict strictness with the soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
+      recipe: recipeWith(3, { id: "resonance", pack: "soft", library: "hush" }),
+    },
+    {
+      id: "flt_p2fgamealerts",
+      fields: { name: "Classic Alerts", description: "For players who want only the game's own alert sounds: the Emberforge look at Strict strictness with no sound files, alerts played at your character.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "game alerts"] },
+      recipe: recipeWith(3, { id: "ember", library: "none", positional: false }),
+    },
+  );
   return out;
 }
 
@@ -320,7 +380,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   // The game version is in it too, so the tags switch to 1.0 at launch by themselves.
   const now = nowSec(deps);
   const GAME_VERSION = gameVersionAt(now * 1000);
-  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}`;
+  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}|own-${OWN_BASE_VERSION}`;
   if (!force && listed === done) return 0;
   const sha7 = catalog.sha.slice(0, 7);
   const version = relVersion || sha7;
@@ -373,6 +433,10 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
       s.id, `p2f-${slugPart(f.name)}`, SITE_OWNER, f.name, f.description, list_(f.purpose), list_(f.classes), list_(f.ascendancies ?? []),
       list_(f.buildTags ?? []), f.strictness, GAME_VERSION, recipe, now, now,
     ));
+  }
+  // The site's own rules changed (or were just introduced): every starter is built again.
+  if (!String(listed ?? "").endsWith(`|own-${OWN_BASE_VERSION}`)) {
+    stmts.push(env.DB.prepare("UPDATE filters SET base_version = NULL WHERE source = 'poe2filters' AND status != 'removed'"));
   }
   const ids = list.map((s) => s.id);
   stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'poe2filters' AND status != 'removed' AND id NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)));

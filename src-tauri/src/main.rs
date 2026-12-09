@@ -3,6 +3,7 @@
 
 mod cloud;
 mod filters;
+mod matcher;
 mod paths;
 mod site;
 
@@ -10,6 +11,7 @@ use filters::{Settings, State};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
+use tauri::Manager as _;
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::UpdaterExt;
@@ -27,16 +29,29 @@ const WAKE_EVERY: Duration = Duration::from_secs(15 * 60);
 const RETRY_AFTER: u64 = 10 * 60;
 
 fn main() {
-    // Started at login: a plain loop with no window and no Tauri runtime, so it stays tiny.
-    if std::env::args().any(|a| a == "--background") {
-        run_background();
+    let args: Vec<String> = std::env::args().collect();
+    // Started at login: the tray icon and the filter checker, with no window until it's opened.
+    let background = args.iter().any(|a| a == "--background");
+    // Started by the checker when a new version is out: the Tauri runtime with no window, just
+    // long enough for the signed updater to install it.
+    let self_update = args.iter().any(|a| a == "--self-update");
+
+    // The player chose "quit completely": nothing of the app runs unless they open it.
+    if background && !Settings::load().keep_running {
         return;
     }
-    // Started by the background checker when a new version is out: the Tauri runtime with no
-    // window, just long enough for the signed updater to install it.
-    let self_update = std::env::args().any(|a| a == "--self-update");
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if !self_update {
+        // One copy only. Opening the app again (Start menu, desktop icon) while it sits in the tray
+        // shows the window of the running copy instead of starting a second one.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if !argv.iter().any(|a| a == "--background") {
+                show_window(app);
+            }
+        }));
+    }
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_autostart::Builder::new().args(["--background"]).app_name(LOGIN_ENTRY).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -44,6 +59,8 @@ fn main() {
             load_view,
             refresh,
             apply,
+            set_keep_running,
+            install_plan,
             pick_folder,
             open_folder,
             remove_everything,
@@ -67,15 +84,45 @@ fn main() {
             site_browse,
             site_resolve,
             open_site_filter,
-            open_link
+            open_link,
+            match_view,
+            match_save,
+            match_looks,
+            match_pick_log
         ])
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() != "main" {
+                    return;
+                }
+                let app = window.app_handle().clone();
+                if !close_asked() {
+                    // First close: ask once whether to keep running in the background.
+                    api.prevent_close();
+                    std::thread::spawn(move || ask_keep_running(&app));
+                    return;
+                }
+                if !Settings::load().keep_running {
+                    // Quit completely: ends this process, its tray icon and its checker.
+                    app.exit(0);
+                    return;
+                }
+                // Keep running: the window (and its web view) is closed to free memory, the tray
+                // icon and the checker stay. ExitRequested below keeps the process alive.
+                let _ = ensure_tray(&app);
+                #[cfg(target_os = "macos")]
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            }
+        })
         .setup(move |app| {
             if self_update {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
                     install_update_quietly(&handle);
-                    // Up to date (or the install didn't work): go back to checking filters.
-                    start_background_now();
+                    // Up to date (or the install didn't work): back to the tray, if the player wants it.
+                    if Settings::load().keep_running {
+                        start_background_now();
+                    }
                     handle.exit(0);
                 });
                 return Ok(());
@@ -86,15 +133,209 @@ fn main() {
             if !filters::data_dir().join("settings.json").exists() {
                 let _ = Settings::default().save();
             }
-            // The window is described in tauri.conf.json ("create": false) and made here, so
-            // background mode never opens one.
-            if let Some(cfg) = app.config().app.windows.iter().find(|w| w.label == "main") {
-                tauri::WebviewWindowBuilder::from_config(app.handle(), cfg)?.build()?;
+            if Settings::load().keep_running {
+                // No tray on some Linux desktops (no AppIndicator support): the app still works,
+                // it just can't be reopened from a tray icon.
+                let _ = ensure_tray(app.handle());
             }
+            if background {
+                #[cfg(target_os = "macos")]
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            } else {
+                open_window(app.handle())?;
+            }
+            // The filter checker lives in this process: it stops when the app quits.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || run_checker(handle));
+            // "Match my character": sleeps without reading anything unless the player turned it on.
+            std::thread::spawn(matcher::run);
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running the app");
+        .build(tauri::generate_context!())
+        .expect("error while starting the app");
+
+    app.run(|app, event| match event {
+        // The last window was closed (not Quit): stay in the tray if the player wants that.
+        tauri::RunEvent::ExitRequested { code: None, api, .. } => {
+            if Settings::load().keep_running && close_asked() {
+                api.prevent_exit();
+            }
+        }
+        // macOS: clicking the Dock icon opens the window again.
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Reopen { .. } => show_window(app),
+        _ => {
+            let _ = app;
+        }
+    });
+}
+
+// ---------- window, tray and the close choice ----------
+
+const TRAY_ID: &str = "main";
+const TRAY_TOOLTIP: &str = "PoE2 Filter: running in the background to keep your filters updated";
+
+/// The window is described in tauri.conf.json ("create": false) and made here, so background
+/// mode never opens one.
+fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
+    if let Some(cfg) = app.config().app.windows.iter().find(|w| w.label == "main") {
+        tauri::WebviewWindowBuilder::from_config(app, cfg)?.build()?;
+    }
+    Ok(())
+}
+
+/// Bring the window back: from the tray, the Dock, or opening the app a second time.
+fn show_window(app: &tauri::AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    } else {
+        let _ = open_window(app);
+    }
+}
+
+/// The tray icon (Windows notification area, macOS menu bar, Linux AppIndicator).
+fn ensure_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+    if app.tray_by_id(TRAY_ID).is_some() {
+        return Ok(());
+    }
+    let open = MenuItem::with_id(app, "open", "Open PoE2 Filter", true, None::<&str>)?;
+    let update = MenuItem::with_id(app, "update", "Update filters now", true, None::<&str>)?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open, &update, &sep, &quit])?;
+    let mut tray = TrayIconBuilder::with_id(TRAY_ID)
+        .tooltip(TRAY_TOOLTIP)
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "open" => show_window(app),
+            "update" => {
+                std::thread::spawn(update_now_from_tray);
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show_window(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
+fn remove_tray(app: &tauri::AppHandle) {
+    let _ = app.remove_tray_by_id(TRAY_ID);
+}
+
+fn close_asked() -> bool {
+    filters::data_dir().join("close-asked").exists()
+}
+
+/// The first time the window is closed: explain the background mode and let the player choose.
+fn ask_keep_running(app: &tauri::AppHandle) {
+    let keep = app
+        .dialog()
+        .message(
+            "PoE2 Filter can keep running in the background, with an icon next to the clock (in the menu bar on a Mac), \
+             so your filters stay updated automatically.\n\nYou can change this any time in Settings.",
+        )
+        .title("Keep your filters updated?")
+        .kind(MessageDialogKind::Info)
+        .buttons(MessageDialogButtons::OkCancelCustom("Keep running in the background".into(), "Quit completely".into()))
+        .blocking_show();
+    let _ = std::fs::create_dir_all(filters::data_dir());
+    let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+    let _ = apply_keep_running(app, keep);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.destroy();
+    }
+    if keep {
+        #[cfg(target_os = "macos")]
+        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+        notify(
+            "PoE2 Filter is still running",
+            "It keeps your filters updated in the background. Click the icon next to the clock to open it, or right-click it to quit.",
+        );
+    } else {
+        app.exit(0);
+    }
+}
+
+/// Save the choice and make everything match it: the tray icon and the login entry.
+/// Off stops every background part of the app: no tray, nothing at login, and the checker ends
+/// with this process when the window closes.
+fn apply_keep_running(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
+    let mut settings = Settings::load();
+    settings.keep_running = on;
+    settings.save()?;
+    sync_login_entry(app, &settings)?;
+    if on {
+        ensure_tray(app).map_err(|e| e.to_string())?;
+    } else {
+        remove_tray(app);
+    }
+    Ok(())
+}
+
+/// Start at login only when the player keeps the app running and there's something to do then
+/// (a filter schedule, or cloud sync to watch).
+fn sync_login_entry(app: &tauri::AppHandle, settings: &Settings) -> Result<bool, String> {
+    let auto = settings.keep_running && (settings.schedule.runs_at_login() || cloud::connected());
+    let autostart = app.autolaunch();
+    if auto {
+        autostart.enable().map_err(|e| format!("Could not set up start at login: {e}"))?;
+    } else {
+        autostart.disable().map_err(|e| format!("Could not remove start at login: {e}"))?;
+    }
+    Ok(auto)
+}
+
+/// Settings › "Keep running in the background".
+#[tauri::command]
+async fn set_keep_running(app: tauri::AppHandle, on: bool) -> Result<View, String> {
+    let _ = std::fs::create_dir_all(filters::data_dir());
+    let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+    apply_keep_running(&app, on)?;
+    Ok(view(&app))
+}
+
+/// Only one filter update at a time (the checker, the tray and the window can all start one).
+static UPDATING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn update_locked(settings: &Settings, state: &mut State) -> Result<filters::Report, String> {
+    let _guard = UPDATING.lock().unwrap_or_else(|e| e.into_inner());
+    filters::update(settings, state)
+}
+
+/// Tray › "Update filters now".
+fn update_now_from_tray() {
+    let settings = Settings::load();
+    let mut state = State::load();
+    match update_locked(&settings, &mut state) {
+        Ok(r) if !r.updated.is_empty() => notify_updated(&r, &state),
+        Ok(r) => notify("Filters are up to date", &format!("Nothing new right now ({} files checked).", r.unchanged)),
+        Err(e) => notify("Couldn't update the filters", &e),
+    }
+}
+
+fn notify(summary: &str, body: &str) {
+    let mut n = notify_rust::Notification::new();
+    n.summary(summary).body(body).appname("PoE2 Filter");
+    // Windows shows toasts under the app's Start-menu shortcut, which the installer
+    // registers with the bundle identifier.
+    #[cfg(windows)]
+    n.app_id("io.github.mohamedmoheyeldin.poe2filters");
+    let _ = n.show();
 }
 
 /// Before Beta V1 the login entry was called "PoE2 Filter Updater". Remove that one and, if it
@@ -118,31 +359,35 @@ fn migrate_login_entry(app: &tauri::AppHandle) {
 #[cfg(target_os = "macos")]
 fn migrate_login_entry(_app: &tauri::AppHandle) {}
 
-/// Windowless mode started at login. Updates the local filters when the user's schedule
-/// says so, and, while cloud sync is connected, checks the account's cloud status every few
-/// hours (to warn before the 90-day sign-in ends). Quits when there's nothing left to do.
-/// Uses no webview, so it stays at ~1-2 MB of memory.
-fn run_background() {
-    // Only one checker at a time.
+/// The filter checker. Runs in the app's own process (tray or window), so it stops when the app
+/// quits. Updates the local filters when the player's schedule says so, and, while cloud sync is
+/// connected, checks the account's cloud status every few hours (to warn before the 90-day
+/// sign-in ends). Looks for a new version of the app once a day while the window is closed.
+fn run_checker(app: tauri::AppHandle) {
+    // Only one checker at a time (an older version may still be running one).
     let _ = std::fs::create_dir_all(filters::data_dir());
     let Ok(lock) = std::fs::File::create(filters::data_dir().join("background.lock")) else { return };
     if lock.try_lock().is_err() {
         return;
     }
     let mut login_update_done = false;
+    let mut first = true;
     loop {
-        // "Remove everything" deleted the settings: stop for good.
+        if !first {
+            std::thread::sleep(WAKE_EVERY);
+        }
+        first = false;
+        // "Remove everything" deleted the settings: nothing to keep updated.
         if !filters::data_dir().join("settings.json").exists() {
-            return;
+            continue;
         }
         let settings = Settings::load();
         let schedule = settings.schedule;
         let cloud_on = cloud::connected();
         let local_work = schedule.runs_at_login() && !(schedule.interval().is_none() && login_update_done);
-        if !local_work && !cloud_on {
-            return;
-        }
-        if local_work {
+        // Nothing installed yet: the first Install in the window does the first update.
+        let installed = !State::load().installed.is_empty() || !settings.site.is_empty();
+        if local_work && installed {
             let state = State::load();
             let now = filters::now();
             let due = match schedule.interval() {
@@ -155,7 +400,7 @@ fn run_background() {
             };
             if due {
                 let mut state = state;
-                let result = filters::update(&settings, &mut state);
+                let result = update_locked(&settings, &mut state);
                 if let Ok(r) = &result {
                     if settings.notify && !r.updated.is_empty() {
                         notify_updated(r, &state);
@@ -169,10 +414,12 @@ fn run_background() {
         if cloud_on {
             check_cloud_status();
         }
-        if check_app_update_background(&settings) {
-            return; // the updater takes over and starts this checker again afterwards
+        // The window has its own update bar; only update quietly while it's closed.
+        if app.get_webview_window("main").is_none() && check_app_update_background(&settings) {
+            // The updater (a separate, windowless run) replaces this copy and starts it again.
+            app.exit(0);
+            return;
         }
-        std::thread::sleep(WAKE_EVERY);
     }
 }
 
@@ -259,7 +506,7 @@ fn check_app_update_background(settings: &Settings) -> bool {
         } else if c.notified_version != v && settings.notify {
             let mut n = notify_rust::Notification::new();
             n.summary("PoE2 Filter update available")
-                .body(&format!("Version {v} is ready on poe2filters.com/desktop. Your filters and settings stay as they are."))
+                .body("A new version is ready on poe2filters.com/desktop. Your filters and settings stay as they are.")
                 .appname("PoE2 Filter");
             let _ = n.show();
             c.notified_version = v;
@@ -275,14 +522,13 @@ fn check_app_update_background(settings: &Settings) -> bool {
 fn install_update_quietly(app: &tauri::AppHandle) {
     let found = tauri::async_runtime::block_on(async { app.updater().ok()?.check().await.ok()? });
     let Some(update) = found else { return };
-    let version = update.version.clone();
     if tauri::async_runtime::block_on(update.download_and_install(|_, _| {}, || {})).is_err() {
         return;
     }
     if Settings::load().notify {
         let mut n = notify_rust::Notification::new();
         n.summary("PoE2 Filter updated")
-            .body(&format!("PoE2 Filter is now version {version}. Nothing to do: your filters and settings stay as they are."))
+            .body("PoE2 Filter was updated to the newest version. Nothing to do: your filters and settings stay as they are.")
             .appname("PoE2 Filter");
         #[cfg(windows)]
         n.app_id("io.github.mohamedmoheyeldin.poe2filters");
@@ -305,13 +551,7 @@ fn notify_updated(r: &filters::Report, state: &State) {
         "{filters} filter(s) updated to NeverSink's {version}.
 If Path of Exile 2 is open, select the filter again in Options to load it."
     );
-    let mut n = notify_rust::Notification::new();
-    n.summary("Loot filters updated").body(&body).appname("PoE2 Filter");
-    // Windows shows toasts under the app's Start-menu shortcut, which the installer
-    // registers with the bundle identifier.
-    #[cfg(windows)]
-    n.app_id("io.github.mohamedmoheyeldin.poe2filters");
-    let _ = n.show();
+    notify("Loot filters updated", &body);
 }
 
 fn start_background_now() {
@@ -327,9 +567,15 @@ fn spawn_self(args: &[&str]) -> bool {
     exe.is_some_and(|exe| std::process::Command::new(exe).args(args).spawn().is_ok())
 }
 
+/// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
+/// tauri.conf.json), which only the updater compares. Change this with each named release and add
+/// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
+const RELEASE_NAME: &str = "Beta V2";
+
 #[derive(Serialize)]
 struct View {
     version: String,
+    release: &'static str,
     repo: String,
     settings: Settings,
     catalog: filters::Catalog,
@@ -344,6 +590,7 @@ fn view(app: &tauri::AppHandle) -> View {
     state.entries.clear(); // the window does not need the file list
     View {
         version: app.package_info().version.to_string(),
+        release: RELEASE_NAME,
         repo: filters::REPO.to_string(),
         settings: Settings::load(),
         catalog,
@@ -383,26 +630,25 @@ struct ApplyResult {
 /// Save the choice, install/update the filters, and set up (or stop) automatic updates.
 #[tauri::command]
 async fn apply(app: tauri::AppHandle, settings: Settings) -> Result<ApplyResult, String> {
+    // "Match my character" has its own Save (match_save); this one leaves it as it is.
+    let mut settings = settings;
+    settings.auto_match = Settings::load().auto_match;
     settings.save()?;
-    let autostart = app.autolaunch();
     // Also kept while cloud sync is connected: the checker warns before the sign-in ends.
-    let auto = settings.schedule.runs_at_login() || cloud::connected();
-    if auto {
-        autostart.enable().map_err(|e| format!("Could not set up start at login: {e}"))?;
-    } else {
-        autostart.disable().map_err(|e| format!("Could not remove start at login: {e}"))?;
-    }
-    let settings_has_interval = settings.schedule.interval().is_some();
+    sync_login_entry(&app, &settings)?;
     blocking(move || {
         let mut state = State::load();
-        let report = filters::update(&settings, &mut state)?;
-        // Repeating schedules start counting now; no need to wait for the next login.
-        if auto && settings_has_interval {
-            start_background_now();
-        }
+        // The checker in this process picks up the new schedule by itself.
+        let report = update_locked(&settings, &mut state)?;
         Ok(ApplyResult { report, view: view(&app) })
     })
     .await?
+}
+
+/// What Save would put in the game folder and remove from it, for the picks on screen right now.
+#[tauri::command]
+async fn install_plan(settings: Settings) -> Result<filters::Plan, String> {
+    blocking(move || filters::plan(&settings)).await
 }
 
 #[tauri::command]
@@ -455,6 +701,8 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     cloud::clear_token();
     cloud::clear_beta();
     let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+    matcher::sync(&Default::default());
+    blocking(matcher::remove_files).await?;
     let report = blocking(filters::remove_everything).await?;
     Ok(Some(report))
 }
@@ -590,8 +838,7 @@ async fn cloud_unlock(code: String) -> Result<CloudView, String> {
 #[tauri::command]
 async fn cloud_connect(app: tauri::AppHandle) -> Result<CloudView, String> {
     blocking(|| cloud::connect(&cloud::device_label(), open_url)).await??;
-    let _ = app.autolaunch().enable();
-    start_background_now();
+    let _ = sync_login_entry(&app, &Settings::load());
     blocking(cloud_view_now).await
 }
 
@@ -617,9 +864,7 @@ async fn cloud_sync_now() -> Result<(), String> {
 #[tauri::command]
 async fn cloud_disconnect(app: tauri::AppHandle) -> Result<CloudView, String> {
     blocking(cloud::disconnect).await??;
-    if !Settings::load().schedule.runs_at_login() {
-        let _ = app.autolaunch().disable();
-    }
+    let _ = sync_login_entry(&app, &Settings::load());
     blocking(cloud_view_now).await
 }
 
@@ -657,8 +902,8 @@ fn cloud_open_dashboard() -> Result<(), String> {
 
 /// One page of the site's filters (its own looks and starters, and players' shared filters).
 #[tauri::command]
-async fn site_browse(q: String, source: String, sort: String, page: u32) -> Result<Value, String> {
-    blocking(move || site::browse(&q, &source, &sort, page)).await?
+async fn site_browse(q: String, source: String, sort: String, page: u32, pick: Option<String>) -> Result<Value, String> {
+    blocking(move || site::browse(&q, &source, &sort, page, pick.as_deref().unwrap_or(""))).await?
 }
 
 /// A pasted share link, code or filter page link: checked with the site, returned as a choice.
@@ -704,4 +949,73 @@ mod tests {
         assert!(!newer("0.2.0", "0.2.0"));
         assert!(!newer("0.1.9", "0.2.0"));
     }
+}
+
+// ---------- "Match my character" ----------
+
+#[derive(Serialize)]
+struct MatchView {
+    settings: matcher::MatchSettings,
+    /// What the log said, while the feature is on.
+    status: Option<matcher::Status>,
+    /// The log that would be used (found by itself or chosen), even while off. Only its path:
+    /// nothing is opened while the feature is off.
+    log: Option<String>,
+    auto_file: &'static str,
+    reload_hint: &'static str,
+}
+
+fn match_view_now() -> MatchView {
+    let settings = Settings::load().auto_match;
+    MatchView {
+        log: matcher::find_log(&settings).map(|p| p.display().to_string()),
+        status: matcher::status(),
+        settings,
+        auto_file: matcher::AUTO_FILE,
+        reload_hint: matcher::RELOAD_HINT,
+    }
+}
+
+#[tauri::command]
+async fn match_view() -> Result<MatchView, String> {
+    blocking(match_view_now).await
+}
+
+/// Save "Match my character" on its own and start or stop the watcher right away. Turning it off
+/// also removes the filter files it wrote.
+#[tauri::command]
+async fn match_save(settings: matcher::MatchSettings) -> Result<MatchView, String> {
+    blocking(move || {
+        let mut all = Settings::load();
+        let was_on = all.auto_match.mode != matcher::Mode::Off;
+        let mode_changed = all.auto_match.mode != settings.mode;
+        all.auto_match = settings.clone();
+        all.save()?;
+        matcher::sync(&settings);
+        if was_on && mode_changed {
+            // Off, or Suggest <-> Switch: the other mode's files go.
+            matcher::remove_files();
+        }
+        Ok(match_view_now())
+    })
+    .await?
+}
+
+#[tauri::command]
+async fn match_looks() -> Result<Value, String> {
+    blocking(site::main_looks).await?
+}
+
+#[tauri::command]
+async fn match_pick_log(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    blocking(move || {
+        app.dialog()
+            .file()
+            .set_title("Choose Path of Exile 2's Client.txt (in the game's logs folder)")
+            .add_filter("Game log", &["txt"])
+            .blocking_pick_file()
+            .and_then(|p| p.into_path().ok())
+            .map(|p| p.display().to_string())
+    })
+    .await
 }

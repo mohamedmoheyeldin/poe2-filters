@@ -10,11 +10,13 @@ import { parse } from "../filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../filter/recipe";
 import { isOriginalLook, NEVERSINK_LOOK, templateById } from "../filter/template";
 import { customizedLine } from "../filter/header";
-import { type PriceSheet } from "../filter/prices";
+import { freshSheet, type PriceSheet } from "../filter/prices";
+import { latestPrices } from "../prices/ninja";
 import { detectLook } from "../filter/layout";
 import { summaryFromRecipe, summaryFromText } from "../filter/summary";
 import { validate, type Problem } from "../filter/validate";
 import type { Catalog, CatalogEntry } from "../github/catalog";
+import { buildStamp, OWN_BASE_VERSION } from "../filter/own/rules";
 import { latestCatalog } from "../github/release";
 import { bumpVersion, checkFields, makeSlug, SCHEMA_VERSION, type DiffLine, type FieldProblem, type Manifest, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
@@ -226,8 +228,8 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     base = recipe.base;
     const bt = await baseText(env, baseEntry(catalog, base));
     if (bt === null) return fail(400, "unknown_base", "That NeverSink filter isn't available");
-    // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
-    prices = null;
+    // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
+    prices = freshSheet(await latestPrices(env), nowSec(deps));
     text = applyRecipe(bt, recipe, f.name, { prices }).text;
   } else if (typeof input.text === "string") {
     text = input.text.replace(/\r\n?/g, "\n");
@@ -243,7 +245,10 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
   const rules = parse(text).filter((n) => n.kind === "block" && !n.disabled).length;
   if (rules === 0) return fail(400, "empty", "The filter has no rules");
   if (rules > MAX_RULES) return fail(413, "too_many_rules", `The filter has too many rules (max ${MAX_RULES})`);
-  if (/^\s*CustomAlertSound/m.test(text)) return fail(400, "custom_sound", "Custom sound files aren't supported yet. Use the game's alert sounds (1-16).");
+  // Shared filters may play our own sound library (optional files, with the game's alert under them); a
+  // player's own sound files stay on their computer, so a filter that needs them can't be shared.
+  const ownFile = text.split("\n").some((l) => /^\s*CustomAlertSound/.test(l) && !/^\s*CustomAlertSoundOptional\s+"p2f-[a-z]+-[a-z]+(-\d)?\.mp3(;p2f-[a-z]+-[a-z]+(-\d)?\.mp3)*"\s+\d+\s*$/.test(l));
+  if (ownFile) return fail(400, "custom_sound", "Shared filters can't use your own sound files, because other players don't have them. Use the game's alerts (1-16) or a sound from the site's sound library.");
   const errors = validate(text).filter((p) => p.level === "error");
   if (errors.length) return fail(400, "syntax", `The filter has ${errors.length} problem(s) the game would refuse`, { problems: errors.slice(0, 50) });
 
@@ -324,7 +329,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
     strictness: f.strictness,
     gameVersion: f.gameVersion,
     basedOn: entry
-      ? { type: input.forkOf ? "community" : "template", source: "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) }
+      ? { type: input.forkOf ? "community" : "template", source: isOriginalLook(recipe?.look) ? "poe2filters.com" : "NeverSink", filterId: input.forkOf ?? `tpl_neversink_${entry.key}`, version: isOriginalLook(recipe?.look) ? OWN_BASE_VERSION : catalog.sha.slice(0, 7) }
       : { type: "scratch" },
     version,
     changelog: (f.changelog ?? (existing ? "" : "First version")).slice(0, 400),
@@ -341,7 +346,7 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
 
   const cols = [
     manifest.slug, kind, manifest.name, manifest.description, list(f.purpose), list(f.classes), list(manifest.ascendancies), list(manifest.buildTags),
-    f.strictness, f.gameVersion, entry?.key ?? "scratch", manifest.basedOn.version ?? null, input.forkOf ?? existing?.fork_of ?? null, version,
+    f.strictness, f.gameVersion, entry?.key ?? "scratch", entry ? buildStamp(catalog.sha) : null, input.forkOf ?? existing?.fork_of ?? null, version,
     fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), recipe ? JSON.stringify(recipe) : null,
   ];
   const stmts: D1PreparedStatement[] = [
@@ -394,7 +399,7 @@ export const rowLists = { list, unlist };
 export function licenseLine(recipe: Recipe | undefined): string {
   if (!recipe) return "Shared on poe2filters.com.";
   if (!isOriginalLook(recipe.look)) return `${customizedLine(recipe.meta?.coauthor)}.`;
-  return `Look by poe2filters.com (${templateById(recipe.look?.id)!.name}). Item tiers from NeverSink's filter (MIT license).`;
+  return `Made with poe2filters.com (${templateById(recipe.look?.id)!.name} look, poe2filters.com's own item tiers). MIT license: keep the poe2filters.com notice in the file.`;
 }
 
 /** Where the queue keeps a rebuilt filter between its "build" and "finish" steps. */
@@ -419,7 +424,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = await latestCatalog(env);
   if (!catalog) return "skipped: no catalog";
-  if (row.base_version === catalog.sha.slice(0, 7)) return "skipped: already on this release";
+  if (row.base_version === buildStamp(catalog.sha)) return "skipped: already on this release";
   const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
   const entry = baseEntry(catalog, recipe.base);
   const bt = await baseText(env, entry);
@@ -427,12 +432,12 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its NeverSink base filter is no longer available. Pick another strictness or style.", id).run();
     return "attention: base gone";
   }
-  // No trade prices: filters use NeverSink's tiers (Eldin, 2026-12-07).
-  const prices = null;
+  // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
-      .bind(`NeverSink's update changed rules you edited: ${applied.report.skipped.slice(0, 5).join("; ")}`, id)
+      .bind(`${isOriginalLook(recipe.look) ? "An item tier update" : "NeverSink's update"} changed rules you edited: ${applied.report.skipped.slice(0, 5).join("; ")}`, id)
       .run();
     return "attention: changes don't fit";
   }
@@ -453,7 +458,7 @@ export async function finishRebase(env: Env, deps: Deps, id: string): Promise<st
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = await latestCatalog(env);
   if (!catalog) return "skipped: no catalog";
-  if (row.base_version === catalog.sha.slice(0, 7)) {
+  if (row.base_version === buildStamp(catalog.sha)) {
     await env.FILTERS.delete(stagedKey(id));
     return "skipped: already on this release";
   }
@@ -475,16 +480,18 @@ export async function finishRebase(env: Env, deps: Deps, id: string): Promise<st
 
 async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Recipe, catalog: Catalog, entry: CatalogEntry, bt: string, text: string): Promise<string> {
   const id = String(row.id);
-  const prices = null;
+  // The prices the text was built with (for the change summary).
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = { text };
   const fp = await fingerprint(applied.text);
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).
   const first = row.version === "0.0.0";
-  // A rebuild queued by the old daily price refresh: a patch version, and none when nothing moved.
+  // A rebuild queued by the daily price refresh (prices/ninja.ts): a patch version, and none when nothing moved.
   const priceRefresh = row.base_version === "prices";
-  if (priceRefresh && fp.contentHash === row.content_hash) {
-    await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(catalog.sha.slice(0, 7), id).run();
+  // Nothing changed (a NeverSink release doesn't touch a poe2filters.com look, and the other way round): no new version.
+  if (!first && fp.contentHash === row.content_hash) {
+    await env.DB.prepare("UPDATE filters SET base_version = ?, status = 'live', attention = NULL WHERE id = ?").bind(buildStamp(catalog.sha), id).run();
     return "unchanged";
   }
   const version = first ? "1.0.0" : bumpVersion(String(row.version), priceRefresh ? "patch" : "minor");
@@ -503,9 +510,9 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
     buildTags: unlist(String(row.build_tags)),
     strictness: String(row.strictness) as Manifest["strictness"],
     gameVersion: String(row.game_version),
-    basedOn: { type: row.fork_of ? "community" : "template", source: "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: catalog.sha.slice(0, 7) },
+    basedOn: { type: row.fork_of ? "community" : "template", source: isOriginalLook(recipe.look) ? "poe2filters.com" : "NeverSink", filterId: row.fork_of ? String(row.fork_of) : `tpl_neversink_${entry.key}`, version: isOriginalLook(recipe.look) ? OWN_BASE_VERSION : catalog.sha.slice(0, 7) },
     version,
-    changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : "Updated to NeverSink's newest release; your changes were applied again.",
+    changelog: first ? "First version" : priceRefresh ? "Currency tiers updated to today's trade prices." : isOriginalLook(recipe.look) ? "Item tiers updated; your changes were applied again." : "Updated to NeverSink's newest release; your changes were applied again.",
     diffSummary,
     contentHash: fp.contentHash,
     blockHashes: fp.blockHashes,
@@ -518,7 +525,7 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
   await writeVersion(env, manifest, applied.text);
   await env.DB.batch([
     env.DB.prepare("UPDATE filters SET version = ?, content_hash = ?, block_hashes = ?, diff_json = ?, base_key = ?, base_version = ?, status = 'live', attention = NULL, updated_at = ? WHERE id = ?")
-      .bind(version, fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), entry.key, catalog.sha.slice(0, 7), now, id),
+      .bind(version, fp.contentHash, JSON.stringify(fp.blockHashes), JSON.stringify(diffSummary), entry.key, buildStamp(catalog.sha), now, id),
     env.DB.prepare("INSERT OR IGNORE INTO filter_versions (filter_id, version, content_hash, changelog, base_version, created_at, how, recipe_json) VALUES (?, ?, ?, ?, ?, ?, 'rebase', ?)")
       .bind(id, version, fp.contentHash, manifest.changelog, catalog.sha.slice(0, 7), now, String(row.recipe_json)),
     env.DB.prepare("INSERT OR REPLACE INTO content_hashes (hash, filter_id) VALUES (?, ?)").bind(fp.contentHash, id),

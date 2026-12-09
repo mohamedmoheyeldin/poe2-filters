@@ -5,7 +5,7 @@
  */
 import type { Block } from "../filter/parse";
 import { EFFECT_CSS } from "../filter/look";
-import { playAlert } from "../filter/sound";
+import { playSound } from "../filter/sound";
 import type { Style } from "../filter/style";
 import { tierName, typeTitles } from "../filter/summary";
 import { h } from "./dom";
@@ -90,7 +90,7 @@ export function withCard(label: HTMLElement, opts: { title: string; sub?: string
       showLine(S.out.lineOf[index as number]);
       return;
     }
-    if (opts.clickSound !== false && opts.style.sound && !opts.style.hide) playAlert(opts.style.sound.id, opts.style.sound.vol);
+    if (opts.clickSound !== false && opts.style.sound && !opts.style.hide) playSound(opts.style.sound);
   });
   return wrap;
 }

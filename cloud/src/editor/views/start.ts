@@ -2,6 +2,7 @@
 import { ago, clear, h, modal, toast } from "../dom";
 import { exportBackup, exportFilterSettings, isBackup, pickBackup, restoreBackup } from "../backup";
 import { detectBase, diffToRecipe } from "../../filter/diff";
+import { isOriginalLook } from "../../filter/template";
 import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, followed, library, newId, removeLocal, S, setFollowed, type Doc } from "../state";
 
 const LEVEL_NOTES: Record<number, string> = {
@@ -120,7 +121,7 @@ export function renderStart(root: HTMLElement): void {
       h("button", { text: "Restore a backup", onclick: pickBackup })));
 
   const rel = S.catalog?.release;
-  const notes = rel?.changes?.length
+  const notes = rel?.changes?.length && !isOriginalLook(S.doc.recipe.look)
     ? h("section", { class: "panel" }, h("h2", { text: `What's new from NeverSink${rel.version ? ` (${rel.version})` : ""}` }),
         h("p", { class: "muted small", text: rel.committed_at ? `Released ${ago(rel.committed_at)}. Your changes are already applied to it.` : "" }),
         ...rel.changes.slice(0, 3).map((c) => h("div", {}, h("h3", { text: c.title }), h("ul", {}, ...c.lines.slice(0, 8).map((l) => h("li", { text: l }))))))
@@ -162,7 +163,7 @@ export function importDialog(prefill = ""): void {
     if (f) go(await f.text());
   });
   const box = h("div", { class: "stack" },
-    h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made from NeverSink's filter (also from another tool or another site), share links, and exports from this editor, including a full backup." }),
+    h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made here, files made from NeverSink's filter (also from another tool or another site), share links, and exports from this editor, including a full backup." }),
     drop, file,
     h("label", { class: "field" }, h("span", { text: "Or paste it" }), input));
   modal("Import a filter", box, [h("button", { class: "primary", text: "Import", onclick: () => go((input as HTMLTextAreaElement).value) })]);
@@ -171,9 +172,9 @@ export function importDialog(prefill = ""): void {
 /** A .filter built on NeverSink -> a new editable filter (tier moves, looks, extra rules). */
 async function importFilterText(text: string): Promise<void> {
   const base = detectBase(text);
-  if (!base) throw new Error("This filter isn't based on NeverSink's (no TYPE line in its header)");
+  if (!base) throw new Error("This file's header doesn't say which filter it started from, so it can't be compared");
   const res = await fetch(`/api/editor/base?level=${base.level}&style=${base.style}`, { credentials: "same-origin" });
-  if (!res.ok) throw new Error("Couldn't load the NeverSink filter it's based on");
+  if (!res.ok) throw new Error("Couldn't load the filter it's based on");
   const { recipe, notes } = diffToRecipe(await res.text(), text, base);
   openDoc({ id: newId(), name: "Imported filter", recipe });
   document.querySelector(".modal-wrap")?.remove();

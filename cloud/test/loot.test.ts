@@ -32,7 +32,7 @@ describe("rollLoot", () => {
   it("rolls a fully random drop of any size", () => {
     const sizes = new Set([1, 2, 3, 4, 5].map((seed) => rollLoot(nodes, { seed, areaLevel: 80, scenario: "random" }).length));
     expect(sizes.size).toBeGreaterThan(1);
-    for (const n of sizes) { expect(n).toBeGreaterThanOrEqual(18); expect(n).toBeLessThanOrEqual(60); }
+    for (const n of sizes) { expect(n).toBeGreaterThanOrEqual(24); expect(n).toBeLessThanOrEqual(72); }
   });
   it("leaves waystones out of the campaign", () => {
     const camp = rollLoot(nodes, { seed: 3, areaLevel: 30, scenario: "boss" });

@@ -90,7 +90,7 @@ function mine(root: HTMLElement, again: () => void) {
     h("div", { class: "sel-new" },
       h("div", { class: "sel-new-item" },
         h("button", { class: "primary", text: "New filter", onclick: () => { openDoc({ id: newId(), name: "My filter", recipe: blankRecipe(S.doc.recipe.base.level, S.doc.recipe.base.style) }); closeSelector(); } }),
-        h("span", { text: "Starts from NeverSink's filter for your stage. Change anything." })),
+        h("span", { text: "Starts from the site's filter for your stage. Change anything." })),
       h("div", { class: "sel-new-item" },
         h("button", { text: "New skin", onclick: () => { openDoc({ id: newId(), name: "My skin", recipe: blankRecipe(S.doc.recipe.base.level, S.doc.recipe.base.style) }); closeSelector(); location.hash = "#cosmetic"; } }),
         h("span", { text: "Looks only: colors, sizes, sounds and icons. Share it so others can put it on their filter." })),

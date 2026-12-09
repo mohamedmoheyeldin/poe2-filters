@@ -140,8 +140,10 @@ describe("community", () => {
 
   it("rebases on a new NeverSink release, or flags the filter when changes don't fit", async () => {
     const { w, a, b } = await ready();
-    const m = (await j(await pub(w, a, { fields, recipe }))).manifest;
-    const m2 = (await j(await pub(w, b, { fields: { ...fields, name: "Other" }, recipe: { ...recipe, tiers: { currency: { "Exalted Orb": "s" } } }, confirmNear: true }))).manifest;
+    // Only filters in NeverSink's own look follow his releases; the site's own looks run on the site's rules.
+    const ns = { ...recipe, look: { id: "neversink" } };
+    const m = (await j(await pub(w, a, { fields, recipe: ns }))).manifest;
+    const m2 = (await j(await pub(w, b, { fields: { ...fields, name: "Other" }, recipe: { ...ns, tiers: { currency: { "Exalted Orb": "s" } } }, confirmNear: true }))).manifest;
     await release(w, "b".repeat(40), "0.10.5");
     const c = await latestCatalog(w.env);
     const entry = c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!;

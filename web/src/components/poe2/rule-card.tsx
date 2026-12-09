@@ -89,7 +89,7 @@ export function RuleCard({ rule, onChange, onDelete, onMove, isFirst, isLast }: 
             <ColorPicker label="Background" alpha value={rule.style.bg} onChange={(c) => set({ style: { ...rule.style, bg: c } })} />
           </div>
           <SoundPicker value={rule.style.sound} onChange={(s) => set({ style: { ...rule.style, sound: s } })} />
-          <Checkbox size="sm" label="Keep checking later rules (Continue)" hint="NeverSink's rules below can still add their beam, icon or sound." isSelected={rule.cont} onChange={(v) => set({ cont: v })} />
+          <Checkbox size="sm" label="Keep checking later rules (Continue)" hint="The filter's rules below can still add their beam, icon or sound." isSelected={rule.cont} onChange={(v) => set({ cont: v })} />
         </div>
       ) : (
         <p className="text-sm text-tertiary">Matching items are hidden. Holding Alt in game still shows them.</p>

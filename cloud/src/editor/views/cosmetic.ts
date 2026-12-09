@@ -34,7 +34,7 @@ function presets(): void {
   const apply = (fn: () => void) => () => { fn(); m.close(); };
   const box = h("div", { class: "stack" },
     h("p", { class: "muted", text: "One click changes for the whole filter. You can undo any of them." }),
-    h("button", { text: "NeverSink's default look (remove all look changes)", onclick: apply(() => change((r) => { delete r.styles; delete r.fontShift; })) }),
+    h("button", { text: "The look's own colors (remove all look changes)", onclick: apply(() => change((r) => { delete r.styles; delete r.fontShift; })) }),
     h("button", { text: "Quiet: no drop sounds", onclick: apply(() => setStyles(all, { sound: null })) }),
     h("button", { text: "Clean: no beams below the top tiers", onclick: apply(() => setStyles(all.filter((k) => !/\|(s|a|t1)$/.test(k)), { effect: null })) }),
     h("button", { text: "Big labels (+4 size)", onclick: apply(() => change((r) => { r.fontShift = Math.min(10, (r.fontShift ?? 0) + 4); })) }),
@@ -104,10 +104,10 @@ export function renderCosmetic(root: HTMLElement): void {
     h("div", { class: "ct-table" }, ...RANKS.map(row)),
     sectionTitle("Smaller & transparent hidden items", "Hidden items still appear when you hold Alt in game. Make them small and see-through so they stay out of the way."),
     h("div", { class: "chk-row" }, smallHidden("gear", "Gear"), smallHidden("jewellery", "Jewelry"), smallHidden("items", "Other equipment"), smallHidden("currency", "Currency"), smallHidden("uniques", "Uniques")),
-    sectionTitle("Custom cosmetic rules", "Your own look for specific items, on top of NeverSink's rules."),
+    sectionTitle("Custom cosmetic rules", "Your own look for specific items, on top of the filter's rules."),
     explainer("cosmetic-continue", "Partial (Continue)",
-      "A cosmetic rule normally lets the filter keep looking at later rules (Continue). That way NeverSink's tier still adds its beam, map icon and sound, and your rule only changes what you set.",
-      "If you set your own beam or map icon, turn Continue off for that rule so NeverSink's highlight doesn't override yours."),
+      "A cosmetic rule normally lets the filter keep looking at later rules (Continue). That way the item's tier still adds its beam, map icon and sound, and your rule only changes what you set.",
+      "If you set your own beam or map icon, turn Continue off for that rule so the tier's highlight doesn't override yours."),
     h("button", { class: "wide", text: "Add custom cosmetic rule", onclick: () => {
       change((r) => { (r.rules ??= []).push({ id: newId().slice(0, 10), on: true, name: "My look", action: "Show", conds: ['BaseType == ""'], style: { text: [255, 255, 255, 255], border: [255, 255, 255, 255] }, cont: true }); });
       location.hash = "#custom";

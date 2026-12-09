@@ -13,12 +13,17 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
 import { Story, type Chapter } from "@/components/poe2/story";
 import { api, filterHref } from "@/lib/api";
-import { SOLO_TEXT, SOLO_TITLE } from "@/lib/copy";
+import { href, t } from "@/i18n";
+import { HOME } from "@/i18n/home";
+import { UI } from "@/i18n/ui";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
+import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
 
+
+const T = t(HOME);
 
 type RGB = [number, number, number, number];
 const L = (size: number, text: RGB | null, border: RGB | null, bg: RGB | null, extra: Partial<PreviewItem["look"]> = {}): PreviewItem["look"] =>
@@ -48,47 +53,27 @@ const DEMO: PreviewItem[] = ([
   ["Iron Ring", HIDE, "Normal"], ["Crude Bow", HIDE, "Normal"], ["Wooden Club", HIDE, "Magic"], ["Leather Vest", HIDE, "Normal"],
 ] as [string, PreviewItem["look"], PreviewItem["rarity"]][]).map(([text, look, rarity], i) => ({
   key: `d${i}`, text, look, rarity,
-  info: { subtitle: rarity === "Currency" ? "Currency" : `${rarity} item`, rule: look.hide ? "Hidden by the filter" : "Example look, like NeverSink's filter" },
+  info: { subtitle: rarity === "Currency" ? T.currency : T.item(rarity ?? "Normal"), rule: look.hide ? T.demoHidden : T.demoRule },
 }));
 
 
 /** How PoE2 Filters came to be. Only things that really happened, in order. */
-const CHAPTERS: Chapter[] = [
-  {
-    id: "ch-updater", kicker: "Chapter one", title: "It started with an updater",
-    text: <p>I play Path of Exile 2, and like most players I use NeverSink's filter. Every time it changed, I downloaded it again and copied it into the game folder by hand. So I built a small app to do that for me: pick a style and a strictness once, and it keeps the filter in your game folder up to date in the background.</p>,
-    image: { src: "/img/app.png", alt: "The first PoE2 Filters desktop app: filter styles and strictness levels" },
-    action: { label: "Get the desktop app", href: "/desktop" },
-  },
-  {
-    id: "ch-mine", kicker: "Chapter two", title: "Your changes come first",
-    text: <p>The first thing I wanted after that was to keep my own tweaks. The app learned to leave filters you edited alone unless you ask, to tell you what changed in each new release, and to update itself.</p>,
-  },
-  {
-    id: "ch-web", kicker: "Chapter three", title: "A home on the web",
-    text: <p>Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT license). No ads, no paid tiers, no Patreon.</p>,
-  },
-  {
-    id: "ch-ggg", kicker: "Chapter four", title: "Waiting on Grinding Gear Games",
-    text: <p>I'd love your filters to land straight on your Path of Exile account, on PC and console. I built it and tried it with a practice account, and asked GGG for access to their official API. Until they say yes, that part stays switched off: I'd rather wait than work around their rules.</p>,
-    image: { src: "/img/dashboard.png", alt: "Account sync tried out with a practice account (switched off until GGG approves it)" },
-  },
-  {
-    id: "ch-editor", kicker: "Chapter five", title: "An editor for every rule",
-    text: <p>Downloading a filter is a start, but every build wants something different. So I built the editor: presets by game stage and class, tier lists you rearrange, the look of every label, and your own rules. Your filter gets one of our own looks, and whatever you change sits on top of NeverSink's item tiers, so every new release is applied for you again.</p>,
-    action: { label: "Open the editor", href: "/editor" },
-  },
-  {
-    id: "ch-preview", kicker: "Chapter six", title: "See your loot before you play",
-    text: <p>A filter is only as good as what it shows you. The preview above drops a map's worth of loot next to your character: labels, beams, map icons and sounds. Hover any label to see which rule shows it, or hold Alt to see what's hidden.</p>,
-    action: { label: "Back to the preview", href: "#preview" },
-  },
-  {
-    id: "ch-share", kicker: "Chapter seven", title: "Sharing, without accounts",
-    text: <p>Good filters deserve to be shared. Publish yours with just a name and an avatar: no email, no password. Anyone can rate and download it, and every filter says in plain words what it changes. Every filter made here carries your name as co-author.</p>,
-    action: { label: "Browse community filters", href: "/filters" },
-  },
-];
+const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-share"];
+const CHAPTER_MEDIA: Record<string, { image?: string; href?: string }> = {
+  "ch-updater": { image: "/img/app.webp", href: href("/desktop") },
+  "ch-ggg": { image: "/img/dashboard.webp" },
+  "ch-editor": { href: "/editor" },
+  "ch-preview": { href: "#preview" },
+  "ch-share": { href: "/filters" },
+};
+const CHAPTERS: Chapter[] = CHAPTER_IDS.map((id, i) => {
+  const c = T.chapters[i], m = CHAPTER_MEDIA[id] ?? {};
+  return {
+    id, kicker: c.kicker, title: c.title, text: <p>{c.text}</p>,
+    ...(m.image ? { image: { src: m.image, alt: c.alt ?? "" } } : {}),
+    ...(m.href && c.action ? { action: { label: c.action, href: m.href } } : {}),
+  };
+});
 
 export default function Home() {
   const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
@@ -141,26 +126,25 @@ export default function Home() {
   return (
     <SiteShell active="/">
       <PageHeader
-        kicker="From one PoE2 player to another"
-        title="Loot filters, made with you"
-        lead="What started as a small app to keep filters up to date grew into a place to make, preview and share your own. This is how it happened, and where it is today."
+        kicker={T.kicker}
+        title={T.title}
+        lead={T.lead}
         actions={<div className="flex flex-wrap gap-3">
-          <Button size="lg" href="/editor">Get your filter</Button>
-          <Button size="lg" color="secondary" href="#story">Start at the beginning</Button>
+          <Button size="lg" href="/editor">{T.getFilter}</Button>
+          <Button size="lg" color="secondary" href="#story">{T.startBeginning}</Button>
         </div>}
       >
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
-          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Our own filter looks</li>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label={T.inShort}>
+          <li>{T.short[0]}</li><li aria-hidden>·</li><li>{T.short[1]}</li><li aria-hidden>·</li><li>{T.short[2]}</li><li aria-hidden>·</li><li>{T.short[3]}</li>
         </ul>
         <LaunchBanner />
       </PageHeader>
 
-      <Section id="preview" title="This is how your loot will look"
-        lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
+      <Section id="preview" title={T.previewTitle} lead={T.previewLead}>
         <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
-          <PreviewChoice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
+          <PreviewChoice label={t(UI.preview.strictness)} value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
-            <span className="mr-1">Look</span>
+            <span className="mr-1">{t(UI.preview.look)}</span>
             <select value={style} onChange={(e) => setStyle(e.target.value)}
               className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
               {FAMILIES.map((f) => (
@@ -168,58 +152,57 @@ export default function Home() {
                   {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </optgroup>
               ))}
-              <optgroup label="NeverSink's filter"><option value={NEVERSINK_LOOK}>NeverSink's look</option></optgroup>
+              <optgroup label={T.nsGroup}><option value={NEVERSINK_LOOK}>{T.nsLook}</option></optgroup>
             </select>
           </label>
           <StageChoice value={stage} onChange={setStage} />
         </>} />
       </Section>
 
-      <Section id="story" title="The story so far" lead="Built by one player, one piece at a time.">
+      <Section id="story" title={T.storyTitle} lead={T.storyLead}>
         <Story
           chapters={CHAPTERS}
           ending={
             <>
-              <p className="story-kicker">And that brings us to today</p>
-              <p className="max-w-2xl text-md text-secondary">Next on my list: filters made from your build, community filters in the desktop app, and account sync once Grinding Gear Games approves it. Until then, make it yours.</p>
+              <p className="story-kicker">{T.endKicker}</p>
+              <p className="max-w-2xl text-md text-secondary">{T.endText}</p>
               <div className="flex flex-wrap justify-center gap-3">
-                <Button size="lg" href="/editor">Make your filter</Button>
-                <Button size="lg" color="secondary" href="/filters">Find one</Button>
+                <Button size="lg" href="/editor">{T.makeFilter}</Button>
+                <Button size="lg" color="secondary" href="/filters">{T.findOne}</Button>
               </div>
             </>
           }
         />
       </Section>
 
-      <Section title="Top community filters" lead="The filters players downloaded and rated most this week."
-        actions={<Button color="link-color" href="/charts">All top lists</Button>}>
-        {charts === null ? <Skeleton className="h-48" label="Loading the top filters" /> : <TierListBoard title="Top 10 this week" items={charts.top ?? []} hrefOf={filterHref} />}
+      <Section title={T.topTitle} lead={T.topLead}
+        actions={<Button color="link-color" href="/charts">{T.allTop}</Button>}>
+        {charts === null ? <Skeleton className="h-48" label={T.loadingTop} /> : <TierListBoard title={T.top10} items={charts.top ?? []} hrefOf={filterHref} />}
       </Section>
 
-      <Section id="download" title="The desktop app"
-        lead="Installs your filters straight into the game's filter folder and keeps them updated in the background. It checks for its own updates too, and never touches filters you edited yourself without asking.">
+      <Section id="download" title={T.appTitle} lead={T.appLead}>
         <div className="flex flex-wrap justify-center gap-3">
           {dl ? (
             <>
-              <Button size="lg" iconLeading={Download01} href={`/download/${mainKind}`}>
-                Download for {mainLabel} · v{dl.version}
+              <Button size="lg" iconLeading={Download01} href={appDownloadHref(dl, mainKind)} onPress={() => countAppDownload(dl, mainKind)}>
+                {T.downloadFor(mainLabel)}
               </Button>
               {systems.filter((x) => x.kind !== mainKind && dl.files[x.kind]).map((x) => (
-                <Button key={x.kind} size="lg" color="secondary" href={`/download/${x.kind}`}>{x.label}</Button>
+                <Button key={x.kind} size="lg" color="secondary" href={appDownloadHref(dl, x.kind)} onPress={() => countAppDownload(dl, x.kind)}>{x.label}</Button>
               ))}
             </>
           ) : dl === undefined ? (
-            <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
+            <Skeleton className="h-12 w-72 rounded-lg" label={T.loadingDownloads} />
           ) : (
-            <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">Get it from GitHub</Button>
+            <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">{T.fromGitHub}</Button>
           )}
         </div>
       </Section>
 
       <Section last>
-        <Panel title={SOLO_TITLE}>
-          <p className="text-md text-secondary">{SOLO_TEXT}</p>
-          <div><Button color="link-color" href="/about">About this project</Button></div>
+        <Panel title={t(UI.solo.title)}>
+          <p className="text-md text-secondary">{t(UI.solo.text)}</p>
+          <div><Button color="link-color" href="/about">{t(UI.solo.about)}</Button></div>
         </Panel>
       </Section>
     </SiteShell>

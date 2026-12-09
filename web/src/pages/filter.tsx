@@ -13,6 +13,7 @@ import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { PublisherName } from "@/components/poe2/publisher";
 import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
 import { api, apiText, ApiError } from "@/lib/api";
+import { downloadFilter, filterText } from "@/lib/downloads";
 import { previewFromText } from "@/lib/preview";
 import { isOriginalLook, templateById, type LookOptions } from "@filter/template";
 
@@ -129,7 +130,7 @@ export default function FilterPage() {
         lead={
           <>
             {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
-            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · item tiers from {baseName(f.baseKey)}</> : <>based on {baseName(f.baseKey)}</>}</>}
+            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}</>}
             {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
             {f.latestBy && f.latestBy.id !== f.authorId && <> · latest version by <PublisherName p={f.latestBy} size={20} /></>}
             {!isNeverSink && f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
@@ -138,17 +139,19 @@ export default function FilterPage() {
         actions={
           <>
             <div className="flex flex-wrap justify-center gap-2">
-              <Button size="lg" iconLeading={Download01} href={`/download/filter/${f.id}`} color={folderSupported() ? "secondary" : "primary"}>Download</Button>
+              <Button size="lg" iconLeading={Download01} isDisabled={saving} color={folderSupported() ? "secondary" : "primary"} onClick={async () => {
+                setSaveMsg(null);
+                try { await downloadFilter(f.id, f.name); } catch (e) { setSaveMsg({ ok: false, text: (e as Error).message }); }
+              }}>Download</Button>
               {folderSupported() && (
                 <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} onClick={async () => {
                   setSaving(true);
                   setSaveMsg(null);
                   try {
                     // The download route also counts the download, once per person per day.
-                    const res = await fetch(`/download/filter/${f.id}`, { credentials: "same-origin" });
-                    if (!res.ok) throw new Error("The filter file didn't load. Try again in a minute.");
+                    const text = await filterText(f.id);
                     const file = filterFileName(f.name);
-                    const folder = await saveToGameFolder(file, await res.text());
+                    const folder = await saveToGameFolder(file, text);
                     setSaveMsg({ ok: true, text: `Saved ${file} in ${folder}. In the game, type /itemfilter ${file.replace(/\.filter$/, "")} in chat, or pick it under Options › Game › Item Filter and press reload.` });
                   } catch (e) {
                     if ((e as Error).name !== "AbortError") setSaveMsg({ ok: false, text: (e as Error).message || "Couldn't save the file" });
@@ -208,7 +211,7 @@ export default function FilterPage() {
       </Section>
 
       {isNeverSink ? (
-        <Section title="About this filter" lead="NeverSink's own filter, unchanged. Every other filter on this site is built on one of these.">
+        <Section title="About this filter" lead="NeverSink's own filter, unchanged.">
           <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
         </Section>
       ) : (
@@ -269,7 +272,7 @@ function creditLine(f: Detail, look: string | null): string {
   if (f.source === "neversink") return "Made by NeverSink and listed here unchanged. All credit goes to NeverSink.";
   if (look) {
     const who = f.source === "poe2filters" ? "This filter and its" : "Its";
-    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. Which items show, and their tiers, come from NeverSink's filter, used under the MIT license.`;
+    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. MIT license: the poe2filters.com notice stays in the file.`;
   }
   if (/^\d+-/.test(f.baseKey)) return `Original filter by NeverSink, customized by ${f.author} with poe2filters.com. All credit for the original filter goes to NeverSink.`;
   return "";
