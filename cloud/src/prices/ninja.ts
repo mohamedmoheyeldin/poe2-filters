@@ -1,16 +1,26 @@
 /**
- * Today's PoE2 prices from the price source's public economy data, fetched by the Worker at most once an
- * hour (the price source refreshes about hourly and asks apps to fetch from their own back end, with a
+ * Trade prices from the price source's public PoE2 economy data, fetched by the Worker once every
+ * PRICE_UPDATE_HOURS (default 24; the price source asks apps to fetch from their own back end, with a
  * descriptive User-Agent). Stored in R2 at prices/latest.json; the editor and the website read
- * them through /api/prices, and the site's filters are rebuilt with them once a day.
+ * them through /api/prices.
  *
- * the price source is the price source for now (Eldin, 2026-12-09). The plan is to move to GGG's own
- * Currency Exchange data (web.poecdn.com/api/currency-exchange/poe2) once GGG approves the site's
- * developer application; only this file would change, PriceSheet stays the same.
+ * Kept cheap for the Workers Free plan (Eldin, 2026-12-09):
+ *   - one fetch every PRICE_UPDATE_HOURS: 12 small requests (the league list and the 11 exchange
+ *     categories the site's tiers use; no unique prices), plus 11 for Hardcore only when a filter
+ *     asks for Hardcore prices;
+ *   - after a fetch, one queue message per strictness works out which tier every priced item lands
+ *     in (tierSignature). Only when that changed since the last fetch are that strictness's filters
+ *     rebuilt, and a rebuilt filter is only written when its text changed (publish.ts).
+ *
+ * the price source is the price source for now. The plan is to move to GGG's own Currency Exchange data
+ * (web.poecdn.com/api/currency-exchange/poe2) once GGG approves the developer application; only
+ * this file would change, PriceSheet stays the same.
  * See  Item art does not come from here (art/icons.ts, GGG's own data).
  */
 import { getMeta, setMeta } from "../db/meta";
-import { isPriceSheet, MIN_VOLUME, STALE_AFTER, type ItemPrice, type PriceSheet } from "../filter/prices";
+import { parse } from "../filter/parse";
+import { freshSheet, isPriceSheet, maxAge, MIN_VOLUME, staleAfter, tierSignature, type ItemPrice, type PriceSheet } from "../filter/prices";
+import { ownBase, STRICTNESS_COUNT } from "../filter/own/rules";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
 
@@ -21,23 +31,26 @@ export const PRICES_KEY = "prices/latest.json";
 export const HISTORY_KEY = "prices/history.json";
 export const HISTORY_DAYS = 14;
 const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
-/** Exchange categories (the price source's PoE2 "exchange" types). */
-export const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Idols", "Ritual", "Delirium", "Breach", "Abyss", "Expedition", "Verisium", "UncutGems", "LineageSupportGems"];
-/** Unique items (the price source's "stash" types): priced from listings, for previews only (never re-sort tiers). */
-export const UNIQUE_TYPES = ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueFlasks", "UniqueCharms", "UniqueJewels", "UniqueSanctumRelics", "UniqueTablets", "PrecursorTablets"];
+/**
+ * Exchange categories (the price source's PoE2 "exchange" types) holding the items the site's tiers sort
+ * by price: currency, Vaal currency, omens (Ritual), essences, emotions (Delirium), catalysts
+ * (Breach), abyss bones, expedition items, runes, soul cores, idols and fragments.
+ */
+export const TYPES = ["Currency", "Fragments", "Essences", "SoulCores", "Runes", "Idols", "Ritual", "Delirium", "Breach", "Abyss", "Expedition"];
 const HOUR = 3600;
-/** Uniques with fewer listings than this are flagged low. */
-const MIN_LISTINGS = 5;
 /** A price that moves more than this many times since the last fetch, on thin trade, is held back. */
 const JUMP = 5;
+
+/** Hours between price updates: PRICE_UPDATE_HOURS, 24 when unset, kept between 1 hour and a week. */
+export function updateHours(env: Pick<Env, "PRICE_UPDATE_HOURS">): number {
+  const h = Number(env.PRICE_UPDATE_HOURS);
+  return Number.isFinite(h) && h > 0 ? Math.min(168, Math.max(1, h)) : 24;
+}
 
 interface Overview {
   core?: { primary?: string; rates?: Record<string, number> };
   lines?: { id: string; primaryValue?: number; volumePrimaryValue?: number }[];
   items?: { id: string; name: string }[];
-}
-interface StashOverview {
-  lines?: { name?: string; primaryValue?: number; listingCount?: number; corrupted?: boolean; variant?: string | null }[];
 }
 
 /** GET with up to 3 tries (1 s, then 4 s apart) on network errors, 429 and 5xx. */
@@ -77,8 +90,8 @@ export function pickHardcoreLeague(leagues: { id: string; name: string }[], soft
   return l?.id ?? null;
 }
 
-/** Fetches every category and merges them into one sheet (values in Divine Orbs), with Hardcore's alongside. */
-export async function fetchPrices(deps: Deps, prev: PriceSheet | null = null): Promise<PriceSheet> {
+/** Fetches every category and merges them into one sheet (values in Divine Orbs), with Hardcore's when asked for. */
+export async function fetchPrices(deps: Deps, prev: PriceSheet | null = null, opts: { hardcore?: boolean; every?: number } = {}): Promise<PriceSheet> {
   const leagues = await get<{ id: string; name: string }[]>(deps, `${BASE}/leagues`);
   if (!Array.isArray(leagues)) throw new Error("the price source league list isn't a list");
   const league = pickLeague(leagues);
@@ -91,9 +104,9 @@ export async function fetchPrices(deps: Deps, prev: PriceSheet | null = null): P
     if (prev && prev.league !== league) throw new LeagueNotReady(league, String(e));
     throw e;
   }
-  const sheet: PriceSheet = { source: SOURCE, league, at: nowSec(deps), items };
+  const sheet: PriceSheet = { source: SOURCE, league, at: nowSec(deps), ...(opts.every ? { every: opts.every } : {}), items };
   if (prev && prev.league !== league) log("prices_league_changed", { from: prev.league, to: league });
-  const hc = pickHardcoreLeague(leagues, league);
+  const hc = opts.hardcore === false ? null : pickHardcoreLeague(leagues, league);
   if (hc) {
     const before = prev?.hardcore?.league === hc ? prev.hardcore.items : null;
     try {
@@ -140,7 +153,6 @@ async function leagueItems(deps: Deps, league: string, prev: Record<string, Item
   const keepOld = (cat: string) => {
     for (const [name, p] of Object.entries(prev ?? {})) if (p.cat === cat && !items[name]) items[name] = p;
   };
-  let divPerPrimary = 0;
   for (const type of TYPES) {
     let o: Overview;
     try {
@@ -154,7 +166,6 @@ async function leagueItems(deps: Deps, league: string, prev: Record<string, Item
     const primary = o.core?.primary ?? "divine";
     const toDiv = primary === "divine" ? 1 : (o.core?.rates?.divine ?? 0);
     if (!(toDiv > 0)) { keepOld(type); continue; }
-    divPerPrimary ||= toDiv;
     const names = new Map((o.items ?? []).map((i) => [i.id, i.name]));
     for (const line of o.lines ?? []) {
       const name = names.get(line.id);
@@ -164,83 +175,132 @@ async function leagueItems(deps: Deps, league: string, prev: Record<string, Item
       items[name] = held({ div: value * toDiv, vol, cat: type, ...(vol < MIN_VOLUME ? { low: true } : {}) }, prev?.[name]);
     }
   }
-  for (const type of UNIQUE_TYPES) {
-    let o: StashOverview;
-    try {
-      o = await get<StashOverview>(deps, `${BASE}/stash/current/item/overview?${q}&type=${type}`);
-    } catch (e) {
-      log("prices_type_failed", { league, type, error: String(e) });
-      keepOld(type);
-      continue;
-    }
-    // Stash values are in the same primary currency as the exchange's (Divine Orbs on PoE2).
-    const toDiv = divPerPrimary || 1;
-    // The most listed plain copy of each unique (corrupted copies and variants trade differently).
-    const best = new Map<string, { div: number; n: number }>();
-    for (const line of o.lines ?? []) {
-      const value = Number(line.primaryValue);
-      if (!line.name || line.corrupted || !(value > 0) || !Number.isFinite(value)) continue;
-      const n = Number(line.listingCount ?? 0);
-      const was = best.get(line.name);
-      if (!was || n > was.n) best.set(line.name, { div: value * toDiv, n });
-    }
-    for (const [name, b] of best) {
-      if (items[name]) continue; // an exchange item of the same name wins
-      items[name] = held({ div: b.div, vol: 0, cat: type, n: b.n, ...(b.n < MIN_LISTINGS ? { low: true } : {}) }, prev?.[name]);
-    }
-  }
   return items;
 }
 
-/** Thin trade and a big jump since the last fetch: keep the last price, marked held, for one more hour. */
+/** Thin trade and a big jump since the last fetch: keep the last price, marked held, until the next fetch. */
 function held(now: ItemPrice, before: ItemPrice | undefined): ItemPrice {
   if (!before || before.held || !now.low) return now;
   const ratio = now.div / before.div;
   return ratio > JUMP || ratio < 1 / JUMP ? { ...now, div: before.div, held: true } : now;
 }
 
-/** Refreshes the stored prices when they are an hour old. Returns true when new prices were stored. */
+/** True when some live filter asks for Hardcore prices (then, and only then, Hardcore is fetched too). */
+async function hardcoreWanted(env: Env): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT 1 AS x FROM filters WHERE status = 'live' AND recipe_json LIKE '%\"economy\":\"hardcore\"%' LIMIT 1").first<{ x: number }>();
+  return !!row;
+}
+
+/**
+ * Fetches and stores new prices when the last ones are PRICE_UPDATE_HOURS old (the scheduled run
+ * calls this every 30 minutes; it returns after one small database read otherwise). After a new
+ * sheet, queues the tier check (one message per strictness). Returns true when prices were stored.
+ */
 export async function refreshPrices(env: Env, deps: Deps, force = false): Promise<boolean> {
+  const every = updateHours(env) * HOUR;
   const last = Number(await getMeta(env, "prices_at")) || 0;
-  if (!force && nowSec(deps) - last < HOUR - 300) return false;
+  const now = nowSec(deps);
+  if (!force && now - last < every - 300) return false;
   const prev = await latestPrices(env);
   try {
-    const sheet = await fetchPrices(deps, prev);
+    const sheet = await fetchPrices(deps, prev, { hardcore: await hardcoreWanted(env), every });
     await env.FILTERS.put(PRICES_KEY, JSON.stringify(sheet), { httpMetadata: { contentType: "application/json" } });
     await setMeta(env, "prices_at", String(sheet.at));
     await setMeta(env, "prices_failures", "0");
     await setMeta(env, "prices_error", "");
     await recordHistory(env, sheet);
-    log("prices_stored", { league: sheet.league, items: Object.keys(sheet.items).length, hardcore: sheet.hardcore?.league ?? null, low: Object.values(sheet.items).filter((p) => p.low).length, held: Object.values(sheet.items).filter((p) => p.held).length });
+    log("prices_stored", { league: sheet.league, items: Object.keys(sheet.items).length, hardcore: sheet.hardcore?.league ?? null, low: Object.values(sheet.items).filter((p) => p.low).length, held: Object.values(sheet.items).filter((p) => p.held).length, everyHours: every / HOUR });
+    await queueTierChecks(env);
     return true;
   } catch (e) {
-    // Try again in 15 minutes, not every run; the last good prices stay in place.
+    // Try again in an hour, not every run; the last good prices stay in place.
     const failures = (Number(await getMeta(env, "prices_failures")) || 0) + 1;
-    await setMeta(env, "prices_at", String(nowSec(deps) - HOUR + 900));
+    await setMeta(env, "prices_at", String(now - every + HOUR));
     await setMeta(env, "prices_failures", String(failures));
     await setMeta(env, "prices_error", String(e).slice(0, 300));
     log("prices_failed", { error: String(e), failures });
     if (e instanceof LeagueNotReady && prev) {
       // Stop using last league's prices right away: an empty sheet for the new league means every
       // filter keeps its fixed tiers until the new league's prices are in.
-      const waiting: PriceSheet = { source: SOURCE, league: e.league, at: nowSec(deps), items: {} };
+      const waiting: PriceSheet = { source: SOURCE, league: e.league, at: now, every, items: {} };
       await env.FILTERS.put(PRICES_KEY, JSON.stringify(waiting), { httpMetadata: { contentType: "application/json" } });
       log("prices_league_waiting", { from: prev.league, to: e.league });
+      await queueTierChecks(env);
       return false;
     }
-    const age = prev ? nowSec(deps) - prev.at : null;
-    if (age === null || age > STALE_AFTER) log("prices_stale", { level: "alert", league: prev?.league ?? null, ageMin: age === null ? null : Math.round(age / 60), failures });
+    const age = prev ? now - prev.at : null;
+    if (age === null || age > staleAfter(prev!)) log("prices_stale", { level: "alert", league: prev?.league ?? null, ageMin: age === null ? null : Math.round(age / 60), failures });
+    // Too old to use: once, put the filters back on their fixed tiers.
+    if (prev && age !== null && age > maxAge(prev) && (await getMeta(env, "prices_expired_at")) !== String(prev.at)) {
+      await setMeta(env, "prices_expired_at", String(prev.at));
+      log("prices_expired", { league: prev.league, ageHours: Math.round(age / HOUR) });
+      await queueTierChecks(env);
+    }
     return false;
   }
 }
 
-/** For /api/health: how fresh the prices are and whether fetching is failing. */
+/** One tier check per strictness (each fits easily in one queue run), plus filters with their own price rules. */
+async function queueTierChecks(env: Env): Promise<void> {
+  const msgs = Array.from({ length: STRICTNESS_COUNT }, (_, level) => ({ body: { kind: "price_tiers" as const, level } }));
+  await env.SYNC_QUEUE.sendBatch(msgs);
+}
+
+/** Live poe2filters.com-look filters that follow prices, at one strictness (SQL, for the rebuild). */
+const FOLLOWS_PRICES =
+  "source = 'poe2filters' AND status = 'live' AND recipe_json IS NOT NULL" +
+  " AND COALESCE(json_extract(recipe_json, '$.look.id'), '') <> 'neversink'" +
+  " AND COALESCE(json_extract(recipe_json, '$.economy'), 'live') <> 'neversink'";
+
+/**
+ * The queue's price step for one strictness: which tier each priced item lands in today, compared
+ * with the last fetch. Unchanged: nothing is written or queued. Changed: that strictness's filters
+ * are rebuilt (and only those whose text changes get a new version). Filters with their own price
+ * rules or Hardcore prices depend on the exact prices, so they are rebuilt with strictness 0's check.
+ * Returns how many filters were queued.
+ */
+export async function checkPriceTiers(env: Env, deps: Deps, level: number): Promise<number> {
+  const sheet = freshSheet(await latestPrices(env), nowSec(deps));
+  const sig = await shortHash(tierSignature(parse(ownBase(level)), sheet));
+  const key = `price_tiers_${level}`;
+  let queued = 0;
+  if ((await getMeta(env, key)) !== sig) {
+    await env.DB.prepare(`UPDATE filters SET base_version = 'prices' WHERE ${FOLLOWS_PRICES} AND json_extract(recipe_json, '$.base.level') = ?`).bind(level).run();
+    queued += await queuePriceRebuilds(env, level);
+    await setMeta(env, key, sig);
+  }
+  if (level === 0) {
+    // Price rules and Hardcore prices: few filters, rebuilt on every new sheet.
+    await env.DB.prepare(`UPDATE filters SET base_version = 'prices' WHERE ${FOLLOWS_PRICES} AND (json_extract(recipe_json, '$.priceRules') IS NOT NULL OR json_extract(recipe_json, '$.economy') = 'hardcore')`).run();
+    queued += await queuePriceRebuilds(env, null);
+  }
+  log("price_tiers", { level, changed: queued > 0, queued });
+  return queued;
+}
+
+async function queuePriceRebuilds(env: Env, level: number | null): Promise<number> {
+  const rows = level === null
+    ? await env.DB.prepare("SELECT id FROM filters WHERE status = 'live' AND base_version = 'prices' AND (json_extract(recipe_json, '$.priceRules') IS NOT NULL OR json_extract(recipe_json, '$.economy') = 'hardcore')").all<{ id: string }>()
+    : await env.DB.prepare("SELECT id FROM filters WHERE status = 'live' AND base_version = 'prices' AND json_extract(recipe_json, '$.base.level') = ?").bind(level).all<{ id: string }>();
+  for (let i = 0; i < rows.results.length; i += 100) {
+    await env.SYNC_QUEUE.sendBatch(rows.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
+  }
+  return rows.results.length;
+}
+
+async function shortHash(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** For /api/health: how fresh the prices are, how often they update, and whether fetching is failing. */
 export async function priceStatus(env: Env, deps: Deps): Promise<Record<string, unknown>> {
   const p = await latestPrices(env);
   const age = p ? nowSec(deps) - p.at : null;
   return {
     source: p?.source ?? SOURCE, league: p?.league ?? null, hardcore: p?.hardcore?.league ?? null, at: p?.at ?? null,
-    ageMin: age === null ? null : Math.round(age / 60), stale: age === null || age > STALE_AFTER,
+    everyHours: updateHours(env), ageMin: age === null ? null : Math.round(age / 60),
+    stale: age === null || age > staleAfter(p!), used: !!freshSheet(p, nowSec(deps)),
     failures: Number(await getMeta(env, "prices_failures")) || 0, error: (await getMeta(env, "prices_error")) || null,
   };
 }
@@ -257,29 +317,6 @@ export async function latestPrices(env: Env): Promise<PriceSheet | null> {
   }
 }
 
-/**
- * Once a day, the site's own filters are rebuilt with the day's prices: a patch version, and only
- * when the currency tiers actually changed (see rebaseFilter). Filters drawn in NeverSink's own
- * look, and filters whose owner chose fixed tiers (economy "neversink"), never change with prices.
- */
-export async function queueDailyPriceRebuilds(env: Env, deps: Deps): Promise<number> {
-  const day = String(Math.floor(nowSec(deps) / 86400));
-  if ((await getMeta(env, "prices_rebuilt_day")) === day) return 0;
-  const p = await latestPrices(env);
-  if (!p || !Object.keys(p.items).length) return 0;
-  await env.DB.prepare(
-    "UPDATE filters SET base_version = 'prices' WHERE source = 'poe2filters' AND status = 'live' AND recipe_json IS NOT NULL" +
-      " AND COALESCE(json_extract(recipe_json, '$.look.id'), '') <> 'neversink'" +
-      " AND (COALESCE(json_extract(recipe_json, '$.economy'), 'live') <> 'neversink' OR json_extract(recipe_json, '$.priceRules') IS NOT NULL)",
-  ).run();
-  const rows = await env.DB.prepare("SELECT id FROM filters WHERE source = 'poe2filters' AND status = 'live' AND base_version = 'prices'").all<{ id: string }>();
-  for (let i = 0; i < rows.results.length; i += 100) {
-    await env.SYNC_QUEUE.sendBatch(rows.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
-  }
-  await setMeta(env, "prices_rebuilt_day", day);
-  return rows.results.length;
-}
-
 export interface PriceHistory {
   league: string;
   days: { day: string; items: Record<string, number> }[];
@@ -291,8 +328,7 @@ const dayOf = (sec: number) => new Date(sec * 1000).toISOString().slice(0, 10);
 export function addToHistory(h: PriceHistory | null, sheet: PriceSheet): PriceHistory {
   const day = dayOf(sheet.at);
   const items: Record<string, number> = {};
-  // Exchange items only: uniques would make the file (read by every preview) many times larger.
-  for (const [name, p] of Object.entries(sheet.items)) if (!p.cat?.startsWith("Unique") && p.cat !== "PrecursorTablets") items[name] = Math.round(p.div * 1e6) / 1e6;
+  for (const [name, p] of Object.entries(sheet.items)) items[name] = Math.round(p.div * 1e6) / 1e6;
   const days = h && h.league === sheet.league ? h.days.filter((d) => d.day !== day) : [];
   days.push({ day, items });
   days.sort((a, b) => a.day.localeCompare(b.day));

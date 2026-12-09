@@ -39,23 +39,29 @@ export interface PriceSheet {
   source?: string;
   /** When they were fetched (unix seconds). */
   at: number;
+  /** Seconds between updates (PRICE_UPDATE_HOURS when fetched); sets when the sheet is stale or too old. */
+  every?: number;
   /** Item name -> price. */
   items: Record<string, ItemPrice>;
   /** The same for the current Hardcore league, when the source has it. */
   hardcore?: { league: string; items: Record<string, ItemPrice> };
-  /** Added when served (/api/prices): seconds since "at", and true when older than STALE_AFTER. */
+  /** Added when served (/api/prices): seconds since "at", and true when past staleAfter(). */
   age?: number;
   stale?: boolean;
 }
 
-/** Prices older than this (seconds) are flagged stale; older than MAX_AGE they aren't used at all. */
+/** For sheets without `every` (hourly updates): stale after 3 hours, unused after 36. */
 export const STALE_AFTER = 3 * 3600;
 export const MAX_AGE = 36 * 3600;
+/** Stale (shown with a warning) once an update is 3 hours overdue. */
+export const staleAfter = (p: Pick<PriceSheet, "every">) => (p.every ?? 0) + STALE_AFTER;
+/** Not used to build filters any more once an update is a day and a half overdue: tiers go back to fixed. */
+export const maxAge = (p: Pick<PriceSheet, "every">) => (p.every ?? 0) + MAX_AGE;
 
-/** The sheet if it is recent enough to build filters with, else null (NeverSink's tiers are kept). */
+/** The sheet if it is recent enough to build filters with, else null (the tiers stay fixed). */
 export function freshSheet(p: PriceSheet | null | undefined, nowSec: number): PriceSheet | null {
   // An empty sheet (a new league whose prices aren't in yet) counts as none.
-  return p && nowSec - p.at <= MAX_AGE && Object.keys(p.items).length ? p : null;
+  return p && nowSec - p.at <= maxAge(p) && Object.keys(p.items).length ? p : null;
 }
 
 /** "updated 12 min ago", "updated 3 h ago", "updated 2 days ago". */
@@ -134,7 +140,7 @@ export function pricesLabel(p: PriceSheet): string {
 
 /** "Conquerors of Wraeclast, updated 12 min ago" (plus a warning when stale), for every place prices show. */
 export function pricesFreshness(p: PriceSheet, nowSec: number): string {
-  const old = nowSec - p.at > STALE_AFTER;
+  const old = nowSec - p.at > staleAfter(p);
   return `${p.league}, ${updatedAgo(p.at, nowSec)}${old ? " (not updated since: these may be out of date)" : ""}`;
 }
 
@@ -153,10 +159,10 @@ export const PRICE_KINDS = [
   { id: "currency", name: "Currency", types: /^currency$/ },
   { id: "omen", name: "Omens", types: /^currency->omen$/ },
   { id: "essence", name: "Essences", types: /^currency->essence$/ },
-  { id: "emotions", name: "Distilled emotions", types: /^currency->emotions$/ },
-  { id: "catalysts", name: "Catalysts", types: /^currency->catalysts$/ },
-  { id: "fragments", name: "Fragments", types: /^fragments->generic$/ },
-  { id: "runes", name: "Runes and soul cores", types: /^sockets->general$/ },
+  { id: "emotions", name: "Distilled emotions", types: /^currency->emotions?$/ },
+  { id: "catalysts", name: "Catalysts", types: /^currency->catalysts?$/ },
+  { id: "fragments", name: "Fragments", types: /^fragments(->generic)?$/ },
+  { id: "runes", name: "Runes and soul cores", types: /^sockets->(general|rune|soulcore)$/ },
 ] as const;
 export type PriceKind = (typeof PRICE_KINDS)[number]["id"];
 /**
@@ -226,4 +232,15 @@ export function priceRuleCounts(nodes: Node[], prices: PriceSheet, rules: PriceR
     for (const tier of Object.values(items)) tier === hiddenTier ? c.hidden++ : c.highlighted++;
   }
   return out;
+}
+
+/**
+ * Which tier every priced item lands in at one strictness, as a short text: when it matches the
+ * last one, today's prices change nothing in the site's filters at that strictness, so nothing is
+ * rebuilt (prices/ninja.ts). Sorted, so the same moves always give the same text.
+ */
+export function tierSignature(nodes: Node[], prices: PriceSheet | null): string {
+  if (!prices) return "fixed";
+  const moves = priceMoves(nodes, prices);
+  return Object.keys(moves).sort().map((t) => `${t}:${Object.entries(moves[t]).sort(([a], [b]) => a.localeCompare(b)).map(([i, to]) => `${i}=${to}`).join(",")}`).join(";") || "none";
 }

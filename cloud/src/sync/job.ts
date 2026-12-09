@@ -12,7 +12,7 @@ import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
-import { isFileDates, isMirror, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
+import { isFileDates, isMirror, isPriceTiers, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
 import { mirrorPublicData } from "../publicdata";
 import { lookUpDates } from "../github/changes";
 import { enqueueOutdated } from "./scheduler";
@@ -22,6 +22,7 @@ import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
 import { enqueueRebases, finishRebase, rebaseFilter } from "../community/publish";
 import { syncListed } from "../community/listed";
+import { checkPriceTiers } from "../prices/ninja";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -249,6 +250,16 @@ export async function runQueueBatch(
         msg.ack();
       } catch (e) {
         log("file_dates_failed", { error: String(e) });
+        msg.retry({ delaySeconds: 300 });
+      }
+      continue;
+    }
+    if (isPriceTiers(body)) {
+      try {
+        await checkPriceTiers(env, deps, body.level);
+        msg.ack();
+      } catch (e) {
+        log("price_tiers_failed", { level: body.level, error: String(e) });
         msg.retry({ delaySeconds: 300 });
       }
       continue;

@@ -1,6 +1,6 @@
 import { ICON_HOST, itemIcons } from "../art/icons";
 import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
-import { STALE_AFTER } from "../filter/prices";
+import { staleAfter } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 import { clientError } from "../ops/client-errors";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
@@ -49,9 +49,10 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     if (p) {
       // How old they are, so every page can say "updated X min ago" and warn when they're stale.
       p.age = Math.max(0, nowSec(deps) - p.at);
-      p.stale = p.age > STALE_AFTER;
+      p.stale = p.age > staleAfter(p);
     }
-    return p ? json(p, 200, { "cache-control": "public, max-age=600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
+    // Prices change at most every few hours: browsers keep them for an hour.
+    return p ? json(p, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
   }
   if (route === "GET /api/prices/history") {
     // One price per item per day, up to 14 days, oldest first.

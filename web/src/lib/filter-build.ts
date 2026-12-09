@@ -42,7 +42,8 @@ let pricesOnce: Promise<PriceSheet | null> | null = null;
 function todaysPrices(): Promise<PriceSheet | null> {
   pricesOnce ??= (async () => {
     try {
-      const [res, { freshSheet, isPriceSheet }] = await Promise.all([fetch("/api/prices", { credentials: "same-origin" }), import("@filter/prices")]);
+      // From the public data file when there is one (no Worker request), else the API.
+      const [res, { freshSheet, isPriceSheet }] = await Promise.all([publicFetch("/api/prices"), import("@filter/prices")]);
       const p: unknown = res.ok ? await res.json() : null;
       return isPriceSheet(p) ? freshSheet(p, Date.now() / 1000) : null;
     } catch {

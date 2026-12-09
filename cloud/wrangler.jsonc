@@ -134,6 +134,8 @@
     "GGG_CONTACT": "",
     "NEVERSINK_REPO": "NeverSinkDev/NeverSink-Filter-for-PoE2",
     "GGG_MIN_GAP_MS": "1500",
+    // Hours between trade-price updates (prices/ninja.ts). 24 = once a day; 48 = every two days.
+    "PRICE_UPDATE_HOURS": "24",
     "ACCOUNT_FILTER_CAP_DEFAULT": "10",
     "TOKEN_KEY_CURRENT": "1",
     // Private beta: only testers listed in the BETA_TESTERS secret get in. "off" opens the site.
