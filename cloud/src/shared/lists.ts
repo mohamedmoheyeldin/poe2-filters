@@ -22,8 +22,14 @@ export const CLASSES_1_0: Record<string, string[]> = {
   Duelist: ["Knight", "Master-at-Arms"],
   Shadow: ["Assassin", "Infiltrator"],
 };
+/**
+ * 1.0 is reported to split shields into three item classes (bucklers stay shields). Rules only
+ * ever write a class name NeverSink's filter already uses (recipe.ts fitClasses), so listing
+ * them is safe before his 1.0 release and they switch on by themselves after it.
+ */
+export const SHIELDS_1_0 = ["Tower Shields", "Crest Shields", "Targes"];
 export const CLASS_WEAPONS_1_0: Record<string, string[]> = {
-  Duelist: ["One Hand Swords", "Two Hand Swords", "Shields"],
+  Duelist: ["One Hand Swords", "Two Hand Swords", "Shields", ...SHIELDS_1_0],
   Shadow: ["Daggers", "Traps"],
 };
 
@@ -58,6 +64,34 @@ export const CLASS_WEAPONS: Record<string, string[]> = {
   Sorceress: ["Staves", "Wands", "Foci"],
   Druid: ["Talismans", "Staves"],
   ...(LAUNCH_1_0 ? CLASS_WEAPONS_1_0 : {}),
+};
+
+/** The defenses on armor pieces, as filters name them. */
+export const DEFENSES = { armor: "BaseArmour", evasion: "BaseEvasion", es: "BaseEnergyShield" } as const; // us-english-ok (game keyword)
+export type Defense = keyof typeof DEFENSES;
+export const DEFENSE_NAMES: Record<Defense, string> = { armor: "armor", evasion: "evasion", es: "energy shield" };
+/**
+ * The defenses each class's starting attributes give (Strength: armor, Dexterity: evasion,
+ * Intelligence: energy shield). A player can pick others in the editor.
+ */
+export const CLASS_DEFENSES: Record<string, Defense[]> = {
+  Warrior: ["armor"], Mercenary: ["armor", "evasion"], Ranger: ["evasion"], Huntress: ["evasion"], Monk: ["evasion", "es"],
+  Witch: ["es"], Sorceress: ["es"], Druid: ["armor", "es"], Duelist: ["armor", "evasion"], Shadow: ["evasion", "es"],
+};
+/** Armor item classes (their defense type is read from the item, not its class). */
+export const ARMOR_CLASSES = ["Body Armours", "Helmets", "Gloves", "Boots"];
+
+/**
+ * What an ascendancy cares about beyond its class's weapons and defenses: item classes its
+ * passives build on, which the ascendancy preset keeps in view. Only ascendancies with a clear
+ * item focus are listed; the others use their class's weapons and defenses alone.
+ */
+export const ASC_FOCUS: Record<string, { classes: string[]; rarity: "Normal" | "Magic" | "Rare"; exact?: boolean; why: string }> = {
+  Pathfinder: { classes: ["Life Flasks", "Mana Flasks", "Charms"], rarity: "Magic", why: "its passives build on flasks and charms" },
+  Ritualist: { classes: ["Rings", "Charms"], rarity: "Magic", why: "it wears an extra ring and builds on charms" },
+  "Smith of Kitava": { classes: ["Body Armours"], rarity: "Normal", exact: true, why: "its Smith's Masterwork passives work on a normal body armor" },
+  Warbringer: { classes: ["Shields", ...SHIELDS_1_0], rarity: "Rare", why: "its passives build on blocking with a shield" },
+  Lich: { classes: ["Jewels"], rarity: "Magic", why: "its passives build on a socketed jewel" },
 };
 
 export const PURPOSES: Record<string, string> = {

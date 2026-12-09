@@ -40,7 +40,6 @@ interface Opts {
   itemLevelAsArea: boolean;
   alwaysBeams: boolean;
   soundOnHover: boolean;
-  glow: boolean;
   ground: string;
   areaLevel: string; // "" = any
   size: number;
@@ -48,7 +47,7 @@ interface Opts {
 }
 const DEFAULTS: Opts = {
   library: true, random: true, tiers: true, tierCurrency: true, tierUniques: true, tierGold: true, leveling: true, custom: true,
-  itemLevelAsArea: true, alwaysBeams: true, soundOnHover: false, glow: true, ground: "cave", areaLevel: "", size: 50, identified: false,
+  itemLevelAsArea: true, alwaysBeams: true, soundOnHover: false, ground: "cave", areaLevel: "", size: 50, identified: false,
 };
 let o: Opts = (() => {
   try {

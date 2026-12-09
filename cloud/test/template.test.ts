@@ -73,7 +73,9 @@ describe("poe2filters.com looks", () => {
   });
 
   it("let players pick a sound pack and their own alerts, and keep them through an import", () => {
-    expect(soundFor({ pack: "onetone" }, "currency", "A")).toEqual({ id: "6", vol: 210 });
+    // Every alert plays from where the drop fell, with our own sound file in front of the game's alert.
+    expect(soundFor({ pack: "onetone" }, "currency", "A")).toEqual({ id: "6", vol: 210, positional: true, file: "p2f-forge-currency.mp3" });
+    expect(soundFor({ pack: "onetone", positional: false, library: "none" }, "currency", "A")).toEqual({ id: "6", vol: 210 });
     expect(soundFor({ pack: "bigonly" }, "currency", "A")).toBeNull();
     expect(soundFor({ pack: "bykind" }, "unique", "A")?.id).toBe("13");
     // A kind beats a rank, "none" silences, and a pick sounds even where the look is silent.

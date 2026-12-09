@@ -243,7 +243,10 @@ export async function runPublish(env: Env, deps: Deps, input: PublishInput, exis
   const rules = parse(text).filter((n) => n.kind === "block" && !n.disabled).length;
   if (rules === 0) return fail(400, "empty", "The filter has no rules");
   if (rules > MAX_RULES) return fail(413, "too_many_rules", `The filter has too many rules (max ${MAX_RULES})`);
-  if (/^\s*CustomAlertSound/m.test(text)) return fail(400, "custom_sound", "Custom sound files aren't supported yet. Use the game's alert sounds (1-16).");
+  // Shared filters may play our own sound library (optional files, with the game's alert under them); a
+  // player's own sound files stay on their computer, so a filter that needs them can't be shared.
+  const ownFile = text.split("\n").some((l) => /^\s*CustomAlertSound/.test(l) && !/^\s*CustomAlertSoundOptional\s+"p2f-[a-z]+-[a-z]+(-\d)?\.mp3(;p2f-[a-z]+-[a-z]+(-\d)?\.mp3)*"\s+\d+\s*$/.test(l));
+  if (ownFile) return fail(400, "custom_sound", "Shared filters can't use your own sound files, because other players don't have them. Use the game's alerts (1-16) or a sound from our sound library.");
   const errors = validate(text).filter((p) => p.level === "error");
   if (errors.length) return fail(400, "syntax", `The filter has ${errors.length} problem(s) the game would refuse`, { problems: errors.slice(0, 50) });
 

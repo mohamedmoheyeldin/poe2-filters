@@ -4,8 +4,8 @@
  */
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
-import { CLASS_WEAPONS } from "../../shared/lists";
-import { applyClassRule, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
+import { ASC_FOCUS, CLASS_DEFENSES, CLASS_WEAPONS, CLASSES as CLASS_ASCENDANCIES, DEFENSE_NAMES, type Defense } from "../../shared/lists";
+import { applyAscendancyRule, applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
@@ -181,8 +181,14 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     sectionTitle("Your campaign class", "While leveling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
     classPicker(prefs.cls as string | undefined),
 
+    sectionTitle("Your ascendancy", "Some ascendancies build on certain items. Pick yours and those items always show, with a gold border."),
+    ascendancyPicker(prefs),
+
     sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
     endgamePicker(prefs),
+
+    sectionTitle("Your armor", "Pick the defenses your build uses. Rare armor pieces with only those always show in maps."),
+    defensePicker(prefs),
     ],
     tune: () => [
     sectionTitle("Customize styles", "The look of the most valuable drops, as they drop now. Hover a label for its rule; fine-tune every tier on the Cosmetic tab."),
@@ -416,6 +422,50 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
       check("Hide normal and magic weapons I don't use", hide, (on) => set(gear, on)),
       gear.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
     gear.length ? h("p", { class: "muted", text: `Rare ${gear.join(", ")} always show in endgame, with a gold border.` }) : null);
+}
+
+/** Ascendancy picker: the picked class's ascendancies (or all of them), and what the pick changes. */
+function ascendancyPicker(prefs: Record<string, string | number | boolean>): HTMLElement {
+  const cls = typeof prefs.cls === "string" && CLASS_ASCENDANCIES[prefs.cls] ? prefs.cls : undefined;
+  const list = cls ? CLASS_ASCENDANCIES[cls] : Object.values(CLASS_ASCENDANCIES).flat();
+  const cur = typeof prefs.asc === "string" && list.includes(prefs.asc) ? prefs.asc : "";
+  const pick = (a: string) => setPref("asc", a || undefined, (x) => applyAscendancyRule(x, a || undefined));
+  const f = cur ? ASC_FOCUS[cur] : undefined;
+  return h("div", { class: "panel endgame-panel" },
+    h("p", { class: "muted", text: cls ? `Ascendancies of the ${cls}.` : "Pick a class above to see only its ascendancies." }),
+    h("div", { class: "chip-row", attrs: { role: "radiogroup", "aria-label": "Ascendancy" } },
+      h("button", { class: `chip${cur ? "" : " on"}`, attrs: { role: "radio", "aria-checked": String(!cur) }, text: "None yet", onclick: () => pick("") }),
+      ...list.map((a) => h("button", { class: `chip${a === cur ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(a === cur) }, text: a, onclick: () => pick(a) }))),
+    cur ? h("p", { class: "muted", text: f
+      ? `${f.exact ? f.rarity : f.rarity === "Rare" ? "Rare" : `${f.rarity} and better`} ${f.classes.join(", ")} always show with a gold border, because ${f.why}.`
+      : `The ${cur} has no special item needs: its class's weapons and your armor picks below cover it.` }) : null);
+}
+
+/** Armor picker: the defenses the build uses (the class's by default), for the armor preset. */
+function defensePicker(prefs: Record<string, string | number | boolean>): HTMLElement {
+  const all = Object.keys(DEFENSE_NAMES) as Defense[];
+  const mine = String(prefs.defense ?? "").split(",").filter((d): d is Defense => (all as string[]).includes(d));
+  const hide = !!prefs.defenseHide;
+  const cls = typeof prefs.cls === "string" ? prefs.cls : "";
+  const set = (next: Defense[], hideOthers = hide) => change((x) => {
+    x.prefs = { ...(x.prefs ?? {}) };
+    if (next.length) x.prefs.defense = next.join(","); else delete x.prefs.defense;
+    if (hideOthers && next.length) x.prefs.defenseHide = true; else delete x.prefs.defenseHide;
+    applyDefenseRules(x, next, hideOthers);
+  });
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  return h("div", { class: "panel endgame-panel" },
+    h("p", { class: "muted", text: "Only affects endgame areas (level 65+). Pieces that mix two of your picks count too." }),
+    h("div", { class: "chip-row", attrs: { role: "group", "aria-label": "Defenses your build uses" } },
+      ...all.map((d) => {
+        const on = mine.includes(d);
+        return h("button", { class: `chip${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, text: cap(DEFENSE_NAMES[d]), onclick: () => set(on ? mine.filter((x) => x !== d) : [...mine, d]) });
+      }),
+      CLASS_DEFENSES[cls] ? h("button", { class: "link", text: `Use the ${cls}'s (${CLASS_DEFENSES[cls].map((d) => DEFENSE_NAMES[d]).join(" and ")})`, onclick: () => set(CLASS_DEFENSES[cls]) }) : null),
+    h("div", { class: "chk-row" },
+      check("Hide normal and magic armor with other defenses", hide, (on) => set(mine, on)),
+      mine.length ? h("button", { class: "link", text: "Clear", onclick: () => set([], false) }) : null),
+    mine.length && mine.length < all.length ? h("p", { class: "muted", text: `Rare ${mine.map((d) => DEFENSE_NAMES[d]).join(" and ")} armor always shows in endgame, with a gold border.` }) : null);
 }
 
 /**

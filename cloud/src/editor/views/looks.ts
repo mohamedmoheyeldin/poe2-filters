@@ -1,5 +1,12 @@
 /** Looks & visibility of every NeverSink rule, section by section, plus bulk tools. */
-import { cleanSoundFile, COLORS, SHAPES, type Style } from "../../filter/style";
+import { cleanSoundFile, COLORS, SHAPES, type Sound, type Style } from "../../filter/style";
+import { libraryFile, SLOT_NAMES, SOUND_LIBRARY, SOUND_SLOTS, type SoundSlot } from "../../filter/sound-library";
+
+/** The library pick ("lib:pack:slot") a sound's file stands for, if it is one of ours. */
+function libValue(x: Sound | null | undefined): string | null {
+  const m = x?.file ? /^p2f-([a-z]+)-([a-z]+)(?:-\d)?\.mp3/.exec(x.file) : null;
+  return m ? `lib:${m[1]}:${m[2]}` : null;
+}
 import { clear, h } from "../dom";
 import { fromHex, hex, labelEl } from "../label";
 import { niceTier, niceType, resetStyle, S, setStyle, change, type TypeGroup } from "../state";
@@ -60,25 +67,38 @@ export function styleControls(s: Style, onPatch: (p: Style) => void, opts: { com
       s.icon ? select("Icon color", COLORS.map((c): [string, string] => [c, c]), s.icon.color, (v) => onPatch({ icon: { ...s.icon!, color: v } })) : null,
       s.icon ? select("Icon shape", SHAPES.map((c): [string, string] => [c, c.replace(/([a-z])([A-Z])/g, "$1 $2")]), s.icon.shape, (v) => onPatch({ icon: { ...s.icon!, shape: v } })) : null),
     h("label", { class: "ctl" }, h("span", { text: "Sound" }),
-      select("Alert sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`]), ["file", "Your own sound file…"]], s.sound?.file ? "file" : s.sound?.id ?? "", (v) =>
-        onPatch({ sound: v === "file" ? { id: "file", vol: s.sound?.vol ?? 300, file: s.sound?.file ?? "drop.mp3" } : v ? { id: v, vol: s.sound?.vol ?? 300, ...(s.sound?.positional ? { positional: true } : {}) } : null })),
-      s.sound?.file
+      // A game alert, one of our library's sounds (with a game alert under it for players without the file), or the player's own file.
+      select("Alert sound", [["", "None"], ...SOUNDS.map((x): [string, string] => [x, `Sound ${x}`]),
+        ...SOUND_LIBRARY.flatMap((p) => SOUND_SLOTS.map((sl): [string, string] => [`lib:${p.id}:${sl}`, `${p.name}: ${SLOT_NAMES[sl]}`])),
+        ["file", "Your own sound file…"]],
+        libValue(s.sound) ?? (s.sound?.file ? "file" : s.sound?.id ?? ""), (v) => {
+          const vol = s.sound?.vol ?? 300;
+          const pos = s.sound?.positional ? { positional: true } : {};
+          const lib = /^lib:([a-z]+):([a-z]+)$/.exec(v);
+          const alert = s.sound && /^\d+$/.test(s.sound.id) ? s.sound.id : "2";
+          onPatch({ sound: lib ? { id: alert, vol, ...pos, file: libraryFile(lib[1], lib[2] as SoundSlot) }
+            : v === "file" ? { id: "file", vol, file: s.sound?.file && !libValue(s.sound) ? s.sound.file : "drop.mp3" }
+            : v ? { id: v, vol, ...pos } : null });
+        }),
+      s.sound?.file && !libValue(s.sound)
         ? h("input", {
-            type: "text", value: s.sound.file, class: "sound-file", maxlength: "120", spellcheck: false,
-            title: "A .mp3, .wav or .ogg file in your Path of Exile 2 folder, next to the filter. If it's missing, the filter still loads and just stays quiet.",
+            type: "text", value: s.sound.file, class: "sound-file", maxlength: "240", spellcheck: false,
+            title: "A .mp3, .wav or .ogg file in your Path of Exile 2 folder, next to the filter. Several files split by ; play one at random. If it's missing, the filter still loads and just stays quiet.",
             onchange: (e: Event) => { const f = cleanSoundFile((e.target as HTMLInputElement).value); if (f) onPatch({ sound: { ...s.sound!, file: f } }); else (e.target as HTMLInputElement).value = s.sound!.file!; },
           })
         : null,
       s.sound
         ? h("input", { type: "range", min: "0", max: "300", value: String(s.sound.vol), title: `Volume ${s.sound.vol}`, class: "alpha", onchange: (e: Event) => onPatch({ sound: { ...s.sound!, vol: Number((e.target as HTMLInputElement).value) } }) })
         : null,
-      s.sound && !s.sound.file
+      s.sound && s.sound.id !== "file"
         ? h("label", { class: "tiny", title: "Played from where the item dropped, so you can hear which way it is" },
-            h("input", { type: "checkbox", checked: !!s.sound.positional, onchange: (e: Event) => onPatch({ sound: { ...s.sound!, positional: (e.target as HTMLInputElement).checked } }) }), "3D")
+            h("input", { type: "checkbox", checked: !!s.sound.positional, onchange: (e: Event) => onPatch({ sound: { ...s.sound!, positional: (e.target as HTMLInputElement).checked } }) }), "from the drop")
         : null),
     h("label", { class: "ctl" }, h("span", { text: "Drop sound" }),
       select("The game's own sound when an item hits the ground", [["", "Game default"], ["on", "On"], ["off", "Off"]], s.dropSound === true ? "on" : s.dropSound === false ? "off" : "", (v) =>
-        onPatch({ dropSound: v === "on" ? true : v === "off" ? false : null }))),
+        onPatch({ dropSound: v === "on" ? true : v === "off" ? false : null })),
+      s.sound ? select("The game's own drop sound while this rule's alert plays", [["", "With an alert: game default"], ["on", "With an alert: on"], ["off", "With an alert: off"]],
+        s.dropSoundIfAlert === true ? "on" : s.dropSoundIfAlert === false ? "off" : "", (v) => onPatch({ dropSoundIfAlert: v === "on" ? true : v === "off" ? false : null })) : null),
   );
 }
 

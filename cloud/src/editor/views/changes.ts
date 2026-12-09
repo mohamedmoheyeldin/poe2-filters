@@ -9,7 +9,7 @@ const GLOBAL_NAMES: Record<string, string> = {
   noSounds: "All sounds removed", noIcons: "All map icons removed", noBeams: "All beams removed", maxSize: "All labels at maximum size",
   sizeShift: "All sizes moved by", sizeMin: "Sizes squeezed, smallest", bgOpacity: "Background opacity %",
 };
-const WHAT: Record<keyof Style, string> = { text: "text color", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility", dropSound: "drop sound" };
+const WHAT: Record<keyof Style, string> = { text: "text color", border: "border", bg: "background", size: "size", sound: "sound", effect: "beam", icon: "map icon", hide: "visibility", dropSound: "drop sound", dropSoundIfAlert: "drop sound with an alert" };
 
 export function renderChanges(root: HTMLElement, embedded = false): void {
   const r = S.doc.recipe;
@@ -66,6 +66,6 @@ export function renderChanges(root: HTMLElement, embedded = false): void {
           h("a", { href: "#custom", text: "Edit custom rules" }))
       : null,
     r.top?.trim() || r.bottom?.trim() ? h("section", { class: "panel" }, h("h3", { text: "Free-text rules" }), h("a", { href: "#custom", text: "Edit free-text rules" })) : null,
-    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; delete x.global; if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.cls; } }); } }) : null,
+    total ? h("button", { class: "danger", text: "Undo all changes", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((x) => { delete x.tiers; delete x.styles; delete x.mods; delete x.fontShift; delete x.rules; delete x.top; delete x.bottom; delete x.global; if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.cls; delete x.prefs.asc; delete x.prefs.defense; delete x.prefs.defenseHide; } }); } }) : null,
   ));
 }

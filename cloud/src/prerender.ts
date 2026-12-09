@@ -129,7 +129,7 @@ export function headersFile(vars: BuildVars): string {
     "/*",
     ...basic.map((k) => `  ${title(k)}: ${SECURITY_HEADERS[k]}`),
     "",
-    ...["/fonts/*", "/img/*", "/favicon.ico"].flatMap((p) => [p, `  Cache-Control: ${DAY}`, ""]),
+    ...["/fonts/*", "/img/*", "/sounds/*", "/favicon.ico"].flatMap((p) => [p, `  Cache-Control: ${DAY}`, ""]),
     "# What the pages ask for on every visit (features, last update, app downloads): rebuilt on each deploy.",
     "/app/data/*",
     "  Cache-Control: public, max-age=300",

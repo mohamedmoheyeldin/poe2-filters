@@ -70,7 +70,9 @@ export function setLook(patch: Partial<LookOptions>): void {
     if (!l.minimal) delete l.minimal;
     if (!l.pack) delete l.pack;
     if (l.alerts && !Object.keys(l.alerts).length) delete l.alerts;
-    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; delete l.pack; delete l.alerts; }
+    if (l.positional !== false) delete l.positional;
+    if (!l.library) delete l.library;
+    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; delete l.pack; delete l.alerts; delete l.positional; delete l.library; }
     if (Object.keys(l).length) r.look = l;
     else delete r.look;
   });

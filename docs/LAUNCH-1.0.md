@@ -29,6 +29,13 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 5. **Item pictures.** `GET /api/icons` should still answer. If GGG renames items, the pictures follow within a day (`cloud/src/art/icons.ts`); missing ones fall back to our drawn icons.
 6. **Launch before midnight PST.** If GGG launches early, set `LAUNCH_1_0_AT` to the real time and deploy.
 
+## Filter-related 1.0 news (checked 9 December 2026)
+
+- **No new filter actions.** GGG's filter page lists the same actions as before; nothing in the 1.0 notes adds a way to draw or sound a drop. Since `feature/filter-visuals-v2` every site look uses all of them (docs/FILTER-TOOLBOX.md).
+- **Shields are reported to split** into Tower Shields, Crest Shields and Targes (bucklers stay shields). `SHIELDS_1_0` in `lists.ts` lists them; they appear in rules once NeverSink's filter uses those names. Check the names on launch day (step 2 above).
+- **League crafting items:** Crimson Iron, Scarlet Hide, Vermilion Gold and the Bloodvials of Komaki, Eldra and Rithva (Conquerors of Wraeclast), plus the Soul Core of Vizoma and new runes. Their tiers come with NeverSink's 1.0 release; until then the unknown-item rule shows and sounds them.
+- pathofexile2.com/fullrelease needs a browser and can't be read from the cloud workspace; the list above is from press coverage of the patch notes (a guide, a guide).
+
 ## Sources
 
 - GGG and press: https://store.epicgames.com/news/path-of-exile-2-1-0-release-date-free-to-play-december-11

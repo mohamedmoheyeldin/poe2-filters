@@ -27,6 +27,7 @@
       "!/app/assets/*",
       "!/fonts/*",
       "!/img/*",
+      "!/sounds/*",
       "!/favicon.ico",
       "!/editor.js",
       "!/editor.css",

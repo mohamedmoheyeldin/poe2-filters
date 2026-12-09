@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Style } from "@filter/style";
 
-vi.mock("@filter/sound", () => ({ playAlert: vi.fn(), ALERT_IDS: ["1", "2", "3"] }));
-import { playAlert } from "@filter/sound";
+vi.mock("@filter/sound", () => ({ playAlert: vi.fn(), playSound: vi.fn(), ALERT_IDS: ["1", "2", "3"] }));
+import { playSound } from "@filter/sound";
 import { ItemLabel, MinimapIcon } from "./item-label";
 import { LootPreview } from "./loot-preview";
 import { TierEditor } from "./tier-editor";
@@ -25,7 +25,7 @@ describe("ItemLabel", () => {
   it("plays the sound on click and hides hidden items unless asked", () => {
     render(<ItemLabel text="Divine Orb" look={S} playSound />);
     fireEvent.click(screen.getByRole("button"));
-    expect(playAlert).toHaveBeenCalledWith("6", 150);
+    expect(playSound).toHaveBeenCalledWith(expect.objectContaining({ id: "6", vol: 150 }));
     const { container } = render(<ItemLabel text="Junk" look={{ hide: true }} showHidden={false} />);
     expect(container.textContent).toBe("");
   });

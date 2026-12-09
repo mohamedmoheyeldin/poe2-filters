@@ -8,7 +8,8 @@ import { findLine, listLine, listOf, parse, serialize, type Block, type Node } f
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
-import { ALERT_KEYS, applyTemplate, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 
 export interface CustomRule {
@@ -505,10 +506,12 @@ export function recipeProblem(r: unknown): string | null {
       if (!x.look.alerts || typeof x.look.alerts !== "object") return "Bad alert sounds";
       for (const [k, v] of Object.entries(x.look.alerts)) {
         if (!(ALERT_KEYS as readonly string[]).includes(k)) return `Unknown alert ${k}`;
-        if (typeof v !== "string" || !/^(none|[1-9]|1[0-6])$/.test(v)) return `Alert ${k} must be 1 to 16 or none`;
+        if (typeof v !== "string" || !ALERT_PICK.test(v) || (v.startsWith("lib:") && !parseLibPick(v))) return `Alert ${k} must be 1 to 16, one of our library sounds, or none`;
       }
     }
-    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal", "pack", "alerts"].includes(k)) return `Unknown look option ${k}`;
+    if (x.look.positional !== undefined && typeof x.look.positional !== "boolean") return "Sound from the drop's spot must be on or off";
+    if (x.look.library !== undefined && x.look.library !== "none" && !libraryById(x.look.library)) return "Unknown sound library pack";
+    for (const k of Object.keys(x.look)) if (!["id", "sounds", "minimal", "pack", "alerts", "positional", "library"].includes(k)) return `Unknown look option ${k}`;
   }
   if (x.meta !== undefined) {
     if (!x.meta || typeof x.meta !== "object") return "Bad filter details";

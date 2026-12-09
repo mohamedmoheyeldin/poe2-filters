@@ -44,7 +44,7 @@ const LOOKS: PickOption[] = LOOK_OPTIONS;
 const LOOK_NAME: Record<string, string> = Object.fromEntries(LOOKS.map((l) => [l.value, l.label]));
 /** Moods: the look families first, then a few of the looks' own tags. */
 const MOODS: [string, string][] = [
-  ["dark", "Dark"], ["bright", "Bright"], ["vivid", "Neon and vivid"], ["natural", "Earthy"], ["quiet", "Calm and quiet"], ["loud", "Loud and bold"],
+  ["exclusive", "Exclusive looks"], ["dark", "Dark"], ["bright", "Bright"], ["vivid", "Neon and vivid"], ["natural", "Earthy"], ["quiet", "Calm and quiet"], ["loud", "Loud and bold"],
   ["accessible", "Easy to see"], ["color-blind", "Color-blind safe"], ["high-contrast", "High contrast"], ["large labels", "Big labels"],
   ["minimal", "Minimal"], ["warm", "Warm"], ["cool", "Cool"], ["apps", "Famous themes"], ["games", "Game genres"],
 ].filter(([m]) => FAMILIES.some((f) => f.id === m) || TEMPLATES.some((t) => t.tags.includes(m))) as [string, string][];
@@ -80,6 +80,20 @@ function chipLabel(k: string, v: string): string | null {
   }
 }
 const CHIP_ORDER = ["q", "source", "kind", "class", "ascendancy", "purpose", "strictness", "style", "look", "mood", "loudness", "pack", "economy", "priceRules", "minDownloads", "maxDownloads", "minRating", "updatedWithin", "sort"];
+
+/** One-click starting points above the search: each sets a few choices at once. */
+const QUICK: { label: string; hint: string; q: Record<string, string> }[] = [
+  { label: "Exclusive looks", hint: "Starfall, Herald's Code, Rising Tide and Resonance: looks you'll only find here", q: { mood: "exclusive", source: "poe2filters" } },
+  { label: "New to the game", hint: "Shows plenty, for your first campaign", q: { purpose: "leveling", strictness: "regular", source: "poe2filters" } },
+  { label: "Campaign", hint: "Leveling filters", q: { purpose: "leveling" } },
+  { label: "Maps", hint: "Mapping filters at Strict", q: { purpose: "mapping", strictness: "strict" } },
+  { label: "Endgame", hint: "Late maps and farming", q: { purpose: "endgame", strictness: "very-strict" } },
+  { label: "Bossing", hint: "Only the best drops, loud", q: { purpose: "bossing" } },
+  { label: "Our own sounds", hint: "Filters built around our original sound packs", q: { q: "sounds", source: "poe2filters" } },
+  { label: "Calm and quiet", hint: "Fewer beams, softer sounds", q: { mood: "quiet" } },
+  { label: "Easy to see", hint: "Color-blind safe, high contrast, big labels", q: { mood: "accessible" } },
+  { label: "NeverSink's own", hint: "NeverSink's filters, unchanged", q: { source: "neversink" } },
+];
 
 const SAVED = "poe2f.savedSearches";
 type Saved = { name: string; query: string };
@@ -165,13 +179,38 @@ export default function Filters() {
       <PageHeader
         kicker="Pick one to start from"
         title="Filters"
-        lead="Every NeverSink filter, custom filters made by poe2filters.com for each class and way of playing, and filters shared by players. All kept up to date automatically, and every one shows exactly what it changes."
+        lead="Pick a filter for your class and the way you play. Every one is kept up to date automatically and shows exactly what it changes."
         actions={<Button size="lg" href="/editor">Make your own</Button>}
       >
         <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
         <LaunchBanner />
       </PageHeader>
       <Section title="Find a filter" lead="Type to search names, authors, build tags and items. Narrow it down by class, look, mood, sounds, prices and popularity. Results update as you go.">
+        <div className="mb-4 flex flex-col items-center gap-3" aria-label="Quick picks">
+          <div className="flex flex-wrap justify-center gap-2">
+            {QUICK.map((k) => {
+              const on = Object.entries(k.q).every(([a, b]) => q[a] === b) && CHIP_ORDER.filter((c) => q[c] && c !== "sort").length === Object.keys(k.q).length;
+              return (
+                <Button key={k.label} size="sm" color={on ? "primary" : "secondary"} aria-pressed={on} aria-label={`${k.label}: ${k.hint}`}
+                  onClick={() => { setSearch(on ? "" : (k.q.q ?? "")); update({ ...Object.fromEntries(CHIP_ORDER.map((c) => [c, ""])), ...(on ? {} : k.q) }); }}>{k.label}</Button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Your class">
+            <span className="sp-label-inline self-center">Your class</span>
+            {Object.keys(CLASSES).map((c) => (
+              <Button key={c} size="sm" color={q.class === c ? "primary" : "tertiary"} aria-pressed={q.class === c} onClick={() => update({ class: q.class === c ? "" : c, ascendancy: "" })}>{c}</Button>
+            ))}
+          </div>
+          {CLASSES[cls] && (
+            <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Your ascendancy">
+              <span className="sp-label-inline self-center">Ascendancy</span>
+              {CLASSES[cls].map((a) => (
+                <Button key={a} size="sm" color={q.ascendancy === a ? "primary" : "tertiary"} aria-pressed={q.ascendancy === a} onClick={() => update({ ascendancy: q.ascendancy === a ? "" : a })}>{a}</Button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="sp-panel" role="search">
           <div className="sp-top">
             <label className="sp-search">

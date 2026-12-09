@@ -1095,6 +1095,11 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .snd-pack-top { display: flex; align-items: center; justify-content: space-between; gap: var(--p2-space-2); }
 .ed .snd-pack b { color: var(--p2-text); font-size: var(--p2-fs-ui); }
 .ed .snd-pack > span { color: var(--p2-text-3); font-size: var(--p2-fs-hint); line-height: var(--p2-lh-ui); }
+.ed .snd-mood { color: var(--p2-brand); font-size: var(--p2-fs-hint); letter-spacing: .04em; }
+.ed .snd-get { color: var(--p2-text-2); font-size: var(--p2-fs-hint); text-decoration: underline; margin-top: auto; }
+.ed .snd-get:hover { color: var(--p2-brand); }
+.ed .snd-how p { margin: 0 0 var(--p2-space-2); font-size: var(--p2-fs-ui); line-height: var(--p2-lh-ui); }
+.ed .snd-how p:last-child { margin-bottom: 0; }
 .ed .snd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: var(--p2-space-2) var(--p2-space-6); }
 .ed .snd-grid h3 { grid-column: 1 / -1; margin: var(--p2-space-4) 0 0; font-size: var(--p2-fs-h4); }
 .ed .snd-row { display: grid; grid-template-columns: 1fr minmax(10rem, 12rem) var(--p2-control-h-sm); align-items: center; gap: var(--p2-space-2);

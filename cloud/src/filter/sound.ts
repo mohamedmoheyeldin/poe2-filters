@@ -52,13 +52,34 @@ export function playAlert(id: string, volume = 300, master = 1): void {
   });
 }
 
+/** One of our own library sounds (sound-library.ts), as the website serves it; null for a player's own file. */
+function libraryUrl(file: string | undefined): string | null {
+  if (!file) return null;
+  const parts = file.split(";").map((f) => f.trim()).filter((f) => /^p2f-[a-z]+-[a-z]+(-\d)?\.mp3$/.test(f));
+  // Several files: the game picks one at random each drop, and so does the preview.
+  return parts.length ? `/sounds/${parts[Math.floor(Math.random() * parts.length)]}` : null;
+}
+
+/**
+ * Play what a rule's sound plays in game: our own library sound when the rule names one (the
+ * real file), else the preview chime for its game alert. Volume follows the filter's 0-300 scale.
+ */
+export function playSound(sound: { id: string; vol: number; file?: string } | null | undefined, master = 1): void {
+  if (!sound || typeof window === "undefined") return;
+  const url = libraryUrl(sound.file);
+  if (!url || typeof Audio === "undefined") { if (sound.id !== "file") playAlert(sound.id, sound.vol, master); return; }
+  const a = new Audio(url);
+  a.volume = Math.max(0, Math.min(1, (sound.vol / 300) * master));
+  a.play().catch(() => { if (sound.id !== "file") playAlert(sound.id, sound.vol, master); });
+}
+
 export { dropAlerts, DROP_SOUNDS_MAX, DROP_SOUND_GAP };
 
 let dropTimers: ReturnType<typeof setTimeout>[] = [];
 /** Play a drop's alerts one after another. A newer drop cuts off the one before. */
 export function playDrop(looks: Parameters<typeof dropAlerts>[0]): void {
   dropTimers.forEach(clearTimeout);
-  dropTimers = dropAlerts(looks).map((a, i) => setTimeout(() => playAlert(a.id, a.vol), i * DROP_SOUND_GAP));
+  dropTimers = dropAlerts(looks).map((a, i) => setTimeout(() => playSound(a), i * DROP_SOUND_GAP));
 }
 
 export const ALERT_IDS = Object.keys(CHIMES);

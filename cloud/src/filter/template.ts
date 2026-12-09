@@ -19,7 +19,9 @@
  * Pure: no DOM, shared by the Worker, the editor and the website.
  */
 import { findLine, HOUSE_HEADER, keyword, type Block, type Node } from "./parse";
-import { applyStyle, type RGBA, type Style } from "./style";
+import { applyStyle, type RGBA, type Sound, type Style } from "./style";
+import { libraryById, libraryFile, slotFor, SOUND_SLOTS, type SoundSlot } from "./sound-library";
+import { ENDGAME_LEVEL } from "../shared/lists";
 
 export const NEVERSINK_LOOK = "neversink";
 export const DEFAULT_TEMPLATE = "ember";
@@ -55,6 +57,10 @@ export interface Sounds {
   B: [string, number] | null;
   /** Group-specific A-rank (and B-rank) alerts, so currency and uniques can be told apart by ear. */
   byGroup?: Partial<Record<Group, string>>;
+  /** Volume per kind of drop (0-300), in place of the rank's, so a pack can favor one kind. */
+  vol?: Partial<Record<Group, number>>;
+  /** Rank B sounds for every kind of drop, not only currency, uniques, maps and fragments. */
+  wideB?: boolean;
 }
 
 /** The game's built-in alert sounds, for pickers. */
@@ -65,20 +71,30 @@ export const ALERT_SOUNDS = Array.from({ length: 16 }, (_, i) => ({ id: String(i
  * volume. They work with any look; "none" of them is the look's own sounds.
  */
 export const SOUND_PACKS: { id: string; name: string; text: string; sounds: Sounds }[] = [
-  { id: "onetone", name: "One Tone", text: "One alert for everything, louder for better drops. The easiest to learn.",
+  { id: "onetone", name: "One Voice", text: "One alert for everything, louder for better drops. The easiest to learn.",
     sounds: { S: ["6", 300], A: ["6", 210], B: ["6", 130] } },
-  { id: "twotone", name: "Two Tone", text: "A big alert for the very best drops and one softer alert for the rest.",
+  { id: "twotone", name: "High and Low", text: "A big alert for the very best drops and one softer alert for the rest.",
     sounds: { S: ["16", 300], A: ["2", 220], B: ["2", 130] } },
-  { id: "bykind", name: "A Sound for Every Kind", text: "Currency, uniques, maps, fragments, gems and more each have their own alert, so you know what dropped before you look.",
+  { id: "bykind", name: "Know It by Ear", text: "Currency, uniques, maps, fragments, gems and more each have their own alert, so you know what dropped before you look.",
     sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 150], byGroup: { currency: "9", unique: "13", map: "7", fragment: "14", gem: "3", socket: "5", jewel: "8", craft: "10", flask: "12", quest: "4", unknown: "1", gear: "15", gold: "11" } } },
-  { id: "soft", name: "Soft and Low", text: "Gentle alerts at low volume, for long sessions or late nights.",
+  { id: "soft", name: "Night Owl", text: "Gentle alerts at low volume, for long sessions or late nights.",
     sounds: { S: ["5", 170], A: ["3", 120], B: ["10", 80] } },
-  { id: "stream", name: "Stream Friendly", text: "Clear but not too loud, so alerts never drown out your voice. Nothing below rank A.",
+  { id: "stream", name: "On Air", text: "Clear but not too loud, so alerts never drown out your voice on stream. Nothing below rank A.",
     sounds: { S: ["16", 220], A: ["9", 170], B: null } },
-  { id: "bigonly", name: "Big Drops Only", text: "Only the very best drops make a sound, at full volume.",
+  { id: "bigonly", name: "Jackpot Only", text: "Only the very best drops make a sound, at full volume.",
     sounds: { S: ["16", 300], A: null, B: null } },
-  { id: "everything", name: "Hear Everything", text: "Full-volume alerts down to rank B for every kind of drop.",
-    sounds: { S: ["16", 300], A: ["12", 300], B: ["9", 260] } },
+  { id: "everything", name: "Hear It All", text: "Full-volume alerts down to rank B for every kind of drop.",
+    sounds: { S: ["16", 300], A: ["12", 300], B: ["9", 260], wideB: true } },
+  { id: "currency", name: "Currency Hunter", text: "Currency rings out loud and clear; everything else stays soft in the background.",
+    sounds: { S: ["16", 300], A: ["2", 160], B: ["10", 90], byGroup: { currency: "9" }, vol: { currency: 300, gold: 220 } } },
+  { id: "uniques", name: "Unique Hunter", text: "Uniques get their own loud alert; everything else stays soft.",
+    sounds: { S: ["16", 300], A: ["2", 160], B: ["10", 90], byGroup: { unique: "13" }, vol: { unique: 300 } } },
+  { id: "mapper", name: "Waystone Runner", text: "Waystones, fragments and tablets get loud alerts of their own, so your map sustain is never missed.",
+    sounds: { S: ["16", 300], A: ["2", 180], B: ["10", 100], byGroup: { map: "7", fragment: "14" }, vol: { map: 300, fragment: 280 } } },
+  { id: "bossroom", name: "Boss Room", text: "Only the top two ranks make a sound, both at full volume, so nothing is lost in a boss fight.",
+    sounds: { S: ["16", 300], A: ["12", 300], B: null } },
+  { id: "campaign", name: "Campaign Guide", text: "For leveling: soft alerts for every useful drop, gear and gems included, so new players learn what matters.",
+    sounds: { S: ["16", 300], A: ["9", 230], B: ["11", 130], wideB: true, byGroup: { gem: "3", flask: "12", gear: "15", socket: "5" } } },
 ];
 export const soundPackById = (id: string | undefined) => (id ? SOUND_PACKS.find((p) => p.id === id) : undefined);
 /** Keys allowed in LookOptions.alerts: a rank or a kind of drop. */
@@ -98,8 +114,20 @@ export interface Form {
   text: "hue" | "plain";
   beams: "normal" | "top" | "wide";
   icons: "kind" | "rank" | "dot";
+  /** Flare: rank A and B beams are Temp, a burst of light as the item lands that then goes away; only S keeps a standing beam. */
+  flare?: boolean;
+  /** Ghost labels: ranks C to E nearly see-through, frameless, with dimmed text and no drop sound, so better drops stand out. */
+  ghost?: boolean;
+  /** A minimap mark only rank S drops ever get. */
+  mark?: Mark;
+  /** Color says how good a drop is (by rank, the same on label, beam and map icon); the icon's shape and the sound say what kind. */
+  value?: boolean;
+  /** Labels grow with the moment: one rank up in the campaign, for bigger stacks and for high waystones (extra rules). */
+  grow?: boolean;
 }
 export const DEFAULT_FORM: Form = { frame: "full", fill: "tinted", text: "hue", beams: "normal", icons: "kind" };
+/** A game color name and shape kept for one thing only (a look's mark for its best drops). */
+export interface Mark { shape: string; color: string }
 /** Plain words for a form, for pickers ("Bold frames · glassy labels"). */
 export function formWords(f: Form): string[] {
   return [
@@ -108,6 +136,11 @@ export function formWords(f: Form): string[] {
     f.text === "plain" ? "Neutral text" : "",
     { normal: "", top: "Beams on the best only", wide: "Lots of beams" }[f.beams],
     { kind: "", rank: "Map icons by value", dot: "Simple dot icons" }[f.icons],
+    f.flare ? "Flaring beams" : "",
+    f.ghost ? "Ghost labels for lesser drops" : "",
+    f.mark ? "Own map mark for the best drops" : "",
+    f.value ? "Color shows value" : "",
+    f.grow ? "Labels grow with stacks and waystones" : "",
   ].filter(Boolean);
 }
 const RANK_SHAPE: Partial<Record<Rank, string>> = { S: "Star", A: "Diamond", B: "Pentagon", C: "Circle" };
@@ -143,11 +176,14 @@ export interface TemplateLook {
   credit?: string;
   /** How labels are built (DEFAULT_FORM when not set). */
   form?: Form;
+  /** Our sound library pack (sound-library.ts) its alerts play when the player has it. Default: by family. */
+  library?: string;
 }
 
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
   { id: "signature", name: "Our signature looks", text: "The poe2filters.com house looks." },
+  { id: "exclusive", name: "Exclusive looks", text: "Looks you'll only find here, each built around something the game can do that other filters leave unused: flaring beams, ghost labels, color that shows value, labels that grow, our own sounds." },
   { id: "accessible", name: "Easy to see", text: "Color-blind-safe palettes (red-green and blue-yellow), no-color Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
@@ -176,6 +212,7 @@ interface Palette {
   beams?: Partial<Record<Group, string>>;
   credit?: string;
   form?: Form;
+  library?: string;
 }
 
 const DEFAULT_HUES: Record<Group, RGB> = {
@@ -218,6 +255,7 @@ function fromPalette(p: Palette): TemplateLook {
     swatch: [p.ink, p.hues.currency, p.hues.map, p.hues.unique].map(hex), tags: p.tags,
     ...(p.credit ? { credit: p.credit } : {}),
     ...(p.form ? { form: p.form } : {}),
+    ...(p.library ? { library: p.library } : {}),
   };
 }
 
@@ -981,6 +1019,57 @@ const FORMS: Record<string, string> = {
   polardark: "none tinted hue normal dot", polarlight: "none tinted hue normal dot",
   campfiredark: "bold tinted hue normal kind", campfirelight: "bold tinted hue normal kind",
 };
+// ---------------------------------------------------------------------------------------------
+// Exclusive looks: each built around something the game can do that other filters leave unused.
+
+const EXCLUSIVE_LOOKS: TemplateLook[] = ([
+  {
+    id: "starfall", name: "Starfall", family: "exclusive",
+    tagline: "Faint labels under a night sky; good drops flare like falling stars.",
+    description: "Lesser drops fade into the ground as see-through ghost labels with no drop sound. Good drops land with a burst of light (a beam that flares, then goes) and a sound from where they fell. The very best keep a standing white beam and the only white cross on your minimap.",
+    ink: [8, 10, 24], paper: [236, 240, 255], dark: [18, 14, 2],
+    hues: { currency: [255, 226, 140], unique: [255, 150, 90], map: [180, 210, 255], gem: [120, 240, 230], fragment: [210, 170, 255], gear: [140, 170, 255], jewel: [200, 160, 255], gold: [255, 230, 150], flask: [150, 230, 190] },
+    beams: { map: "Blue" },
+    sounds: { S: ["6", 300], A: ["15", 240], B: ["3", 140], byGroup: { unique: "13", map: "5", fragment: "10" } },
+    sizes: [45, 42, 37, 28, 23, 20], tint: 0.26, solidTop: true, library: "starfall",
+    form: { ...F("none glass hue normal kind"), flare: true, ghost: true, mark: { shape: "Cross", color: "White" } },
+    tags: ["dark", "cool", "exclusive"],
+  },
+  {
+    id: "herald", name: "Herald's Code", family: "exclusive",
+    tagline: "Color shows how good a drop is; shape and sound show what it is.",
+    description: "One color code for everything: white for the very best, then yellow, orange, brown and gray, the same on the label, the beam and the minimap icon. Learn five colors once and read the value of any drop at a glance. The map icon's shape and the sound tell you what kind of drop it is, and item text keeps the game's rarity colors.",
+    ink: [14, 12, 10], paper: [246, 240, 228], dark: [10, 8, 6],
+    hues: { currency: [255, 214, 64], unique: [255, 142, 48], map: [246, 240, 228] },
+    sounds: { S: ["16", 300], A: ["9", 240], B: ["11", 150], byGroup: { currency: "9", unique: "13", map: "7", fragment: "14", gem: "3", socket: "5", jewel: "8", craft: "10", flask: "12", quest: "4", unknown: "1", gear: "15", gold: "11" } },
+    sizes: [45, 42, 38, 33, 29, 26], tint: 0.34, solidTop: true, library: "herald",
+    form: { ...F("bold tinted hue normal kind"), value: true },
+    tags: ["dark", "exclusive"],
+  },
+  {
+    id: "tide", name: "Rising Tide", family: "exclusive",
+    tagline: "Deep teal labels that grow with the moment: in the campaign, with bigger stacks, with higher waystones.",
+    description: "The same drop announces itself in proportion. Bigger stacks of currency and high-tier waystones jump one rank up, with a bigger label, a beam and a louder alert, and in the campaign valuable kinds of drop show one rank bigger so new players miss nothing. Deep teal labels rising to gold.",
+    ink: [4, 26, 32], paper: [228, 252, 250], dark: [4, 24, 28],
+    hues: { currency: [255, 210, 90], unique: [255, 140, 90], map: [120, 230, 240], gem: [110, 250, 200], fragment: [230, 160, 240], gear: [120, 180, 255], jewel: [190, 160, 255], gold: [255, 226, 120], socket: [220, 190, 140] },
+    sounds: { S: ["16", 300], A: ["12", 250], B: ["10", 150], byGroup: { unique: "13", map: "2", fragment: "5" } },
+    sizes: [45, 42, 38, 34, 30, 27], tint: 0.38, solidTop: true, library: "tide",
+    form: { ...F("full tinted hue wide kind"), grow: true },
+    tags: ["dark", "cool", "exclusive"],
+  },
+  {
+    id: "resonance", name: "Resonance", family: "exclusive",
+    tagline: "Calm amethyst labels; the star is our own sound pack, heard from where the drop fell.",
+    description: "A clean, quiet look built around sound: our own original Resonance pack (singing bowls and deep tones, with several versions of the best-drop sounds so they never get stale), every alert played from where the item dropped, and the game's clink switched off whenever an alert plays. The best drops get a white moon on the minimap that nothing else uses.",
+    ink: [16, 10, 22], paper: [244, 236, 255], dark: [18, 10, 26],
+    hues: { currency: [214, 170, 255], unique: [255, 160, 100], map: [230, 226, 255], gem: [120, 230, 210], fragment: [255, 140, 200], gear: [150, 170, 255], gold: [240, 210, 140], jewel: [190, 150, 255] },
+    sounds: { S: ["13", 290], A: ["8", 230], B: ["5", 130], byGroup: { unique: "1", map: "12", fragment: "14" } },
+    sizes: [44, 41, 37, 32, 29, 26], tint: 0.3, solidTop: false, library: "resonance",
+    form: { ...F("top ink hue normal dot"), mark: { shape: "Moon", color: "White" } },
+    tags: ["dark", "calm", "exclusive"],
+  },
+] satisfies Palette[]).map(fromPalette);
+
 /** Label sizes of the earlier looks that all shared one profile. */
 const SIZES: Record<string, TemplateLook["sizes"]> = {
   obsidian: SZ.steep, grave: SZ.gentle, petal: SZ.gentle, toxic: SZ.steep, storm: SZ.tall, harvest: SZ.gentle,
@@ -1126,6 +1215,7 @@ export const TEMPLATES: TemplateLook[] = [
     tags: ["dark", "loud"],
     family: "loud",
   },
+  ...EXCLUSIVE_LOOKS,
   ...MORE_LOOKS,
   ...THEME_LOOKS,
 ];
@@ -1152,6 +1242,31 @@ export interface LookOptions {
    * recipe.global.noSounds; a single rule's sound is recipe.styles.)
    */
   alerts?: Partial<Record<(typeof ALERT_KEYS)[number], string>>;
+  /** Alerts play from where the item dropped (PlayAlertSoundPositional). Default on; false plays them at the player. */
+  positional?: boolean;
+  /**
+   * Our sound library pack (sound-library.ts) to play when the player has its files: a pack id,
+   * or "none" for the game's alerts only. Default: the look's own pack.
+   */
+  library?: string;
+}
+
+/** The library pack a look plays by default. */
+const FAMILY_LIBRARY: Record<string, string> = {
+  signature: "forge", exclusive: "starfall", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
+  natural: "tide", loud: "drums", apps: "crystal", games: "coin",
+};
+export const defaultLibrary = (t: TemplateLook) => t.library ?? FAMILY_LIBRARY[t.family] ?? "forge";
+/** The library pack a filter plays (null: the game's alerts only). */
+export function libraryOf(t: TemplateLook, opts: LookOptions): string | null {
+  if (opts.library === "none") return null;
+  return libraryById(opts.library)?.id ?? defaultLibrary(t);
+}
+/** An alert pick (LookOptions.alerts value): "none", a game alert "1".."16", or a library sound "lib:<pack>:<slot>". */
+export const ALERT_PICK = /^(none|[1-9]|1[0-6]|lib:[a-z]+:[a-z]+)$/;
+export function parseLibPick(v: string | undefined): { pack: string; slot: SoundSlot } | null {
+  const m = v ? /^lib:([a-z]+):([a-z]+)$/.exec(v) : null;
+  return m && libraryById(m[1]) && (SOUND_SLOTS as readonly string[]).includes(m[2]) ? { pack: m[1], slot: m[2] as SoundSlot } : null;
 }
 
 export const lookId = (o: LookOptions | undefined) => (o?.id === NEVERSINK_LOOK ? NEVERSINK_LOOK : templateById(o?.id)?.id ?? DEFAULT_TEMPLATE);
@@ -1244,7 +1359,7 @@ const readable = (c: RGBA, t?: TemplateLook): RGBA => {
 };
 
 /** What a rule of this kind and rank plays with these options, for previews (null: silent). */
-export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank): { id: string; vol: number } | null {
+export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank): Sound | null {
   const t = templateById(opts?.id === NEVERSINK_LOOK ? undefined : opts?.id)!;
   return lookFor(t, group, rank, opts ?? {}).sound ?? null;
 }
@@ -1252,11 +1367,13 @@ export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank
 /** The full look the template gives a (group, rank). Hidden rules get a small muted label (seen with "show hidden"). */
 export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions = {}): Style {
   const s = rawLook(t, group, rank, opts);
+  // See-through text (ghost and least labels) keeps its alpha through the readability fixes below.
+  const textAlpha = s.text?.[3] ?? 255;
   const solid = (rank === "S" && t.solidTop) || (rank === "A" && t.form?.fill === "solid" && !opts.minimal);
   // S labels on a solid color use the template's dark text; every other label is dark, so its text must be light enough.
   if (s.text && !solid) s.text = readable(s.text, t);
   // A solid label in a dark color gets light text instead.
-  if (solid && bright(t.groups[group].hue) < 0.4) s.text = bright(t.paper) > 0.5 ? t.paper : [255, 250, 240, 255];
+  if (solid && bright(hueFor(t, group, rank)) < 0.4) s.text = bright(t.paper) > 0.5 ? t.paper : [255, 250, 240, 255];
   // Light labels must be solid, or the dark ground shows through and swallows the dark text.
   if (isLight(t) && s.bg) s.bg = [s.bg[0], s.bg[1], s.bg[2], 255];
   // Last check: text against its label must pass WCAG's 4.5:1 for normal text (on a dark ground
@@ -1279,6 +1396,7 @@ export function lookFor(t: TemplateLook, group: Group, rank: Rank, opts: LookOpt
       }
     }
   }
+  if (s.text && textAlpha < 255) s.text = [s.text[0], s.text[1], s.text[2], textAlpha];
   return s;
 }
 
@@ -1286,8 +1404,7 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
   const s = baseLook(t, group, rank, opts);
   const f = t.form;
   if (!f || rank === "F") return s;
-  const h = t.groups[group].hue;
-  const beam = t.groups[group].beam;
+  const { hue: h, beam } = groupLook(t, group, rank);
   const minimal = !!opts.minimal || t.tags.includes("minimal");
   const r = RANK_ORDER.indexOf(rank);
   // Frames
@@ -1313,16 +1430,37 @@ function rawLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): 
     if (r === 1 || r === 2) s.effect = { color: beam, temp: false };
     if (r === 3) s.effect = { color: beam, temp: true };
   }
+  // Flare: a burst of light as the drop lands, then out of the way. S keeps its standing beam.
+  if (f.flare && (r === 1 || r === 2) && s.effect) s.effect = { ...s.effect, temp: true };
+  // Ghost labels: lesser drops fade into the ground, so the good ones flash by contrast.
+  if (f.ghost && r >= 3) {
+    s.border = null;
+    if (s.bg) s.bg = [s.bg[0], s.bg[1], s.bg[2], [0, 0, 0, 110, 80, 60][r]];
+    if (s.text) s.text = [s.text[0], s.text[1], s.text[2], [255, 255, 255, 240, 220, 205][r]];
+    if (r >= 4) s.dropSound = false;
+  }
   // Map icons
   if (s.icon && group !== "unknown") {
     if (f.icons === "rank") s.icon = { ...s.icon, shape: RANK_SHAPE[rank] ?? s.icon.shape };
     if (f.icons === "dot") s.icon = { ...s.icon, shape: "Circle" };
+    if (f.mark && rank === "S") s.icon = { size: 0, color: f.mark.color, shape: f.mark.shape };
+    // The mark's shape in its color means "best drop" only: nothing else uses that pair.
+    else if (f.mark && s.icon.shape === f.mark.shape && s.icon.color === f.mark.color) s.icon = { ...s.icon, color: s.icon.color === "Grey" ? "White" : "Grey" };
   }
   return s;
 }
 
+/** Color by value (Form.value): one color per rank, the same on label, beam and map icon. */
+const VALUE_LOOK: Record<Rank, GroupLook> = {
+  S: { hue: [255, 255, 255, 255], beam: "White" }, A: { hue: [255, 214, 64, 255], beam: "Yellow" }, B: { hue: [255, 142, 48, 255], beam: "Orange" },
+  C: { hue: [206, 150, 96, 255], beam: "Brown" }, D: { hue: [170, 170, 176, 255], beam: "Grey" }, E: { hue: [150, 150, 156, 255], beam: "Grey" }, F: { hue: [130, 130, 130, 255], beam: "Grey" },
+};
+/** The color a look draws a (group, rank) in: the kind's color, or the rank's in looks where color shows value. */
+export const groupLook = (t: TemplateLook, group: Group, rank: Rank): GroupLook => (t.form?.value && group !== "unknown" ? VALUE_LOOK[rank] : t.groups[group]);
+export const hueFor = (t: TemplateLook, group: Group, rank: Rank): RGBA => groupLook(t, group, rank).hue;
+
 function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions): Style {
-  const gl = t.groups[group];
+  const gl = groupLook(t, group, rank);
   const h = gl.hue;
   const shape = GROUP_SHAPE[group];
   const quiet = opts.sounds === "quiet";
@@ -1331,14 +1469,22 @@ function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions):
   const minimal = !!opts.minimal || t.tags.includes("minimal");
   const table = soundPackById(opts.pack)?.sounds ?? t.sounds;
   const picked = (r: "S" | "A" | "B") => opts.alerts?.[group] ?? opts.alerts?.[r];
-  const sound = (r: "S" | "A" | "B") => {
+  const lib = libraryOf(t, opts);
+  const sound = (r: "S" | "A" | "B"): Sound | null => {
     const s = table[r];
     const pick = picked(r);
     if (pick === "none") return null;
-    const vol = s?.[1] ?? (r === "S" ? 300 : r === "A" ? 220 : 140);
-    const id = pick ?? (s ? (r !== "S" ? table.byGroup?.[group] ?? s[0] : s[0]) : null);
+    const libPick = parseLibPick(pick);
+    const vol = (r !== "S" ? table.vol?.[group] : undefined) ?? s?.[1] ?? (r === "S" ? 300 : r === "A" ? 220 : 140);
+    // A library pick still needs a game alert under it, for players without the file.
+    const id = (libPick ? null : pick) ?? (s ? (r !== "S" ? table.byGroup?.[group] ?? s[0] : s[0]) : libPick ? (r === "S" ? "16" : "9") : null);
     if (!id) return null;
-    return { id, vol: loud ? 300 : quiet ? Math.round(vol * 0.6) : vol };
+    const file = libPick ? libraryFile(libPick.pack, libPick.slot) : lib && !/^([1-9]|1[0-6])$/.test(pick ?? "") ? libraryFile(lib, slotFor(group, r)) : undefined;
+    return {
+      id, vol: loud ? 300 : quiet ? Math.round(vol * 0.6) : vol,
+      ...(opts.positional === false ? {} : { positional: true }),
+      ...(file ? { file } : {}),
+    };
   };
   switch (rank) {
     case "S":
@@ -1370,7 +1516,7 @@ function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions):
         size: t.sizes[2],
         effect: minimal ? null : { color: gl.beam, temp: true },
         icon: { size: 1, color: gl.beam, shape },
-        sound: !picked("B") && (quiet || (!loud && !["currency", "unique", "map", "fragment", "unknown"].includes(group))) ? null : sound("B"),
+        sound: !picked("B") && (quiet || (!loud && !table.wideB && !["currency", "unique", "map", "fragment", "unknown"].includes(group))) ? null : sound("B"),
       };
     case "C":
       return {
@@ -1383,9 +1529,11 @@ function baseLook(t: TemplateLook, group: Group, rank: Rank, opts: LookOptions):
         sound: null,
       };
     case "D":
-      return { text: mix(h, GREY, 0.3), bg: mix(t.ink, h, t.tint * 0.3, minimal ? 120 : 200), border: minimal ? null : mix(t.ink, h, 0.3), size: t.sizes[4], effect: null, icon: null, sound: null };
+      // A softer, part see-through frame: D labels sit back a little.
+      return { text: mix(h, GREY, 0.3), bg: mix(t.ink, h, t.tint * 0.3, minimal ? 120 : 200), border: minimal ? null : mix(t.ink, h, 0.3, 200), size: t.sizes[4], effect: null, icon: null, sound: null };
     case "E":
-      return { text: mix(h, GREY, 0.55), bg: mix(t.ink, GREY, 0, minimal ? 100 : 170), border: null, size: t.sizes[5], effect: null, icon: null, sound: null };
+      // The least drops: slightly see-through text, and they land without the game's clink.
+      return { text: mix(h, GREY, 0.55, 230), bg: mix(t.ink, GREY, 0, minimal ? 100 : 170), border: null, size: t.sizes[5], effect: null, icon: null, sound: null, dropSound: false };
     default:
       return { text: mix(h, GREY, 0.7), bg: mix(t.ink, GREY, 0, 140), border: null, size: 18, effect: null, icon: null, sound: null };
   }
@@ -1395,6 +1543,7 @@ const SOUND_KWS = ["PlayAlertSound", "PlayAlertSoundPositional", "CustomAlertSou
 const STYLE_KWS: Record<keyof Omit<Style, "hide">, string[]> = {
   text: ["SetTextColor"], border: ["SetBorderColor"], bg: ["SetBackgroundColor"], size: ["SetFontSize"],
   sound: SOUND_KWS, effect: ["PlayEffect"], icon: ["MinimapIcon"], dropSound: ["EnableDropSound", "DisableDropSound"],
+  dropSoundIfAlert: ["EnableDropSoundIfAlertSound", "DisableDropSoundIfAlertSound"],
 };
 const STYLE_KEYS = Object.keys(STYLE_KWS) as (keyof typeof STYLE_KWS)[];
 
@@ -1435,27 +1584,37 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
       // Decorator rules (Continue) mark things for later rules: keep what they set, in our colors
       // (the group's full color, whatever the rank, since marking is their whole job).
       if (cont && (k === "text" || k === "border")) {
-        (change as Record<string, unknown>)[k] = k === "text" ? readable(toward(t, t.groups[group].hue, 0.2), t) : t.groups[group].hue;
+        (change as Record<string, unknown>)[k] = k === "text" ? readable(toward(t, hueFor(t, group, rank), 0.2), t) : hueFor(t, group, rank);
         continue;
       }
       if (cont && want === null) {
-        if (k === "effect") (change as Record<string, unknown>)[k] = { color: t.groups[group].beam, temp: true };
-        else if (k === "icon") (change as Record<string, unknown>)[k] = { size: 2, color: t.groups[group].beam, shape: GROUP_SHAPE[group] };
-        else if (k === "border") change.border = t.groups[group].hue;
-        else if (k === "bg") change.bg = mix(t.ink, t.groups[group].hue, t.tint);
+        if (k === "effect") (change as Record<string, unknown>)[k] = { color: groupLook(t, group, rank).beam, temp: true };
+        else if (k === "icon") (change as Record<string, unknown>)[k] = { size: 2, color: groupLook(t, group, rank).beam, shape: GROUP_SHAPE[group] };
+        else if (k === "border") change.border = hueFor(t, group, rank);
+        else if (k === "bg") change.bg = mix(t.ink, hueFor(t, group, rank), t.tint);
         else if (k === "sound") change.sound = null;
         continue;
       }
       (change as Record<string, unknown>)[k] = want;
     } else if (!cont && b.action === "Show" && (rank === "S" || rank === "A") && want && (k === "effect" || k === "icon" || k === "sound")) {
       (change as Record<string, unknown>)[k] = want;
+    } else if (!cont && b.action === "Show" && k === "dropSound" && want === false) {
+      // Ghost labels: lesser drops land without the game's clink.
+      change.dropSound = false;
     }
   }
+  // A rule that plays our alert plays it clean, without the game's drop clink on top.
+  const alerts = change.sound !== undefined ? !!change.sound : SOUND_KWS.some((kw) => first.has(kw));
+  if (!cont && b.action === "Show" && alerts) change.dropSoundIfAlert = false;
   // Players read rarity from the text color before anything else (the game's own convention),
   // so gear rules for one rarity keep the game's rarity color, in the template's brightness.
   if (change.text && RARITY_GROUPS.has(group)) {
     const r = singleRarity(b);
-    if (r) change.text = rank === "S" && t.solidTop ? change.text : readable(RARITY_TEXT[r], t);
+    if (r) {
+      const a = change.text[3];
+      change.text = rank === "S" && t.solidTop ? change.text : readable(RARITY_TEXT[r], t);
+      change.text = [change.text[0], change.text[1], change.text[2], a];
+    }
   }
   applyStyle(b, change);
   // Our own tags in place of NeverSink's style and highlight tags. $type/$tier stay: they are how
@@ -1465,10 +1624,45 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
   if (!/#/.test(b.rest)) b.rest = ` #${b.rest}`;
 }
 
+/** Kinds of drop whose labels grow in the campaign (Form.grow). Gear stays as it is: there's too much of it. */
+const GROW_CAMPAIGN = new Set<Group>(["currency", "unique", "fragment", "gem", "socket", "jewel", "flask"]);
+const RANK_UP: Partial<Record<Rank, Rank>> = { B: "A", C: "B", D: "C", E: "D" };
+
+/**
+ * Labels that grow with the moment (Form.grow): a copy of a rule, one rank up, placed just before
+ * it with one extra condition, so the game picks the bigger look first when it applies:
+ *   - currency stacks of 5 or more (10 or more below rank C);
+ *   - waystones of tier 11 and up;
+ *   - in the campaign (area level below the endgame's), for the kinds in GROW_CAMPAIGN.
+ * Rules already about stack sizes, waystone tiers or area levels are left alone.
+ */
+function growCopies(nodes: Node[]): Node[] {
+  const out: Node[] = [];
+  for (const n of nodes) {
+    if (n.kind !== "block" || n.action !== "Show" || n.type === "custom" || n.disabled || findLine(n, "Continue") >= 0) { out.push(n); continue; }
+    const group = groupOf(n);
+    const rank = rankOf(n);
+    const up = RANK_UP[rank];
+    const has = (kw: string) => findLine(n, kw) >= 0;
+    const copy = (cond: string, why: string): Block => ({
+      ...n, lines: [cond, ...n.lines], rest: `${n.rest.replace(/\s*\+(rank|group):\S+/g, "")} +rank:${up} +group:${group} grows: ${why}`,
+    });
+    if (up && group === "currency" && has("BaseType") && !has("StackSize")) out.push(copy(`StackSize >= ${rank === "B" || rank === "C" ? 5 : 10}`, "bigger stack"));
+    if (up && group === "map" && !has("WaystoneTier") && /waystone/i.test(n.lines.join(" "))) out.push(copy("WaystoneTier >= 11", "high waystone"));
+    if (up && GROW_CAMPAIGN.has(group) && !has("AreaLevel")) out.push(copy(`AreaLevel < ${ENDGAME_LEVEL}`, "campaign"));
+    out.push(n);
+  }
+  return out;
+}
+
 /** Applies a look to every rule. NeverSink's look ("neversink") leaves the rules as they are. */
 export function applyTemplate(nodes: Node[], opts: LookOptions | undefined): void {
   if (!isOriginalLook(opts)) return;
   const t = templateById(opts?.id)!;
+  if (t.form?.grow) {
+    const grown = growCopies(nodes);
+    nodes.splice(0, nodes.length, ...grown);
+  }
   const looks = new Map<string, Style>();
   for (const n of nodes) if (n.kind === "block" && n.type !== "custom") restyle(n, t, opts ?? {}, looks);
 }

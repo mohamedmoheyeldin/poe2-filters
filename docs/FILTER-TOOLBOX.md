@@ -1,0 +1,29 @@
+# The filter toolbox
+
+Everything a Path of Exile 2 filter can draw or sound, and where our looks use it. The game adds no new filter actions in 1.0 (see `docs/LAUNCH-1.0.md`). If the game can't do it, the site doesn't show it: there is no glow, blinking or animation, and the preview has none either.
+
+| Tool | Filter lines | Where we use it |
+| --- | --- | --- |
+| Label colors with see-through | `SetTextColor`, `SetBorderColor`, `SetBackgroundColor` (alpha 0-255) | Every look. Rank D borders and rank E text are slightly see-through; "ghost" forms fade low ranks further. |
+| Label size | `SetFontSize` 1-45 | Every look's size profile. |
+| Light beam | `PlayEffect <color>` | Top ranks keep a standing beam. |
+| Flare | `PlayEffect <color> Temp` | Shows only as the item lands. Forms with `flare` use it for the middle ranks; it is the main moment in Starfall. |
+| Minimap mark | `MinimapIcon <size> <color> <shape>` | Every look. A form's `mark` reserves one shape and color for the very best drops (Starfall: white cross). |
+| Alert sound | `PlayAlertSound`, `PlayAlertSoundPositional` | Every alert. "Heard from: where it dropped" (default) writes the positional line. |
+| Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | The sound library. Written after the game alert line, so without the files (and on consoles) the game alert plays. Several files separated by `;` make the game pick one at random (Resonance). |
+| Item clink | `DisableDropSound`, `DisableDropSoundIfAlertSound` | Rules with an alert silence the clink so the alert is clean; ghost and rank E rules are fully silent. |
+| Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Forms with `grow` copy rules one rank up for big stacks (5+, 10+), high waystones (tier 11+) and the campaign (Rising Tide). |
+| Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class and ascendancy filter. |
+
+## Code
+
+- `cloud/src/filter/template.ts`: looks, forms (`flare`, `ghost`, `mark`, `value`, `grow`), alert packs, the four exclusive looks.
+- `cloud/src/filter/sound-library.ts`: the ten sound packs and their slots. Files live in `cloud/public/sounds/` and are made by `design/sounds/make-sounds.py` (fully synthesized, our own). `node cloud/scripts/check-sounds.mjs` checks every file exists.
+- `cloud/src/filter/presets.ts`: `applyDefenseRules`, `applyAscendancyRule`. Class and ascendancy data is in `cloud/src/shared/lists.ts`.
+- `cloud/src/community/listed.ts`: the site's ready-made filters (261).
+- `cloud/test/filter-toolbox.test.ts`: tests for all of the above.
+
+## To verify once 1.0 is live
+
+- The ascendancy item focuses in `ASC_FOCUS` are our reading of each ascendancy and should be checked in game.
+- The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when NeverSink's filter names them, so a wrong name can't break a filter.
