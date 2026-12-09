@@ -56,9 +56,10 @@ export interface Recipe {
    */
   look?: LookOptions;
   /**
-   * Currency, omens, essences, fragments, runes...: "live" re-sorts NeverSink's value tiers by
-   * today's trade prices (prices.ts) when prices are given to applyRecipe ("hardcore": Hardcore's
-   * prices). Missing or "neversink" = NeverSink's own tiers: trade prices are opt-in.
+   * Currency, omens, essences, fragments, runes...: a poe2filters.com look re-sorts its value tiers
+   * by today's trade prices (prices.ts) when prices are given to applyRecipe. Missing or "live" =
+   * the league's prices, "hardcore" = Hardcore's, "neversink" = fixed tiers that never follow prices
+   * (the value keeps its old name so saved filters still load). Eldin, 2026-12-09: prices on by default.
    */
   economy?: "live" | "hardcore" | "neversink";
   /**
@@ -384,9 +385,9 @@ const freeText = (t: string | undefined, title: string): Node[] =>
 export function usesPrices(r: Pick<Recipe, "economy" | "priceRules">): boolean {
   return usesLivePrices(r) || !!(r.priceRules && Object.keys(r.priceRules).length);
 }
-/** True when currency tiers are re-sorted by trade prices (economy "live" or "hardcore"). */
+/** True when currency tiers follow trade prices: every poe2filters.com look unless set to fixed tiers ("neversink"). */
 export function usesLivePrices(r: Pick<Recipe, "economy">): boolean {
-  return r.economy === "live" || r.economy === "hardcore";
+  return r.economy !== "neversink";
 }
 
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
@@ -417,7 +418,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   // The league's prices, or Hardcore's when the filter asks for them.
   const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
-  // Trade prices are opt-in (Eldin, 2026-12-07): only "live" or "hardcore" re-sort tiers.
+  // Prices on by default (Eldin, 2026-12-09); economy "neversink" keeps the tiers fixed.
   const prices = usesLivePrices(recipe) ? sheet : null;
   applyTemplate(parsed, recipe.look);
   const { body, sections } = layoutBody(parsed);

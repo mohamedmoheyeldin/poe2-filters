@@ -27,6 +27,8 @@ export interface Env {
   GGG_DEMO?: string;
   /** "on" (default if missing) = private beta: testers only. "off" = open to everyone. */
   BETA_GATE?: string;
+  /** Hours between trade-price updates (prices/ninja.ts); 24 when unset. */
+  PRICE_UPDATE_HOURS?: string;
   /** Other hosts of this Worker (e.g. a misspelled domain) that redirect to PUBLIC_ORIGIN. */
   ALIAS_HOSTS?: string;
 
@@ -113,7 +115,13 @@ export interface RebaseMessage {
   step?: "build" | "finish";
 }
 
-export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage | MirrorMessage;
+/** After new trade prices: check one strictness's tiers and rebuild its filters if they moved (prices/ninja.ts). */
+export interface PriceTiersMessage {
+  kind: "price_tiers";
+  level: number;
+}
+
+export type QueueMessage = SyncMessage | ReleasePartMessage | FileDatesMessage | RebaseMessage | MirrorMessage | PriceTiersMessage;
 
 /** Copy public API answers into the public data bucket (publicdata.ts). */
 export interface MirrorMessage { kind: "mirror"; part: "api" | "bases" | "texts" }
@@ -123,6 +131,7 @@ export const isReleasePart = (m: QueueMessage): m is ReleasePartMessage =>
   (m as ReleasePartMessage).kind === "release_part";
 export const isFileDates = (m: QueueMessage): m is FileDatesMessage => (m as FileDatesMessage).kind === "file_dates";
 export const isRebase = (m: QueueMessage): m is RebaseMessage => (m as RebaseMessage).kind === "rebase";
+export const isPriceTiers = (m: QueueMessage): m is PriceTiersMessage => (m as PriceTiersMessage).kind === "price_tiers";
 export const isSync = (m: QueueMessage): m is SyncMessage => !("kind" in m);
 
 export interface SyncMessage {

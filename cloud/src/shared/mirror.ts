@@ -20,6 +20,7 @@ export function mirrorKey(pathAndQuery: string): string | null {
   if (path === "/api/charts" && only()) return `${ROOT}/charts.json`;
   if (path === "/api/icons" && only()) return `${ROOT}/icons.json`;
   if (path === "/api/catalog" && only()) return `${ROOT}/catalog.json`;
+  if (path === "/api/prices" && only()) return `${ROOT}/prices.json`;
   if (path === "/api/filters" && only("kind", "sort", "page")) {
     // Only the list a new visitor sees first: filters, in the default order, first page.
     const first = (q.get("kind") ?? "filter") === "filter" && (q.get("sort") ?? "top") === "top" && (q.get("page") ?? "0") === "0";
@@ -34,7 +35,7 @@ export function mirrorKey(pathAndQuery: string): string | null {
 }
 
 /** The API paths copied on every scheduled run (NeverSink's base filters are added per release). */
-export const MIRRORED_PATHS = ["/api/charts", "/api/icons", "/api/catalog", "/api/filters?kind=filter"];
+export const MIRRORED_PATHS = ["/api/charts", "/api/icons", "/api/catalog", "/api/filters?kind=filter", "/api/prices"];
 
 /** Where a file is read from, or null when there's no public data address or no file for the path. */
 export function mirrorUrl(dataOrigin: string | null | undefined, pathAndQuery: string): string | null {

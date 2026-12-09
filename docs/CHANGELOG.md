@@ -17,6 +17,7 @@ What changed for players. Newest first.
 - The filter's name follows your choices: pick another look, strictness or class and it renames itself ("Emberforge Very Strict (Monk)"), unless you typed your own name.
 - The editor's Simple mode is three steps: pick a look, set strictness and class, save.
 - Shorter Credits on the About page.
+- Currency follows the market again: once a day, the site's own filters move currency, omens, essences, runes, soul cores and fragments up when they become valuable. A cheap day never hides an item the filter normally shows. Prices come from the price source for now (credited on the About page); the plan is to switch to Grinding Gear Games' official Currency Exchange data once GGG approves the site's developer application.
 - Filter cards show when the filter was last updated and what is in it.
 - The preview shows only what the game can draw: the glow option is gone.
 

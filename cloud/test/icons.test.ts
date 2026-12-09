@@ -24,12 +24,15 @@ describe("item pictures", () => {
   it("are read once a day, served at /api/icons, and old price data is removed", async () => {
     const w = await world();
     await w.env.FILTERS.put("prices/latest.json", "{}");
+    await w.env.FILTERS.put("prices/icons.json", "{}");
     const hosts: string[] = [];
     const deps = { ...w.deps, fetch: async (input: RequestInfo | URL) => { const u = new URL(String(input)); hosts.push(u.host + u.pathname); return Response.json(STATIC); } };
     expect(await refreshIcons(w.env, deps)).toBe(true);
     expect(await refreshIcons(w.env, deps)).toBe(false); // not again today
     expect(hosts).toEqual(["www.pathofexile.com/api/trade2/data/static"]);
-    expect(await w.env.FILTERS.get("prices/latest.json")).toBeNull();
+    // The old picture list goes; today's prices (prices/ninja.ts) stay.
+    expect(await w.env.FILTERS.get("prices/icons.json")).toBeNull();
+    expect(await w.env.FILTERS.get("prices/latest.json")).not.toBeNull();
     expect(await w.env.FILTERS.get(ICONS_KEY)).not.toBeNull();
     const res = await request(w, "/api/icons");
     expect(await res.json()).toMatchObject({ host: "https://web.poecdn.com", items: { "Divine Orb": "/gen/image/WzDiv/divine.png" } });
