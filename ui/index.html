@@ -51,7 +51,6 @@
   <main>
     <section data-page="filters" class="sec" id="site-section">
       <h2>Filters</h2>
-      <p class="lead">Every filter: NeverSink's, poe2filters.com's own and the ones players share. Pick one or more. They all update by themselves.</p>
       <div class="panel brand">
         <div class="site-bar">
           <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
@@ -84,9 +83,9 @@
       </div>
     </section>
 
-    <section data-page="filters" class="sec">
+    <section data-page="filters" class="sec" id="levels-section" hidden>
       <h2>Strictness</h2>
-      <p class="lead">For the NeverSink filters you picked: how much loot they show. Stricter hides more. Pick the ones you switch between.</p>
+      <p class="lead">Only for NeverSink's styles you picked: how much loot they show. Stricter hides more. Filters from poe2filters.com and players already have their strictness in their name.</p>
       <div class="panel brand">
         <div id="levels" class="levels"></div>
       </div>
@@ -105,6 +104,22 @@
           <button class="btn small" id="detect" type="button">Find it for me</button>
           <button class="btn small" id="open" type="button">Open folder</button>
         </div>
+      </div>
+    </section>
+
+    <section data-page="settings" class="sec" id="background-panel">
+      <h2>When you close the window</h2>
+      <p class="lead">The app can keep running in the background, with an icon next to the clock (in the menu bar on a Mac), so your filters stay updated automatically.</p>
+      <div class="panel brand">
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="keep-running">
+            <span class="box"></span>
+            <span>Keep running in the background <small>(recommended)</small></span>
+          </label>
+        </div>
+        <p class="hint" id="keep-running-hint"></p>
+        <div id="keep-running-status" class="status" role="status"></div>
       </div>
     </section>
 
@@ -146,19 +161,18 @@
 
     <section data-page="filters" class="sec">
       <h2>Install</h2>
-      <p class="lead">Puts your picks in the game folder and sets up the updates you chose in Settings.</p>
+      <p class="lead">Exactly what goes in your game folder when you save. It changes as you pick.</p>
       <div class="panel brand">
+        <ul id="plan" class="chosen plan" aria-live="polite"></ul>
+        <p id="plan-empty" class="hint" hidden>Nothing picked yet. Add a filter above.</p>
+        <details id="plan-remove-box" class="plan-remove" hidden>
+          <summary id="plan-remove-title"></summary>
+          <ul id="plan-remove" class="log"></ul>
+        </details>
         <button class="btn primary" id="install" type="button">Install Filters</button>
         <div id="status" class="status" role="status"></div>
         <ul id="log" class="log"></ul>
-
-        <div id="ingame" class="ingame" hidden>
-          <div class="divider"></div>
-          <h3>Pick one of these in game</h3>
-          <p class="hint">In <b>Options &rsaquo; Game &rsaquo; Item Filter</b>. Click a name to copy it.
-            If the game was running during an update, select the filter again to reload it.</p>
-          <div id="ingame-list" class="styles ingame"></div>
-        </div>
+        <p class="hint" id="plan-hint">In game, open <b>Options &rsaquo; Game &rsaquo; Item Filter</b> and pick one of these names. Click <b>Copy</b> to copy a name.</p>
       </div>
     </section>
 
@@ -241,7 +255,6 @@
         <div class="version-box">
           <span class="version-label">Your version</span>
           <span class="version-num" id="about-version">&hellip;</span>
-          <span class="hint" id="about-semver"></span>
           <span id="about-state" class="tag"></span>
         </div>
         <div class="row center">
@@ -285,7 +298,7 @@
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
       <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>NeverSink's filters are by <a href="#" data-link="neversink">NeverSink</a>, used as-is. Filters from poe2filters.com are made by the site and the players who share them there. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>Every filter here updates by itself. NeverSink's filters are by <a href="#" data-link="neversink">NeverSink</a>, used as-is. The poe2filters.com filters are made by the site and the players who share them there, using his item tiers. Free for every player, made by a PoE2 player who loves the game.</p>
     <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
     <p id="footer" class="foot-small"></p>
   </footer>

@@ -301,6 +301,13 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 
 /* ---------- names to pick in game ---------- */
 .ingame[hidden] { display: none; }
+/* Install box: what Save leaves in the game folder. */
+.plan { margin-bottom: 6px; }
+.plan[hidden], .plan-remove[hidden] { display: none; }
+.plan .exact { font: 12px/1.35 ui-monospace, Consolas, monospace; color: var(--p2-text-3); overflow-wrap: anywhere; }
+.plan .tag { flex: none; }
+.plan-remove { max-width: 720px; width: 100%; margin: 0 auto; text-align: start; font-size: var(--p2-fs-hint); color: var(--p2-text-3); }
+.plan-remove summary { cursor: pointer; color: var(--p2-text-2); }
 #ingame { display: flex; flex-direction: column; gap: 10px; }
 /* Even rows, centered: the last row sits in the middle (flex, fixed widths). */
 #ingame-list.styles, .levels, .site-grid { display: flex; flex-wrap: wrap; justify-content: center; }

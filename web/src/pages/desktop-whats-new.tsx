@@ -38,8 +38,6 @@ function Release({ r, current, title }: { r: (typeof APP_RELEASES)[number]; curr
       <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-tertiary">
         {current && <span className="p2-version text-xs">Latest</span>}
         <span>{r.date}</span>
-        <span aria-hidden className="text-brand-secondary">◆</span>
-        <span>Build {r.build}</span>
       </p>
       {title && <p className="text-md text-secondary">{r.summary}</p>}
       <ul className="flex list-disc flex-col gap-2 pl-5 text-md text-secondary marker:text-brand-secondary">

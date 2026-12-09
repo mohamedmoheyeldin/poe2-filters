@@ -98,7 +98,7 @@ function UpdatesLine() {
       {u?.site && <span aria-hidden className="text-brand-secondary">◆</span>}
       {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">Website updated <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
       {u?.app && <span aria-hidden className="text-brand-secondary">◆</span>}
-      {u?.app && <a className="hover:text-secondary" href={u.app.url} title={`Build ${u.app.version}`}>{u.app.publishedAt ? <>Desktop app updated <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : "Desktop app"}</a>}
+      {u?.app && <a className="hover:text-secondary" href={u.app.url}>{u.app.publishedAt ? <>Desktop app updated <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : "Desktop app"}</a>}
     </p>
   );
 }
