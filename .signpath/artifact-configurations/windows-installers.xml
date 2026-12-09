@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the Windows installers (slug: windows-installers).
+  This copy is for reference and review: SignPath uses the one pasted into the project on
+  signpath.io, so change both together.
+
+  Input: the "windows-installers" workflow artifact from .github/workflows/release.yml, a ZIP
+  with the NSIS installer and the MSI side by side. The release workflow passes "version"
+  (the version in src-tauri/tauri.conf.json), and every file must carry that version and the
+  product name, so only this project's own builds can be signed.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="PoE2-Filter_*_x64-setup.exe" product-name="PoE2-Filter" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <msi-file path="PoE2-Filter_*_x64_en-US.msi" subject="PoE2-Filter">
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>
