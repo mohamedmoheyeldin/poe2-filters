@@ -259,6 +259,13 @@
 .medal-name { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; color: var(--color-text-tertiary); }
 .medal-name.on { color: #e8c27a; }
 
+/* "Coming soon" tag (1.0 classes before launch, CLASSES_SOON in shared/lists.ts) and their grayed-out medallions. */
+.p2-soon { display: inline-block; font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; line-height: 1.4;
+  color: var(--p2-kicker); border: var(--p2-border) solid currentColor; border-radius: var(--p2-radius-pill); padding: 0 8px; margin-left: 6px; white-space: nowrap; }
+.medal.is-soon { cursor: not-allowed; opacity: .45; filter: grayscale(.6); }
+.medal.is-soon:hover { transform: none; }
+.p2-dropdown-option.is-disabled { cursor: not-allowed; opacity: .55; }
+
 /* ---------- Home page story: candle-lit line, chapters fading in, embers ---------- */
 .story-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; width: 2px;
   background: linear-gradient(to bottom, transparent, rgba(181, 139, 70, .55) 6%, rgba(181, 139, 70, .55) 94%, transparent); }

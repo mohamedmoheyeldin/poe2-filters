@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, Link01, XClose } from "@untitledui/icons";
-import { CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { CLASS_WEAPONS, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { mainName, mainRecipe, type MainChoice } from "@filter/mains";
 import { SOUND_LIBRARY, libraryById } from "@filter/sound-library";
 import { FAMILIES, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, defaultLibrary, formWords, templateById, DEFAULT_FORM } from "@filter/template";
@@ -147,7 +147,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
         ) : <>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Your class</span>
             <Picker label="Your class" value={choice.cls ?? ""} placeholder="Any class" onChange={(v) => onChange({ cls: v })}
-              options={Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") }))} /></label>
+              options={[...Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} /></label>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Sounds</span>
             <Picker label="Sounds" value={choice.library ?? ""} placeholder={`This look's own${t ? ` (${libraryById(defaultLibrary(t))?.name ?? ""})` : ""}`} onChange={(v) => onChange({ lib: v })}
               options={[{ value: "none", label: "The game's alerts only" }, ...SOUND_LIBRARY.map((p) => ({ value: p.id, label: p.name, hint: p.text }))]} /></label>

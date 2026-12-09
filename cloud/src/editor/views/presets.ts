@@ -4,7 +4,7 @@
  */
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
-import { CLASS_DEFENSES, CLASS_WEAPONS, DEFENSE_NAMES, type Defense } from "../../shared/lists";
+import { CLASS_DEFENSES, CLASS_WEAPONS, CLASSES_SOON, DEFENSE_NAMES, SOON_TEXT, type Defense } from "../../shared/lists";
 import { classRules } from "../../filter/mains";
 import { applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
@@ -529,5 +529,16 @@ function classPicker(current: string | undefined, whole = false): HTMLElement {
         h("p", { class: "cls-weapons", text: sel === "Any" ? "No weapons hidden" : `Shown while leveling: ${CLASSES[sel].join(", ")}` })),
       h("div", { class: "cls-feature-art", attrs: { "aria-hidden": "true" } }, h("span", { class: "cls-rings" }), big)),
     h("div", { class: "medals", attrs: { role: "radiogroup", "aria-label": "Class" } },
-      ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c })))));
+      ...["Any", ...Object.keys(CLASSES)].map((c) => h("div", { class: "medal-cell" }, medal(c, c === sel, "lg", () => pick(c)), h("span", { class: `medal-name${c === sel ? " on" : ""}`, text: c }))),
+      ...CLASSES_SOON.map((c) => soonMedal(c, "lg"))));
+}
+
+/** A 1.0 class before launch: shown grayed out with a "Coming soon" tag, not selectable. */
+export function soonMedal(c: string, size: "lg" | "sm"): HTMLElement {
+  const m = medal(c, false, size, () => {});
+  m.classList.add("is-soon");
+  (m as HTMLButtonElement).disabled = true;
+  m.title = `${c}: ${SOON_TEXT}`;
+  m.setAttribute("aria-label", `${c}: ${SOON_TEXT}`);
+  return h("div", { class: "medal-cell" }, m, h("span", { class: "medal-name", text: c }), h("span", { class: "p2-soon", text: SOON_TEXT }));
 }

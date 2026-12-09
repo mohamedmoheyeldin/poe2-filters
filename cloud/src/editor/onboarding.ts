@@ -2,10 +2,10 @@
  * First visit to the editor: three quick questions (where you are in the game, class, look), then
  * a recommended filter opens in the Preview. Skippable; never shown again once answered or skipped.
  */
-import { CLASS_NAMES } from "../shared/lists";
+import { CLASS_NAMES, CLASSES_SOON } from "../shared/lists";
 import { h, modal } from "./dom";
 import { change, S } from "./state";
-import { applyClassRule, medal, STAGES, STYLE_NAMES } from "./views/presets";
+import { applyClassRule, medal, soonMedal, STAGES, STYLE_NAMES } from "./views/presets";
 
 const LS = "poe2f.editor.onboarded";
 
@@ -26,7 +26,7 @@ export function maybeOnboard(): void {
   const classRow = () => {
     const wrap = h("div", { class: "medals ob-medals", attrs: { role: "radiogroup", "aria-label": "Class" } });
     const draw = () => wrap.replaceChildren(...["Any", ...CLASS_NAMES].map((c) =>
-      h("div", { class: "medal-cell" }, medal(c, cls === c, "sm", () => { cls = c; draw(); }), h("span", { class: `medal-name${cls === c ? " on" : ""}`, text: c === "Any" ? "Not sure" : c }))));
+      h("div", { class: "medal-cell" }, medal(c, cls === c, "sm", () => { cls = c; draw(); }), h("span", { class: `medal-name${cls === c ? " on" : ""}`, text: c === "Any" ? "Not sure" : c }))), ...CLASSES_SOON.map((c) => soonMedal(c, "sm")));
     draw();
     return wrap;
   };

@@ -487,6 +487,12 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 .ed .medal-name { font: 13px var(--display); color: var(--text-3); letter-spacing: .03em; }
 .ed .medal-name.on { color: #e8c27a; }
 @media (max-width: 760px) { .ed .cls-feature { flex-direction: column; padding: 20px; } .ed .cls-name { font-size: 44px; } .ed .cls-feature-art { width: 150px; height: 150px; } }
+/* "Coming soon" tag (1.0 classes before launch, CLASSES_SOON in shared/lists.ts) and their grayed-out medallions. */
+.ed .p2-soon { display: inline-block; font-family: var(--p2-font-display); font-size: var(--p2-fs-kicker); letter-spacing: var(--p2-track-kicker); text-transform: uppercase; line-height: 1.4;
+  color: var(--p2-kicker); border: var(--p2-border) solid currentColor; border-radius: var(--p2-radius-pill); padding: 0 8px; margin-left: 6px; white-space: nowrap; }
+.ed .medal.is-soon { cursor: not-allowed; opacity: .45; filter: grayscale(.6); }
+.ed .medal.is-soon:hover { transform: none; }
+.ed .p2-dropdown-option.is-disabled { cursor: not-allowed; opacity: .55; }
 .ed .ob-medals { justify-content: flex-start; gap: 10px 12px; }
 .ed .modal .medal-name { font-size: 11px; }
 
