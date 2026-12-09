@@ -83,7 +83,9 @@ for (const line of text.split("\n")) {
 const known = own.knownNames();
 const untiered = new Map();
 for (const [name, label] of stackable) {
-  if (known.has(name) || text.includes(`"${name}"`)) continue;
+  // "Uncut Skill Gem (Level 5)", "Waystone (Tier 3)": one item of ours, ruled by its level or tier.
+  const plain = name.replace(/ \((Level|Tier) \d+\)$/, "");
+  if (known.has(plain) || text.includes(`"${plain}"`) || (plain === "Waystone" && /Class\s*(==)?\s*"Waystones"/.test(text))) continue;
   untiered.set(label, [...(untiered.get(label) ?? []), name]);
 }
 
