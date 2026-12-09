@@ -16,6 +16,7 @@ export interface Credit {
 
 export const CREDITS: Credit[] = [
   { name: "NeverSink", main: true, what: "his own PoE2 filters, listed here unchanged and credited to him wherever they appear", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { name: "the price source", main: true, what: "today's trade prices, used once a day to move valuable currency, omens, essences, runes and fragments up in the site's own filters. We plan to switch to Grinding Gear Games' official Currency Exchange data once our developer application is approved", license: "public API", href: "" },
   { name: "Grinding Gear Games", main: true, what: "Path of Exile 2, its item names and its item art. The art loads straight from GGG's own image server and is shown on this website only, never inside a filter", license: "item art © GGG", href: "https://pathofexile2.com" },
   { name: "Untitled UI React", what: "interface components and icons", license: "MIT", href: "https://github.com/untitleduico/react" },
   { name: "React", what: "website framework", license: "MIT", href: "https://react.dev" },

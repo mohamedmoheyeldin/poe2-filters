@@ -1,4 +1,6 @@
 import { ICON_HOST, itemIcons } from "../art/icons";
+import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
+import { STALE_AFTER } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 import { clientError } from "../ops/client-errors";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
@@ -40,7 +42,22 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
 
   // Public routes
-  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha") });
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha"), prices: await priceStatus(env, deps) });
+  if (route === "GET /api/prices") {
+    // Today's trade prices (stored hourly, prices/ninja.ts): the editor and the website sort currency with them.
+    const p = await latestPrices(env);
+    if (p) {
+      // How old they are, so every page can say "updated X min ago" and warn when they're stale.
+      p.age = Math.max(0, nowSec(deps) - p.at);
+      p.stale = p.age > STALE_AFTER;
+    }
+    return p ? json(p, 200, { "cache-control": "public, max-age=600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
+  }
+  if (route === "GET /api/prices/history") {
+    // One price per item per day, up to 14 days, oldest first.
+    const h = await priceHistory(env);
+    return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
+  }
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
   if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "GET /api/filter-changes") {
