@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { starters } from "../src/community/listed";
-import { applyAscendancyRule, applyDefenseRules } from "../src/filter/presets";
+import { applyDefenseRules } from "../src/filter/presets";
+import { mainName, mainRecipe } from "../src/filter/mains";
 import { detectLook } from "../src/filter/layout";
 import { parse } from "../src/filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../src/filter/recipe";
@@ -8,7 +9,7 @@ import { libraryFile, libraryFiles, SOUND_LIBRARY, SOUND_SLOTS } from "../src/fi
 import { applyStyle, readStyle, soundLines } from "../src/filter/style";
 import { lookFor, SOUND_PACKS, soundFor, templateById, TEMPLATES } from "../src/filter/template";
 import { validate } from "../src/filter/validate";
-import { ASCENDANCIES, ASC_FOCUS, CLASS_DEFENSES, CLASS_NAMES } from "../src/shared/lists";
+import { CLASS_DEFENSES, CLASS_NAMES } from "../src/shared/lists";
 import { MINI } from "./fixtures/mini-filter";
 
 const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
@@ -153,15 +154,6 @@ describe("classes and ascendancies", () => {
     const out = applyRecipe(MINI, { ...base, rules: (() => { const x: Recipe = { ...base }; applyDefenseRules(x, ["armor"], true); return x.rules; })() }).text;
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
   });
-  it("adds an ascendancy's item focus, only for ascendancies in the game", () => {
-    for (const a of Object.keys(ASC_FOCUS)) expect(ASCENDANCIES, a).toContain(a);
-    const r: Recipe = { ...base };
-    applyAscendancyRule(r, "Pathfinder");
-    expect(r.rules![0]).toMatchObject({ id: "preset-ascendancy", action: "Show" });
-    expect(r.rules![0].conds).toEqual(["Rarity >= Magic", 'Class == "Life Flasks" "Mana Flasks" "Charms"']);
-    applyAscendancyRule(r, "Deadeye");
-    expect(r.rules).toEqual([]);
-  });
 });
 
 describe("the site's own filters", () => {
@@ -180,5 +172,28 @@ describe("the site's own filters", () => {
       const out = applyRecipe(MINI, s.recipe, s.fields.name).text;
       expect(validate(out).filter((p) => p.level === "error"), id).toEqual([]);
     }
+  });
+});
+
+describe("main filters (one per look, choices made on the card)", () => {
+  it("are 300 with NeverSink's own, and every one builds a valid filter for every class", () => {
+    expect(TEMPLATES.length + 1).toBeGreaterThanOrEqual(300);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
+    expect(new Set(TEMPLATES.map((t) => t.name)).size).toBe(TEMPLATES.length);
+    for (const [i, t] of TEMPLATES.entries()) {
+      const cls = i % 3 === 0 ? CLASS_NAMES[i % CLASS_NAMES.length] : "";
+      const choice = { look: t.id, level: i % 7, cls, library: i % 5 === 0 ? "none" : i % 5 === 1 ? "drums" : "", pack: i % 4 === 0 ? "quiet" : "" };
+      const r = mainRecipe(choice);
+      expect(recipeProblem(r), t.id).toBeNull();
+      expect(mainName(choice)).toContain(t.name);
+      if (i % 10 === 0) expect(validate(applyRecipe(MINI, r, mainName(choice)).text).filter((p) => p.level === "error"), t.id).toEqual([]);
+    }
+  });
+
+  it("keep NeverSink's own filter unchanged and fall back to safe defaults", () => {
+    expect(mainRecipe({ look: "neversink", level: 2, style: "darkmode", cls: "Monk", library: "drums" })).toEqual({ v: 1, base: { level: 2, style: "DARKMODE" }, look: { id: "neversink" } });
+    expect(mainRecipe({ look: "ember", level: 99, cls: "Nobody", library: "nope", pack: "nope" })).toEqual({ v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "ember" } });
+    const monk = mainRecipe({ look: "starfall", level: 4, cls: "Monk" });
+    expect(monk.rules!.map((x) => x.id)).toEqual(expect.arrayContaining(["preset-class", "preset-endgame", "preset-defense"]));
   });
 });

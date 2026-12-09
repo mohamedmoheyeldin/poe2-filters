@@ -28,7 +28,7 @@ import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
 
 const LEFT: [string, string, string, string][] = [
-  ["presets", "Presets", "presets", "p"],
+  ["presets", "Setup", "presets", "p"],
   ["rules", "Rules", "rules", "r"],
   ["tiers", "Tier Lists", "tiers", "t"],
   ["custom", "Custom Rules", "custom", "c"],
@@ -43,7 +43,7 @@ const RIGHT: [string, string, string][] = [
   ["settings", "Settings", "settings"],
 ];
 /** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
-const SIMPLE = new Set(["presets", "themes", "sounds", "preview", "settings"]);
+const SIMPLE = new Set(["presets", "sounds", "preview", "settings"]);
 type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
@@ -325,10 +325,11 @@ function shell(): void {
     h("button", { data: { mode: m }, title: hint, onclick: () => {
       setMode(m);
       if (m === "simple" && !SIMPLE.has(route().tab)) location.hash = "#presets";
+      else render(); // the Setup steps differ between the modes
     } }, h("span", { text: label }));
   clear($("#ed-nav"),
     h("div", { class: "mode-seg", role: "group", "aria-label": "Editor mode" },
-      modeBtn("simple", "Simple", "The essentials: presets, looks, preview and saving"),
+      modeBtn("simple", "Simple", "Three steps: pick a look, set strictness and class, save"),
       modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
@@ -408,7 +409,7 @@ async function boot(): Promise<void> {
     if (f) {
       const shared = await decodeRecipe(f);
       S.doc = { id: newId(), name: String(shared.name || "Shared filter").slice(0, 64), recipe: shared.recipe };
-      history.replaceState(null, "", "#tiers");
+      history.replaceState(null, "", "#presets");
       toast("Opened the shared filter as your own copy");
     } else {
       const saved = currentLocal();

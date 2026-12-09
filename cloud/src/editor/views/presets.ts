@@ -4,8 +4,9 @@
  */
 import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
-import { ASC_FOCUS, CLASS_DEFENSES, CLASS_WEAPONS, CLASSES as CLASS_ASCENDANCIES, DEFENSE_NAMES, type Defense } from "../../shared/lists";
-import { applyAscendancyRule, applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
+import { CLASS_DEFENSES, CLASS_WEAPONS, DEFENSE_NAMES, type Defense } from "../../shared/lists";
+import { classRules } from "../../filter/mains";
+import { applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
 import { readStyle, type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
@@ -170,19 +171,19 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
           }))),
     }),
     medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
-
+    ...(isSimple() ? [
+      sectionTitle("Your class", "Optional. The weapons and armor your class uses stand out, and normal and magic weapons it can't use are hidden."),
+      classPicker(prefs.cls as string | undefined, true),
+    ] : []),
     ],
     look: () => [
-    sectionTitle("Filter style", "Pick a look and watch the drop beside you change. Its options are under the list. Your own changes stay on top."),
+    sectionTitle("Pick a look", "Pick one and watch the drop beside you change. Its options are under the list."),
     lookPicker(styles, () => renderPresets(root, arg)),
     styleFeature(level, styles),
     ],
     build: () => [
     sectionTitle("Your campaign class", "While leveling, normal and magic weapons your class can't use are hidden. Only affects the campaign."),
     classPicker(prefs.cls as string | undefined),
-
-    sectionTitle("Your ascendancy", "Some ascendancies build on certain items. Pick yours and those items always show, with a gold border."),
-    ascendancyPicker(prefs),
 
     sectionTitle("Your endgame build", "Pick the weapons and off-hands you use. Their rares always show in maps, so you never miss an upgrade."),
     endgamePicker(prefs),
@@ -224,6 +225,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
     save: () => saveStep(),
   };
   const cur = currentStep(arg);
+  if (!steps[cur]) return;
   const listTop = root.querySelector(".lp-list")?.scrollTop ?? 0;
   clear(root, h("div", { class: "presets" },
     stepBar(cur, level, r.base.style, prefs),
@@ -325,19 +327,30 @@ function styleFeature(_level: number, _styles: string[]): HTMLElement {
 const LOOK_SAMPLES: [Group, TRank, string][] = [["currency", "S", "Divine Orb"], ["currency", "A", "Exalted Orb"], ["unique", "A", "Unique Belt"], ["map", "B", "Waystone (Tier 15)"]];
 
 
-/** The Presets tab is five steps, one at a time, in order: #presets/<step>. */
+/**
+ * The Setup tab is a few steps, one at a time, in order: #presets/<step>. Simple mode has three
+ * (look, strictness and class, save); Advanced adds the endgame build and the fine-tune step.
+ */
 type StepId = "stage" | "look" | "build" | "tune" | "save";
-const STEPS: { id: StepId; title: string; text: string }[] = [
+const ALL_STEPS: { id: StepId; title: string; text: string }[] = [
   { id: "stage", title: "Game stage", text: "Where you are in the game, and how strict the filter is." },
-  { id: "look", title: "Filter style", text: "Colors, label sizes, beams and sounds." },
+  { id: "look", title: "Filter look", text: "Colors, label sizes, beams and sounds." },
   { id: "build", title: "Your build", text: "Your class for the campaign, your weapons for maps." },
   { id: "tune", title: "Fine-tune", text: "Optional: how the most valuable drops look." },
   { id: "save", title: "Save", text: "Put the filter in your game." },
 ];
+const SIMPLE_STEPS: { id: StepId; title: string; text: string }[] = [
+  { id: "look", title: "Pick a look", text: "How your loot looks and sounds." },
+  { id: "stage", title: "Strictness and class", text: "How much it hides, and who you play." },
+  { id: "save", title: "Save to your game", text: "Put the filter in your game." },
+];
+const isSimple = () => document.body.classList.contains("mode-simple");
+let STEPS = ALL_STEPS;
 const LS_STEP = "poe2f.editor.step";
 function currentStep(arg: string): StepId {
-  const want = arg || localStorage.getItem(LS_STEP) || "stage";
-  const id = (STEPS.find((x) => x.id === want)?.id ?? "stage") as StepId;
+  STEPS = isSimple() ? SIMPLE_STEPS : ALL_STEPS;
+  const want = arg || localStorage.getItem(LS_STEP) || STEPS[0].id;
+  const id = (STEPS.find((x) => x.id === want)?.id ?? STEPS[0].id) as StepId;
   localStorage.setItem(LS_STEP, id);
   return id;
 }
@@ -424,23 +437,6 @@ function endgamePicker(prefs: Record<string, string | number | boolean>): HTMLEl
     gear.length ? h("p", { class: "muted", text: `Rare ${gear.join(", ")} always show in endgame, with a gold border.` }) : null);
 }
 
-/** Ascendancy picker: the picked class's ascendancies (or all of them), and what the pick changes. */
-function ascendancyPicker(prefs: Record<string, string | number | boolean>): HTMLElement {
-  const cls = typeof prefs.cls === "string" && CLASS_ASCENDANCIES[prefs.cls] ? prefs.cls : undefined;
-  const list = cls ? CLASS_ASCENDANCIES[cls] : Object.values(CLASS_ASCENDANCIES).flat();
-  const cur = typeof prefs.asc === "string" && list.includes(prefs.asc) ? prefs.asc : "";
-  const pick = (a: string) => setPref("asc", a || undefined, (x) => applyAscendancyRule(x, a || undefined));
-  const f = cur ? ASC_FOCUS[cur] : undefined;
-  return h("div", { class: "panel endgame-panel" },
-    h("p", { class: "muted", text: cls ? `Ascendancies of the ${cls}.` : "Pick a class above to see only its ascendancies." }),
-    h("div", { class: "chip-row", attrs: { role: "radiogroup", "aria-label": "Ascendancy" } },
-      h("button", { class: `chip${cur ? "" : " on"}`, attrs: { role: "radio", "aria-checked": String(!cur) }, text: "None yet", onclick: () => pick("") }),
-      ...list.map((a) => h("button", { class: `chip${a === cur ? " on" : ""}`, attrs: { role: "radio", "aria-checked": String(a === cur) }, text: a, onclick: () => pick(a) }))),
-    cur ? h("p", { class: "muted", text: f
-      ? `${f.exact ? f.rarity : f.rarity === "Rare" ? "Rare" : `${f.rarity} and better`} ${f.classes.join(", ")} always show with a gold border, because ${f.why}.`
-      : `The ${cur} has no special item needs: its class's weapons and your armor picks below cover it.` }) : null);
-}
-
 /** Armor picker: the defenses the build uses (the class's by default), for the armor preset. */
 function defensePicker(prefs: Record<string, string | number | boolean>): HTMLElement {
   const all = Object.keys(DEFENSE_NAMES) as Defense[];
@@ -506,9 +502,17 @@ export function medal(c: string, on: boolean, size: "lg" | "sm", onclick: () => 
 }
 
 /** Class picker like the game site's: the chosen class large, a row of medallions to pick from. */
-function classPicker(current: string | undefined): HTMLElement {
+/** whole: one pick also sets the class's endgame weapons and armor (Simple mode); otherwise only the campaign rule. */
+function classPicker(current: string | undefined, whole = false): HTMLElement {
   const sel = current && CLASSES[current] ? current : "Any";
-  const pick = (c: string) => setPref("cls", c === "Any" ? undefined : c, (x) => applyClassRule(x, c));
+  const pick = (c: string) => setPref("cls", c === "Any" ? undefined : c, (x) => {
+    applyClassRule(x, c);
+    if (!whole) return;
+    if (c !== "Any" && CLASSES[c]) { classRules(x, c); return; }
+    applyEndgameRules(x, [], false);
+    applyDefenseRules(x, [], false);
+    if (x.prefs) { delete x.prefs.endgame; delete x.prefs.endgameHide; delete x.prefs.defense; delete x.prefs.defenseHide; }
+  });
   const big = glyph(CLASS_GLYPH[sel] ?? CLASS_GLYPH.Any, 150);
   big.classList.add("cls-feature-glyph");
   return h("div", { class: "cls-picker" },

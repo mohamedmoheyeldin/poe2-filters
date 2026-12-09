@@ -13,6 +13,11 @@ const card = (c: Credit) => ({
   tag: /licen[cs]e|©|scheme|service|API/i.test(c.license) ? c.license.charAt(0).toUpperCase() + c.license.slice(1) : `${c.license} license`,
 });
 
+/** The smaller credits as one line of links: "React · Vite · Tauri". The license shows on hover. */
+const linkLine = (list: Credit[]) => list.map((c, i) => (
+  <span key={c.name}>{i > 0 && " · "}<a className="underline decoration-[var(--p2-line-strong)] underline-offset-4 hover:text-primary" href={c.href} rel="noopener" title={`${c.what.charAt(0).toUpperCase() + c.what.slice(1)} (${c.license})`}>{c.name}</a></span>
+));
+
 const FAQ: [string, string][] = [
   ["Is it really free?", "Yes. Every filter and every feature, for every player. There are no ads, no paid tiers and no locked features, and I don't collect money from players."],
   ["Does poe2filters.com change NeverSink's filters?", "No. NeverSink's filters are his work, offered here exactly as he releases them. All this site does is make them easier for any PoE2 player to find, preview, install and keep up to date. Questions about his filters or tiers belong on NeverSink's GitHub repository."],
@@ -65,13 +70,16 @@ export default function About() {
           {FAQ.map(([q, a]) => <Disclosure key={q} title={q}><p>{a}</p></Disclosure>)}
         </div>
       </Section>
-      <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you to everyone behind these projects.">
-        <LinkCards items={CREDITS.map(card)} />
-        <h3 className="text-center text-lg font-semibold text-primary">Color themes</h3>
-        <p className="mx-auto max-w-3xl text-center text-md text-tertiary">
-          Some of our looks take their colors from these open-source color themes. Each filter built with one of them also names it, with its license, in the file's credits.
-        </p>
-        <LinkCards items={PALETTE_CREDITS.map(card)} />
+      <Section id="credits" last title="Credits" lead="PoE2 Filters stands on the work of others. Thank you.">
+        <LinkCards columns={2} items={CREDITS.filter((c) => c.main).map(card)} />
+        <Panel title="Built with">
+          <p className="text-md text-secondary">{linkLine(CREDITS.filter((c) => !c.main))}</p>
+          <p className="text-sm text-tertiary">Open-source software under the MIT, Apache-2.0 and SIL Open Font licenses, hosted on Cloudflare.</p>
+        </Panel>
+        <Panel title="Color themes">
+          <p className="text-md text-secondary">{linkLine(PALETTE_CREDITS)}</p>
+          <p className="text-sm text-tertiary">A few looks take their colors from these open-source color themes. A filter drawn with one of them names it, with its license, in the file's credits.</p>
+        </Panel>
       </Section>
     </SiteShell>
   );

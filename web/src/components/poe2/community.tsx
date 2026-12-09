@@ -186,7 +186,7 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
     const lib = libraryById(f.library ?? undefined);
     const pack = soundPackById(f.pack ?? undefined);
     out.push({ title: "Sounds", text: f.loudness === "off" ? "Silent: no alert sounds."
-      : `${lib ? `Our own ${lib.name} sound pack when you have its files (the desktop app adds them); otherwise the game's alerts` : "The game's own alerts"}${pack ? `, in the ${pack.name} alert pack` : ""}. Alerts play from where the item dropped, and the game's drop clink stays off while one plays.` });
+      : `${lib ? `The site's own ${lib.name} sound pack when you have its files (the desktop app adds them); otherwise the game's alerts` : "The game's own alerts"}${pack ? `, in the ${pack.name} alert pack` : ""}. Alerts play from where the item dropped, and the game's drop clink stays off while one plays.` });
     out.push({ title: "In game", text: "Uses every filter tool the game offers: text, frame and background colors with see-through levels, 45 label sizes, standing and flaring beams, minimap icons in 12 shapes, alert and drop sounds." });
   } else if (f.look === NEVERSINK_LOOK) {
     out.push({ title: "Look", text: "NeverSink's own colors, sizes and sounds, exactly as he publishes them." });

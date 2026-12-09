@@ -7,17 +7,18 @@
  * syncListed is idempotent and cheap when nothing changed: run after each release and from the cron.
  */
 import { getMeta, setMeta } from "../db/meta";
-import { applyAscendancyRule, applyClassRule, applyDefenseRules, applyEndgameRules } from "../filter/presets";
+import { applyClassRule } from "../filter/presets";
 import { SOUND_LIBRARY } from "../filter/sound-library";
 import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { filterVersion, type CatalogEntry } from "../github/catalog";
 import { latestCatalog } from "../github/release";
-import { ASC_FOCUS, CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
-import { TEMPLATES, type LookOptions } from "../filter/template";
+import { CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { GENERATED_LOOKS, TEMPLATES, type LookOptions } from "../filter/template";
 import { makeSlug, type PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
+import { classRules } from "../filter/mains";
 
 /** "a Titan" / "an Amazon". */
 const an = (w: string): string => `${/^[aeiou]/i.test(w) ? "an" : "a"} ${w}`;
@@ -80,21 +81,8 @@ const ASC_LOOK: Record<string, string> = {
   Knight: "frost", "Master-at-Arms": "ember", Assassin: "ashen", Infiltrator: "arcane",
 };
 
-const EXCLUSIVE = ["starfall", "herald", "tide", "resonance"];
 const defenseWords = (c: string) => (CLASS_DEFENSES[c] ?? []).map((d) => DEFENSE_NAMES[d]).join(" and ");
-const focusWords = (a: string) => {
-  const f = ASC_FOCUS[a];
-  return f ? ` ${f.exact ? f.rarity : f.rarity === "Rare" ? "Rare" : `${f.rarity} and better`} ${f.classes.join(", ")} always show too, because ${f.why}.` : "";
-};
-/** A class's (and ascendancy's) endgame rules: its weapons, its armor's defenses and its ascendancy's items. */
-function buildRules(r: Recipe, c: string, a?: string, hide = true): void {
-  const weapons = CLASS_WEAPONS[c] ?? [];
-  const defenses = CLASS_DEFENSES[c] ?? [];
-  applyEndgameRules(r, weapons, hide);
-  applyDefenseRules(r, defenses, false);
-  applyAscendancyRule(r, a);
-  r.prefs = { cls: c, endgame: weapons.join(","), ...(hide ? { endgameHide: true } : {}), ...(defenses.length ? { defense: defenses.join(",") } : {}), ...(a ? { asc: a } : {}) };
-}
+const buildRules = classRules;
 
 /** What each strictness level is for. */
 const LEVEL_PURPOSE: string[][] = [["leveling"], ["leveling", "mapping"], ["leveling", "mapping"], ["mapping", "endgame"], ["endgame", "farming"], ["endgame", "bossing"], ["endgame", "farming"]];
@@ -129,6 +117,8 @@ export function starters(): Starter[] {
 
   // 1. Every look at every common strictness.
   for (const t of TEMPLATES) {
+    // The generated looks are main filters on /filters (built from the player's choices there), with no rows of their own.
+    if (GENERATED_LOOKS.has(t.id)) continue;
     // The signature look at every strictness, the first looks at the five common ones, newer
     // looks at the three most players use (campaign, maps, late maps), app-style themes at Strict.
     const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : t.family === "exclusive" || FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" || t.family === "games" ? [3] : [1, 3, 4];
@@ -169,8 +159,7 @@ export function starters(): Starter[] {
     });
   }
 
-  // 3. Every ascendancy: an endgame filter and a mapping filter.
-  let ascIndex = 0;
+  // 3. Every ascendancy: an endgame filter (its class's rules).
   for (const c of CLASS_NAMES) {
     const weapons = CLASS_WEAPONS[c] ?? [];
     for (const a of CLASSES[c]) {
@@ -179,21 +168,10 @@ export function starters(): Starter[] {
         id: `flt_p2f${idPart(a)}endgame`,
         fields: {
           name: `${a} Endgame`,
-          description: `For ${an(a)} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.${focusWords(a)}`,
+          description: `For ${an(a)} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
           purpose: ["endgame", "farming"], classes: [c], ascendancies: [a], strictness: "very-strict", buildTags: lookTags(look),
         },
-        recipe: recipeWith(4, { id: look }, (r) => { buildRules(r, c, a); }),
-      });
-      // The same build for maps, in an exclusive look.
-      const xl = EXCLUSIVE[(ascIndex++) % EXCLUSIVE.length];
-      out.push({
-        id: `flt_p2f${idPart(a)}maps`,
-        fields: {
-          name: `${a} Mapping`,
-          description: `For ${an(a)} (${c}) in maps, in the ${lookName(xl)} look at Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border.${focusWords(a)}`,
-          purpose: ["mapping", "endgame"], classes: [c], ascendancies: [a], strictness: "strict", buildTags: lookTags(xl),
-        },
-        recipe: recipeWith(3, { id: xl }, (r) => { buildRules(r, c, a, false); }),
+        recipe: recipeWith(4, { id: look }, (r) => { buildRules(r, c); }),
       });
     }
   }
@@ -327,7 +305,7 @@ export function starters(): Starter[] {
       id: `flt_p2fsound${p.id}`,
       fields: {
         name: `${p.name} Sounds`,
-        description: `Hear your drops in our own ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Strict strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
+        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Strict strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags(look), "own sounds"],
       },
       recipe: recipeWith(3, { id: look, library: p.id }),
@@ -362,7 +340,7 @@ export function starters(): Starter[] {
     },
     {
       id: "flt_p2fnightowl",
-      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Strict strictness with our soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
+      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Strict strictness with the soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
       recipe: recipeWith(3, { id: "resonance", pack: "soft", library: "hush" }),
     },
     {

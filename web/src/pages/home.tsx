@@ -150,13 +150,13 @@ export default function Home() {
         </div>}
       >
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label="In short">
-          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Our own filter looks</li>
+          <li>Free, always</li><li aria-hidden>·</li><li>Open source</li><li aria-hidden>·</li><li>No account needed</li><li aria-hidden>·</li><li>Original filter looks</li>
         </ul>
         <LaunchBanner />
       </PageHeader>
 
       <Section id="preview" title="This is how your loot will look"
-        lead="Loot from one area, through a real filter in one of our own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
+        lead="Loot from one area, through a real filter in one of the site's own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.">
         <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
           <PreviewChoice label="Strictness" value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
@@ -180,7 +180,7 @@ export default function Home() {
           chapters={CHAPTERS}
           ending={
             <>
-              <p className="story-kicker">And that brings us to today</p>
+              <p className="story-kicker">And that leads to today</p>
               <p className="max-w-2xl text-md text-secondary">Next on my list: filters made from your build, community filters in the desktop app, and account sync once Grinding Gear Games approves it. Until then, make it yours.</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button size="lg" href="/editor">Make your filter</Button>

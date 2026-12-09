@@ -351,7 +351,7 @@ export function renderPreview(root: HTMLElement): void {
     h("section", { class: "sb" },
       check("Drop Tiers", "tiers", root),
       check("Currency drop tiers", "tierCurrency", root), check("Unique drop tiers", "tierUniques", root), check("Gold", "tierGold", root)),
-    h("section", { class: "sb" }, check("Leveling examples", "leveling", root, "Weapons for your class (Presets) while leveling")),
+    h("section", { class: "sb" }, check("Leveling examples", "leveling", root, "Weapons for your class (Setup) while leveling")),
     h("section", { class: "sb" }, check("Custom rules", "custom", root, "One example per custom rule of yours")));
 
   const options = h("div", { class: "pv-options" },

@@ -57,3 +57,12 @@ export function saveFile(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export const fileName = (name: string) => `${name.replace(/[^\w .()-]/g, "_").trim() || "filter"}.filter`;
+
+/** The editor's share code for a recipe (the same one the editor's Share link makes): opens in the editor and installs in the desktop app. */
+export async function shareCode(name: string, recipe: Recipe): Promise<string> {
+  const stream = new Blob([new TextEncoder().encode(JSON.stringify({ name, recipe }))]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let s = "";
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}

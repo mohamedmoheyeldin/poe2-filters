@@ -2,7 +2,7 @@
  * Preset rules shared by the editor (Presets tab, first-visit questions) and the starter filters
  * the site lists itself (community/listed.ts). Pure: no DOM.
  */
-import { ARMOR_CLASSES, ASC_FOCUS, CLASS_WEAPONS, DEFENSES, DEFENSE_NAMES, ENDGAME_LEVEL, type Defense } from "../shared/lists";
+import { ARMOR_CLASSES, CLASS_WEAPONS, DEFENSES, DEFENSE_NAMES, ENDGAME_LEVEL, type Defense } from "../shared/lists";
 import type { CustomRule, Recipe } from "./recipe";
 import type { RGBA } from "./style";
 
@@ -75,15 +75,3 @@ export function applyDefenseRules(x: Recipe, defenses: Defense[], hideOthers: bo
   x.rules = [...added, ...x.rules];
 }
 
-/** Ascendancy preset: the item classes an ascendancy builds on (lists.ts ASC_FOCUS) always show, with a gold border. */
-export function applyAscendancyRule(x: Recipe, asc: string | undefined): void {
-  x.rules = (x.rules ?? []).filter((rule) => rule.id !== "preset-ascendancy");
-  const f = asc ? ASC_FOCUS[asc] : undefined;
-  if (!asc || !f) return;
-  const what = f.exact ? `${f.rarity.toLowerCase()}` : f.rarity === "Rare" ? "rare" : `${f.rarity.toLowerCase()} and better`;
-  x.rules.unshift({
-    id: "preset-ascendancy", on: true, name: `${asc}: show ${what} ${f.classes.join(", ")}`, action: "Show",
-    conds: [`Rarity ${f.exact || f.rarity === "Rare" ? "==" : ">="} ${f.rarity}`, `Class == ${quoted(f.classes)}`],
-    style: { border: GOLD, size: 38 }, cont: false,
-  });
-}

@@ -51,7 +51,7 @@ function alertSelect(key: AlertKey, label: string, current: string | undefined):
     h("option", { value: "", text: "From the pack", selected: !current }),
     h("option", { value: "none", text: "No sound", selected: current === "none" }),
     h("optgroup", { attrs: { label: "The game's alerts" } }, ...ALERT_SOUNDS.map((a) => h("option", { value: a.id, text: a.name, selected: current === a.id }))),
-    ...SOUND_LIBRARY.map((p) => h("optgroup", { attrs: { label: `${p.name} (our own sounds)` } },
+    ...SOUND_LIBRARY.map((p) => h("optgroup", { attrs: { label: `${p.name} (poe2filters.com sounds)` } },
       ...SOUND_SLOTS.map((sl) => { const v = `lib:${p.id}:${sl}`; return h("option", { value: v, text: `${p.name}: ${SLOT_NAMES[sl]}`, selected: current === v }); }))));
 }
 
@@ -94,7 +94,7 @@ export function renderSounds(root: HTMLElement): void {
 
   const body = ours
     ? [
-        sectionTitle("Sound library", "Our own original sounds, made by poe2filters.com. Pick a set for the whole filter and click ▶ to hear the real files."),
+        sectionTitle("Sound library", "Original sounds, made by poe2filters.com. Pick a set for the whole filter and click ▶ to hear the real files."),
         h("div", { class: "panel snd-how" },
           h("p", {}, h("b", { text: "How they reach the game: " }), "the game plays a sound file when it sits next to your filter. The desktop app puts the files there for you; from the website, download the set and unzip it into the same folder as the filter (Documents/My Games/Path of Exile 2)."),
           h("p", { class: "muted", text: "Without the files, and on PlayStation and Xbox, the game's own alerts from the pack below play instead, so nothing ever goes silent." })),
@@ -124,7 +124,7 @@ export function renderSounds(root: HTMLElement): void {
         h("p", {}, h("a", { href: "#themes", text: "Choose a look in Themes" }), ". You can still turn every sound off above, or change single tiers in ", h("a", { href: "#cosmetic", text: "Cosmetic" }), "."))];
 
   clear(root, h("div", { class: "sounds" },
-    sectionTitle("Sounds", "What you hear when something good drops. Click ▶ to listen. Our own sounds play as they are in game; the game's 16 alerts play as preview chimes, because they belong to the game."),
+    sectionTitle("Sounds", "What you hear when something good drops. Click ▶ to listen. The site's own sounds play as they are in game; the game's 16 alerts play as preview chimes, because they belong to the game."),
     h("div", { class: "panel snd-top" },
       h("div", { class: "snd-switch", role: "radiogroup", "aria-label": "Drop sounds" },
         h("span", { class: "snd-label", text: "Drop sounds" }),

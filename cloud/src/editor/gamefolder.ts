@@ -53,7 +53,7 @@ export function chooseGameFolder(): Promise<Dir | null> {
       h("h3", { text: "What happens next" }),
       steps(
         ["Your browser opens a window called ", path("Select where this site can save changes"), "."],
-        ["Go to ", path("Documents › My Games › Path of Exile 2"), ". It's the folder with the game's settings, such as poe2_production_Config.ini. Picking Documents or My Games works too: we find the right folder inside."],
+        ["Go to ", path("Documents › My Games › Path of Exile 2"), ". It's the folder with the game's settings, such as poe2_production_Config.ini. Picking Documents or My Games works too: the site finds the right folder inside."],
         ["Click ", path("Select Folder"), ", then ", path("Edit files"), " (or Allow) when the browser asks."]),
       h("p", { class: "muted small", text: "The site can only see that one folder, and only writes your .filter file there. You can forget the folder any time in Settings." })),
       [h("button", { class: "primary", onclick: choose }, icon("folder"), h("span", { text: "Choose the folder" }))]);
@@ -82,7 +82,7 @@ export function consoleDialog(fileName: string, text: string, sync?: { label: st
   const m = modal("Use this filter on Xbox or PlayStation", h("div", { class: "gf" },
     h("p", { text: "Consoles can't open files. Instead, you put the filter on your Path of Exile account, and the game on your console loads it from there. You need a browser on a computer, tablet or phone." }),
     sync ? h("div", { class: "gf-sync" },
-      h("p", {}, h("b", { text: "Quickest: " }), "we can put it on your account for you and keep it updated."),
+      h("p", {}, h("b", { text: "Quickest: " }), "the site can put it on your account for you and keep it updated."),
       h("button", { text: sync.label, onclick: () => { m.close(); sync.run(); } })) : null,
     h("h3", { text: sync ? "Or do it yourself" : "Steps" }),
     steps(

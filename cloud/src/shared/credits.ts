@@ -10,11 +10,13 @@ export interface Credit {
   /** License or kind of use, shown as the card's tag. */
   license: string;
   href: string;
+  /** Shown as a full card on the Credits page; the others are one line of links under "Built with". */
+  main?: boolean;
 }
 
 export const CREDITS: Credit[] = [
-  { name: "NeverSink's PoE2 filters", what: "NeverSink's own filters, listed here unchanged, and the item tiers (which items show, and how good they are) under the site's own filters", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
-  { name: "Grinding Gear Games", what: "Path of Exile 2, its item names, and the item art in hover cards and lists, shown with thanks. The art is listed by GGG's public trade data and loads straight from GGG's own image server (web.poecdn.com), is never copied or hosted here, and is for display on this website only: a .filter can't carry images, so nothing changes in the game", license: "item art © GGG", href: "https://www.pathofexile.com" },
+  { name: "NeverSink", main: true, what: "his own PoE2 filters, listed here unchanged, and the item tiers (which items show, and how good they are) under every other filter on this site", license: "MIT", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" },
+  { name: "Grinding Gear Games", main: true, what: "Path of Exile 2, its item names and its item art. The art loads straight from GGG's own image server and is shown on this website only, never inside a filter", license: "item art © GGG", href: "https://pathofexile2.com" },
   { name: "Untitled UI React", what: "interface components and icons", license: "MIT", href: "https://github.com/untitleduico/react" },
   { name: "React", what: "website framework", license: "MIT", href: "https://react.dev" },
   { name: "React Aria", what: "accessible interface building blocks", license: "Apache-2.0", href: "https://react-spectrum.adobe.com/react-aria/" },

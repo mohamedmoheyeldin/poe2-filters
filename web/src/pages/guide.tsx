@@ -141,7 +141,7 @@ export default function Guide() {
             <NativeSelect label="Strictness" value={override} onChange={(e) => setOverride(e.target.value)} options={[{ label: `Recommended: ${STRICTNESS_NAMES[suggested]}`, value: "" }, ...STRICTNESS.map((x) => ({ label: STRICTNESS_NAMES[x], value: x }))]} />
           </div>
           <p className="mt-4 text-md text-secondary" aria-live="polite">
-            {override && override !== suggested ? <>You picked <b className="text-primary">{STRICTNESS_NAMES[pick]}</b> (we'd suggest {STRICTNESS_NAMES[suggested]} for this).</> : <>Start with <b className="text-primary">{STRICTNESS_NAMES[pick]}</b>.</>}
+            {override && override !== suggested ? <>You picked <b className="text-primary">{STRICTNESS_NAMES[pick]}</b> (I'd suggest {STRICTNESS_NAMES[suggested]} for this).</> : <>Start with <b className="text-primary">{STRICTNESS_NAMES[pick]}</b>.</>}
             {near.stricter && <> If the screen feels busy, try {STRICTNESS_NAMES[near.stricter]}.</>}
             {near.looser && <> If you're short of currency, try {STRICTNESS_NAMES[near.looser]}.</>}
           </p>

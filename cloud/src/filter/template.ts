@@ -18,6 +18,7 @@
  *
  * Pure: no DOM, shared by the Worker, the editor and the website.
  */
+import { MORE_LOOK_ROWS } from "./looks-more";
 import { findLine, HOUSE_HEADER, keyword, type Block, type Node } from "./parse";
 import { applyStyle, type RGBA, type Sound, type Style } from "./style";
 import { libraryById, libraryFile, slotFor, SOUND_SLOTS, type SoundSlot } from "./sound-library";
@@ -182,7 +183,7 @@ export interface TemplateLook {
 
 /** How pickers group the looks, in this order. */
 export const FAMILIES = [
-  { id: "signature", name: "Our signature looks", text: "The poe2filters.com house looks." },
+  { id: "signature", name: "Signature looks", text: "The poe2filters.com house looks." },
   { id: "exclusive", name: "Exclusive looks", text: "Looks you'll only find here, each built around something the game can do that other filters leave unused: flaring beams, ghost labels, color that shows value, labels that grow, our own sounds." },
   { id: "accessible", name: "Easy to see", text: "Color-blind-safe palettes (red-green and blue-yellow), no-color Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
@@ -192,7 +193,14 @@ export const FAMILIES = [
   { id: "natural", name: "Earth and nature", text: "Woods, sand and harvest colors." },
   { id: "loud", name: "Loud and bold", text: "Big labels, beams and full-volume alerts." },
   { id: "apps", name: "Famous color themes", text: "Palettes from well-loved desktop and code-editor themes, most in light and dark. Each theme is credited on the Credits page." },
-  { id: "games", name: "Game genre moods", text: "Color moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Our own palettes." },
+  { id: "games", name: "Game genre moods", text: "Color moods from game genres: arcade, handheld, terminal, gothic, sci-fi, pirate, steampunk, synthwave and more. Original palettes." },
+  { id: "elements", name: "Elements and weather", text: "Fire, ice, storm, wind and water: looks drawn from the weather and the ground." },
+  { id: "gems", name: "Gems and metals", text: "Cut stones and worked metal: ruby, jade, bronze, brass and more." },
+  { id: "skies", name: "Seasons and skies", text: "Times of day, seasons and the night sky." },
+  { id: "wilds", name: "Wild places", text: "Forests, reefs, deserts, caves and coasts." },
+  { id: "myth", name: "Myth and legend", text: "Dragons, sirens, titans and other old stories, as color." },
+  { id: "craft", name: "Art and craft", text: "Ink, glass, clay, thread and print: looks borrowed from the workshop." },
+  { id: "realms", name: "Ancient realms", text: "Temples, keeps, markets and ships of the old world." },
 ] as const;
 export type Family = (typeof FAMILIES)[number]["id"];
 
@@ -301,7 +309,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "solar", name: "Solar Crown", family: "bright",
     tagline: "Sunlit gold and ivory: every good drop shines.",
-    description: "Bright and warm: solid gold and ivory top labels with dark text, honey-gold frames below. The brightest look we make, for dark maps.",
+    description: "Bright and warm: solid gold and ivory top labels with dark text, honey-gold frames below. The brightest look here, for dark maps.",
     ink: [40, 28, 6], paper: [255, 246, 220], dark: [30, 18, 0],
     hues: { currency: [255, 206, 60], unique: [255, 140, 50], map: [255, 246, 220], gem: [130, 230, 200], fragment: [255, 160, 200], gear: [150, 190, 255], gold: [255, 230, 120] },
     sounds: { S: ["16", 300], A: ["9", 250], B: ["11", 140], byGroup: { unique: "13", map: "7", fragment: "14" } },
@@ -310,7 +318,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "parchment", name: "Parchment", family: "bright",
     tagline: "Light labels with ink-dark text, like an old map.",
-    description: "Our only light look: cream parchment labels with dark ink text, and solid color for the best drops. Stands out on dark, gloomy ground.",
+    description: "The only light look in this family: cream parchment labels with dark ink text, and solid color for the best drops. Stands out on dark, gloomy ground.",
     ink: [238, 226, 198], paper: [36, 24, 10], dark: [255, 250, 240],
     hues: { currency: [190, 96, 10], unique: [170, 40, 30], map: [50, 60, 110], gold: [160, 120, 10], gem: [20, 120, 110], fragment: [150, 40, 120], socket: [120, 90, 50], gear: [30, 80, 170], jewel: [110, 50, 170], craft: [96, 88, 78], flask: [40, 120, 40], quest: [30, 130, 60], unknown: [210, 0, 150], misc: [110, 100, 90] },
     beams: { map: "White", gold: "Yellow", craft: "Grey", misc: "Grey" },
@@ -433,7 +441,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "whisper", name: "Whisper", family: "quiet",
     tagline: "Almost silent and nearly colorless: soft gray labels, one soft chime for the very best.",
-    description: "The calmest look we make: see-through gray labels with only a hint of color, no beams below the top ranks, and a single soft chime for S-rank drops (plus new kinds of items).",
+    description: "The calmest look here: see-through gray labels with only a hint of color, no beams below the top ranks, and a single soft chime for S-rank drops (plus new kinds of items).",
     ink: [14, 14, 16], paper: [214, 214, 220],
     hues: { currency: [236, 214, 170], unique: [236, 180, 140], map: [220, 222, 230], gem: [180, 214, 214], fragment: [214, 186, 214], gear: [186, 196, 220], jewel: [200, 190, 226], gold: [222, 210, 170], flask: [190, 214, 190], quest: [196, 226, 196], unknown: [255, 120, 210], craft: [190, 190, 192], misc: [170, 170, 176], socket: [206, 196, 180] },
     sounds: { S: ["5", 150], A: null, B: null },
@@ -488,7 +496,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "forgeddark", name: "Forged Dark", family: "apps",
     tagline: "The poe2filters.com website's own bronze and gold.",
-    description: "The look of our own website: dark bronze panels and gilded gold, carried into the game.",
+    description: "The look of the poe2filters.com website: dark bronze panels and gilded gold, carried into the game.",
     ink: [22, 18, 13], paper: [250, 243, 228],
     hues: { currency: [218, 183, 115], unique: [224, 123, 69], map: [243, 228, 196], gem: [127, 200, 184], fragment: [213, 138, 168], gear: [143, 176, 224], jewel: [180, 154, 216], flask: [156, 200, 136], quest: [168, 219, 160], gold: [232, 207, 154], unknown: [255, 90, 200], craft: [196, 184, 166], misc: [168, 154, 134], socket: [181, 139, 70] },
     sounds: { S: ["15", 280], A: ["12", 220], B: ["10", 120], byGroup: { unique: "8", map: "5", fragment: "3" } },
@@ -497,7 +505,7 @@ const MORE_LOOKS: TemplateLook[] = ([
   {
     id: "forgedlight", name: "Forged Light", family: "apps",
     tagline: "The poe2filters.com website's own bronze and gold.",
-    description: "The look of our own website: dark bronze panels and gilded gold, carried into the game.",
+    description: "The look of the poe2filters.com website: dark bronze panels and gilded gold, carried into the game.",
     ink: [250, 243, 228], paper: [40, 29, 16],
     hues: { currency: [122, 89, 43], unique: [163, 63, 18], map: [64, 47, 25], gem: [31, 107, 92], fragment: [140, 47, 90], gear: [42, 79, 138], jewel: [90, 61, 138], flask: [63, 107, 42], quest: [47, 95, 40], gold: [122, 90, 16], unknown: [176, 0, 122], craft: [107, 90, 68], misc: [107, 94, 78], socket: [92, 67, 34] },
     sounds: { S: ["5", 260], A: ["3", 200], B: ["10", 110], byGroup: { unique: "1", map: "12", fragment: "14" } },
@@ -1059,8 +1067,8 @@ const EXCLUSIVE_LOOKS: TemplateLook[] = ([
   },
   {
     id: "resonance", name: "Resonance", family: "exclusive",
-    tagline: "Calm amethyst labels; the star is our own sound pack, heard from where the drop fell.",
-    description: "A clean, quiet look built around sound: our own original Resonance pack (singing bowls and deep tones, with several versions of the best-drop sounds so they never get stale), every alert played from where the item dropped, and the game's clink switched off whenever an alert plays. The best drops get a white moon on the minimap that nothing else uses.",
+    tagline: "Calm amethyst labels; the star is its own sound pack, heard from where the drop fell.",
+    description: "A clean, quiet look built around sound: the original Resonance pack (singing bowls and deep tones, with several versions of the best-drop sounds so they never get stale), every alert played from where the item dropped, and the game's clink switched off whenever an alert plays. The best drops get a white moon on the minimap that nothing else uses.",
     ink: [16, 10, 22], paper: [244, 236, 255], dark: [18, 10, 26],
     hues: { currency: [214, 170, 255], unique: [255, 160, 100], map: [230, 226, 255], gem: [120, 230, 210], fragment: [255, 140, 200], gear: [150, 170, 255], gold: [240, 210, 140], jewel: [190, 150, 255] },
     sounds: { S: ["13", 290], A: ["8", 230], B: ["5", 130], byGroup: { unique: "1", map: "12", fragment: "14" } },
@@ -1085,7 +1093,7 @@ export const TEMPLATES: TemplateLook[] = [
     id: "ember",
     name: "Emberforge",
     tagline: "Warm charcoal labels with ember and gold accents. The poe2filters.com signature look.",
-    description: "Our house style: dark, warm labels that stay readable on every ground, with gold and ember highlights for the drops that matter.",
+    description: "The house style: dark, warm labels that stay readable on every ground, with gold and ember highlights for the drops that matter.",
     ink: [24, 15, 10, 255], paper: [255, 240, 218, 255], dark: [26, 12, 4, 255],
     groups: {
       currency: g(255, 150, 44, "Orange"), gold: g(246, 206, 96, "Yellow"), unique: g(236, 96, 58, "Red"), map: g(250, 232, 200, "White"),
@@ -1219,6 +1227,29 @@ export const TEMPLATES: TemplateLook[] = [
   ...MORE_LOOKS,
   ...THEME_LOOKS,
 ];
+
+// ---------------------------------------------------------------------------------------------
+// The 210 looks of looks-more.ts (generated from design/looks/palettes-*.txt): original palettes
+// in seven families, each with a build of its own.
+const hexRgb = (h: string): RGB => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+/** Ids of the generated looks: they are main filters on /filters but get no ready-made starter rows. */
+export const GENERATED_LOOKS = new Set(MORE_LOOK_ROWS.map((r) => r[0]));
+for (const [id, name, family, tagline, ink, paper, currency, unique, map, gem, gear, tags, spec, size, solidTop, tint, snd] of MORE_LOOK_ROWS) {
+  const [frame, fill, text, beams, icons, ...flags] = spec.split(" ");
+  const form = { frame, fill, text, beams, icons, ...(flags.includes("flare") ? { flare: true } : {}), ...(flags.includes("ghost") ? { ghost: true } : {}) } as Form;
+  const [S, A, B, vS, vA, vB, bu, bm, bf] = snd.split(" ");
+  const tagList = tags.split(",");
+  const built = formWords(form).map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w));
+  TEMPLATES.push(fromPalette({
+    id, name, family: family as Family, tagline,
+    description: `${tagline}${built.length ? ` ${built.length > 1 ? `${built.slice(0, -1).join(", ")} and ${built[built.length - 1]}` : built[0]}.` : ""}`,
+    ink: hexRgb(ink), paper: hexRgb(paper), ...(tagList.includes("light") ? { dark: [255, 252, 246] as RGB } : {}),
+    hues: { currency: hexRgb(currency), unique: hexRgb(unique), map: hexRgb(map), gem: hexRgb(gem), gear: hexRgb(gear) },
+    sounds: { S: [S, Number(vS)], A: [A, Number(vA)], B: B === "-" ? null : [B, Number(vB)], byGroup: { unique: bu, map: bm, fragment: bf } },
+    sizes: SZ[size as keyof typeof SZ], solidTop: !!solidTop, tint, tags: tagList, form,
+    ...(tagList.includes("quiet") ? { library: "hush" } : tagList.includes("loud") ? { library: "drums" } : {}),
+  }));
+}
 for (const t of TEMPLATES) {
   if (FORMS[t.id]) t.form = F(FORMS[t.id]);
   if (SIZES[t.id]) t.sizes = SIZES[t.id];
@@ -1255,6 +1286,7 @@ export interface LookOptions {
 const FAMILY_LIBRARY: Record<string, string> = {
   signature: "forge", exclusive: "starfall", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
   natural: "tide", loud: "drums", apps: "crystal", games: "coin",
+  elements: "tide", gems: "crystal", skies: "glacier", wilds: "tide", myth: "herald", craft: "resonance", realms: "forge",
 };
 export const defaultLibrary = (t: TemplateLook) => t.library ?? FAMILY_LIBRARY[t.family] ?? "forge";
 /** The library pack a filter plays (null: the game's alerts only). */

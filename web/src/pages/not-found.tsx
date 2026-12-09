@@ -3,7 +3,7 @@ import { Button } from "@/components/base/buttons/button";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 
 const PLACES: [string, string, string][] = [
-  ["/filters", "Find a filter", "Every NeverSink filter, our own starters and filters shared by players."],
+  ["/filters", "Find a filter", "Every NeverSink filter, the site's own filters and filters shared by players."],
   ["/editor", "Make your own", "Start from NeverSink's filter and change what you want."],
   ["/charts", "Top lists", "The filters players download and rate most."],
 ];

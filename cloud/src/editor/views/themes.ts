@@ -132,7 +132,7 @@ export function renderThemes(root: HTMLElement): void {
 
   const list = themes();
   clear(root, h("div", { class: "themes" },
-    sectionTitle("Filter look", "Colors, label sizes, beams, map icons and sounds for the whole filter. Our looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
+    sectionTitle("Filter look", "Colors, label sizes, beams, map icons and sounds for the whole filter. The looks are poe2filters.com's own; which items show still follows the tiers. Your other changes are applied on top."),
     lookPanel(),
     sectionTitle("Global one-click edits", "Quick edits for the whole filter. They're applied before your other changes, so your own looks still win. Click again to turn one off."),
     h("div", { class: "panel oc" },

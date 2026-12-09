@@ -74,7 +74,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     if (picked) detail(picked.id).then(setPickedRecipe).catch(() => setState("error"));
   }, [picked?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What's drawn: the picked filter, else the editor's filter, else NeverSink's Regular in our default look.
+  // What's drawn: the picked filter, else the editor's filter, else NeverSink's Regular in the site's default look.
   const shown = useMemo((): { recipe: Recipe; source?: string; name: string } | null => {
     if (picked) return pickedRecipe?.recipe ? { recipe: pickedRecipe.recipe, source: picked.source, name: picked.name } : null;
     if (doc) return { recipe: doc.recipe, name: doc.name };
@@ -128,7 +128,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
         <div className="flex min-w-0 flex-col items-center gap-1">
           <p className="fp-kicker">{picked ? "Previewing from the list" : doc ? "Your filter in the editor" : "Make your own in the editor"}</p>
           <h3 className="font-display text-xl text-primary">{title}</h3>
-          {!picked && !doc && <p className="text-md text-tertiary">Below is NeverSink's Regular filter in our default look. Pick a look to try, or press Preview on any filter in the list.</p>}
+          {!picked && !doc && <p className="text-md text-tertiary">Below is NeverSink's Regular filter in the site's default look. Pick a look to try, or press Preview on any filter in the list.</p>}
           {facts.length > 0 && (
             <dl className="fp-facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

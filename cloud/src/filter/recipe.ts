@@ -506,7 +506,7 @@ export function recipeProblem(r: unknown): string | null {
       if (!x.look.alerts || typeof x.look.alerts !== "object") return "Bad alert sounds";
       for (const [k, v] of Object.entries(x.look.alerts)) {
         if (!(ALERT_KEYS as readonly string[]).includes(k)) return `Unknown alert ${k}`;
-        if (typeof v !== "string" || !ALERT_PICK.test(v) || (v.startsWith("lib:") && !parseLibPick(v))) return `Alert ${k} must be 1 to 16, one of our library sounds, or none`;
+        if (typeof v !== "string" || !ALERT_PICK.test(v) || (v.startsWith("lib:") && !parseLibPick(v))) return `Alert ${k} must be 1 to 16, one of the site's library sounds, or none`;
       }
     }
     if (x.look.positional !== undefined && typeof x.look.positional !== "boolean") return "Sound from the drop's spot must be on or off";

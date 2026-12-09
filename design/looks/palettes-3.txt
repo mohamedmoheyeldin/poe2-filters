@@ -1,0 +1,31 @@
+# family skies: Seasons and skies
+firstlight|First Light|The gray-pink minute before sunrise.|14121a|fff0f0|ffb8a8|ffe0b0|fbeef0|b8c8f0|c0a8b8|dark,warm,quiet
+daybreak|Daybreak|Orange sun cutting through blue morning.|0c1424|fff4e0|ff9a3a|ffe07a|f0f4ff|6ab8ff|8aa8d8|dark,warm
+highnoon|High Noon|Hard white sun and sharp blue shadow.|0a1018|ffffff|ffe84a|ffffff|f4f8ff|4aa8ff|7a98c8|dark,sharp,loud
+goldenhour|Golden Hour|Everything dipped in soft honey light.|1c1408|fff2d0|ffc04a|ff9a5a|ffeec0|e8d06a|d0a86a|dark,warm
+sundown|Sundown|Red sun, purple cloud, dark hills.|160a14|ffe8e0|ff5a3a|ffa84a|f8dcd8|b06ad8|b07a90|dark,warm,vivid
+afterglow|Afterglow|Pink and peach fading into slate blue.|121420|fff0f2|ff9ab0|ffc8a0|f6eef4|8aa8f0|a8a0c8|dark,warm,quiet
+bluehour|Blue Hour|Deep even blue just after the sun is gone.|081028|e6ecff|6a9aff|ffd08a|dce6ff|7ad0f0|6a88d8|dark,cool
+midnight|Midnight Bell|Black-blue sky and one cold white star.|04060e|e8eeff|ffffff|8aa8ff|d8e0f8|a8c8ff|6a78a8|dark,cool,minimal
+witchinghour|Witching Hour|Green-tinted dark with a sickly violet moon.|080c0a|e8f8e8|8af06a|c07aff|dcf0dc|4ad8a8|7a9a80|dark,vivid
+starfield|Open Starfield|Thousands of tiny lights on true black.|020308|f4f6ff|e8f0ff|ffe8a0|ffffff|a8d0ff|8a94c0|dark,cool,sharp
+springrain|Spring Rain|Fresh green shoots under a soft gray shower.|0e1814|ecf8ee|7ae08a|ffc8e0|e8f4ea|8ad8d0|8ab098|dark,natural,quiet
+blossom|Blossom Lane|Pale pink petals drifting over dark bark.|1a1014|fff0f6|ffa8cc|fff0a8|fff6fa|a8e0b0|c8a0b0|dark,warm
+meadow|Summer Meadow|Tall green grass with yellow and blue wildflowers.|0c1808|f0fbe0|8ae03a|ffe04a|f6fde8|5ab8ff|7ab060|dark,natural,vivid
+heatwave|Heatwave|Bleached white sky and shimmering orange road.|1c1208|fffbe8|ff8a1a|fff06a|ffffff|ffc04a|d8a870|dark,warm,loud
+huntersmoon|Hunter's Moon|A huge orange moon over stubble fields.|140e06|ffeed0|ffa02a|e8d08a|f8e4c0|c8a03a|b8905a|dark,warm,natural
+leaffall|Leaf Fall|Red, orange and yellow leaves on wet black road.|120c08|fbe8d4|e8502a|f0b82a|f2dcc4|c8a04a|a87a58|dark,warm,natural
+firstfrost|First Frost|Brown earth edged with fine white crystals.|14100c|f4f6f6|e8f4f8|c89a6a|ffffff|9ad8e0|a09488|dark,cool,quiet
+deepwinter|Deep Winter|Blue snow shadows and a low pale sun.|0a1220|eef6ff|b8dcff|ffe8c0|ffffff|8ae0f0|8aa8d0|dark,cool
+yuletide|Midwinter Feast|Evergreen, berry red and candle gold.|081408|fbf2e0|e83a3a|f0c84a|f6ecd8|3ac06a|6a9a6a|dark,warm
+thaw|The Thaw|Melting gray snow with the first bright green.|121614|eef4f0|a8e87a|c8d8dc|e8eeea|7ad0c8|94a8a0|dark,natural,quiet
+overcast|Overcast|Flat even gray, easy on tired eyes.|15171a|e6e8ea|c0c8d0|a8b0b8|dee0e2|98b0b8|8a9098|dark,quiet,minimal
+rainbow|After the Rain|A full bright rainbow across clearing cloud.|0e1218|f8fbff|ff5a5a|ffd83a|f0f6ff|4ad88a|5a9aff|dark,vivid,loud
+sunshower|Sunshower|Gold light through falling silver rain.|10161a|fff8e0|ffd84a|c8d8e8|f8fbff|7ad8e8|a0b0b8|dark,warm
+nightfog|Night Fog|Streetlight orange blurred into thick gray.|141414|f0ece6|ffb86a|d8d0c8|e8e4de|a8c0c8|989088|dark,warm,quiet
+cometfall|Comet Tail|A white-green streak across indigo.|080a1e|eaf0ff|a8ffd0|ffffff|dce4ff|6ad0ff|7a84c8|dark,cool,vivid
+nebula|Nebula Drift|Clouds of magenta and teal gas between stars.|0a0616|f6eaff|ff5ac8|4ae0d0|ece0f8|8a8aff|9a7ab8|dark,vivid
+polarnight|Polar Night|Weeks of dark, lit only by blue snow glow.|040a14|e0ecf8|6ab0e8|c8e0f8|d0e0f0|5ad8d0|5a80a8|dark,cool,minimal
+equinox|Equinox|Perfectly balanced: half warm amber, half cool blue.|101214|f6f4f0|f0a83a|4a9af0|eeeeee|6ad0c0|a09aa0|dark,sharp
+dogdays|Dog Days|Lazy late-summer yellow with dusty green.|181606|fbf6d0|f0d03a|e0943a|f6f0c0|a8c85a|b0a868|dark,warm,natural
+snowblind|Snow Day|Bright snow-white labels with pine-green ink. A light look.|f2f6f4|0a1a12|0a7a4a|c8322a|10241a|1a6aa8|4a6a5a|light,cool,natural

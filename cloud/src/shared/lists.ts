@@ -81,18 +81,6 @@ export const CLASS_DEFENSES: Record<string, Defense[]> = {
 /** Armor item classes (their defense type is read from the item, not its class). */
 export const ARMOR_CLASSES = ["Body Armours", "Helmets", "Gloves", "Boots"];
 
-/**
- * What an ascendancy cares about beyond its class's weapons and defenses: item classes its
- * passives build on, which the ascendancy preset keeps in view. Only ascendancies with a clear
- * item focus are listed; the others use their class's weapons and defenses alone.
- */
-export const ASC_FOCUS: Record<string, { classes: string[]; rarity: "Normal" | "Magic" | "Rare"; exact?: boolean; why: string }> = {
-  Pathfinder: { classes: ["Life Flasks", "Mana Flasks", "Charms"], rarity: "Magic", why: "its passives build on flasks and charms" },
-  Ritualist: { classes: ["Rings", "Charms"], rarity: "Magic", why: "it wears an extra ring and builds on charms" },
-  "Smith of Kitava": { classes: ["Body Armours"], rarity: "Normal", exact: true, why: "its Smith's Masterwork passives work on a normal body armor" },
-  Warbringer: { classes: ["Shields", ...SHIELDS_1_0], rarity: "Rare", why: "its passives build on blocking with a shield" },
-  Lich: { classes: ["Jewels"], rarity: "Magic", why: "its passives build on a socketed jewel" },
-};
 
 export const PURPOSES: Record<string, string> = {
   leveling: "Leveling",

@@ -7,10 +7,13 @@ What changed for players. Newest first.
 - Every look now uses the whole filter toolbox: flares as an item lands, see-through labels for small drops, a reserved minimap mark for the very best, sounds that come from where the item dropped, and no item clink under an alert.
 - Four exclusive looks: Starfall, Herald's Code, Rising Tide and Resonance.
 - A sound library with ten original sound packs made by poe2filters.com, usable with any filter, and twelve alert packs with new names. Without the sound files, and on PlayStation and Xbox, the game's own alerts play instead.
-- 261 ready-made filters, including one for every ascendancy, with new "Your ascendancy" and "Your armor" choices in the editor.
+- 300 main filters, one per look. The Filters page shows each look once; you choose its strictness, your class and its sounds on the card, see it on real loot, and download it.
+- 210 new looks in seven groups: Elements and weather, Gems and metals, Seasons and skies, Wild places, Myth and legend, Art and craft, Ancient realms.
+- A new "Your armor" choice in the editor.
+- The editor's Simple mode is three steps: pick a look, set strictness and class, save.
+- Shorter Credits on the About page.
 - Filter cards show when the filter was last updated and what is in it.
 - The preview shows only what the game can draw: the glow option is gone.
-- Finding a filter is quicker: quick picks, class and ascendancy buttons on the Filters page.
 
 ## 2026-12-07: desktop app 0.3.0 (not released yet)
 

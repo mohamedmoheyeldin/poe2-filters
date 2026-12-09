@@ -13,17 +13,18 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 | Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | The sound library. Written after the game alert line, so without the files (and on consoles) the game alert plays. Several files separated by `;` make the game pick one at random (Resonance). |
 | Item clink | `DisableDropSound`, `DisableDropSoundIfAlertSound` | Rules with an alert silence the clink so the alert is clean; ghost and rank E rules are fully silent. |
 | Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Forms with `grow` copy rules one rank up for big stacks (5+, 10+), high waystones (tier 11+) and the campaign (Rising Tide). |
-| Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class and ascendancy filter. |
+| Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class filter. |
 
 ## Code
 
 - `cloud/src/filter/template.ts`: looks, forms (`flare`, `ghost`, `mark`, `value`, `grow`), alert packs, the four exclusive looks.
 - `cloud/src/filter/sound-library.ts`: the ten sound packs and their slots. Files live in `cloud/public/sounds/` and are made by `design/sounds/make-sounds.py` (fully synthesized, our own). `node cloud/scripts/check-sounds.mjs` checks every file exists.
-- `cloud/src/filter/presets.ts`: `applyDefenseRules`, `applyAscendancyRule`. Class and ascendancy data is in `cloud/src/shared/lists.ts`.
+- `cloud/src/filter/presets.ts`: `applyDefenseRules`. Class data is in `cloud/src/shared/lists.ts`. There is no per-ascendancy feature (removed: too hard to keep correct).
+- `cloud/src/filter/mains.ts`: main filters. /filters shows one card per look; strictness, class and sounds are choices on the card, and the filter is built from them.
+- `cloud/src/filter/looks-more.ts`: 210 generated looks in seven families. Edit `design/looks/palettes-*.txt` and run `design/looks/build-looks.py`.
 - `cloud/src/community/listed.ts`: the site's ready-made filters (261).
 - `cloud/test/filter-toolbox.test.ts`: tests for all of the above.
 
 ## To verify once 1.0 is live
 
-- The ascendancy item focuses in `ASC_FOCUS` are our reading of each ascendancy and should be checked in game.
 - The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when NeverSink's filter names them, so a wrong name can't break a filter.

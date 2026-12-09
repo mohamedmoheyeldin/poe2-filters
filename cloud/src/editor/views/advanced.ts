@@ -145,7 +145,7 @@ function testPanel(root: HTMLElement): HTMLElement {
         ? t.summary.length
           ? h("div", {}, h("p", { class: "muted", text: "Compared with the NeverSink filter this editor uses:" }), h("ul", {}, ...t.summary.slice(0, 30).map((d) => h("li", { text: `${d.area}: ${d.change}` }))))
           : h("p", { class: "muted", text: "Same rules as the NeverSink filter this editor uses." })
-        : t.base ? h("p", { class: "muted", text: "To see what it changes, set the same strictness and style on the Presets tab, then test it again." }) : null)
+        : t.base ? h("p", { class: "muted", text: "To see what it changes, set the same strictness and style on the Setup tab, then test it again." }) : null)
     : null);
 }
 
