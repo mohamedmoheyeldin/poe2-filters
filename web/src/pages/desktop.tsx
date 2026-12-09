@@ -9,6 +9,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
 import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
+import { APP_VERSION } from "@shared/version";
 
 
 const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest";
@@ -16,17 +17,17 @@ const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
 
 const FEATURES: { icon: typeof Download01; title: string; text: ReactNode }[] = [
   { icon: FolderCheck, title: "Finds your game folder", text: "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), every Steam library on Linux, Proton included, and Documents or Application Support on a Mac. Or pick it yourself." },
-  { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. It downloads only the filters that changed, so a check takes a second. The app updates itself too." },
+  { icon: RefreshCcw01, title: "Updates in the background", text: "Only when you click, at login, every 3 hours, daily or weekly. Close the window and it waits next to the clock (in the menu bar on a Mac), or turn that off and closing quits it completely. The app updates itself too." },
   { icon: Edit05, title: "Never overwrites your edits", text: "Turn on Keep my edits and any filter file you changed by hand is left alone. It only ever removes files it put there itself." },
   { icon: Bell01, title: "Tells you what changed", text: "A notification when a background update lands, and NeverSink's own changelog inside the app." },
-  { icon: CheckVerified01, title: "The exact names to pick in game", text: "Each installed filter shows the name to choose in Options › Game › Item Filter. Click a name to copy it." },
+  { icon: CheckVerified01, title: "The exact names to pick in game", text: "Before you save, the app lists exactly which filters go in your game folder and the name to choose in Options › Game › Item Filter. Copy it with one click." },
   { icon: Globe01, title: "Every filter on this site", text: "Browse the site's own looks and the filters players share here, or paste a share link from the editor. They install and update just like NeverSink's." },
 ];
 
 const STEPS = [
   { title: "Install and open it", text: "Run the installer. The app finds your Path of Exile 2 folder by itself." },
   { title: "Pick your filters", text: "NeverSink's styles and strictness levels, filters from this site, or your own from the editor's share link." },
-  { title: "Choose when to update", text: "Daily is a good default. The app then runs quietly at login, using about 1 to 2 MB of memory." },
+  { title: "Choose when to update", text: "Daily is a good default. The app then waits quietly next to the clock and checks on time. Prefer it gone when closed? Turn off Keep running in Settings." },
   { title: "Select it in game", text: "Options › Game › Item Filter, and pick the name the app shows you. Done: it stays current from now on." },
 ];
 
@@ -37,7 +38,6 @@ export default function Desktop() {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const isLinux = /Linux/.test(ua) && !/Android/.test(ua);
   const isMac = /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua);
-  const main = isLinux ? "linux-appimage" : isMac ? "mac" : "windows";
   const system = isLinux ? "Linux" : isMac ? "Mac" : "Windows";
 
   return (
@@ -49,17 +49,17 @@ export default function Desktop() {
         actions={
           dl ? (
             <>
-              <Button size="xl" iconLeading={Download01} href={`/download/${main}`}>Download for {system}</Button>
-              <p className="w-full text-sm text-tertiary">Version {dl.version}{dl.files[main] ? ` · ${mb(dl.files[main].size)}` : ""} · <a className="underline hover:text-secondary" href="/desktop/whats-new">What's new</a> · <a className="underline hover:text-secondary" href="#download">Other systems</a></p>
+              <Button size="xl" iconLeading={Download01} href="#download">Download</Button>
+              <p className="w-full text-sm text-tertiary">{APP_VERSION} · Free for Windows, Mac and Linux · <a className="underline hover:text-secondary" href="/desktop/whats-new">What's new</a></p>
             </>
           ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label="Loading downloads" />
-            : <Button size="xl" iconLeading={Download01} href={RELEASES}>Get it from GitHub</Button>
+            : <Button size="xl" iconLeading={Download01} href="#download">Download</Button>
         }
       />
 
       <Section label="The app">
-        <figure className="p2-plate overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filter app: its title band, then one Filters list with poe2filters.com filters and NeverSink's styles, each NeverSink one with its NEVERSINK tag." className="block h-auto w-full" />
+        <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
+          <img src="/img/app/app-top.webp" width={1600} height={1152} alt="The PoE2 Filter app: its title band, then the Filters list with a search box, quick picks like Campaign, Maps and Endgame, and poe2filters.com filters such as Emberforge Strict (added)." className="block h-auto w-full" />
         </figure>
       </Section>
 
@@ -112,7 +112,7 @@ export default function Desktop() {
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <figure className="flex flex-col gap-2">
-            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Updates section: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly, with Notify me and Keep my edits ticked, then the Install button." className="p2-plate block h-auto w-full rounded-xl border" />
+            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt="The app's Settings: When you close the window, with Keep running in the background checked, then Updates: Only when I click, At login, Every 3 hours, Daily (chosen) and Weekly." className="p2-plate block h-auto w-full rounded-xl border" />
             <figcaption className="text-center text-sm text-tertiary">Pick when to update, then the exact names to choose in game.</figcaption>
           </figure>
           <figure className="flex flex-col gap-2">
@@ -122,7 +122,7 @@ export default function Desktop() {
         </div>
       </Section>
 
-      <Section id="download" title="Download" lead={dl ? `Version ${dl.version}. Free, open source, no account needed.` : "Free, open source, no account needed."}>
+      <Section id="download" title="Download" lead={`${APP_VERSION}. Pick the one for your computer${dl ? ` (this looks like ${system}, so its button is highlighted)` : ""}. Free, open source, no account needed.`}>
         <div className="grid gap-4 lg:grid-cols-3">
           <Panel title="Windows">
             <p className="text-md text-secondary">Windows 10 or 11, 64-bit. Updates itself.</p>
@@ -170,7 +170,7 @@ export default function Desktop() {
             <p>Yes. Find it under <b>Filters from poe2filters.com</b> in the app, or press <b>Share link</b> in the editor and paste the link into <b>Your own filter</b>. The app installs it and keeps it updated: when NeverSink updates his filters, your changes are put on top of the new version.</p>
           </Disclosure>
           <Disclosure title="Does it slow down my PC or the game?">
-            <p>No. Between checks it sleeps; the background mode uses about 1 to 2 MB of memory and wakes every 15 minutes only to see if an update is due.</p>
+            <p>No. With the window closed it has no window open at all: it sleeps, and wakes every 15 minutes only to see if an update is due. Don't want it running? Turn off <b>Keep running in the background</b> in Settings, and closing the window quits it completely.</p>
           </Disclosure>
           <Disclosure title="How do I remove it?">
             <p>Press <b>Remove everything…</b> at the bottom of the app first: it deletes the filters it installed, stops background updates and clears its settings. Then uninstall it as usual.</p>
