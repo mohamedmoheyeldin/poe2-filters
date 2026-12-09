@@ -1,0 +1,48 @@
+name: Cloudflare usage
+
+# Reads poe2filters.com's Cloudflare numbers every 6 hours and writes a short report on the run's
+# page (Summary): free-plan usage, visitors from Web Analytics, Worker errors and CPU time.
+# The run fails (and GitHub emails you) when a Workers Free limit is at 80% or more, or when
+# Cloudflare's numbers can't be read, which would also blind the site's own hourly alert email.
+# Read-only. Needs the repository secrets CF_ANALYTICS_TOKEN (Account Analytics: Read) and
+# CLOUDFLARE_ACCOUNT_ID. Until the token exists every run passes with a "not set up" note.
+# Setup: docs/USAGE-ALERTS.md.
+on:
+  schedule:
+    - cron: '20 */6 * * *'
+  # Runs once when the report itself changes on dev or main, so a change is checked against real data.
+  push:
+    branches: [dev, main]
+    paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-usage
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Cloudflare usage report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloud
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: cloud/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Read usage and write the report
+        env:
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/usage-report.mjs
