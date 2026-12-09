@@ -4,8 +4,9 @@
  */
 import { CLASS_NAMES, CLASSES_SOON } from "../shared/lists";
 import { h, modal } from "./dom";
-import { change, S } from "./state";
-import { applyClassRule, medal, soonMedal, STAGES, STYLE_NAMES } from "./views/presets";
+import { change } from "./state";
+import { DEFAULT_TEMPLATE, TEMPLATES } from "../filter/template";
+import { applyClassRule, medal, soonMedal, STAGES } from "./views/presets";
 
 const LS = "poe2f.editor.onboarded";
 
@@ -13,8 +14,9 @@ export function maybeOnboard(): void {
   if (localStorage.getItem(LS)) return;
   let stage = 0;
   let cls = "Any";
-  let style = "NORMAL";
-  const styles = [...new Set((S.catalog?.filters ?? []).map((f) => f.style))].sort((a, b) => (a === "NORMAL" ? -1 : b === "NORMAL" ? 1 : a.localeCompare(b)));
+  // The site's own looks: the two signature looks, then the exclusive ones. Every other look is in Setup.
+  let look = DEFAULT_TEMPLATE;
+  const looks = TEMPLATES.filter((t) => t.family === "signature" || t.family === "exclusive");
   const pick = (opts: [string, string][], value: () => string, set: (v: string) => void) => {
     const wrap = h("div", { class: "ob-opts" });
     const draw = () => {
@@ -37,13 +39,15 @@ export function maybeOnboard(): void {
     h("h3", { text: "2. Which class are you playing?" }),
     classRow(),
     h("h3", { text: "3. Which look do you like?" }),
-    pick(styles.map((s): [string, string] => [s, STYLE_NAMES[s] ?? s.charAt(0) + s.slice(1).toLowerCase()]), () => style, (v) => (style = v)));
+    pick(looks.map((t): [string, string] => [t.id, t.name]), () => look, (v) => (look = v)),
+    h("p", { class: "muted small", text: "Hundreds more looks are in the Setup tab." }));
   const done = (apply: boolean) => {
     localStorage.setItem(LS, "1");
     m.close();
     if (!apply) return;
     change((r) => {
-      r.base = { level: STAGES[stage].strict, style };
+      r.base = { level: STAGES[stage].strict, style: "NORMAL" };
+      r.look = { id: look };
       r.prefs = { ...(r.prefs ?? {}), stage, ...(cls !== "Any" ? { cls } : {}) };
       applyClassRule(r, cls);
     });
