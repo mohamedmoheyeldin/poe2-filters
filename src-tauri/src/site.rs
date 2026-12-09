@@ -196,6 +196,40 @@ fn fetch_sounds(state: &State, dest: &Path, report: &mut Report) -> Option<Strin
     (failed > 0).then(|| format!("{failed} sound file{} couldn't be downloaded; the game's own alerts play instead", if failed == 1 { "" } else { "s" }))
 }
 
+/// Put the site's sound files that `text` asks for next to it (files already there stay).
+/// Returns how many couldn't be downloaded; the game plays its own alerts for those.
+pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
+    let mut failed = 0;
+    for name in sound_files(text) {
+        let target = dest.join(&name);
+        if !target.exists() && get_sound(&name).and_then(|b| write_atomic(&target, &b)).is_err() {
+            failed += 1;
+        }
+    }
+    failed
+}
+
+/// One main filter from the site, built for a look, strictness and class ("" = every class):
+/// (text, name, rev). The same file /filters downloads for those choices.
+pub fn main_filter(look: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
+    let mut path = format!("/api/main-filter?look={}&level={level}", enc(look));
+    if !class.is_empty() {
+        path += &format!("&cls={}", enc(class));
+    }
+    let (text, name, rev) = get_ok(&path)?;
+    if !text.contains("Show") && !text.contains("Hide") {
+        return Err("poe2filters.com sent something that isn't a filter".into());
+    }
+    let name = name.map(|n| decode_uri(&n)).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "poe2filters".into());
+    Ok((text, name, rev.unwrap_or_default()))
+}
+
+/// The looks and classes "Match my character" can use, from the site.
+pub fn main_looks() -> Result<Value, String> {
+    let (body, _, _) = get_ok("/api/main-looks")?;
+    serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())
+}
+
 /// The share code inside an editor link ("…/editor#f=<code>"), or the code itself.
 pub fn share_code(text: &str) -> Option<String> {
     let t = text.trim();

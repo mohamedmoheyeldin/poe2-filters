@@ -3,6 +3,7 @@
 
 mod cloud;
 mod filters;
+mod matcher;
 mod paths;
 mod site;
 
@@ -83,7 +84,11 @@ fn main() {
             site_browse,
             site_resolve,
             open_site_filter,
-            open_link
+            open_link,
+            match_view,
+            match_save,
+            match_looks,
+            match_pick_log
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -142,6 +147,8 @@ fn main() {
             // The filter checker lives in this process: it stops when the app quits.
             let handle = app.handle().clone();
             std::thread::spawn(move || run_checker(handle));
+            // "Match my character": sleeps without reading anything unless the player turned it on.
+            std::thread::spawn(matcher::run);
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -623,6 +630,9 @@ struct ApplyResult {
 /// Save the choice, install/update the filters, and set up (or stop) automatic updates.
 #[tauri::command]
 async fn apply(app: tauri::AppHandle, settings: Settings) -> Result<ApplyResult, String> {
+    // "Match my character" has its own Save (match_save); this one leaves it as it is.
+    let mut settings = settings;
+    settings.auto_match = Settings::load().auto_match;
     settings.save()?;
     // Also kept while cloud sync is connected: the checker warns before the sign-in ends.
     sync_login_entry(&app, &settings)?;
@@ -691,6 +701,8 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     cloud::clear_token();
     cloud::clear_beta();
     let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+    matcher::sync(&Default::default());
+    blocking(matcher::remove_files).await?;
     let report = blocking(filters::remove_everything).await?;
     Ok(Some(report))
 }
@@ -937,4 +949,73 @@ mod tests {
         assert!(!newer("0.2.0", "0.2.0"));
         assert!(!newer("0.1.9", "0.2.0"));
     }
+}
+
+// ---------- "Match my character" ----------
+
+#[derive(Serialize)]
+struct MatchView {
+    settings: matcher::MatchSettings,
+    /// What the log said, while the feature is on.
+    status: Option<matcher::Status>,
+    /// The log that would be used (found by itself or chosen), even while off. Only its path:
+    /// nothing is opened while the feature is off.
+    log: Option<String>,
+    auto_file: &'static str,
+    reload_hint: &'static str,
+}
+
+fn match_view_now() -> MatchView {
+    let settings = Settings::load().auto_match;
+    MatchView {
+        log: matcher::find_log(&settings).map(|p| p.display().to_string()),
+        status: matcher::status(),
+        settings,
+        auto_file: matcher::AUTO_FILE,
+        reload_hint: matcher::RELOAD_HINT,
+    }
+}
+
+#[tauri::command]
+async fn match_view() -> Result<MatchView, String> {
+    blocking(match_view_now).await
+}
+
+/// Save "Match my character" on its own and start or stop the watcher right away. Turning it off
+/// also removes the filter files it wrote.
+#[tauri::command]
+async fn match_save(settings: matcher::MatchSettings) -> Result<MatchView, String> {
+    blocking(move || {
+        let mut all = Settings::load();
+        let was_on = all.auto_match.mode != matcher::Mode::Off;
+        let mode_changed = all.auto_match.mode != settings.mode;
+        all.auto_match = settings.clone();
+        all.save()?;
+        matcher::sync(&settings);
+        if was_on && mode_changed {
+            // Off, or Suggest <-> Switch: the other mode's files go.
+            matcher::remove_files();
+        }
+        Ok(match_view_now())
+    })
+    .await?
+}
+
+#[tauri::command]
+async fn match_looks() -> Result<Value, String> {
+    blocking(site::main_looks).await?
+}
+
+#[tauri::command]
+async fn match_pick_log(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    blocking(move || {
+        app.dialog()
+            .file()
+            .set_title("Choose Path of Exile 2's Client.txt (in the game's logs folder)")
+            .add_filter("Game log", &["txt"])
+            .blocking_pick_file()
+            .and_then(|p| p.into_path().ok())
+            .map(|p| p.display().to_string())
+    })
+    .await
 }

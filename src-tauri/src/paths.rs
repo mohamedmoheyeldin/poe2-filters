@@ -25,19 +25,12 @@ fn my_games() -> Option<PathBuf> {
     Some(docs.join("My Games").join(GAME_DIR))
 }
 
-#[cfg(target_os = "linux")]
-fn steam_libraries() -> Vec<PathBuf> {
-    let Some(home) = dirs::home_dir() else { return vec![] };
-    let roots = [
-        home.join(".steam/steam"),
-        home.join(".local/share/Steam"),
-        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-        home.join("snap/steam/common/.local/share/Steam"),
-    ];
+/// Steam libraries listed by these Steam folders (each root itself, plus the other drives or
+/// folders in its steamapps/libraryfolders.vdf, as "path" "...").
+pub fn libraries_in(roots: &[PathBuf]) -> Vec<PathBuf> {
     let mut libs: Vec<PathBuf> = Vec::new();
     for root in roots.iter().filter(|r| r.exists()) {
         libs.push(root.clone());
-        // Other Steam libraries (other drives) are listed in libraryfolders.vdf as "path" "..."
         if let Ok(vdf) = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")) {
             for line in vdf.lines() {
                 let parts: Vec<&str> = line.split('"').collect();
@@ -50,6 +43,17 @@ fn steam_libraries() -> Vec<PathBuf> {
     let mut seen = std::collections::HashSet::new();
     libs.retain(|p| seen.insert(std::fs::canonicalize(p).unwrap_or_else(|_| p.clone())));
     libs
+}
+
+#[cfg(target_os = "linux")]
+pub fn steam_libraries() -> Vec<PathBuf> {
+    let Some(home) = dirs::home_dir() else { return vec![] };
+    libraries_in(&[
+        home.join(".steam/steam"),
+        home.join(".local/share/Steam"),
+        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
+        home.join("snap/steam/common/.local/share/Steam"),
+    ])
 }
 
 pub fn candidates() -> Vec<PathBuf> {

@@ -435,3 +435,19 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .pick-btn.on { color: var(--p2-on-brand); background: var(--p2-gild); border-color: transparent; }
 .pick-btn:focus-visible { outline: 2px solid var(--p2-brand); outline-offset: 2px; }
 .tag.quiet { border-color: transparent; padding: 1px 2px; }
+
+/* Settings › Match my character */
+.match-mode { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) { .match-mode { grid-template-columns: 1fr; } }
+.match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 14px 0 6px; text-align: start; }
+@media (max-width: 700px) { .match-grid { grid-template-columns: 1fr; } }
+.match-grid label { display: grid; gap: 4px; font-size: 13.5px; color: var(--p2-text-3); }
+.match-grid select, .match-grid input {
+  font: 14px var(--body); color: var(--p2-text); background: var(--stone); border: 1px solid var(--p2-line-strong);
+  border-radius: 4px; padding: 6px 8px; min-width: 0;
+}
+.match-grid select:focus-visible, .match-grid input:focus-visible { outline: 2px solid var(--p2-brand); outline-offset: 1px; }
+.match-live { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--p2-line); border-radius: var(--radius-sm); background: var(--bg);
+  font-size: 14px; color: var(--p2-text-2); text-align: start; user-select: text; -webkit-user-select: text; }
+.match-live:empty { display: none; }
+.match-live b { color: var(--p2-text); }

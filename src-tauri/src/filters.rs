@@ -36,6 +36,9 @@ pub struct Settings {
     /// Closing the window keeps the app in the system tray (menu bar on macOS), where it keeps the
     /// filters updated. Off: closing quits completely, nothing starts at login and no checker runs.
     pub keep_running: bool,
+    /// "Match my character" (off by default): follow the game's log and suggest or switch to the
+    /// poe2filters.com filter that fits the character's class and the area level.
+    pub auto_match: crate::matcher::MatchSettings,
 }
 
 impl Default for Settings {
@@ -49,6 +52,7 @@ impl Default for Settings {
             keep_edits: false,
             site: Vec::new(),
             keep_running: true,
+            auto_match: Default::default(),
         }
     }
 }

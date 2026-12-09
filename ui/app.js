@@ -383,6 +383,7 @@ async function init() {
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   setupAbout();
+  setupMatch();
   checkAppUpdate(true);
   // Keep looking while the app stays open: once a day, and when it comes back to the front
   // after a day or more.
@@ -1047,3 +1048,140 @@ function setupSite() {
   loadSite(true);
 }
 init();
+
+// ---------- Settings › Match my character ----------
+// Off by default. The app reads the game's log only while this is on (src-tauri/src/matcher.rs).
+
+const MATCH_MODES = [
+  { key: "off", name: "Off", desc: "Nothing is read" },
+  { key: "suggest", name: "Tell me when to switch", desc: "A notification, with the filter ready" },
+  { key: "switch", name: "Switch automatically", desc: "One filter you pick once" },
+];
+const MATCH_LEVELS = ["Soft", "Regular", "Semi-strict", "Strict", "Very strict", "Uber strict", "Uber plus strict"];
+const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
+let match = null; // the last view from the app
+let matchLooks = null; // [{ id, name }] from poe2filters.com
+let matchTimer = 0;
+
+function options(select, list, value) {
+  select.replaceChildren(...list.map(([v, label]) => {
+    const o = el("option", null, label);
+    o.value = String(v);
+    return o;
+  }));
+  select.value = String(value);
+  if (select.value !== String(value) && list.length) select.value = String(list[0][0]);
+}
+
+function matchMsg(text, cls = "") {
+  $("match-status").textContent = text;
+  $("match-status").className = `status ${cls}`;
+}
+
+function renderMatch() {
+  if (!match) return;
+  const ms = match.settings;
+  const modes = $("match-mode");
+  modes.replaceChildren();
+  for (const m of MATCH_MODES) {
+    const t = tile("opt", ms.mode === m.key, () => saveMatch({ mode: m.key }), [el("span", "name", m.name), el("span", "desc", m.desc)]);
+    t.setAttribute("role", "radio");
+    t.setAttribute("aria-checked", ms.mode === m.key ? "true" : "false");
+    modes.append(t);
+  }
+  $("match-options").hidden = ms.mode === "off";
+  const looks = matchLooks || [{ id: ms.look, name: ms.look }];
+  options($("match-look"), [...looks.map((l) => [l.id, l.name]), ["neversink", "NeverSink's filter"]], ms.look);
+  const seen = match.status && match.status.seen;
+  const auto = seen && seen.class ? `From the game (${seen.class} now)` : "From the game";
+  const classes = (matchLooks && matchLooks.classes) || MATCH_CLASSES;
+  options($("match-class"), [["", auto], ["all", "Every class"], ...classes.map((c) => [c, c])], ms.class);
+  const levels = MATCH_LEVELS.map((n, i) => [i, `${i} ${n}`]);
+  options($("match-campaign"), levels, ms.campaign_level);
+  options($("match-maps"), levels, ms.maps_level);
+  $("match-from").value = ms.maps_from;
+  const names = (seen && seen.names) || [];
+  const chars = [["", seen && seen.character ? `Whoever levels up (${seen.character} now)` : "Whoever levels up"]];
+  for (const n of new Set([ms.character, ...names].filter(Boolean))) chars.push([n, n]);
+  options($("match-character"), chars, ms.character);
+
+  const file = match.auto_file.replace(/\.filter$/, "");
+  $("match-howto").textContent = ms.mode === "switch"
+    ? `Pick "${file}" once in Options > Game > Item Filter. The app keeps that file matched to your character. ${match.reload_hint}`
+    : ms.mode === "suggest"
+      ? "When another filter fits, you get a notification with its name. It's already in your filter folder: pick it in Options > Game > Item Filter."
+      : "";
+
+  const log = match.status && match.status.log ? match.status.log : match.log;
+  $("match-log").textContent = log || "Not found";
+  const ls = $("match-log-status");
+  if (ms.log_file) { ls.textContent = "chosen"; ls.className = "tag ok"; }
+  else if (log) { ls.textContent = "found"; ls.className = "tag ok"; }
+  else { ls.textContent = "not found: start the game once, or choose it"; ls.className = "tag bad"; }
+
+  const live = $("match-live");
+  live.replaceChildren();
+  const st = match.status;
+  if (ms.mode !== "off" && st) {
+    const line = (label, value) => { const p = el("div"); p.append(document.createTextNode(`${label}: `), el("b", null, value)); live.append(p); };
+    if (st.seen.character) line("Character", `${st.seen.character} (${st.seen.shown_class}${st.seen.class && st.seen.class !== st.seen.shown_class ? `, ${st.seen.class}` : ""}), level ${st.seen.level}`);
+    else line("Character", "not seen yet: it shows after your next level-up");
+    if (st.seen.area_level) line("Area level", `${st.seen.area_level}${st.seen.area_name ? ` (${st.seen.area_name})` : ""}`);
+    if (st.fits) line("Fits now", st.fits);
+    if (st.last) {
+      const when = st.last_at ? ` at ${new Date(st.last_at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "";
+      live.append(el("div", "hint", `${st.last}${when}.`));
+    }
+  }
+}
+
+async function saveMatch(patch) {
+  const next = { ...match.settings, ...patch };
+  try {
+    match = await invoke("match_save", { settings: next });
+    renderMatch();
+    matchMsg(next.mode === "off" ? "Off. The game's log isn't read, and the filter files this wrote were removed." : "Saved.", "ok");
+    pollMatch();
+  } catch (e) {
+    matchMsg(String(e), "bad");
+    renderMatch();
+  }
+}
+
+/** While it's on and the window is open, show what the log says every few seconds. */
+function pollMatch() {
+  clearInterval(matchTimer);
+  if (!match || match.settings.mode === "off") return;
+  matchTimer = setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      match = await invoke("match_view");
+      // Don't rebuild the boxes under the player's pointer while they pick something.
+      if (!document.activeElement || !document.activeElement.closest("#match-panel select, #match-panel input")) renderMatch();
+    } catch { /* shown on the next try */ }
+  }, 3000);
+}
+
+async function setupMatch() {
+  try {
+    match = await invoke("match_view");
+  } catch (e) {
+    matchMsg(String(e), "bad");
+    return;
+  }
+  renderMatch();
+  pollMatch();
+  invoke("match_looks").then((v) => { matchLooks = Object.assign(v.looks || [], { classes: v.classes }); renderMatch(); }).catch(() => {});
+  const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  $("match-look").addEventListener("change", (e) => saveMatch({ look: e.target.value }));
+  $("match-class").addEventListener("change", (e) => saveMatch({ class: e.target.value }));
+  $("match-campaign").addEventListener("change", (e) => saveMatch({ campaign_level: Number(e.target.value) }));
+  $("match-maps").addEventListener("change", (e) => saveMatch({ maps_level: Number(e.target.value) }));
+  $("match-from").addEventListener("change", (e) => saveMatch({ maps_from: num(e.target.value, 1, 100, 65) }));
+  $("match-character").addEventListener("change", (e) => saveMatch({ character: e.target.value }));
+  $("match-choose-log").addEventListener("click", async () => {
+    const p = await invoke("match_pick_log").catch(() => null);
+    if (p) saveMatch({ log_file: p });
+  });
+  $("match-find-log").addEventListener("click", () => saveMatch({ log_file: null }));
+}
