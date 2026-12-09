@@ -6,6 +6,7 @@
  *     purpose, built on NeverSink's filter and re-applied to every release like any editor filter.
  * syncListed is idempotent and cheap when nothing changed: run after each release and from the cron.
  */
+import { OWN_BASE_VERSION } from "../filter/own/rules";
 import { getMeta, setMeta } from "../db/meta";
 import { applyClassRule } from "../filter/presets";
 import { SOUND_LIBRARY } from "../filter/sound-library";
@@ -379,7 +380,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   // The game version is in it too, so the tags switch to 1.0 at launch by themselves.
   const now = nowSec(deps);
   const GAME_VERSION = gameVersionAt(now * 1000);
-  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}`;
+  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}|own-${OWN_BASE_VERSION}`;
   if (!force && listed === done) return 0;
   const sha7 = catalog.sha.slice(0, 7);
   const version = relVersion || sha7;
@@ -432,6 +433,10 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
       s.id, `p2f-${slugPart(f.name)}`, SITE_OWNER, f.name, f.description, list_(f.purpose), list_(f.classes), list_(f.ascendancies ?? []),
       list_(f.buildTags ?? []), f.strictness, GAME_VERSION, recipe, now, now,
     ));
+  }
+  // The site's own rules changed (or were just introduced): every starter is built again.
+  if (!String(listed ?? "").endsWith(`|own-${OWN_BASE_VERSION}`)) {
+    stmts.push(env.DB.prepare("UPDATE filters SET base_version = NULL WHERE source = 'poe2filters' AND status != 'removed'"));
   }
   const ids = list.map((s) => s.id);
   stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'poe2filters' AND status != 'removed' AND id NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)));
