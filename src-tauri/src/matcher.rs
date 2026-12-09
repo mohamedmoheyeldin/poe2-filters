@@ -195,10 +195,12 @@ pub fn parse(line: &str) -> Option<Event> {
     None
 }
 
-/// Hideouts take the level of the character's maps, so they say nothing about where the
-/// character is in the game: keep what the last real area said.
+/// Hideouts always say 65, and towns sit above the areas around them ("G3_town" was 44 next to
+/// "G3_7" at 40), so neither says where the character is in the game: keep what the last real
+/// area said.
 fn counts(area_id: &str) -> bool {
-    !area_id.to_ascii_lowercase().starts_with("hideout")
+    let id = area_id.to_ascii_lowercase();
+    !id.starts_with("hideout") && !id.ends_with("_town")
 }
 
 impl Seen {
@@ -374,7 +376,7 @@ fn announce(mode: Mode, t: &Target, name: &str, seen: &Seen) {
     let stem = name.trim_end_matches(".filter");
     let (title, body) = match mode {
         Mode::Switch => (
-            format!("Filter switched to {stem}"),
+            format!("{stem} is ready: press reload in game"),
             format!("{why} Your \"{}\" filter now holds {stem}. {RELOAD_HINT}", AUTO_FILE.trim_end_matches(".filter")),
         ),
         _ => (
@@ -385,9 +387,10 @@ fn announce(mode: Mode, t: &Target, name: &str, seen: &Seen) {
     crate::notify(&title, &body);
 }
 
-/// Whether the game picks up a rewritten file by itself is being tested on a real install; until
-/// that's known the notice says how to load it.
-pub const RELOAD_HINT: &str = "If the labels don't change, press the reload button next to the filter in Options > Game.";
+/// Tested on a real install (2026-12-09): PoE2 does not reload a changed filter file by itself,
+/// not even on an area change, and `/itemfilter` doesn't load it. The reload button next to the
+/// filter in Options > Game > Item Filter does (and so does the next login).
+pub const RELOAD_HINT: &str = "Press the reload button next to it in Options > Game > Item Filter to use it now: the game doesn't reload filter files by itself.";
 
 /// Bring the game folder in line with `t`. Returns true if something was written.
 fn act(ms: &MatchSettings, t: &Target, seen: &Seen, announce_it: bool) -> Result<bool, String> {
@@ -595,6 +598,11 @@ mod tests {
         // A hideout says 65 whatever the character does: ignored.
         seen.apply(Event::Area { level: 65, id: "HideoutVampireManor".into() }, "");
         assert!(!target(&ms, &seen).unwrap().in_maps);
+        // Towns don't count either (real ids from Act 3).
+        seen.apply(parse(r#"2026/12/09 17:31:27 34263437 2caa22f9 [DEBUG Client 29356] Generating level 44 area "G3_town" with seed 1"#).unwrap(), "");
+        assert_eq!(seen.area_level, 22);
+        seen.apply(parse(r#"2026/12/09 17:30:33 34208984 2caa22f9 [DEBUG Client 29356] Generating level 40 area "G3_7" with seed 1591858044"#).unwrap(), "");
+        assert_eq!(seen.area_level, 40);
         seen.apply(Event::Area { level: 66, id: "MapCrypt".into() }, "");
         let t = target(&ms, &seen).unwrap();
         assert_eq!((t.level, t.in_maps), (3, true));

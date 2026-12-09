@@ -151,7 +151,7 @@ function render() {
     if (st.last_ok) setStatus(`Your filters were last updated ${ago(st.last_success || st.last_check)}.`);
     else setStatus(`The last update didn't work: ${st.last_result}`, "bad");
   }
-  $("footer").textContent = view.release + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  $("footer").textContent = view.release;
   renderSiteChosen();
 }
 
@@ -1055,7 +1055,7 @@ init();
 const MATCH_MODES = [
   { key: "off", name: "Off", desc: "Nothing is read" },
   { key: "suggest", name: "Tell me when to switch", desc: "A notification, with the filter ready" },
-  { key: "switch", name: "Switch automatically", desc: "One filter you pick once" },
+  { key: "switch", name: "Switch automatically", desc: "One filter, one click on reload" },
 ];
 const MATCH_LEVELS = ["Soft", "Regular", "Semi-strict", "Strict", "Very strict", "Uber strict", "Uber plus strict"];
 const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
@@ -1125,7 +1125,7 @@ function renderMatch() {
   if (ms.mode !== "off" && st) {
     const line = (label, value) => { const p = el("div"); p.append(document.createTextNode(`${label}: `), el("b", null, value)); live.append(p); };
     if (st.seen.character) line("Character", `${st.seen.character} (${st.seen.shown_class}${st.seen.class && st.seen.class !== st.seen.shown_class ? `, ${st.seen.class}` : ""}), level ${st.seen.level}`);
-    else line("Character", "not seen yet: it shows after your next level-up");
+    else line("Character", ms.class && ms.class !== "all" ? `not seen yet (using ${ms.class})` : "not seen yet: it shows after your next level-up, or pick your class above");
     if (st.seen.area_level) line("Area level", `${st.seen.area_level}${st.seen.area_name ? ` (${st.seen.area_name})` : ""}`);
     if (st.fits) line("Fits now", st.fits);
     if (st.last) {
