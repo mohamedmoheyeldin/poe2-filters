@@ -1,4 +1,4 @@
-/** Which alert sounds a whole drop plays (New drop in the previews). No browser APIs here. */
+/** Which alert sounds a whole drop plays (Random loot in the previews). No browser APIs here. */
 
 /** How many different alerts one drop plays, and the gap between them (ms). */
 export const DROP_SOUNDS_MAX = 6;
