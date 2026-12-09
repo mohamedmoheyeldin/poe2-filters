@@ -197,7 +197,7 @@ async function shareLink(): Promise<void> {
   const code = await encodeRecipe({ name: S.doc.name, recipe: S.doc.recipe });
   const url = `${location.origin}/editor#f=${code}`;
   modal("Share link", h("div", {},
-    h("p", { text: "Anyone with this link opens a copy of your filter: your changes on top of NeverSink's newest version." }),
+    h("p", { text: "Anyone with this link opens a copy of your filter: your look, choices and changes." }),
     h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() })),
     [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
 }
@@ -215,7 +215,7 @@ function syncDialog(): void {
   const sync = h("input", { type: "checkbox", checked: acct?.synced ?? true });
   const m = modal("Sync to your account", h("div", {},
     h("p", { text: `Save “${S.doc.name}” to your account.` }),
-    h("label", { class: "chk" }, sync, h("span", { text: "Keep it on my Path of Exile account, updated automatically when NeverSink or I change it" })),
+    h("label", { class: "chk" }, sync, h("span", { text: "Keep it on my Path of Exile account, updated automatically when the filter or I change it" })),
     h("p", { class: "muted small", text: "In game: Options › Game › Item filter, then pick it by name. Works on PC, Xbox and PlayStation." })),
     [h("button", { class: "primary", text: "Save", onclick: async () => {
       try {
@@ -291,7 +291,7 @@ async function bottomBar(): Promise<void> {
         : h("button", { class: "publish", title: "List your filter on the Filters page so anyone can use it", onclick: () => publishDialog() }, icon("upload"), h("span", { class: "lbl-long", text: "Publish to the community" }), h("span", { class: "lbl-short", text: "Publish" }))),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
-      h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to NeverSink's filter?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
+      h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to the filter as it started?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
 }
 
 // ---------- output dock ----------
@@ -408,7 +408,7 @@ async function boot(): Promise<void> {
     const [catalog, me] = await Promise.all([publicFetch("/api/catalog").then((r) => (r.ok ? (r.json() as Promise<Catalog>) : api<Catalog>("/api/catalog"))), S.poeSync ? api<Me>("/api/me").catch(() => null) : Promise.resolve(null)]);
     S.catalog = catalog;
     S.me = me;
-    if (!catalog.filters.length) throw new Error("NeverSink's filters are still loading on the server. Try again in a minute.");
+    if (!catalog.filters.length) throw new Error("The filters are still loading on the server. Try again in a minute.");
     const f = /[#&]f=([\w-]+)/.exec(location.hash)?.[1];
     if (f) {
       const shared = await decodeRecipe(f);

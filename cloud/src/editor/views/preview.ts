@@ -285,12 +285,12 @@ function editPicked(em: Embed, key: string): void {
     const g = S.groups.find((x) => x.type === b.type);
     clear(body,
       h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTexture(o.ground)})` } }, labelEl(name, { ...st, hide: false }, { beam: true })),
-      h("p", { class: "muted", text: tagged ? `Rule: ${g ? niceType(g) : b.type} · ${niceTier(b.tier!)}. Changing it changes every item this rule shows.` : "This rule has no NeverSink tier tag (it's one of your custom rules or a special rule), so edit it on the Custom Rules tab or in the Filter Output." }),
+      h("p", { class: "muted", text: tagged ? `Rule: ${g ? niceType(g) : b.type} · ${niceTier(b.tier!)}. Changing it changes every item this rule shows.` : "This rule has no tier tag (it's one of your custom rules or a special rule), so edit it on the Custom Rules tab or in the Filter Output." }),
       styleKey
         ? h("div", {},
             h("label", { class: "chk" }, h("input", { type: "checkbox", checked: cur.action !== "Hide", onchange: (e: Event) => { setStyle(styleKey, { hide: !(e.target as HTMLInputElement).checked }); draw(); } }), h("span", { text: "Show items this rule matches" })),
             styleControls(st, (p) => { setStyle(styleKey, p); draw(); }),
-            S.doc.recipe.styles?.[styleKey] ? h("button", { class: "link", text: "Back to NeverSink's look", onclick: () => { resetStyle(styleKey); draw(); } }) : null)
+            S.doc.recipe.styles?.[styleKey] ? h("button", { class: "link", text: "Back to the look's own", onclick: () => { resetStyle(styleKey); draw(); } }) : null)
         : null);
   };
   draw();

@@ -35,7 +35,7 @@ export const PAGES: Page[] = [
   { id: "gear", name: "Gear Bases", test: (t) => GEAR.test(t) && !/jewellery/.test(t), explain: "Crafting bases, flasks and charms. Higher tiers are better bases for crafting. Move bases to match your build." },
   { id: "jewellery", name: "Jewelry Bases", test: (t) => /jewellery/.test(t), explain: "Rings, amulets and belts by how good they are as crafting bases." },
   { id: "items", name: "Items", test: (t) => EQUIP.test(t) && !GEAR.test(t) && !/jewellery/.test(t), explain: "Equipment while leveling and in the endgame: which kinds of items are shown, and how strongly." },
-  { id: "currency", name: "Currency", test: () => true, explain: "Currency and everything that stacks or socketing: orbs, runes, soul cores, omens, catalysts, fragments, gems and more. NeverSink tiers them by value. Drag an item to another tier to change how it looks and sounds, or to F to hide it. Your moves stay when NeverSink updates the filter." },
+  { id: "currency", name: "Currency", test: () => true, explain: "Currency and everything that stacks or socketing: orbs, runes, soul cores, omens, catalysts, fragments, gems and more. They are tiered by how rare and useful they are. Drag an item to another tier to change how it looks and sounds, or to F to hide it. Your moves stay when NeverSink updates the filter." },
 ];
 
 /** The page a list belongs to (first match; Currency takes the rest). */

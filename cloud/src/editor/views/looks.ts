@@ -176,7 +176,7 @@ export function renderLooks(root: HTMLElement): void {
     }));
 
   const body = h("div", { class: "looks" },
-    explainer("rules", "Rules", "Every rule of the filter, section by section, with its label as it looks in game. Uncheck a rule to hide what it shows (or check it to show what it hides). Change colors, size, beam, map icon and sound right here. Ctrl+click a label to see the rule in the Filter Output. Your changes stay when NeverSink updates the filter."),
+    explainer("rules", "Rules", "Every rule of the filter, section by section, with its label as it looks in game. Uncheck a rule to hide what it shows (or check it to show what it hides). Change colors, size, beam, map icon and sound right here. Ctrl+click a label to see the rule in the Filter Output. Your changes stay when the filter updates."),
     tools,
     groups.length ? null : h("p", { class: "muted", text: "No rules match." }),
     ...groups.map((g) =>
@@ -185,7 +185,7 @@ export function renderLooks(root: HTMLElement): void {
           h("div", { class: "group-title" }, h("span", { class: "group-medal" }, groupIcon(`${niceType(g)} ${g.type} ${g.section}`)),
             h("h3", { text: niceType(g) }, h("small", { class: "muted", text: `  ${g.type}` }))),
           changedIn(g)
-            ? h("button", { class: "reset-group", text: "Reset", title: `Put every rule of ${niceType(g)} back to NeverSink's look`, onclick: () => change((r) => { for (const t of g.tiers) delete r.styles?.[`${g.type}|${t.tier}`]; }) })
+            ? h("button", { class: "reset-group", text: "Reset", title: `Put every rule of ${niceType(g)} back to the look's own`, onclick: () => change((r) => { for (const t of g.tiers) delete r.styles?.[`${g.type}|${t.tier}`]; }) })
             : null),
         ...g.tiers.map((t) => {
           const key = `${g.type}|${t.tier}`;
@@ -197,7 +197,7 @@ export function renderLooks(root: HTMLElement): void {
               h("span", { text: hidden ? "Hidden" : "Shown" })),
             h("div", { class: "rule-sample", title: "Ctrl+click: show this rule in the Filter Output", onclick: (e: MouseEvent) => (e.ctrlKey || e.metaKey) && showRuleOf(g.type, t.tier) }, withCard(labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.85 }), { title: t.sample, sub: `${niceType(g)} · ${niceTier(t.tier)}`, nodeIndex: t.blocks[0], block: S.out.nodes[t.blocks[0]] as Block, style: t.style }), h("div", { class: "tier-name", text: niceTier(t.tier) })),
             styleControls(t.style, (p) => setStyle(key, p)),
-            changed ? h("button", { class: "reset", text: "↺", title: "Back to NeverSink's look", onclick: () => resetStyle(key) }) : h("span", { class: "reset-space" }),
+            changed ? h("button", { class: "reset", text: "↺", title: "Back to the look's own", onclick: () => resetStyle(key) }) : h("span", { class: "reset-space" }),
           );
         }),
       )),

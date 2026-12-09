@@ -219,7 +219,7 @@ export function renderOutput(root: HTMLElement, line = 0): void {
       })()),
     errors.length ? h("ul", { class: "problems" }, ...errors.slice(0, 20).map((p) => h("li", { class: "error" }, h("button", { class: "link", text: `Line ${p.line}`, onclick: () => renderOutput(root, p.line) }), `: ${p.message}`))) : null,
     S.out.report.skipped.length
-      ? h("div", { class: "banner", text: `Some changes don't fit the newest NeverSink filter and were left out: ${S.out.report.skipped.join("; ")}` })
+      ? h("div", { class: "banner", text: `Some changes don't fit the newest version of the filter and were left out: ${S.out.report.skipped.join("; ")}` })
       : null,
     pre));
   if (line) requestAnimationFrame(() => pre.querySelector(`[data-n="${line}"]`)?.scrollIntoView({ block: "center" }));
