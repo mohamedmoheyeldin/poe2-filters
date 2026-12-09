@@ -131,6 +131,7 @@ export default function Desktop() {
           </Panel>
         </div>
         <p className="text-sm text-tertiary">{rich(T.console)}</p>
+        <p className="text-sm text-tertiary">{rich(T.signing)}</p>
         {dl === null && <p className="text-md text-tertiary">{rich(T.noServer)}</p>}
       </Section>
 

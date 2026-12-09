@@ -60,7 +60,7 @@ function changeTag(sec) {
 }
 // App style keys are folder names ("" = Normal, "(STYLE) DARKMODE"); the website uses "NORMAL", "DARKMODE".
 const styleId = (key) => (key ? key.replace("(STYLE)", "").trim() : "NORMAL");
-const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false, site: [] };
+const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, site: [] };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
@@ -138,68 +138,100 @@ function render() {
 
   $("notify").checked = sel.notify;
   $("keep-edits").checked = sel.keep_edits;
+  renderKeepRunning();
 
-  renderInGameNames();
+  $("levels-section").hidden = sel.styles.size === 0;
   renderChanges();
-
-  const count = sel.styles.size * sel.levels.size + sel.site.length;
-  const installedBefore = view.state.installed.length > 0 || Object.keys(view.state.site || {}).length > 0;
-  $("install").textContent = count === 0
-    ? "Remove Installed Filters"
-    : installedBefore ? `Save & Update ${count} Filter${count === 1 ? "" : "s"}` : `Install ${count} Filter${count === 1 ? "" : "s"}`;
+  renderPlan();
 
   const st = view.state;
-  if (st.last_check) {
-    const when = new Date(st.last_check * 1000).toLocaleString();
-    setStatus(`Last check ${when}: ${st.last_result}`, st.last_ok ? "" : "bad");
+  // After a Save this session the status shows its result; otherwise only when the filters were
+  // last brought up to date (or what went wrong last time).
+  if (!statusFresh && st.last_check) {
+    if (st.last_ok) setStatus(`Your filters were last updated ${ago(st.last_success || st.last_check)}.`);
+    else setStatus(`The last update didn't work: ${st.last_result}`, "bad");
   }
-  $("footer").title = `Version number ${view.version}`;
-  $("footer").textContent = versionName(view.version) + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
+  $("footer").textContent = view.release + (st.commit ? ` · NeverSink's filters at ${st.commit.slice(0, 7)}` : "");
   renderSiteChosen();
 }
 
-// The game lists filters by file name without ".filter".
-function renderInGameNames() {
-  const names = view.state.installed
-    .filter((f) => f.endsWith(".filter"))
-    .map((f) => f.slice(0, -".filter".length).trim())
-    .sort();
-  const siteFiles = Object.values(view.state.site || {}).sort((a, b) => a.file.localeCompare(b.file));
-  $("ingame").hidden = names.length + siteFiles.length === 0;
-  const list = $("ingame-list");
-  list.replaceChildren();
-  for (const f of siteFiles) {
-    const n = f.file.replace(/\.filter$/i, "");
-    list.append(copyTile(n, [el("span", "name", f.name), el("span", "desc", "From poe2filters.com")]));
-  }
-  for (const n of names) {
-    // "NeverSink's filter 2 - 3-STRICT (darkmode)" -> level 3 "Strict", style "Dark Mode"
-    const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
-    const styleKey = m && m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
-    const info = STYLE_INFO[styleKey] || { name: m && m[3] ? titleCase(m[3]) : "Normal", fg: "#ddd", bg: "#222", bd: "#888" };
-    // An exact copy of this style's label from the Filters list above.
-    const sample = sampleByStyle.has(styleKey) ? sampleByStyle.get(styleKey).cloneNode(true) : sampleLabel(info);
-    list.append(copyTile(n, [
-      el("span", "name", info.name),
-      el("span", "desc", m ? `${m[1]} · ${titleCase(m[2])}` : ""),
-      sample,
-    ]));
-  }
+/** The settings as picked on screen right now (what Save sends). */
+function currentSettings() {
+  return {
+    styles: [...sel.styles],
+    levels: [...sel.levels].sort(),
+    folder: sel.folder,
+    schedule: sel.schedule,
+    notify: sel.notify,
+    keep_edits: sel.keep_edits,
+    keep_running: sel.keep_running,
+    site: sel.site,
+  };
 }
 
-/** An installed filter's in-game name: click to copy it. Gold frame, like a chosen style. */
-function copyTile(n, children) {
-  const hint = el("span", "copy-hint", "click to copy");
-  const t = tile("", true, async () => {
-    try {
-      await navigator.clipboard.writeText(n);
-      t.classList.add("copied");
-      hint.textContent = "copied";
-      setTimeout(() => { t.classList.remove("copied"); hint.textContent = "click to copy"; }, 1200);
-    } catch { /* copying is only a convenience */ }
-  }, [...children, el("span", "exact", n), hint]);
-  t.title = "Copy the name to pick in game";
-  return t;
+/** NeverSink's "NeverSink's filter 2 - 3-STRICT (darkmode)" as "Dark Mode · 3 Strict". */
+function neverSinkLabel(n) {
+  const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
+  if (!m) return n;
+  const styleKey = m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
+  const style = (STYLE_INFO[styleKey] || { name: m[3] ? titleCase(m[3]) : "Normal" }).name;
+  return `${style} · ${m[1]} ${titleCase(m[2])}`;
+}
+
+// The Install box shows exactly what Save will leave in the game folder, asked from the app
+// itself (same file names Save uses), so it follows every pick live.
+let planAsk = 0;
+async function renderPlan() {
+  const ask = ++planAsk;
+  let plan;
+  try {
+    plan = await invoke("install_plan", { settings: currentSettings() });
+  } catch {
+    return;
+  }
+  if (ask !== planAsk) return; // a newer pick is already being shown
+  const list = $("plan");
+  list.replaceChildren();
+  for (const f of plan.filters) {
+    const li = el("li");
+    const what = el("span", "what");
+    what.append(
+      el("b", null, f.site_name || neverSinkLabel(f.file)),
+      document.createTextNode(" "),
+      el("span", null, f.site_name ? "· poe2filters.com" : "· NeverSink"),
+    );
+    const exact = el("code", "exact", f.file);
+    exact.title = "The name to pick in game";
+    what.append(el("br"), exact);
+    li.append(what);
+    if (!f.installed) li.append(el("span", "tag fresh", "New"));
+    const copy = el("button", "btn link", "Copy");
+    copy.type = "button";
+    copy.title = "Copy the name to pick in game";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(f.file);
+        copy.textContent = "Copied";
+        setTimeout(() => { copy.textContent = "Copy"; }, 1200);
+      } catch { /* copying is only a convenience */ }
+    });
+    li.append(copy);
+    list.append(li);
+  }
+  const n = plan.filters.length;
+  const changed = plan.remove.length > 0 || plan.filters.some((f) => !f.installed);
+  $("plan").hidden = n === 0;
+  $("plan-empty").hidden = n !== 0;
+  $("plan-hint").hidden = n === 0;
+  $("plan-remove-box").hidden = plan.remove.length === 0;
+  $("plan-remove-title").textContent = `Save also removes ${plan.remove.length} filter${plan.remove.length === 1 ? "" : "s"} you no longer picked`;
+  $("plan-remove").replaceChildren(...plan.remove.map((r) => el("li", null, r)));
+  const plural = (k) => `${k} Filter${k === 1 ? "" : "s"}`;
+  const btn = $("install");
+  btn.disabled = n === 0 && plan.remove.length === 0;
+  btn.textContent = n === 0
+    ? (plan.remove.length ? `Remove ${plural(plan.remove.length)}` : "Install Filters")
+    : changed ? `Save & Install ${plural(n)}` : `Update ${plural(n)}`;
 }
 
 function renderChanges() {
@@ -239,6 +271,7 @@ function emptyCatalog(text, bad = false) {
   }
 }
 
+let statusFresh = false; // set once a Save ran in this window
 function setStatus(text, cls = "") {
   for (const id of ["status", "settings-status"]) {
     const s = $(id);
@@ -263,7 +296,38 @@ function adopt(v) {
   sel.schedule = s.schedule;
   sel.notify = s.notify;
   sel.keep_edits = s.keep_edits;
+  sel.keep_running = s.keep_running !== false;
   sel.site = (s.site || []).map((c) => ({ ...c }));
+}
+
+/** Settings › "When you close the window": what closing does, in plain words. */
+function renderKeepRunning() {
+  $("keep-running").checked = sel.keep_running;
+  $("keep-running-hint").textContent = sel.keep_running
+    ? "Closing the window keeps the app in the background. Open it again from its icon, or right-click the icon and pick Quit."
+    : sel.schedule === "manual"
+      ? "Closing the window quits the app completely. Nothing runs in the background or starts when you sign in."
+      : "Closing the window quits the app completely: nothing runs in the background or starts when you sign in, so your filters only update while the app is open.";
+}
+
+/** Applied right away: the tray icon and the start-at-login entry follow the choice. */
+async function setKeepRunning(e) {
+  const on = e.target.checked;
+  e.target.disabled = true;
+  try {
+    await invoke("set_keep_running", { on });
+    sel.keep_running = on;
+    renderKeepRunning();
+    const st = $("keep-running-status");
+    st.textContent = on ? "Saved. The app will stay in the background when you close it." : "Saved. Closing the window now quits the app and stops everything it runs.";
+    st.className = "status ok";
+  } catch (err) {
+    e.target.checked = !on;
+    $("keep-running-status").textContent = String(err);
+    $("keep-running-status").className = "status bad";
+  } finally {
+    e.target.disabled = false;
+  }
 }
 
 async function install() {
@@ -271,17 +335,8 @@ async function install() {
   setStatus("Working…");
   $("log").replaceChildren();
   try {
-    const res = await invoke("apply", {
-      settings: {
-        styles: [...sel.styles],
-        levels: [...sel.levels].sort(),
-        folder: sel.folder,
-        schedule: sel.schedule,
-        notify: sel.notify,
-        keep_edits: sel.keep_edits,
-        site: sel.site,
-      },
-    });
+    statusFresh = true;
+    const res = await invoke("apply", { settings: currentSettings() });
     adopt(res.view);
     render();
     const r = res.report;
@@ -324,6 +379,7 @@ async function init() {
   $("install").addEventListener("click", install);
   $("notify").addEventListener("change", (e) => { sel.notify = e.target.checked; });
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
+  $("keep-running").addEventListener("change", setKeepRunning);
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   setupAbout();
@@ -374,10 +430,8 @@ async function removeEverything() {
 // it so nothing restarts under your hands. Where the app can't replace itself (a .deb or .rpm
 // install), the bar points to the download page instead.
 let appUpdate = null;
-/** The name players see for this version (Eldin: "Beta V1"). The updater keeps comparing the real
-    version number (tauri.conf.json); set the name for each release here. */
-const RELEASE_NAMES = { "0.3.0": "Beta V1" };
-const versionName = (v) => RELEASE_NAMES[v] || `Version ${v}`;
+// Players only ever see the release name (view.release, "Beta V1"), never the build number the
+// updater compares. The name is set in src-tauri/src/main.rs (RELEASE_NAME).
 const LAST_APP_CHECK = "poe2f.app.lastCheck";
 
 function aboutStatus(text, cls = "") {
@@ -395,15 +449,15 @@ function showAppState() {
   const tb = $("tb-version");
   const state = $("about-state");
   if (appUpdate) {
-    tb.textContent = `Update: ${appUpdate.version}`;
+    tb.textContent = "Update ready";
     tb.classList.add("new");
     $("nav-dot").hidden = false;
-    state.textContent = `${appUpdate.version} is available`;
+    state.textContent = "A new version is available";
     $("about-install").hidden = false;
-    $("about-install").textContent = appUpdate.can_install ? `Update now to ${appUpdate.version}` : "Open the download page";
+    $("about-install").textContent = appUpdate.can_install ? "Update now" : "Open the download page";
     state.className = "tag fresh";
   } else {
-    tb.textContent = view ? versionName(view.version) : "";
+    tb.textContent = view ? view.release : "";
     $("about-install").hidden = true;
     tb.classList.remove("new");
     $("nav-dot").hidden = true;
@@ -428,12 +482,12 @@ async function checkAppUpdate(atStart = false) {
     if (!u) return;
     $("appupdate").hidden = false;
     if (!u.can_install) {
-      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
+      $("appupdate-text").textContent = `A new version of PoE2 Filter is out. Get it from poe2filters.com/desktop: your filters and settings stay as they are.`;
       $("appupdate-btn").textContent = "Open the download page";
       return;
     }
     if (atStart) return installAppUpdate();
-    $("appupdate-text").textContent = `PoE2 Filter ${u.version} is ready. Your filters and settings stay as they are.`;
+    $("appupdate-text").textContent = `A new version of PoE2 Filter is ready. Your filters and settings stay as they are.`;
     $("appupdate-btn").textContent = "Update now";
   } catch { /* offline or no release yet: say nothing */ }
 }
@@ -446,14 +500,14 @@ async function checkNow() {
   try {
     const u = await findAppUpdate();
     if (!u) {
-      aboutStatus(`You have the newest version (${versionName(view.version)}).`, "ok");
+      aboutStatus(`You have the newest version (${view.release}).`, "ok");
     } else if (!u.can_install) {
-      aboutStatus(`Version ${u.version} is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
+      aboutStatus(`A new version is out. This copy was installed with a .deb or .rpm, so get the new one from poe2filters.com/desktop.`, "");
       $("appupdate").hidden = false;
-      $("appupdate-text").textContent = `PoE2 Filter ${u.version} is out.`;
+      $("appupdate-text").textContent = "A new version of PoE2 Filter is out.";
       $("appupdate-btn").textContent = "Open the download page";
     } else {
-      aboutStatus(`Version ${u.version} found. Installing it now: the app closes and opens again in a few seconds.`, "ok");
+      aboutStatus(`A new version was found. Installing it now: the app closes and opens again in a few seconds.`, "ok");
       return installAppUpdate();
     }
   } catch (e) {
@@ -471,7 +525,7 @@ async function installAppUpdate() {
   busy(true);
   $("appupdate").hidden = false;
   $("appupdate-btn").hidden = true;
-  $("appupdate-text").textContent = `Updating PoE2 Filter${appUpdate ? ` to ${appUpdate.version}` : ""}… it opens again in a few seconds.`;
+  $("appupdate-text").textContent = `Updating PoE2 Filter… it opens again in a few seconds.`;
   try {
     await invoke("install_app_update");
   } catch (e) {
@@ -497,8 +551,7 @@ for (const b of document.querySelectorAll(".nav-btn")) b.addEventListener("click
 showPage("filters");
 
 function setupAbout() {
-  $("about-version").textContent = view ? versionName(view.version) : "";
-  $("about-semver").textContent = view && RELEASE_NAMES[view.version] ? `Version number ${view.version}` : "";
+  $("about-version").textContent = view ? view.release : "";
   showLastCheck();
   showAppState();
   $("about-check").addEventListener("click", checkNow);

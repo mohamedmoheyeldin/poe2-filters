@@ -33,6 +33,9 @@ pub struct Settings {
     /// Filters from poe2filters.com (the site's own, players' shared ones, or the player's own
     /// from a share link), installed next to NeverSink's and updated on the same schedule.
     pub site: Vec<crate::site::SiteChoice>,
+    /// Closing the window keeps the app in the system tray (menu bar on macOS), where it keeps the
+    /// filters updated. Off: closing quits completely, nothing starts at login and no checker runs.
+    pub keep_running: bool,
 }
 
 impl Default for Settings {
@@ -45,6 +48,7 @@ impl Default for Settings {
             notify: true,
             keep_edits: false,
             site: Vec::new(),
+            keep_running: true,
         }
     }
 }
@@ -324,6 +328,71 @@ fn wanted<'a>(entries: &'a [Entry], s: &Settings) -> Vec<&'a Entry> {
         }
     }
     out
+}
+
+/// One filter that will be in the game folder after saving these settings.
+#[derive(Serialize, Clone, Debug)]
+pub struct PlanItem {
+    /// The name the game lists (the file name without ".filter").
+    pub file: String,
+    /// For a poe2filters.com or player filter: its name on the site. None for NeverSink's.
+    pub site_name: Option<String>,
+    /// Already in the game folder (false: Save puts it there).
+    pub installed: bool,
+}
+
+/// What Save would leave in the game folder, and which of this app's files it would remove.
+#[derive(Serialize, Clone, Debug, Default)]
+pub struct Plan {
+    pub filters: Vec<PlanItem>,
+    /// In-game names of filters this app installed that are no longer picked.
+    pub remove: Vec<String>,
+}
+
+/// "Emberforge Soft.filter" -> "Emberforge Soft", the name the game shows.
+fn stem(f: &str) -> String {
+    f.strip_suffix(".filter").unwrap_or(f).trim().to_string()
+}
+
+/// Exactly what Save would do with `s`, without touching anything: shown live in the Install box.
+pub fn plan(s: &Settings) -> Plan {
+    let state = State::load();
+    let mut plan = Plan::default();
+    // Site filters keep the file they already have; new ones get the name Save would give them.
+    let mut taken: BTreeSet<String> = state.installed.iter().map(|n| n.to_lowercase()).collect();
+    for h in state.site.values() {
+        taken.insert(h.file.to_lowercase());
+    }
+    for c in &s.site {
+        let (file, installed) = match state.site.get(&c.id) {
+            Some(h) => (h.file.clone(), true),
+            None => {
+                let f = crate::site::file_name_for(&c.name, &taken);
+                taken.insert(f.to_lowercase());
+                (f, false)
+            }
+        };
+        plan.filters.push(PlanItem { file: stem(&file), site_name: Some(c.name.clone()), installed });
+    }
+    let want: BTreeSet<&str> = wanted(&state.entries, s)
+        .into_iter()
+        .map(|e| file_name(&e.path))
+        .filter(|n| n.ends_with(".filter"))
+        .collect();
+    for n in &want {
+        plan.filters.push(PlanItem { file: stem(n), site_name: None, installed: state.installed.iter().any(|i| i == n) });
+    }
+    for n in state.installed.iter().filter(|n| n.ends_with(".filter") && !want.contains(n.as_str())) {
+        plan.remove.push(stem(n));
+    }
+    let chosen: BTreeSet<&str> = s.site.iter().map(|c| c.id.as_str()).collect();
+    for (id, h) in &state.site {
+        if !chosen.contains(id.as_str()) {
+            plan.remove.push(stem(&h.file));
+        }
+    }
+    plan.remove.sort();
+    plan
 }
 
 // ---------- the update ----------

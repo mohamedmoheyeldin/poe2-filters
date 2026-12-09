@@ -12,7 +12,7 @@ export interface DesktopText {
   updatesAlt: string; updatesCaption: string; siteAlt: string; siteCaption: string;
   dlTitle: string; dlLead: (looksLike: string | null) => string;
   win: string; linux: string; mac: string; installer: string; diskImage: string;
-  console: string; noServer: string;
+  console: string; signing: string; noServer: string;
   goodTitle: string; privateTitle: string; privateText: string; openTitle: string; openText: string;
   qTitle: string; faq: [string, string][]; loading: string;
 }
@@ -65,6 +65,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "One app for Apple Silicon and Intel Macs. Updates itself. The first time you open it, go to System Settings › Privacy & Security and click Open Anyway.",
     installer: "Installer (.exe)", diskImage: "Disk image (.dmg)",
     console: "Playing on PlayStation or Xbox? [Here's how to get a filter onto your account](/console).",
+    signing: "Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). [Code signing policy](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)",
     noServer: "The download server didn't answer. Every version is also on [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).",
     goodTitle: "Good to know",
     privateTitle: "Private by design",
@@ -73,7 +74,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "Every line is on [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). NeverSink's filters come straight from [NeverSink's repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Questions",
     faq: [
-      ["Windows says “Windows protected your PC”. Is it safe?", "The app isn't code-signed yet, so SmartScreen doesn't know it. Choose **More info**, then **Run anyway**. The source is public and every release is built by GitHub from it."],
+      ["Windows says “Windows protected your PC”. Is it safe?", "Code signing through SignPath Foundation is being set up. Until a signed release is out, SmartScreen doesn't know the app: choose **More info**, then **Run anyway**. The source is public and every release is built by GitHub from it. See the [code signing policy](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)."],
       ["Can it install filters I made on this site?", "Yes. Find it under **Filters from poe2filters.com** in the app, or press **Share link** in the editor and paste the link into **Your own filter**. The app installs it and keeps it updated: when the filter it started from is updated, your changes are put on top of the new version."],
       ["Does it slow down my PC or the game?", "No. With the window closed it has no window open at all: it sleeps, and wakes every 15 minutes only to see if an update is due. Don't want it running? Turn off **Keep running in the background** in Settings, and closing the window quits it completely."],
       ["How do I remove it?", "Press **Remove everything…** at the bottom of the app first: it deletes the filters it installed, stops background updates and clears its settings. Then uninstall it as usual."],
@@ -127,6 +128,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "Um app só para Macs com Apple Silicon e Intel. Atualiza sozinho. Na primeira vez que abrir, vá em Ajustes do Sistema › Privacidade e Segurança e clique em Abrir Mesmo Assim.",
     installer: "Instalador (.exe)", diskImage: "Imagem de disco (.dmg)",
     console: "Joga no PlayStation ou Xbox? [Veja como colocar um filtro na sua conta](/console) (em inglês).",
+    signing: "Assinatura de código gratuita oferecida por [SignPath.io](https://about.signpath.io), certificado da [SignPath Foundation](https://signpath.org). [Política de assinatura de código](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (em inglês)",
     noServer: "O servidor de download não respondeu. Todas as versões também estão no [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).",
     goodTitle: "Bom saber",
     privateTitle: "Privado desde o início",
@@ -135,7 +137,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "Cada linha está no [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). Os filtros do NeverSink vêm direto do [repositório do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Perguntas",
     faq: [
-      ["O Windows diz “O Windows protegeu o computador”. É seguro?", "O app ainda não tem assinatura de código, então o SmartScreen não o conhece. Clique em **Mais informações** e depois em **Executar assim mesmo**. O código é público e cada versão é compilada pelo GitHub a partir dele."],
+      ["O Windows diz “O Windows protegeu o computador”. É seguro?", "A assinatura de código pela SignPath Foundation está sendo configurada. Até sair uma versão assinada, o SmartScreen não conhece o app: clique em **Mais informações** e depois em **Executar assim mesmo**. O código é público e cada versão é compilada pelo GitHub a partir dele. Veja a [política de assinatura de código](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (em inglês)."],
       ["Ele instala filtros que eu fiz neste site?", "Sim. Procure em **Filters from poe2filters.com** no app, ou aperte **Share link** no editor e cole o link em **Your own filter**. O app instala e mantém atualizado: quando o filtro de origem é atualizado, suas mudanças são aplicadas por cima da versão nova."],
       ["Deixa meu PC ou o jogo mais lento?", "Não. Com a janela fechada não há janela nenhuma aberta: ele dorme e acorda a cada 15 minutos só para ver se tem atualização pendente. Não quer ele rodando? Desligue **Keep running in the background** nas configurações, e fechar a janela encerra tudo."],
       ["Como eu removo?", "Primeiro aperte **Remove everything…** no fim do app: isso apaga os filtros que ele instalou, para as atualizações em segundo plano e limpa as configurações. Depois desinstale normalmente."],
@@ -189,6 +191,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "Una sola app para Mac con Apple Silicon e Intel. Se actualiza sola. La primera vez que la abras, ve a Ajustes del Sistema › Privacidad y seguridad y pulsa Abrir igualmente.",
     installer: "Instalador (.exe)", diskImage: "Imagen de disco (.dmg)",
     console: "¿Juegas en PlayStation o Xbox? [Así pones un filtro en tu cuenta](/console) (en inglés).",
+    signing: "Firma de código gratuita de [SignPath.io](https://about.signpath.io), certificado de [SignPath Foundation](https://signpath.org). [Política de firma de código](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (en inglés)",
     noServer: "El servidor de descargas no respondió. Todas las versiones están también en [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).",
     goodTitle: "Conviene saber",
     privateTitle: "Privada por diseño",
@@ -197,7 +200,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "Cada línea está en [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). Los filtros de NeverSink vienen directos de [su repositorio](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Preguntas",
     faq: [
-      ["Windows dice “Windows protegió su PC”. ¿Es seguro?", "La app aún no tiene firma de código, así que SmartScreen no la conoce. Elige **Más información** y luego **Ejecutar de todas formas**. El código es público y GitHub compila cada versión a partir de él."],
+      ["Windows dice “Windows protegió su PC”. ¿Es seguro?", "La firma de código con SignPath Foundation se está configurando. Hasta que salga una versión firmada, SmartScreen no conoce la app: elige **Más información** y luego **Ejecutar de todas formas**. El código es público y GitHub compila cada versión a partir de él. Mira la [política de firma de código](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (en inglés)."],
       ["¿Puede instalar filtros que hice en este sitio?", "Sí. Búscalo en **Filters from poe2filters.com** dentro de la app, o pulsa **Share link** en el editor y pega el enlace en **Your own filter**. La app lo instala y lo mantiene al día: cuando se actualiza el filtro del que partió, tus cambios se aplican sobre la versión nueva."],
       ["¿Hace más lento mi PC o el juego?", "No. Con la ventana cerrada no tiene ninguna ventana abierta: duerme y despierta cada 15 minutos solo para ver si toca actualizar. ¿No quieres que se quede abierta? Desactiva **Keep running in the background** en los ajustes y cerrar la ventana la cierra del todo."],
       ["¿Cómo la quito?", "Primero pulsa **Remove everything…** al final de la app: borra los filtros que instaló, detiene las actualizaciones en segundo plano y limpia sus ajustes. Luego desinstálala como siempre."],
@@ -251,6 +254,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "Eine App für Macs mit Apple Silicon und Intel. Aktualisiert sich selbst. Beim ersten Öffnen geh zu Systemeinstellungen › Datenschutz & Sicherheit und klicke auf Trotzdem öffnen.",
     installer: "Installer (.exe)", diskImage: "Disk-Image (.dmg)",
     console: "Spielst du auf PlayStation oder Xbox? [So kommt ein Filter in dein Konto](/console) (auf Englisch).",
+    signing: "Kostenlose Codesignierung von [SignPath.io](https://about.signpath.io), Zertifikat von der [SignPath Foundation](https://signpath.org). [Richtlinie zur Codesignierung](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (auf Englisch)",
     noServer: "Der Download-Server hat nicht geantwortet. Jede Version gibt es auch auf [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).",
     goodTitle: "Gut zu wissen",
     privateTitle: "Privat von Anfang an",
@@ -259,7 +263,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "Jede Zeile steht auf [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). NeverSinks Filter kommen direkt aus [NeverSinks Repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Fragen",
     faq: [
-      ["Windows sagt „Der Computer wurde durch Windows geschützt“. Ist das sicher?", "Die App ist noch nicht codesigniert, deshalb kennt SmartScreen sie nicht. Wähle **Weitere Informationen**, dann **Trotzdem ausführen**. Der Quellcode ist öffentlich, und jede Version wird von GitHub daraus gebaut."],
+      ["Windows sagt „Der Computer wurde durch Windows geschützt“. Ist das sicher?", "Die Codesignierung über die SignPath Foundation wird gerade eingerichtet. Bis eine signierte Version erscheint, kennt SmartScreen die App nicht: Wähle **Weitere Informationen**, dann **Trotzdem ausführen**. Der Quellcode ist öffentlich, und jede Version wird von GitHub daraus gebaut. Siehe die [Richtlinie zur Codesignierung](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (auf Englisch)."],
       ["Kann sie Filter installieren, die ich hier gebaut habe?", "Ja. Du findest sie in der App unter **Filters from poe2filters.com**, oder du drückst im Editor **Share link** und fügst den Link bei **Your own filter** ein. Die App installiert ihn und hält ihn aktuell: Wenn der Filter, von dem er ausging, aktualisiert wird, werden deine Änderungen auf die neue Version gelegt."],
       ["Bremst sie meinen PC oder das Spiel?", "Nein. Mit geschlossenem Fenster ist gar kein Fenster offen: Sie schläft und wacht alle 15 Minuten nur auf, um zu sehen, ob ein Update fällig ist. Soll sie nicht laufen? Schalte **Keep running in the background** in den Einstellungen ab, dann beendet das Schließen sie ganz."],
       ["Wie entferne ich sie?", "Drück zuerst **Remove everything…** unten in der App: Das löscht die Filter, die sie installiert hat, stoppt die Hintergrund-Updates und löscht ihre Einstellungen. Dann deinstallierst du sie wie gewohnt."],
@@ -313,6 +317,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "Одно приложение для Mac на Apple Silicon и Intel. Обновляется само. При первом запуске откройте Системные настройки › Конфиденциальность и безопасность и нажмите «Всё равно открыть».",
     installer: "Установщик (.exe)", diskImage: "Образ диска (.dmg)",
     console: "Играете на PlayStation или Xbox? [Вот как добавить фильтр в аккаунт](/console) (на английском).",
+    signing: "Бесплатная подпись кода от [SignPath.io](https://about.signpath.io), сертификат от [SignPath Foundation](https://signpath.org). [Правила подписи кода](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (на английском)",
     noServer: "Сервер загрузок не ответил. Все версии есть и на [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).",
     goodTitle: "Полезно знать",
     privateTitle: "Приватность по умолчанию",
@@ -321,7 +326,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "Каждая строка есть на [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters). Фильтры NeverSink берутся прямо из [его репозитория](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2).",
     qTitle: "Вопросы",
     faq: [
-      ["Windows пишет «Система Windows защитила ваш компьютер». Это безопасно?", "У приложения пока нет цифровой подписи, поэтому SmartScreen его не знает. Нажмите **Подробнее**, затем **Выполнить в любом случае**. Исходный код открыт, и каждую версию собирает из него GitHub."],
+      ["Windows пишет «Система Windows защитила ваш компьютер». Это безопасно?", "Цифровая подпись через SignPath Foundation сейчас настраивается. Пока не вышла подписанная версия, SmartScreen не знает приложение: нажмите **Подробнее**, затем **Выполнить в любом случае**. Исходный код открыт, и каждую версию собирает из него GitHub. Подробнее в [правилах подписи кода](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md) (на английском)."],
       ["Может ли оно поставить фильтры, которые я сделал на этом сайте?", "Да. Найдите его в приложении в разделе **Filters from poe2filters.com** или нажмите **Share link** в редакторе и вставьте ссылку в **Your own filter**. Приложение установит фильтр и будет его обновлять: когда исходный фильтр обновится, ваши правки лягут поверх новой версии."],
       ["Не тормозит ли оно ПК или игру?", "Нет. Когда окно закрыто, у него вообще нет открытых окон: оно спит и раз в 15 минут просыпается только проверить, не пора ли обновиться. Не хотите, чтобы оно работало? Отключите **Keep running in the background** в настройках, и закрытие окна завершит его полностью."],
       ["Как его удалить?", "Сначала нажмите **Remove everything…** внизу приложения: оно удалит установленные фильтры, остановит фоновые обновления и сотрёт свои настройки. Потом удалите его как обычно."],
@@ -375,6 +380,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     mac: "Apple Silicon과 Intel Mac 모두에서 쓰는 앱 하나. 스스로 업데이트해요. 처음 열 때 시스템 설정 › 개인정보 보호 및 보안에서 그래도 열기를 누르세요.",
     installer: "설치 프로그램(.exe)", diskImage: "디스크 이미지(.dmg)",
     console: "플레이스테이션이나 Xbox로 하나요? [계정에 필터를 넣는 방법](/console)(영어)을 보세요.",
+    signing: "무료 코드 서명은 [SignPath.io](https://about.signpath.io), 인증서는 [SignPath Foundation](https://signpath.org)에서 제공해요. [코드 서명 정책](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)(영어)",
     noServer: "다운로드 서버가 응답하지 않았어요. 모든 버전은 [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest)에도 있어요.",
     goodTitle: "알아 두면 좋은 점",
     privateTitle: "처음부터 개인정보 보호",
@@ -383,7 +389,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     openText: "모든 코드가 [GitHub](https://github.com/mohamedmoheyeldin/poe2-filters)에 있어요. NeverSink 필터는 [NeverSink 저장소](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)에서 바로 가져와요.",
     qTitle: "자주 묻는 질문",
     faq: [
-      ["Windows에서 “Windows의 PC 보호” 창이 떠요. 안전한가요?", "앱에 아직 코드 서명이 없어서 SmartScreen이 모르는 앱으로 봐요. **추가 정보**를 누른 뒤 **실행**을 누르세요. 소스 코드는 공개되어 있고, 모든 버전은 GitHub가 그 코드로 빌드해요."],
+      ["Windows에서 “Windows의 PC 보호” 창이 떠요. 안전한가요?", "SignPath Foundation을 통한 코드 서명을 준비하고 있어요. 서명된 버전이 나오기 전까지는 SmartScreen이 모르는 앱으로 봐요. **추가 정보**를 누른 뒤 **실행**을 누르세요. 소스 코드는 공개되어 있고, 모든 버전은 GitHub가 그 코드로 빌드해요. [코드 서명 정책](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)(영어)도 확인하세요."],
       ["이 사이트에서 만든 필터도 설치할 수 있나요?", "네. 앱의 **Filters from poe2filters.com**에서 찾거나, 편집기에서 **Share link**를 눌러 링크를 **Your own filter**에 붙여 넣으세요. 앱이 설치하고 최신으로 유지해요. 바탕이 된 필터가 업데이트되면 고친 내용이 새 버전 위에 다시 적용돼요."],
       ["PC나 게임이 느려지나요?", "아니요. 창을 닫으면 열린 창이 전혀 없어요. 잠들어 있다가 15분마다 업데이트할 때인지만 확인해요. 계속 실행되는 게 싫으면 설정에서 **Keep running in the background**를 끄세요. 그러면 창을 닫을 때 완전히 종료돼요."],
       ["어떻게 지우나요?", "먼저 앱 아래쪽의 **Remove everything…**을 누르세요. 앱이 설치한 필터를 지우고, 백그라운드 업데이트를 멈추고, 설정을 지워요. 그다음 평소처럼 제거하세요."],

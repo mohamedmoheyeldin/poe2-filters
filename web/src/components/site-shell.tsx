@@ -115,6 +115,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             <a className="hover:text-primary" href={href("/guide")}>{t(UI.footer.guide)}</a>
             <a className="hover:text-primary" href="/about">{t(UI.footer.about)}</a>
             <a className="hover:text-primary" href="/privacy">{t(UI.footer.privacy)}</a>
+            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md">{t(UI.footer.signing)}</a>
             <a className="hover:text-primary" href="/terms">{t(UI.footer.terms)}</a>
             <a className="hover:text-primary" href="/contact">{t(UI.footer.contact)}</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>

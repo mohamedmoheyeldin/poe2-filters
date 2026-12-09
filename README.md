@@ -91,7 +91,9 @@ Coming from the first version (0.1.0, called "PoE2 Filter Updater")? Download Be
 Windows installer removes the old copy for you, and your settings and filters stay. After that, updates
 install by themselves.
 
-The builds are not code-signed yet:
+**[Code signing policy](docs/CODE_SIGNING.md)**: free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org) (Windows), and an Apple Developer ID (macOS).
+Until the first signed release is out:
 
 - **Windows** SmartScreen: *More info → Run anyway*.
 - **macOS**: the first time, open *System Settings → Privacy & Security* and click *Open Anyway*.

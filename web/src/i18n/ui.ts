@@ -44,6 +44,7 @@ export const UI = {
     guide: { en: "Install guide", pt: "Guia de instalação", es: "Guía de instalación", de: "Installationsanleitung", ru: "Гайд по установке", ko: "설치 가이드" },
     about: { en: "About", pt: "Sobre", es: "Acerca de", de: "Über", ru: "О сайте", ko: "소개" },
     privacy: { en: "Privacy", pt: "Privacidade", es: "Privacidad", de: "Datenschutz", ru: "Конфиденциальность", ko: "개인정보" },
+    signing: { en: "Code signing policy", pt: "Política de assinatura de código", es: "Política de firma de código", de: "Richtlinie zur Codesignierung", ru: "Правила подписи кода", ko: "코드 서명 정책" },
     terms: { en: "Terms", pt: "Termos", es: "Términos", de: "Nutzungsbedingungen", ru: "Условия", ko: "이용약관" },
     contact: { en: "Contact", pt: "Contato", es: "Contacto", de: "Kontakt", ru: "Контакты", ko: "문의" },
     credits: { en: "Credits", pt: "Créditos", es: "Créditos", de: "Danksagungen", ru: "Благодарности", ko: "크레딧" },

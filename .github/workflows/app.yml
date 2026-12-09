@@ -6,7 +6,7 @@ name: App
 on:
   push:
     branches: [main]
-    paths: ['src-tauri/**', 'ui/**', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
+    paths: ['src-tauri/**', 'ui/**', 'scripts/check-versions.mjs', 'cloud/src/shared/app-releases.ts', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
   # Every pull request starts this workflow, because "App tests" is a required check on main.
   # The "changes" job then skips the real tests when the pull request doesn't touch the app,
   # and the "App tests" job reports a pass so the merge isn't blocked.
@@ -51,6 +51,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - name: Release name matches everywhere (players only see "Beta V1", never the build number)
+        if: runner.os == 'Linux'
+        run: node scripts/check-versions.mjs
       - name: Linux libraries for Tauri
         if: runner.os == 'Linux'
         run: |
