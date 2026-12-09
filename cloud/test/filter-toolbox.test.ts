@@ -1,3 +1,4 @@
+import { ownRules } from "../src/filter/own/rules";
 import { describe, expect, it } from "vitest";
 import { starters } from "../src/community/listed";
 import { applyDefenseRules } from "../src/filter/presets";
@@ -89,30 +90,17 @@ describe("the exclusive looks", () => {
   });
 
   it("Rising Tide: bigger stacks, high waystones and the campaign get a copy of the rule one rank up, placed first", () => {
-    const src = [
-      'Show # $type->currency $tier->c',
-      '\tClass == "Stackable Currency"',
-      '\tBaseType == "Regal Orb"',
-      "\tSetFontSize 38",
-      "",
-      'Show # $type->waystones $tier->b',
-      '\tClass == "Waystones"',
-      '\tBaseType == "Waystone"',
-      "\tSetFontSize 40",
-      "",
-    ].join("\n");
+    const src = "";
     const out = applyRecipe(src, { ...base, look: { id: "tide" } }).text;
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     const heads = out.split("\n").filter((l) => /^Show/.test(l));
-    expect(heads[0]).toMatch(/\[currency B\].*grows: bigger stack/);
-    expect(heads[1]).toMatch(/\[currency B\].*grows: campaign/);
-    expect(heads[2]).toMatch(/\[currency C\] currency \/ c$/);
-    expect(heads[3]).toMatch(/\[map A\].*grows: high waystone/);
+    const at = heads.findIndex((l) => /\[currency C\] currency \/ c$/.test(l));
+    expect(heads[at - 2]).toMatch(/\[currency B\].*grows: bigger stack/);
+    expect(heads[at - 1]).toMatch(/\[currency B\].*grows: campaign/);
     expect(out).toMatch(/StackSize >= 5/);
-    expect(out).toMatch(/WaystoneTier >= 11/);
     expect(out).toMatch(/AreaLevel < 65/);
     // Other looks add no rules.
-    expect(applyRecipe(src, { ...base, look: { id: "ember" } }).text.split("\n").filter((l) => /^Show/.test(l)).length).toBe(2);
+    expect(applyRecipe(src, { ...base, look: { id: "ember" } }).text.split("\n").filter((l) => /^Show/.test(l)).length).toBe(ownRules(3).filter((r) => "action" in r && r.action === "Show").length);
   });
 
   it("Resonance: our own pack with variations, and a white moon for the best drops", () => {

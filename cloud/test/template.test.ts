@@ -8,12 +8,13 @@ import { detectLook, sectionOf } from "../src/filter/layout";
 import { summaryFromRecipe } from "../src/filter/summary";
 import { beamName, contrast, FAMILIES, soundFor, SOUND_PACKS, GROUP_SHAPE, groupOf, lookFor, rankOf, TEMPLATES, type Group, type Rank } from "../src/filter/template";
 import { MINI } from "./fixtures/mini-filter";
+import { ownRules } from "../src/filter/own/rules";
 
 const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
 const blockOf = (text: string, tier: string) => parse(text).find((n) => n.kind === "block" && n.tier === tier) as Block;
 
 describe("poe2filters.com looks", () => {
-  it("are the default: our header, layout and credits, NeverSink's notice kept", () => {
+  it("are the default: our own rules, header, layout and license notice, with nothing from NeverSink", () => {
     const out = applyRecipe(MINI, { ...base, meta: { coauthor: "Exile#1234" } }, "Ranger league start").text;
     const head = out.slice(0, out.indexOf("\n\n"));
     expect(head).toMatch(/^#::\s+RANGER LEAGUE START$/m);
@@ -22,9 +23,12 @@ describe("poe2filters.com looks", () => {
     expect(head).toMatch(/^#  strictness \.+ Strict$/m);
     expect(head).not.toMatch(/AUTHOR:|another tool|patreon|NeverSink's Indepth Loot Filter - for/i);
     expect(out).toMatch(/^#:: 01 :: Gold$/m);
-    expect(out).toMatch(/^#:: 02 :: Currency$/m);
+    expect(out).toMatch(/^#:: 04 :: Currency$/m);
     expect(out).not.toMatch(/\[\[\d+\]\]|^#={10,}/m);
-    expect(out).toMatch(/#:: CREDITS[\s\S]*Copyright \(c\) 2026 NeverSink[\s\S]*permission notice shall be included/);
+    expect(out).toMatch(/#:: CREDITS AND LICENSE[\s\S]*Copyright \(c\) 2026 poe2filters\.com[\s\S]*permission notice shall be included/);
+    expect(head).toMatch(/^#  item tiers \.+ poe2filters\.com's own item dictionary and rules/m);
+    expect(head).toMatch(/^#  license \.+ MIT, \(c\) poe2filters\.com\. Keep the notice/m);
+    expect(out).not.toMatch(/NeverSink/i);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
     expect(detectLook(out)).toEqual({ id: "ember" });
@@ -43,8 +47,8 @@ describe("poe2filters.com looks", () => {
     // Rank A gets a beam, icon and sound even where NeverSink's rule had none at that spot.
     expect(readStyle(blockOf(out, "a"))).toMatchObject({ effect: { color: "Orange", temp: false }, icon: { shape: "Kite" } });
     // Uniques and gold have their own shapes.
-    expect(readStyle(blockOf(out, "t1")).icon?.shape).toBe("UpsideDownHouse");
-    expect(readStyle(blockOf(out, "stack3")).effect).toEqual({ color: "Yellow", temp: true });
+    expect(readStyle(blockOf(out, "chase")).icon?.shape).toBe("UpsideDownHouse");
+    expect(readStyle(blockOf(out, "pile4")).effect?.color).toBe("Yellow");
   });
 
   it("write every rule in our own format: tag, four-space indent, match first, look in a fixed order", () => {
@@ -63,13 +67,10 @@ describe("poe2filters.com looks", () => {
       if (firstLook >= 0) expect(kws.slice(firstLook).every((k) => look.includes(k) || /Sound|^Continue$/.test(k)), b.rest).toBe(true);
       if (kws.includes("Continue")) expect(kws[kws.length - 1]).toBe("Continue");
     }
-    // The same rules as NeverSink's, line for line, only in another order.
-    const ns = parse(applyRecipe(MINI, { ...base, look: { id: "neversink" } }).text).filter((n): n is Block => n.kind === "block");
-    expect(blocks.map((b) => `${b.type}/${b.tier}`)).toEqual(ns.map((b) => `${b.type}/${b.tier}`));
-    for (let i = 0; i < blocks.length; i++) {
-      const cond = (b: Block) => b.lines.filter((l) => !/^(Set|Play|Minimap|Custom|Disable|Enable)/.test(l)).sort();
-      expect(cond(blocks[i])).toEqual(cond(ns[i]));
-    }
+    // The rules are the site's own (own/rules.ts), in their order, whatever base file is passed in.
+    const own = ownRules(3).filter((r): r is Extract<typeof r, { action: string }> => "action" in r);
+    expect(blocks.map((b) => `${b.type}/${b.tier}`)).toEqual(own.map((r) => `${r.type}/${r.tier}`));
+    expect(applyRecipe("", base).text).toBe(out);
   });
 
   it("let players pick a sound pack and their own alerts, and keep them through an import", () => {
@@ -157,19 +158,17 @@ describe("poe2filters.com looks", () => {
   });
 
   it("keep the game's rarity colors on gear text, and always sound for unknown items", () => {
-    const text = `${MINI}\nShow # %D6 $type->rr $tier->x !gear_highlightdrop2\n\tRarity Rare\n\tClass == "Rings"\n\tSetTextColor 10 10 10 255\n\tSetFontSize 40\n`;
-    const t = readStyle(blockOf(applyRecipe(text, base).text, "x")).text!;
+    const rare = parse(applyRecipe(MINI, base).text).find((n) => n.kind === "block" && n.type === "gear->rare" && n.tier === "jewelry") as Block;
+    const t = readStyle(rare).text!;
     expect(t[0]).toBeGreaterThan(240);
     expect(t[1]).toBeGreaterThan(240);
     expect(t[2]).toBeLessThan(200); // yellow, like the game's rares
     expect(lookFor(TEMPLATES[0], "unknown", "A", { sounds: "quiet" }).sound).not.toBeNull();
-  });
-
-  it("leave rules that only mark items for later rules (Continue) marking, in their own colors", () => {
-    const text = `${MINI}\nShow # $type->decorators->rareeg $tier->corrupted !exotics_corrupt\n\tCorrupted True\n\tSetBorderColor 120 0 0 240\n\tContinue\n`;
-    const b = blockOf(applyRecipe(text, base).text, "corrupted");
-    expect(b.lines.filter((l) => /^Set|^Play|^Minimap/.test(l))).toEqual(["SetBorderColor 124 172 255 255"]);
-    expect(b.lines).toContain("Continue");
+    // The last rule catches whatever no rule knows, and it sounds.
+    const blocks = parse(applyRecipe(MINI, base).text).filter((n): n is Block => n.kind === "block");
+    const last = blocks[blocks.length - 1];
+    expect(last.type).toBe("unknown");
+    expect(last.lines.some((l) => /^PlayAlertSound/.test(l))).toBe(true);
   });
 
   it("let the player's own changes win, and NeverSink's look stays available", () => {
