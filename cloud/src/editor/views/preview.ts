@@ -246,9 +246,9 @@ function scene(): HTMLElement {
 }
 
 /*
- * The live preview beside the editor's controls: a random drop from one area, rolled the same way
- * as the home page's (shared rollLoot), for the area level of the chosen game stage. The seed only
- * changes on "New drop", so every change you make is shown on the same pile of loot.
+ * The live preview beside the editor's controls: random loot rolled the same way as the site's
+ * previews (shared rollLoot, scenario "random"), for the area level of the chosen game stage. The seed
+ * only changes on "Random loot", so every change you make is shown on the same pile.
  */
 let liveSeed = 1 + Math.floor(Math.random() * 1e6);
 const STAGE_AREA = [12, 55, 70, 79, 82, 83];
@@ -259,11 +259,11 @@ function liveArea(): number {
   return typeof st === "number" && STAGE_AREA[st] ? STAGE_AREA[st] : LEVEL_AREA[r.base.level] ?? 80;
 }
 export function lookScene(reroll = false): HTMLElement {
-  if (reroll) liveSeed = 1 + Math.floor(Math.random() * 1e6);
-  const items = rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "area" });
-  // New drop: hear what this pile would sound like in game (nothing when the filter has sounds off).
+  if (reroll) liveSeed = 1 + Math.floor(Math.random() * 1e9);
+  const items = rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "random" });
+  // Random loot: hear what this pile would sound like in game (nothing when the filter has sounds off).
   if (reroll) playDrop(items.map((it) => evaluate(S.out.nodes, it).style));
-  return lookEmbed.show(items, "Nothing drops here with this filter. Try New drop.");
+  return lookEmbed.show(items, "Nothing drops here with this filter. Try Random loot.");
 }
 
 // ---------- click a drop: edit the rule that shows it ----------
@@ -378,7 +378,7 @@ function bindAlt() {
   const set = (v: boolean) => {
     if (altHeld === v || !document.querySelector(".pv-frame")) return;
     altHeld = v;
-    if (lookEmbed.frame?.isConnected) lookEmbed.show(rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "area" }), "", v);
+    if (lookEmbed.frame?.isConnected) lookEmbed.show(rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "random" }), "", v);
     const root = document.querySelector<HTMLElement>("#view");
     if (root && location.hash.startsWith("#preview")) renderPreview(root);
   };

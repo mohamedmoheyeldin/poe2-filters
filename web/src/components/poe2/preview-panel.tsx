@@ -64,9 +64,9 @@ export function DropChoice({ control }: { control: DropControl }) {
   );
 }
 
-/** Choice rows (in a box) above the preview scene; with drop, the loot row and New drop button too. */
+/** Choice rows (in a box) above the preview scene; with drop, the loot row and its Random loot button too. */
 export function FilterPreview({ controls, drop, ...preview }: { controls?: ReactNode; drop?: DropControl } & ComponentProps<typeof LootPreview>) {
-  // New drop / Random loot: hear the alerts of the pile that was just rolled. Not on first load
+  // Random loot: hear the alerts of the pile that was just rolled. Not on first load
   // (browsers only allow sound after a press), and a touch later so the new items are in.
   const seed = drop?.drop.seed;
   const lastSeed = useRef(seed);

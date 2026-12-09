@@ -91,7 +91,9 @@ motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a
 it, one bar: area tiles on the left, option chips on the right. Motion stops for
 prefers-reduced-motion.
 
-Loot: a Loot row above the scene (`FilterPreview drop={useDrop()}`) picks "Every tier" (one item
-per tier of the filter) or a random drop (`cloud/src/filter/loot.ts`, `rollLoot`) for a typical area,
-a boss kill or a juiced map, weighted by the stage's area level; **New drop** rolls the preset again. The gilded **Random loot** button is a separate generator: every press gives a fully random pile (any kind of item, any tier, 18 to 60 drops). The
+Loot: the Loot row above the scene (`FilterPreview drop={useDrop()}`) has one gilded **Random loot**
+button (Eldin, 2026-12-09: no preset drops, no New drop). Every press rolls a fresh pile with
+`rollLoot(..., scenario: "random")` in `cloud/src/filter/loot.ts`: any kind of item the filter lists,
+24 to 72 drops, with its own mix, tier luck and gear rarities each time. The editor's live preview
+uses the same roll and button. The
 items are real: the filter's own tier lists, NeverSink's gear bases and early bases for the campaign.
