@@ -3,10 +3,23 @@ name: Release
 # Push a version tag (v0.1.0, v0.2.0, ...) to build the app for Windows, macOS and Linux
 # and publish a GitHub release with the installers attached.
 # "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
+#
+# Code signing (docs/CODE_SIGNING.md):
+# - Windows installers are signed by SignPath (free for open source, certificate by SignPath
+#   Foundation) once the repo variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN
+#   are set. Each signing request waits for a manual approval on signpath.io. Until then the
+#   Windows files are published unsigned, as before.
+# - The macOS app is signed with a Developer ID and notarized by Apple once the APPLE_* secrets
+#   are set. Until then it is signed ad hoc, as before.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      sign:
+        description: 'Test the SignPath signing (uses the test-signing policy, needs approval on signpath.io)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -67,6 +80,37 @@ jobs:
       - name: Tauri CLI
         run: npm ci
 
+      # Only when the secrets exist: an empty APPLE_* variable would still switch signing on and fail.
+      - name: Apple Developer ID signing and notarization (once the secrets are set)
+        if: matrix.platform == 'macos-latest'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ] || [ -z "$APPLE_SIGNING_IDENTITY" ]; then
+            echo "::notice::No Apple certificate secrets: the Mac app is signed ad hoc (players must use Open Anyway)."
+            exit 0
+          fi
+          {
+            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+          } >> "$GITHUB_ENV"
+          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            {
+              echo "APPLE_ID=$APPLE_ID"
+              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+            echo "Signing with the Developer ID and notarizing (Tauri staples the ticket to the app)."
+          else
+            echo "::warning::Signing with the Developer ID but NOT notarizing: set APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID."
+          fi
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -76,15 +120,127 @@ jobs:
           # Optional override of the cloud service address (repo variable). Empty = https://poe2filters.com.
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          # Windows files are published by the windows-publish job below, after code signing.
+          tagName: ${{ github.ref_type == 'tag' && matrix.platform != 'windows-latest' && github.ref_name || '' }}
           releaseName: 'PoE2 Filter __VERSION__'
           releaseBody: |
             Download the file for your system:
             - **Windows**: the `-setup.exe` (or `.msi`)
             - **macOS**: the `.dmg` (Apple Silicon and Intel). The first time, open it from System Settings › Privacy & Security › Open Anyway.
             - **Linux**: the `.AppImage`, or `.deb` / `.rpm`
+
+            [Code signing policy](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)
           releaseDraft: false
           generateReleaseNotes: true
           updaterJsonPreferNsis: true
-          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}
+          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' && matrix.platform != 'windows-latest' }}
           args: ${{ matrix.args }}
+
+      # The two Windows installers, side by side, as one workflow artifact: what SignPath signs.
+      - name: Collect the Windows installers
+        if: matrix.platform == 'windows-latest'
+        shell: bash
+        run: |
+          mkdir -p windows-installers
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/msi/*.msi windows-installers/
+          ls -l windows-installers
+
+      - name: Keep the unsigned Windows installers
+        if: matrix.platform == 'windows-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-installers
+          path: windows-installers/*
+          if-no-files-found: error
+
+  # Signs the Windows installers with SignPath (when set up), signs them again for the app's
+  # updater (the updater signature covers the exact bytes, so it must come after code signing),
+  # then attaches them to the release and adds them to latest.json.
+  # Runs after every build so it is the only job that touches latest.json at that point.
+  windows-publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    # Waiting for the manual approval on signpath.io can take a while.
+    timeout-minutes: 330
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IS_TAG: ${{ github.ref_type == 'tag' }}
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && (github.ref_type == 'tag' || inputs.sign) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Tauri CLI
+        run: npm ci
+
+      - name: Version and the unsigned files
+        id: info
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          id=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=windows-installers" --jq '.artifacts[0].id')
+          if [ -z "$id" ]; then echo "::error::The windows-installers artifact is missing"; exit 1; fi
+          echo "artifact-id=$id" >> "$GITHUB_OUTPUT"
+          if [ "$SIGN" != "true" ]; then
+            echo "::notice::SignPath isn't set up (or this is a test run without 'sign'): the Windows installers stay unsigned."
+          fi
+
+      - name: Code-sign with SignPath (needs approval on signpath.io)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'poe2-filters' }}
+          signing-policy-slug: ${{ github.ref_type == 'tag' && (vars.SIGNPATH_RELEASE_POLICY || 'release-signing') || (vars.SIGNPATH_TEST_POLICY || 'test-signing') }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows-installers' }}
+          github-artifact-id: ${{ steps.info.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: windows-installers
+          parameters: |
+            version: ${{ toJSON(steps.info.outputs.version) }}
+
+      - name: Unsigned files (SignPath not used)
+        if: env.SIGN != 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: windows-installers
+          path: windows-installers
+
+      - name: Sign for the app's updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          ls -l windows-installers
+          for f in windows-installers/*-setup.exe windows-installers/*.msi; do
+            [ -f "$f" ] || { echo "::error::Missing Windows installer: $f"; exit 1; }
+            rm -f "$f.sig"
+            npx tauri signer sign --app-version "${{ steps.info.outputs.version }}" "$f"
+          done
+          ls -l windows-installers
+
+      - name: Keep the Windows files (test run)
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-${{ env.SIGN == 'true' && 'signed' || 'unsigned' }}
+          path: windows-installers/*
+
+      - name: Attach to the release and add to latest.json
+        if: env.IS_TAG == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release upload "$TAG" windows-installers/* --clobber --repo "${{ github.repository }}"
+          gh release download "$TAG" --pattern latest.json --dir . --clobber --repo "${{ github.repository }}"
+          gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '[.assets[] | {key: .name, value: .browser_download_url}] | from_entries' > assets.json
+          node scripts/windows-latest-json.mjs latest.json assets.json windows-installers
+          gh release upload "$TAG" latest.json --clobber --repo "${{ github.repository }}"
