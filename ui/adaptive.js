@@ -362,10 +362,11 @@ function renderAdaptive() {
   const kept = (list, v) => (v && !list.some((p) => p.id === v) ? [[v, v]] : []);
   options($("ad-game-sounds"), [["", "The filter's own (built into the game)"], ...adaptiveSounds.game.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.game, s.game_sounds)], s.game_sounds || "");
   options($("ad-sound-pack"), [["", "None: game sounds only"], ...adaptiveSounds.extra.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.extra, s.sound_pack)], s.sound_pack || "");
+  $("ad-text-size").value = s.text_size || "";
   const extraNow = adaptiveSounds.extra.find((p) => p.id === s.sound_pack);
   $("ad-sounds-hint").textContent = s.sound_pack
-    ? `Sounds: the ${extraNow ? extraNow.name : s.sound_pack} pack. The app puts its .mp3 files (named p2f-...) next to your filter and removes them when you stop using it. PC only: consoles can't use sound files.`
-    : "Sounds: built into the game, so no extra files go in your game folder. Extra sound packs are optional and add .mp3 files next to your filter.";
+    ? `Sounds: the ${extraNow ? extraNow.name : s.sound_pack} pack. The app keeps its .mp3 files in one folder named poe2filters-sounds inside your filter folder, so the filter list stays clean, and removes them when you stop using the pack. PC only: consoles can't use sound files.`
+    : "Sounds: built into the game, so no extra files go in your game folder. Extra sound packs are optional; their .mp3 files go in one folder named poe2filters-sounds.";
 
   // Warnings come from the engine: allowed, but marked.
   const warn = $("ad-warnings");
@@ -439,16 +440,35 @@ function renderAdaptive() {
     own.setAttribute("aria-label", `Adaptive Intensity for ${c.name}`);
     options(own, [["", "Same intensity as above"], ...names.map((n, i) => [i, n])], c.intensity === null || c.intensity === undefined ? "" : c.intensity);
     own.addEventListener("change", () => adCharacter("tune", c.name, own.value === "" ? null : Number(own.value), c.pin));
+    // This character's own filter: its own "<Filter> Auto" file, kept up to date beside the others.
+    const lookSel = el("select");
+    lookSel.setAttribute("aria-label", `Filter for ${c.name}`);
+    const mainName = adLookName(view.settings.adaptive.look);
+    const lookRows = (adaptiveLooks || []).map((l) => [l.id, l.name]);
+    if (c.look && !lookRows.some(([id]) => id === c.look)) lookRows.unshift([c.look, adLookName(c.look)]);
+    options(lookSel, [["", mainName ? `Main filter (${mainName})` : "Main filter"], ...lookRows], c.look || "");
+    lookSel.addEventListener("change", () => adCharacter("look", c.name, c.intensity, c.pin, lookSel.value));
     const mine = el("button", "btn small", "This is my character");
     mine.type = "button";
     mine.addEventListener("click", () => adCharacter("pick", c.name));
     const forget = el("button", "btn link", "Forget");
     forget.type = "button";
     forget.addEventListener("click", () => adCharacter("forget", c.name));
-    li.append(own, mine, forget);
+    li.append(lookSel, own, mine, forget);
     cl.append(li);
   }
   if (!chars.length) cl.append(el("li", null, live ? "None yet. Level up once in the game and your character appears here." : "Shown once Adaptive Filtering is on."));
+
+  // Every Adaptive file in the game folder (more than one when characters have their own filter).
+  const files = (st && st.files) || [];
+  const fl = $("ad-files-list");
+  fl.replaceChildren();
+  for (const f of files) {
+    const li = el("li");
+    li.append(el("b", null, f.file), document.createTextNode(f.current ? " (for the character you are playing now)" : " (kept up to date for your other character)"));
+    fl.append(li);
+  }
+  $("ad-files").hidden = files.length < 2;
 
   // Log and data.
   const log = st && st.log ? st.log : ad.log;
@@ -482,9 +502,9 @@ async function adLookup() {
   } catch { $("ad-verdict").textContent = ""; }
 }
 
-async function adCharacter(action, name, intensity = null, pin = null) {
+async function adCharacter(action, name, intensity = null, pin = null, look = null) {
   try {
-    await invoke("adaptive_character", { action, name, intensity, pin });
+    await invoke("adaptive_character", { action, name, intensity, pin, look });
     adMsg(action === "forget" ? `Forgot ${name}.` : action === "pick" ? `Now following ${name}.` : `Saved for ${name}.`, "ok");
     setTimeout(adRefresh, 3500); // the watcher picks it up on its next look
   } catch (e) { adMsg(String(e), "bad"); }
@@ -572,6 +592,7 @@ async function setupAdaptive() {
   $("ad-hold").addEventListener("change", (e) => adEdit((s) => { s.tuning.hold_until_town = e.target.value === "1"; }));
   $("ad-game-sounds").addEventListener("change", (e) => adEdit((s) => { s.game_sounds = e.target.value; }));
   $("ad-sound-pack").addEventListener("change", (e) => adEdit((s) => { s.sound_pack = e.target.value; }));
+  $("ad-text-size").addEventListener("change", (e) => adEdit((s) => { s.text_size = e.target.value; }));
   $("ad-back-auto").addEventListener("click", () => adEdit((s) => {
     // One click back to the recommended setup: Auto, everything on, nothing forced.
     const keep = s.tuning;

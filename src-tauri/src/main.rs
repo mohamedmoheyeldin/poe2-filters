@@ -1025,11 +1025,13 @@ async fn adaptive_save(settings: adaptive::AdaptiveSettings) -> Result<AdaptiveV
 
 /// The character picker: "this is my character", "forget this one", or its own intensity / pin.
 #[tauri::command]
-fn adaptive_character(action: String, name: String, intensity: Option<u8>, pin: Option<u8>) -> Result<(), String> {
+fn adaptive_character(action: String, name: String, intensity: Option<u8>, pin: Option<u8>, look: Option<String>) -> Result<(), String> {
     let name: String = name.chars().take(64).collect();
     adaptive::ask(match action.as_str() {
         "pick" => adaptive::Ask::Pick(name),
         "forget" => adaptive::Ask::Forget(name),
+        // A character's own filter: a look id, "filter:<id>" or "code:<share code>"; "" = the main one.
+        "look" => adaptive::Ask::Look { name, look: look.unwrap_or_default().chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_')).take(80).collect() },
         "tune" => adaptive::Ask::Character { name, intensity: intensity.map(|i| i.min(4)), pin: pin.map(|p| p.min(6)) },
         _ => return Err("Unknown action".into()),
     });

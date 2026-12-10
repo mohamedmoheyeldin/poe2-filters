@@ -115,8 +115,10 @@
             <label>When a change is ready<select id="ad-hold"><option value="0">Write it right away</option><option value="1">Wait for my next town or hideout</option></select></label>
             <label>Game sounds<select id="ad-game-sounds" aria-describedby="ad-sounds-hint"></select></label>
             <label>Extra sound pack (.mp3 files)<select id="ad-sound-pack" aria-describedby="ad-sounds-hint"></select></label>
+            <label>Text size of item labels<select id="ad-text-size" aria-describedby="ad-size-hint"><option value="">Standard (the filter's own)</option><option value="small">Small</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
           </div>
           <p class="hint" id="ad-sounds-hint"></p>
+          <p class="hint" id="ad-size-hint">Text size: how big the name tags of items on the ground are. Standard is the size the filter was designed with; Small, Large and Extra large make every tag smaller or bigger, within what the game allows. It applies to every Adaptive file.</p>
 
           <ul class="ad-warnings" id="ad-warnings" aria-live="polite"></ul>
           <p class="hint" id="ad-howto"></p>
@@ -139,7 +141,7 @@
           <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at IV Torch">Maps</button>
           <button type="button" class="pick-btn" data-pick="endgame" title="Late maps and farming">Endgame</button>
           <button type="button" class="pick-btn" data-pick="bossing" title="Only the best drops, loud">Bossing</button>
-          <button type="button" class="pick-btn" data-pick="sounds" title="Filters with an extra poe2filters.com sound pack: they add .mp3 files next to the filter (PC only)">With extra sounds (.mp3)</button>
+          <button type="button" class="pick-btn" data-pick="sounds" title="Filters with an extra poe2filters.com sound pack: the app keeps their .mp3 files in a poe2filters-sounds folder (PC only)">With extra sounds (.mp3)</button>
           <button type="button" class="pick-btn" data-pick="quiet" title="Fewer beams, softer sounds">Calm and quiet</button>
           <button type="button" class="pick-btn" data-pick="accessible" title="Color-blind safe, high contrast, big labels">Easy to see</button>
         </div>
@@ -209,8 +211,13 @@
           <details class="explain ad-box" id="ad-chars">
             <summary>Characters</summary>
             <p>Characters the game's log named on this computer. This list never leaves your PC. A new character shows up after its first level-up.</p>
-            <p class="hint">Playing several characters? They share the one filter you chose. The app follows the character you are playing and refits the file to its class and level; you press Reload once after switching. Each character can have its own intensity and pinned strictness here.</p>
+            <p class="hint">Playing several characters? By default they share the main filter you chose above: the app follows the character you are playing and refits the one file to its class and level. Each character can also have its own filter, intensity and pinned strictness here.</p>
+            <p class="hint">A character with its own filter gets its own file in the game folder (for example "Frostbite Auto" beside "Emberforge Auto"). The app keeps every one of those files up to date. When you switch to that character, the app tells you which file is theirs and you choose it once in the game under Options, Game, Item Filter. The app never does that for you: it sends nothing to the game.</p>
             <ul class="ad-chars-list" id="ad-chars-list"></ul>
+            <div id="ad-files" hidden>
+              <p><b>Adaptive files in your game folder</b></p>
+              <ul class="ad-chars-list" id="ad-files-list"></ul>
+            </div>
           </details>
 
           <details class="explain ad-box" id="ad-more">
