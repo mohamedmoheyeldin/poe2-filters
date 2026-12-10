@@ -134,7 +134,7 @@ function studio(tab: string): HTMLElement {
   if (!box) {
     box = h("div", { class: "studio" },
       h("div", { class: "studio-panel", id: "studio-panel" }),
-      h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview" } },
+      h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview", tabindex: "0" } },
         h("div", { class: "live-head" },
           h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, click to hear its alert, hold Alt for hidden items." })),
           h("div", { class: "live-acts" },

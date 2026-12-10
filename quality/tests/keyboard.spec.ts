@@ -93,7 +93,7 @@ test('editor, Simple mode: look, strictness and class, save', async ({ page }) =
   await tabTo(page, /Strictness and class/);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#presets\/stage/);
-  await tabTo(page, /^Strict$/);
+  await tabTo(page, /Torch/);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(800);
   // Step 3: save.
