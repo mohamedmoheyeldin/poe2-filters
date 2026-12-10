@@ -11,7 +11,7 @@
 import { blockText, listOf, type Block } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
-import { groundTexture } from "../../filter/ground";
+import { groundTile } from "../../filter/ground-tex";
 import { rollLoot } from "../../filter/loot";
 import { playDrop } from "../../filter/sound";
 import { ruleWords } from "../hovercard";
@@ -188,6 +188,7 @@ class Embed {
   pending: unknown = null;
   ruleOf = new Map<string, number>();
   constructor(readonly cls: string) {}
+  get heightKey(): string { return `poe2f.editor.frameH.${this.cls.replace(/\s+/g, ".")}`; }
   post(msg: unknown) {
     if (this.frame?.isConnected && this.ready && this.frame.contentWindow) this.frame.contentWindow.postMessage(msg, location.origin);
     else this.pending = msg;
@@ -196,6 +197,10 @@ class Embed {
   show(items: Item[], empty: string, alt = altHeld): HTMLIFrameElement {
     if (!this.frame?.isConnected) {
       this.frame = h("iframe", { class: this.cls, attrs: { src: "/embed/preview", title: "Loot preview" } }) as HTMLIFrameElement;
+      // Start at the height it had last time (the frame reports its height once drawn), so the page
+      // doesn't jump when the preview loads.
+      const last = Number(localStorage.getItem(this.heightKey));
+      if (last > 0) this.frame.style.height = `${last}px`;
       this.ready = false;
     }
     this.post({ type: "poe2f-preview", items: this.items(items), alt, empty });
@@ -230,7 +235,11 @@ window.addEventListener("message", (e) => {
   if (d.type === "poe2f-ready") {
     em.ready = true;
     if (em.pending) { const m = em.pending; em.pending = null; em.post(m); }
-  } else if (d.type === "poe2f-height" && d.height) em.frame.style.height = `${Math.min(2000, d.height)}px`;
+  } else if (d.type === "poe2f-height" && d.height) {
+    const px = Math.min(2000, d.height);
+    em.frame.style.height = `${px}px`;
+    try { localStorage.setItem(em.heightKey, String(px)); } catch { /* private mode */ }
+  }
   else if (d.type === "poe2f-rule" && d.key) {
     const i = em.ruleOf.get(d.key);
     if (i !== undefined) showLine(S.out.lineOf[i]);
@@ -284,7 +293,7 @@ function editPicked(em: Embed, key: string): void {
     const st = readStyle(cur);
     const g = S.groups.find((x) => x.type === b.type);
     clear(body,
-      h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTexture(o.ground)})` } }, labelEl(name, { ...st, hide: false }, { beam: true })),
+      h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTile(o.ground)})` } }, labelEl(name, { ...st, hide: false }, { beam: true })),
       h("p", { class: "muted", text: tagged ? `Rule: ${g ? niceType(g) : b.type} · ${niceTier(b.tier!)}. Changing it changes every item this rule shows.` : "This rule has no tier tag (it's one of your custom rules or a special rule), so edit it on the Custom Rules tab or in the Filter Output." }),
       styleKey
         ? h("div", {},
@@ -306,7 +315,7 @@ function designItem(root: HTMLElement): void {
     const res = evaluate(S.out.nodes, it);
     const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
     clear(out,
-      h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTexture(o.ground)})` } }, labelEl(it.baseType, res.style, { beam: true, showHidden: true })),
+      h("div", { class: "ground mini", style: { backgroundImage: `url(${groundTile(o.ground)})` } }, labelEl(it.baseType, res.style, { beam: true, showHidden: true })),
       h("p", { class: res.style.hide ? "bad" : "ok", text: res.style.hide ? "Hidden by this filter" : "Shown by this filter" }),
       b ? h("pre", { class: "rule-src", text: blockText(b) }) : h("p", { class: "muted", text: "No rule matched: the game shows it plainly." }));
   };

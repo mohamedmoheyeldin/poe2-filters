@@ -73,7 +73,11 @@ function route(): { tab: string; arg: string } {
   return { tab: known ? tab : "presets", arg: decodeURIComponent(rest.join("/")) };
 }
 
+/** Set once the filters have loaded: until then the tab bar and filter card are drawn but idle. */
+let booted = false;
+
 function render(): void {
+  if (!booted) return;
   const { tab, arg } = route();
   if (location.hash.startsWith("#output")) {
     openDock(Number(arg) || 0);
@@ -333,7 +337,8 @@ function toggleDock(): void {
 
 // ---------- boot ----------
 
-function shell(): void {
+/** The tab bar. Drawn before the filters load (boot), so the page doesn't jump when they arrive. */
+function shellNav(): void {
   const modeBtn = (m: Mode, label: string, hint: string) =>
     h("button", { data: { mode: m }, title: hint, onclick: () => {
       setMode(m);
@@ -346,10 +351,13 @@ function shell(): void {
       modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
     h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
     h("div", { class: "nav-r" },
-      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: openFind }, icon("search"), h("span", { text: "Find" })),
+      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: () => booted && openFind() }, icon("search"), h("span", { text: "Find" })),
       ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
       h("a", { href: "/contact", title: "Help" }, icon("help"))));
   applyMode();
+}
+
+function shell(): void {
   $("#dock-head").addEventListener("click", toggleDock);
   // Where the Filter Output sits (left, right, bottom) and close: one segmented control of icons.
   const SIDE_ICON: Record<DockSide, string> = {
@@ -410,6 +418,11 @@ function shell(): void {
 }
 
 async function boot(): Promise<void> {
+  // Draw the tab bar and the filter card right away, before anything loads: filling them in later
+  // pushed the whole editor down (the worst layout shift on the site). They stay idle until loaded.
+  S.doc = currentLocal() ?? { id: newId(), name: "My filter", recipe: blankRecipe(1, "NORMAL") };
+  shellNav();
+  topBar();
   try {
     // Written when the site is built, served without the Worker; the API if the file isn't there.
     const features = (await siteJson())?.features ?? (await api<{ poeSync: boolean }>("/api/features").catch(() => ({ poeSync: false })));
@@ -430,6 +443,8 @@ async function boot(): Promise<void> {
       if (!saved && !/(fork|update)=/.test(location.hash) && new URLSearchParams(location.search).get("tour") !== "0") setTimeout(maybeOnboard, 300);
     }
     shell();
+    booted = true;
+    document.body.classList.remove("ed-booting");
     await commit(true);
     await loadAccountFilters();
     topBar();

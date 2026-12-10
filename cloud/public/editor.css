@@ -1383,3 +1383,13 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .io-details { margin-top: var(--p2-space-4); }
 .ed .io-details p { margin: 0 0 var(--p2-space-2); }
 .ed .fcard-name .link { font-size: var(--p2-fs-hint); }
+
+/* Layout stability (Core Web Vitals, CLS): the tab bar and filter card are drawn before the filters
+   load (main.ts boot) and stay idle until then; while loading, the page keeps the space the editor
+   will fill, so the output dock and footer don't jump up and back down; the action bar appears once
+   filled instead of growing; the preview frame starts near its usual height (then its last one). */
+.ed-booting #ed-nav, .ed-booting #ed-right { pointer-events: none; }
+.ed .ed-main:has(> .ed-loading) { min-height: 100vh; }
+.ed .ed-bar:empty { display: none; }
+.ed .pv-frame { height: 600px; }
+

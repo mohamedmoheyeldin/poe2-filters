@@ -17,8 +17,11 @@ import { EFFECT_CSS, labelPx } from "@filter/look";
 import { cx } from "@/utils/cx";
 import { ItemLabel, MinimapIcon, type LabelInfo } from "./item-label";
 
-import { BACKGROUNDS, fogTexture, groundTexture, minimapTexture } from "@filter/ground";
-export { BACKGROUNDS, groundTexture };
+import { BACKGROUNDS } from "@filter/ground";
+// The ground, mist and minimap pictures are painted once ahead of time (scripts/ground-textures.mjs):
+// painting them here cost the page up to seconds of work on every new ground.
+import { fogTile, groundTile, minimapTile } from "@filter/ground-tex";
+export { BACKGROUNDS };
 
 export type Rarity = "Normal" | "Magic" | "Rare" | "Unique" | "Currency" | "Gem" | "Quest";
 
@@ -365,11 +368,12 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     }
   };
   const photo = bg.startsWith("file:") ? `/img/grounds/${bg.slice(5)}` : null;
-  const tex = useMemo(() => (photo ? "" : groundTexture(bg, 768)), [bg, photo]);
-  const fog = useMemo(() => fogTexture(), []);
+  const tex = photo ? "" : groundTile(bg);
+  const fog = fogTile();
   const theme = BACKGROUNDS[bg] ?? BACKGROUNDS.cave;
   const revealHidden = opt.hidden || altHeld || forceHidden;
 
+  const tallest = useRef({ W: 0, h: 0 });
   const { placed, H } = useMemo(() => {
     if (!W) return { placed: [] as Placed[], H: baseH };
     const shown = items
@@ -379,6 +383,11 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     let out = layout(shown, W, h, scale, used, sizes);
     // Stacked rows that don't fit make the scene taller (the pile adds columns instead).
     if (out.need > h) { h = Math.min(1400, Math.ceil(out.need)); out = layout(shown, W, h, scale, used, sizes); }
+    // Once grown, the scene keeps its height at this width: growing and shrinking with every new pile
+    // moved everything below it each time (layout shift). It starts over when the width changes.
+    const kept = tallest.current;
+    if (kept.W === W && kept.h > h) { h = kept.h; out = layout(shown, W, h, scale, used, sizes); }
+    tallest.current = { W, h };
     return { placed: out.placed, H: h };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, W, baseH, scale, revealHidden, fontsReady, used, sizes]);
@@ -421,7 +430,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
         <div aria-hidden className={cx("absolute inset-0 overflow-hidden", compact ? "rounded-lg" : "rounded-t-lg")} style={{ backgroundColor: theme.base }}>
           <div className="lp2-ground" style={{
             backgroundImage: photo ? `url(${photo})` : tex ? `url(${tex})` : undefined,
-            backgroundSize: photo ? "cover" : compact ? "420px" : "560px",
+            // The ground is scaled up 1.7 x 1.61 by its transform (.lp2-ground), so the tile is drawn that much smaller.
+            backgroundSize: photo ? "cover" : compact ? `${420 / 1.7}px ${420 / 1.61}px` : `${560 / 1.7}px ${560 / 1.61}px`,
           }} />
           <div className="lp2-patches absolute inset-0" style={{ backgroundImage: shade }} />
           <div className="lp2-dark absolute inset-0" style={{ background: `radial-gradient(ellipse 42% 62% at ${lx}% ${ly}%, transparent 0%, rgba(0,0,0,.18) 50%, rgba(0,0,0,.6) 100%)` }} />
@@ -490,7 +500,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
 
         {opt.minimap && !compact && !narrow && placed.length > 0 && W > 0 && (
           <div aria-label="Minimap" role="img" className="lp2-minimap absolute top-3 right-3 z-20" style={{ width: MAP_W + 8, height: MAP_H + 8 }}>
-            <div className="lp2-map-inner absolute inset-1 overflow-hidden" style={{ backgroundImage: `url(${minimapTexture(bg, MAP_W, MAP_H)})` }}>
+            <div className="lp2-map-inner absolute inset-1 overflow-hidden" style={{ backgroundImage: `url(${minimapTile(bg)})` }}>
             <svg className="lp2-player absolute" width="14" height="16" viewBox="0 0 14 16" style={{ left: MAP_W / 2 - 7, top: MAP_H * 0.55 - 8 }} aria-hidden>
               <path d="M7 0 L13 15 L7 11 L1 15 Z" fill="#f4ead2" stroke="#1a1208" strokeWidth="1.2" strokeLinejoin="round" />
             </svg>
@@ -528,7 +538,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
               {Object.entries(BACKGROUNDS).map(([k, g]) => (
                 <button key={k} type="button" role="radio" aria-checked={k === bg} onClick={() => pick(k)} title={g.name}
                   className={cx("lp2-tile relative h-12 w-20 overflow-hidden rounded-md border bg-cover bg-center outline-focus-ring focus-visible:outline-2", k === bg ? "lp2-tile-on" : "border-secondary")}
-                  style={{ backgroundImage: `url(${groundTexture(k, 160)})` }}>
+                  style={{ backgroundImage: `url(${groundTile(k, 160)})` }}>
                   <span className="lp2-tile-name absolute inset-x-0 bottom-0 px-1 pt-3 pb-0.5 text-center font-display text-xs leading-tight tracking-wide">{g.name}</span>
                 </button>
               ))}

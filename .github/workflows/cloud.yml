@@ -73,6 +73,9 @@ jobs:
         run: node scripts/prerender.mjs --check
       - name: Sound library files are all present
         run: node scripts/check-sounds.mjs
+      # The preview's ground pictures are painted from src/filter/ground.ts ahead of time.
+      - name: Ground pictures match ground.ts
+        run: node scripts/ground-textures.mjs --check
       # The website tests read the built React pages (/privacy, /terms, /contact) from public/app.
       - name: Build the website pages
         working-directory: web
