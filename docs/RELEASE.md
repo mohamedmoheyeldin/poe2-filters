@@ -83,6 +83,80 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 Path of Exile account sync stays switched off (`FEATURE_POE_SYNC`) until Grinding Gear Games approves the
 application ([FUTURE-GGG.md](FUTURE-GGG.md)).
 
+## App releases: the short path
+
+An app release is one tag. Nothing else has to be clicked, except the SignPath approval once
+Windows code signing is on.
+
+1. On `dev`: bump the version in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, the release
+   name in `src-tauri/src/main.rs`, a new entry at the top of `cloud/src/shared/app-releases.ts`,
+   and the changelog. `node scripts/check-versions.mjs` says if one of them was missed.
+2. Release `dev` to `main` (a `release/<name>` branch into `main`, merge commit).
+3. Run the **Updater self-test** workflow on that branch ("Run workflow", about 15 minutes) and wait for green.
+4. Push the tag from `main`: `git tag v0.8.0 && git push origin v0.8.0`.
+   The **Release** workflow tests, builds Windows, macOS (universal) and Linux, signs the update
+   files, and publishes the release with `latest.json`. Installed apps find it within a day, or at
+   once with "Check for updates".
+5. Check: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json`
+   shows the new version and has `windows-x86_64`, `darwin-aarch64`, `darwin-x86_64` and
+   `linux-x86_64` entries.
+
+What a release attaches: `-setup.exe` (Windows), `.dmg` (macOS), `.AppImage` and `.deb` (Linux) to
+download, plus the updater's own files (`latest.json`, the `.sig` files, `.app.tar.gz`, and the
+`.msi`, which exists only so apps installed from an older `.msi` keep updating).
+
+### Hotfix on a patch day (about 30 minutes, most of it waiting for builds)
+
+1. Branch `hotfix/<what>` from `main`, fix, bump the patch version (0.8.0 to 0.8.1) in the places
+   of step 1 above. Pull request into `main`; **App tests** and **Cloud tests** must pass.
+2. Merge, tag `v0.8.1` from `main`, push the tag. The Release workflow takes about 16 minutes.
+3. Merge `main` back into `dev` (merge commit).
+4. The updater self-test can be skipped for a hotfix that doesn't touch `tauri.conf.json`,
+   `Cargo.lock` or the update code; run it afterwards anyway.
+
+### What never needs an app release
+
+The app only carries code. Everything players see change from day to day comes from the website:
+
+- filters, looks, item tiers, strictness rules, sounds and prices: built by the site (a deploy of
+  `main`, or the site's own 30-minute job) and downloaded by the app on its schedule;
+- the lists the app shows (looks, classes, release notes): read from poe2filters.com.
+
+So a new league's items, a tier change or a new look ships with a website deploy alone. A changed
+log line in the game is the exception when the reading code itself must change: see
+`src-tauri/tests/fixtures/client-logs/README.md`.
+
+## Testing the updater before a release
+
+Never publish a public release to test the updater.
+
+**Automatic (Linux, every time):** the *Updater self-test* workflow, or `bash scripts/updater-selftest.sh`
+on a Linux machine. It builds an old and a new version with throwaway keys and a feed on
+127.0.0.1, then checks that the update installs, that settings and files are kept, and that an
+update signed with another key, changed after signing, or not signed at all is refused.
+
+**By hand (Windows and macOS, before a release that changes the updater, Tauri, or signing):**
+
+1. On a test PC, install the previous public version from the Releases page. Change a setting
+   and install a filter.
+2. Actions > Release > "Run workflow" on the release branch. This builds everything with the real
+   signing key and keeps the installers as workflow artifacts. It publishes nothing.
+3. Download the new installer from that run and install it over the old version. The app must
+   start, and still show the changed setting and the installed filter. This is the same installer
+   the updater would run, so it proves the install and the kept data on that system.
+4. Tag the release. Then, on a second PC (or after putting the previous version back), open the
+   app and press "Check for updates": it must find the new version, install it and restart.
+5. If step 4 fails: delete the release. Players on the old version are untouched, because their
+   app only moves forward on a valid, signed `latest.json`. Fix, and tag the next patch version.
+
+What the hand check can't show is the refusal of a bad update; the automatic test covers that
+with the same updater code on Linux.
+
+The signature check itself can't be switched off from outside: the public key is compiled into
+the app (`src-tauri/tauri.conf.json`), and the update files are signed in the Release workflow with
+the `TAURI_SIGNING_PRIVATE_KEY` secret. **Never change that key pair**: installed apps would
+refuse every later update. If the private key is ever lost or leaked, see `SECRETS.md`.
+
 ## Release log
 
 - **2026-12-10, Beta V6 (app build 0.8.0), Adaptive Filtering.** Eldin authorized this merge to

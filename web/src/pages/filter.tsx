@@ -97,7 +97,7 @@ export default function FilterPage() {
   if (!f) {
     return (
       <SiteShell active="/filters">
-        <div className="flex w-full flex-col gap-4 px-4 py-12 md:px-8" aria-busy>
+        <div className="flex min-h-screen w-full flex-col gap-4 px-4 py-12 md:px-8" aria-busy>
           <div className="h-40 animate-pulse rounded-xl bg-secondary" />
           <div className="h-96 animate-pulse rounded-xl bg-secondary" />
         </div>

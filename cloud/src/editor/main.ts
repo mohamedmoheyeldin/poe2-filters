@@ -134,7 +134,7 @@ function studio(tab: string): HTMLElement {
   if (!box) {
     box = h("div", { class: "studio" },
       h("div", { class: "studio-panel", id: "studio-panel" }),
-      h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview" } },
+      h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview", tabindex: "0" } },
         h("div", { class: "live-head" },
           h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, click to hear its alert, hold Alt for hidden items." })),
           h("div", { class: "live-acts" },
@@ -253,7 +253,7 @@ function menu(label: string, ic: string, items: MenuItem[], dir: "up" | "down", 
   const list = h("div", { class: `menu-list ${dir}`, role: "menu", hidden: true },
     ...items.map(([t, hint, i, fn]) => h("button", { role: "menuitem", class: "menu-item", onclick: () => { list.hidden = true; openMenu = null; fn(); } },
       icon(i, 18), h("span", { class: "menu-text" }, h("b", { text: t }), h("span", { text: hint })))));
-  const btn = h("button", { class: `menu-btn ${cls}`.trim(), "aria-haspopup": "menu", onclick: (e: MouseEvent) => {
+  const btn = h("button", { class: `menu-btn ${cls}`.trim(), "aria-haspopup": "menu", "aria-label": label, "aria-expanded": "false", onclick: (e: MouseEvent) => {
     e.stopPropagation();
     const show = list.hidden;
     if (openMenu && openMenu !== list) openMenu.hidden = true;

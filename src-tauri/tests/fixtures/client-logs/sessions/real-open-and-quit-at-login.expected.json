@@ -1,0 +1,31 @@
+{
+  "decisions": [
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    }
+  ],
+  "events": {
+    "area_names": 0,
+    "areas": 0,
+    "level_ups": 0,
+    "new_characters": 0,
+    "quits": 1,
+    "sessions": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "",
+    "area_level": 0,
+    "character": "",
+    "in_town": false,
+    "level": 0,
+    "names": [],
+    "shown_class": "",
+    "sure": "unknown"
+  }
+}

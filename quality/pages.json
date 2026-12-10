@@ -1,0 +1,19 @@
+{
+  "comment": "The pages every check visits. A filter page id must be one of the site's own pre-built filters.",
+  "pages": [
+    { "name": "home", "path": "/" },
+    { "name": "filters", "path": "/filters" },
+    { "name": "filter page", "path": "/f/flt_p2fabyssregular" },
+    { "name": "editor", "path": "/editor" },
+    { "name": "desktop app", "path": "/desktop" },
+    { "name": "what's new (changelog)", "path": "/desktop/whats-new" },
+    { "name": "guide", "path": "/guide" },
+    { "name": "adaptive", "path": "/adaptive" },
+    { "name": "about", "path": "/about" },
+    { "name": "home (German)", "path": "/de" },
+    { "name": "desktop app (German)", "path": "/de/desktop" },
+    { "name": "guide (German)", "path": "/de/guide" },
+    { "name": "adaptive (German)", "path": "/de/adaptive" },
+    { "name": "home (Korean)", "path": "/ko" }
+  ]
+}

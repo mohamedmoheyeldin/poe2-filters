@@ -1,0 +1,7 @@
+2026/12/11 10:00:00 ***** LOG FILE OPENING *****
+2026/12/11 10:00:07 40007000 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/11 10:00:14 40014000 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/11 10:00:21 40021000 2caa22f9 [DEBUG Client 1000] Generating level 3 area "G1_3" with seed 1234567
+2026/12/11 10:00:28 40028000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/11 10:00:35 40035000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Mud Burrow]
+2026/12/11 10:00:42 40042000 3ef23348 [INFO Client 1000] : Character1 (Templar) is now level 4

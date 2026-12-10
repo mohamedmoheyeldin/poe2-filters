@@ -1,0 +1,76 @@
+name: Dependabot auto-merge
+
+# Merges Dependabot's grouped minor/patch update pull requests into dev by itself, but only after
+# every check on the pull request has finished and passed. A new major version, anything aimed at
+# another branch, and anything not opened by Dependabot always waits for the maintainer.
+#
+# How it decides (no repository setting is needed):
+# - Runs each time one of the check workflows finishes on a pull request.
+# - The pull request must be by dependabot[bot], target dev, and come from a "…-minor-patch"
+#   group (.github/dependabot.yml): Dependabot only puts minor and patch updates in those.
+# - Every check on the newest commit must be done, with the required ones present and green.
+# This file only runs from the default branch (main), like every workflow_run workflow.
+on:
+  workflow_run:
+    workflows: [App, Cloud, Secret scan, Site quality, Dependency audit]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge when every check passed
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Check the pull request and merge it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # Only the minor/patch groups: dependabot/<ecosystem>/<folder>/<group>-minor-patch-<hash>
+          if ! echo "$BRANCH" | grep -qE '^dependabot/[a-z_-]+/([A-Za-z0-9_./-]+/)?[a-z-]+-minor-patch-[0-9a-f]+$'; then
+            echo "::notice::$BRANCH is not a minor/patch group (a major update or a single package): waiting for the maintainer."; exit 0
+          fi
+          pr=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$BRANCH" --jq '.[0] // empty')
+          if [ -z "$pr" ]; then echo "::notice::No open pull request for $BRANCH."; exit 0; fi
+          number=$(echo "$pr" | jq -r .number)
+          author=$(echo "$pr" | jq -r .user.login)
+          base=$(echo "$pr" | jq -r .base.ref)
+          head=$(echo "$pr" | jq -r .head.sha)
+          if [ "$author" != "dependabot[bot]" ] || [ "$base" != "dev" ]; then
+            echo "::notice::#$number is by $author into $base: not merged automatically."; exit 0
+          fi
+          if [ "$head" != "$SHA" ]; then echo "::notice::#$number has a newer commit than the one just checked."; exit 0; fi
+          # Only Dependabot's own commits may be on the branch.
+          others=$(gh api "repos/$REPO/pulls/$number/commits?per_page=100" --jq '[.[] | select(.author.login != "dependabot[bot]")] | length')
+          if [ "$others" != "0" ]; then echo "::notice::#$number has commits that aren't Dependabot's: waiting for the maintainer."; exit 0; fi
+          checks=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "Merge when every check passed") | {name, status, conclusion}]')
+          echo "$checks" | jq -r '.[] | "\(.name): \(.status) \(.conclusion)"'
+          pending=$(echo "$checks" | jq '[.[] | select(.status != "completed")] | length')
+          bad=$(echo "$checks" | jq '[.[] | select(.status == "completed" and (.conclusion | IN("success", "skipped", "neutral") | not))] | length')
+          if [ "$pending" != "0" ]; then echo "::notice::#$number still has checks running; the next finished workflow tries again."; exit 0; fi
+          if [ "$bad" != "0" ]; then echo "::notice::#$number has a failed check: not merged."; exit 0; fi
+          for need in "App tests" "Cloud tests" "Secret scan" "Site quality" "Dependency audit"; do
+            if ! echo "$checks" | jq -e --arg n "$need" 'any(.[]; .name == $n and .conclusion == "success")' > /dev/null; then
+              echo "::notice::#$number: the check \"$need\" hasn't passed yet."; exit 0
+            fi
+          done
+          gh api -X PUT "repos/$REPO/pulls/$number/merge" -f merge_method=squash -f sha="$SHA" --jq .message
+          echo "::notice::Merged #$number (minor/patch updates, every check passed)."

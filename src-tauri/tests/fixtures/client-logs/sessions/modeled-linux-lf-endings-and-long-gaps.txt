@@ -1,0 +1,11 @@
+2026/12/01 10:00:00 ***** LOG FILE OPENING *****
+2026/12/01 10:00:07 40007000 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/01 10:00:14 40014000 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at /home/player/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/AppData/Local/Path of Exile 2/Minimap.tmp
+2026/12/11 10:00:21 40021000 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/11 10:00:28 40028000 2caa22f9 [DEBUG Client 1000] Generating level 8 area "G1_7" with seed 1234567
+2026/12/11 10:00:35 40035000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/11 10:00:42 40042000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [The Grim Tangle]
+2026/12/11 10:00:49 40049000 3ef23348 [INFO Client 1000] : Character1 (Mercenary) is now level 9
+2026/12/09 10:00:07 40007000 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/09 10:00:14 40014000 3ef23348 [INFO Client 1000] Generating level 70 area "MapSteppe" with seed 5
+2026/12/09 10:00:21 40021000 3ef23348 [INFO Client 1000] : Character1 (Witchhunter) is now level 71

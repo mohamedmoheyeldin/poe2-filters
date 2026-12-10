@@ -13,7 +13,7 @@ export interface Chapter {
   kicker: string;
   title: string;
   text: ReactNode;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; width?: number; height?: number; small?: string };
   action?: { label: string; href: string };
 }
 
@@ -43,7 +43,8 @@ function ChapterRow({ c, i }: { c: Chapter; i: number }) {
   );
   const pic = c.image && (
     <figure className={cx("story-photo max-w-md overflow-hidden rounded-sm border border-secondary", right ? "md:ml-auto" : "")}>
-      <img src={c.image.src} alt={c.image.alt} loading="lazy" className="h-auto max-h-80 w-full object-cover object-top" />
+      <img src={c.image.src} alt={c.image.alt} width={c.image.width} height={c.image.height} loading="lazy"
+        srcSet={c.image.small ? `${c.image.small} 800w, ${c.image.src} ${c.image.width ?? 1600}w` : undefined} sizes={c.image.small ? "(max-width: 900px) 100vw, 448px" : undefined} className="h-auto max-h-80 w-full object-cover object-top" />
     </figure>
   );
   return (

@@ -9,6 +9,10 @@ Each one is set by you with a command that reads the value from a file or prompt
 |---|---|---|---|
 | `TAURI_SIGNING_PRIVATE_KEY` | GitHub repo secret | Signing app updates (v0.4.0+) | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | GitHub repo secret | Same | **To do** |
+| `SIGNPATH_API_TOKEN` | GitHub repo secret | Windows code signing (SignPath) | After SignPath approves |
+| `SIGNPATH_ORGANIZATION_ID` | GitHub repo **variable** | Same; switches Windows signing on | After SignPath approves |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` | GitHub repo secrets | Mac signing (Developer ID) | **To do** |
+| `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | GitHub repo secrets | Mac notarization | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY` (+ password) in the **deploy** job | Same two GitHub repo secrets, read by `cloud.yml` | Signing the Adaptive Filtering data pack during the site build. Without them the pack is published unsigned and apps keep their built-in pack. | Uses the secrets above |
 | `REPORTS_GITHUB_TOKEN` | Worker secret (optional) | Filing /report messages as GitHub issues (fine-grained token: this repository, Issues read and write). Without it reports are stored and, if alert email is set, emailed. | **To do (optional)** |
 | `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Set (2026-12-07) |
@@ -91,6 +95,64 @@ rows use it (`SELECT COUNT(*) FROM tokens WHERE key_version = 1`).
   and `CLOUDFLARE_ACCOUNT_ID`.
 - `npx wrangler login` on your PC, so Claude can manage resources.
 - Every push to `main` that touches `cloud/` deploys to https://poe2filters.com after the tests pass.
+
+## 4. Windows code signing (SignPath Foundation)
+
+Policy: [CODE_SIGNING.md](CODE_SIGNING.md). The release workflow's `windows-publish` job sends the
+two Windows installers to SignPath, waits for your approval on signpath.io, then signs them again for
+the updater and attaches them to the release. Until `SIGNPATH_ORGANIZATION_ID` is set, it publishes
+them unsigned, exactly as before.
+
+After SignPath Foundation approves the project, on signpath.io:
+
+1. Turn on multi-factor authentication for your SignPath user (GitHub's must be on too).
+2. Organization: add the predefined trusted build system **GitHub.com** and install the SignPath GitHub
+   App on this repository.
+3. Project slug **`poe2-filters`**, linked to the GitHub.com trusted build system and this repository.
+4. Artifact configuration slug **`windows-installers`** (make it the default): paste
+   [`.signpath/artifact-configurations/windows-installers.xml`](../.signpath/artifact-configurations/windows-installers.xml).
+5. Signing policies: SignPath sets up **`test-signing`** and **`release-signing`**. You're the approver
+   of both. If SignPath names them differently, set the repo variables `SIGNPATH_TEST_POLICY` /
+   `SIGNPATH_RELEASE_POLICY` (and `SIGNPATH_PROJECT_SLUG` for a different project slug).
+6. Create a CI user (or an API token for your own user) with *Submitter* rights on both policies.
+
+Then on GitHub:
+
+```powershell
+gh secret set SIGNPATH_API_TOKEN --repo mohamedmoheyeldin/poe2-filters          # paste the token when asked
+gh variable set SIGNPATH_ORGANIZATION_ID --repo mohamedmoheyeldin/poe2-filters --body "<organization id>"
+```
+
+Test it without a release: Actions → Release → Run workflow, tick **sign**. That uses `test-signing`
+and keeps the result as the `windows-signed` workflow artifact. Real releases (tags) use `release-signing`.
+Each signing request waits for your approval on signpath.io (up to 5 hours).
+
+## 5. Mac signing and notarization (Apple Developer ID)
+
+Without these the Mac app is signed ad hoc, and players must click Open Anyway the first time.
+With them, Tauri signs the app with your Developer ID, sends it to Apple for notarization and staples
+the ticket, so it opens normally.
+
+1. On a Mac: Keychain Access → Certificate Assistant → *Request a Certificate From a Certificate
+   Authority*, save to disk. On developer.apple.com → Certificates → **+** → **Developer ID Application**,
+   upload that request, download the `.cer` and double-click it (login keychain).
+2. Keychain Access → My Certificates → expand the certificate → right-click the private key → Export
+   as `.p12` with a strong password. Then `openssl base64 -A -in cert.p12 -out cert-base64.txt`.
+3. The identity name: `security find-identity -v -p codesigning` shows
+   `Developer ID Application: <Your Name> (<TEAMID>)`.
+4. App-specific password: account.apple.com → Sign-In and Security → App-Specific Passwords.
+   Team ID: developer.apple.com → Account → Membership details.
+
+```sh
+gh secret set APPLE_CERTIFICATE --repo mohamedmoheyeldin/poe2-filters < cert-base64.txt
+gh secret set APPLE_CERTIFICATE_PASSWORD --repo mohamedmoheyeldin/poe2-filters      # the .p12 password
+gh secret set APPLE_SIGNING_IDENTITY --repo mohamedmoheyeldin/poe2-filters          # "Developer ID Application: ..."
+gh secret set APPLE_ID --repo mohamedmoheyeldin/poe2-filters                        # your Apple ID email
+gh secret set APPLE_PASSWORD --repo mohamedmoheyeldin/poe2-filters                  # the app-specific password
+gh secret set APPLE_TEAM_ID --repo mohamedmoheyeldin/poe2-filters
+```
+
+Delete `cert.p12` and `cert-base64.txt` afterwards (keep a backup of the `.p12` in your password manager).
 
 ## Releases: one quirk
 

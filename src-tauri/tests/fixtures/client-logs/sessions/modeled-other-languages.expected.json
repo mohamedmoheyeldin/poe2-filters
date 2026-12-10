@@ -1,0 +1,39 @@
+{
+  "decisions": [
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 4,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 1,
+    "level_ups": 0,
+    "new_characters": 0,
+    "quits": 0,
+    "sessions": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G2_4",
+    "area_level": 18,
+    "character": "",
+    "in_town": false,
+    "level": 0,
+    "names": [],
+    "shown_class": "",
+    "sure": "unknown"
+  }
+}

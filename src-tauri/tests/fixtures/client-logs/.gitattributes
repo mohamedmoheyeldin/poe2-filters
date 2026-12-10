@@ -1,0 +1,2 @@
+# Samples keep the line endings the game wrote.
+*.txt -text
