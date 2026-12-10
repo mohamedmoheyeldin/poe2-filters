@@ -10,7 +10,7 @@ import { basePath, href, isTranslated, lang, LANG_NAMES, LANGS, locale, SAVED_LA
 import { UI } from "@/i18n/ui";
 import { localPath } from "@shared/i18n";
 
-const NAV = ["/filters", "/charts", "/editor", "/guide", "/desktop", "/about"].map((p) => ({ href: href(p), base: p, label: t(UI.nav[p]) }));
+const NAV = ["/filters", "/lootsync", "/charts", "/editor", "/guide", "/desktop", "/about"].map((p) => ({ href: href(p), base: p, label: t(UI.nav[p]) }));
 
 const savedLang = (): Lang | null => { try { return localStorage.getItem(SAVED_LANG) as Lang | null; } catch { return null; } };
 const saveLang = (l: Lang) => { try { localStorage.setItem(SAVED_LANG, l); } catch { /* private mode */ } };

@@ -6,6 +6,20 @@ export interface AppRelease { name: string; build: string; date: string; /** As 
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    name: "Beta V3",
+    build: "0.5.0",
+    date: "December 10, 2026",
+    summary: "LootSync: the app keeps your filter at the strictness and class that fit your character.",
+    changes: [
+      "LootSync replaces Match my character. Your filter is one file named after its look, such as Frostbound Auto, and the app changes what it holds as your character goes from the campaign into maps.",
+      "Class and strictness are separate choices. Each one can follow the game (LootSync (Auto)) or stay where you put it: Any class, one class, one strictness, in any combination.",
+      "With Class on LootSync (Auto), the app reads your class from the game's log when your character levels up and switches to that class's filter.",
+      "Paste a LootSync link from poe2filters.com or the editor and the app sets everything up.",
+      "The reload message now also shows inside the app's window, and a button in Settings shows you what the notification looks like.",
+      "It still only reads the game's log, never sends anything to the game, and is off until you turn it on. One click on reload in game loads each change.",
+    ],
+  },
+  {
     name: "Beta V2",
     build: "0.4.0",
     date: "December 9, 2026",

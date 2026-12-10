@@ -33,6 +33,8 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
+    // The LootSync page's first address.
+    else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?auto-strictness\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/auto-strictness\/?$/, "lootsync"), url.origin).toString(), 301);
     else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
     else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
@@ -103,7 +105,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop))?|guide|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|lootsync))?|guide|lootsync|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/mac", "/download/linux", "/fonts/", "/app/assets/"];

@@ -39,7 +39,10 @@ const STYLE_TEXT: Record<string, string> = {
 };
 /** The labels shown on each style card: what the style does to valuable drops. */
 const STYLE_SAMPLES: [string, string, string][] = [["currency", "s", "Divine Orb"], ["currency", "a", "Exalted Orb"], ["currency", "c", "Regal Orb"], ["uniques", "t1", "Unique Belt"]];
-const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+/** Class follows the game: chosen outright, or left alone while strictness is Auto. */
+export const classFromGame = (prefs: Record<string, unknown>): boolean => prefs.clsAuto === true || (prefs.auto === true && !prefs.clsOwn);
+
+export const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 const CLASSES = CLASS_WEAPONS;
 
 export { applyClassRule };
@@ -128,8 +131,11 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
   const stageIdx = typeof prefs.stage === "number" ? prefs.stage : STAGES.findIndex((s) => s.strict === level);
   const stage = STAGES[stageIdx];
   const styles = [...new Set((S.catalog?.filters ?? []).map((f) => f.style))].sort((a, b) => (a === "NORMAL" ? -1 : b === "NORMAL" ? 1 : a.localeCompare(b)));
+  // Auto strictness: the desktop app changes the strictness as the character levels; the file
+  // built here holds `level`. Picking a level by hand turns Auto off.
+  const auto = prefs.auto === true;
   const setLevel = (lv: number, stageI?: number) =>
-    setPref("stage", stageI, (x) => { x.base = { ...x.base, level: Math.max(0, Math.min(6, lv)) }; });
+    setPref("stage", stageI, (x) => { x.base = { ...x.base, level: Math.max(0, Math.min(6, lv)) }; if (x.prefs) { delete x.prefs.auto; if (!Object.keys(x.prefs).length) delete x.prefs; } });
 
   // Preview strip: currency S..E, a unique and gold, as the filter shows them now.
   const strip = h("div", { class: "ground strip wide" });
@@ -151,16 +157,22 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
 
   const steps: Record<StepId, () => (Node | null)[]> = {
     stage: () => [
-    sectionTitle("Where are you in the game?", "Pick your stage. It sets how strict the filter is: how much it hides."),
+    sectionTitle("Strictness", "How much the filter hides. LootSync (Auto) lets the desktop app change it as your character levels; or pick one strictness yourself."),
     feature({
       tint: stage?.tint,
-      kicker: stage ? stage.level : "Custom",
-      title: stage ? stage.name : "Strictness",
-      blurb: stage ? stage.text : "Strictness set by hand.",
+      kicker: auto ? "With the desktop app" : stage ? stage.level : "Custom",
+      title: auto ? "LootSync (Auto strictness)" : stage ? stage.name : "Strictness",
+      blurb: auto
+        ? `LootSync in the desktop app loads this filter at the strictness that fits your character: Regular in the campaign, Strict from maps on, both yours to change in the app. With Class on LootSync (Auto), it also switches to your class's weapons and armor after your character's first level-up. Each time, the app tells you and you press reload in the game once. Copy the Share link and paste it in the app. A file saved from here stays at ${STRICT_NAMES[level]}.`
+        : stage && classFromGame(prefs) ? `${stage.text} Class is LootSync (Auto): with the Share link in the desktop app, the filter switches to your character's class after its first level-up, and the strictness stays ${STRICT_NAMES[level]}.`
+        : stage ? stage.text : "Strictness set by hand.",
       art: glyph(stage?.glyph ?? STAGES[3].glyph, 150),
       extra: h("div", { class: "feature-controls" },
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Strictness" }),
-          seg(STRICT_NAMES.map((n, i): [string, string] => [String(i), n]), String(level), (v) => setLevel(Number(v)))),
+          seg([["auto", "LootSync (Auto)"], ...STRICT_NAMES.map((n, i): [string, string] => [String(i), n])], auto ? "auto" : String(level), (v) => (v === "auto" ? setPref("auto", true) : setLevel(Number(v))))),
+        h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Class" }),
+          seg([["game", "LootSync (Auto): from the game"], ["own", typeof prefs.cls === "string" && prefs.cls ? `Stays ${prefs.cls}` : "Stays Any class"]], classFromGame(prefs) ? "game" : "own",
+            (v) => setPref("clsOwn", v === "own" || undefined, (x) => { if (v === "game") (x.prefs ??= {}).clsAuto = true; else if (x.prefs) delete x.prefs.clsAuto; }))),
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Game mode" }),
           seg([["trade", "Trade league"], ["ssf", "Solo Self-Found (shows a bit more)"]], prefs.ssf ? "ssf" : "trade", (v) => {
             const on = v === "ssf";
@@ -171,7 +183,7 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
             });
           }))),
     }),
-    medalRow("Game stage", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
+    medalRow("Strictness for", STAGES.map((s, i) => ({ name: s.name, sub: s.level, art: glyph(s.glyph, 40), on: !auto && i === stageIdx, pick: () => setLevel(s.strict - (prefs.ssf ? 1 : 0), i) }))),
     ...(isSimple() ? [
       sectionTitle("Your class", "Optional. The weapons and armor your class uses stand out, and normal and magic weapons it can't use are hidden."),
       classPicker(prefs.cls as string | undefined, true),
@@ -334,7 +346,7 @@ const LOOK_SAMPLES: [Group, TRank, string][] = [["currency", "S", "Divine Orb"],
  */
 type StepId = "stage" | "look" | "build" | "tune" | "save";
 const ALL_STEPS: { id: StepId; title: string; text: string }[] = [
-  { id: "stage", title: "Game stage", text: "Where you are in the game, and how strict the filter is." },
+  { id: "stage", title: "Strictness", text: "How much the filter hides: Auto, or one strictness you pick." },
   { id: "look", title: "Filter look", text: "Colors, label sizes, beams and sounds." },
   { id: "build", title: "Your build", text: "Your class for the campaign, your weapons for maps." },
   { id: "tune", title: "Fine-tune", text: "Optional: how the most valuable drops look." },

@@ -88,7 +88,8 @@ fn main() {
             match_view,
             match_save,
             match_looks,
-            match_pick_log
+            match_pick_log,
+            match_test_notice
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -570,7 +571,7 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-const RELEASE_NAME: &str = "Beta V2";
+const RELEASE_NAME: &str = "Beta V3";
 
 #[derive(Serialize)]
 struct View {
@@ -961,7 +962,8 @@ struct MatchView {
     /// The log that would be used (found by itself or chosen), even while off. Only its path:
     /// nothing is opened while the feature is off.
     log: Option<String>,
-    auto_file: &'static str,
+    /// The Switch file's name in the game's list, once written ("Frostbound Auto").
+    auto_file: Option<String>,
     reload_hint: &'static str,
 }
 
@@ -971,7 +973,7 @@ fn match_view_now() -> MatchView {
         log: matcher::find_log(&settings).map(|p| p.display().to_string()),
         status: matcher::status(),
         settings,
-        auto_file: matcher::AUTO_FILE,
+        auto_file: matcher::auto_file(),
         reload_hint: matcher::RELOAD_HINT,
     }
 }
@@ -999,6 +1001,15 @@ async fn match_save(settings: matcher::MatchSettings) -> Result<MatchView, Strin
         Ok(match_view_now())
     })
     .await?
+}
+
+/// Show the "press reload" notification once, as an example, so the player knows what to look for.
+#[tauri::command]
+fn match_test_notice() {
+    let file = matcher::auto_file().unwrap_or_else(|| "Frostbound Auto".into());
+    let stem = file.trim_end_matches(" Auto").to_string() + " Strict";
+    let (title, body) = matcher::switch_notice("Example: your character reached maps (area level 65).", &stem, &file);
+    notify(&title, &body);
 }
 
 #[tauri::command]

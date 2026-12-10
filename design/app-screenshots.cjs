@@ -14,7 +14,7 @@ const styles = ["", "(STYLE) DARKMODE", "(STYLE) AURA", "(STYLE) COBALT", "(STYL
 const names = ["SOFT","REGULAR","SEMI-STRICT","STRICT","VERY-STRICT","UBER-STRICT","UBER-PLUS-STRICT"];
 const now = Math.floor(Date.now()/1000);
 const view = {
-  version: "0.4.0", release: "Beta V2", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
+  version: "0.5.0", release: "Beta V3", repo: "NeverSinkDev/NeverSink-Filter-for-PoE2",
   catalog: { styles, levels: names.map((n,i)=>({level:i,name:n})) },
   folders: [{ path: "C:\\Users\\Exile\\Documents\\My Games\\Path of Exile 2", exists: true }],
   settings: { styles: ["(STYLE) DARKMODE"], levels: [1,3], folder: null, schedule: "daily", notify: true, keep_edits: true, keep_running: true,
@@ -36,10 +36,10 @@ const site = { items: [
     const res = { load_view: view, refresh: view, filter_changes: { styles: {}, levels: {} }, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null, set_keep_running: view,
       match_looks: { looks: [{ id: "ember", name: "Emberforge" }, { id: "frost", name: "Frostbound" }, { id: "neon", name: "Neon Rift" }], classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid"] },
       match_view: { settings: { mode: "switch", look: "frost", style: "", campaign_level: 1, maps_level: 3, maps_from: 65, class: "", character: "", log_file: null },
-        log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", auto_file: "poe2filters Match My Character.filter",
+        log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", auto_file: "Frostbound Auto",
         reload_hint: "Press the reload button next to it in Options > Game > Item Filter to use it now: the game doesn't reload filter files by itself.",
-        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Strict (Monk)", file: "poe2filters Match My Character.filter",
-          last: 'Wrote Frostbound Strict (Monk) to "poe2filters Match My Character.filter"', last_at: Math.floor(Date.now() / 1000) - 240,
+        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Strict (Monk)", file: "Frostbound Auto.filter",
+          last: 'Wrote Frostbound Strict (Monk) to "Frostbound Auto.filter"', last_at: Math.floor(Date.now() / 1000) - 240, reload_at: Math.floor(Date.now() / 1000) - 240,
           seen: { character: "Exile", shown_class: "Invoker", class: "Monk", level: 66, area_level: 66, area_id: "MapCrypt", area_name: "Crypt", names: ["Exile"] } } },
       install_plan: { filters: [
         { file: "Emberforge Strict", site_name: "Emberforge Strict", installed: true },

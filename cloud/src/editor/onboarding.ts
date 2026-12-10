@@ -6,13 +6,14 @@ import { CLASS_NAMES, CLASSES_SOON } from "../shared/lists";
 import { h, modal } from "./dom";
 import { change } from "./state";
 import { DEFAULT_TEMPLATE, TEMPLATES } from "../filter/template";
-import { applyClassRule, medal, soonMedal, STAGES } from "./views/presets";
+import { applyClassRule, medal, soonMedal, STAGES, STRICT_NAMES } from "./views/presets";
+import { AUTO_LEVELS } from "../filter/mains";
 
 const LS = "poe2f.editor.onboarded";
 
 export function maybeOnboard(): void {
   if (localStorage.getItem(LS)) return;
-  let stage = 0;
+  let stage = -1; // Auto strictness
   let cls = "Any";
   // The site's own looks: the two signature looks, then the exclusive ones. Every other look is in Setup.
   let look = DEFAULT_TEMPLATE;
@@ -34,8 +35,8 @@ export function maybeOnboard(): void {
   };
   const body = h("div", { class: "ob" },
     h("p", { class: "muted", text: "Three quick questions and you'll have a filter that fits. You can change everything later." }),
-    h("h3", { text: "1. Where are you in the game?" }),
-    pick(STAGES.map((s, i): [string, string] => [String(i), `${s.name} (${s.level})`]), () => String(stage), (v) => (stage = Number(v))),
+    h("h3", { text: "1. Strictness" }),
+    pick([["-1", "LootSync (Auto): the desktop app changes it as you level"], ...STAGES.map((s, i): [string, string] => [String(i), `${STRICT_NAMES[s.strict]} (${s.name}, ${s.level})`])], () => String(stage), (v) => (stage = Number(v))),
     h("h3", { text: "2. Which class are you playing?" }),
     classRow(),
     h("h3", { text: "3. Which look do you like?" }),
@@ -46,9 +47,9 @@ export function maybeOnboard(): void {
     m.close();
     if (!apply) return;
     change((r) => {
-      r.base = { level: STAGES[stage].strict, style: "NORMAL" };
+      r.base = { level: stage < 0 ? AUTO_LEVELS.maps : STAGES[stage].strict, style: "NORMAL" };
       r.look = { id: look };
-      r.prefs = { ...(r.prefs ?? {}), stage, ...(cls !== "Any" ? { cls } : {}) };
+      r.prefs = { ...(r.prefs ?? {}), ...(stage < 0 ? { auto: true } : { stage }), ...(cls !== "Any" ? { cls } : {}) };
       applyClassRule(r, cls);
     });
     location.hash = "#preview";

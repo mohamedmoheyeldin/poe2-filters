@@ -25,7 +25,8 @@ import { browse, changes, charts, detail, doPublish, filterText, filterVersions,
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
-import { mainName, mainRecipe } from "../filter/mains";
+import { classRules, mainName, mainRecipe } from "../filter/mains";
+import { applyClassRule } from "../filter/presets";
 import { NEVERSINK_LOOK, TEMPLATES, templateById } from "../filter/template";
 import { CLASS_WEAPONS } from "../shared/lists";
 
@@ -425,7 +426,21 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const q = url.searchParams;
   const level = Number(q.get("level"));
   if (!Number.isInteger(level) || level < 0 || level > 6) return apiError(400, "bad_level", "Strictness must be 0 to 6");
-  const at = (r: Recipe): Recipe => ({ ...r, base: { ...r.base, level } });
+  // LootSync with class Auto: the class the app saw in the game goes on top of the filter's own
+  // rules, replacing any class rules it already had. Without "cls" the filter stays as it is.
+  // "all" and "auto" are the site's words for no fixed class: the same as leaving it out.
+  const asked = q.get("cls") ?? "";
+  const forClass = asked === "all" || asked === "auto" ? "" : asked;
+  if (forClass && !CLASS_WEAPONS[forClass]) return apiError(400, "bad_class", "Unknown class");
+  const at = (r: Recipe): Recipe => {
+    const x: Recipe = { ...structuredClone(r), base: { ...r.base, level } };
+    // NeverSink's own filter is never changed.
+    if (forClass && x.look?.id !== NEVERSINK_LOOK) {
+      classRules(x, forClass);
+      applyClassRule(x, forClass);
+    }
+    return x;
+  };
   const id = q.get("filter");
   if (id) {
     if (!/^[\w-]{1,80}$/.test(id)) return apiError(400, "bad_filter", "Unknown filter");
@@ -454,7 +469,6 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const cls = q.get("cls") ?? "";
   const style = (q.get("style") ?? "").toUpperCase();
   if (look !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
-  if (cls && !CLASS_WEAPONS[cls]) return apiError(400, "bad_class", "Unknown class");
   if (style && !/^[A-Z0-9-]{1,30}$/.test(style)) return apiError(400, "bad_style", "Unknown style");
   const choice = { look, level, cls, style };
   return recipeResponse(env, mainRecipe(choice), look === NEVERSINK_LOOK ? mainName(choice) : mainName({ ...choice, look: templateById(look)!.id }));

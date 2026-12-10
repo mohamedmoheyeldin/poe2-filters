@@ -6,7 +6,7 @@ import { APP_RELEASES } from "./app-releases";
  */
 
 /** The website's release name, shown in the footer and on /about. Change it here for a new site release. */
-export const SITE_VERSION = "Beta V2";
+export const SITE_VERSION = "Beta V3";
 
 /**
  * The desktop app's release name: the newest entry of app-releases.ts. The app shows the same name

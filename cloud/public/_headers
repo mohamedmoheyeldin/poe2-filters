@@ -47,6 +47,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
+/lootsync
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
 /desktop
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -102,6 +107,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
+/pt/lootsync
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
 /es
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -113,6 +123,11 @@
   Cross-Origin-Opener-Policy: same-origin
 
 /es/guide
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/es/lootsync
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
@@ -132,6 +147,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
+/de/lootsync
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
 /ru
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -147,6 +167,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
 
+/ru/lootsync
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
 /ko
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -158,6 +183,11 @@
   Cross-Origin-Opener-Policy: same-origin
 
 /ko/guide
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/ko/lootsync
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; frame-src 'self'; style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='; img-src 'self' data: https://web.poecdn.com; connect-src 'self' https://cloudflareinsights.com https://data.poe2filters.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin

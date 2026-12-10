@@ -1032,8 +1032,23 @@ function setupSite() {
     siteMsg("own-status", "Checking with poe2filters.com…");
     try {
       const c = await invoke("site_resolve", { text });
-      if (!isChosen(c.id)) sel.site.push(c);
       $("own-input").value = "";
+      if (c.code && /[#&?]auto=1\b/.test(text)) {
+        // A link copied with Auto strictness: the player asked for the app to keep its strictness
+        // matched, so this turns LootSync on for it (and says so).
+        if (!match) match = await invoke("match_view");
+        const mode = match.settings.mode === "off" ? "switch" : match.settings.mode;
+        // "cls": "" = the class from the game, "all" = Any class, or one class. "level": a fixed
+        // strictness (class Auto only), used in the campaign and in maps alike.
+        const cls = /[#&?]cls=([A-Za-z]{0,20})(?:&|$)/.exec(text);
+        const lvl = /[#&?]level=([0-6])(?:&|$)/.exec(text);
+        const patch = { mode, look: `code:${c.code}`, class: cls ? (cls[1] || "auto") : "" };
+        if (lvl) Object.assign(patch, { campaign_level: Number(lvl[1]), maps_level: Number(lvl[1]) });
+        await saveMatch(patch);
+        siteMsg("own-status", `“${c.name}” now follows your character${lvl ? "" : ": its strictness changes as you level"}${patch.class === "auto" ? (lvl ? ": it is built for the class you play" : ", and it is built for the class you play") : ""}. This turned on LootSync, which reads the game's log file to see your level. Change it or turn it off in Settings.`, "ok");
+        return;
+      }
+      if (!isChosen(c.id)) sel.site.push(c);
       siteMsg("own-status", `Added “${c.name}”. Click Install below to put it in your game folder.`, "ok");
       render();
       renderSite();
@@ -1049,7 +1064,7 @@ function setupSite() {
 }
 init();
 
-// ---------- Settings › Match my character ----------
+// ---------- Settings › LootSync ----------
 // Off by default. The app reads the game's log only while this is on (src-tauri/src/matcher.rs).
 
 const MATCH_MODES = [
@@ -1057,7 +1072,7 @@ const MATCH_MODES = [
   { key: "suggest", name: "Tell me when to switch", desc: "A notification, with the filter ready" },
   { key: "switch", name: "Switch automatically", desc: "One filter, one click on reload" },
 ];
-const MATCH_LEVELS = ["Soft", "Regular", "Semi-strict", "Strict", "Very strict", "Uber strict", "Uber plus strict"];
+const MATCH_LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
 let match = null; // the last view from the app
 let matchLooks = null; // [{ id, name }] from poe2filters.com
@@ -1078,8 +1093,30 @@ function matchMsg(text, cls = "") {
   $("match-status").className = `status ${cls}`;
 }
 
+/** The same message as the notification, in the window, until the player says it's done. */
+function renderReloadNote() {
+  const st = match && match.settings.mode === "switch" ? match.status : null;
+  const at = st ? st.reload_at : 0;
+  const show = !!at && localStorage.getItem("p2f.reloadDone") !== String(at);
+  $("reload-note").hidden = !show;
+  if (show) $("reload-note-text").textContent = `${st.fits || "Your filter"} is ready in "${(st.file || "").replace(/\.filter$/, "")}". In the game, press the reload button next to it in Options > Game > Item Filter.`;
+}
+
+/** The LootSync card at the top of the Filters page: what it is, or what it's doing. */
+function renderAutoPromo() {
+  const on = match && match.settings.mode !== "off";
+  const st = on ? match.status : null;
+  $("auto-promo-text").textContent = !on
+    ? "Pick any filter once, and the app changes its strictness as your character goes from the campaign into maps."
+    : st && st.fits ? `On. ${st.fits} fits your character now${match.settings.mode === "switch" && st.file ? `, in "${st.file.replace(/\.filter$/, "")}"` : ""}.`
+      : "On. Waiting for the game's log.";
+  $("auto-promo-btn").textContent = on ? "Settings" : "Set it up";
+}
+
 function renderMatch() {
   if (!match) return;
+  renderReloadNote();
+  renderAutoPromo();
   const ms = match.settings;
   const modes = $("match-mode");
   modes.replaceChildren();
@@ -1102,7 +1139,10 @@ function renderMatch() {
   };
   const picked = (view && view.settings.site || []).map((c) => [c.code ? `code:${c.code}` : `filter:${c.id}`, c.name]);
   const looks = (matchLooks || []).map((l) => [l.id, l.name]);
-  if (!picked.some(([v]) => v === ms.look) && !looks.some(([v]) => v === ms.look) && ms.look !== "neversink") looks.unshift([ms.look, ms.look]);
+  if (!picked.some(([v]) => v === ms.look) && !looks.some(([v]) => v === ms.look) && ms.look !== "neversink") {
+    if (/^(filter|code):/.test(ms.look)) picked.unshift([ms.look, match.auto_file || "Your filter from a link"]);
+    else looks.unshift([ms.look, ms.look]);
+  }
   group("Your filters in this app", picked);
   group("poe2filters.com looks", looks);
   group("By NeverSink", [["neversink", "NeverSink's filter"]]);
@@ -1115,11 +1155,21 @@ function renderMatch() {
       .map((k) => [k.replace(/^\(STYLE\) /, ""), (STYLE_INFO[k] || { name: titleCase(k.replace(/^\(STYLE\) /, "")) }).name]);
     options($("match-style"), styles, ms.style || "");
   }
-  $("match-class-box").hidden = own;
+  // NeverSink's own filter has no class rules to add.
+  $("match-class-box").hidden = ns;
   const seen = match.status && match.status.seen;
-  const auto = seen && seen.class ? `From the game (${seen.class} now)` : "From the game";
+  const auto = seen && seen.class ? `Auto: from the game (${seen.class} now)` : "Auto: from the game";
   const classes = (matchLooks && matchLooks.classes) || MATCH_CLASSES;
-  options($("match-class"), [["", auto], ["all", "Every class"], ...classes.map((c) => [c, c])], ms.class);
+  // A player's own filter can also keep the class rules it was made with.
+  options($("match-class"), own
+    ? [["", "As the filter was made"], ["auto", auto], ["all", "Any class"], ...classes.map((c) => [c, c])]
+    : [["", auto], ["all", "Any class"], ...classes.map((c) => [c, c])], !own && ms.class === "auto" ? "" : ms.class);
+  $("match-class-hint").textContent = ns ? ""
+    : (ms.class === "" && !own) || ms.class === "auto"
+      ? (seen && seen.class ? `Your filter is built for a ${seen.class}: its weapons and armor stand out, and plain weapons it can't use are hidden while leveling.`
+        : "The game names your class in its log when your character levels up. Until the first level-up, the filter is for any class.")
+      : ms.class === "all" ? "No class rules: the same filter for every class."
+        : ms.class ? `Always built for a ${ms.class}, whoever you play.` : "The filter keeps the class rules it was made with.";
   const levels = MATCH_LEVELS.map((n, i) => [i, `${i} ${n}`]);
   options($("match-campaign"), levels, ms.campaign_level);
   options($("match-maps"), levels, ms.maps_level);
@@ -1129,10 +1179,11 @@ function renderMatch() {
   for (const n of new Set([ms.character, ...names].filter(Boolean))) chars.push([n, n]);
   options($("match-character"), chars, ms.character);
 
-  const file = match.auto_file.replace(/\.filter$/, "");
-  const keeps = own ? " It keeps the filter's own rules and only changes its strictness." : "";
+  const lookName = look.selectedOptions[0] ? look.selectedOptions[0].textContent : "";
+  const file = match.auto_file ? `"${match.auto_file}"` : !ns && !own && lookName ? `"${lookName} Auto"` : "the filter whose name ends in Auto";
+  const keeps = own ? (ms.class ? " It keeps the filter's own rules and changes its strictness and class rules." : " It keeps the filter's own rules and only changes its strictness.") : "";
   $("match-howto").textContent = ms.mode === "switch"
-    ? `Pick "${file}" once in Options > Game > Item Filter. The app keeps that file matched to your character.${keeps} ${match.reload_hint}`
+    ? `Pick ${file} once in Options > Game > Item Filter. The app keeps that file matched to your character.${keeps} ${match.reload_hint}`
     : ms.mode === "suggest"
       ? `When another strictness fits, you get a notification with the filter's name. It's already in your filter folder: pick it in Options > Game > Item Filter.${keeps}`
       : "";
@@ -1183,6 +1234,7 @@ function pollMatch() {
       match = await invoke("match_view");
       // Don't rebuild the boxes under the player's pointer while they pick something.
       if (!document.activeElement || !document.activeElement.closest("#match-panel select, #match-panel input")) renderMatch();
+      else renderReloadNote();
     } catch { /* shown on the next try */ }
   }, 3000);
 }
@@ -1210,4 +1262,15 @@ async function setupMatch() {
     if (p) saveMatch({ log_file: p });
   });
   $("match-find-log").addEventListener("click", () => saveMatch({ log_file: null }));
+  $("auto-promo-btn").addEventListener("click", () => {
+    document.querySelector('[data-go="settings"]').click();
+    setTimeout(() => $("match-panel").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  });
+  $("reload-note-done").addEventListener("click", () => {
+    if (match && match.status) localStorage.setItem("p2f.reloadDone", String(match.status.reload_at));
+    renderReloadNote();
+  });
+  $("match-test-notice").addEventListener("click", () => {
+    invoke("match_test_notice").then(() => matchMsg("Sent. Look for it where your notifications show.", "ok")).catch((e) => matchMsg(String(e), "bad"));
+  });
 }
