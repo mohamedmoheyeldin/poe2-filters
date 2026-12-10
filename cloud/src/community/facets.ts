@@ -57,8 +57,6 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
   const minDl = num("minDownloads"), maxDl = num("maxDownloads");
   if (minDl !== null) { where.push("f.downloads >= ?"); args.push(minDl); }
   if (maxDl !== null) { where.push("f.downloads <= ?"); args.push(maxDl); }
-  const minRating = Number(p.get("minRating"));
-  if (minRating > 0 && minRating <= 5) { where.push("f.rating_count > 0 AND f.rating_sum * 1.0 / f.rating_count >= ?"); args.push(minRating); }
   const days = num("updatedWithin");
   if (days) { where.push("f.updated_at >= ?"); args.push(now - days * 86400); }
 }

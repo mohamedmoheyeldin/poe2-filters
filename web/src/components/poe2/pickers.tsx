@@ -1,6 +1,6 @@
 /** StrictnessSelector, ClassAscendancyPicker, GameStagePicker, UpdatePrompt. */
 import { ArrowUpRight } from "@untitledui/icons";
-import { CLASSES, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { CLASSES, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_HINTS, STRICTNESS_NAMES, STRICTNESS_NUMERALS, type Strictness } from "@shared/lists";
 import { CLASS_GLYPH } from "@shared/class-emblems";
 import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
@@ -11,22 +11,14 @@ const tile = (on: boolean) =>
     on ? "border-brand bg-tertiary ring-1 ring-brand" : "border-secondary bg-secondary hover:border-primary",
   );
 
-const STRICT_NOTES: Record<Strictness, string> = {
-  soft: "Shows almost everything",
-  regular: "Hides the clutter",
-  "semi-strict": "Early maps",
-  strict: "Mid endgame",
-  "very-strict": "Late endgame",
-  "uber-strict": "Only valuable drops",
-  "uber-plus-strict": "Just the very best",
-};
+const STRICT_NOTES = STRICTNESS_HINTS;
 
 export function StrictnessSelector({ value, onChange }: { value: Strictness; onChange: (s: Strictness) => void }) {
   return (
     <div role="radiogroup" aria-label="Strictness" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
       {STRICTNESS.map((s, i) => (
-        <button key={s} type="button" role="radio" aria-checked={s === value} aria-label={`${STRICTNESS_NAMES[s]}: ${STRICT_NOTES[s]}`} className={tile(s === value)} onClick={() => onChange(s)}>
-          <span className="text-xs text-tertiary">Level {i}</span>
+        <button key={s} type="button" role="radio" aria-checked={s === value} aria-label={`${STRICTNESS_NUMERALS[i]} ${STRICTNESS_NAMES[s]}: ${STRICT_NOTES[s]}`} className={tile(s === value)} onClick={() => onChange(s)}>
+          <span className="text-xs text-tertiary">{STRICTNESS_NUMERALS[i]}</span>
           <span className="text-sm font-semibold text-primary">{STRICTNESS_NAMES[s]}</span>
           <span className="text-xs text-tertiary">{STRICT_NOTES[s]}</span>
         </button>

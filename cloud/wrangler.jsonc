@@ -20,7 +20,7 @@
     // free, and not counted against the Workers Free plan's 100,000 requests a day. That's the plain
     // files (scripts, styles, fonts, pictures) and the pre-built pages (src/prerender.ts; public/_redirects
     // maps each address to its file). Their headers come from public/_headers. The Worker runs for
-    // everything else: the API, downloads, filter and creator pages, publishing, unknown addresses.
+    // everything else: the API, downloads, filter pages, old addresses that redirect, unknown addresses.
     // "node scripts/prerender.mjs --check" (CI) fails if a pre-built page is missing from this list.
     "run_worker_first": [
       "/*",
@@ -46,7 +46,6 @@
       "!/desktop",
       "!/desktop/whats-new",
       "!/console",
-      "!/charts",
       "!/about",
       "!/contact",
       "!/privacy",

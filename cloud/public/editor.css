@@ -273,12 +273,6 @@
 .ed .sel-meta { display: flex; flex-direction: column; font-size: 14px; color: var(--p2-neutral-400); }
 .ed .sel-acts { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 760px) { .ed .sel-row { grid-template-columns: 1fr; } }
-.ed .gallery input[type=search] { flex: 1; min-width: 220px; }
-.ed .share { border: 1px solid var(--p2-neutral-700); background: var(--p2-neutral-950); margin: 10px 0; }
-.ed .share-info { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 10px 14px; }
-.ed .share-info h3 { margin: 0; color: var(--p2-neutral-200); }
-.ed .share-info p { margin: 6px 0 0; }
-.ed .share-actions { display: flex; gap: 6px; align-items: flex-start; }
 
 #toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(20px); z-index: 60; padding: 10px 16px; background: var(--p2-neutral-800); border: 1px solid var(--p2-brand-300); color: var(--p2-neutral-200); opacity: 0; transition: .2s; pointer-events: none; max-width: 90vw; font-family: var(--p2-font-label); }
 #toast.show { opacity: 1; transform: translateX(-50%); }
@@ -418,7 +412,7 @@ body.dock-left .ed .code, body.dock-right .ed .code, body.dock-left .code, body.
 .ed .field { color: var(--text-3); font-size: 13px; font-weight: 500; gap: 6px; margin: 8px 0; }
 
 /* Boxes: the site's rounded, bordered panels. */
-.ed .panel, .ed .explainer, .ed .style-pick, .ed .cls, .ed .rank, .ed .rule-card, .ed .mod-card, .ed .share, .ed .sb, .ed .ct-table, .ed .banner {
+.ed .panel, .ed .explainer, .ed .style-pick, .ed .cls, .ed .rank, .ed .rule-card, .ed .mod-card, .ed .sb, .ed .ct-table, .ed .banner {
   border-radius: 12px; border-color: var(--line); }
 .ed .panel { background: var(--surface); border: 1px solid var(--line); padding: 20px; }
 .ed .style-pick.on, .ed .cls.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; background: #241c12; }
@@ -829,6 +823,7 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 /* ===== Editor polish (2026-12): page header band, active-filter card, Import / Export menus,
    help boxes, sub tabs and the bottom bar, all from /tokens.css. Keep this block last. ===== */
 .ed .strict-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-3); }
+.ed .strict-hint { margin: 0; font-size: 0.8125rem; color: var(--text-3); }
 
 /* Page header: the same band as the React pages' PageHeader. */
 .ed .ed-hero { background: var(--p2-hero-glow); border-bottom: var(--p2-border) solid var(--p2-line); padding-bottom: var(--p2-space-4); }
@@ -1044,8 +1039,6 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .ed .ed-dock .code .of-head .of-num { font-size: var(--p2-fs-code); }
 
 /* Bottom bar: Publish stands next to Share link, gold-edged so it reads as the next step after saving. */
-.ed .ed-bar .grp.main .publish { border-color: var(--p2-brand-line-strong); color: var(--p2-brand-text); }
-.ed .ed-bar .grp.main .publish:hover { border-color: var(--p2-brand); }
 .ed .ed-bar .lbl-short { display: none; }
 @media (max-width: 1200px) and (min-width: 901px) {
   .ed .ed-bar .lbl-long { display: none; }

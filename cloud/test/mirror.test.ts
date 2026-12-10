@@ -10,7 +10,6 @@ import { buildListed, release, request, world } from "./helpers";
 
 describe("public data as files", () => {
   it("names a file only for answers that are the same for everyone", () => {
-    expect(mirrorKey("/api/charts")).toBe("v1/charts.json");
     expect(mirrorKey("/api/icons")).toBe("v1/icons.json");
     expect(mirrorKey("/api/catalog")).toBe("v1/catalog.json");
     expect(mirrorKey("/api/prices")).toBe("v1/prices.json");
@@ -21,12 +20,12 @@ describe("public data as files", () => {
     expect(mirrorKey("/api/editor/base?level=3&style=darkmode")).toBe("v1/base/3-DARKMODE.filter");
     // Searches, other pages, skins, one filter, anything personal: the API.
     for (const p of ["/api/filters?kind=filter&q=dark", "/api/filters?kind=filter&page=1", "/api/filters?kind=skin", "/api/filters?kind=filter&sort=new",
-      "/api/filters/flt_x", "/api/filters/flt_x/text", "/api/me", "/api/publishers/me", "/api/editor/base?level=../x&style=NORMAL", "/api/charts?x=1"]) {
+      "/api/filters/flt_x", "/api/filters/flt_x/text", "/api/me", "/api/editor/base?level=../x&style=NORMAL", "/api/charts", "/api/icons?x=1"]) {
       expect(mirrorKey(p), p).toBeNull();
     }
     for (const p of MIRRORED_PATHS) expect(mirrorKey(p), p).not.toBeNull();
-    expect(mirrorUrl("https://data.example.com/", "/api/charts")).toBe("https://data.example.com/v1/charts.json");
-    expect(mirrorUrl("", "/api/charts")).toBeNull();
+    expect(mirrorUrl("https://data.example.com/", "/api/icons")).toBe("https://data.example.com/v1/icons.json");
+    expect(mirrorUrl("", "/api/icons")).toBeNull();
     expect(mirrorUrl("https://data.example.com", "/api/me")).toBeNull();
   });
 
@@ -41,7 +40,7 @@ describe("public data as files", () => {
     expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
 
     await mirrorPublicData(w.env, w.deps, handleFetch, "api");
-    for (const path of ["/api/charts", "/api/catalog", "/api/filters?kind=filter"]) {
+    for (const path of ["/api/catalog", "/api/filters?kind=filter"]) {
       const file = await bucket.get(mirrorKey(path)!);
       expect(file, path).not.toBeNull();
       expect(JSON.parse(await file!.text()), path).toEqual(await (await request(w, path)).json());

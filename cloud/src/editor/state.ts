@@ -29,15 +29,13 @@ export interface Doc {
   id: string;
   name: string;
   recipe: Recipe;
-  /** Set when this filter follows a shared one: share id + version we last pulled. */
+  /** Left on filters that followed a shared one before following was retired; not used any more. */
   follows?: { id: string; version: string; name: string };
-  /** Community filter this was forked from (credited when published). */
+  /** The site filter this was opened from ("Customize in the editor"). */
   forkOf?: string;
-  /** Community filter id once published (new versions publish onto it). */
+  /** Left on filters saved before publishing was retired (2026-12-10); not used any more. */
   publishedId?: string;
-  /** An update to another player's filter (its creator lets the community update it): Publish sends it there. */
   updateOf?: { id: string; name: string; version: string };
-  /** Gallery share id once published. */
   share?: string;
   /** Saved to the account (server copy) and whether it's kept on the PoE account. */
   account?: { synced: boolean };
@@ -87,16 +85,6 @@ export function blankRecipe(level = 2, style = "NORMAL"): Recipe {
 
 // ---------- server ----------
 
-/** The publisher key and profile saved by the website (/publisher), shared through localStorage. */
-export function savedPublisher(): { key: string; publisher: { id: string; displayName: string; tag: string }; backedUp?: boolean } | null {
-  try {
-    const v = JSON.parse(localStorage.getItem("poe2f.publisher") || "null");
-    return v && /^p2fk_[A-Za-z0-9_-]{43}$/.test(v.key) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
 /** GET with patience: when the server says "too many requests" (or is briefly down), wait and try again (up to 4 times). */
 export async function fetchRetry(url: string, init: RequestInit = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
@@ -109,8 +97,6 @@ export async function fetchRetry(url: string, init: RequestInit = {}): Promise<R
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  const key = savedPublisher()?.key;
-  if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET" && S.me?.csrf) headers["x-csrf-token"] = S.me.csrf;
   const send = !opts.method || opts.method === "GET" ? fetchRetry : fetch;
@@ -233,17 +219,17 @@ export function change(fn: (r: Recipe) => void): void {
   S.history.push(JSON.stringify(S.doc.recipe));
   if (S.history.length > 200) S.history.shift();
   S.future = [];
-  const before = autoName(S.doc.recipe);
+  const before = [autoName(S.doc.recipe), autoName(S.doc.recipe, true)];
   fn(S.doc.recipe);
   tidy(S.doc.recipe);
   followName(before);
   commit();
 }
 
-/** The name a filter gets from its look, strictness and class: "Emberforge Auto", "Emberforge Strict (Monk)". */
-export function autoName(r: Recipe): string {
+/** The name a filter gets from its look, strictness and class: "Emberforge Auto", "Emberforge Torch (Monk)". */
+export function autoName(r: Recipe, old = false): string {
   const cls = typeof r.prefs?.cls === "string" ? r.prefs.cls : undefined;
-  return mainName({ look: r.look?.id ?? DEFAULT_TEMPLATE, level: r.base.level, cls, auto: r.prefs?.auto === true });
+  return mainName({ look: r.look?.id ?? DEFAULT_TEMPLATE, level: r.base.level, cls, auto: r.prefs?.auto === true }, old);
 }
 
 /**
@@ -251,9 +237,10 @@ export function autoName(r: Recipe): string {
  * it (or the starting "My filter"), a new look, strictness or class renames it. A name the player
  * typed is never touched.
  */
-function followName(before: string): void {
+function followName(before: string[]): void {
   const after = autoName(S.doc.recipe);
-  if (after !== before && (S.doc.name === before || S.doc.name === "My filter")) S.doc.name = after;
+  // before[1]: the name from before the strictness levels were renamed ("Emberforge Strict") follows too.
+  if ((after !== before[0] && (S.doc.name === before[0] || S.doc.name === "My filter")) || (S.doc.name === before[1] && after !== before[1])) S.doc.name = after;
 }
 
 /** Drop empty containers so recipes (and their hashes) stay minimal. */
@@ -283,7 +270,7 @@ export function undo(): void {
   const prev = S.history.pop();
   if (!prev) return;
   S.future.push(JSON.stringify(S.doc.recipe));
-  const before = autoName(S.doc.recipe);
+  const before = [autoName(S.doc.recipe), autoName(S.doc.recipe, true)];
   S.doc.recipe = JSON.parse(prev);
   followName(before);
   commit();
@@ -292,7 +279,7 @@ export function redo(): void {
   const next = S.future.pop();
   if (!next) return;
   S.history.push(JSON.stringify(S.doc.recipe));
-  const before = autoName(S.doc.recipe);
+  const before = [autoName(S.doc.recipe), autoName(S.doc.recipe, true)];
   S.doc.recipe = JSON.parse(next);
   followName(before);
   commit();

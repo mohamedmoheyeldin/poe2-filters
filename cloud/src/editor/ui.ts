@@ -33,8 +33,10 @@ export function resetExplainers(): void {
   localStorage.removeItem(LS);
 }
 
-export function seg<T extends string>(options: [T, string][], value: T, on: (v: T) => void): HTMLElement {
-  return h("div", { class: "seg" }, ...options.map(([v, label]) => h("button", { class: v === value ? "on" : "", text: label, onclick: () => on(v) })));
+/** Segmented buttons. `hints` (optional) are tooltips for the last options, lined up from the end. */
+export function seg<T extends string>(options: [T, string][], value: T, on: (v: T) => void, hints: string[] = []): HTMLElement {
+  const skip = options.length - hints.length;
+  return h("div", { class: "seg" }, ...options.map(([v, label], i) => h("button", { class: v === value ? "on" : "", text: label, title: i >= skip ? hints[i - skip] : undefined, onclick: () => on(v) })));
 }
 
 /** Square checkbox with a small-caps label, like the reference site. */

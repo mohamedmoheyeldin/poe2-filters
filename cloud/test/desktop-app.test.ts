@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Recipe } from "../src/filter/recipe";
-import type { PublishFields } from "../src/shared/manifest";
-import { release, request, signInWeb, world } from "./helpers";
+import { syncListed } from "../src/community/listed";
+import { buildListed, release, request, world } from "./helpers";
 
 /** What the desktop app reads from the site: share-link filters and the versions of listed filters. */
 const recipe: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, tiers: { currency: { "Chaos Orb": "s" } } };
@@ -49,7 +49,7 @@ describe("desktop app: Match my character", () => {
     const look = looks.looks[0];
     const res = await request(w, `/api/main-filter?look=${look.id}&level=3&cls=Monk`);
     expect(res.status).toBe(200);
-    expect(decodeURIComponent(res.headers.get("x-filter-name")!)).toBe(`${look.name} Strict (Monk)`);
+    expect(decodeURIComponent(res.headers.get("x-filter-name")!)).toBe(`${look.name} Torch (Monk)`);
     expect(res.headers.get("x-filter-rev")).toMatch(/^own-\d+\.\d+\.\d+:/);
     expect((await res.text()).length).toBeGreaterThan(100);
     // Without a class: the look for every class.
@@ -58,7 +58,7 @@ describe("desktop app: Match my character", () => {
     expect(big.status).toBe(200);
     expect(big.headers.get("x-filter-rev")).not.toBe(all.headers.get("x-filter-rev"));
     expect((await request(w, `/api/main-filter?look=${look.id}&level=3&size=huge`)).status).toBe(400);
-    expect(decodeURIComponent(all.headers.get("x-filter-name")!)).toBe(`${look.name} Strict`);
+    expect(decodeURIComponent(all.headers.get("x-filter-name")!)).toBe(`${look.name} Torch`);
     // The site's words for "no fixed class" answer the same file, not an error.
     const allText = await all.text();
     for (const word of ["all", "auto"]) {
@@ -90,18 +90,13 @@ describe("desktop app: Match my character", () => {
     expect(a).not.toContain("Leveling: hide weapons");
     expect(monk.headers.get("x-filter-rev")).not.toBe(witch.headers.get("x-filter-rev"));
     expect((await request(w, `/api/main-filter?f=${code}&level=1&cls=Nobody`)).status).toBe(400);
-    // A published filter, by id.
-    const who = await signInWeb(w, "uuid-m", "Mia#1");
-    const fields: PublishFields = {
-      name: "Frost Leveling", description: "Frostbound look with louder chaos orbs, for leveling and maps.",
-      purpose: ["leveling"], classes: ["Monk"], ascendancies: [], buildTags: ["frost"], strictness: "regular", gameVersion: "0.5",
-    };
-    const pub = await request(w, "/api/publish", { method: "POST", cookie: who.sid, csrf: who.csrf, body: JSON.stringify({ fields, recipe: mine }) });
-    expect(pub.status, await pub.clone().text()).toBe(200);
-    const id = ((await pub.json()) as any).manifest.id;
+    // One of the site's own filters, by id.
+    await syncListed(w.env, w.deps);
+    const [id] = await buildListed(w, 1);
+    const name = ((await (await request(w, `/api/filters/${id}`)).json()) as any).name;
     const listed = await request(w, `/api/main-filter?filter=${id}&level=4`);
     expect(listed.status, await listed.clone().text()).toBe(200);
-    expect(decodeURIComponent(listed.headers.get("x-filter-name")!)).toBe("Frost Leveling");
+    expect(decodeURIComponent(listed.headers.get("x-filter-name")!)).toBe(name);
     expect(await listed.text()).toContain("Chaos Orb");
     expect((await request(w, "/api/main-filter?filter=flt_nope&level=4")).status).toBe(404);
     // An older app that still asks for a look that is no longer offered gets the signature look.
@@ -123,14 +118,9 @@ describe("desktop app: Match my character", () => {
 describe("desktop app: listed filter versions", () => {
   it("answers versions by id or slug, and leaves unknown ones out", async () => {
     const w = await ready();
-    const a = await signInWeb(w, "uuid-a", "Alice#1");
-    const fields: PublishFields = {
-      name: "Ranger Leveling Soft", description: "Shows every bow and quiver while leveling, louder exalts.",
-      purpose: ["leveling"], classes: ["Ranger"], ascendancies: ["Deadeye"], buildTags: ["bow"], strictness: "strict", gameVersion: "0.5",
-    };
-    const pub = await request(w, "/api/publish", { method: "POST", cookie: a.sid, csrf: a.csrf, body: JSON.stringify({ fields, recipe }) });
-    expect(pub.status).toBe(200);
-    const m = ((await pub.json()) as any).manifest;
+    await syncListed(w.env, w.deps);
+    const [id] = await buildListed(w, 1);
+    const m = (await (await request(w, `/api/filters/${id}`)).json()) as any;
     const res = await request(w, `/api/filters/versions?ids=${m.id},${m.slug},nope`);
     expect(res.status).toBe(200);
     const items = ((await res.json()) as any).items;

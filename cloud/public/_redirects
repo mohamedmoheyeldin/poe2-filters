@@ -8,7 +8,6 @@
 /desktop /app/pages/desktop 200
 /desktop/whats-new /app/pages/desktop-whats-new 200
 /console /app/pages/console 200
-/charts /app/pages/charts 200
 /about /app/pages/about 200
 /contact /app/pages/contact 200
 /privacy /app/pages/privacy 200

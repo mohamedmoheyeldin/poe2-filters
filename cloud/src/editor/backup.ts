@@ -1,8 +1,8 @@
 /**
  * Export and import: the .filter file, one filter's settings and changes (.json), and a backup of
  * everything the editor keeps in this browser (all filters, followed filters, saved versions and
- * editor preferences) to move to another browser or computer. The publisher key is never in a
- * backup: it has its own "Back up my key" on /publisher.
+ * editor preferences) to move to another browser or computer. An old publisher key (publishing was
+ * retired on 2026-12-10) is never put in a backup.
  */
 import { download, h, modal, toast } from "./dom";
 import { library, S, snapshot, type Doc } from "./state";

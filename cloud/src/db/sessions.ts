@@ -10,7 +10,7 @@ export const DEVICE_SESSION_S = 365 * 24 * 3600;
 
 export interface Auth {
   accountUuid: string;
-  /** publisher: an `X-Publisher-Key` header (community/publishers.ts). */
+  /** publisher: an `X-Publisher-Key` header (retired with publishing on 2026-12-10; nothing makes one now). */
   kind: "web" | "desktop" | "publisher";
   rawToken: string;
 }

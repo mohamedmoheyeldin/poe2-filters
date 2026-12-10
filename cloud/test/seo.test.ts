@@ -64,7 +64,7 @@ describe("search and sharing", () => {
   it("missing pages are real 404s with their own title and no index", async () => {
     const w = await world();
     const html = { headers: { accept: "text/html" } };
-    for (const path of ["/no-such-page", "/f/does-not-exist", "/p/pub_aaaaaaaaaa"]) {
+    for (const path of ["/no-such-page", "/f/does-not-exist"]) {
       const res = await request(w, path, html);
       expect(res.status, path).toBe(404);
       const body = await res.text();
@@ -75,7 +75,8 @@ describe("search and sharing", () => {
       }
     }
     const { pageMeta } = await import("../src/seo");
-    expect((await pageMeta(w.env, "/publish"))!.title).toBe("Publish a filter - PoE2 Filters");
+    expect((await pageMeta(w.env, "/admin"))!.title).toBe("Admin - PoE2 Filters");
+    expect(await pageMeta(w.env, "/publish")).toBeNull();
   });
 });
 

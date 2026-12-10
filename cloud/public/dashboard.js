@@ -108,6 +108,9 @@ function changeTag(sec) {
 }
 
 const levelLabel = (strictness) => strictness.replace(/^\d+-/, "");
+// The site's own strictness names, 0 (shows the most) to 6 (shows the least).
+const LEVEL_NAMES = ["I Bonfire", "II Brazier", "III Lantern", "IV Torch", "V Candle", "VI Ember", "VII Spark"];
+const levelName = (strictness) => LEVEL_NAMES[Number(/^(\d+)-/.exec(strictness)?.[1] ?? -1)] || NICE(levelLabel(strictness));
 
 function tile(cls, on, onClick, children) {
   const b = el("button", { type: "button", class: `tile ${cls}${on ? " on" : ""}`, "aria-pressed": on ? "true" : "false" });
@@ -158,10 +161,10 @@ function renderPicker() {
   lbox.replaceChildren();
   const sorted = [...levels].sort((a, b) => a[1] - b[1]);
   sorted.forEach(([strictness, level], i) => {
-    const num = el("span", { class: "num" }, el("b", {}, String(level)));
+    const num = el("span", { class: "num" }, el("b", {}, (LEVEL_NAMES[level] || String(level)).split(" ")[0]));
     const label = levelLabel(strictness);
     const desc = LEVEL_INFO[label] || (i === 0 ? "Shows the most loot." : i === sorted.length - 1 ? "Shows the least loot." : "Stricter than the level above.");
-    const txt = el("span", { class: "txt" }, el("span", { class: "name" }, NICE(label)), el("span", { class: "desc" }, desc));
+    const txt = el("span", { class: "txt" }, el("span", { class: "name" }, levelName(strictness).replace(/^[IV]+ /, "")), el("span", { class: "desc" }, desc));
     const tag = changeTag(changes.levels[strictness]);
     lbox.append(tile("level", pickLevels.has(strictness), () => toggle(pickLevels, strictness), [num, txt, ...(tag ? [tag] : [])]));
   });
@@ -194,7 +197,7 @@ function renderSelected() {
       chosen.set(key, input.value);
       customNames.set(key, input.value);
     });
-    const label = f ? `${NICE(levelLabel(f.strictness))} · ${(STYLE_INFO[f.style] || { name: NICE(f.style) }).name}` : key;
+    const label = f ? `${levelName(f.strictness)} · ${(STYLE_INFO[f.style] || { name: NICE(f.style) }).name}` : key;
     let stText = "Not saved yet";
     let stClass = "pending";
     if (st) {

@@ -3,7 +3,7 @@
  * class and the sounds are choices made on it, and the finished filter is built from them here.
  * Shared by the website (web/src/pages/filters.tsx) and the starter list (community/listed.ts).
  */
-import { CLASS_DEFENSES, CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { CLASS_DEFENSES, CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES, STRICTNESS_OLD_NAMES } from "../shared/lists";
 import { applyClassRule, applyDefenseRules, applyEndgameRules } from "./presets";
 import { TEXT_SIZES, textSizeOf } from "./counts";
 import type { Recipe } from "./recipe";
@@ -13,7 +13,7 @@ import { soundPackById, templateById, type LookOptions } from "./template";
 export interface MainChoice {
   /** A look id. */
   look: string;
-  /** Strictness, 0 (Soft) to 6 (Uber Plus Strict). */
+  /** Strictness, 0 (I Bonfire, shows the most) to 6 (VII Spark, shows the least). */
   level: number;
   /** A class name, or "" for every class. */
   cls?: string;
@@ -32,7 +32,7 @@ export interface MainChoice {
   clsAuto?: boolean;
 }
 
-/** What Auto strictness loads with the desktop app's own settings: Regular in the campaign, Strict from maps on. */
+/** What Auto strictness loads with the desktop app's own settings: II Brazier in the campaign, IV Torch from maps on. */
 export const AUTO_LEVELS = { campaign: 1, maps: 3 } as const;
 /** The word a filter's name carries in place of a strictness while it is Auto: "Frostbound Auto". */
 export const AUTO_NAME = "Auto";
@@ -63,9 +63,10 @@ export function mainRecipe(c: MainChoice): Recipe {
   return r;
 }
 
-/** "Emberforge Auto", "Emberforge Strict", "Emberforge Strict (Monk)". */
-export function mainName(c: MainChoice): string {
+/** "Emberforge Auto", "Emberforge Torch", "Emberforge Torch (Monk)". */
+export function mainName(c: MainChoice, old = false): string {
   const base = templateById(c.look)?.name ?? "Filter";
-  const level = c.auto ? AUTO_NAME : STRICTNESS_NAMES[STRICTNESS[c.level] ?? "strict"];
+  // `old`: the name these choices gave before the strictness levels were renamed ("Emberforge Strict").
+  const level = c.auto ? AUTO_NAME : (old ? STRICTNESS_OLD_NAMES : STRICTNESS_NAMES)[STRICTNESS[c.level] ?? "strict"];
   return `${base} ${level}${c.cls && CLASS_WEAPONS[c.cls] ? ` (${c.cls})` : ""}`;
 }

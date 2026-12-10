@@ -1,7 +1,7 @@
 import { importDueSources } from "../admin/sources";
 /**
  * Cron work (spec §6.1, §6.3):
- *   every 30 min -> charts, prices, item pictures, the site's own listed filters
+ *   every 30 min -> popularity, prices, item pictures, the site's own listed filters
  *   hourly       -> free-plan usage alerts (ops/usage.ts)
  *   daily        -> expiry states, purges, R2 pruning, one retry for failed selections
  * No GGG call is made here; GGG is only called from queued sync jobs.
@@ -11,7 +11,7 @@ import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
 import { customEntries } from "./custom";
-import { rebuildCharts } from "../community/charts";
+import { rebuildPopularity } from "../community/popularity";
 import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
 import { getMeta, setMeta } from "../db/meta";
@@ -30,8 +30,8 @@ export async function runScheduled(cron: string, env: Env, deps: Deps): Promise<
 }
 
 export async function releaseCheck(env: Env, deps: Deps, force = false): Promise<number> {
-  // Community charts: cheap D1 queries, refreshed every run (about every 30 minutes).
-  await rebuildCharts(env, deps).catch((e) => log("charts_failed", { error: String(e) }));
+  // This week's downloads, for sorting the filter list: cheap D1 queries, every run (about every 30 minutes).
+  await rebuildPopularity(env, deps).catch((e) => log("popularity_failed", { error: String(e) }));
   // Other filter sources added in the admin panel (each on its own interval).
   await importDueSources(env, deps).catch((e) => log("sources_failed", { error: String(e) }));
   // Trade prices every PRICE_UPDATE_HOURS (one small read otherwise); the site's filters are rebuilt

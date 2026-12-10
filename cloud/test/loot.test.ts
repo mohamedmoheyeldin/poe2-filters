@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "../src/filter/parse";
 import { classOf, rollLoot } from "../src/filter/loot";
+import { applyRecipe } from "../src/filter/recipe";
+import { evaluate } from "../src/filter/match";
 
 const FILTER = `Show # $type->currency $tier->s
     Class == "Stackable Currency"
@@ -43,5 +45,22 @@ describe("rollLoot", () => {
     expect(classOf("Vaal Gloves")).toBe("Gloves");
     expect(classOf("Siege Crossbow")).toBe("Crossbows");
     expect(classOf("Ultimate Mana Flask")).toBe("Mana Flasks");
+  });
+});
+
+describe("rollLoot with the site's own rules", () => {
+  // The own rules sort gear by class and rarity and name no gear bases: piles must still hold gear,
+  // or the preview's "Hidden items" has nothing to show.
+  const nodes = parse(applyRecipe("# poe2filters.com", { v: 1, base: { level: 3, style: "NORMAL" } }).text);
+  it("drops gear, and a Strict filter hides some of an endgame pile", () => {
+    let gear = 0, hidden = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      for (const it of rollLoot(nodes, { seed, areaLevel: 82, scenario: "random" })) {
+        if (classOf(it.baseType) && it.rarity !== "Unique") gear++;
+        if (evaluate(nodes, it).style.hide) hidden++;
+      }
+    }
+    expect(gear).toBeGreaterThan(20);
+    expect(hidden).toBeGreaterThan(10);
   });
 });

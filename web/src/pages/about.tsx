@@ -20,7 +20,7 @@ const linkLine = (list: Credit[]) => list.map((c, i) => (
 
 const FAQ: [string, string][] = [
   ["Is it really free?", "Yes. Every filter and every feature, for every player. There are no ads, no paid tiers and no locked features, and I don't collect money from players."],
-  ["Where do the filters come from?", "Two places. The site's own filters, made here from the ground up: their own item tiers and rules, and poe2filters.com's original looks (colors, label sizes, beams, map icons, sounds and file layout). And filters players make in the editor and share, which credit the filter they were forked from."],
+  ["Where do the filters come from?", "I make every one of them here, from the ground up: their own item tiers and rules, and poe2filters.com's original looks (colors, label sizes, beams, map icons, sounds and file layout). I'll do my best to keep all of them up to date, and I keep adding new ones. You can still make any of them your own in the editor."],
   ["Will my custom filter stay up to date?", "Yes. Your changes are saved as a layer on top of the base filter. When the item tiers under it are updated, your changes are applied to them again automatically. If one of them no longer fits, you'll see exactly which one."],
   ["Can I sync filters to my Path of Exile account?", "Not yet. It's coming once the core features are finished and Grinding Gear Games approves the app for their official API. Until then, download filters here or keep them updated with the desktop app."],
   ["Can I help?", "Yes, please. The code is open on GitHub. Ideas, bug reports and contributions are all welcome, and they help a one-person project more than you might think."],
@@ -32,7 +32,7 @@ export default function About() {
       <PageHeader
         kicker="One player, one project"
         title="About PoE2 Filters"
-        lead="PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize, share and keep your filters up to date, on this website and in the desktop app."
+        lead="PoE2 Filters is a free home for Path of Exile 2 loot filters. Browse, preview, customize and keep your filters up to date, on this website and in the desktop app."
       >
         <span className="p2-version text-xs" title="The website and the desktop app are both in beta">{SITE_VERSION}</span>
       </PageHeader>
@@ -65,6 +65,12 @@ export default function About() {
         </Panel>
       </Section>
       <Section title="My promise to players" lead="Kept current after every change to the game, and better with your help.">
+        <Panel title="Every filter kept up to date, and new ones added" tone="brand">
+          <p className="text-md text-secondary">
+            poe2filters.com will do its best to keep every filter, and everything else here, up to date. I'll keep adding
+            new filters too, so the one collection you find here is all you need.
+          </p>
+        </Panel>
         <Panel title="Fixed and updated soon after every game change">
           <p className="text-md text-secondary">
             Whenever Path of Exile 2 changes, from a patch or a hotfix to a new league or new items, I do my best to fix,
@@ -72,9 +78,9 @@ export default function About() {
             If something looks wrong after a patch, let me know and it goes straight to the top of my list.
           </p>
         </Panel>
-        <Panel title="Community help is always welcome" tone="brand">
+        <Panel title="Community help is always welcome">
           <p className="text-md text-secondary">
-            I'm always happy when players pitch in. Report a bug, suggest an idea, share a filter you made, or send code on
+            I'm always happy when players pitch in. Report a bug, suggest an idea, or send code on
             GitHub. Every bit of help makes PoE2 Filters better for everyone who plays.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">

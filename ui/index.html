@@ -76,7 +76,7 @@
             <label>Character<select id="match-character"></select></label>
             <label>When another strictness fits<select id="match-how"></select></label>
           </div>
-          <p class="hint" id="match-auto-note" hidden>Class and Strictness each follow the game on LootSync (Auto), or stay where you put them. Auto strictness is Regular in the campaign and Strict in maps; Manual lets you change that.</p>
+          <p class="hint" id="match-auto-note" hidden>Class and Strictness each follow the game on LootSync (Auto), or stay where you put them. Auto strictness is II Brazier in the campaign and IV Torch in maps; Manual lets you change that.</p>
           <p class="hint" id="match-class-hint"></p>
           <p class="hint" id="match-howto"></p>
           <p class="match-now" id="match-live" role="status"></p>
@@ -98,7 +98,7 @@
             <li>It reads the log file Path of Exile 2 writes while you play (Client.txt in the game's logs folder):
               the area level of each area you enter, and your character's class and level when you level up.</li>
             <li><b>LootSync (Auto):</b> you choose the filter. Class and Strictness are two separate choices, and each one
-              can be on LootSync (Auto) or fixed. Auto strictness is Regular in the campaign and Strict from maps on
+              can be on LootSync (Auto) or fixed. Auto strictness is II Brazier in the campaign and IV Torch from maps on
               (area level 65), for whichever character you play.</li>
             <li><b>Manual:</b> you set both strictnesses, where maps start, which character counts and whether the app
               switches the filter or only tells you. Set both strictness boxes to the same value to keep one strictness.</li>
@@ -122,17 +122,12 @@
       <div class="panel brand">
         <div class="site-bar">
           <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
-          <div class="seg" role="radiogroup" aria-label="Made by" id="site-source">
-            <button type="button" class="seg-btn on" data-source="" role="radio" aria-checked="true">All</button>
-            <button type="button" class="seg-btn" data-source="poe2filters" role="radio" aria-checked="false">poe2filters.com</button>
-            <button type="button" class="seg-btn" data-source="community" role="radio" aria-checked="false">Players</button>
-          </div>
         </div>
         <div class="site-picks" role="group" aria-label="Quick picks" id="site-picks">
           <button type="button" class="pick-btn" data-pick="exclusive" title="Starfall, Herald's Code, Rising Tide and Resonance: looks you'll only find here">Exclusive looks</button>
           <button type="button" class="pick-btn" data-pick="new" title="Shows plenty, for your first campaign">New to the game</button>
           <button type="button" class="pick-btn" data-pick="campaign" title="Leveling filters">Campaign</button>
-          <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at Strict">Maps</button>
+          <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at IV Torch">Maps</button>
           <button type="button" class="pick-btn" data-pick="endgame" title="Late maps and farming">Endgame</button>
           <button type="button" class="pick-btn" data-pick="bossing" title="Only the best drops, loud">Bossing</button>
           <button type="button" class="pick-btn" data-pick="sounds" title="Filters built around poe2filters.com sound packs">With sound packs</button>
@@ -248,14 +243,13 @@
 
     <section data-page="settings" class="sec" id="cloud-panel" hidden>
       <h2>Cloud sync</h2>
-      <p class="lead">Keep your filters on your Path of Exile account too, so they work on any PC, Xbox and
-        PlayStation and stay updated even when this computer is off. Free for every player. Optional: the local
+      <p class="lead">Not available yet. Keeping your filters on your Path of Exile account (for any PC, Xbox and
+        PlayStation) needs Grinding Gear Games' approval first, so there's no Path of Exile sign-in today. The local
         updates above never depend on it.</p>
       <div class="panel brand">
         <!-- Private beta: testers enter their code first. The cloud service checks it. -->
         <div id="beta-unlock" hidden>
-          <p class="hint">Cloud sync opens on the website as soon as Grinding Gear Games approves it. See what's coming,
-            and connect from there.</p>
+          <p class="hint">If Grinding Gear Games approves it, it will be announced on the website first.</p>
           <div class="row center">
             <button class="btn" id="beta-website" type="button">Open poe2filters.com</button>
           </div>
@@ -291,30 +285,6 @@
           </div>
         </div>
         <div id="cloud-status" class="status"></div>
-      </div>
-    </section>
-
-    <section data-page="settings" class="sec" id="publisher-panel">
-      <h2>Publisher key</h2>
-      <p class="lead">For filters you share on poe2filters.com: your key is what lets you update or remove them.
-        Keep it safe in your system keychain too. No account, email or password.</p>
-      <div class="panel brand">
-        <div id="publisher-none">
-          <div class="row center">
-            <input id="publisher-input" class="text" type="password" autocomplete="off" spellcheck="false"
-              placeholder="Paste your key (p2fk_…) or the whole backup file" aria-label="Publisher key">
-            <button class="btn small" id="publisher-import" type="button">Use this key</button>
-          </div>
-          <p class="hint">No key yet? Make a publisher profile on <a href="#" id="publisher-web">poe2filters.com/publisher</a>.</p>
-        </div>
-        <div id="publisher-saved" hidden>
-          <p class="cloud-account">Publishing as <b id="publisher-name"></b></p>
-          <div class="row center">
-            <button class="btn small danger" id="publisher-forget" type="button">Remove the key from this computer</button>
-            <button class="btn small danger" id="publisher-forget-confirm" type="button" hidden>Yes, remove it</button>
-          </div>
-        </div>
-        <div id="publisher-status" class="status"></div>
       </div>
     </section>
 
@@ -360,7 +330,7 @@
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
       <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>Every filter here updates by itself. The poe2filters.com filters are made by poe2filters.com; shared filters are made by the players who share them. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>Every filter here updates by itself. poe2filters.com does its best to keep every filter up to date, and new filters keep being added. Free for every player, made by a PoE2 player who loves the game.</p>
     <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
     <p id="footer" class="foot-small"></p>
   </footer>

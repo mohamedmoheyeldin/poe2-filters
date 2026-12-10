@@ -17,10 +17,7 @@ import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/c
 import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
 import { OWN_BASE_VERSION } from "../filter/own/rules";
 import type { CatalogEntry } from "../shared/catalog";
-import { browse, changes, charts, detail, doPublish, filterText, filterVersions, listedRecipe, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
-import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
-import { block, decide, restore, settings, suggestionText } from "../community/updates";
-import { poeSyncOn } from "../index";
+import { browse, changes, detail, filterText, filterVersions, listedRecipe } from "../community/routes";
 import { TEXT_SIZES, textSizeOf } from "../filter/counts";
 import { classRules, mainName, mainRecipe } from "../filter/mains";
 import { applyClassRule } from "../filter/presets";
@@ -74,7 +71,6 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
   // Community (public reads).
   if (route === "GET /api/filters") return browse(req, url, env, deps);
-  if (route === "GET /api/charts") return charts(req, env, deps);
   if (route === "GET /api/changes") return changes(url, env, deps);
   // The desktop app: current versions of the site filters it installed, and a share link's filter.
   if (route === "GET /api/filters/versions") return filterVersions(url, env);
@@ -85,17 +81,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
   if (one && req.method === "GET") {
     if (one[2]) return filterText(env, one[1], url.searchParams.get("version"), req, deps);
-    return detail(req, env, deps, one[1], await communityAuth(req, env, deps));
+    return detail(env, one[1]);
   }
-  const sugText = /^\/api\/filters\/(flt_[a-z0-9]{6,40})\/suggestions\/(sug_[a-z0-9]{10})\/text$/.exec(url.pathname);
-  if (sugText && req.method === "GET") return suggestionText(env, sugText[1], sugText[2]);
-  const pubPage = /^\/api\/publishers\/(pub_[a-z0-9]{10})$/.exec(url.pathname);
-  if (pubPage && req.method === "GET") return publisherPage(env, pubPage[1]);
-
-  // Community writes: a publisher key (or, while it's on, the parked sign-in). Rating and
-  // reporting need neither; they come from this site's pages (Origin check).
-  const community = await communityWrite(req, url, env, deps);
-  if (community) return community;
+  // Publishing, publisher profiles, ratings, reports, top lists and community updates were
+  // retired on 2026-12-10 (docs/RETIRED-PUBLISHING.md). Old clients get a clear answer.
+  if (RETIRED_API.test(url.pathname)) return apiError(410, "retired", RETIRED_MESSAGE);
 
   if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, url, env, deps);
 
@@ -558,42 +548,6 @@ async function deleteCustom(env: Env, auth: Auth, id: string): Promise<Response>
   return listCustom(env, auth);
 }
 
-/** Who's acting on the community: the publisher key first, else the parked sign-in when it's on. */
-async function communityAuth(req: Request, env: Env, deps: Deps): Promise<Auth | null> {
-  return (await publisherAuth(req, env, deps)) ?? (poeSyncOn(env) ? await authenticate(req, env, deps) : null);
-}
-
-/** Publisher and community routes; null when the path is something else. */
-async function communityWrite(req: Request, url: URL, env: Env, deps: Deps): Promise<Response | null> {
-  const route = `${req.method} ${url.pathname}`;
-  const act = /^\/api\/filters\/(flt_[a-z0-9]{6,40})(\/rate|\/report|\/settings|\/restore|\/blocks|\/suggestions\/sug_[a-z0-9]{10})?$/.exec(url.pathname);
-  const mineRoute = url.pathname === "/api/publish" || url.pathname === "/api/my-filters" || url.pathname.startsWith("/api/publishers/me");
-  if (!(route === "POST /api/publishers" || mineRoute || (act && req.method !== "GET"))) return null;
-
-  // Browsers send Origin on every cross-site POST/DELETE: only this site's pages (and the
-  // desktop app, which sends a key and no browser Origin) may change things.
-  const origin = req.headers.get("origin");
-  if (origin && origin.replace(/\/$/, "") !== publicOrigin(env, req) && !origin.startsWith("tauri:") && origin !== "http://tauri.localhost") {
-    return apiError(403, "origin", "Changes must come from poe2filters.com");
-  }
-  if (route === "POST /api/publishers") return createPublisher(req, env, deps);
-
-  const auth = await communityAuth(req, env, deps);
-  if (auth && auth.kind === "web" && req.method !== "GET" && !(await checkCsrf(req, env, auth, publicOrigin(env, req)))) return apiError(403, "csrf", "Missing or wrong CSRF token");
-  if (!(await env.API_LIMITER.limit({ key: auth ? `acct:${auth.accountUuid}` : `ip:${clientIp(req)}` })).success) {
-    return apiError(429, "rate_limited", "Too many requests", { "retry-after": "60" });
-  }
-  if (act && act[2] === "/rate" && req.method === "POST") return rate(req, env, deps, auth, act[1]);
-  if (act && act[2] === "/report" && req.method === "POST") return report(req, env, deps, auth, act[1]);
-  if (!auth) return apiError(401, "unauthorized", "This needs your publisher key. Make a publisher profile on the Publish page, or import your key.");
-  if (act && !act[2] && req.method === "DELETE") return removeOwn(env, deps, auth, act[1]);
-  if (act && act[2] === "/settings" && req.method === "PATCH") return settings(req, env, deps, auth, act[1]);
-  if (act && act[2] === "/restore" && req.method === "POST") return restore(req, env, deps, auth, act[1]);
-  if (act && act[2] === "/blocks" && req.method === "POST") return block(req, env, deps, auth, act[1]);
-  if (act && act[2]?.startsWith("/suggestions/") && req.method === "POST") return decide(req, env, deps, auth, act[1], act[2].slice(13));
-  if (route === "POST /api/publish") return doPublish(req, env, deps, auth);
-  if (route === "GET /api/my-filters") return mine(env, auth);
-  if (route === "POST /api/publishers/me/rotate") return rotateKey(env, auth);
-  if (url.pathname === "/api/publishers/me") return selfRoute(req, env, deps, auth);
-  return apiError(404, "not_found", "Not found");
-}
+/** Routes of the retired publishing feature (docs/RETIRED-PUBLISHING.md). */
+const RETIRED_API = /^\/api\/(publish|my-filters|charts|publishers(\/.*)?|filters\/flt_[a-z0-9]{6,40}\/(rate|report|settings|restore|blocks|suggestions(\/.*)?))$|^\/api\/filters\/flt_[a-z0-9]{6,40}$/;
+const RETIRED_MESSAGE = "Publishing filters was retired. Every filter on poe2filters.com is now made and kept up to date by the site itself: pick one at poe2filters.com/filters.";

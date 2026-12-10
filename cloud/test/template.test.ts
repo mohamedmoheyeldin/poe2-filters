@@ -20,7 +20,7 @@ describe("poe2filters.com looks", () => {
     expect(head).toMatch(/^#::\s+RANGER LEAGUE START$/m);
     expect(head).toMatch(/^#  made by \.+ poe2filters\.com with Exile#1234$/m);
     expect(head).toMatch(/Emberforge, an original poe2filters\.com look \[look:ember\]/);
-    expect(head).toMatch(/^#  strictness \.+ Strict$/m);
+    expect(head).toMatch(/^#  strictness \.+ Torch$/m);
     expect(head).not.toMatch(/AUTHOR:|another tool|patreon|NeverSink's Indepth Loot Filter - for/i);
     expect(out).toMatch(/^#:: 01 :: Gold$/m);
     expect(out).toMatch(/^#:: 04 :: Currency$/m);

@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, Link01, XClose } from "@untitledui/icons";
-import { CLASS_WEAPONS, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { CLASS_WEAPONS, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_LABELS, STRICTNESS_NAMES } from "@shared/lists";
 import { TEXT_SIZES, TEXT_SIZE_NAMES, textSizeOf, type TextSize } from "@filter/counts";
 import { AUTO_LEVELS, mainName, mainRecipe, type MainChoice } from "@filter/mains";
 import { SOUND_LIBRARY, libraryById } from "@filter/sound-library";
@@ -130,7 +130,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Strictness</span>
           <Picker label="Strictness" value={auto ? "" : String(choice.level)} placeholder="LootSync (Auto)" onChange={(v) => onChange({ level: v, cls: keepClass(choice, v !== "") })}
-            options={STRICTNESS.map((s, i) => ({ value: String(i), label: STRICTNESS_NAMES[s] }))} /></label>
+            options={STRICTNESS.map((s, i) => ({ value: String(i), label: STRICTNESS_LABELS[s] }))} /></label>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Your class</span>
             <Picker label="Your class" value={clsAuto ? "auto" : choice.cls ?? ""} placeholder="Any class" onChange={(v) => onChange({ cls: v === "auto" ? (auto ? "" : "auto") : v === "" ? (auto ? "all" : "") : v })}
               options={[{ value: "auto", label: "LootSync (Auto)", hint: "Your class, read from the game" }, ...Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} /></label>

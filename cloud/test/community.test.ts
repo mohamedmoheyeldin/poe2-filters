@@ -1,144 +1,93 @@
 import { describe, expect, it } from "vitest";
 import { rebaseFilter } from "../src/community/publish";
-import { rebuildCharts, score } from "../src/community/charts";
-import type { Recipe } from "../src/filter/recipe";
-import type { PublishFields } from "../src/shared/manifest";
-import { release, request, signInWeb, world, type World } from "./helpers";
+import { rebuildPopularity, score } from "../src/community/popularity";
+import { syncListed } from "../src/community/listed";
+import { buildListed, release, request, world } from "./helpers";
 
-const fields: PublishFields = {
-  name: "Ranger Leveling Soft",
-  description: "Shows every bow and quiver while leveling, louder exalts.",
-  purpose: ["leveling"],
-  classes: ["Ranger"],
-  ascendancies: ["Deadeye"],
-  buildTags: ["bow"],
-  strictness: "strict",
-  gameVersion: "0.5",
-};
-const recipe: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, tiers: { currency: { "Chaos Orb": "s" } } };
+const j = async (r: Response) => (await r.json()) as any;
 
+/** The site's own filters, a few of them built (players can't publish any more). */
 async function ready() {
   const w = await world();
   await release(w, "a".repeat(40), "0.10.4");
-  const a = await signInWeb(w, "uuid-a", "Alice#1");
-  const b = await signInWeb(w, "uuid-b", "Bob#2");
-  return { w, a, b };
+  await syncListed(w.env, w.deps);
+  const ids = await buildListed(w, 3);
+  return { w, id: ids[0] };
 }
-const pub = (w: World, who: { sid: string; csrf: string }, body: unknown) =>
-  request(w, "/api/publish", { method: "POST", cookie: who.sid, csrf: who.csrf, body: JSON.stringify(body) });
-const j = async (r: Response) => (await r.json()) as any;
 
-describe("publish pipeline", () => {
-  it("checks required fields and refuses an unchanged copy of the base", async () => {
-    const { w, a } = await ready();
-    const bad = await pub(w, a, { fields: { ...fields, description: "short", purpose: [] }, recipe });
-    expect(bad.status).toBe(400);
-    expect((await j(bad)).fields.map((f: any) => f.field).sort()).toEqual(["description", "purpose"]);
-    const same = await pub(w, a, { fields, recipe: { v: 1, base: recipe.base } });
-    expect(same.status).toBe(409);
-    expect((await j(same)).error.code).toBe("no_changes");
-  });
+describe("filter list", () => {
+  it("browse, detail with its versions, and downloads (once a day)", async () => {
+    const { w, id } = await ready();
+    const list = await j(await request(w, "/api/filters"));
+    expect(list.items.length).toBeGreaterThan(0);
+    for (const f of list.items) {
+      expect(f.source).toBe("poe2filters");
+      expect(f).not.toHaveProperty("rating");
+    }
+    const d = await j(await request(w, `/api/filters/${id}`));
+    expect(d).toMatchObject({ id, version: "1.0.0", source: "poe2filters" });
+    expect(d.versions[0]).toMatchObject({ version: "1.0.0" });
+    expect(d).not.toHaveProperty("myRating");
 
-  it("publishes: manifest, R2 files, latest.json and the changes feed", async () => {
-    const { w, a } = await ready();
-    const res = await pub(w, a, { fields, recipe });
-    expect(res.status).toBe(200);
-    const m = (await j(res)).manifest;
-    expect(m).toMatchObject({ schemaVersion: 1, slug: "deadeye-bow-leveling-strict", version: "1.0.0", author: { displayName: "Alice#1" } });
-    expect(m.diffSummary[0]).toMatchObject({ area: "Look", change: expect.stringContaining("Emberforge") });
-    expect(m.diffSummary.map((l: any) => l.change).join("\n")).toContain("Chaos Orb moved from B tier to S tier");
-    expect(m.contentHash).toMatch(/^sha256:/);
-    expect(await w.env.FILTERS.get(`filters/${m.id}/versions/1.0.0/filter.filter`)).not.toBeNull();
-    expect(await (await w.env.FILTERS.get(`filters/${m.id}/latest.json`))!.json()).toMatchObject({ version: "1.0.0" });
-    const feed = await j(await request(w, "/api/changes?since=0"));
-    expect(feed.entries).toContainEqual(expect.objectContaining({ id: m.id, version: "1.0.0", kind: "published" }));
-    // A new version of the same filter.
-    const v2 = await pub(w, a, { filterId: m.id, fields: { ...fields, changelog: "Divines hidden" }, recipe: { ...recipe, tiers: { currency: { "Chaos Orb": "s", "Exalted Orb": "a" } } } });
-    expect((await j(v2)).manifest.version).toBe("1.0.1");
-  });
-
-  it("refuses exact duplicates, warns about near duplicates, and protects names", async () => {
-    const { w, a, b } = await ready();
-    const first = (await j(await pub(w, a, { fields, recipe }))).manifest;
-    const dup = await pub(w, b, { fields: { ...fields, name: "Copy" }, recipe });
-    expect(dup.status).toBe(409);
-    expect((await j(dup)).existing.id).toBe(first.id);
-    const near = { ...recipe, styles: { "currency|a": { size: 30 } } };
-    const n1 = await pub(w, b, { fields: { ...fields, name: "Almost the same" }, recipe: near });
-    expect((await j(n1)).error.code).toBe("near_duplicate");
-    const n2 = await pub(w, b, { fields: { ...fields, name: "Almost the same" }, recipe: near, confirmNear: true });
-    expect(n2.status).toBe(200);
-    const taken = await pub(w, b, { fields, recipe: { ...recipe, fontShift: 3 }, confirmNear: true });
-    expect((await j(taken)).error.code).toBe("name_taken");
-  });
-
-  it("explains syntax errors in uploaded text with line numbers", async () => {
-    const { w, a } = await ready();
-    const res = await pub(w, a, { fields, text: 'Show\n\tSetFontSize 99\n\tBaseType == "Divine Orb"\n' });
-    expect(res.status).toBe(400);
-    const body = await j(res);
-    expect(body.error.code).toBe("syntax");
-    expect(body.problems[0]).toMatchObject({ line: 2, level: "error" });
-  });
-});
-
-describe("community", () => {
-  it("browse, detail, downloads (once a day), ratings, reports and removal", async () => {
-    const { w, a, b } = await ready();
-    const m = (await j(await pub(w, a, { fields, recipe }))).manifest;
-    const list = await j(await request(w, "/api/filters?source=community&class=Ranger&purpose=leveling"));
-    expect(list.items.map((x: any) => x.id)).toEqual([m.id]);
-    expect((await j(await request(w, "/api/filters?source=community&class=Witch"))).items).toEqual([]);
-    expect((await j(await request(w, "/api/filters?source=community&q=Chaos"))).items).toHaveLength(1);
-
-    const d1 = await request(w, `/download/filter/${m.id}`);
-    expect(d1.headers.get("content-disposition")).toContain("Ranger Leveling Soft.filter");
-    expect(await d1.text()).toContain('"Chaos Orb"');
-    await request(w, `/download/filter/${m.id}`);
-    expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(1);
+    const d1 = await request(w, `/download/filter/${id}`);
+    expect(d1.headers.get("content-disposition")).toContain(".filter");
+    await request(w, `/download/filter/${id}`);
+    expect((await j(await request(w, `/api/filters/${id}`))).downloads).toBe(1);
     // The website's preview reads the text without counting; the desktop app's installs count.
-    await request(w, `/api/filters/${m.id}/text`, { headers: { "cf-connecting-ip": "203.0.113.7" } });
-    expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(1);
+    await request(w, `/api/filters/${id}/text`, { headers: { "cf-connecting-ip": "203.0.113.7" } });
+    expect((await j(await request(w, `/api/filters/${id}`))).downloads).toBe(1);
     const app = { "cf-connecting-ip": "203.0.113.8", "user-agent": "poe2-filter-updater/0.3.0" };
-    expect(await (await request(w, `/api/filters/${m.id}/text`, { headers: app })).text()).toContain('"Chaos Orb"');
-    await request(w, `/api/filters/${m.id}/text`, { headers: app });
-    expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(2);
+    await request(w, `/api/filters/${id}/text`, { headers: app });
+    expect((await j(await request(w, `/api/filters/${id}`))).downloads).toBe(2);
 
-    const own = await request(w, `/api/filters/${m.id}/rate`, { method: "POST", cookie: a.sid, csrf: a.csrf, body: JSON.stringify({ stars: 5 }) });
-    expect(own.status).toBe(400);
-    const r = await j(await request(w, `/api/filters/${m.id}/rate`, { method: "POST", cookie: b.sid, csrf: b.csrf, body: JSON.stringify({ stars: 4 }) }));
-    expect(r).toMatchObject({ rating: 4, ratingCount: 1, myRating: 4 });
-    const again = await j(await request(w, `/api/filters/${m.id}/rate`, { method: "POST", cookie: b.sid, csrf: b.csrf, body: JSON.stringify({ stars: 2 }) }));
-    expect(again).toMatchObject({ rating: 2, ratingCount: 1 });
-
-    const rep = await request(w, `/api/filters/${m.id}/report`, { method: "POST", cookie: b.sid, csrf: b.csrf, body: JSON.stringify({ reason: "copied", note: "same as X" }) });
-    expect(rep.status).toBe(200);
-
-    const del = await request(w, `/api/filters/${m.id}`, { method: "DELETE", cookie: b.sid, csrf: b.csrf });
-    expect(del.status).toBe(404); // not Bob's
-    expect((await request(w, `/api/filters/${m.id}`, { method: "DELETE", cookie: a.sid, csrf: a.csrf })).status).toBe(200);
-    expect((await request(w, `/api/filters/${m.id}`)).status).toBe(404);
+    // This week's downloads feed the list's order.
+    await rebuildPopularity(w.env, w.deps);
+    const row = await w.env.DB.prepare("SELECT downloads_week, score FROM filters WHERE id = ?").bind(id).first<{ downloads_week: number; score: number }>();
+    expect(row!.downloads_week).toBe(2);
+    expect(row!.score).toBe(score(2));
+    expect(score(10)).toBeGreaterThan(score(1));
   });
 
-  it("charts need a few ratings before ratings count", async () => {
-    expect(score(10, 5, 1)).toBe(score(10, 0, 0)); // one vote: ignored
-    expect(score(10, 15, 3)).toBeGreaterThan(score(10, 0, 0));
-    const { w, a } = await ready();
-    await pub(w, a, { fields, recipe });
-    await rebuildCharts(w.env, w.deps);
-    const c = await j(await request(w, "/api/charts"));
-    expect(c.charts.top).toHaveLength(1);
-    expect(c.charts["class:Ranger"]).toHaveLength(1);
-    expect(c.charts["purpose:mapping"]).toHaveLength(0);
+  it("never lists a player's filter left from before publishing was retired", async () => {
+    const { w } = await ready();
+    const now = Math.floor(w.deps.now() / 1000);
+    await w.env.DB.prepare("INSERT INTO users (account_uuid, account_name, auto_update, status, signin_expires_at, created_at) VALUES ('pub_aaaaaaaaaa', 'Ziggy', 0, 'publisher', 0, 0)").run();
+    await w.env.DB.prepare(
+      `INSERT INTO filters (id, slug, kind, owner_uuid, name, description, purpose, classes, ascendancies, build_tags, strictness, game_version,
+         base_key, version, content_hash, block_hashes, diff_json, source, status, created_at, updated_at)
+       VALUES ('flt_playerone', 'player-one', 'filter', 'pub_aaaaaaaaaa', 'Player One', 'x', ',mapping,', ',Any,', ',,', ',,', 'strict', '0.5',
+         '3|NORMAL', '1.0.0', 'h', '[]', '[]', 'community', 'live', ?, ?)`,
+    ).bind(now, now).run();
+    const list = await j(await request(w, "/api/filters?q=Player"));
+    expect(list.items).toEqual([]);
   });
 
-  it("checks every shared filter again when the site's rules change, and keeps its version when nothing changed", async () => {
-    const { w, a } = await ready();
-    const m = (await j(await pub(w, a, { fields, recipe }))).manifest;
+  it("answers the retired publishing, rating, report and top-list routes with 410", async () => {
+    const { w, id } = await ready();
+    for (const [path, method] of [
+      ["/api/publish", "POST"], ["/api/publishers", "POST"], ["/api/publishers/me", "GET"], ["/api/publishers/pub_aaaaaaaaaa", "GET"],
+      ["/api/my-filters", "GET"], ["/api/charts", "GET"], [`/api/filters/${id}/rate`, "POST"], [`/api/filters/${id}/report`, "POST"],
+      [`/api/filters/${id}`, "DELETE"],
+    ] as const) {
+      const r = await request(w, path, { method, ...(method === "GET" ? {} : { body: "{}" }) });
+      expect(r.status, `${method} ${path}`).toBe(410);
+      expect((await j(r)).error.code).toBe("retired");
+    }
+  });
+
+  it("sends the old publishing and top-list pages to /filters", async () => {
+    const { w } = await ready();
+    for (const path of ["/publish", "/publisher", "/charts", "/p/pub_aaaaaaaaaa"]) {
+      const r = await request(w, path);
+      expect(r.status, path).toBe(301);
+      expect(new URL(r.headers.get("location")!).pathname).toBe("/filters");
+    }
+  });
+
+  it("checks every filter again when the site's rules change, and keeps its version when nothing changed", async () => {
+    const { w, id } = await ready();
     await release(w, "b".repeat(40));
-    expect(await rebaseFilter(w.env, w.deps, m.id)).toBe("unchanged");
-    expect(await rebaseFilter(w.env, w.deps, m.id)).toBe("skipped: already on this release");
-    const mine = await j(await request(w, "/api/my-filters", { cookie: a.sid }));
-    expect(mine.items[0]).toMatchObject({ version: "1.0.0", attention: null });
+    expect(await rebaseFilter(w.env, w.deps, id)).toBe("unchanged");
+    expect(await rebaseFilter(w.env, w.deps, id)).toBe("skipped: already on this release");
   });
 });

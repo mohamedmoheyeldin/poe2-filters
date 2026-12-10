@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bumpVersion, checkFields, makeSlug, manifestProblem, SCHEMA_VERSION, type PublishFields } from "../src/shared/manifest";
 
 const good: PublishFields = {
-  name: "Deadeye Leveling - Soft",
+  name: "Deadeye Leveling - Bonfire",
   description: "Clean leveling filter for bow builds, shows every useful rune.",
   purpose: ["leveling"],
   classes: ["Ranger"],

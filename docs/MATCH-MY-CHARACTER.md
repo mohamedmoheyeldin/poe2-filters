@@ -11,7 +11,7 @@ Status: in dev (2026-12-09), off by default. Still open: the real PoE2 level-up 
 | Mode | What happens |
 | --- | --- |
 | Off (default) | Nothing runs. The game's log is not opened or read. |
-| Tell me when to switch | A notification names the filter that fits now. That filter is already in the game's filter folder under its own name ("Emberforge Strict (Monk)"), ready to pick in Options > Game > Item Filter. Only one such file at a time; the one before it is removed. |
+| Tell me when to switch | A notification names the filter that fits now. That filter is already in the game's filter folder under its own name ("Emberforge Torch (Monk)"), ready to pick in Options > Game > Item Filter. Only one such file at a time; the one before it is removed. |
 | Switch automatically | The player picks the filter named after theirs with "Auto" ("Frostbound Auto") once in game. The app rewrites that one file when the class or the area level calls for another filter, so the name never changes. |
 
 Turning it off (or switching between the two modes) removes the files it wrote. "Remove everything" does too.

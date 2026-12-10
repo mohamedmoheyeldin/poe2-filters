@@ -422,48 +422,6 @@ function setupAbout() {
   $("about-install").addEventListener("click", installAppUpdate);
 }
 
-// ---------- Publisher key (made on poe2filters.com; kept in the system keychain) ----------
-
-function showPublisher(p, msg = "", cls = "") {
-  $("publisher-none").hidden = !!p;
-  $("publisher-saved").hidden = !p;
-  if (p) $("publisher-name").textContent = `${p.displayName} #${p.tag}`;
-  $("publisher-status").textContent = msg;
-  $("publisher-status").className = `status ${cls}`;
-}
-
-function setupPublisher() {
-  invoke("publisher_view")
-    .then((p) => showPublisher(p))
-    .catch((e) => showPublisher(null, `Your saved key couldn't be checked: ${e}`, "bad"));
-  $("publisher-import").addEventListener("click", async () => {
-    const text = $("publisher-input").value;
-    if (!text.trim()) return;
-    showPublisher(null, "Checking the key…");
-    try {
-      const p = await invoke("publisher_import", { text });
-      $("publisher-input").value = "";
-      showPublisher(p, "Key saved in your system keychain.", "ok");
-    } catch (e) {
-      showPublisher(null, String(e), "bad");
-    }
-  });
-  // Asked in the window itself (no system dialog): a second button confirms.
-  $("publisher-forget").addEventListener("click", () => {
-    $("publisher-forget").hidden = true;
-    $("publisher-forget-confirm").hidden = false;
-    showPublisher({ displayName: $("publisher-name").textContent.split(" #")[0], tag: $("publisher-name").textContent.split(" #")[1] || "" },
-      "Keep your backup file: without the key you can't update your filters.");
-  });
-  $("publisher-forget-confirm").addEventListener("click", async () => {
-    $("publisher-forget").hidden = false;
-    $("publisher-forget-confirm").hidden = true;
-    await invoke("publisher_forget");
-    showPublisher(null, "Removed from this computer.");
-  });
-  $("publisher-web").addEventListener("click", (e) => { e.preventDefault(); invoke("cloud_open_website", { page: "publisher" }).catch(() => {}); });
-}
-
 // ---------- Cloud sync (talks only to our cloud service) ----------
 
 // Private beta: the tester code is checked by the cloud service, which hands back a pass
@@ -475,6 +433,12 @@ function setupBetaUnlock() {
 let cloud = null; // last CloudView from Rust
 let cloudChosen = new Map(); // filter_key -> name on the account (unsaved edits included)
 
+// Strictness, 0 (shows the most) to 6 (shows the least), as the site names them (2026-12-10).
+const LEVEL_NAMES = ["Bonfire", "Brazier", "Lantern", "Torch", "Candle", "Ember", "Spark"];
+const LEVEL_LABELS = LEVEL_NAMES.map((n, i) => `${["I", "II", "III", "IV", "V", "VI", "VII"][i]} ${n}`);
+const LEVEL_IDS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"];
+// "3-STRICT" (catalog key), "strict" (id) -> "IV Torch".
+const LEVEL_LABEL = (x) => { const m = /^(\d+)-/.exec(String(x)); const i = m ? Number(m[1]) : LEVEL_IDS.indexOf(String(x).toLowerCase()); return LEVEL_LABELS[i] || NICE(String(x)); };
 const NICE = (x) => x.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
 
 function cloudMsg(text, cls = "") {
@@ -525,7 +489,7 @@ function renderCloud() {
   }
   for (const [strictness, list] of levels) {
     const row = el("div", "cloud-level");
-    row.append(el("span", "lv", NICE(strictness)));
+    row.append(el("span", "lv", LEVEL_LABEL(strictness)));
     for (const f of list) {
       const on = cloudChosen.has(f.key);
       const full = !on && cloudChosen.size >= cap;
@@ -562,7 +526,7 @@ function renderCloud() {
     input.addEventListener("input", () => cloudChosen.set(key, input.value));
     const stText = !st ? "Not saved" : st.status === "up_to_date" ? `Up to date ${st.version || ""}` : st.status === "error" ? "Error" : "Pending";
     li.append(
-      el("span", "what", f ? `${NICE(f.strictness)} · ${NICE(f.style)}` : key),
+      el("span", "what", f ? `${LEVEL_LABEL(f.strictness)} · ${NICE(f.style)}` : key),
       input,
       el("span", `st ${st ? st.status : "pending"}`, stText),
     );
@@ -599,7 +563,6 @@ async function setupCloud() {
     cloudMsg(String(e), "bad");
   }
   setupBetaUnlock();
-  setupPublisher();
   $("cloud-connect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-reconnect").addEventListener("click", (e) => connectCloud(e.currentTarget));
   $("cloud-save").addEventListener("click", (e) =>
@@ -662,11 +625,9 @@ for (const a of document.querySelectorAll("a[data-link]")) {
 
 // ---------- Filters from poe2filters.com ----------
 
-// The site's own filters and the players' ones are paged apart, so "All" shows the start of each
-// group instead of a long run of one kind.
-const site = { q: "", source: "", pick: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
+const site = { q: "", source: "", pick: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false } } };
 const isChosen = (id) => sel.site.some((c) => c.id === id);
-const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
+const STRICT_NAMES = Object.fromEntries(LEVEL_IDS.map((id, i) => [id, LEVEL_LABELS[i]]));
 
 function siteMsg(id, text, cls = "") {
   $(id).textContent = text;
@@ -757,7 +718,6 @@ function siteCard(f) {
   const sw = Array.isArray(f.swatch) && f.swatch.length >= 4 ? f.swatch : ["#15120e", "#e9c77b", "#d8d0c0", "#c56a3d"];
   const meta = [];
   if (f.strictness) meta.push(el("span", "tag", STRICT_NAMES[f.strictness] || titleCase(f.strictness)));
-  if (f.rating) meta.push(el("span", "tag", `★ ${f.rating}`));
   if (f.classes && f.classes.length && !f.classes.includes("Any")) meta.push(el("span", "tag", f.classes.slice(0, 2).join(", ")));
   if (f.library) meta.push(el("span", "tag", "Own sounds"));
   const ago = agoWords(f.updatedAt);
@@ -780,7 +740,7 @@ function siteCard(f) {
 
 // ---------- The Filters list while LootSync is on: one place to choose its filter ----------
 // LootSync keeps ONE filter, so the list becomes its picker: one card per look (strictness and
-// class are LootSync's choices, set above), players' filters, and the player's own.
+// class are LootSync's choices, set above), and the player's own.
 
 const USE = ["Use", "✓ In use"];
 const syncOn = () => !!match && match.settings.mode !== "off";
@@ -839,10 +799,6 @@ function renderSyncList() {
       out.push(b);
     }
   }
-  if (shown("community") && site.groups.community.items.length) {
-    out.push(el("h3", "look-group", "Shared by players"));
-    for (const f of site.groups.community.items) out.push(syncCard({ value: `filter:${f.id}`, name: f.name, by: el("span", "by", `By ${f.author || "a player"}`), desc: f.description, swatch: f.swatch, details: () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}) }));
-  }
   grid.replaceChildren(...out);
   if (!out.length && !site.loading) grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "Loading filters from poe2filters.com…"));
 }
@@ -853,10 +809,8 @@ function renderSite() {
   $("site-picks").hidden = sync;
   if (sync) return renderSyncList();
   const grid = $("site-grid");
-  // The site's own filters first, then the ones players share.
   const shown = (k) => !site.source || site.source === k;
   const ours = shown("poe2filters") ? site.groups.poe2filters : { items: [], more: false };
-  const players = shown("community") ? site.groups.community : { items: [], more: false };
   const more = (key) => {
     const b = el("button", "btn small look-more", "Show more");
     b.type = "button";
@@ -865,10 +819,8 @@ function renderSite() {
   };
   const group = (title, g, make, key) => g.items.length
     ? [el("h3", "look-group", title), ...g.items.map(make), ...(g.more ? [more(key)] : [])] : [];
-  grid.replaceChildren(
-    ...group("Made by poe2filters.com", ours, siteCard, "poe2filters"),
-    ...group("Shared by players", players, siteCard, "community"));
-  if (!ours.items.length && !players.items.length && !site.loading && !$("site-status").textContent) {
+  grid.replaceChildren(...group("Made by poe2filters.com", ours, siteCard, "poe2filters"));
+  if (!ours.items.length && !site.loading && !$("site-status").textContent) {
     grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
   }
 }
@@ -906,16 +858,6 @@ function setupSite() {
         o.classList.toggle("on", on);
         o.setAttribute("aria-pressed", String(on));
       }
-      loadSite(true);
-    });
-  }
-  for (const b of document.querySelectorAll("#site-source .seg-btn")) {
-    b.addEventListener("click", () => {
-      for (const o of document.querySelectorAll("#site-source .seg-btn")) {
-        o.classList.toggle("on", o === b);
-        o.setAttribute("aria-checked", o === b ? "true" : "false");
-      }
-      site.source = b.dataset.source;
       loadSite(true);
     });
   }
@@ -982,7 +924,7 @@ function pickMatchMode(key) {
   // Auto means Auto: the settings Manual may have changed go back to what LootSync uses.
   return saveMatch(key === "auto" ? { mode: "switch", ...MATCH_AUTO } : { mode: match.settings.mode === "off" ? "switch" : match.settings.mode });
 }
-const MATCH_LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+const MATCH_LEVELS = LEVEL_LABELS;
 const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
 let match = null; // the last view from the app
 let matchLooks = null; // [{ id, name }] from poe2filters.com
@@ -1068,7 +1010,7 @@ function renderMatch() {
   $("match-strict-box").hidden = choice !== "auto";
   const oneLevel = ms.campaign_level === ms.maps_level;
   options($("match-strict"), [["auto", "LootSync (Auto)"], ...MATCH_LEVELS.map((n, i) => [i, n])], oneLevel ? ms.campaign_level : "auto");
-  const levels = MATCH_LEVELS.map((n, i) => [i, `${i} ${n}`]);
+  const levels = MATCH_LEVELS.map((n, i) => [i, n]);
   options($("match-campaign"), levels, ms.campaign_level);
   options($("match-maps"), levels, ms.maps_level);
   $("match-from").value = ms.maps_from;
