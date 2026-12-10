@@ -1202,3 +1202,8 @@ mod tests {
         assert_eq!(s.source_key(), "code:AbC-_9?pack=quiet&lib=xlevel6");
     }
 }
+
+// Sample Client.txt sessions run through the engine: tests/fixtures/client-logs.
+#[cfg(test)]
+#[path = "log_fixture_tests.rs"]
+mod log_fixture_tests;
