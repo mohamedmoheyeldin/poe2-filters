@@ -51,7 +51,13 @@ try {
       let result, lhr, scores;
       for (let attempt = 1; attempt <= 3; attempt++) {
         const r = await lighthouse(url, { port, output: 'html', logLevel: 'error', onlyCategories: CATEGORIES }, device === 'desktop' ? desktopConfig : undefined);
-        if (r.lhr.runtimeError) throw new Error(`${url}: ${r.lhr.runtimeError.message}`);
+        // Lighthouse sometimes fails to record a page load at all (for example NO_NAVSTART on the
+        // first page after Chrome starts). That is a failed measurement, not a slow page: try again.
+        if (r.lhr.runtimeError) {
+          if (attempt === 3 && !scores) throw new Error(`${url}: ${r.lhr.runtimeError.message}`);
+          console.log(`  ${key}: Lighthouse could not record run ${attempt} (${r.lhr.runtimeError.code}), measuring again`);
+          continue;
+        }
         const s = Object.fromEntries(CATEGORIES.map((c) => [c, Math.round((r.lhr.categories[c].score ?? 0) * 100)]));
         if (!scores || s.performance > scores.performance) { result = r; lhr = r.lhr; scores = s; }
         if (update || CATEGORIES.every((c) => scores[c] >= budget[c])) break;
