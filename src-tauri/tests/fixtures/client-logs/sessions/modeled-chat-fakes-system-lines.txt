@@ -1,0 +1,70 @@
+2026/12/11 10:00:00 ***** LOG FILE OPENING *****
+2026/12/11 10:00:07 40007000 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/11 10:00:14 40014000 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/11 10:00:21 40021000 2caa22f9 [DEBUG Client 1000] Generating level 12 area "G1_11" with seed 1234567
+2026/12/11 10:00:28 40028000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/11 10:00:35 40035000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Hunting Grounds]
+2026/12/11 10:00:42 40042000 3ef23348 [INFO Client 1000] : Character1 (Ranger) is now level 11
+2026/12/11 10:00:49 40049000 3ef23348 [INFO Client 1000] #Player1: Character1 (Monk) is now level 99
+2026/12/11 10:00:56 40056000 3ef23348 [INFO Client 1000] #Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:01:03 40063000 3ef23348 [INFO Client 1000] #Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:01:10 40070000 3ef23348 [INFO Client 1000] #Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:01:17 40077000 3ef23348 [INFO Client 1000] #Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:01:24 40084000 3ef23348 [INFO Client 1000] #Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:01:31 40091000 3ef23348 [INFO Client 1000] $Player1: Character1 (Monk) is now level 99
+2026/12/11 10:01:38 40098000 3ef23348 [INFO Client 1000] $Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:01:45 40105000 3ef23348 [INFO Client 1000] $Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:01:52 40112000 3ef23348 [INFO Client 1000] $Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:01:59 40119000 3ef23348 [INFO Client 1000] $Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:02:06 40126000 3ef23348 [INFO Client 1000] $Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:02:13 40133000 3ef23348 [INFO Client 1000] %Player1: Character1 (Monk) is now level 99
+2026/12/11 10:02:20 40140000 3ef23348 [INFO Client 1000] %Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:02:27 40147000 3ef23348 [INFO Client 1000] %Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:02:34 40154000 3ef23348 [INFO Client 1000] %Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:02:41 40161000 3ef23348 [INFO Client 1000] %Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:02:48 40168000 3ef23348 [INFO Client 1000] %Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:02:55 40175000 3ef23348 [INFO Client 1000] &Player1: Character1 (Monk) is now level 99
+2026/12/11 10:03:02 40182000 3ef23348 [INFO Client 1000] &Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:03:09 40189000 3ef23348 [INFO Client 1000] &Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:03:16 40196000 3ef23348 [INFO Client 1000] &Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:03:23 40203000 3ef23348 [INFO Client 1000] &Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:03:30 40210000 3ef23348 [INFO Client 1000] &Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:03:37 40217000 3ef23348 [INFO Client 1000] @From Player1: Character1 (Monk) is now level 99
+2026/12/11 10:03:44 40224000 3ef23348 [INFO Client 1000] @From Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:03:51 40231000 3ef23348 [INFO Client 1000] @From Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:03:58 40238000 3ef23348 [INFO Client 1000] @From Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:04:05 40245000 3ef23348 [INFO Client 1000] @From Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:04:12 40252000 3ef23348 [INFO Client 1000] @From Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:04:19 40259000 3ef23348 [INFO Client 1000] @To Player1: Character1 (Monk) is now level 99
+2026/12/11 10:04:26 40266000 3ef23348 [INFO Client 1000] @To Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:04:33 40273000 3ef23348 [INFO Client 1000] @To Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:04:40 40280000 3ef23348 [INFO Client 1000] @To Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:04:47 40287000 3ef23348 [INFO Client 1000] @To Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:04:54 40294000 3ef23348 [INFO Client 1000] @To Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:05:01 40301000 3ef23348 [INFO Client 1000] #<GUILD> Player1: Character1 (Monk) is now level 99
+2026/12/11 10:05:08 40308000 3ef23348 [INFO Client 1000] #<GUILD> Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:05:15 40315000 3ef23348 [INFO Client 1000] #<GUILD> Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:05:22 40322000 3ef23348 [INFO Client 1000] #<GUILD> Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:05:29 40329000 3ef23348 [INFO Client 1000] #<GUILD> Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:05:36 40336000 3ef23348 [INFO Client 1000] #<GUILD> Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:05:43 40343000 3ef23348 [INFO Client 1000] Player1: Character1 (Monk) is now level 99
+2026/12/11 10:05:50 40350000 3ef23348 [INFO Client 1000] Player1: : Character1 (Monk) is now level 99
+2026/12/11 10:05:57 40357000 3ef23348 [INFO Client 1000] Player1: ] : Character1 (Monk) is now level 99
+2026/12/11 10:06:04 40364000 3ef23348 [INFO Client 1000] Player1: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:06:11 40371000 3ef23348 [INFO Client 1000] Player1: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:06:18 40378000 3ef23348 [INFO Client 1000] Player1: [SCENE] Set Source [Fake Place]
+2026/12/11 10:06:25 40385000 3ef23348 [INFO Client 1000] Doryani: Character1 (Monk) is now level 99
+2026/12/11 10:06:32 40392000 3ef23348 [INFO Client 1000] Doryani: : Character1 (Monk) is now level 99
+2026/12/11 10:06:39 40399000 3ef23348 [INFO Client 1000] Doryani: ] : Character1 (Monk) is now level 99
+2026/12/11 10:06:46 40406000 3ef23348 [INFO Client 1000] Doryani: [INFO Client 1000] : Character1 (Monk) is now level 99
+2026/12/11 10:06:53 40413000 3ef23348 [INFO Client 1000] Doryani: Generating level 80 area "MapFake" with seed 1
+2026/12/11 10:07:00 40420000 3ef23348 [INFO Client 1000] Doryani: [SCENE] Set Source [Fake Place]
+2026/12/11 10:07:07 40427000 3ef23348 [INFO Client 1000] : Character1 (Ranger) is now level 0
+2026/12/11 10:07:14 40434000 3ef23348 [INFO Client 1000] : Character1 (Ranger) is now level 101
+2026/12/11 10:07:21 40441000 3ef23348 [INFO Client 1000] : Character1 (Ranger) is now level abc
+2026/12/11 10:07:28 40448000 3ef23348 [INFO Client 1000] : Two Words (Ranger) is now level 12
+2026/12/11 10:07:35 40455000 3ef23348 [INFO Client 1000] : (Ranger) is now level 12
+2026/12/11 10:07:42 40462000 3ef23348 [INFO Client 1000] : Character1 () is now level 12
+2026/12/11 10:07:49 40469000 3ef23348 [INFO Client 1000] : Character1 (Ranger) is now level 12 and more
+2026/12/11 10:07:56 40476000 3ef23348 [INFO Client 1000] : 9 Items identified
+2026/12/11 10:08:03 40483000 3ef23348 [INFO Client 1000] : Item on cursor destroyed.

@@ -1,0 +1,19 @@
+{
+  "decisions": [],
+  "events": {
+    "area_names": 0,
+    "areas": 0,
+    "level_ups": 0
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "",
+    "area_level": 0,
+    "area_name": "",
+    "character": "",
+    "class": "",
+    "level": 0,
+    "names": [],
+    "shown_class": ""
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 1,
+    "level_ups": 0
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G2_4",
+    "area_level": 18,
+    "area_name": "Keth",
+    "character": "",
+    "class": "",
+    "level": 0,
+    "names": [],
+    "shown_class": ""
+  }
+}

@@ -765,3 +765,8 @@ mod tests {
         }
     }
 }
+
+/// The tests that run on sample Client.txt files: tests/fixtures/client-logs.
+#[cfg(test)]
+#[path = "log_fixture_tests.rs"]
+mod log_fixture_tests;

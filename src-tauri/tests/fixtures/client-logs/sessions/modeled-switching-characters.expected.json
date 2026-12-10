@@ -1,0 +1,41 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    },
+    {
+      "class": "Warrior",
+      "in_maps": false,
+      "line": 7,
+      "strictness": 1
+    },
+    {
+      "class": "Huntress",
+      "in_maps": false,
+      "line": 15,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 3,
+    "areas": 3,
+    "level_ups": 3
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G1_5",
+    "area_level": 6,
+    "area_name": "The Red Vale",
+    "character": "Character2",
+    "class": "Huntress",
+    "level": 7,
+    "names": [
+      "Character2",
+      "Character1"
+    ],
+    "shown_class": "Amazon"
+  }
+}

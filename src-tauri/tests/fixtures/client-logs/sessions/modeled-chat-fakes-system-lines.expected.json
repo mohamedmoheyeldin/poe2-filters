@@ -1,0 +1,34 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    },
+    {
+      "class": "Ranger",
+      "in_maps": false,
+      "line": 7,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 1,
+    "level_ups": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G1_11",
+    "area_level": 12,
+    "area_name": "Hunting Grounds",
+    "character": "Character1",
+    "class": "Ranger",
+    "level": 11,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Ranger"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    },
+    {
+      "class": "Witch",
+      "in_maps": false,
+      "line": 7,
+      "strictness": 1
+    },
+    {
+      "class": "Ranger",
+      "in_maps": false,
+      "line": 10,
+      "strictness": 1
+    },
+    {
+      "class": "Witch",
+      "in_maps": false,
+      "line": 12,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 2,
+    "areas": 2,
+    "level_ups": 4
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G3_3",
+    "area_level": 31,
+    "area_name": "Jungle Ruins",
+    "character": "Character2",
+    "class": "Witch",
+    "level": 42,
+    "names": [
+      "Character2",
+      "Character3",
+      "Character1"
+    ],
+    "shown_class": "Lich"
+  }
+}

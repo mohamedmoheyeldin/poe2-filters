@@ -1,0 +1,40 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 5,
+      "strictness": 1
+    },
+    {
+      "class": "Mercenary",
+      "in_maps": false,
+      "line": 8,
+      "strictness": 1
+    },
+    {
+      "class": "Mercenary",
+      "in_maps": true,
+      "line": 10,
+      "strictness": 3
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 2,
+    "level_ups": 2
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "MapSteppe",
+    "area_level": 70,
+    "area_name": "The Grim Tangle",
+    "character": "Character1",
+    "class": "Mercenary",
+    "level": 71,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Witchhunter"
+  }
+}

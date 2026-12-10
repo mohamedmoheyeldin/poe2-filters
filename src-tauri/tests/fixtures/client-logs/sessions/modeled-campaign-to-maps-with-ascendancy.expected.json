@@ -1,0 +1,40 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    },
+    {
+      "class": "Monk",
+      "in_maps": false,
+      "line": 7,
+      "strictness": 1
+    },
+    {
+      "class": "Monk",
+      "in_maps": true,
+      "line": 36,
+      "strictness": 3
+    }
+  ],
+  "events": {
+    "area_names": 9,
+    "areas": 9,
+    "level_ups": 5
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "HideoutVampireManor",
+    "area_level": 65,
+    "area_name": "Bloodreaver Manor Hideout",
+    "character": "Character1",
+    "class": "Monk",
+    "level": 66,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Invoker"
+  }
+}

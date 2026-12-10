@@ -1,0 +1,22 @@
+2026/12/11 10:00:00 ***** LOG FILE OPENING *****
+2026/12/11 10:00:07 40007000 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/11 10:00:14 40014000 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/11 10:00:21 40021000 2caa22f9 [DEBUG Client 1000] Generating level 50 area "G4_3" with seed 1234567
+2026/12/11 10:00:28 40028000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/11 10:00:35 40035000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Kedge Bay]
+2026/12/11 10:00:42 40042000 3ef23348 [INFO Client 1000] : Character1 (Warrior) is now level 47
+2026/12/11 10:00:49 40049000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(unknown)]
+2026/12/11 10:00:56 40056000 4f3e4d2c [INFO Client 1000] Async connecting to wdc.login.pathofexile2.com:21268
+2026/12/11 10:01:03 40063000 4f3e4ba1 [INFO Client 1000] Connected to wdc.login.pathofexile2.com in 16ms.
+2026/12/11 10:01:10 40070000 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/11 10:01:17 40077000 2caa22f9 [DEBUG Client 1000] Generating level 2 area "G1_2" with seed 1234567
+2026/12/11 10:01:24 40084000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/11 10:01:31 40091000 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Clearfell]
+2026/12/11 10:01:38 40098000 3ef23348 [INFO Client 1000] : Character2 (Huntress) is now level 3
+2026/12/11 10:01:45 40105000 a1e41499 [INFO Client 1000] Closing game gracefully
+2026/12/12 10:00:00 ***** LOG FILE OPENING *****
+2026/12/12 10:00:07 40007000 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/12 10:00:14 40014000 3ef23348 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/12 10:00:21 40021000 3ef23348 [INFO Client 1000] Generating level 6 area "G1_5" with seed 99
+2026/12/12 10:00:28 40028000 3ef23348 [INFO Client 1000] [SCENE] Set Source [The Red Vale]
+2026/12/12 10:00:35 40035000 3ef23348 [INFO Client 1000] : Character2 (Amazon) is now level 7

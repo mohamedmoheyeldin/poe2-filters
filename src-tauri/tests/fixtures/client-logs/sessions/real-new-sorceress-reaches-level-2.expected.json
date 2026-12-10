@@ -1,0 +1,34 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 192,
+      "strictness": 1
+    },
+    {
+      "class": "Sorceress",
+      "in_maps": false,
+      "line": 245,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 9,
+    "areas": 1,
+    "level_ups": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G1_1",
+    "area_level": 1,
+    "area_name": "The Riverbank",
+    "character": "Character1",
+    "class": "Sorceress",
+    "level": 2,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Sorceress"
+  }
+}

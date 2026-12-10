@@ -1,0 +1,28 @@
+{
+  "decisions": [
+    {
+      "class": "",
+      "in_maps": false,
+      "line": 4,
+      "strictness": 1
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 1,
+    "level_ups": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G1_3",
+    "area_level": 3,
+    "area_name": "Mud Burrow",
+    "character": "Character1",
+    "class": "",
+    "level": 4,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Templar"
+  }
+}
