@@ -185,6 +185,7 @@ export interface TemplateLook {
 export const FAMILIES = [
   { id: "signature", name: "Signature looks", text: "The poe2filters.com house looks." },
   { id: "exclusive", name: "Exclusive looks", text: "Looks you'll only find here, each built around something the game can do that other filters leave unused: flaring beams, ghost labels, color that shows value, labels that grow, our own sounds." },
+  { id: "pro", name: "Pro: clean and simple", text: "Plain dark labels, neutral text and one accent color per kind of drop, in small, medium and large text. No decoration: beams, map icons and sounds only on the drops that matter." },
   { id: "accessible", name: "Easy to see", text: "Color-blind-safe palettes (red-green and blue-yellow), no-color Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
@@ -1030,6 +1031,31 @@ const FORMS: Record<string, string> = {
 // ---------------------------------------------------------------------------------------------
 // Exclusive looks: each built around something the game can do that other filters leave unused.
 
+// Pro: clean, simple looks. The same quiet build in different text sizes and three neutral bases.
+const PRO_HUES = { currency: [236, 196, 110], unique: [232, 128, 84], map: [226, 228, 232], gem: [112, 206, 196], fragment: [206, 150, 204], gear: [140, 170, 226], jewel: [176, 150, 226], gold: [222, 204, 140], flask: [150, 204, 150], quest: [150, 220, 160] } satisfies Palette["hues"];
+const PRO_SOUNDS: Sounds = { S: ["6", 260], A: ["2", 180], B: null, byGroup: { unique: "3", map: "12" } };
+const pro = (id: string, name: string, tagline: string, description: string, sizes: TemplateLook["sizes"], form: string, over: Partial<Palette> = {}): Palette => ({
+  id, name, family: "pro", tagline, description, ink: [14, 14, 16], paper: [234, 234, 238], dark: [8, 8, 10],
+  hues: PRO_HUES, sounds: PRO_SOUNDS, sizes, solidTop: false, tint: 0.08, form: F(form), tags: ["pro", "clean", "minimal", "dark"], ...over,
+});
+const PRO_LOOKS: TemplateLook[] = [
+  pro("procompact", "Pro Compact", "Clean dark labels with small text. More of the ground stays visible.",
+    "Small, plain labels that keep the screen open: neutral text, one accent color per kind of drop, frames only on the best drops.", [38, 36, 34, 32, 30, 28], "top ink plain top dot", { sounds: { S: ["6", 260], A: ["2", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("proclean", "Pro Clean", "Clean dark labels with medium text. Simple, even, easy to read.",
+    "The balanced Pro look: medium text in even steps, neutral labels, accent color in the text of each kind of drop, beams on the best only.", [42, 40, 38, 36, 34, 32], "top ink hue top dot", { solidTop: true, sounds: { S: ["3", 260], A: ["10", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("prolarge", "Pro Large", "Clean dark labels with large text, readable from across the room.",
+    "Large, plain labels for big screens and couch play: every drop that shows is easy to read, and the best drops get a frame, a beam and a sound.", [45, 45, 43, 41, 39, 37], "top ink hue top kind", { solidTop: true, sounds: { S: ["16", 260], A: ["9", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("promono", "Pro Mono", "White and gray only. Size alone says how good a drop is.",
+    "No color at all: white text on black, with text size falling steeply from the best drops to the least. Map icons keep their shapes so kinds stay apart.", [45, 40, 35, 31, 28, 26], "top ink plain top kind",
+    { ink: [0, 0, 0], paper: [246, 246, 246], hues: { currency: [255, 255, 255], unique: [255, 255, 255], map: [230, 230, 230], gem: [214, 214, 214], fragment: [226, 226, 226], gear: [200, 200, 200], jewel: [214, 214, 214], gold: [236, 236, 236], flask: [190, 190, 190], quest: [255, 255, 255], socket: [206, 206, 206], craft: [190, 190, 190], misc: [180, 180, 180] }, tint: 0, tags: ["pro", "clean", "minimal", "dark", "monochrome"] , sounds: { S: ["1", 260], A: ["12", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("proslate", "Pro Slate", "Cool slate labels, thin frames, medium text.",
+    "A cooler take on the Pro look: blue-gray labels with a thin frame on every drop that shows, medium text and soft sounds.", [43, 41, 38, 35, 33, 31], "full ink hue top dot",
+    { ink: [18, 22, 30], paper: [226, 232, 242], dark: [10, 14, 22], tint: 0.14 , sounds: { S: ["15", 260], A: ["5", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("propaper", "Pro Paper", "Light labels with dark text. Clean on dark ground.",
+    "The Pro look turned over: pale labels with dark, plain text and deep accent colors, in compact text. Stands out on dark ground without a single beam more than needed.", [41, 38, 36, 34, 32, 30], "top solid plain top dot",
+    { ink: [236, 236, 232], paper: [34, 34, 38], dark: [250, 250, 246], hues: { currency: [150, 104, 20], unique: [170, 70, 36], map: [60, 64, 74], gem: [20, 120, 112], fragment: [136, 66, 132], gear: [50, 84, 150], jewel: [98, 70, 160], gold: [130, 106, 30], flask: [50, 120, 60], quest: [40, 130, 70] }, tint: 0.1, tags: ["pro", "clean", "minimal", "light"] , sounds: { S: ["7", 260], A: ["4", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+].map(fromPalette);
+
 const EXCLUSIVE_LOOKS: TemplateLook[] = ([
   {
     id: "starfall", name: "Starfall", family: "exclusive",
@@ -1224,6 +1250,7 @@ export const TEMPLATES: TemplateLook[] = [
     family: "loud",
   },
   ...EXCLUSIVE_LOOKS,
+  ...PRO_LOOKS,
   ...MORE_LOOKS,
   ...THEME_LOOKS,
 ];
@@ -1233,7 +1260,7 @@ export const TEMPLATES: TemplateLook[] = [
 // in seven families, each with a build of its own.
 const hexRgb = (h: string): RGB => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 /** Ids of the generated looks: they are main filters on /filters but get no ready-made starter rows. */
-export const GENERATED_LOOKS = new Set(MORE_LOOK_ROWS.map((r) => r[0]));
+export const GENERATED_LOOKS = new Set([...MORE_LOOK_ROWS.map((r) => r[0]), ...PRO_LOOKS.map((t) => t.id)]);
 for (const [id, name, family, tagline, ink, paper, currency, unique, map, gem, gear, tags, spec, size, solidTop, tint, snd] of MORE_LOOK_ROWS) {
   const [frame, fill, text, beams, icons, ...flags] = spec.split(" ");
   const form = { frame, fill, text, beams, icons, ...(flags.includes("flare") ? { flare: true } : {}), ...(flags.includes("ghost") ? { ghost: true } : {}) } as Form;
@@ -1284,7 +1311,7 @@ export interface LookOptions {
 
 /** The library pack a look plays by default. */
 const FAMILY_LIBRARY: Record<string, string> = {
-  signature: "forge", exclusive: "starfall", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
+  signature: "forge", exclusive: "starfall", pro: "crystal", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
   natural: "tide", loud: "drums", apps: "crystal", games: "coin",
   elements: "tide", gems: "crystal", skies: "glacier", wilds: "tide", myth: "herald", craft: "resonance", realms: "forge",
 };

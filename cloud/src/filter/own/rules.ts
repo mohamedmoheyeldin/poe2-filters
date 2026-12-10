@@ -8,6 +8,12 @@
  * - `level` is the strictness, 0 (Soft) to 6 (Uber Plus): the stricter, the more low drops are
  *   hidden once you are in maps. In the campaign almost everything useful stays visible.
  * - Anything no rule knows is shown with an alert by the last rule, never hidden.
+ * - Special states the game reports (mirrored, corrupted twice, enchanted, Vaal uniques) are caught
+ *   before any rule that hides, so no strictness can hide them.
+ * - A big stack of a currency a strict filter hides still shows (StackSize).
+ *
+ * Which game conditions the rules use, and which are left out on purpose, is listed in
+ * docs/FILTER-TOOLBOX.md ("What the base rules use").
  *
  * Every rule is tagged "$type->.. $tier->.. +rank:X +group:kind": the editor finds rules by type
  * and tier, and a look styles them by kind and rank.
@@ -15,7 +21,7 @@
 import { ENDGAME_LEVEL } from "../../shared/lists";
 import { FAMILIES, type Family, type Group, type Rank } from "./dictionary";
 
-export const OWN_BASE_VERSION = "1.0.0";
+export const OWN_BASE_VERSION = "1.1.0";
 export const STRICTNESS_COUNT = 7;
 
 type Action = "Show" | "Hide";
@@ -56,6 +62,11 @@ const TRIALS = ["Djinn Barya", "Test of Strength Barya", "Test of Will Barya", "
  * Which ranks of a tiered family are hidden in maps at each strictness. Ranks S to C always show.
  * (Hidden items still show while you hold Alt.)
  */
+/** A stack this big of a hidden rank still shows in maps. */
+const STACK_SHOWN: Partial<Record<Rank, number>> = { D: 5, E: 10 };
+/** Bases the game starts dropping this late are the top bases of their kind. */
+const TOP_BASE = "DropLevel >= 65";
+
 function hiddenInMaps(level: number, rank: Rank, f: Family): boolean {
   if (!f.hideFrom) return false;
   if (rank === "E") return level >= 2;
@@ -71,6 +82,7 @@ function familyRules(f: Family, level: number): Item[] {
     const base = { type: f.type, tier: rank.toLowerCase(), group: f.group, conds: [`BaseType == ${q(names)}`] };
     if (hiddenInMaps(level, rank, f)) {
       out.push({ ...base, action: "Show", rank, conds: [...base.conds, CAMPAIGN] });
+      if (STACK_SHOWN[rank]) out.push({ ...base, action: "Show", rank, conds: [...base.conds, `StackSize >= ${STACK_SHOWN[rank]}`] });
       out.push({ ...base, action: "Hide", rank });
     } else {
       out.push({ ...base, action: "Show", rank });
@@ -104,6 +116,9 @@ export function ownRules(level: number): Item[] {
   // ----- Uniques
   out.push({ section: "Uniques" });
   show("unique", "S", "uniques", "chase", "Rarity Unique", `BaseType == ${q(CHASE_UNIQUE_BASES)}`);
+  show("unique", "A", "uniques", "vaal", "Rarity Unique", "IsVaalUnique True");
+  show("unique", "A", "uniques", "vaalmod", "Rarity Unique", "HasVaalUniqueMod True");
+  show("unique", "A", "uniques", "twicecorrupted", "Rarity Unique", "TwiceCorrupted True");
   show("unique", "A", "uniques", "jewelry", "Rarity Unique", `Class == ${q([...JEWELRY_CLASSES, "Jewels"])}`);
   show("unique", "A", "uniques", "maps", "Rarity Unique", 'Class == "Tablet" "Waystones"');
   show("unique", "A", "uniques", "relics", "Rarity Unique", `BaseType == ${q(RELICS)}`);
@@ -136,13 +151,18 @@ export function ownRules(level: number): Item[] {
   show("gem", "C", "gems->uncut", "skill17", 'BaseType "Uncut Skill Gem"', "GemLevel >= 17");
   show("gem", "C", "gems->uncut", "skillcampaign", 'BaseType "Uncut Skill Gem"', CAMPAIGN);
   upTo(2, "gem", "D", "gems->uncut", "skillmaps", 'BaseType "Uncut Skill Gem"');
+  show("gem", "A", "gems", "level20", 'Class == "Skill Gems" "Support Gems"', "GemLevel >= 20");
+  show("gem", "A", "gems", "quality20", 'Class == "Skill Gems" "Support Gems"', "Quality >= 20");
+  show("gem", "B", "gems", "corrupted", 'Class == "Skill Gems" "Support Gems"', "Corrupted True");
   show("gem", "B", "gems", "quality", 'Class == "Skill Gems" "Support Gems"', "Quality >= 10");
   upTo(4, "gem", "D", "gems", "any", 'Class == "Skill Gems" "Support Gems"');
 
   // ----- Waystones
   out.push({ section: "Waystones" });
   show("map", "A", "waystones", "t16", 'Class == "Waystones"', "WaystoneTier >= 16");
+  show("map", "A", "waystones", "t15corrupted", 'Class == "Waystones"', "WaystoneTier >= 15", "Corrupted True");
   show("map", "B", "waystones", "t15", 'Class == "Waystones"', "WaystoneTier >= 15");
+  show("map", "B", "waystones", "twicecorrupted", 'Class == "Waystones"', "TwiceCorrupted True");
   if (L >= 5) hide("map", "waystones", "low3", 'Class == "Waystones"', "WaystoneTier <= 12", "AreaLevel >= 79");
   if (L >= 3) hide("map", "waystones", "low2", 'Class == "Waystones"', "WaystoneTier <= 9", "AreaLevel >= 78");
   if (L >= 1) hide("map", "waystones", "low1", 'Class == "Waystones"', "WaystoneTier <= 5", "AreaLevel >= 75");
@@ -154,6 +174,7 @@ export function ownRules(level: number): Item[] {
   // ----- Jewels
   out.push({ section: "Jewels" });
   show("jewel", "A", "jewels", "timelost", 'Class == "Jewels"', 'BaseType "Time-Lost"');
+  show("jewel", "B", "jewels", "corrupted", 'Class == "Jewels"', "Corrupted True", "Rarity Magic Rare");
   show("jewel", "B", "jewels", "rare", 'Class == "Jewels"', "Rarity Rare");
   show("jewel", "C", "jewels", "magic", 'Class == "Jewels"', "Rarity Magic");
   show("jewel", "D", "jewels", "any", 'Class == "Jewels"');
@@ -169,6 +190,9 @@ export function ownRules(level: number): Item[] {
 
   // ----- Equipment worth a look at any strictness
   out.push({ section: "Equipment: always worth a look" });
+  show("gear", "A", "gear->special", "mirrored", ALL_GEAR, "Mirrored True");
+  show("gear", "B", "gear->special", "twicecorrupted", ALL_GEAR, "TwiceCorrupted True");
+  show("gear", "B", "gear->special", "enchanted", ALL_GEAR, "AnyEnchantment True");
   show("gear", "A", "gear->rare", "tier5", ALL_GEAR, "Rarity Rare", "UnidentifiedItemTier >= 5");
   show("gear", "B", "gear->rare", "tier4", ALL_GEAR, "Rarity Rare", "UnidentifiedItemTier >= 4");
   show("gear", "B", "gear->sockets", "three", GEAR, "Sockets >= 3");
@@ -189,17 +213,20 @@ export function ownRules(level: number): Item[] {
 
   // ----- Equipment in maps
   out.push({ section: "Equipment: maps" });
+  upTo(5, "gear", "C", "endgame->rare", "topbase", GEAR, "Rarity Rare", "ItemLevel >= 80", TOP_BASE);
   upTo(3, "gear", "C", "endgame->rare", "high", GEAR, "Rarity Rare", "ItemLevel >= 79");
   upTo(1, "gear", "D", "endgame->rare", "any", GEAR, "Rarity Rare");
   upTo(2, "craft", "D", "endgame->craft", "jewelry", JEWELRY, "Rarity Normal Magic", "ItemLevel >= 79");
   upTo(2, "craft", "D", "endgame->craft", "quality", GEAR, "Rarity Normal Magic", "Quality >= 10");
   upTo(1, "craft", "D", "endgame->craft", "sockets", GEAR, "Rarity Normal", "Sockets >= 2");
+  upTo(3, "craft", "D", "endgame->craft", "topbase", GEAR, "Rarity Normal Magic", "ItemLevel >= 82", TOP_BASE);
   upTo(0, "craft", "E", "endgame->craft", "top", GEAR, "Rarity Normal Magic", "ItemLevel >= 82");
   hide("gear", "endgame->normalmagic", "any", ALL_GEAR, "Rarity Normal Magic");
 
   // ----- Equipment of a kind this filter has no name for yet (a new weapon type, for example):
   // anything two or more slots tall that has a rarity. Shown plainly, never with the alert below.
   out.push({ section: "Other gear" });
+  show("gear", "B", "othergear", "special", "Height >= 2", "Mirrored True");
   show("gear", "C", "othergear", "rare", "Height >= 2", "Rarity Rare");
   upTo(2, "gear", "E", "othergear", "normalmagic", "Height >= 2", "Rarity Normal Magic");
 

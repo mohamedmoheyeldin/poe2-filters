@@ -34,6 +34,35 @@ Every poe2filters.com look is drawn over the site's own base, never over NeverSi
 - `recipe.ts applyRecipe` switches to this base for every original look. The header and the license block (MIT, poe2filters.com) come from `layout.ts` and `header.ts OWN_LICENSE`.
 - Other authors' filters are reference for how rules are structured. Never copy their tier lists.
 
+### What the base rules use
+
+The game's full list of filter conditions and actions is on pathofexile.com/item-filter/about (one page for both games). Checked 2026-12-10; `cloud/src/filter/validate.ts` knows every keyword on it.
+
+| Game feature | Where the base rules use it |
+|---|---|
+| `Class`, `BaseType`, `Rarity` | Every section; stackable items are tiered by name in the dictionary |
+| `AreaLevel` | Campaign and maps are judged apart; early gold and early gear |
+| `StackSize` | Gold piles; a stack of 5 (rank D) or 10 (rank E) of a hidden currency still shows |
+| `ItemLevel`, `DropLevel` | Top bases (`DropLevel >= 65`) stay visible longer, as rares and as crafting bases |
+| `Quality`, `Sockets` | Salvage and crafting bases, gems, flasks |
+| `UnidentifiedItemTier` | Rare gear by its tier before it is identified |
+| `GemLevel` | Uncut gems; finished level 20 gems |
+| `WaystoneTier` | Waystones by tier, low ones hidden by strictness |
+| `Corrupted`, `TwiceCorrupted` | Top waystones, gems, jewels, gear and uniques: never hidden |
+| `Mirrored`, `AnyEnchantment` | Special gear: never hidden |
+| `IsVaalUnique`, `HasVaalUniqueMod` | Vaal uniques get the high unique alert |
+| `Height` | Gear of a class the rules have no name for yet |
+
+Colors, borders, font sizes, beams (lasting and `Temp`), minimap icons, built-in, positional and custom sounds, drop-sound switches and `Continue` are written by the looks (`template.ts`, `style.ts`, `sound.ts`), not by the base.
+
+Left out on purpose:
+
+- `HasExplicitMod`, `HasEnchantment`, `HasImplicitMod`: need exact mod names, which can't be checked against the game from here. Players can add them as custom rules.
+- `BaseArmour`, `BaseEvasion`, `BaseEnergyShield`, `Width`, `Identified`, `LinkedSockets`, `CorruptedMods`: no rule needs them today; the editor's custom rules offer them.
+- `FracturedItem`, `Exceptional`, `Vestigial`, `AlwaysShow`: on the game's list, but not yet confirmed in game for PoE2 items. Add them only after loading a test filter in the game, because one keyword the game refuses stops the whole filter from loading.
+- `Minimal` (Ruthless filters only) and `Import` (reads a second file from the player's folder; nothing to import on consoles).
+- PoE1-only conditions (influences, map kinds, Archnemesis, Crucible, Eater and Exarch implicits, Foulborn, and so on).
+
 Keeping it current after a patch:
 
 1. On a PC (cloud machines can't reach pathofexile.com): `node cloud/scripts/check-item-names.mjs`. It lists new items without a tier and fails on any name the game doesn't have.
