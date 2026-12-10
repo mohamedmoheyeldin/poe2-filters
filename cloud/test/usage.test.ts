@@ -109,6 +109,17 @@ describe("hourly usage check", () => {
     expect(await checkUsage(w.env, w.deps)).toBeNull();
   });
 
+  it("says which secret is empty, once a day, when only some are set", async () => {
+    const { w, sent, api } = await alertWorld({ requests: 1 });
+    (w.env as Env).CF_ANALYTICS_TOKEN = "";
+    expect(await checkUsage(w.env, w.deps)).toBeNull();
+    expect(await checkUsage(w.env, w.deps)).toBeNull();
+    expect(api.calls).toEqual([]);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].subject).toMatch(/can't start/);
+    expect(sent[0].text).toContain("empty, so the hourly usage check can't run: CF_ANALYTICS_TOKEN");
+  });
+
   it("emails once when alerts start working, then only when a limit gets close", async () => {
     const { w, sent, api } = await alertWorld({ requests: 1200, rowsRead: 40_000 });
     await runScheduled(USAGE_CRON, w.env, w.deps);
