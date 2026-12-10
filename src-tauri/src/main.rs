@@ -42,7 +42,8 @@ fn main() {
     }
 
     let mut builder = tauri::Builder::default();
-    if !self_update {
+    // A test build runs next to the installed app (its own settings, see filters::TEST_BUILD).
+    if !self_update && !filters::TEST_BUILD {
         // One copy only. Opening the app again (Start menu, desktop icon) while it sits in the tray
         // shows the window of the running copy instead of starting a second one.
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
@@ -322,6 +323,10 @@ fn apply_keep_running(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
 /// Start at login only when the player keeps the app running and there's something to do then
 /// (a filter schedule, or cloud sync to watch).
 fn sync_login_entry(app: &tauri::AppHandle, settings: &Settings) -> Result<bool, String> {
+    // A test build never touches the login entry: that one belongs to the installed app.
+    if filters::TEST_BUILD {
+        return Ok(false);
+    }
     let auto = settings.keep_running && (settings.schedule.runs_at_login() || cloud::connected());
     let autostart = app.autolaunch();
     if auto {
@@ -517,6 +522,9 @@ fn newer(candidate: &str, current: &str) -> bool {
 /// Settings and the filters in the game folder are never touched. Where the app can't replace
 /// itself (a .deb or .rpm install), one notification per version points to the download.
 fn check_app_update_background(settings: &Settings) -> bool {
+    if filters::TEST_BUILD {
+        return false;
+    }
     let path = filters::data_dir().join("app-update.json");
     let mut c: AppUpdateCheck = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     let now = filters::now();
@@ -602,12 +610,14 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-pub(crate) const RELEASE_NAME: &str = "Beta V6.1";
+pub(crate) const RELEASE_NAME: &str = "Beta V7";
 
 #[derive(Serialize)]
 struct View {
     version: String,
     release: &'static str,
+    /// A local test build: the window says so, and it never updates itself.
+    test_build: bool,
     settings: Settings,
     state: State,
     folders: Vec<paths::Candidate>,
@@ -619,6 +629,7 @@ fn view(app: &tauri::AppHandle) -> View {
     View {
         version: app.package_info().version.to_string(),
         release: RELEASE_NAME,
+        test_build: filters::TEST_BUILD,
         settings: Settings::load(),
         state,
         folders: paths::detect(),
@@ -733,6 +744,9 @@ struct AppUpdate {
 /// Is a newer version of this app on GitHub Releases?
 #[tauri::command]
 async fn check_app_update(app: tauri::AppHandle) -> Result<Option<AppUpdate>, String> {
+    if filters::TEST_BUILD {
+        return Ok(None);
+    }
     let update = match app.updater().map_err(|e| e.to_string())?.check().await {
         Ok(update) => update,
         // The update file isn't there (404): no signed release has been published yet, so there

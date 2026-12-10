@@ -229,9 +229,9 @@ export function credits(h: HeaderInfo): Node[] {
 function soundsLines(t: TemplateLook, o: LookOptions | undefined): string[] {
   const lib = libraryOf(t, o ?? {});
   const pack = lib ? libraryById(lib) : undefined;
-  if (!pack) return [`#  sounds ......... the game's own alerts${o?.positional === false ? "" : ", played from where each item drops"}`];
+  if (!pack) return [`#  sounds ......... the game's own built-in alerts${o?.positional === false ? "" : ", played from where each item drops"}. No extra files; works on PC and console.`];
   return [
-    `#  sounds ......... ${pack.name}, poe2filters.com's own sound pack${o?.positional === false ? "" : ", played from where each item drops"}.`,
+    `#  sounds ......... ${pack.name}, an extra poe2filters.com sound pack (PC only)${o?.positional === false ? "" : ", played from where each item drops"}.`,
     `#                   Put the p2f-${pack.id}-*.mp3 files next to this filter (${SITE}/editor#sounds); without`,
     "#                   them (and on consoles) the game's own alerts play instead.",
   ];

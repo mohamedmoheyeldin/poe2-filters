@@ -99,8 +99,10 @@ let planNone = true;
 /** While Adaptive Filtering is on and nothing else is picked, the Install button has no job: say so and hide it. */
 function showInstallBox() {
   const idle = syncOn() && planEmpty;
-  $("install").hidden = idle;
+  renderAction();
   $("install-adaptive").hidden = !idle;
+  // With Adaptive Filtering on and nothing else picked there is nothing to install: the whole section goes.
+  $("install-section").hidden = idle;
   $("plan-empty").hidden = idle || !planNone;
 }
 async function renderPlan() {
@@ -162,8 +164,10 @@ async function renderPlan() {
 
 let statusFresh = false; // set once a Save ran in this window
 function setStatus(text, cls = "") {
-  for (const id of ["status", "settings-status"]) {
+  for (const id of ["status", "settings-status", "action-status"]) {
     const s = $(id);
+    // The bar at the bottom only repeats what an action just did, not the resting "last updated" line.
+    if (id === "action-status" && !statusFresh) { s.textContent = ""; continue; }
     s.textContent = text;
     s.className = `status ${cls}`;
   }
@@ -172,6 +176,7 @@ function setStatus(text, cls = "") {
 function busy(on) {
   document.body.classList.toggle("busy", on);
   for (const b of document.querySelectorAll("button:not(.nav-btn):not(.tb-btn)")) b.disabled = on;
+  if (!on) { renderPlan(); renderAction(); }
 }
 
 function adopt(v) {
@@ -333,7 +338,7 @@ function showAppState() {
     $("about-install").textContent = appUpdate.can_install ? "Update now" : "Open the download page";
     state.className = "tag fresh";
   } else {
-    tb.textContent = view ? view.release : "";
+    tb.textContent = view ? `${view.release}${view.test_build ? " · Test build" : ""}` : "";
     $("about-install").hidden = true;
     tb.classList.remove("new");
     $("nav-dot").hidden = true;
@@ -820,6 +825,8 @@ function renderSyncList() {
 function renderSite() {
   const sync = syncOn();
   $("site-sync-lead").hidden = !sync;
+  $("step-3").hidden = !sync;
+  $("site-title").textContent = sync ? "Choose your filter" : "Filters";
   showInstallBox();
   $("site-picks").hidden = sync;
   if (sync) return renderSyncList();

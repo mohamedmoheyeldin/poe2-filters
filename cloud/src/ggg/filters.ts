@@ -1,4 +1,5 @@
 /** GGG item-filter endpoints (spec §3). There is no delete, and filters are never made public. */
+import { consoleFilter } from "../filter/console";
 import type { Deps, Env } from "../types";
 import { gggApi } from "./client";
 
@@ -57,7 +58,8 @@ export async function createFilter(
       version: f.version,
       type: "Normal",
       public: false, // never public: it can't be undone (spec §2.3)
-      filter: f.text,
+      // An account filter is what consoles load, and they can't use sound files: built-in sounds only.
+      filter: consoleFilter(f.text),
     },
   });
   return toResult(r.status, r.body);
@@ -73,7 +75,7 @@ export async function updateFilter(
 ): Promise<FilterResult> {
   // Partial update: only what changed. A rename alone sends just the new name.
   const body: Record<string, unknown> = {};
-  if (f.text !== undefined) body.filter = f.text;
+  if (f.text !== undefined) body.filter = consoleFilter(f.text);
   if (f.version !== undefined) body.version = f.version;
   if (f.rename) body.filter_name = f.rename;
   const r = await gggApi<FilterBody>(env, deps, {

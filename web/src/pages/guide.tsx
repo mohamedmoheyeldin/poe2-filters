@@ -15,7 +15,6 @@ import { Disclosure, LinkCards, PageHeader, Panel, Section, SiteShell } from "@/
 
 const T = t(GUIDE);
 const STAGES: { value: Stage; label: string }[] = (["campaign", "early-maps", "endgame"] as Stage[]).map((value, i) => ({ value, label: T.stages[i] }));
-const WEALTH = ["0", "2", "20", "150"].map((value, i) => ({ value, label: T.wealth[i] }));
 
 type Platform = "pc" | "mac" | "linux" | "console";
 const ACTION_LINKS: Record<Platform, string[]> = { pc: [href("/desktop")], mac: [href("/desktop"), "/console"], linux: [href("/desktop")], console: ["/console"] };
@@ -44,8 +43,7 @@ export default function Guide() {
   const [platform, setPlatform] = useState<Platform>(guess);
   const plat = PLATFORMS.find((p) => p.id === platform)!;
   const [stage, setStage] = useState<Stage>("early-maps");
-  const [wealth, setWealth] = useState("2");
-  const suggested = suggestStrictness(stage, Number(wealth));
+  const suggested = suggestStrictness(stage);
   const [override, setOverride] = useState<string>("");
   const pick = (override || suggested) as typeof suggested;
   const near = neighbors(pick);
@@ -79,9 +77,8 @@ export default function Guide() {
       </Section>
       <Section id="strictness" title={T.strictTitle} lead={T.strictLead}>
         <Panel tone="brand">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             <NativeSelect label={T.where} value={stage} onChange={(e) => setStage(e.target.value as Stage)} options={STAGES} />
-            <NativeSelect label={T.worth} value={wealth} onChange={(e) => setWealth(e.target.value)} options={WEALTH} />
             <NativeSelect label={T.strictness} value={override} onChange={(e) => setOverride(e.target.value)} options={[{ label: T.recommended(STRICTNESS_NAMES[suggested]), value: "" }, ...STRICTNESS.map((x) => ({ label: STRICTNESS_NAMES[x], value: x }))]} />
           </div>
           <p className="mt-4 text-md text-secondary" aria-live="polite">

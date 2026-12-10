@@ -6,6 +6,7 @@
 import { findGameFolder, GAME_FOLDER, pickRaw, useFolder } from "./folder";
 import { h, modal, toast } from "./dom";
 import { icon } from "./icons";
+import { consoleFilter, usesSoundFiles } from "../filter/console";
 
 type Dir = Awaited<ReturnType<typeof pickRaw>>;
 
@@ -75,7 +76,10 @@ export function savedDialog(fileName: string, where: string): void {
  * Xbox and PlayStation can't open files: the filter goes onto the player's pathofexile.com
  * account and the console reads it from there. `sync` is our one-click account sync, when on.
  */
-export function consoleDialog(fileName: string, text: string, sync?: { label: string; run: () => void }): void {
+export function consoleDialog(fileName: string, full: string, sync?: { label: string; run: () => void }): void {
+  // Consoles can't use sound files, so the console copy plays the game's built-in sounds only.
+  const hadFiles = usesSoundFiles(full);
+  const text = consoleFilter(full);
   const copy = h("button", { class: "primary", onclick: () => navigator.clipboard?.writeText(text).then(() => { copy.lastChild!.textContent = "Copied"; toast("Filter text copied. Paste it on pathofexile.com."); }) },
     icon("copy"), h("span", { text: "Copy the filter text" }));
   const link = (href: string, label: string) => h("a", { href, target: "_blank", rel: "noopener", text: label });
@@ -84,6 +88,9 @@ export function consoleDialog(fileName: string, text: string, sync?: { label: st
     sync ? h("div", { class: "gf-sync" },
       h("p", {}, h("b", { text: "Quickest: " }), "the site can put it on your account for you and keep it updated."),
       h("button", { text: sync.label, onclick: () => { m.close(); sync.run(); } })) : null,
+    h("p", { class: "muted small", text: hadFiles
+      ? "Sounds: this filter uses an extra sound pack, which needs .mp3 files next to the filter on a PC. A console has no place for those files, so this console copy plays the game's built-in sounds instead. Nothing goes silent."
+      : "Sounds: this filter plays the game's built-in sounds, so it sounds the same on console as on PC. (Extra sound packs need .mp3 files on a PC and can't be used on consoles.)" }),
     h("h3", { text: sync ? "Or do it yourself" : "Steps" }),
     steps(
       ["Only once: log in on ", link("https://www.pathofexile.com/my-account", "pathofexile.com"), ", open ", path("Manage Account › Secondary Login"), " and connect your Xbox or PlayStation account."],

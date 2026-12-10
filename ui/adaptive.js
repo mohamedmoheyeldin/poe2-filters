@@ -7,6 +7,8 @@ let ad = null; // the last view from the app
 let draft = null; // choices on screen that are not applied yet
 let draftDecision = null; // what the engine would do with the draft
 let adaptiveLooks = null; // [{ id, name, ... }] from poe2filters.com
+// The two sound lists from poe2filters.com: sets of the game's built-in sounds, and extra packs that need .mp3 files.
+let adaptiveSounds = { game: [], extra: [] };
 let adTimer = 0;
 let previewRun = 0;
 let touchedIntensity = false;
@@ -77,7 +79,7 @@ function adNow(change) {
 async function adApply() {
   const next = adCopy(draft || ad.settings);
   if (next.on && !next.look) {
-    adMsg("Choose a filter first: press Use on one in the list below.", "bad");
+    adMsg("Choose a filter first: press Use on one in the list above.", "bad");
     $("site-section").scrollIntoView({ behavior: "smooth", block: "start" });
     return false;
   }
@@ -100,11 +102,72 @@ async function adReset() {
   renderAdaptive();
 }
 
+// ---------- the one action button at the bottom of the Filters page ----------
+
+/** What Adaptive Filtering has to apply (null while it is off). */
+let adBar = null;
+let actionKind = "pick";
+
+/** The button's words follow what there is to do: turn on, apply a change, install, or nothing. */
+function renderAction() {
+  const main = $("action-main");
+  if (!main) return;
+  const inst = $("install");
+  let title = "", note = "", text = "", off = false, discard = false;
+  if (adBar && !adBar.look) {
+    actionKind = "pick";
+    title = "Choose your filter";
+    note = "Press Use on a filter in the list. Then this button turns Adaptive Filtering on.";
+    text = "Show me the filters";
+    discard = adBar.draft;
+  } else if (adBar && adBar.needsFirst) {
+    actionKind = "apply";
+    title = `${adBar.look} · Adaptive Filtering`;
+    note = "Nothing is written until you press the button and confirm how it works.";
+    text = "Apply and turn on";
+    discard = adBar.draft;
+  } else if (adBar && adBar.draft) {
+    actionKind = "apply";
+    title = `${adBar.look} · changes not applied yet`;
+    note = "Your filter file changes when you press Apply.";
+    text = "Apply changes";
+    discard = true;
+  } else if (inst && !inst.disabled) {
+    actionKind = "install";
+    title = inst.textContent;
+    note = "Writes the filters you picked to your game folder.";
+    text = inst.textContent;
+  } else if (adBar) {
+    actionKind = "none";
+    title = `${adBar.look} Auto is on`;
+    note = "Everything is applied. Change a setting or the filter and this button applies it.";
+    text = "Applied ✓";
+    off = true;
+  } else {
+    actionKind = "pick";
+    title = "Nothing picked yet";
+    note = "Turn Adaptive Filtering on at the top, or add a filter from the list.";
+    text = "Show me the filters";
+  }
+  $("action-title").textContent = title;
+  $("action-note").textContent = note;
+  main.textContent = text;
+  main.disabled = off;
+  main.classList.toggle("done", off);
+  $("ad-discard").hidden = !discard;
+}
+
+function runAction() {
+  if (actionKind === "apply") return adApply();
+  if (actionKind === "install") return install();
+  if (actionKind === "pick") $("site-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  return null;
+}
+
 /** Use on a card in the list below. */
 async function adaptiveUse(value, name) {
   adEdit((s) => { s.look = value; });
   adMsg(""); // "Choose a filter first" is answered now
-  toast(`${name || "This filter"} is chosen for Adaptive Filtering. Press Apply at the top of the page.`);
   renderSite();
   return true;
 }
@@ -238,6 +301,8 @@ function renderAdaptive() {
     onoff.append(tl);
   }
   $("ad-body").hidden = !s.on;
+  $("ad-details").hidden = !s.on;
+  if (!s.on) { adBar = null; $("ad-howto").textContent = ""; renderAction(); }
   // The list below is this panel's filter picker while it is on.
   const sig = `${s.on}|${s.look}|${(adaptiveLooks || []).length}`;
   if (sig !== renderAdaptive.sig) { renderAdaptive.sig = sig; renderSite(); }
@@ -293,20 +358,23 @@ function renderAdaptive() {
   const followNames = [...new Set([t.follow, ...chars.filter((c) => c.mine).map((c) => c.name)].filter(Boolean))];
   options($("ad-follow"), [["", "Whoever levels up"], ...followNames.map((n) => [n, n])], t.follow);
   $("ad-hold").value = t.hold_until_town ? "1" : "0";
+  // Sounds: the game's own by default. An extra pack is a choice, because it puts .mp3 files in the game folder.
+  const kept = (list, v) => (v && !list.some((p) => p.id === v) ? [[v, v]] : []);
+  options($("ad-game-sounds"), [["", "The filter's own (built into the game)"], ...adaptiveSounds.game.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.game, s.game_sounds)], s.game_sounds || "");
+  options($("ad-sound-pack"), [["", "None: game sounds only"], ...adaptiveSounds.extra.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.extra, s.sound_pack)], s.sound_pack || "");
+  const extraNow = adaptiveSounds.extra.find((p) => p.id === s.sound_pack);
+  $("ad-sounds-hint").textContent = s.sound_pack
+    ? `Sounds: the ${extraNow ? extraNow.name : s.sound_pack} pack. The app puts its .mp3 files (named p2f-...) next to your filter and removes them when you stop using it. PC only: consoles can't use sound files.`
+    : "Sounds: built into the game, so no extra files go in your game folder. Extra sound packs are optional and add .mp3 files next to your filter.";
 
   // Warnings come from the engine: allowed, but marked.
   const warn = $("ad-warnings");
   warn.replaceChildren(...(d.warnings || []).map(([strong, text]) => el("li", strong ? "strong" : "", text)));
 
   // The draft bar.
-  const bar = $("ad-draft");
   const needsFirst = !ad.settings.on || !ad.settings.confirmed;
-  bar.hidden = !draft && !needsFirst;
-  $("ad-draft-text").textContent = needsFirst
-    ? "Preview only. Nothing is written until you press Apply and confirm how Adaptive Filtering works."
-    : "Preview. Your filter file changes when you press Apply.";
-  $("ad-discard").hidden = !draft;
-  $("ad-apply").textContent = needsFirst ? "Apply and turn on" : "Apply";
+  adBar = { draft: !!draft, needsFirst, look: adLookName(s.look) };
+  renderAction();
 
   const file = ad.file ? `"${ad.file}"` : adLookName(s.look) ? `"${adLookName(s.look)} Auto"` : "the filter whose name ends in Auto";
   $("ad-howto").textContent = live
@@ -481,7 +549,7 @@ async function setupAdaptive() {
   }
   renderAdaptive();
   adPoll();
-  invoke("adaptive_looks").then((v) => { adaptiveLooks = v.looks || []; renderAdaptive(); }).catch(() => {});
+  invoke("adaptive_looks").then((v) => { adaptiveLooks = v.looks || []; adaptiveSounds = { game: v.gameSounds || [], extra: v.soundPacks || [] }; renderAdaptive(); }).catch(() => {});
 
   for (const b of document.querySelectorAll("#ad-mode .seg-btn")) {
     b.addEventListener("click", () => adEdit((s) => {
@@ -502,14 +570,17 @@ async function setupAdaptive() {
   $("ad-pin").addEventListener("change", (e) => adEdit((s) => { s.tuning.pin = e.target.value === "" ? null : Number(e.target.value); }));
   $("ad-follow").addEventListener("change", (e) => adEdit((s) => { s.tuning.follow = e.target.value; }));
   $("ad-hold").addEventListener("change", (e) => adEdit((s) => { s.tuning.hold_until_town = e.target.value === "1"; }));
+  $("ad-game-sounds").addEventListener("change", (e) => adEdit((s) => { s.game_sounds = e.target.value; }));
+  $("ad-sound-pack").addEventListener("change", (e) => adEdit((s) => { s.sound_pack = e.target.value; }));
   $("ad-back-auto").addEventListener("click", () => adEdit((s) => {
     // One click back to the recommended setup: Auto, everything on, nothing forced.
     const keep = s.tuning;
     s.tuning = { ...keep, mode: "auto", level_on: true, class_on: true, valuables: true, class_choice: "auto", pin: null, show_again: [] };
   }));
-  $("ad-apply").addEventListener("click", adApply);
+  $("action-main").addEventListener("click", runAction);
   $("ad-discard").addEventListener("click", () => { draft = null; draftDecision = null; touchedIntensity = false; renderAdaptive(); renderSite(); });
   $("ad-look-change").addEventListener("click", () => $("site-section").scrollIntoView({ behavior: "smooth", block: "start" }));
+  // Apply sits at the bottom now; the settings it applies are above.
   $("ad-how").addEventListener("click", () => showHow(null));
   $("ad-why").addEventListener("toggle", adLookup);
   for (const id of ["ad-q-class", "ad-q-rarity", "ad-q-def"]) $(id).addEventListener("change", adLookup);

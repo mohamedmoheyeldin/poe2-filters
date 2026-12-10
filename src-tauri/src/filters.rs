@@ -112,8 +112,12 @@ pub struct Report {
 
 // ---------- storage ----------
 
+/// A test build (a debug build, never a released one) keeps its own settings and can run next to
+/// the installed app, so trying a new version never needs the installed one to be quit.
+pub const TEST_BUILD: bool = cfg!(debug_assertions);
+
 pub fn data_dir() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(std::env::temp_dir).join("poe2-filter-updater")
+    dirs::config_dir().unwrap_or_else(std::env::temp_dir).join(if TEST_BUILD { "poe2-filter-updater-test" } else { "poe2-filter-updater" })
 }
 
 fn read_json<T: for<'a> Deserialize<'a> + Default>(name: &str) -> T {

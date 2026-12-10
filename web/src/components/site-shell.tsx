@@ -1,6 +1,6 @@
 /** Site header and footer for the React pages (one primary action: Get a filter). */
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, Menu02, XClose } from "@untitledui/icons";
+import { ChevronDown, Globe01, Menu02, XClose } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { SITE_VERSION } from "@shared/version";
 import { getFeatures, getMe, type Me } from "@/lib/api";
@@ -22,7 +22,7 @@ export function LangPicker({ className }: { className?: string }) {
   return (
     <label className={cx("flex items-center gap-1.5 text-sm text-tertiary", className)}>
       <span className="sr-only">{t(UI.language)}</span>
-      <span aria-hidden>🌐</span>
+      <Globe01 aria-hidden className="size-4 shrink-0 text-brand-secondary" />
       <select value={lang} onChange={(e) => switchTo(e.target.value as Lang)}
         className="rounded-md border border-secondary bg-primary px-2 py-1 text-sm text-secondary outline-focus-ring focus-visible:outline-2">
         {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANG_NAMES[l]}</option>)}

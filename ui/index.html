@@ -57,12 +57,13 @@
 
   <main>
     <section data-page="filters" class="sec" id="adaptive-panel">
-      <h2>Adaptive Filtering <span class="tag beta">Beta</span></h2>
+      <h2><span class="step" id="step-1">1</span> Adaptive Filtering <span class="tag beta">Beta</span></h2>
       <p class="lead">One filter that adapts as you play. Level Awareness follows how far you are, Class Awareness follows what you play. For PC players, in this app. Off unless you turn it on.</p>
       <div class="panel brand">
         <p class="hint warn" id="ad-migrated" hidden>LootSync is now Adaptive Filtering. Your filter and choices were kept. Look them over and press Apply once: until then your filter file stays exactly as it is.</p>
         <div id="ad-onoff" class="schedule ad-onoff" role="radiogroup" aria-label="Adaptive Filtering"></div>
         <div id="ad-body" hidden>
+          <h3 class="ad-step"><span class="step">2</span> Settings</h3>
           <div class="ad-filter">
             <span>Filter</span>
             <b id="ad-look-name">&hellip;</b>
@@ -112,20 +113,59 @@
             <label>Pin a strictness<select id="ad-pin"></select></label>
             <label>Follow a character<select id="ad-follow"></select></label>
             <label>When a change is ready<select id="ad-hold"><option value="0">Write it right away</option><option value="1">Wait for my next town or hideout</option></select></label>
+            <label>Game sounds<select id="ad-game-sounds" aria-describedby="ad-sounds-hint"></select></label>
+            <label>Extra sound pack (.mp3 files)<select id="ad-sound-pack" aria-describedby="ad-sounds-hint"></select></label>
           </div>
+          <p class="hint" id="ad-sounds-hint"></p>
 
           <ul class="ad-warnings" id="ad-warnings" aria-live="polite"></ul>
-
-          <div class="ad-draft" id="ad-draft" hidden>
-            <p id="ad-draft-text"></p>
-            <div class="row center">
-              <button class="btn primary" id="ad-apply" type="button">Apply</button>
-              <button class="btn" id="ad-discard" type="button">Discard</button>
-            </div>
-          </div>
-
           <p class="hint" id="ad-howto"></p>
 
+
+        </div>
+      </div>
+    </section>
+    <section data-page="filters" class="sec" id="site-section">
+      <h2><span class="step" id="step-3" hidden>3</span> <span id="site-title">Filters</span></h2>
+      <p class="lead" id="site-sync-lead" hidden>Choose the filter Adaptive Filtering keeps for you. Press Use on the one you like: its strictness and class rules are handled by the settings above. Then press the button at the bottom of the window.</p>
+      <div class="panel brand">
+        <div class="site-bar">
+          <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
+        </div>
+        <div class="site-picks" role="group" aria-label="Quick picks" id="site-picks">
+          <button type="button" class="pick-btn" data-pick="exclusive" title="Starfall, Herald's Code, Rising Tide and Resonance: looks you'll only find here">Exclusive looks</button>
+          <button type="button" class="pick-btn" data-pick="new" title="Shows plenty, for your first campaign">New to the game</button>
+          <button type="button" class="pick-btn" data-pick="campaign" title="Leveling filters">Campaign</button>
+          <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at IV Torch">Maps</button>
+          <button type="button" class="pick-btn" data-pick="endgame" title="Late maps and farming">Endgame</button>
+          <button type="button" class="pick-btn" data-pick="bossing" title="Only the best drops, loud">Bossing</button>
+          <button type="button" class="pick-btn" data-pick="sounds" title="Filters with an extra poe2filters.com sound pack: they add .mp3 files next to the filter (PC only)">With extra sounds (.mp3)</button>
+          <button type="button" class="pick-btn" data-pick="quiet" title="Fewer beams, softer sounds">Calm and quiet</button>
+          <button type="button" class="pick-btn" data-pick="accessible" title="Color-blind safe, high contrast, big labels">Easy to see</button>
+        </div>
+        <div id="site-grid" class="site-grid" aria-live="polite"></div>
+        <div id="site-status" class="status"></div>
+
+        <div class="divider"></div>
+        <h3>Your own filter</h3>
+        <p class="hint">Made one in the editor? Paste its share link (or code), or a link to any filter's page on poe2filters.com.</p>
+        <div class="row center">
+          <input id="own-input" class="text" type="text" autocomplete="off" spellcheck="false"
+            placeholder="https://poe2filters.com/editor#f=…" aria-label="Share link or code">
+          <button class="btn small" id="own-add" type="button">Add</button>
+        </div>
+        <div id="own-status" class="status"></div>
+
+        <div id="site-chosen-box" hidden>
+          <div class="divider"></div>
+          <h3>Added <small id="site-count" class="hint"></small></h3>
+          <ul id="site-chosen" class="chosen"></ul>
+        </div>
+      </div>
+    </section>
+    <section data-page="filters" class="sec" id="ad-more-section">
+      <div class="panel brand" id="ad-details" hidden>
+        <h3 class="ad-step">More about your Adaptive filter</h3>
           <details class="explain ad-box" id="ad-why">
             <summary>Why Hidden</summary>
             <p>Everything Adaptive Filtering changes in your filter right now, and why. Anything not listed here is your look's own choice.</p>
@@ -169,6 +209,7 @@
           <details class="explain ad-box" id="ad-chars">
             <summary>Characters</summary>
             <p>Characters the game's log named on this computer. This list never leaves your PC. A new character shows up after its first level-up.</p>
+            <p class="hint">Playing several characters? They share the one filter you chose. The app follows the character you are playing and refits the file to its class and level; you press Reload once after switching. Each character can have its own intensity and pinned strictness here.</p>
             <ul class="ad-chars-list" id="ad-chars-list"></ul>
           </details>
 
@@ -184,52 +225,11 @@
             </div>
             <p class="hint">Adaptive data: version <b id="ad-data"></b>. It holds what the app knows about classes, ascendancies and the game's stages, and updates by itself after a game patch. <button class="btn link" id="ad-data-reset" type="button">Use the data built into the app</button></p>
           </details>
-        </div>
+      </div>
         <div class="row center ad-links">
           <button class="btn link" id="ad-how" type="button">How Adaptive Filtering works</button>
           <button class="btn link" id="ad-report" type="button">Report a problem</button>
         </div>
-        <p class="hint ad-beta">Adaptive Filtering is in Beta. I've tested it in every way I can and I'm doing my best to keep the website and every filter updated. If anything doesn't work as expected, please report it. Suggestions and changes are very welcome.</p>
-        <div id="ad-status" class="status" role="status"></div>
-      </div>
-    </section>
-    <section data-page="filters" class="sec" id="site-section">
-      <h2>Filters</h2>
-      <p class="lead" id="site-sync-lead" hidden>Choose the filter Adaptive Filtering keeps for you. Press Use on the one you like: its strictness and class rules are handled above.</p>
-      <div class="panel brand">
-        <div class="site-bar">
-          <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
-        </div>
-        <div class="site-picks" role="group" aria-label="Quick picks" id="site-picks">
-          <button type="button" class="pick-btn" data-pick="exclusive" title="Starfall, Herald's Code, Rising Tide and Resonance: looks you'll only find here">Exclusive looks</button>
-          <button type="button" class="pick-btn" data-pick="new" title="Shows plenty, for your first campaign">New to the game</button>
-          <button type="button" class="pick-btn" data-pick="campaign" title="Leveling filters">Campaign</button>
-          <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at IV Torch">Maps</button>
-          <button type="button" class="pick-btn" data-pick="endgame" title="Late maps and farming">Endgame</button>
-          <button type="button" class="pick-btn" data-pick="bossing" title="Only the best drops, loud">Bossing</button>
-          <button type="button" class="pick-btn" data-pick="sounds" title="Filters built around poe2filters.com sound packs">With sound packs</button>
-          <button type="button" class="pick-btn" data-pick="quiet" title="Fewer beams, softer sounds">Calm and quiet</button>
-          <button type="button" class="pick-btn" data-pick="accessible" title="Color-blind safe, high contrast, big labels">Easy to see</button>
-        </div>
-        <div id="site-grid" class="site-grid" aria-live="polite"></div>
-        <div id="site-status" class="status"></div>
-
-        <div class="divider"></div>
-        <h3>Your own filter</h3>
-        <p class="hint">Made one in the editor? Paste its share link (or code), or a link to any filter's page on poe2filters.com.</p>
-        <div class="row center">
-          <input id="own-input" class="text" type="text" autocomplete="off" spellcheck="false"
-            placeholder="https://poe2filters.com/editor#f=…" aria-label="Share link or code">
-          <button class="btn small" id="own-add" type="button">Add</button>
-        </div>
-        <div id="own-status" class="status"></div>
-
-        <div id="site-chosen-box" hidden>
-          <div class="divider"></div>
-          <h3>Added <small id="site-count" class="hint"></small></h3>
-          <ul id="site-chosen" class="chosen"></ul>
-        </div>
-      </div>
     </section>
 
     <section data-page="settings" class="sec">
@@ -303,7 +303,7 @@
 
     <section data-page="filters" class="sec" id="install-section">
       <h2>Install</h2>
-      <p class="lead">Exactly what goes in your game folder when you save. It changes as you pick.</p>
+      <p class="lead">What goes in your game folder when you save.</p>
       <div class="panel brand">
         <ul id="plan" class="chosen plan" aria-live="polite"></ul>
         <p id="plan-empty" class="hint" hidden>Nothing picked yet, so there is nothing to install. Pick a filter above first; with Adaptive Filtering, press Use on a filter and then Apply.</p>
@@ -311,8 +311,8 @@
           <summary id="plan-remove-title"></summary>
           <ul id="plan-remove" class="log"></ul>
         </details>
-        <p id="install-adaptive" class="hint" hidden>Adaptive Filtering is on, so there is nothing to install here: it writes its one filter file itself when you press Apply at the top of this page.</p>
-        <button class="btn primary" id="install" type="button">Install Filters</button>
+        <p id="install-adaptive" class="hint" hidden>Adaptive Filtering is on, so there is nothing to install here: it writes its one filter file itself when you press the button at the bottom of the window.</p>
+        <button class="btn primary" id="install" type="button" hidden>Install Filters</button>
         <div id="status" class="status" role="status"></div>
         <ul id="log" class="log"></ul>
         <p class="hint" id="plan-hint">In game, open <b>Options &rsaquo; Game &rsaquo; Item Filter</b> and pick one of these names. Click <b>Copy</b> to copy a name.</p>
@@ -383,6 +383,7 @@
         <div id="about-status" class="status" role="status" aria-live="polite"></div>
         <p class="hint" id="about-last"></p>
       </div>
+      <p class="hint about-legal">PoE2 Filters by Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive engine: all rights reserved · Filters: CC BY 4.0<br>Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
     </section>
 
     <section data-page="settings" class="sec" id="settings-save">
@@ -403,16 +404,30 @@
     <nav class="foot-nav" aria-label="Links">
       <a href="#" data-link="/">poe2filters.com</a>
       <a href="#" data-link="/guide">Install guide</a>
+      <a href="#" data-link="/adaptive">Adaptive Filtering</a>
       <a href="#" data-link="/about#credits">Credits</a>
+      <a href="#" data-link="/licensing">Licenses</a>
       <a href="#" data-link="/privacy">Privacy</a>
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
       <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>Every filter here updates by itself. poe2filters.com does its best to keep every filter up to date, and new filters keep being added. Free for every player, made by a PoE2 player who loves the game.</p>
-    <p>PoE2 Filters by Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive engine: all rights reserved · Filters: CC BY 4.0</p>
-    <p>Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
-    <p id="footer" class="foot-small"></p>
+    <p class="foot-small">This product isn't affiliated with or endorsed by Grinding Gear Games in any way. <span id="footer"></span></p>
   </footer>
+  </div>
+  <!-- One action button, always in reach on the Filters page: its text follows what there is to do. -->
+  <div class="action-bar" id="action-bar" data-page="filters">
+    <div class="action-inner">
+      <div class="action-text">
+        <b id="action-title"></b>
+        <span id="action-note"></span>
+        <div id="ad-status" class="status" role="status"></div>
+        <div id="action-status" class="status" role="status"></div>
+      </div>
+      <div class="action-btns">
+        <button class="btn" id="ad-discard" type="button" hidden>Discard</button>
+        <button class="btn primary" id="action-main" type="button">Apply</button>
+      </div>
+    </div>
   </div>
   <dialog id="how-dialog" class="modal" aria-labelledby="how-title">
     <h2 id="how-title">How Adaptive Filtering works <span class="tag beta">Beta</span></h2>

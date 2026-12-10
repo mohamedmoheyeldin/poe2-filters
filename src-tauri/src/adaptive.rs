@@ -107,12 +107,31 @@ pub struct AdaptiveSettings {
     pub alert: AlertSettings,
     /// Set when these settings came from LootSync / Match my character: the app says so once.
     pub migrated_from: String,
+    /// Which set of the game's built-in sounds the filter plays ("" = the filter's own).
+    pub game_sounds: String,
+    /// An extra sound pack that needs .mp3 files next to the filter ("" = none: game sounds only).
+    pub sound_pack: String,
 }
 
 impl AdaptiveSettings {
     /// Reading the log and writing the file happen only then.
     pub fn active(&self) -> bool {
         self.on && self.confirmed && !self.look.trim().is_empty()
+    }
+
+    /// The filter to ask the site for: the look plus the player's sound choices (site.rs `main_filter`).
+    /// With no sound choice it is the look alone, as before.
+    pub fn source_key(&self) -> String {
+        let clean = |v: &str| v.chars().filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).take(24).collect::<String>();
+        let (pack, lib) = (clean(&self.game_sounds), clean(&self.sound_pack));
+        let mut parts = Vec::new();
+        if !pack.is_empty() {
+            parts.push(format!("pack={pack}"));
+        }
+        if !lib.is_empty() {
+            parts.push(format!("lib={lib}"));
+        }
+        if parts.is_empty() { self.look.clone() } else { format!("{}?{}", self.look, parts.join("&")) }
     }
 
     /// One line for the file's header and for reports: how Adaptive is set.
@@ -521,7 +540,7 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
     let now = crate::filters::now();
     let dest = resolve_folder(&Settings::load())?;
     let file_ok = !mem.file.is_empty() && dest.join(&mem.file).exists();
-    let key = format!("{}|{}|{}|{}", s.look, d.key, pack.version, s.tuning_line(pack));
+    let key = format!("{}|{}|{}|{}", s.source_key(), d.key, pack.version, s.tuning_line(pack));
     let same = mem.key == key && file_ok;
     let stale = now.saturating_sub(mem.checked) >= REFRESH_EVERY;
     if same && !stale {
@@ -535,7 +554,7 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
             WriteNow::HeldForTown => return Ok(Wrote::Waiting("A change is ready and waits for your next town or hideout.".into())),
         }
     }
-    let (base, name, rev) = look_at(&s.look, d.strictness, stale || !same)?;
+    let (base, name, rev) = look_at(&s.source_key(), d.strictness, stale || !same)?;
     mem.checked = now;
     if same && rev == mem.rev {
         return Ok(Wrote::Same);
@@ -925,7 +944,7 @@ fn watch() {
     let mut first = true;
     let mut status = Status { log: path.display().to_string(), file: mem.file.clone(), ..Default::default() };
     let mut pack_checked = 0u64;
-    let look = s.look.clone();
+    let look = s.source_key();
     std::thread::spawn(move || prefetch(&look));
     let dest = resolve_folder(&Settings::load()).ok();
     while ON.load(Ordering::SeqCst) && Settings::load().adaptive == s {
@@ -1166,6 +1185,21 @@ mod tests {
         let mut forged = latest.clone();
         forged["sha256"] = Value::String(sha256_hex(changed.as_bytes()));
         assert!(verify_pack(&changed, &forged, key).unwrap_err().contains("signature is wrong"));
+    }
+
+    #[test]
+    fn sounds_are_part_of_what_is_asked_for_only_when_chosen() {
+        let mut s = AdaptiveSettings { look: "frost".into(), ..Default::default() };
+        // Game sounds by default: the same request (and stored copies) as before.
+        assert_eq!(s.source_key(), "frost");
+        s.sound_pack = "drums".into();
+        assert_eq!(s.source_key(), "frost?lib=drums");
+        s.game_sounds = "quiet".into();
+        s.look = "code:AbC-_9".into();
+        assert_eq!(s.source_key(), "code:AbC-_9?pack=quiet&lib=drums");
+        // Nothing but a plain id ever reaches the address.
+        s.sound_pack = "x&level=6 ".into();
+        assert_eq!(s.source_key(), "code:AbC-_9?pack=quiet&lib=xlevel6");
     }
 }
 
