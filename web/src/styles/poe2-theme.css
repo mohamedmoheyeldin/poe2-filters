@@ -476,7 +476,7 @@
 }
 .as-log { margin: 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--p2-panel-border, rgba(201, 162, 90, .25)); background: #0b0907; color: var(--p2-text-2); font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; text-align: start; }
 .as-log b { color: var(--p2-brand-300); }
-.as-log .as-dim { color: var(--p2-text-3); opacity: .7; }
+.as-log .as-dim { color: var(--p2-text-3); }
 .as-toast { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 26rem; margin-inline: auto; padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: #26282c; color: #f2f2f2; box-shadow: 0 12px 36px rgba(0, 0, 0, .5); text-align: start; font-family: "Segoe UI", system-ui, sans-serif; }
 .as-toast-app { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #c9c9c9; }
 .as-toast b { font-size: 14px; font-weight: 600; }

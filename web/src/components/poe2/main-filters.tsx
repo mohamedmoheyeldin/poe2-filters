@@ -32,7 +32,7 @@ export function MainCard({ m, open, onOpen }: { m: Main; open: boolean; onOpen: 
   const sample = lookSample(m.id).slice(0, 4);
   return (
     <article className={cx("p2-plate p2-plate-link flex w-full flex-col overflow-hidden rounded-xl border bg-secondary", open && "ring-2 ring-brand")}>
-      <button type="button" onClick={onOpen} aria-expanded={open} aria-label={`${m.name}: choose strictness, class and sounds`}
+      <button type="button" onClick={onOpen} aria-expanded={open}
         className="flex flex-1 flex-col text-center outline-focus-ring focus-visible:outline-2">
         <div className="lp2-sample flex min-h-20 w-full flex-wrap items-center justify-center gap-2 px-3 py-4" aria-hidden>
           {sample.map((p, i) => <ItemLabel key={i} text={p.text} look={p.look} scale={0.8} />)}

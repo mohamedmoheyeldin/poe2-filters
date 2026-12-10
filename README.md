@@ -80,9 +80,9 @@ Get it from [poe2filters.com/desktop](https://poe2filters.com/desktop) or the la
 
 | System | File |
 |---|---|
-| Windows | `PoE2-Filter_0.3.0_x64-setup.exe` (or `.msi`) |
-| macOS (Apple Silicon and Intel) | `PoE2-Filter_0.3.0_universal.dmg` |
-| Linux | `PoE2-Filter_0.3.0_amd64.AppImage`, `.deb` or `.rpm` |
+| Windows | `PoE2-Filter_<version>_x64-setup.exe` |
+| macOS (Apple Silicon and Intel) | `PoE2-Filter_<version>_universal.dmg` |
+| Linux | `PoE2-Filter_<version>_amd64.AppImage` or `.deb` |
 
 Coming from the first version (0.1.0, called "PoE2 Filter Updater")? Download Beta V1 once by hand: the
 Windows installer removes the old copy for you, and your settings and filters stay. After that, updates

@@ -36,7 +36,7 @@ export function RatingStars({ value, count, onRate, isDisabled, size = 16 }: { v
             onMouseEnter={() => setHover(n)}
             onMouseLeave={() => setHover(null)}
             onClick={() => onRate(n)}
-            className="rounded outline-focus-ring focus-visible:outline-2 disabled:opacity-50"
+            className="grid size-6 place-items-center rounded outline-focus-ring focus-visible:outline-2 disabled:opacity-50"
           >
             {star}
           </button>

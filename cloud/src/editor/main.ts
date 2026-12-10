@@ -253,7 +253,7 @@ function menu(label: string, ic: string, items: MenuItem[], dir: "up" | "down", 
   const list = h("div", { class: `menu-list ${dir}`, role: "menu", hidden: true },
     ...items.map(([t, hint, i, fn]) => h("button", { role: "menuitem", class: "menu-item", onclick: () => { list.hidden = true; openMenu = null; fn(); } },
       icon(i, 18), h("span", { class: "menu-text" }, h("b", { text: t }), h("span", { text: hint })))));
-  const btn = h("button", { class: `menu-btn ${cls}`.trim(), "aria-haspopup": "menu", onclick: (e: MouseEvent) => {
+  const btn = h("button", { class: `menu-btn ${cls}`.trim(), "aria-haspopup": "menu", "aria-label": label, "aria-expanded": "false", onclick: (e: MouseEvent) => {
     e.stopPropagation();
     const show = list.hidden;
     if (openMenu && openMenu !== list) openMenu.hidden = true;

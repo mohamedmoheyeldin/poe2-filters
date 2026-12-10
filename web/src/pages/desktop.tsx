@@ -47,14 +47,20 @@ export default function Desktop() {
               <Button size="xl" iconLeading={Download01} href="#download">{T.download}</Button>
               <p className="w-full text-sm text-tertiary">{APP_VERSION} · {T.meta} · <a className="underline hover:text-secondary" href="/desktop/whats-new">{T.whatsNew}</a></p>
             </>
-          ) : dl === undefined ? <Skeleton className="h-12 w-72 rounded-lg" label={T.loading} />
+          ) : dl === undefined ? (
+            // Same height as the button and the line under it, so nothing below moves when they arrive.
+            <>
+              <Skeleton className="h-12 w-72 rounded-lg" label={T.loading} />
+              <p className="invisible w-full text-sm" aria-hidden>&nbsp;</p>
+            </>
+          )
             : <Button size="xl" iconLeading={Download01} href="#download">{T.download}</Button>
         }
       />
 
       <Section label={t({ en: "The app", pt: "O app", es: "La app", de: "Die App", ru: "Приложение", ko: "앱" })}>
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1152} alt={T.appAlt} className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" srcSet="/img/app/app-top-800.webp 800w, /img/app/app-top.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} alt={T.appAlt} className="block h-auto w-full" />
         </figure>
       </Section>
 
@@ -99,11 +105,11 @@ export default function Desktop() {
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <figure className="flex flex-col gap-2">
-            <img src="/img/app/app-updates.webp" width={1600} height={1152} loading="lazy" alt={T.updatesAlt} className="p2-plate block h-auto w-full rounded-xl border" />
+            <img src="/img/app/app-updates.webp" srcSet="/img/app/app-updates-800.webp 800w, /img/app/app-updates.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} loading="lazy" alt={T.updatesAlt} className="p2-plate block h-auto w-full rounded-xl border" />
             <figcaption className="text-center text-sm text-tertiary">{T.updatesCaption}</figcaption>
           </figure>
           <figure className="flex flex-col gap-2">
-            <img src="/img/app/app-site.webp" width={1600} height={1152} loading="lazy" alt={T.siteAlt} className="p2-plate block h-auto w-full rounded-xl border" />
+            <img src="/img/app/app-site.webp" srcSet="/img/app/app-site-800.webp 800w, /img/app/app-site.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} loading="lazy" alt={T.siteAlt} className="p2-plate block h-auto w-full rounded-xl border" />
             <figcaption className="text-center text-sm text-tertiary">{T.siteCaption}</figcaption>
           </figure>
         </div>
@@ -115,7 +121,6 @@ export default function Desktop() {
             <p className="text-md text-secondary">{T.win}</p>
             <div className="mt-auto flex flex-wrap gap-2">
               <DlButton dl={dl} kind="windows" label={T.installer} primary={!isLinux && !isMac} />
-              <DlButton dl={dl} kind="windows-msi" label=".msi" />
             </div>
           </Panel>
           <Panel title="Linux">
@@ -123,7 +128,6 @@ export default function Desktop() {
             <div className="mt-auto flex flex-wrap gap-2">
               <DlButton dl={dl} kind="linux-appimage" label="AppImage" primary={isLinux} />
               <DlButton dl={dl} kind="linux-deb" label=".deb" />
-              <DlButton dl={dl} kind="linux-rpm" label=".rpm" />
             </div>
           </Panel>
           <Panel title="macOS">

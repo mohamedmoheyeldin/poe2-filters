@@ -38,7 +38,7 @@ export function AutoSwitch({ full = false }: { full?: boolean }) {
       <AutoSteps />
       {full && (
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
-          <img src="/img/app/app-match.webp" width={1600} height={1152} loading="lazy" alt={T.shotAlt} className="block h-auto w-full" />
+          <img src="/img/app/app-match.webp" srcSet="/img/app/app-match-800.webp 800w, /img/app/app-match.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} loading="lazy" alt={T.shotAlt} className="block h-auto w-full" />
         </figure>
       )}
       {full && (

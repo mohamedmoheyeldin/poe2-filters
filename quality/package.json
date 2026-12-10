@@ -1,0 +1,16 @@
+{
+  "name": "poe2-filters-quality",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Speed, accessibility and keyboard checks for the website (run against a local wrangler dev).",
+  "scripts": {
+    "test": "playwright test",
+    "lighthouse": "node lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "lighthouse": "^13.8.0"
+  }
+}

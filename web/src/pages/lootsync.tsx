@@ -53,7 +53,7 @@ function Track() {
 function Notice() {
   return (
     <div className="as-toast" role="img" aria-label="The app's notification: Frostbound Strict is ready: press reload in game">
-      <div className="as-toast-app"><img src="/img/logo.png" width={18} height={18} alt="" /> PoE2 Filter</div>
+      <div className="as-toast-app"><img src="/img/logo-36.webp" width={18} height={18} alt="" /> PoE2 Filter</div>
       <b>Frostbound Strict is ready: press reload in game</b>
       <p>Your character reached maps (area level 65). Your "Frostbound Auto" filter now holds Frostbound Strict. Press the reload button next to it in Options &gt; Game &gt; Item Filter to use it now: the game doesn't reload filter files by itself.</p>
     </div>
@@ -150,10 +150,10 @@ export default function AutoStrictnessPage() {
       <Section title={T.noticeTitle} lead={T.noticeLead}>
         <Notice />
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
-          <img src="/img/app/app-top.webp" width={1600} height={1152} loading="lazy" alt="The app's Filters page: the reload message at the top and the LootSync card showing the filter that fits now." className="block h-auto w-full" />
+          <img src="/img/app/app-top.webp" srcSet="/img/app/app-top-800.webp 800w, /img/app/app-top.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} loading="lazy" alt="The app's Filters page: the reload message at the top and the LootSync card showing the filter that fits now." className="block h-auto w-full" />
         </figure>
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
-          <img src="/img/app/app-match.webp" width={1600} height={1152} loading="lazy" alt={S.shotAlt} className="block h-auto w-full" />
+          <img src="/img/app/app-match.webp" srcSet="/img/app/app-match-800.webp 800w, /img/app/app-match.webp 1600w" sizes="(max-width: 900px) 100vw, 800px" width={1600} height={1152} loading="lazy" alt={S.shotAlt} className="block h-auto w-full" />
         </figure>
       </Section>
 
