@@ -8,6 +8,7 @@ import { Eye, SearchLg, XClose } from "@untitledui/icons";
 import { CLASSES, CLASSES_SOON, PURPOSES, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
 import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
+import { FilterDirectory } from "@/components/poe2/filter-directory";
 import { FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { PageHeader, Section, SiteShell } from "@/components/site-shell";
 import { ChipChoice, Picker, type PickOption } from "@/components/poe2/search-panel";
@@ -185,7 +186,7 @@ export default function Filters() {
         </Section>
       )}
 
-      <Section last title={q.kind === "skin" ? "Skins shared by players" : "Shared by players"}
+      <Section title={q.kind === "skin" ? "Skins shared by players" : "Shared by players"}
         lead="Filters other players made in the editor and published. Search them, or preview one on real loot."
         actions={!previewOpen && <Button size="sm" color="secondary" iconLeading={Eye} onClick={() => setPreviewOpen(true)}>Preview your own filter</Button>}>
         <div className="sp-panel" role="search">
@@ -237,6 +238,7 @@ export default function Filters() {
           </nav>
         )}
       </Section>
+      <FilterDirectory last />
     </SiteShell>
   );
 }

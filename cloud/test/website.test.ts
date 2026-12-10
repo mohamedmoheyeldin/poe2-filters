@@ -19,11 +19,14 @@ describe("website", () => {
     });
   }
 
-  it("credits NeverSink on the landing page and links the connect flow", async () => {
+  it("the landing page's no-JavaScript text is its own and links the main pages", async () => {
     const w = await world();
     const html = await (await request(w, "/")).text();
-    expect(html).toContain("https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2");
-    expect(html).toContain('href="/oauth/start?flow=web"');
+    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)![1];
+    expect(noscript).toContain("<h1>Free Path of Exile 2 Loot Filters, Always Up to Date</h1>");
+    expect(noscript).toContain('href="/filters"');
+    expect(noscript).not.toContain("NeverSink");
+    expect(noscript).not.toContain('action="/beta"');
   });
 
   it("unknown pages get the 404 page", async () => {

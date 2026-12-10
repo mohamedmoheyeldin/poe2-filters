@@ -25,8 +25,17 @@ describe("search and sharing", () => {
     expect(xml).toContain("<loc>https://poe2fu.test/guide</loc>");
     expect(xml).not.toContain("/prices");
     expect(xml).not.toContain("/admin");
-    const row = await w.env.DB.prepare("SELECT slug, id FROM filters WHERE status = 'live' LIMIT 1").first<{ slug: string; id: string }>();
-    expect(xml).toContain(`/f/${encodeURIComponent(row!.id)}</loc>`);
+    // Every live filter, except NeverSink's copies (out of search) and the site's own looks at their
+    // other strictness levels (near-copies of the look's main page, linked from it).
+    const { sitemapSkips } = await import("../src/seo");
+    const live = await w.env.DB.prepare("SELECT id, source FROM filters WHERE status = 'live'").all<{ id: string; source: string }>();
+    expect(live.results.length).toBeGreaterThan(0);
+    for (const r of live.results) {
+      const listed = xml.includes(`/f/${encodeURIComponent(r.id)}</loc>`);
+      expect(listed, r.id).toBe(r.source !== "neversink" && !sitemapSkips().has(r.id));
+    }
+    expect(sitemapSkips().has("flt_p2femberregular")).toBe(true);
+    expect(sitemapSkips().has("flt_p2femberstrict")).toBe(false);
   });
 
   it("pages get their own title, description and share card", async () => {
@@ -79,6 +88,13 @@ describe("the desktop app page", () => {
     expect(ld["@type"]).toBe("SoftwareApplication");
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
-    expect(ld.softwareVersion).toBe("Beta V3");
+    expect(ld.softwareVersion).toBe("Beta V4");
+  });
+
+  it("NeverSink's copies are kept out of search; the site's own filters aren't", async () => {
+    const { filterMetaFrom } = await import("../src/seo");
+    const row = { id: "flt_x", name: "X", description: "", kind: "filter", strictness: "strict", classes: "", downloads: 0, rating_sum: 0, rating_count: 0, created_at: null, updated_at: null };
+    expect(filterMetaFrom({ PUBLIC_ORIGIN: "" }, { ...row, source: "neversink" }).noindex).toBe(true);
+    expect(filterMetaFrom({ PUBLIC_ORIGIN: "" }, { ...row, source: "poe2filters" }).noindex).toBeUndefined();
   });
 });

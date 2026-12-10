@@ -6,6 +6,7 @@
  */
 import { APP_RELEASES } from "./shared/app-releases";
 import type { Env } from "./types";
+import { starters } from "./community/listed";
 import { betaOn } from "./util/beta";
 import { faqFor } from "./shared/guide";
 import { HTML_LANG, isTranslated, LANGS, localPath, OG_LOCALE, PAGE_META, splitLang, TRANSLATED_PAGES, type Lang } from "./shared/i18n";
@@ -130,7 +131,7 @@ export function staticPageMeta(path: string, env: Pick<Env, "PUBLIC_ORIGIN">): P
   if (fixed) {
     const { lang, path: base } = splitLang(p);
     const meta: PageMeta = { title: fixed.title, description: fixed.description, canonical: p };
-    if (base === "/") meta.jsonLd = [siteLd(env, lang)];
+    if (base === "/") meta.jsonLd = [siteLd(env, lang), orgLd(env)];
     if (base === "/guide") meta.jsonLd = [faqLd(lang)];
     if (base === "/desktop") meta.jsonLd = [desktopLd(env, lang)];
     if (isTranslated(base)) {
@@ -190,7 +191,10 @@ export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMet
   if (ratingCount >= 3) {
     ld.aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round((Number(r.rating_sum) / ratingCount) * 10) / 10, ratingCount, bestRating: 5, worstRating: 1 };
   }
-  return { title: `${name} by ${author} - PoE2 ${kind} - ${SITE_NAME}`, description: desc, canonical, type: "article", jsonLd: [ld] };
+  // NeverSink's filters are listed here exactly as NeverSink publishes them on GitHub: copies of
+  // someone else's page, so they stay out of search (they're still listed, credited and linked).
+  const noindex = r.source === "neversink" || undefined;
+  return { title: `${name} by ${author} - PoE2 ${kind} - ${SITE_NAME}`, description: desc, canonical, type: "article", jsonLd: [ld], noindex };
 }
 
 async function publisherMeta(env: Env, id: string): Promise<PageMeta | null> {
@@ -223,6 +227,19 @@ function siteLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
     inLanguage: HTML_LANG[lang],
     description: lang === "en" ? DEFAULT_DESC : PAGE_META[lang]["/"].description,
     potentialAction: { "@type": "SearchAction", target: `${abs(env, "/filters")}?q={search_term_string}`, "query-input": "required name=search_term_string" },
+  };
+}
+
+/** Who runs the site: the name and logo search engines show next to it. */
+function orgLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: abs(env, "/"),
+    logo: abs(env, "/img/icon-512.png"),
+    email: "contact@poe2filters.com",
+    sameAs: ["https://github.com/mohamedmoheyeldin/poe2-filters"],
   };
 }
 
@@ -289,6 +306,27 @@ export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOri
   return tags.join("");
 }
 
+/** The main pages, linked from every page's no-JavaScript text so crawlers that don't run the
+ *  React app still find them. */
+const MAIN_LINKS: [string, string][] = [
+  ["/", "Home"], ["/filters", "Browse loot filters"], ["/editor", "Filter editor"], ["/lootsync", "LootSync"],
+  ["/guide", "Install guide and FAQ"], ["/desktop", "Desktop app"], ["/console", "PlayStation and Xbox"], ["/charts", "Top filters"], ["/about", "About"],
+];
+
+/** What's inside <noscript>: the page's own headline and summary, and links to the main pages.
+ *  Never the same block on every page, so the bare HTML of each page says what it's about. */
+export function noscriptHtml(meta: PageMeta, beta = false): string {
+  const headline = meta.title.replace(new RegExp(`\\s+-\\s+${SITE_NAME}$`), "").replace(new RegExp(`^${SITE_NAME}\\s+-\\s+`), "");
+  const links = MAIN_LINKS.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("");
+  return (
+    `<h1>${esc(headline)}</h1><p>${esc(meta.description)}</p>` +
+    `<p>Previews and the editor need JavaScript. The pages below explain the rest, and the desktop app works without it: ` +
+    `<a href="/download/windows">download it for Windows</a> or <a href="/download/linux-appimage">for Linux</a>.</p><ul>${links}</ul>` +
+    (beta ? `<form method="post" action="/beta"><label>Tester code <input name="code" autocomplete="off"></label> <button type="submit">Open the private beta</button></form>` : "") +
+    `<p>This site is fan-made and not affiliated with Grinding Gear Games in any way.</p>`
+  );
+}
+
 /** Writes the page's title and tags into an HTML response. Other responses pass through. */
 export async function withPageMeta(res: Response, env: Env, path: string, reqOrigin: string): Promise<Response> {
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
@@ -300,6 +338,7 @@ export async function withPageMeta(res: Response, env: Env, path: string, reqOri
     .on('head > meta[name="description"]', { element: (el) => void el.remove() })
     .on('head > link[rel="canonical"]', { element: (el) => void el.remove() })
     .on("head", { element: (el) => void el.append(headTags(env, meta, reqOrigin), { html: true }) })
+    .on("body > noscript", { element: (el) => void el.setInnerContent(noscriptHtml(meta, betaOn(env)), { html: true }) })
     .transform(res);
 }
 
@@ -327,10 +366,13 @@ export function robots(env: Env, reqOrigin: string): Response {
 /** sitemap.xml: the public pages, every live filter and every creator with a live filter. */
 export async function sitemap(env: Env, reqOrigin: string): Promise<Response> {
   const urls: { loc: string; lastmod?: string; priority: number }[] = Object.entries(STATIC_PAGES).map(([p, m]) => ({ loc: p, priority: m.priority }));
+  // Not every filter page: NeverSink's copies stay out of search (filterMetaFrom), and of the site's
+  // own looks only one strictness each is listed (the others are near-copies, linked from it).
+  const skip = sitemapSkips();
   const filters = await env.DB.prepare(
-    "SELECT id, slug, updated_at FROM filters WHERE status = 'live' ORDER BY score DESC LIMIT 20000",
+    "SELECT id, slug, updated_at FROM filters WHERE status = 'live' AND source IS NOT 'neversink' ORDER BY score DESC LIMIT 20000",
   ).all<Row>().catch(() => ({ results: [] as Row[] }));
-  for (const r of filters.results) urls.push({ loc: `/f/${encodeURIComponent(String(r.id))}`, lastmod: iso(r.updated_at)?.slice(0, 10), priority: 0.6 });
+  for (const r of filters.results) if (!skip.has(String(r.id))) urls.push({ loc: `/f/${encodeURIComponent(String(r.id))}`, lastmod: iso(r.updated_at)?.slice(0, 10), priority: 0.6 });
   const pubs = await env.DB.prepare(
     "SELECT p.id, MAX(f.updated_at) AS at FROM publishers p JOIN filters f ON f.owner_uuid = p.id AND f.status = 'live' WHERE p.key_hash NOT LIKE 'deleted:%' GROUP BY p.id LIMIT 5000",
   ).all<Row>().catch(() => ({ results: [] as Row[] }));
@@ -344,4 +386,10 @@ export async function sitemap(env: Env, reqOrigin: string): Promise<Response> {
       .join("\n") +
     `\n</urlset>\n`;
   return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
+let skipsMemo: Set<string> | undefined;
+/** The site's own look filters that aren't their look's main page (community/listed.ts lookMain). */
+export function sitemapSkips(): Set<string> {
+  return (skipsMemo ??= new Set(starters().filter((s) => s.look && !s.lookMain).map((s) => s.id)));
 }

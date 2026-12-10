@@ -10,6 +10,7 @@ import { DiffView, RatingStars, ReportButton, SourceBadge } from "@/components/p
 import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
+import { RelatedFilterLinks } from "@/components/poe2/filter-directory";
 import { PublisherName } from "@/components/poe2/publisher";
 import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
 import { api, apiText, ApiError } from "@/lib/api";
@@ -218,6 +219,7 @@ export default function FilterPage() {
         <Section title="What it changes" lead={look ? `Its look, and everything it does differently from poe2filters.com's ${compareWith} filter.` : `Everything this filter does differently from ${compareWith}.`}>
           <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
           <Panel><DiffView lines={f.diffSummary} base={compareWith} limit={12} /></Panel>
+          {f.source === "poe2filters" && <RelatedFilterLinks id={f.id} />}
         </Section>
       )}
 

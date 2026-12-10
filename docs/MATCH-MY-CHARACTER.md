@@ -118,3 +118,17 @@ Each one follows the game or stays fixed, in any combination.
   maps strictness; `cloud/test/desktop-app.test.ts` covers `cls` on shared filters;
   `matcher.rs` tests cover the app's choice. The App workflow runs them on Windows, macOS and
   Linux (start it by hand for a branch without a PR).
+
+## Where it lives in the app (2026-12-10)
+
+LootSync is at the top of the app's Filters page, with three choices:
+
+- **Off**: nothing is read.
+- **LootSync (Auto)**: the player picks the filter and, if they like, the class. Both strictnesses,
+  where maps start and the character are the app's own values (`MATCH_AUTO` in `ui/app.js`) and
+  are not shown. Picking it resets them.
+- **Manual**: every setting is open, including "Only tell me" (the app's `suggest` mode).
+
+Auto and Manual are both the `switch` mode underneath; which one shows is kept in the window
+(`localStorage` `p2f.matchManual`). The app shows one plain sentence about what the filter holds
+now, with no character name or area level.

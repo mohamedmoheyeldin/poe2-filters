@@ -24,7 +24,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "How it works",
     steps: [
       ["Install the app", "The free PoE2 Filter app for Windows, Mac or Linux."],
-      ["Pick a filter", "In the app: Settings › **LootSync**. Choose a filter, your strictness for the campaign and for maps, then **Switch automatically**."],
+      ["Pick a filter", "In the app, at the top of the Filters page: choose **LootSync (Auto)** and pick a filter. Strictness and class set themselves; **Manual** opens every setting."],
       ["Select it once in game", "Options › Game › Item Filter › **Frostbound Auto** (your filter's name, with Auto). You never pick a filter again."],
       ["Play", "Reach maps, or level a new class, and the app writes the right version into that same file. A notification tells you when: one click on the reload button next to the filter loads it."],
     ],
@@ -33,7 +33,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Every poe2filters.com look, such as Frostbound or Emberforge, with your class's weapons and armor.",
       "NeverSink's own filter, in any of his color styles.",
       "Your own filters from the editor, and filters players share here: they keep their own rules, only the strictness moves.",
-      "Prefer to switch yourself? Choose **Tell me when to switch** and get a notification with the filter ready to pick.",
+      "Prefer to switch yourself? Choose **Manual**, then **Only tell me**, and you get a notification with the filter ready to pick.",
     ],
     safeTitle: "Safe, and within GGG's rules",
     safe: [
@@ -44,7 +44,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "Why one click? The game loads a changed filter only when you press its reload button (or at your next login). Pressing it for you would mean sending input to the game, which the app never does.",
     needs: "Needs the desktop app on a PC (Windows, Mac or Linux). On PlayStation or Xbox, filters can't switch by themselves.",
-    get: "Get the app", more: "See how it works", shotAlt: "The app's Settings, LootSync: Off, Tell me when to switch and Switch automatically (chosen), with Frostbound picked, Regular in the campaign and Strict in maps.",
+    get: "Get the app", more: "See how it works", shotAlt: "LootSync at the top of the app's Filters page: Off, LootSync (Auto) (chosen) and Manual, with Frostbound picked and the class read from the game.",
   },
   pt: {
     kicker: "LootSync", title: "Um filtro que acompanha o seu personagem",
@@ -52,7 +52,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "Como funciona",
     steps: [
       ["Instale o app", "O app gratuito PoE2 Filter para Windows, Mac ou Linux."],
-      ["Escolha um filtro", "No app: Settings › **LootSync**. Escolha um filtro, o rigor na campanha e nos mapas, e depois **Switch automatically**."],
+      ["Escolha um filtro", "No app, no topo da página Filters: escolha **LootSync (Auto)** e um filtro. O rigor e a classe se ajustam sozinhos; **Manual** abre todos os ajustes."],
       ["Selecione uma vez no jogo", "Opções › Jogo › Filtro de itens › **Frostbound Auto** (o nome do seu filtro, com Auto). Você nunca mais escolhe um filtro."],
       ["Jogue", "Chegou aos mapas ou subiu uma nova classe? O app escreve a versão certa nesse mesmo arquivo. Uma notificação avisa: um clique no botão de recarregar ao lado do filtro e pronto."],
     ],
@@ -61,7 +61,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Todos os visuais do poe2filters.com, como Frostbound ou Emberforge, com as armas e armaduras da sua classe.",
       "O próprio filtro do NeverSink, em qualquer estilo de cores dele.",
       "Seus filtros do editor e os filtros que os jogadores compartilham aqui: mantêm as próprias regras, só o rigor muda.",
-      "Prefere trocar você mesmo? Escolha **Tell me when to switch** e receba uma notificação com o filtro pronto.",
+      "Prefere trocar você mesmo? Escolha **Manual**, depois **Only tell me**, e receba uma notificação com o filtro pronto.",
     ],
     safeTitle: "Seguro e dentro das regras da GGG",
     safe: [
@@ -72,7 +72,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "Por que um clique? O jogo só carrega um filtro alterado quando você aperta o botão de recarregar (ou no próximo login). Apertar por você seria enviar comandos ao jogo, e o app nunca faz isso.",
     needs: "Precisa do app no PC (Windows, Mac ou Linux). No PlayStation ou Xbox os filtros não trocam sozinhos.",
-    get: "Baixar o app", more: "Veja como funciona", shotAlt: "As configurações do app, LootSync: Off, Tell me when to switch e Switch automatically (escolhido), com Frostbound selecionado, Regular na campanha e Strict nos mapas.",
+    get: "Baixar o app", more: "Veja como funciona", shotAlt: "LootSync no topo da página Filters do app: Off, LootSync (Auto) (escolhido) e Manual, com Frostbound selecionado e a classe lida do jogo.",
   },
   es: {
     kicker: "LootSync", title: "Un filtro que sigue el ritmo de tu personaje",
@@ -80,7 +80,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "Cómo funciona",
     steps: [
       ["Instala la app", "La app gratuita PoE2 Filter para Windows, Mac o Linux."],
-      ["Elige un filtro", "En la app: Settings › **LootSync**. Elige un filtro, la rigurosidad para la campaña y para los mapas, y luego **Switch automatically**."],
+      ["Elige un filtro", "En la app, arriba en la página Filters: elige **LootSync (Auto)** y un filtro. La rigurosidad y la clase se ajustan solas; **Manual** abre todos los ajustes."],
       ["Selecciónalo una vez en el juego", "Opciones › Juego › Filtro de objetos › **Frostbound Auto** (el nombre de tu filtro, con Auto). No vuelves a elegir filtro."],
       ["Juega", "Al llegar a los mapas o subir otra clase, la app escribe la versión correcta en ese mismo archivo. Una notificación te avisa: un clic en el botón de recargar junto al filtro y listo."],
     ],
@@ -89,7 +89,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Todos los estilos de poe2filters.com, como Frostbound o Emberforge, con las armas y armaduras de tu clase.",
       "El filtro propio de NeverSink, en cualquiera de sus estilos de color.",
       "Tus filtros del editor y los que comparten los jugadores aquí: mantienen sus reglas, solo cambia la rigurosidad.",
-      "¿Prefieres cambiarlo tú? Elige **Tell me when to switch** y recibe una notificación con el filtro listo.",
+      "¿Prefieres cambiarlo tú? Elige **Manual**, luego **Only tell me**, y recibe una notificación con el filtro listo.",
     ],
     safeTitle: "Seguro y dentro de las reglas de GGG",
     safe: [
@@ -100,7 +100,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "¿Por qué un clic? El juego solo carga un filtro cambiado cuando pulsas su botón de recargar (o al iniciar sesión). Pulsarlo por ti sería enviar acciones al juego, y la app nunca lo hace.",
     needs: "Necesita la app en un PC (Windows, Mac o Linux). En PlayStation o Xbox los filtros no cambian solos.",
-    get: "Descargar la app", more: "Ver cómo funciona", shotAlt: "Los ajustes de la app, LootSync: Off, Tell me when to switch y Switch automatically (elegido), con Frostbound seleccionado, Regular en la campaña y Strict en los mapas.",
+    get: "Descargar la app", more: "Ver cómo funciona", shotAlt: "LootSync arriba en la página Filters de la app: Off, LootSync (Auto) (elegido) y Manual, con Frostbound seleccionado y la clase leída del juego.",
   },
   de: {
     kicker: "LootSync", title: "Ein Filter, der mit deinem Charakter mitwächst",
@@ -108,7 +108,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "So funktioniert es",
     steps: [
       ["App installieren", "Die kostenlose PoE2-Filter-App für Windows, Mac oder Linux."],
-      ["Filter wählen", "In der App: Settings › **LootSync**. Filter wählen, Strenge für Kampagne und Maps, dann **Switch automatically**."],
+      ["Filter wählen", "In der App, oben auf der Seite Filters: **LootSync (Auto)** wählen und einen Filter aussuchen. Strenge und Klasse stellen sich selbst ein; **Manual** öffnet alle Einstellungen."],
       ["Einmal im Spiel auswählen", "Optionen › Spiel › Gegenstandsfilter › **Frostbound Auto** (der Name deines Filters mit Auto). Danach wählst du nie wieder einen Filter."],
       ["Spielen", "Erreichst du die Maps oder levelst eine neue Klasse, schreibt die App die passende Version in dieselbe Datei. Eine Benachrichtigung sagt Bescheid: ein Klick auf den Neu-laden-Knopf neben dem Filter, fertig."],
     ],
@@ -117,7 +117,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Jeder poe2filters.com-Look, etwa Frostbound oder Emberforge, mit den Waffen und Rüstungen deiner Klasse.",
       "NeverSinks eigener Filter, in jedem seiner Farbstile.",
       "Deine eigenen Filter aus dem Editor und Filter, die Spieler hier teilen: Ihre Regeln bleiben, nur die Strenge ändert sich.",
-      "Lieber selbst wechseln? Wähle **Tell me when to switch** und erhalte eine Benachrichtigung mit dem fertigen Filter.",
+      "Lieber selbst wechseln? Wähle **Manual**, dann **Only tell me**, und erhalte eine Benachrichtigung mit dem fertigen Filter.",
     ],
     safeTitle: "Sicher und im Rahmen der GGG-Regeln",
     safe: [
@@ -128,7 +128,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "Warum ein Klick? Das Spiel lädt einen geänderten Filter nur über seinen Neu-laden-Knopf (oder beim nächsten Login). Ihn für dich zu drücken, hieße Eingaben an das Spiel zu senden, und das macht die App nie.",
     needs: "Braucht die Desktop-App auf einem PC (Windows, Mac oder Linux). Auf PlayStation oder Xbox wechseln Filter nicht von selbst.",
-    get: "App holen", more: "So funktioniert es", shotAlt: "Die Einstellungen der App, LootSync: Off, Tell me when to switch und Switch automatically (gewählt), mit Frostbound, Regular in der Kampagne und Strict in den Maps.",
+    get: "App holen", more: "So funktioniert es", shotAlt: "LootSync oben auf der Seite Filters der App: Off, LootSync (Auto) (gewählt) und Manual, mit Frostbound und der aus dem Spiel gelesenen Klasse.",
   },
   ru: {
     kicker: "LootSync", title: "Фильтр, который растёт вместе с персонажем",
@@ -136,7 +136,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "Как это работает",
     steps: [
       ["Установите приложение", "Бесплатное приложение PoE2 Filter для Windows, Mac или Linux."],
-      ["Выберите фильтр", "В приложении: Settings › **LootSync**. Выберите фильтр, строгость для кампании и для карт, затем **Switch automatically**."],
+      ["Выберите фильтр", "В приложении, вверху страницы Filters: выберите **LootSync (Auto)** и фильтр. Строгость и класс настроятся сами; **Manual** открывает все настройки."],
       ["Один раз выберите его в игре", "Настройки › Игра › Фильтр предметов › **Frostbound Auto** (название вашего фильтра и Auto). Больше выбирать фильтр не нужно."],
       ["Играйте", "Дошли до карт или качаете новый класс? Приложение запишет нужную версию в тот же файл. Уведомление подскажет: один клик по кнопке перезагрузки рядом с фильтром, и готово."],
     ],
@@ -145,7 +145,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Все стили poe2filters.com, например Frostbound или Emberforge, с оружием и бронёй вашего класса.",
       "Собственный фильтр NeverSink в любом из его цветовых стилей.",
       "Ваши фильтры из редактора и фильтры, которыми делятся игроки: их правила остаются, меняется только строгость.",
-      "Хотите переключать сами? Выберите **Tell me when to switch** и получайте уведомление с готовым фильтром.",
+      "Хотите переключать сами? Выберите **Manual**, затем **Only tell me**, и получайте уведомление с готовым фильтром.",
     ],
     safeTitle: "Безопасно и по правилам GGG",
     safe: [
@@ -156,7 +156,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "Почему один клик? Игра загружает изменённый фильтр только по кнопке перезагрузки (или при следующем входе). Нажать её за вас значило бы отправлять ввод в игру, а приложение этого никогда не делает.",
     needs: "Нужно приложение на ПК (Windows, Mac или Linux). На PlayStation и Xbox фильтры сами не переключаются.",
-    get: "Скачать приложение", more: "Как это работает", shotAlt: "Настройки приложения, LootSync: Off, Tell me when to switch и Switch automatically (выбрано), выбран Frostbound, Regular в кампании и Strict на картах.",
+    get: "Скачать приложение", more: "Как это работает", shotAlt: "LootSync вверху страницы Filters в приложении: Off, LootSync (Auto) (выбрано) и Manual, выбран Frostbound, класс прочитан из игры.",
   },
   ko: {
     kicker: "LootSync", title: "캐릭터와 함께 성장하는 필터",
@@ -164,7 +164,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     stepsTitle: "작동 방식",
     steps: [
       ["앱 설치", "Windows, Mac, Linux용 무료 PoE2 Filter 앱."],
-      ["필터 선택", "앱에서 Settings › **LootSync**. 필터와 캠페인·지도용 엄격도를 고르고 **Switch automatically**를 선택합니다."],
+      ["필터 선택", "앱의 Filters 페이지 맨 위에서 **LootSync (Auto)**를 고르고 필터를 선택합니다. 엄격도와 클래스는 알아서 맞춰지고, **Manual**에서는 모든 설정을 직접 정할 수 있습니다."],
       ["게임에서 한 번만 선택", "옵션 › 게임 › 아이템 필터 › **Frostbound Auto** (필터 이름 뒤에 Auto). 이후로는 필터를 다시 고를 필요가 없습니다."],
       ["플레이", "지도에 들어가거나 새 직업을 키우면 앱이 같은 파일에 맞는 버전을 씁니다. 알림이 오면 필터 옆 새로고침 버튼을 한 번 누르면 끝."],
     ],
@@ -173,7 +173,7 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
       "Frostbound, Emberforge 같은 모든 poe2filters.com 룩, 직업의 무기와 방어구 포함.",
       "NeverSink의 필터, 모든 색상 스타일.",
       "에디터로 만든 내 필터와 플레이어들이 공유한 필터: 각자의 규칙은 그대로, 엄격도만 바뀝니다.",
-      "직접 바꾸고 싶다면 **Tell me when to switch**를 선택해 준비된 필터를 알림으로 받으세요.",
+      "직접 바꾸고 싶다면 **Manual**에서 **Only tell me**를 선택해 준비된 필터를 알림으로 받으세요.",
     ],
     safeTitle: "안전하며 GGG 규칙 준수",
     safe: [
@@ -184,6 +184,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     ],
     whyClick: "왜 한 번 클릭할까요? 게임은 새로고침 버튼을 누르거나 다시 로그인할 때만 바뀐 필터를 불러옵니다. 대신 눌러 주려면 게임에 입력을 보내야 하는데, 앱은 절대 그렇게 하지 않습니다.",
     needs: "PC(Windows, Mac, Linux)에 데스크톱 앱이 필요합니다. PlayStation이나 Xbox에서는 필터가 자동으로 바뀌지 않습니다.",
-    get: "앱 받기", more: "작동 방식 보기", shotAlt: "앱 설정의 LootSync: Off, Tell me when to switch, Switch automatically(선택됨). Frostbound 선택, 캠페인은 Regular, 지도는 Strict.",
+    get: "앱 받기", more: "작동 방식 보기", shotAlt: "앱 Filters 페이지 맨 위의 LootSync: Off, LootSync (Auto)(선택됨), Manual. Frostbound 선택, 클래스는 게임에서 읽음.",
   },
 };

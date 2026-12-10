@@ -6,6 +6,19 @@ export interface AppRelease { name: string; build: string; date: string; /** As 
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    name: "Beta V4",
+    build: "0.6.0",
+    date: "December 10, 2026",
+    summary: "LootSync is now at the top of the Filters page, with far fewer choices to make.",
+    changes: [
+      "LootSync moved from Settings to the top of the Filters page.",
+      "Three clear choices: Off, LootSync (Auto) and Manual. With LootSync (Auto) you only choose a filter; Manual opens every option.",
+      "Class and Strictness are two separate choices, and each one can be on LootSync (Auto) or fixed.",
+      "One place to choose a filter: while LootSync is on, the Filters list is the picker, with a Use button on every filter.",
+      "A cleaner view: no character names or area levels, just one line that says LootSync is on.",
+    ],
+  },
+  {
     name: "Beta V3",
     build: "0.5.0",
     date: "December 10, 2026",

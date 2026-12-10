@@ -186,7 +186,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
           {auto ? `Strictness: ${levelName(AUTO_LEVELS.campaign)} in the campaign and ${levelName(AUTO_LEVELS.maps)} from maps on (both can be changed in the app). ` : `Strictness stays ${levelName(level)}. `}
           {ns ? "" : clsAuto ? "Class: read from the game the first time your character levels up; until then the filter is for any class. " : choice.cls ? `Class: stays ${choice.cls}. ` : "Class: stays Any class. "}
           Each time something changes, the app tells you and you press the reload button in the game's options once.{" "}
-          {ns ? "In the app, pick NeverSink's filter under Settings, LootSync." : "Copy the link and paste it in the app."} Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}.
+          {ns ? "In the app, pick NeverSink's filter under LootSync on the Filters page." : "Copy the link and paste it in the app."} Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}.
         </p>
       )}
       <div className="flex flex-wrap items-center justify-center gap-2">

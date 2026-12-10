@@ -53,6 +53,11 @@ export interface Starter {
   id: string;
   fields: Omit<PublishFields, "ascendancies" | "buildTags" | "gameVersion" | "changelog"> & { buildTags?: string[]; ascendancies?: string[] };
   recipe: Recipe;
+  /** The look's name, for the filters that exist to show a look at a strictness ("Emberforge"). */
+  look?: string;
+  /** One look filter of each look is "the" page for that look (search and the sitemap); the
+   *  look's other strictness levels are linked from it. */
+  lookMain?: boolean;
 }
 
 const GOLD: RGBA = [232, 194, 122, 255];
@@ -123,8 +128,11 @@ export function starters(): Starter[] {
     // The signature look at every strictness, the first looks at the five common ones, newer
     // looks at the three most players use (campaign, maps, late maps), app-style themes at Strict.
     const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : t.family === "exclusive" || FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" || t.family === "games" ? [3] : [1, 3, 4];
+    const main = levels.includes(3) ? 3 : levels[0];
     for (const level of levels) {
       out.push({
+        look: t.name,
+        lookMain: level === main,
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
         fields: {
           name: `${t.name} ${levelName(level)}`,

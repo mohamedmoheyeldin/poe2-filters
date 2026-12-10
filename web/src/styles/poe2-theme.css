@@ -164,8 +164,11 @@
 /* ---------- Loot preview scene (components/poe2/loot-preview.tsx) ---------- */
 /* The scene: ground seen from the game's angled camera, lantern light, mist, motes, beams. */
 .lp2-scene { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .9); }
-.lp2-ground { position: absolute; left: -35%; right: -35%; top: -55%; bottom: -6%; background-position: center bottom;
-  transform: perspective(900px) rotateX(34deg); transform-origin: 50% 100%; filter: saturate(.92) brightness(.9); }
+/* The ground fills the scene's box and is stretched past it with a transform only (1.7x wide, 1.61x
+   tall, reaching 6% below), so its box never moves when the scene grows: a moving box this big counted
+   as a large layout shift (CLS) every time the preview changed height. Looks the same as before. */
+.lp2-ground { position: absolute; inset: 0; background-position: center bottom;
+  transform: translateY(6%) perspective(900px) rotateX(34deg) scale(1.7, 1.61); transform-origin: 50% 100%; filter: saturate(.92) brightness(.9); }
 .lp2-patches { mix-blend-mode: multiply; }
 .lp2-patches, .lp2-dark { pointer-events: none; }
 .lp2-torch { mix-blend-mode: screen; animation: lp2-torch 3.2s ease-in-out infinite alternate; }
@@ -174,7 +177,8 @@
   linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 22%),
   radial-gradient(ellipse 75% 80% at 50% 58%, transparent 55%, rgba(0, 0, 0, .55) 85%, rgba(0, 0, 0, .9)); }
 .lp2-frame { box-shadow: inset 0 0 0 1px rgba(181, 139, 70, .38), inset 0 0 0 2px rgba(0, 0, 0, .7), inset 0 0 50px rgba(0, 0, 0, .6); }
-.lp2-fog { position: absolute; top: -10%; bottom: -10%; left: -512px; right: -512px; mask-size: 512px; -webkit-mask-size: 512px; mix-blend-mode: screen; pointer-events: none; }
+/* Fixed offsets (not % of the scene's height) for the same reason as the ground. */
+.lp2-fog { position: absolute; top: -48px; bottom: -48px; left: -512px; right: -512px; mask-size: 512px; -webkit-mask-size: 512px; mix-blend-mode: screen; pointer-events: none; }
 .lp2-fog-a { animation: lp2-drift 70s linear infinite; }
 .lp2-fog-b { mask-size: 760px; -webkit-mask-size: 760px; animation: lp2-drift-b 110s linear infinite; opacity: .8; }
 @keyframes lp2-drift { from { transform: translateX(0); } to { transform: translateX(512px); } }

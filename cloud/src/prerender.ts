@@ -23,7 +23,7 @@
  */
 import { KINDS } from "./routes/download";
 import { SITE_OWNER, starters } from "./community/listed";
-import { filterMetaFrom, headTags, STATIC_PAGES, staticPageMeta, type PageMeta } from "./seo";
+import { filterMetaFrom, headTags, noscriptHtml, STATIC_PAGES, staticPageMeta, type PageMeta } from "./seo";
 import { HTML_LANG } from "./shared/i18n";
 import { csp, SECURITY_HEADERS } from "./util/http";
 
@@ -80,6 +80,20 @@ function filterMeta(s: ReturnType<typeof starters>[number], env: { PUBLIC_ORIGIN
   });
 }
 
+/** One link per filter page the site makes itself, grouped for the list at the foot of /filters
+ *  and the "same look" links on each filter page (public/app/data/filter-pages.json). Without it,
+ *  nothing on the site links to these pages and search engines only see them in the sitemap. */
+export interface FilterPageLink { id: string; name: string; group: string; main?: boolean }
+
+export function filterIndex(): FilterPageLink[] {
+  return starters().map((s) => ({
+    id: s.id,
+    name: s.fields.name,
+    group: s.look ?? (s.id.endsWith("endgame") && s.fields.ascendancies?.length ? "Ascendancies" : /(campaign|maps)$/.test(s.id) && s.fields.classes[0] !== "Any" ? "Classes" : "More filters"),
+    ...(s.lookMain ? { main: true } : {}),
+  }));
+}
+
 const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** The shell with this page's title and tags (the same ones the Worker writes: seo.ts withPageMeta). */
@@ -91,7 +105,8 @@ export function renderPage(shell: string, page: PrebuiltPage, vars: BuildVars): 
   const out = shell
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtml(meta.title)}</title>`)
     .replace(/[ \t]*<meta name="description"[^>]*>\n?/, "")
-    .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/, "");
+    .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/, "")
+    .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${noscriptHtml(meta, vars.BETA_GATE === "on")}</noscript>`);
   if (!out.includes("</head>")) throw new Error(`No </head> in the ${page.shell} shell`);
   return out.replace(/<html lang="[^"]*"/, `<html lang="${HTML_LANG[meta.lang ?? "en"]}"`).replace("</head>", `${headTags(env, meta)}</head>`);
 }
