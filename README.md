@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="cloud/public/img/logo-256.png" alt="PoE2 Filters logo" width="200">
+</p>
+
 # PoE2 Filters
 
 Free loot filters for **Path of Exile 2**, at [poe2filters.com](https://poe2filters.com) and in a small
@@ -20,6 +24,22 @@ rule you like, and keep it up to date. No account, no ads, no paid features.
   Steam Deck, PlayStation and Xbox. The [desktop app](https://poe2filters.com/desktop) installs any filter
   from the site and keeps it updated in the background.
 - **Campaign checklist** ([/campaign](https://poe2filters.com/campaign)): every permanent campaign reward, act by act.
+
+## Screenshots
+
+**Website**
+
+![The poe2filters.com home page](docs/img/readme/site-home.webp)
+
+| Pick a look | See it on real loot before you use it |
+|---|---|
+| ![Filter looks on /filters](docs/img/readme/site-filters.webp) | ![The editor's in-game loot preview](docs/img/readme/site-preview.webp) |
+
+**Desktop app**
+
+| LootSync keeps your filter matched to your character | Install site and community filters |
+|---|---|
+| ![The desktop app's LootSync screen](cloud/public/img/app/app-top.webp) | ![The desktop app's filter list](cloud/public/img/app/app-site.webp) |
 
 ## Where things live
 
