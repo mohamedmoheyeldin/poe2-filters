@@ -15,6 +15,9 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V6.1 - 2026-12-10
+<!-- build: 0.8.1 -->
+
 Fixes for Beta V6 on Windows: Test alert works and says what each layer did, leftover sound files are removed, and buttons that are switched off no longer look like the app is stuck.
 
 ### Fixed
