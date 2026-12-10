@@ -94,6 +94,15 @@ function currentSettings() {
 // The Install box shows exactly what Save will leave in the game folder, asked from the app
 // itself (same file names Save uses), so it follows every pick live.
 let planAsk = 0;
+let planEmpty = true;
+let planNone = true;
+/** While Adaptive Filtering is on and nothing else is picked, the Install button has no job: say so and hide it. */
+function showInstallBox() {
+  const idle = syncOn() && planEmpty;
+  $("install").hidden = idle;
+  $("install-adaptive").hidden = !idle;
+  $("plan-empty").hidden = idle || !planNone;
+}
 async function renderPlan() {
   const ask = ++planAsk;
   let plan;
@@ -142,6 +151,10 @@ async function renderPlan() {
   const plural = (k) => `${k} Filter${k === 1 ? "" : "s"}`;
   const btn = $("install");
   btn.disabled = n === 0 && plan.remove.length === 0;
+  btn.title = btn.disabled ? "Pick a filter above first" : "";
+  planEmpty = btn.disabled;
+  planNone = n === 0;
+  showInstallBox();
   btn.textContent = n === 0
     ? (plan.remove.length ? `Remove ${plural(plan.remove.length)}` : "Install Filters")
     : changed ? `Save & Install ${plural(n)}` : `Update ${plural(n)}`;
@@ -157,6 +170,7 @@ function setStatus(text, cls = "") {
 }
 
 function busy(on) {
+  document.body.classList.toggle("busy", on);
   for (const b of document.querySelectorAll("button:not(.nav-btn):not(.tb-btn)")) b.disabled = on;
 }
 
@@ -276,6 +290,7 @@ async function removeEverything() {
     for (const f of r.removed) $("log").append(el("li", null, `Removed ${f}`));
     for (const f of r.kept) $("log").append(el("li", null, `Kept your edited ${f}`));
     adopt(await invoke("load_view"));
+    await adReset();
     render();
     setStatus(`Removed ${r.removed.length} file(s), stopped automatic updates and cleared the settings.` +
       (r.kept.length ? ` Kept ${r.kept.length} edited file(s).` : ""), "ok");
@@ -805,6 +820,7 @@ function renderSyncList() {
 function renderSite() {
   const sync = syncOn();
   $("site-sync-lead").hidden = !sync;
+  showInstallBox();
   $("site-picks").hidden = sync;
   if (sync) return renderSyncList();
   const grid = $("site-grid");

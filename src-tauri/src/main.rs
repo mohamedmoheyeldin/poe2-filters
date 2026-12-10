@@ -238,13 +238,14 @@ fn ensure_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
 
 /// Reload Alert, tray layer: a gold dot on the tray icon and a tooltip that says what to do,
 /// until the player says they reloaded. Display only.
-pub(crate) fn tray_badge(app: &tauri::AppHandle, on: bool) {
-    let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
+/// Returns false when there is no tray icon to show it on.
+pub(crate) fn tray_badge(app: &tauri::AppHandle, on: bool) -> bool {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else { return false };
     let _ = tray.set_tooltip(Some(if on { "PoE2 Filter: your filter was updated. Reload it in game." } else { TRAY_TOOLTIP }));
-    let Some(icon) = app.default_window_icon() else { return };
+    let Some(icon) = app.default_window_icon() else { return false };
     if !on {
         let _ = tray.set_icon(Some(icon.clone()));
-        return;
+        return true;
     }
     let (w, h) = (icon.width() as i64, icon.height() as i64);
     let mut rgba = icon.rgba().to_vec();
@@ -261,7 +262,7 @@ pub(crate) fn tray_badge(app: &tauri::AppHandle, on: bool) {
             }
         }
     }
-    let _ = tray.set_icon(Some(tauri::image::Image::new_owned(rgba, w as u32, h as u32)));
+    tray.set_icon(Some(tauri::image::Image::new_owned(rgba, w as u32, h as u32))).is_ok()
 }
 
 fn remove_tray(app: &tauri::AppHandle) {
@@ -293,7 +294,7 @@ fn ask_keep_running(app: &tauri::AppHandle) {
     if keep {
         #[cfg(target_os = "macos")]
         let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-        notify(
+        let _ = notify(
             "PoE2 Filter is still running",
             "It keeps your filters updated in the background. Click the icon next to the clock to open it, or right-click it to quit.",
         );
@@ -354,19 +355,19 @@ fn update_now_from_tray() {
     let mut state = State::load();
     match update_locked(&settings, &mut state) {
         Ok(r) if !r.updated.is_empty() => notify_updated(&r),
-        Ok(r) => notify("Filters are up to date", &format!("Nothing new right now ({} files checked).", r.unchanged)),
-        Err(e) => notify("Couldn't update the filters", &e),
+        Ok(r) => drop(notify("Filters are up to date", &format!("Nothing new right now ({} files checked).", r.unchanged))),
+        Err(e) => drop(notify("Couldn't update the filters", &e)),
     }
 }
 
-pub(crate) fn notify(summary: &str, body: &str) {
+pub(crate) fn notify(summary: &str, body: &str) -> Result<(), String> {
     let mut n = notify_rust::Notification::new();
     n.summary(summary).body(body).appname("PoE2 Filter");
     // Windows shows toasts under the app's Start-menu shortcut, which the installer
     // registers with the bundle identifier.
     #[cfg(windows)]
     n.app_id("io.github.mohamedmoheyeldin.poe2filters");
-    let _ = n.show();
+    n.show().map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// Before Beta V1 the login entry was called "PoE2 Filter Updater". Remove that one and, if it
@@ -582,7 +583,7 @@ fn notify_updated(r: &filters::Report) {
 If Path of Exile 2 is open, press the reload button next to the filter in Options > Game > Item Filter to load it.",
         if filters == 1 { "" } else { "s" }
     );
-    notify("Loot filters updated", &body);
+    let _ = notify("Loot filters updated", &body);
 }
 
 fn start_background_now() {
@@ -693,12 +694,11 @@ fn open_folder(path: String) -> Result<(), String> {
 /// Delete the installed filters, the login entry and the settings, after asking.
 #[tauri::command]
 async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Report>, String> {
-    let n = State::load().installed.len();
     let app2 = app.clone();
     let yes = blocking(move || {
         app2.dialog()
-            .message(format!(
-                "This removes the {n} filter file(s) this app installed from the game folder, stops automatic updates, signs this computer out of cloud sync and deletes the app's settings.\n\nYour own filters, and filters on your Path of Exile account, are not touched."
+            .message(String::from(
+                "This removes every filter file this app wrote to the game folder and the poe2filters.com sound files no other filter there uses, stops automatic updates, signs this computer out of cloud sync and deletes the app's settings.\n\nYour own filters, and filters on your Path of Exile account, are not touched."
             ))
             .title("Remove everything?")
             .kind(MessageDialogKind::Warning)
@@ -716,8 +716,9 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     cloud::clear_beta();
     let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
     adaptive::sync(&Default::default());
-    blocking(|| adaptive::remove_files(true)).await?;
-    let report = blocking(filters::remove_everything).await?;
+    let adaptive_removed = blocking(|| adaptive::remove_files(true)).await?;
+    let mut report = blocking(filters::remove_everything).await?;
+    report.removed.splice(0..0, adaptive_removed);
     Ok(Some(report))
 }
 
@@ -1001,7 +1002,7 @@ async fn adaptive_save(settings: adaptive::AdaptiveSettings) -> Result<AdaptiveV
         all.save()?;
         adaptive::sync(&settings);
         if was_on && !settings.on {
-            adaptive::remove_files(false);
+            let _ = adaptive::remove_files(false);
         }
         Ok(adaptive_view_now())
     })
@@ -1028,9 +1029,11 @@ async fn adaptive_would_show(settings: adaptive::AdaptiveSettings, query: poe2fi
 }
 
 /// "Test alert": every Reload Alert layer that is switched on, once, with an example line.
+/// Runs off the main thread: the corner window is made on the main thread, and making a window
+/// from inside a command that itself runs there hangs the app on Windows. Answers what each layer did.
 #[tauri::command]
-fn adaptive_test_alert(alert: adaptive::AlertSettings) {
-    adaptive::alert(&alert, &adaptive::pack(), "Test alert: this is what a filter change looks like.");
+async fn adaptive_test_alert(alert: adaptive::AlertSettings) -> Result<Vec<adaptive::LayerResult>, String> {
+    blocking(move || adaptive::alert(&alert, &adaptive::pack(), "Test alert: this is what a filter change looks like.")).await
 }
 
 /// "I reloaded": the banner and the tray dot go.
