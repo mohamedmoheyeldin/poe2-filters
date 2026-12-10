@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { syncListed } from "../src/community/listed";
-import { latestCatalog } from "../src/github/release";
+import { latestCatalog } from "../src/shared/catalog";
 import { handleFetch } from "../src/index";
 import { mirrorFilterTexts, mirrorPublicData, queueMirror } from "../src/publicdata";
 import { filterTextKey, filterTextUrl, mirrorKey, mirrorUrl, MIRRORED_PATHS } from "../src/shared/mirror";
 import { isMirror } from "../src/types";
 import { csp } from "../src/util/http";
-import { MINI } from "./fixtures/mini-filter";
-import { release, request, world } from "./helpers";
+import { buildListed, release, request, world } from "./helpers";
 
 describe("public data as files", () => {
   it("names a file only for answers that are the same for everyone", () => {
@@ -35,7 +34,6 @@ describe("public data as files", () => {
     const w = await world();
     await release(w, "a".repeat(40), "0.10.4");
     const c = (await latestCatalog(w.env))!;
-    for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
     await syncListed(w.env, w.deps);
     const bucket = w.env.PUBLIC_DATA!;
 
@@ -54,11 +52,11 @@ describe("public data as files", () => {
     expect((await request(w, "/api/icons")).status).toBe(404);
     expect(await bucket.get("v1/icons.json")).toBeNull();
 
-    // NeverSink's base filters: a few per run, then it queues itself until they're all there.
+    // The base files: a few per run, then it queues itself until they're all there.
     const before = w.queue.sent.filter(isMirror).length;
     await mirrorPublicData(w.env, w.deps, handleFetch, "bases");
     const normal = c.entries.find((e) => e.style === "NORMAL")!;
-    expect(await (await bucket.get(`v1/base/${normal.level}-NORMAL.filter`))!.text()).toBe(MINI);
+    expect(await (await bucket.get(`v1/base/${normal.level}-NORMAL.filter`))!.text()).toBe(await (await request(w, `/api/editor/base?level=${normal.level}&style=NORMAL`)).text());
     const copied = (await bucket.list({ prefix: "v1/base/" })).objects.length;
     expect(copied).toBeGreaterThan(0);
     if (copied < c.entries.length) expect(w.queue.sent.filter(isMirror).length).toBe(before + 1);
@@ -78,17 +76,15 @@ describe("public data as files", () => {
 
     const w = await world();
     await release(w, "b".repeat(40), "0.10.4");
-    const c = (await latestCatalog(w.env))!;
-    for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
     await syncListed(w.env, w.deps);
     const bucket = w.env.PUBLIC_DATA!;
     const live = (await w.env.DB.prepare("SELECT id FROM filters WHERE status NOT IN ('removed', 'hidden')").all<{ id: string }>()).results.map((r) => r.id);
     expect(live.length).toBeGreaterThan(0);
 
+    const [ns] = await buildListed(w);
     for (let i = 0; i < 60; i++) await mirrorFilterTexts(w.env);
-    const ns = (await w.env.DB.prepare("SELECT id FROM filters WHERE source = 'neversink' AND status = 'live' LIMIT 1").first<{ id: string }>())!.id;
     const file = await bucket.get(filterTextKey(ns)!);
-    expect(await file!.text()).toBe(MINI);
+    expect(await file!.text()).toBe(await (await request(w, `/api/filters/${ns}/text`)).text());
     expect(file!.httpMetadata?.contentType).toContain("text/plain");
     // Settled: nothing changes, nothing is queued.
     const settled = w.queue.sent.length;

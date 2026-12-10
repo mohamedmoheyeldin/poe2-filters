@@ -6,22 +6,19 @@
  * Uploads are sequential and go through the global throttle.
  */
 import { filterCap } from "../db/meta";
-import { filterVersion, renameLegacyDefaults, type CatalogEntry } from "../github/catalog";
-import { continueRelease, latestCatalog } from "../github/release";
+import { latestCatalog, type CatalogEntry } from "../shared/catalog";
+import { OWN_BASE_VERSION } from "../filter/own/rules";
 import { GggError } from "../ggg/client";
 import { createFilter, listFilters, updateFilter, type FilterResult } from "../ggg/filters";
 import { getAccessToken, markNeedsReconnect, NeedsReconnect } from "../ggg/oauth";
 import { BackoffError, backoffRemaining } from "../ggg/ratelimit";
 import { isFileDates, isMirror, isPriceTiers, isRebase, isReleasePart, nowSec, type Deps, type Env, type QueueMessage, type SyncMessage } from "../types";
 import { mirrorPublicData } from "../publicdata";
-import { lookUpDates } from "../github/changes";
-import { enqueueOutdated } from "./scheduler";
 import { log } from "../util/log";
 import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
-import { enqueueRebases, finishRebase, rebaseFilter } from "../community/publish";
-import { syncListed } from "../community/listed";
+import { finishRebase, rebaseFilter } from "../community/publish";
 import { checkPriceTiers } from "../prices/ninja";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
@@ -50,9 +47,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
   if (backoff > 0) return { kind: "retry", delaySeconds: backoff + jitter(), summary: "waiting for GGG backoff" };
 
   const catalog = await latestCatalog(env);
-  if (!catalog) return { kind: "done", summary: "no NeverSink release stored yet" };
   const entries = await entriesFor(env, catalog, uuid);
-  await renameLegacyDefaults(env.DB, uuid, catalog);
 
   const selections = (
     await env.DB.prepare(
@@ -117,7 +112,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
     if (a.kind === "skip") continue;
     if (a.kind === "gone") {
       errors++;
-      await setSel("last_error = ?", "This filter is no longer in NeverSink's repository. Pick another one.");
+      await setSel("last_error = ?", "This filter is no longer offered. Pick another one.");
       continue;
     }
     if (a.kind === "cap") {
@@ -127,17 +122,12 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
     }
 
     const entry = entries.get(a.key) as CatalogEntry;
-    const obj = await env.FILTERS.get(entry.r2_key);
-    if (!obj) {
-      errors++;
-      await setSel("last_error = ?", "Filter file missing on the server; it will be fetched again.");
-      continue;
-    }
     const custom = isCustom(entry);
-    const baseText = await obj.text();
-    const version = filterVersion(baseText, catalog.sha);
-    // Custom filter: the player's changes on top of the newest NeverSink file.
-    const text = custom ? applyRecipe(baseText, entry.recipe, entry.custom_name).text : baseText;
+    const version = OWN_BASE_VERSION;
+    // A player's custom filter, or the site's own filter at this strictness in the signature look.
+    const text = custom
+      ? applyRecipe("", entry.recipe, entry.custom_name).text
+      : applyRecipe("", { v: 1, base: { level: entry.level, style: entry.style } }, entry.default_name).text;
     const sel = selections.find((s) => s.filter_key === a.key)!;
 
     try {
@@ -148,8 +138,8 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
           text,
           version,
           description: custom
-            ? `Custom filter based on NeverSink's (${entry.strictness}, ${entry.style}). Made and kept up to date with ${env.APP_NAME}.`
-            : `NeverSink's filter for PoE2 (${entry.strictness}, ${entry.style}). Kept up to date by ${env.APP_NAME}.`,
+            ? `Custom filter (${entry.strictness}). Made and kept up to date with ${env.APP_NAME}.`
+            : `${env.APP_NAME} filter for PoE2 (${entry.strictness}). Kept up to date by ${env.APP_NAME}.`,
         });
         created++;
       } else {
@@ -230,7 +220,7 @@ async function finish(env: Env, deps: Deps, uuid: string, r: JobResult): Promise
 }
 
 /** Queue consumer: one message per user, max_batch_size 1 (spec §6.4). */
-/** Queue: per-user sync jobs, and the remaining parts of a NeverSink release download. */
+/** Queue: per-user sync jobs, rebuilds of stored filters, price checks and public-data copies. */
 export async function runQueueBatch(
   batch: MessageBatch<QueueMessage>, env: Env, deps: Deps,
   /** The Worker's own request handler, for copying public API answers into the public data bucket. */
@@ -244,14 +234,9 @@ export async function runQueueBatch(
       msg.ack();
       continue;
     }
-    if (isFileDates(body)) {
-      try {
-        if (await lookUpDates(env, deps)) await env.SYNC_QUEUE.send({ kind: "file_dates" }, { delaySeconds: 5 });
-        msg.ack();
-      } catch (e) {
-        log("file_dates_failed", { error: String(e) });
-        msg.retry({ delaySeconds: 300 });
-      }
+    if (isFileDates(body) || isReleasePart(body)) {
+      // Left over from older versions (nothing is fetched from other authors any more): drop it.
+      msg.ack();
       continue;
     }
     if (isPriceTiers(body)) {
@@ -272,20 +257,6 @@ export async function runQueueBatch(
       } catch (e) {
         log("rebase_failed", { id: body.filter_id, error: String(e) });
         msg.retry({ delaySeconds: 300 });
-      }
-      continue;
-    }
-    if (isReleasePart(body)) {
-      try {
-        if (await continueRelease(env, deps, body.sha)) {
-          await enqueueOutdated(env, "release");
-          await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
-          await enqueueRebases(env);
-        }
-        msg.ack();
-      } catch (e) {
-        log("release_part_failed", { sha: body.sha, error: String(e) });
-        msg.retry({ delaySeconds: 60 });
       }
       continue;
     }

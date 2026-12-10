@@ -1,6 +1,6 @@
 /**
  * poe2filters.com's own way of writing rules ("house format"), used by every filter drawn in one
- * of our looks. NeverSink's look keeps his format untouched.
+ * of our looks. the base's look keeps his format untouched.
  *
  *   Show # [craft B] chancing / chancea
  *       BaseType == "Heavy Belt" "Utility Belt"

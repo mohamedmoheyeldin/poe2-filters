@@ -4,30 +4,26 @@ import { staleAfter } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 import { clientError } from "../ops/client-errors";
 /** JSON API (spec §8). Auth: web cookie (+ CSRF for changes) or desktop bearer token. */
-import { filterCap, getMeta, setMeta } from "../db/meta";
+import { filterCap } from "../db/meta";
 import { authenticate, checkCsrf, clearCookie, createSession, csrfToken, type Auth } from "../db/sessions";
 import { hashToken, safeEqual } from "../crypto/tokens";
-import { fillReleaseInfo, latestCatalog } from "../github/release";
-import { tierMoves } from "../github/moved";
-import { renameLegacyDefaults } from "../github/catalog";
-import { changesSummary, ensureChanges } from "../github/changes";
-import { deleteAccount, releaseCheck, sendAll } from "../sync/scheduler";
+import { entryFor, latestCatalog } from "../shared/catalog";
+import { deleteAccount, sendAll } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json, publicOrigin } from "../util/http";
 import { log } from "../util/log";
 import { demoInfo } from "../demo/ggg";
 import { baseOf, CUSTOM_PREFIX, entriesFor, MAX_CUSTOM_FILTERS } from "../sync/custom";
 import { applyRecipe, recipeHash, recipeProblem, type Recipe } from "../filter/recipe";
-import { isOriginalLook } from "../filter/template";
 import { OWN_BASE_VERSION } from "../filter/own/rules";
-import type { Catalog, CatalogEntry } from "../github/catalog";
+import type { CatalogEntry } from "../shared/catalog";
 import { browse, changes, charts, detail, doPublish, filterText, filterVersions, listedRecipe, mine, publisherPage, rate, removeOwn, report } from "../community/routes";
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
 import { classRules, mainName, mainRecipe } from "../filter/mains";
 import { applyClassRule } from "../filter/presets";
-import { NEVERSINK_LOOK, TEMPLATES, templateById } from "../filter/template";
+import { RETIRED_LOOK, TEMPLATES, templateById } from "../filter/template";
 import { CLASS_WEAPONS } from "../shared/lists";
 
 const SYNC_NOW_GAP_S = 600;
@@ -43,7 +39,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
 
   // Public routes
-  if (route === "GET /api/health") return json({ ok: true, latest_sha: await getMeta(env, "latest_sha"), prices: await priceStatus(env, deps) });
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: (await latestCatalog(env)).sha, prices: await priceStatus(env, deps) });
   if (route === "GET /api/prices") {
     // Today's trade prices (stored hourly, prices/ninja.ts): the editor and the website sort currency with them.
     const p = await latestPrices(env);
@@ -63,9 +59,8 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
   if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "GET /api/filter-changes") {
-    // Public NeverSink info (no account data): also read by the desktop app.
-    if (deps.waitUntil) deps.waitUntil(ensureChanges(env, await latestCatalog(env)).catch(() => {}));
-    return json(await changesSummary(env), 200, { "cache-control": "public, max-age=300" });
+    // Older desktop apps ask when another author's styles last changed: nothing to tell any more.
+    return json({ version: null, released_at: null, styles: {}, levels: {}, filters: {} }, 200, { "cache-control": "public, max-age=3600" });
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
@@ -136,40 +131,12 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   return apiError(404, "not_found", "Not found");
 }
 
-/** No release stored yet (fresh deploy): fetch it now instead of waiting for the cron. */
-const KICK_GAP_S = 120;
-
-async function catalogRoute(env: Env, deps: Deps): Promise<Response> {
+async function catalogRoute(env: Env, _deps: Deps): Promise<Response> {
   const c = await latestCatalog(env);
-  if (!c) {
-    const last = Number((await getMeta(env, "release_kick_at")) || 0);
-    if (deps.waitUntil && nowSec(deps) - last > KICK_GAP_S) {
-      await setMeta(env, "release_kick_at", String(nowSec(deps)));
-      deps.waitUntil(releaseCheck(env, deps).catch((e) => log("release_kick_failed", { error: String(e) })));
-    }
-    return json({ sha: null, filters: [] });
-  }
-  const rel = await env.DB.prepare("SELECT detected_at, committed_at, version, changelog_json FROM releases WHERE sha = ?")
-    .bind(c.sha)
-    .first<{ detected_at: number; committed_at: number | null; version: string | null; changelog_json: string | null }>();
-  if (rel && rel.changelog_json === null && deps.waitUntil) {
-    // Stored before release info existed: fill it in once (at most every 2 minutes on failure).
-    const last = Number((await getMeta(env, "info_kick_at")) || 0);
-    if (nowSec(deps) - last > KICK_GAP_S) {
-      await setMeta(env, "info_kick_at", String(nowSec(deps)));
-      deps.waitUntil(fillReleaseInfo(env, deps, c.sha).catch((e) => log("release_info_failed", { error: String(e) })));
-    }
-  }
   return json({
     sha: c.sha,
-    release: {
-      version: rel?.version ?? null,
-      committed_at: rel?.committed_at ?? null, // when NeverSink published it
-      stored_at: rel?.detected_at ?? null, // when this service picked it up
-      checked_at: Number((await getMeta(env, "github_checked_at")) || 0) || null, // last look at the repo
-      changes: rel?.changelog_json ? JSON.parse(rel.changelog_json) : [],
-      source: `https://github.com/${env.NEVERSINK_REPO}`,
-    },
+    // The site's own rules: their version is the release, and there is no changelog to fetch.
+    release: { version: OWN_BASE_VERSION, committed_at: null, stored_at: null, checked_at: null, changes: [], source: null },
     filters: c.entries.map((e) => ({ key: e.key, strictness: e.strictness, level: e.level, style: e.style, default_name: e.default_name })),
   });
 }
@@ -215,7 +182,6 @@ async function accountFilters(env: Env, auth: Auth): Promise<Response> {
 
 async function getSelections(env: Env, auth: Auth): Promise<Response> {
   const c = await latestCatalog(env);
-  if (c) await renameLegacyDefaults(env.DB, auth.accountUuid, c);
   const all = c ? await entriesFor(env, c, auth.accountUuid) : new Map<string, CatalogEntry>();
   const blobs = new Map([...all.values()].map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
@@ -250,7 +216,6 @@ async function putSelections(req: Request, env: Env, _deps: Deps, auth: Auth): P
   const list = Array.isArray(body.selections) ? body.selections : null;
   if (!list) return apiError(400, "bad_request", "selections must be a list");
   const c = await latestCatalog(env);
-  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
   const entries = await entriesFor(env, c, auth.accountUuid);
   const cap = await filterCap(env);
   if (list.length > cap) return apiError(400, "cap", `You can pick at most ${cap} filters.`);
@@ -366,17 +331,16 @@ async function deviceExchange(req: Request, env: Env, deps: Deps): Promise<Respo
   return json({ device_token: token });
 }
 
-/** A NeverSink filter file for the editor (public NeverSink data, served from our copy). */
+/**
+ * The base for the editor and the site's previews. The site's own rules are generated while a
+ * recipe is applied (filter/own), so the base text itself is empty; the headers say which base
+ * and which version of the rules it is.
+ */
 async function editorBase(url: URL, env: Env): Promise<Response> {
   const c = await latestCatalog(env);
-  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  const level = Number(url.searchParams.get("level"));
-  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
-  const entry = c.entries.find((e) => e.level === level && e.style === style);
+  const entry = entryFor(c, Number(url.searchParams.get("level")));
   if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
-  const obj = await env.FILTERS.get(entry.r2_key);
-  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
-  return new Response(obj.body, {
+  return new Response("# poe2filters.com\n", {
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "cache-control": "public, max-age=300",
@@ -388,8 +352,8 @@ async function editorBase(url: URL, env: Env): Promise<Response> {
 
 /**
  * GET /api/recipe-filter?f=<share code>: the finished .filter for an editor share link or code
- * (the same build as the editor: the player's changes on top of NeverSink's newest file).
- * The desktop app installs and keeps it updated; x-filter-rev changes when NeverSink's file does.
+ * (the same build as the editor: the player's changes on top of the newest rules).
+ * The desktop app installs and keeps it updated; x-filter-rev changes when the rules does.
  */
 async function recipeFilter(url: URL, env: Env): Promise<Response> {
   const code = (url.searchParams.get("f") ?? "").trim();
@@ -416,8 +380,8 @@ function mainLooks(): { looks: { id: string; name: string; description: string; 
 /**
  * GET /api/main-filter: the finished .filter for "Match my character" in the desktop app, at the
  * strictness the character needs now. The filter is one of:
- *   look=<id>&cls=<class>&style=<NeverSink style>  a main filter (any poe2filters.com look, or "neversink")
- *   filter=<id or slug>                              any listed filter with a recipe (players', starters, NeverSink's)
+ *   look=<id>&cls=<class>                           a main filter (any poe2filters.com look)
+ *   filter=<id or slug>                              any listed filter with a recipe (players', starters)
  *   f=<share code>                                   the player's own filter from the editor
  * and level=<0-6> is the strictness. Listed and share-code filters keep their own rules and only
  * change strictness; a class is applied to main filters only. Unknown choices are refused, not
@@ -435,8 +399,7 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   if (forClass && !CLASS_WEAPONS[forClass]) return apiError(400, "bad_class", "Unknown class");
   const at = (r: Recipe): Recipe => {
     const x: Recipe = { ...structuredClone(r), base: { ...r.base, level } };
-    // NeverSink's own filter is never changed.
-    if (forClass && x.look?.id !== NEVERSINK_LOOK) {
+    if (forClass) {
       classRules(x, forClass);
       applyClassRule(x, forClass);
     }
@@ -466,41 +429,23 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
     const name = typeof doc.name === "string" && NAME_RE.test(doc.name.trim()) ? doc.name.trim() : "My filter";
     return recipeResponse(env, at(doc.recipe as Recipe), name);
   }
-  const look = q.get("look") ?? "";
+  // Older copies of the desktop app may still ask for a look that is no longer offered: they get
+  // the signature look (templateById), so their filter keeps updating until the app is updated.
+  const look = q.get("look") === RETIRED_LOOK ? templateById(RETIRED_LOOK)!.id : q.get("look") ?? "";
   const cls = q.get("cls") ?? "";
-  const style = (q.get("style") ?? "").toUpperCase();
-  if (look !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
-  if (style && !/^[A-Z0-9-]{1,30}$/.test(style)) return apiError(400, "bad_style", "Unknown style");
-  const choice = { look, level, cls, style };
-  return recipeResponse(env, mainRecipe(choice), look === NEVERSINK_LOOK ? mainName(choice) : mainName({ ...choice, look: templateById(look)!.id }));
+  if (!TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
+  const choice = { look, level, cls };
+  return recipeResponse(env, mainRecipe(choice), mainName({ ...choice, look: templateById(look)!.id }));
 }
 
 /** Build a recipe on the newest base and answer with the .filter (shared by share codes and main filters). */
-async function recipeResponse(env: Env, recipe: Recipe, name: string): Promise<Response> {
-  if (isOriginalLook(recipe.look)) {
-    // A poe2filters.com look is built on the site's own rules: no NeverSink file involved.
-    return new Response(applyRecipe("", recipe, name).text, {
-      headers: {
-        "content-type": "text/plain; charset=utf-8",
-        "cache-control": "public, max-age=300",
-        "x-filter-name": encodeURIComponent(name),
-        "x-filter-rev": `own-${OWN_BASE_VERSION}:${await recipeHash(recipe)}`,
-      },
-    });
-  }
-  const c = await latestCatalog(env);
-  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  const entry = c.entries.find((e) => e.level === recipe.base.level && e.style === String(recipe.base.style).toUpperCase());
-  if (!entry) return apiError(404, "unknown_filter", "This filter's NeverSink base no longer exists");
-  const obj = await env.FILTERS.get(entry.r2_key);
-  if (!obj) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
-  const text = applyRecipe(await obj.text(), recipe, name).text;
-  return new Response(text, {
+async function recipeResponse(_env: Env, recipe: Recipe, name: string): Promise<Response> {
+  return new Response(applyRecipe("", recipe, name).text, {
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "cache-control": "public, max-age=300",
       "x-filter-name": encodeURIComponent(name),
-      "x-filter-rev": `${c.sha}:${await recipeHash(recipe)}`,
+      "x-filter-rev": `own-${OWN_BASE_VERSION}:${await recipeHash(recipe)}`,
     },
   });
 }
@@ -515,29 +460,9 @@ async function decodeShareCode(code: string): Promise<{ name?: unknown; recipe?:
   return JSON.parse(new TextDecoder().decode(buf));
 }
 
-/** Tier moves in the newest NeverSink release of one filter, against the release before it (cached in R2). */
-async function editorMoved(url: URL, env: Env): Promise<Response> {
-  const c = await latestCatalog(env);
-  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  const level = Number(url.searchParams.get("level"));
-  const style = (url.searchParams.get("style") || "NORMAL").toUpperCase();
-  const entry = c.entries.find((e) => e.level === level && e.style === style);
-  if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
-  const headers = { "content-type": "application/json", "cache-control": "public, max-age=600" };
-  const cacheKey = `filters/${c.sha}/${entry.key}.moved.json`;
-  const cached = await env.FILTERS.get(cacheKey);
-  if (cached) return new Response(cached.body, { headers });
-  const prev = await env.DB.prepare("SELECT sha, version, catalog_json FROM releases WHERE sha != ? ORDER BY detected_at DESC LIMIT 1")
-    .bind(c.sha)
-    .first<{ sha: string; version: string | null; catalog_json: string }>();
-  const old = prev ? (JSON.parse(prev.catalog_json) as Catalog).entries.find((e) => e.key === entry.key) : undefined;
-  const [a, b] = await Promise.all([old ? env.FILTERS.get(old.r2_key) : null, env.FILTERS.get(entry.r2_key)]);
-  if (!b) return apiError(503, "unavailable", "The filter isn't stored yet. Try again shortly.");
-  const body = JSON.stringify(
-    a ? { from: prev!.version, moves: tierMoves(await a.text(), await b.text()) } : { from: null, moves: [] },
-  );
-  if (a) await env.FILTERS.put(cacheKey, body, { httpMetadata: { contentType: "application/json" } });
-  return new Response(body, { headers });
+/** Older editors ask which items changed tier in the newest release of a base: nothing to list. */
+async function editorMoved(_url: URL, _env: Env): Promise<Response> {
+  return json({ from: null, moves: [] }, 200, { "cache-control": "public, max-age=3600" });
 }
 
 async function listCustom(env: Env, auth: Auth): Promise<Response> {
@@ -567,8 +492,7 @@ async function putCustom(req: Request, env: Env, deps: Deps, auth: Auth, id: str
   if (problem) return apiError(400, "bad_recipe", problem);
   const recipe = body.recipe as Recipe;
   const c = await latestCatalog(env);
-  if (!c) return apiError(409, "no_catalog", "The filter list isn't available yet. Try again shortly.");
-  if (!baseOf(c, recipe)) return apiError(400, "unknown_filter", "That NeverSink filter doesn't exist");
+  if (!baseOf(c, recipe)) return apiError(400, "unknown_filter", "That strictness doesn't exist");
 
   const uuid = auth.accountUuid;
   const before = await env.DB.prepare("SELECT name, recipe_hash FROM custom_filters WHERE account_uuid = ? AND id = ?")

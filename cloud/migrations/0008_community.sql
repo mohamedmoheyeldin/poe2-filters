@@ -17,14 +17,14 @@ CREATE TABLE filters (
   build_tags    TEXT NOT NULL,
   strictness    TEXT NOT NULL,
   game_version  TEXT NOT NULL,
-  base_key      TEXT NOT NULL,                    -- NeverSink catalog key, e.g. '3-STRICT|NORMAL'
+  base_key      TEXT NOT NULL,                    -- catalog key, e.g. '3-STRICT|NORMAL'
   base_version  TEXT,
   fork_of       TEXT,                             -- community filter this was forked from (credit)
   version       TEXT NOT NULL,
   content_hash  TEXT NOT NULL,
   block_hashes  TEXT NOT NULL,                    -- JSON array, for near-duplicate checks
   diff_json     TEXT NOT NULL,                    -- diffSummary
-  recipe_json   TEXT,                             -- editor filters: re-applied on new NeverSink releases
+  recipe_json   TEXT,                             -- editor filters: re-applied on new version of the ruless
   status        TEXT NOT NULL DEFAULT 'live',     -- live | attention | removed
   attention     TEXT,                             -- what needs the owner's attention after a rebase
   downloads     INTEGER NOT NULL DEFAULT 0,

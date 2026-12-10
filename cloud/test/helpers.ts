@@ -3,11 +3,8 @@ import { vi } from "vitest";
 import { handleFetch } from "../src/index";
 import { runSyncJob, type JobResult } from "../src/sync/job";
 import { isFileDates, isReleasePart, isSync, type Deps, type Env, type QueueMessage, type SyncMessage } from "../src/types";
-import { lookUpDates } from "../src/github/changes";
-import { continueRelease } from "../src/github/release";
-import { enqueueOutdated } from "../src/sync/scheduler";
 import { MockGgg, type Clock } from "./mocks/ggg";
-import { MockGitHub, neverSinkFiles } from "./mocks/github";
+import { MockGitHub } from "./mocks/github";
 
 export const ORIGIN = "https://poe2fu.test";
 export const START = Date.UTC(2026, 11, 6, 12, 0, 0);
@@ -106,19 +103,14 @@ export function request(w: World, path: string, init: RequestInit & { cookie?: s
   return handleFetch(new Request(ORIGIN + path, { ...init, headers }), w.env, w.deps);
 }
 
-/** Publish a NeverSink release on the mock and run the release cron. */
-export async function release(w: World, sha: string, version: string, levels?: number[]) {
-  await w.gh.publish(sha, neverSinkFiles(version, levels));
+/**
+ * Run the 30-minute cron (charts, prices, the site's listed filters). The arguments are from the
+ * time a release of another author's filter was loaded here; the base is the site's own now.
+ */
+export async function release(w: World, sha?: string, _version?: string, _levels?: number[]) {
+  if (sha) w.env.OWN_BASE_REV = sha;
   const { releaseCheck } = await import("../src/sync/scheduler");
-  let queued = await releaseCheck(w.env, w.deps);
-  // Like the queue consumer: finish a release that's downloaded in parts.
-  for (let parts = w.queue.takeReleaseParts(); parts.length; parts = w.queue.takeReleaseParts()) {
-    for (const p of parts) if (await continueRelease(w.env, w.deps, p.sha)) queued += await enqueueOutdated(w.env, "release");
-  }
-  for (let d = w.queue.takeFileDates(), i = 0; d.length && i < 20; d = w.queue.takeFileDates(), i++) {
-    if (await lookUpDates(w.env, w.deps)) await w.queue.send({ kind: "file_dates" });
-  }
-  return queued;
+  return releaseCheck(w.env, w.deps);
 }
 
 /** Full web sign-in through /oauth/start -> mock GGG approval -> /oauth/callback. */
@@ -170,4 +162,13 @@ async function ninja(req: Request): Promise<Response> {
     });
   }
   return new Response("not found", { status: 404 });
+}
+
+/** Build the first `n` of the site's own filters that wait on the queue, like the consumer would. */
+export async function buildListed(w: World, n = 3): Promise<string[]> {
+  const { rebaseFilter } = await import("../src/community/publish");
+  const { isRebase } = await import("../src/types");
+  const ids = w.queue.sent.filter(isRebase).map((m) => m.filter_id).slice(0, n);
+  for (const id of ids) await rebaseFilter(w.env, w.deps, id);
+  return ids;
 }

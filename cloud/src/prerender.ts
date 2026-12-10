@@ -16,7 +16,7 @@
  * too: their names and descriptions are in the code (community/listed.ts), and they're the filter
  * pages most visitors open.
  *
- * Not pre-built: NeverSink's and players' filter pages and creator pages (their title comes from
+ * Not pre-built: the base's and players' filter pages and creator pages (their title comes from
  * the database), /publish, /publisher and /admin (few visits; they need the robot check's CSP
  * when it's on), and everything under /api. Those still run the Worker, which also still answers for every pre-built page if a
  * request ever reaches it.

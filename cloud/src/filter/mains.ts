@@ -7,10 +7,10 @@ import { CLASS_DEFENSES, CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "../
 import { applyClassRule, applyDefenseRules, applyEndgameRules } from "./presets";
 import type { Recipe } from "./recipe";
 import { libraryById } from "./sound-library";
-import { NEVERSINK_LOOK, soundPackById, templateById, type LookOptions } from "./template";
+import { soundPackById, templateById, type LookOptions } from "./template";
 
 export interface MainChoice {
-  /** A look id, or "neversink" for NeverSink's own filter. */
+  /** A look id. */
   look: string;
   /** Strictness, 0 (Soft) to 6 (Uber Plus Strict). */
   level: number;
@@ -20,8 +20,6 @@ export interface MainChoice {
   library?: string;
   /** An alert pack (SOUND_PACKS), or "" for the look's own alerts. */
   pack?: string;
-  /** NeverSink's color style (NeverSink's own filter only). */
-  style?: string;
   /**
    * Auto strictness: the desktop app changes the strictness as the character levels ("Match my
    * character"). `level` is then only what a file built on its own holds.
@@ -48,7 +46,6 @@ export function classRules(r: Recipe, cls: string, hide = true): void {
 /** The recipe for a main filter with these choices. Unknown choices fall back to the defaults. */
 export function mainRecipe(c: MainChoice): Recipe {
   const level = Number.isInteger(c.level) && c.level >= 0 && c.level < STRICTNESS.length ? c.level : 3;
-  if (c.look === NEVERSINK_LOOK) return { v: 1, base: { level, style: (c.style || "NORMAL").toUpperCase() }, look: { id: NEVERSINK_LOOK } };
   const look: LookOptions = { id: templateById(c.look)?.id };
   if (c.library === "none" || libraryById(c.library)) look.library = c.library;
   if (soundPackById(c.pack)) look.pack = c.pack;
@@ -63,7 +60,7 @@ export function mainRecipe(c: MainChoice): Recipe {
 
 /** "Emberforge Auto", "Emberforge Strict", "Emberforge Strict (Monk)". */
 export function mainName(c: MainChoice): string {
-  const base = c.look === NEVERSINK_LOOK ? "NeverSink" : templateById(c.look)?.name ?? "Filter";
+  const base = templateById(c.look)?.name ?? "Filter";
   const level = c.auto ? AUTO_NAME : STRICTNESS_NAMES[STRICTNESS[c.level] ?? "strict"];
   return `${base} ${level}${c.cls && CLASS_WEAPONS[c.cls] ? ` (${c.cls})` : ""}`;
 }

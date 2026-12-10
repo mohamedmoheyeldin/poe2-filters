@@ -1,7 +1,7 @@
 # Cloud service (Cloudflare Worker)
 
 One Worker serves the website (`public/`), the JSON API and OAuth (`src/routes/`), the 30-minute
-NeverSink release check and the daily maintenance (cron), and the per-user sync jobs (queue
+version of the rules check and the daily maintenance (cron), and the per-user sync jobs (queue
 consumer). It's the only part of the project that talks to GGG.
 
 Design and rules: [../docs/CLOUD_SYNC_SPEC.md](../docs/CLOUD_SYNC_SPEC.md). Secrets: [../docs/SECRETS.md](../docs/SECRETS.md).
@@ -16,7 +16,7 @@ Design and rules: [../docs/CLOUD_SYNC_SPEC.md](../docs/CLOUD_SYNC_SPEC.md). Secr
 | `src/index.ts` | fetch / scheduled / queue entry points, security headers |
 | `src/routes/` | `oauth.ts` (web + desktop loopback sign-in), `api.ts` (JSON API, device exchange) |
 | `src/ggg/` | GGG client (User-Agent, errors), `ratelimit.ts` (the one throttle), OAuth + token refresh, item filters |
-| `src/github/` | NeverSink release detection, catalog built from the repo tree |
+| `src/github/` | version of the rules detection, catalog built from the repo tree |
 | `src/sync/` | `reconcile.ts` (what to do per filter), `job.ts` (one user's sync), `scheduler.ts` (crons) |
 | `src/crypto/` | AES-GCM token sealing (key versions), token hashing, PKCE |
 | `test/` | Vitest in the Workers runtime, with a mock GGG and a mock GitHub |

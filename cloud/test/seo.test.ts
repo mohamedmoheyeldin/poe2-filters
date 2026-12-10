@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { syncListed } from "../src/community/listed";
-import { latestCatalog } from "../src/github/release";
-import { MINI } from "./fixtures/mini-filter";
-import { release, request, world } from "./helpers";
+import { buildListed, release, request, world } from "./helpers";
 
 describe("search and sharing", () => {
   it("robots.txt is closed during the beta and points to the sitemap after", async () => {
@@ -17,22 +15,22 @@ describe("search and sharing", () => {
   it("the sitemap lists the public pages and every live filter", async () => {
     const w = await world();
     await release(w, "a".repeat(40), "0.10.4");
-    for (const e of (await latestCatalog(w.env))!.entries) await w.env.FILTERS.put(e.r2_key, MINI);
     await syncListed(w.env, w.deps);
+    await buildListed(w, 6);
     const res = await request(w, "/sitemap.xml");
     expect(res.headers.get("content-type")).toContain("application/xml");
     const xml = await res.text();
     expect(xml).toContain("<loc>https://poe2fu.test/guide</loc>");
     expect(xml).not.toContain("/prices");
     expect(xml).not.toContain("/admin");
-    // Every live filter, except NeverSink's copies (out of search) and the site's own looks at their
+    // Every live filter, except the site's own looks at their
     // other strictness levels (near-copies of the look's main page, linked from it).
     const { sitemapSkips } = await import("../src/seo");
     const live = await w.env.DB.prepare("SELECT id, source FROM filters WHERE status = 'live'").all<{ id: string; source: string }>();
     expect(live.results.length).toBeGreaterThan(0);
     for (const r of live.results) {
       const listed = xml.includes(`/f/${encodeURIComponent(r.id)}</loc>`);
-      expect(listed, r.id).toBe(r.source !== "neversink" && !sitemapSkips().has(r.id));
+      expect(listed, r.id).toBe(!sitemapSkips().has(r.id));
     }
     expect(sitemapSkips().has("flt_p2femberregular")).toBe(true);
     expect(sitemapSkips().has("flt_p2femberstrict")).toBe(false);
@@ -50,8 +48,8 @@ describe("search and sharing", () => {
   it("a filter page's card names the filter", async () => {
     const w = await world();
     await release(w, "a".repeat(40), "0.10.4");
-    for (const e of (await latestCatalog(w.env))!.entries) await w.env.FILTERS.put(e.r2_key, MINI);
     await syncListed(w.env, w.deps);
+    await buildListed(w);
     const row = await w.env.DB.prepare("SELECT id, name FROM filters WHERE status = 'live' LIMIT 1").first<{ id: string; name: string }>();
     const { pageMeta, headTags } = await import("../src/seo");
     const meta = (await pageMeta(w.env, `/f/${row!.id}`))!;
@@ -88,13 +86,6 @@ describe("the desktop app page", () => {
     expect(ld["@type"]).toBe("SoftwareApplication");
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
-    expect(ld.softwareVersion).toBe("Beta V4");
-  });
-
-  it("NeverSink's copies are kept out of search; the site's own filters aren't", async () => {
-    const { filterMetaFrom } = await import("../src/seo");
-    const row = { id: "flt_x", name: "X", description: "", kind: "filter", strictness: "strict", classes: "", downloads: 0, rating_sum: 0, rating_count: 0, created_at: null, updated_at: null };
-    expect(filterMetaFrom({ PUBLIC_ORIGIN: "" }, { ...row, source: "neversink" }).noindex).toBe(true);
-    expect(filterMetaFrom({ PUBLIC_ORIGIN: "" }, { ...row, source: "poe2filters" }).noindex).toBeUndefined();
+    expect(ld.softwareVersion).toBe("Beta V5");
   });
 });

@@ -5,9 +5,7 @@ import { ownBase } from "../src/filter/own/rules";
 import { addToHistory, checkPriceTiers, latestPrices, pickLeague, refreshPrices, updateHours, TYPES, type PriceHistory } from "../src/prices/ninja";
 import { rebaseFilter } from "../src/community/publish";
 import { starters, syncListed } from "../src/community/listed";
-import { latestCatalog } from "../src/github/release";
 import { isPriceTiers, type Env } from "../src/types";
-import { MINI } from "./fixtures/mini-filter";
 import { release, request, world, type World } from "./helpers";
 
 const sheet = (items: Record<string, number>, vol = 50): PriceSheet => ({ league: "Test League", at: Date.UTC(2026, 11, 7) / 1000, items: Object.fromEntries(Object.entries(items).map(([k, div]) => [k, { div, vol }])) });
@@ -16,8 +14,6 @@ const HOUR = 3600;
 /** A world with the site's starters built once, and one plain starter to watch. */
 async function withStarter(w: World) {
   await release(w, "a".repeat(40), "0.10.4");
-  const c = (await latestCatalog(w.env))!;
-  for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
   await syncListed(w.env, w.deps);
   const s = starters().find((x) => x.recipe.base.level === 3 && !x.recipe.rules && !x.recipe.global)!;
   await rebaseFilter(w.env, w.deps, s.id);

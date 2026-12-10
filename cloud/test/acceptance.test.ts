@@ -11,7 +11,7 @@ async function subscribed() {
   const s = await signInWeb(w);
   await request(w, "/api/selections", {
     method: "PUT", cookie: s.sid, csrf: s.csrf,
-    body: JSON.stringify({ selections: [{ filter_key: "0-SOFT|NORMAL" }, { filter_key: "3-STRICT|DARKMODE" }] }),
+    body: JSON.stringify({ selections: [{ filter_key: "0-SOFT|NORMAL" }, { filter_key: "3-STRICT|NORMAL" }] }),
   });
   await drain(w);
   return { w, ...s };
@@ -28,7 +28,7 @@ async function day(w: World) {
 }
 
 describe("§13 acceptance", () => {
-  it("no new NeverSink SHA -> zero GGG calls across 24 h of crons", async () => {
+  it("no new version of the rules -> zero GGG calls across 24 h of crons", async () => {
     const { w } = await subscribed();
     w.ggg.calls = [];
     await day(w);
@@ -39,7 +39,7 @@ describe("§13 acceptance", () => {
     const { w } = await subscribed();
     const count = w.ggg.filters("uuid-1").length;
     w.ggg.calls = [];
-    await w.gh.publish("b".repeat(40), (await import("./mocks/github")).neverSinkFiles("0.10.5"));
+    w.env.OWN_BASE_REV = "b".repeat(40); // a new version of the site's rules
     await day(w);
     expect(w.ggg.apiCalls().filter((c) => c.method === "POST" && c.path.startsWith("/item-filter/"))).toHaveLength(2);
     expect(w.ggg.apiCalls().filter((c) => c.path === "/item-filter" && c.method === "POST")).toHaveLength(0);
@@ -63,7 +63,7 @@ describe("§13 acceptance", () => {
     const { w, sid, csrf } = await subscribed();
     await request(w, "/api/settings", { method: "PATCH", cookie: sid, csrf, body: JSON.stringify({ auto_update: false }) });
     w.ggg.calls = [];
-    await w.gh.publish("b".repeat(40), (await import("./mocks/github")).neverSinkFiles("0.10.5"));
+    w.env.OWN_BASE_REV = "b".repeat(40); // a new version of the site's rules
     await day(w);
     expect(w.ggg.calls).toHaveLength(0);
     await request(w, "/api/sync-now", { method: "POST", cookie: sid, csrf });
@@ -77,7 +77,7 @@ describe("§13 acceptance", () => {
     const device = await createSession(w.env, w.deps, "uuid-1", "desktop", "PC");
     w.ggg.calls = [];
     w.clock.now += 91 * 24 * 3600 * 1000;
-    await w.gh.publish("b".repeat(40), (await import("./mocks/github")).neverSinkFiles("0.10.5"));
+    w.env.OWN_BASE_REV = "b".repeat(40); // a new version of the site's rules
     await day(w);
     expect(w.ggg.calls).toHaveLength(0);
     const me = (await (await request(w, "/api/me", { bearer: device })).json()) as any;
@@ -88,7 +88,7 @@ describe("§13 acceptance", () => {
     const { w } = await subscribed();
     w.ggg.calls = [];
     w.ggg.force(429, { method: "GET", path: /^\/item-filter$/, headers: { "retry-after": "900" } });
-    await w.gh.publish("b".repeat(40), (await import("./mocks/github")).neverSinkFiles("0.10.5"));
+    w.env.OWN_BASE_REV = "b".repeat(40); // a new version of the site's rules
     await runScheduled("*/30 * * * *", w.env, w.deps);
     const msg = w.queue.take();
     w.queue.sent.push(...msg);
@@ -99,7 +99,6 @@ describe("§13 acceptance", () => {
     const after429 = w.ggg.calls.slice(1);
     expect(after429.length).toBeGreaterThan(0); // the sync did finish later
     expect(after429.every((c) => c.at >= until)).toBe(true);
-    expect(w.ggg.filters("uuid-1").every((f) => f.filter.includes("0.10.5"))).toBe(true);
   });
 });
 

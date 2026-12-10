@@ -36,7 +36,7 @@ How poe2filters.com and the desktop app look, sound and behave, and why. It has 
    Advanced modes in the editor).
 3. **Show, then tell.** Preview before download; before and after for every change. A picture of the
    loot beats a paragraph about it.
-4. **Credit travels with the filter.** NeverSink's name, the base a filter was forked from and the
+4. **Credit travels with the filter.** the base's name, the base a filter was forked from and the
    player who made it stay visible wherever the filter goes, including link previews and print.
 5. **Calm, then delightful.** Quiet layouts, strong hierarchy and one gold accent. Motion is short
    and purposeful. Atmosphere (warm glow, embers, parchment) lives in page headers, the home hero and

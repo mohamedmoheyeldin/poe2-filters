@@ -25,9 +25,6 @@ e.g. About › Credits). Every loot preview is `FilterPreview` in
 `web/src/components/poe2/preview-panel.tsx`: optional choice rows (`PreviewChoice`, `StageChoice`)
 in a box above the same `LootPreview` scene, so it looks the same on every page.
 
-NeverSink's own filters always carry the **NEVERSINK** tag (`SourceBadge` in
-`web/src/components/poe2/community.tsx`, color `--p2-neversink`). It links to
-`/filters?source=neversink`. Don't reuse that color for anything else.
 
 ## Text
 
@@ -96,4 +93,4 @@ button (Eldin, 2026-12-09: no preset drops, no New drop). Every press rolls a fr
 `rollLoot(..., scenario: "random")` in `cloud/src/filter/loot.ts`: any kind of item the filter lists,
 24 to 72 drops, with its own mix, tier luck and gear rarities each time. The editor's live preview
 uses the same roll and button. The
-items are real: the filter's own tier lists, NeverSink's gear bases and early bases for the campaign.
+items are real: the filter's own tier lists, the base's gear bases and early bases for the campaign.

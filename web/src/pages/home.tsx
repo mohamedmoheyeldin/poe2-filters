@@ -17,7 +17,7 @@ import { href, t } from "@/i18n";
 import { HOME } from "@/i18n/home";
 import { UI } from "@/i18n/ui";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
-import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
+import { DEFAULT_TEMPLATE, FAMILIES, TEMPLATES } from "@filter/template";
 import { AutoSwitch } from "@/components/poe2/auto-switch";
 import { AUTO_SWITCH } from "@/i18n/auto-switch";
 import { AUTO_LEVELS } from "@filter/mains";
@@ -54,7 +54,7 @@ const WAYSTONE = L(40, BLACK, BLACK, [235, 235, 235, 255], { sound: { id: "4", v
 const GEM = L(38, [27, 162, 155, 255], [27, 162, 155, 255], [8, 20, 20, 235], { effect: { color: "Cyan", temp: true }, icon: { size: 2, color: "Cyan", shape: "Triangle" } });
 const HIDE = { hide: true } as PreviewItem["look"];
 
-/** Shown when the live NeverSink filter can't be loaded: a typical map's drops, styled like it. */
+/** Shown when the live filter can't be loaded: a typical map's drops, styled like it. */
 const DEMO: PreviewItem[] = ([
   ["Mirror of Kalandra", S_TIER, "Currency"], ["Divine Orb", S_TIER, "Currency"], ["Exalted Orb", A_TIER, "Currency"], ["Orb of Annulment", A_TIER, "Currency"],
   ["Chaos Orb", B_TIER, "Currency"], ["Vaal Orb", B_TIER, "Currency"], ["Regal Orb", C_TIER, "Currency"], ["Orb of Alchemy", C_TIER, "Currency"],
@@ -98,7 +98,7 @@ export default function Home() {
     void getDownloadInfo().then(setDl);
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
-  // the site's own looks (or NeverSink's). Switches: strictness, look, and the game stage.
+  // the site's own looks (or the base's). Switches: strictness, look, and the game stage.
   // -1 is LootSync: the strictness follows the stage, as the desktop app would load it.
   const [pick, setPick] = useState(-1);
   const [style, setStyle] = useState<string>(DEFAULT_TEMPLATE);
@@ -172,7 +172,6 @@ export default function Home() {
                   {TEMPLATES.filter((t) => t.family === f.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </optgroup>
               ))}
-              <optgroup label={T.nsGroup}><option value={NEVERSINK_LOOK}>{T.nsLook}</option></optgroup>
             </select>
           </label>
           <StageChoice value={stage} onChange={setStage} />

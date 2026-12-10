@@ -2,17 +2,14 @@ import { describe, expect, it } from "vitest";
 import { finishRebase, rebaseFilter, stagedKey } from "../src/community/publish";
 import { starters, syncListed } from "../src/community/listed";
 import { checkUnbuilt, GAVE_UP_NOTE, GIVE_UP_AFTER, retryUnbuilt, unbuiltFilters } from "../src/community/unbuilt";
-import { latestCatalog } from "../src/github/release";
+import { latestCatalog } from "../src/shared/catalog";
 import { runQueueBatch } from "../src/sync/job";
 import { isRebase, type QueueMessage } from "../src/types";
-import { MINI } from "./fixtures/mini-filter";
 import { release, world, type World } from "./helpers";
 
 async function ready() {
   const w = await world();
   await release(w, "a".repeat(40), "0.10.4");
-  const c = (await latestCatalog(w.env))!;
-  for (const e of c.entries) await w.env.FILTERS.put(e.r2_key, MINI);
   await syncListed(w.env, w.deps);
   return w;
 }

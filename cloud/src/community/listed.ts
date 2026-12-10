@@ -1,10 +1,8 @@
 /**
- * Filters the site lists by itself on /filters, so players have plenty to start from:
- *   - every filter in NeverSink's PoE2 repository, unchanged ("From NeverSink"), one row per
- *     catalog entry, refreshed on each release (the text is the release copy in R2);
- *   - starter filters made by poe2filters.com ("Made by PoE2 Filters"): a recipe per class and
- *     purpose, built on NeverSink's filter and re-applied to every release like any editor filter.
- * syncListed is idempotent and cheap when nothing changed: run after each release and from the cron.
+ * Filters the site lists by itself on /filters, so players have plenty to start from: starter
+ * filters made by poe2filters.com, a recipe per class and purpose on the site's own item tiers,
+ * rebuilt like any editor filter when those tiers change.
+ * syncListed is idempotent and cheap when nothing changed: run from the cron.
  */
 import { OWN_BASE_VERSION } from "../filter/own/rules";
 import { getMeta, setMeta } from "../db/meta";
@@ -12,11 +10,10 @@ import { applyClassRule } from "../filter/presets";
 import { SOUND_LIBRARY } from "../filter/sound-library";
 import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
-import { filterVersion, type CatalogEntry } from "../github/catalog";
-import { latestCatalog } from "../github/release";
+import { latestCatalog } from "../shared/catalog";
 import { CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
-import { GENERATED_LOOKS, TEMPLATES, type LookOptions } from "../filter/template";
-import { makeSlug, type PublishFields } from "../shared/manifest";
+import { GENERATED_LOOKS, RETIRED_LOOK, TEMPLATES, type LookOptions } from "../filter/template";
+import type { PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
 import { classRules } from "../filter/mains";
@@ -24,29 +21,15 @@ import { classRules } from "../filter/mains";
 /** "a Titan" / "an Amazon". */
 const an = (w: string): string => `${/^[aeiou]/i.test(w) ? "an" : "a"} ${w}`;
 
-export const NEVERSINK_OWNER = "src_neversink";
 export const SITE_OWNER = "src_poe2filters";
 
 const list_ = (a: string[]) => `,${a.join(",")},`;
 const idPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-export const neverSinkId = (key: string) => `flt_ns${idPart(key)}`;
-
-const STYLE_WORDS: Record<string, string> = { NORMAL: "", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
-const styleWord = (s: string) => STYLE_WORDS[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
-/** What each strictness is good for (NeverSink's own advice, in short). */
-const PURPOSE_BY_LEVEL = [["leveling"], ["leveling", "mapping"], ["mapping"], ["mapping", "endgame"], ["endgame"], ["endgame", "farming"], ["endgame", "farming"]];
-
-function neverSinkRow(e: CatalogEntry) {
-  const strictness = STRICTNESS[e.level] ?? "strict";
-  const style = styleWord(e.style);
-  const description = `NeverSink's ${STRICTNESS_NAMES[strictness]} filter${style ? ` in the ${style} style` : ""}, exactly as NeverSink publishes it. Updated here automatically whenever NeverSink releases a new version.`;
-  return { id: neverSinkId(e.key), name: e.default_name, description, strictness, purpose: PURPOSE_BY_LEVEL[e.level] ?? ["mapping"] };
-}
 
 // ---------------------------------------------------------------------------------------------
 // The site's own filters ("Made by PoE2 Filters"). Every one is drawn with an original
-// poe2filters.com look (filter/template.ts); the item tiers under it are NeverSink's, at the
-// strictness named, re-applied on every NeverSink release. Every description says plainly what the
+// poe2filters.com look (filter/template.ts); the item tiers under it are the site's own, at the
+// strictness named. Every description says plainly what the
 // filter changes; nothing is invented. Ids are stable: changing a recipe here rebuilds that filter.
 
 export interface Starter {
@@ -106,14 +89,14 @@ const FIRST_LOOKS = ["arcane", "frost", "verdant", "clear", "ashen", "bloodmoon"
 
 /**
  * What a new visitor sees first on /filters (the default order, with nothing picked): the
- * signature look at the strictnesses most players use, NeverSink's own Strict, an easy-to-read
+ * signature look at the strictnesses most players use, an easy-to-read
  * and a big-label filter, then a campaign filter per class (the Duelist and Shadow join at 1.0).
  */
 export function featuredIds(): string[] {
   return [
     "flt_p2femberstrict", "flt_p2femberregular", "flt_p2fstarfallstrict", "flt_p2fheraldstrict", "flt_p2ftidestrict", "flt_p2fresonancestrict",
     "flt_p2fembersemistrict", "flt_p2femberverystrict",
-    neverSinkId("3-STRICT|NORMAL"), "flt_p2fclearstrict", "flt_p2flargelabels",
+    "flt_p2fclearstrict", "flt_p2flargelabels",
     ...CLASS_NAMES.map((c) => `flt_p2f${idPart(c)}campaign`),
   ];
 }
@@ -372,55 +355,27 @@ function hashOf(s: string): string {
 let startersHashMemo: string | null = null;
 const startersHash = () => (startersHashMemo ??= hashOf(JSON.stringify(starters())));
 
-/** Brings the listed filters in line with the latest NeverSink release. Returns how many rows changed. */
+/** Brings the listed filters in line with the list of starters. Returns how many rows changed. */
 export async function syncListed(env: Env, deps: Deps, force = false): Promise<number> {
   const catalog = await latestCatalog(env);
   if (!catalog) return 0;
-  // NeverSink's version: from the changelog when it's been read, else from a filter's header.
-  let relVersion = (await env.DB.prepare("SELECT version FROM releases WHERE sha = ?").bind(catalog.sha).first<{ version: string | null }>().catch(() => null))?.version ?? null;
-  if (!relVersion && catalog.entries[0]) {
-    const head = await env.FILTERS.get(catalog.entries[0].r2_key, { range: { offset: 0, length: 4000 } });
-    const v = head ? filterVersion(await head.text(), catalog.sha) : null;
-    if (v && v !== catalog.sha.slice(0, 7)) relVersion = v;
-  }
   const listed = await getMeta(env, "listed_sha");
   // The list of the site's own filters is part of the marker, so a code change re-syncs them.
   // The game version is in it too, so the tags switch to 1.0 at launch by themselves.
   const now = nowSec(deps);
   const GAME_VERSION = gameVersionAt(now * 1000);
-  const done = `${catalog.sha}|${relVersion ?? ""}|${startersHash()}|${GAME_VERSION}|own-${OWN_BASE_VERSION}`;
+  const done = `${catalog.sha}|${startersHash()}|${GAME_VERSION}|own-${OWN_BASE_VERSION}|own-only`;
   if (!force && listed === done) return 0;
   const sha7 = catalog.sha.slice(0, 7);
-  const version = relVersion || sha7;
   // The owners (also made by migration 0011; repeated so a wiped database still works).
   const stmts: D1PreparedStatement[] = [
-    env.DB.prepare("INSERT OR IGNORE INTO users (account_uuid, account_name, auto_update, status, signin_expires_at, created_at) VALUES (?, 'NeverSink', 0, 'listed', 0, 0), (?, 'PoE2 Filters', 0, 'listed', 0, 0)")
-      .bind(NEVERSINK_OWNER, SITE_OWNER),
+    env.DB.prepare("INSERT OR IGNORE INTO users (account_uuid, account_name, auto_update, status, signin_expires_at, created_at) VALUES (?, 'PoE2 Filters', 0, 'listed', 0, 0)")
+      .bind(SITE_OWNER),
   ];
 
-  // NeverSink's own filters: upsert every catalog entry, retire the ones that are gone.
-  const keep: string[] = [];
-  for (const e of catalog.entries) {
-    const r = neverSinkRow(e);
-    keep.push(r.id);
-    stmts.push(env.DB.prepare(
-      `INSERT INTO filters (id, slug, kind, owner_uuid, name, description, purpose, classes, ascendancies, build_tags, strictness, game_version,
-         base_key, base_version, version, content_hash, block_hashes, diff_json, source, text_key, status, created_at, updated_at)
-       VALUES (?, ?, 'filter', ?, ?, ?, ?, ',Any,', ',,', ',neversink,', ?, ?, ?, ?, ?, ?, '[]', '[]', 'neversink', ?, 'live', ?, ?)
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description, purpose = excluded.purpose, strictness = excluded.strictness,
-         game_version = excluded.game_version, base_version = excluded.base_version, content_hash = excluded.content_hash, text_key = excluded.text_key, status = 'live',
-         updated_at = CASE WHEN filters.version = excluded.version THEN filters.updated_at ELSE excluded.updated_at END, version = excluded.version`,
-    ).bind(
-      r.id, `neversink-${makeSlug({ classes: ["Any"], ascendancies: [], buildTags: [], purpose: r.purpose, strictness: r.strictness })}-${idPart(e.style)}`, NEVERSINK_OWNER,
-      r.name, r.description, list_(r.purpose), r.strictness, GAME_VERSION, e.key, sha7, version, `blob:${e.blob}`, e.r2_key, now, now,
-    ));
-  }
-  if (version !== sha7) stmts.push(env.DB.prepare("DELETE FROM filter_versions WHERE version = ? AND filter_id IN (SELECT id FROM filters WHERE source = 'neversink')").bind(sha7));
-  for (const id of keep) {
-    stmts.push(env.DB.prepare("INSERT OR IGNORE INTO filter_versions (filter_id, version, content_hash, changelog, base_version, created_at) VALUES (?, ?, '', ?, ?, ?)")
-      .bind(id, version, "NeverSink's release, unchanged.", sha7, now));
-  }
-  stmts.push(env.DB.prepare(`UPDATE filters SET status = 'removed' WHERE source = 'neversink' AND status = 'live' AND id NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(keep)));
+  // Only the site's own filters are listed. Rows of another author's filters from older versions
+  // are retired (kept as rows, so filters once forked from them keep working).
+  stmts.push(env.DB.prepare("UPDATE filters SET status = 'removed' WHERE source = '" + RETIRED_LOOK + "' AND status != 'removed'"));
 
   // The site's own filters: added as 'pending' and built by the usual rebase. When a recipe here
   // changes, the filter is rebuilt (base_version cleared); ones taken out of the list are retired.
@@ -443,7 +398,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
     ));
   }
   // The site's own rules changed (or were just introduced): every starter is built again.
-  if (!String(listed ?? "").endsWith(`|own-${OWN_BASE_VERSION}`)) {
+  if (!String(listed ?? "").includes(`|own-${OWN_BASE_VERSION}`)) {
     stmts.push(env.DB.prepare("UPDATE filters SET base_version = NULL WHERE source = 'poe2filters' AND status != 'removed'"));
   }
   const ids = list.map((s) => s.id);
@@ -456,6 +411,6 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
     await env.SYNC_QUEUE.sendBatch(pending.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
   }
   await setMeta(env, "listed_sha", done);
-  log("listed_synced", { sha: sha7, neversink: catalog.entries.length, pending: pending.results.length });
+  log("listed_synced", { sha: sha7, pending: pending.results.length });
   return changed;
 }

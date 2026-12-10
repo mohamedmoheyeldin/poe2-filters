@@ -5,7 +5,7 @@ export interface RepoFile {
 }
 
 export class MockGitHub {
-  readonly repo = "NeverSinkDev/NeverSink-Filter-for-PoE2";
+  readonly repo = "example/some-repo";
   sha = "";
   files = new Map<string, { text: string; blob: string }>();
   calls: { url: string; status: number; auth: boolean }[] = [];
@@ -67,21 +67,4 @@ export class MockGitHub {
     }
     return this.reply(req.url, req, 404, "not found");
   }
-}
-
-/** A small NeverSink-like repo: 3 strictness levels × 2 styles + files that must be ignored. */
-export function neverSinkFiles(version: string, levels = [0, 2, 3]): RepoFile[] {
-  const names = ["SOFT", "REGULAR", "SEMI-STRICT", "STRICT", "VERY-STRICT", "UBER-STRICT", "UBER-PLUS-STRICT"];
-  const files: RepoFile[] = [];
-  for (const n of levels) {
-    const label = `${n}-${names[n]}`;
-    files.push({ path: `NeverSink's filter 2 - ${label}.filter`, text: `#   VERSION:  ${version}\n# ${label} normal\nShow\n` });
-    files.push({
-      path: `(STYLE) DARKMODE/NeverSink's filter 2 - ${label} (darkmode) .filter`,
-      text: `#   VERSION:  ${version}\n# ${label} dark\nShow\n`,
-    });
-  }
-  files.push({ path: "README.md", text: "readme" });
-  files.push({ path: "ADDITIONAL-FILES/Deprecated/Old - 1-REGULAR.filter", text: "old" });
-  return files;
 }

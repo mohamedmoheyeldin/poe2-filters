@@ -175,7 +175,7 @@ export async function decide(req: Request, env: Env, deps: Deps, auth: Auth, id:
     return json({ status: "declined" });
   }
   if (body.action !== "accept") return apiError(400, "bad_action", "Accept, decline or withdraw");
-  // Accepting re-runs the pipeline on today's NeverSink release, credited to the player who suggested it.
+  // Accepting re-runs the pipeline on today's rules, credited to the player who suggested it.
   let input;
   if (s.recipe_json) input = { recipe: JSON.parse(String(s.recipe_json)) as Recipe };
   else {

@@ -19,6 +19,6 @@ within a few days. Please give us reasonable time to fix it before telling anyon
 
 ## Out of scope
 
-- Grinding Gear Games' services (report those to GGG), NeverSink's filters, Cloudflare or GitHub themselves.
+- Grinding Gear Games' services (report those to GGG), Cloudflare or GitHub themselves.
 - Reports from automated scanners without a working example, and denial-of-service tests.
   Please don't run load or DoS tests against poe2filters.com.

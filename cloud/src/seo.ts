@@ -35,7 +35,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   "/": { title: `${SITE_NAME} - Free Path of Exile 2 Loot Filters, Always Up to Date`, description: DEFAULT_DESC, priority: 1 },
   "/filters": {
     title: `Browse Path of Exile 2 loot filters - ${SITE_NAME}`,
-    description: "Hundreds of ready-made PoE2 loot filters for every class, stage and strictness, NeverSink's own filters, and filters shared by players. Preview any of them before you download.",
+    description: "Hundreds of ready-made PoE2 loot filters for every class, stage and strictness, plus filters shared by players. Preview any of them before you download.",
     priority: 0.9,
   },
   "/editor": {
@@ -170,7 +170,7 @@ async function filterMeta(env: Env, idOrSlug: string): Promise<PageMeta | null> 
  *  site's own filters, whose pages are pre-built: src/prerender.ts). */
 export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMeta {
   const name = String(r.name);
-  const author = r.source === "neversink" ? "NeverSink" : r.source === "poe2filters" ? SITE_NAME : String(r.author ?? "a player");
+  const author = r.source === "poe2filters" ? SITE_NAME : String(r.author ?? "a player");
   const kind = r.kind === "module" ? "loot filter module" : "loot filter";
   const facts = [r.strictness ? `${r.strictness} strictness` : "", String(r.classes ?? "").split(",").filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
   const desc = clip(String(r.description || `A Path of Exile 2 ${kind} by ${author}.`) + (facts ? ` ${facts}.` : ""), 200);
@@ -191,10 +191,7 @@ export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMet
   if (ratingCount >= 3) {
     ld.aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round((Number(r.rating_sum) / ratingCount) * 10) / 10, ratingCount, bestRating: 5, worstRating: 1 };
   }
-  // NeverSink's filters are listed here exactly as NeverSink publishes them on GitHub: copies of
-  // someone else's page, so they stay out of search (they're still listed, credited and linked).
-  const noindex = r.source === "neversink" || undefined;
-  return { title: `${name} by ${author} - PoE2 ${kind} - ${SITE_NAME}`, description: desc, canonical, type: "article", jsonLd: [ld], noindex };
+  return { title: `${name} by ${author} - PoE2 ${kind} - ${SITE_NAME}`, description: desc, canonical, type: "article", jsonLd: [ld] };
 }
 
 async function publisherMeta(env: Env, id: string): Promise<PageMeta | null> {
@@ -366,11 +363,11 @@ export function robots(env: Env, reqOrigin: string): Response {
 /** sitemap.xml: the public pages, every live filter and every creator with a live filter. */
 export async function sitemap(env: Env, reqOrigin: string): Promise<Response> {
   const urls: { loc: string; lastmod?: string; priority: number }[] = Object.entries(STATIC_PAGES).map(([p, m]) => ({ loc: p, priority: m.priority }));
-  // Not every filter page: NeverSink's copies stay out of search (filterMetaFrom), and of the site's
+  // Not every filter page: the base's copies stay out of search (filterMetaFrom), and of the site's
   // own looks only one strictness each is listed (the others are near-copies, linked from it).
   const skip = sitemapSkips();
   const filters = await env.DB.prepare(
-    "SELECT id, slug, updated_at FROM filters WHERE status = 'live' AND source IS NOT 'neversink' ORDER BY score DESC LIMIT 20000",
+    "SELECT id, slug, updated_at FROM filters WHERE status = 'live' ORDER BY score DESC LIMIT 20000",
   ).all<Row>().catch(() => ({ results: [] as Row[] }));
   for (const r of filters.results) if (!skip.has(String(r.id))) urls.push({ loc: `/f/${encodeURIComponent(String(r.id))}`, lastmod: iso(r.updated_at)?.slice(0, 10), priority: 0.6 });
   const pubs = await env.DB.prepare(

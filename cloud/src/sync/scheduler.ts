@@ -1,13 +1,12 @@
-import { importDueSources, sourcePaused } from "../admin/sources";
+import { importDueSources } from "../admin/sources";
 /**
  * Cron work (spec §6.1, §6.3):
- *   every 30 min -> check NeverSink for a release; if one is stored, queue the users it affects
+ *   every 30 min -> charts, prices, item pictures, the site's own listed filters
  *   hourly       -> free-plan usage alerts (ops/usage.ts)
  *   daily        -> expiry states, purges, R2 pruning, one retry for failed selections
  * No GGG call is made here; GGG is only called from queued sync jobs.
  */
-import { checkForRelease, latestCatalog, pruneReleases } from "../github/release";
-import { ensureChanges } from "../github/changes";
+import { latestCatalog } from "../shared/catalog";
 import { markNeedsReconnect } from "../ggg/oauth";
 import { nowSec, type Deps, type Env, type SyncMessage, type SyncReason } from "../types";
 import { log } from "../util/log";
@@ -15,6 +14,7 @@ import { customEntries } from "./custom";
 import { rebuildCharts } from "../community/charts";
 import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
+import { getMeta, setMeta } from "../db/meta";
 import { refreshIcons } from "../art/icons";
 import { refreshPrices } from "../prices/ninja";
 import { checkUnbuilt } from "../community/unbuilt";
@@ -37,17 +37,18 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   // Trade prices every PRICE_UPDATE_HOURS (one small read otherwise); the site's filters are rebuilt
   // only where today's prices move an item to another tier (prices/ninja.ts).
   await refreshPrices(env, deps).catch((e) => log("prices_failed", { error: String(e) }));
-  if (!force && (await sourcePaused(env, "neversink"))) return 0;
-  const sha = await checkForRelease(env, deps);
-  if (!sha) await env.DB.prepare("UPDATE sources SET last_checked_at = ? WHERE id = 'neversink'").bind(nowSec(deps)).run().catch(() => {});
-  if (!sha) await ensureChanges(env, await latestCatalog(env));
   // GGG's list of item pictures for the website (once a day).
   await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
-  // The filters the site lists itself (NeverSink's, and the starters): a no-op unless the release changed.
+  // A new version of the site's own rules (a deploy): every stored filter is rebuilt on it, and
+  // accounts with automatic updates get the new files.
+  const catalog = await latestCatalog(env);
+  const changed = force || (await getMeta(env, "base_sha")) !== catalog.sha;
+  if (changed) await setMeta(env, "base_sha", catalog.sha);
+  // The filters the site lists itself (the starters): a no-op unless their list changed.
   await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
   // Filters whose rebuild never finished (a run over the CPU limit leaves no trace): queue again.
-  if (!sha) await checkUnbuilt(env).catch((e) => log("unbuilt_failed", { error: String(e) }));
-  if (!sha) return 0;
+  if (!changed) await checkUnbuilt(env).catch((e) => log("unbuilt_failed", { error: String(e) }));
+  if (!changed) return 0;
   await enqueueRebases(env);
   return enqueueOutdated(env, "release");
 }
@@ -110,7 +111,7 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
     env.DB.prepare("DELETE FROM device_codes WHERE created_at <= ?").bind(now - 60),
     env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now),
   ]);
-  const pruned = await pruneReleases(env, 3);
+  const pruned = await purgeOldReleases(env);
 
   // One retry a day for selections that failed (not for "limit reached": that needs the user).
   const failed = await env.DB.prepare(
@@ -121,6 +122,26 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
   await sendAll(env, failed.results.map((r) => r.account_uuid), "retry");
 
   log("maintenance_done", { expired: expired.results.length, deleted: stale.results.length, pruned, retried: failed.results.length });
+}
+
+/**
+ * Older versions kept copies of another author's filter files (one folder per release). Nothing
+ * reads them any more: delete the copies and their rows. A no-op once they are gone.
+ */
+export async function purgeOldReleases(env: Env): Promise<number> {
+  const old = await env.DB.prepare("SELECT sha FROM releases").all<{ sha: string }>().catch(() => ({ results: [] as { sha: string }[] }));
+  for (const { sha } of old.results) {
+    if (!/^[0-9a-f]{40}$/.test(sha)) continue;
+    let cursor: string | undefined;
+    do {
+      const list = await env.FILTERS.list({ prefix: `filters/${sha}/`, cursor });
+      if (list.objects.length) await env.FILTERS.delete(list.objects.map((o) => o.key));
+      cursor = list.truncated ? list.cursor : undefined;
+    } while (cursor);
+    await env.DB.prepare("DELETE FROM releases WHERE sha = ?").bind(sha).run();
+  }
+  await env.DB.prepare("DELETE FROM file_changes").run().catch(() => {});
+  return old.results.length;
 }
 
 /** Everything stored for an account (disconnect, or 30 days after expiry). */

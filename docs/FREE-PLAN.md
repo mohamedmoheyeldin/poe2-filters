@@ -29,7 +29,7 @@ Before this work a home page visit cost 30 to 40 Worker requests.
    `/app/data/site.json` (features, update dates, app downloads). `node scripts/prerender.mjs --check`
    runs in CI and fails when `wrangler.jsonc`, `_redirects` or `_headers` are out of step.
 3. **Public data as files.** A few API answers are the same for everyone: the top lists, the default
-   filter list, the item pictures, NeverSink's catalog and his base filters. After every scheduled run
+   filter list, the item pictures, the base's catalog and his base filters. After every scheduled run
    the queue copies them into the public bucket `poe2fu-public` (`cloud/src/publicdata.ts`). Pages read
    the file first (`cloud/src/shared/public-fetch.ts`) and ask the API only if that fails.
    `cloud/src/shared/mirror.ts` says which API paths have a file.

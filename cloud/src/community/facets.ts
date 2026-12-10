@@ -3,11 +3,12 @@
  * loud the filter is, its sound pack, its economy and price rules, and popularity. Most of these
  * live in the filter's recipe (recipe_json), read with SQLite's json_extract.
  */
-import { FAMILIES, libraryOf, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES } from "../filter/template";
+import { LEGACY_FIXED } from "../filter/recipe";
+import { FAMILIES, libraryOf, RETIRED_LOOK, SOUND_PACKS, TEMPLATES } from "../filter/template";
 
-/** The filter's look: a template id, "neversink" for NeverSink's own look, or NULL (a hand-written filter). */
-export const LOOK_SQL = `(CASE WHEN f.source = 'neversink' THEN '${NEVERSINK_LOOK}' WHEN f.recipe_json IS NULL THEN NULL
-  ELSE COALESCE(json_extract(f.recipe_json, '$.look.id'), 'ember') END)`;
+/** The filter's look: a template id, or NULL (a hand-written filter). */
+export const LOOK_SQL = `(CASE WHEN f.recipe_json IS NULL THEN NULL
+  ELSE COALESCE(NULLIF(json_extract(f.recipe_json, '$.look.id'), '${RETIRED_LOOK}'), 'ember') END)`;
 
 const QUIET_PACKS = ["soft", "stream", "bigonly"];
 const LOUD_PACKS = ["everything"];
@@ -16,7 +17,7 @@ const familyIds = (fam: string) => TEMPLATES.filter((t) => t.family === fam).map
 
 /** How loud: off (no sounds), quiet, loud or normal. NULL for filters without a recipe. */
 export const LOUDNESS_SQL = `(CASE
-  WHEN f.recipe_json IS NULL THEN (CASE WHEN f.source = 'neversink' THEN 'normal' ELSE NULL END)
+  WHEN f.recipe_json IS NULL THEN NULL
   WHEN json_extract(f.recipe_json, '$.global.noSounds') = 1 THEN 'off'
   WHEN json_extract(f.recipe_json, '$.look.sounds') = 'quiet' OR json_extract(f.recipe_json, '$.look.pack') IN (${ids(QUIET_PACKS)})
     OR (json_extract(f.recipe_json, '$.look.pack') IS NULL AND ${LOOK_SQL} IN (${ids(familyIds("quiet"))})) THEN 'quiet'
@@ -38,18 +39,17 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
   const mood = p.get("mood");
   if (mood && MOODS.includes(mood)) {
     const looks = moodLooks(mood);
-    // NeverSink's dark styles count as dark too.
-    const ns = mood === "dark" ? " OR (f.source = 'neversink' AND f.base_key LIKE '%|DARK%')" : "";
-    where.push(`(${LOOK_SQL} IN (${ids(looks)})${ns})`);
+    where.push(`${LOOK_SQL} IN (${ids(looks)})`);
   }
   const loud = p.get("loudness");
   if (loud && ["off", "quiet", "normal", "loud"].includes(loud)) { where.push(`${LOUDNESS_SQL} = ?`); args.push(loud); }
   const pack = p.get("pack");
   if (pack && SOUND_PACKS.some((s) => s.id === pack)) { where.push("json_extract(f.recipe_json, '$.look.pack') = ?"); args.push(pack); }
   const economy = p.get("economy");
-  if (economy === "live" || economy === "hardcore" || economy === "neversink") {
-    // Trade prices are on by default: no economy means the league's live prices.
-    where.push("f.recipe_json IS NOT NULL AND COALESCE(json_extract(f.recipe_json, '$.economy'), 'live') = ?");
+  if (economy === "live" || economy === "hardcore" || economy === "fixed") {
+    // Trade prices are on by default: no economy means the league's live prices. Fixed tiers
+    // were stored under another word by older versions (LEGACY_FIXED in filter/recipe.ts).
+    where.push(`f.recipe_json IS NOT NULL AND REPLACE(COALESCE(json_extract(f.recipe_json, '$.economy'), 'live'), '${LEGACY_FIXED}', 'fixed') = ?`);
     args.push(economy);
   }
   if (p.get("priceRules") === "1") where.push("json_extract(f.recipe_json, '$.priceRules') IS NOT NULL");
@@ -68,7 +68,6 @@ export function facetWhere(p: URLSearchParams, where: string[], args: unknown[],
 export function cardFacets(r: Record<string, unknown>): { look: string | null; loudness: string | null; pack: string | null; priceRules: boolean; swatch: string[] | null; library?: string | null; build?: string[] } {
   let rec: { look?: { id?: string; sounds?: string; pack?: string; library?: string }; global?: { noSounds?: boolean }; priceRules?: unknown; rules?: { id?: string; on?: boolean; name?: string }[] } | null = null;
   try { rec = r.recipe_json ? JSON.parse(String(r.recipe_json)) : null; } catch { rec = null; }
-  if (r.source === "neversink") return { look: NEVERSINK_LOOK, loudness: "normal", pack: null, priceRules: false, swatch: null };
   if (!rec) return { look: null, loudness: null, pack: null, priceRules: false, swatch: null };
   const look = rec.look?.id ?? "ember";
   const tpl = TEMPLATES.find((t) => t.id === look);

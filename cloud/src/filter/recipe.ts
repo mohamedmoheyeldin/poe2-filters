@@ -1,15 +1,15 @@
 /**
- * A custom filter is a *recipe*: a NeverSink base filter plus the player's changes. The recipe
- * is re-applied to every new NeverSink release, so custom filters keep getting NeverSink's
+ * A custom filter is a *recipe*: the site's base rules plus the player's changes. The recipe
+ * is re-applied to every new version of the rules, so custom filters keep getting the base's
  * economy and game updates without the player redoing anything.
  */
-import { brandHeader, type FilterMeta } from "./header";
+import type { FilterMeta } from "./header";
 import { findLine, listLine, listOf, parse, serialize, type Block, type Node } from "./parse";
 import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
 import { OWN_BASE_VERSION, ownBase } from "./own/rules";
-import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, isOriginalLook, NEVERSINK_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, RETIRED_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
 import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 
@@ -29,7 +29,7 @@ export interface CustomRule {
 
 export interface Recipe {
   v: 1;
-  /** NeverSink base: strictness level (0-6) and style ("NORMAL", "DARKMODE", ...). */
+  /** the base: strictness level (0-6) and style ("NORMAL", "DARKMODE", ...). */
   base: { level: number; style: string };
   /** Tier list moves: type -> item -> tier name (or HIDDEN). */
   tiers?: Record<string, Record<string, string>>;
@@ -51,17 +51,16 @@ export interface Recipe {
   global?: GlobalEdits;
   /**
    * The look the filter is drawn with: one of poe2filters.com's own templates (template.ts, the
-   * default when this is missing) or { id: "neversink" } for NeverSink's original look. Applied
-   * first, so every other change wins over it.
+   * default when this is missing). Applied first, so every other change wins over it.
    */
   look?: LookOptions;
   /**
    * Currency, omens, essences, fragments, runes...: a poe2filters.com look re-sorts its value tiers
    * by today's trade prices (prices.ts) when prices are given to applyRecipe. Missing or "live" =
-   * the league's prices, "hardcore" = Hardcore's, "neversink" = fixed tiers that never follow prices
+   * the league's prices, "hardcore" = Hardcore's, "fixed" = fixed tiers that never follow prices
    * (the value keeps its old name so saved filters still load). Eldin, 2026-12-09: prices on by default.
    */
-  economy?: "live" | "hardcore" | "neversink";
+  economy?: "live" | "hardcore" | "fixed";
   /**
    * The player's price rules, per kind of priced item (prices.ts): hide what is worth less than
    * `hide`, show as top tier what is worth `highlight` or more, in Exalted Orbs, using live prices.
@@ -210,7 +209,7 @@ function blockItems(b: Block): string[] {
 }
 
 export interface ApplyReport {
-  /** Changes that no longer fit the newest NeverSink filter (e.g. a tier was removed). */
+  /** Changes that no longer fit the newest rules (e.g. a tier was removed). */
   skipped: string[];
 }
 
@@ -305,9 +304,9 @@ const clean = (s: string) => s.replace(/[\r\n#]/g, " ").trim();
 /**
  * Keeps "Class == ..." conditions to item classes the base filter itself names. The game refuses
  * a filter that names an item class it doesn't know, so classes that are only coming in a later
- * game version (swords, daggers and traps before PoE2 1.0) are left out until NeverSink's filter
+ * game version (swords, daggers and traps before PoE2 1.0) are left out until the base filter
  * uses them. A rule left with no class at all is left out for now (not reported as a problem: it
- * comes back by itself when NeverSink's filter names the class).
+ * comes back by itself when the base filter names the class).
  */
 export function fitClasses(rules: CustomRule[] | undefined, base: string): CustomRule[] {
   const out: CustomRule[] = [];
@@ -366,63 +365,39 @@ function shiftFonts(nodes: Node[], shift: number): void {
   }
 }
 
-/** Where custom content goes: after NeverSink's header comments, before the first rule. */
-function firstRuleIndex(nodes: Node[]): number {
-  const i = nodes.findIndex((n) => n.kind === "block");
-  if (i < 0) return nodes.length;
-  // Step back over the section comment lines right above the first rule.
-  let j = i;
-  while (j > 0 && nodes[j - 1].kind === "raw" && (nodes[j - 1] as { text: string }).text.startsWith("#")) j--;
-  return j;
-}
 
 /** Free text from the player: parsed, so its rules are real blocks. */
 const freeText = (t: string | undefined, title: string): Node[] =>
   t && t.trim() ? parse(`# [PoE2 Filters] ${title}\n${t.replace(/\r\n?/g, "\n").trim()}\n`) : [];
 
-/** NeverSink filter text + recipe -> the custom filter text. */
+/** Base text + recipe -> the custom filter text. */
 /** True when the filter has opted in to trade prices: live tier sorting or price rules. */
 export function usesPrices(r: Pick<Recipe, "economy" | "priceRules">): boolean {
   return usesLivePrices(r) || !!(r.priceRules && Object.keys(r.priceRules).length);
 }
-/** True when currency tiers follow trade prices: every poe2filters.com look unless set to fixed tiers ("neversink"). */
+/** What older recipes stored for fixed tiers; still read, never written. */
+export const LEGACY_FIXED = RETIRED_LOOK;
+export const fixedTiers = (r: { economy?: string }) => r.economy === "fixed" || r.economy === LEGACY_FIXED;
+
+/** True when currency tiers follow trade prices: every poe2filters.com look unless set to fixed tiers. */
 export function usesLivePrices(r: Pick<Recipe, "economy">): boolean {
-  return r.economy !== "neversink";
+  return !fixedTiers(r);
 }
 
 export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: ApplyContext = {}): { text: string; report: ApplyReport } {
   const report: ApplyReport = { skipped: [] };
-  // A poe2filters.com look runs on poe2filters.com's own rules and item tiers (own/rules.ts);
-  // the base passed in (NeverSink's file) is only used for NeverSink's own look.
-  if (isOriginalLook(recipe.look)) {
-    const own = ownBase(recipe.base.level);
-    return applyOriginal(parse(own), recipe, name, report, ctx.prices ?? null, own);
-  }
-  let nodes = parse(base);
-  applyGlobal(nodes, recipe.global);
-  nodes = applyTiers(nodes, recipe.tiers, report);
-  applyMods(nodes, recipe.mods, report);
-  applyStyles(nodes, recipe.styles, report);
-  if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
-
-  nodes = brandHeader(nodes, name, recipe.meta);
-  const at = firstRuleIndex(nodes);
-  nodes = [...nodes.slice(0, at), ...freeText(recipe.top, "Your rules (top)"), ...ruleNodes(fitClasses(recipe.rules, base)), ...nodes.slice(at)];
-  const bottom = freeText(recipe.bottom, "Your rules (bottom)");
-  if (bottom.length) nodes.push({ kind: "raw", text: "" }, ...bottom);
-  return { text: serialize(nodes), report };
+  // Every filter runs on poe2filters.com's own rules and item tiers (own/rules.ts); the `base`
+  // text is not used (kept in the signature for its callers).
+  void base;
+  const own = ownBase(recipe.base.level);
+  return applyOriginal(parse(own), recipe, name, report, ctx.prices ?? null, own);
 }
 
-/** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
-function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, all: PriceSheet | null, base: string): { text: string; report: ApplyReport } {
-  // The league's prices, or Hardcore's when the filter asks for them.
-  const sheet = sheetFor(all, recipe.economy);
-  // Live re-sorting can be turned off; the player's own price rules still use the prices.
-  // Prices on by default (Eldin, 2026-12-09); economy "neversink" keeps the tiers fixed.
-  const prices = usesLivePrices(recipe) ? sheet : null;
-  applyTemplate(parsed, recipe.look);
-  const { body, sections } = layoutBody(parsed);
-  let nodes = body;
+/**
+ * The player's changes on a set of tagged rules: one-click edits, prices, tier moves, mod lists,
+ * styles and sizes, in that order (later ones win). No look, header or layout: applyRecipe adds those.
+ */
+export function applyChanges(nodes: Node[], recipe: Recipe, report: ApplyReport = { skipped: [] }, prices: PriceSheet | null = null, sheet: PriceSheet | null = prices): Node[] {
   applyGlobal(nodes, recipe.global);
   // Today's prices first, then the player's own moves on top (theirs win).
   const moved = prices ? priceMoves(nodes, prices) : {};
@@ -435,6 +410,20 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   applyMods(nodes, recipe.mods, report);
   applyStyles(nodes, recipe.styles, report);
   if (recipe.fontShift) shiftFonts(nodes, recipe.fontShift);
+  return nodes;
+}
+
+/** The rules with a poe2filters.com look, in our own file layout (see template.ts and layout.ts). */
+function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined, report: ApplyReport, all: PriceSheet | null, base: string): { text: string; report: ApplyReport } {
+  // The league's prices, or Hardcore's when the filter asks for them.
+  const sheet = sheetFor(all, recipe.economy);
+  // Live re-sorting can be turned off; the player's own price rules still use the prices.
+  // Prices on by default (Eldin, 2026-12-09); economy "fixed" keeps the tiers fixed.
+  const prices = usesLivePrices(recipe) ? sheet : null;
+  applyTemplate(parsed, recipe.look);
+  const { body, sections } = layoutBody(parsed);
+  let nodes = body;
+  nodes = applyChanges(nodes, recipe, report, prices, sheet);
   const info = { name, meta: recipe.meta, look: recipe.look, level: recipe.base.level, baseVersion: OWN_BASE_VERSION, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
   const rules = ruleNodes(fitClasses(recipe.rules, base), true);
   // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
@@ -489,7 +478,7 @@ export function recipeProblem(r: unknown): string | null {
       else return `Unknown global edit ${k}`;
     }
   }
-  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "hardcore" && x.economy !== "neversink") return "Currency tiers must be live, hardcore or neversink";
+  if (x.economy !== undefined && x.economy !== "live" && x.economy !== "hardcore" && x.economy !== "fixed" && x.economy !== LEGACY_FIXED) return "Currency tiers must be live, hardcore or fixed";
   if (x.priceRules !== undefined) {
     if (!x.priceRules || typeof x.priceRules !== "object") return "Bad price rules";
     for (const [k, v] of Object.entries(x.priceRules)) {
@@ -505,7 +494,7 @@ export function recipeProblem(r: unknown): string | null {
   if (x.look !== undefined) {
     if (!x.look || typeof x.look !== "object") return "Bad look";
     const id = x.look.id;
-    if (id !== undefined && id !== NEVERSINK_LOOK && !TEMPLATES.some((t) => t.id === id)) return "Unknown look";
+    if (id !== undefined && id !== RETIRED_LOOK && !TEMPLATES.some((t) => t.id === id)) return "Unknown look";
     if (x.look.sounds !== undefined && !["quiet", "normal", "loud"].includes(x.look.sounds)) return "Sounds must be quiet, normal or loud";
     if (x.look.minimal !== undefined && typeof x.look.minimal !== "boolean") return "Minimal must be on or off";
     if (x.look.pack !== undefined && !soundPackById(x.look.pack)) return "Unknown sound pack";

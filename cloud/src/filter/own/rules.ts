@@ -274,7 +274,7 @@ export function ownBase(level: number): string {
 }
 
 /**
- * What a stored filter was last built on: NeverSink's release (for his look) and these rules
+ * What a stored filter was last built on: the version of these rules
  * (for every poe2filters.com look). A change in either one queues a rebuild.
  */
 export const buildStamp = (sha: string): string => `${sha.slice(0, 7)}.${OWN_BASE_VERSION}`;

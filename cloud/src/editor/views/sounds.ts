@@ -120,7 +120,7 @@ export function renderSounds(root: HTMLElement): void {
         Object.keys(alerts).length ? h("button", { text: "Back to the pack's sounds", onclick: () => setLook({ alerts: {} }) }) : null,
       ]
     : [h("div", { class: "panel" },
-        h("p", { text: "This filter uses NeverSink's original look, with his own sounds. Sound packs and your own picks work with poe2filters.com looks." }),
+        h("p", { text: "Sound packs and your own picks work with poe2filters.com looks." }),
         h("p", {}, h("a", { href: "#themes", text: "Choose a look in Themes" }), ". You can still turn every sound off above, or change single tiers in ", h("a", { href: "#cosmetic", text: "Cosmetic" }), "."))];
 
   clear(root, h("div", { class: "sounds" },

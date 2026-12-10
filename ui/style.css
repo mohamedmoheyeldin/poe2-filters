@@ -385,17 +385,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 }
 .row .btn.primary { min-width: 0; min-height: 40px; font-size: var(--p2-fs-ui); }
 
-/* NeverSink's own filters carry his name as a tag of its own, like on the website (--p2-neversink). */
-.ns-tag {
-  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; cursor: pointer;
-  font: 700 11px var(--body, inherit); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--p2-neversink); background: var(--p2-neversink-bg); border: 1px solid var(--p2-neversink);
-}
-.ns-tag:hover { background: var(--p2-neversink); color: var(--p2-bg); }
-.ns-tag:focus-visible { outline: 2px solid var(--p2-neversink); outline-offset: 2px; }
 .site-card .meta .sample { margin-top: 0; }
-.ns-note:empty { display: none; }
-.ns-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
 
 /* The Filters list: rows like the editor's Filter style list. A look preview on the left, the name,
    who made it and a one-line description on the right. The picked rows are gilded. */
@@ -455,3 +445,15 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .match-grid .wide { grid-column: 1 / -1; }
 .match-filter { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--p2-text-3); }
 .match-filter b { font-family: var(--p2-font-display); font-size: 19px; letter-spacing: .03em; color: var(--p2-brand-300, #dab773); }
+
+/* A short confirmation near the bottom of the window (a choice made far down a list). */
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); z-index: 60;
+  max-width: min(560px, calc(100vw - 48px)); padding: 10px 16px; border-radius: 10px;
+  background: var(--p2-surface-2, #1d1813); color: var(--p2-text, #eee3cf); border: 1px solid var(--p2-gold, #c9a45c);
+  font-size: var(--p2-fs-ui); box-shadow: 0 8px 28px rgba(0, 0, 0, .55);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.bad { border-color: var(--p2-danger, #d0574a); }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }

@@ -5,7 +5,6 @@
  * the reports queue and a few numbers.
  */
 import { GAVE_UP_NOTE, retryUnbuilt, unbuiltFilters, type UnbuiltRow } from "../community/unbuilt";
-import { releaseCheck } from "../sync/scheduler";
 import { nowSec, type Deps, type Env } from "../types";
 import { checkPass, passFromRequest } from "../util/beta";
 import { apiError, json, publicOrigin } from "../util/http";
@@ -78,7 +77,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
         .bind(GAVE_UP_NOTE)
         .all<UnbuiltRow>();
       return json({
-        // Filters not rebuilt for NeverSink's latest release yet, and ones the cron gave up on.
+        // Filters not rebuilt on the newest item tiers yet, and ones the cron gave up on.
         unbuilt: [...gaveUp.results.map((r) => ({ ...r, gaveUp: true })), ...unbuilt.rows.map((r) => ({ ...r, gaveUp: false }))].slice(0, 200),
         admin: name,
         stats: {
@@ -120,7 +119,6 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     case "PATCH /sources/:id": {
       const { fields, error } = sourceFields(body, true);
       if (error) return apiError(400, "invalid", error);
-      if (id === "neversink") delete fields.location; // fixed by NEVERSINK_REPO
       const keys = Object.keys(fields);
       if (!keys.length) return apiError(400, "invalid", "Nothing to change");
       const r = await env.DB.prepare(`UPDATE sources SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE id = ?`).bind(...keys.map((k) => fields[k]), id).run();
@@ -129,7 +127,6 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
       return json({ ok: true });
     }
     case "DELETE /sources/:id": {
-      if (id === "neversink") return apiError(400, "invalid", "The NeverSink source can be paused, not deleted");
       await env.DB.batch([env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(id), env.DB.prepare("DELETE FROM source_imports WHERE source_id = ?").bind(id)]);
       log("admin_source_deleted", { admin: name, source: id });
       return json({ ok: true });
@@ -137,12 +134,6 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     case "POST /sources/:id/run": {
       const s = await env.DB.prepare("SELECT * FROM sources WHERE id = ?").bind(id).first<Source>();
       if (!s) return apiError(404, "not_found", "No such source");
-      if (s.id === "neversink") {
-        const run = releaseCheck(env, deps, true).catch((e) => log("admin_run_failed", { error: String(e) }));
-        if (deps.waitUntil) deps.waitUntil(run);
-        else await run;
-        return json({ result: "started" });
-      }
       return json({ result: await importUrlSource(env, deps, s) });
     }
     case "POST /rebuild": {
@@ -170,7 +161,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     }
     case "GET /filters": {
       // Moderation list: newest first, or only hidden ones; search by name or author.
-      const where = [url.searchParams.get("status") === "hidden" ? "f.status = 'hidden'" : "f.status IN ('live', 'attention', 'hidden')", "f.source != 'neversink'"];
+      const where = [url.searchParams.get("status") === "hidden" ? "f.status = 'hidden'" : "f.status IN ('live', 'attention', 'hidden')"];
       const args: unknown[] = [];
       const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
       if (q) { where.push("(f.name LIKE ? OR u.account_name LIKE ? OR f.id = ?)"); args.push(`%${q}%`, `%${q}%`, q); }

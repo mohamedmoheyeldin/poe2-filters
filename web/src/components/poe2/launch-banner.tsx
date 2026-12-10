@@ -2,7 +2,7 @@
  * A short note about Path of Exile 2 1.0 (11 December 2026) for the home page and /filters.
  * Its wording follows the launch date in shared/lists.ts (LAUNCH_1_0_AT), so it changes by itself.
  * Eldin's wording (2026-12-08): say we're working on making sure the filters support 1.0, and
- * promise nothing about when NeverSink releases.
+ * promise nothing about when version of the rules.
  */
 import { LAUNCH_1_0_AT } from "@shared/lists";
 import { t } from "@/i18n";

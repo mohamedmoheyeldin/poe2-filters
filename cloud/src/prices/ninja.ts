@@ -23,6 +23,7 @@ import { freshSheet, isPriceSheet, maxAge, MIN_VOLUME, staleAfter, tierSignature
 import { ownBase, STRICTNESS_COUNT } from "../filter/own/rules";
 import { nowSec, type Deps, type Env } from "../types";
 import { log } from "../util/log";
+import { LEGACY_FIXED } from "../filter/recipe";
 
 export const SOURCE = "the price source";
 const BASE = "";
@@ -249,8 +250,7 @@ async function queueTierChecks(env: Env): Promise<void> {
 /** Live poe2filters.com-look filters that follow prices, at one strictness (SQL, for the rebuild). */
 const FOLLOWS_PRICES =
   "source = 'poe2filters' AND status = 'live' AND recipe_json IS NOT NULL" +
-  " AND COALESCE(json_extract(recipe_json, '$.look.id'), '') <> 'neversink'" +
-  " AND COALESCE(json_extract(recipe_json, '$.economy'), 'live') <> 'neversink'";
+  " AND COALESCE(json_extract(recipe_json, '$.economy'), 'live') NOT IN ('fixed', '" + LEGACY_FIXED + "')";
 
 /**
  * The queue's price step for one strictness: which tier each priced item lands in today, compared

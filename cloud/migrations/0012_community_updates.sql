@@ -5,7 +5,7 @@
 -- Every version records who made it, so the filter page shows a history of who changed what.
 ALTER TABLE filters ADD COLUMN update_policy TEXT NOT NULL DEFAULT 'owner';
 
-ALTER TABLE filter_versions ADD COLUMN author_uuid TEXT;          -- who made this version (NULL: the site, e.g. a NeverSink rebase)
+ALTER TABLE filter_versions ADD COLUMN author_uuid TEXT;          -- who made this version (NULL: the site, e.g. a rebase)
 ALTER TABLE filter_versions ADD COLUMN how TEXT NOT NULL DEFAULT 'publish'; -- publish | community | suggestion | restore | rebase
 ALTER TABLE filter_versions ADD COLUMN recipe_json TEXT;          -- so the creator can restore it later
 ALTER TABLE filter_versions ADD COLUMN changes_json TEXT;         -- what changed since the version before it (DiffLine[])

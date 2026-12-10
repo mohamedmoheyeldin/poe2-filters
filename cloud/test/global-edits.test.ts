@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyRecipe, hasGlobal, mergeModule, recipeProblem, type Recipe } from "../src/filter/recipe";
+import { parse, serialize } from "../src/filter/parse";
+import { applyChanges, hasGlobal, mergeModule, recipeProblem, type Recipe } from "../src/filter/recipe";
 
 const BASE = `Show # $type->currency $tier->s
 \tBaseType == "Divine Orb"
@@ -20,7 +21,7 @@ Hide # $type->gear $tier->rest
 \tRarity Normal
 \tSetFontSize 30
 `;
-const run = (global: Recipe["global"]) => applyRecipe(BASE, { v: 1, base: { level: 3, style: "NORMAL" }, global, look: { id: "neversink" } }).text;
+const run = (global: Recipe["global"]) => serialize(applyChanges(parse(BASE), { v: 1, base: { level: 3, style: "NORMAL" }, global }));
 
 describe("modules", () => {
   it("add their changes on top, and win where both change the same thing", () => {
@@ -60,7 +61,7 @@ describe("global one-click edits", () => {
   });
 
   it("comes first: the player's own looks still win", () => {
-    const t = applyRecipe(BASE, { v: 1, base: { level: 3, style: "NORMAL" }, global: { noSizes: true }, styles: { "currency|s": { size: 40 } } }).text;
+    const t = serialize(applyChanges(parse(BASE), { v: 1, base: { level: 3, style: "NORMAL" }, global: { noSizes: true }, styles: { "currency|s": { size: 40 } } }));
     expect(t).toContain("SetFontSize 40");
     expect(t.match(/SetFontSize/g)).toHaveLength(1);
   });

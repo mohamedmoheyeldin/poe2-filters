@@ -22,7 +22,6 @@ Success: a first-time player downloads a filter without opening Advanced mode or
 
 ![Find, customize and share](../../cloud/public/img/design/flow-browse-and-share.svg)
 
-1. **Filters**: poe2filters.com filters first, NeverSink's tagged NEVERSINK, every tag clickable.
 2. **A filter**: preview, who made it and what it was forked from, ratings, the list of changes.
    One primary action: Download. Customize is secondary.
 3. **Customize**: the editor opens on that filter, in the mode the player last used.

@@ -10,7 +10,7 @@ import { ItemLabel } from "@/components/poe2/item-label";
 export interface FilterPrintCardData {
   name: string;
   by: string;
-  /** "Forked from …" or "From NeverSink"; always kept: credit travels with the filter. */
+  /** "Forked from …"; always kept: credit travels with the filter. */
   credit?: string;
   tags: string[];
   labels: { text: string; look: Style }[];

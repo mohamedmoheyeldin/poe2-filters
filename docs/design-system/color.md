@@ -19,7 +19,6 @@
   look like a red-tier drop.
 - **Status colors** (success, warning, error) are tuned for the dark layers and always come with a
   word or an icon.
-- **NeverSink blue** (`--p2-neversink`, sky 400) is reserved for his name tag, so his credit is
   recognizable at a glance. Nothing else uses it.
 
 ## Roles (use these, never a ramp step)
@@ -64,7 +63,6 @@ control boundaries.
 | Headings and hints on a plate | `role.text` / `role.text-3` on `color.stone.top` | 14.14 / 5.48:1 | 4.5:1 | Pass |
 | Focus ring | `role.focus` on `role.bg` | 7.88:1 | 3:1 | Pass |
 | Error / success / warning text | on `role.surface` | 7.69 / 9.64 / 8.06:1 | 4.5:1 | Pass |
-| NEVERSINK tag | `neversink` on `role.surface` | 9.10:1 | 4.5:1 | Pass |
 | Filter text, strings, numbers | on `role.surface` | 12.89 / 11.01 / 8.89:1 | 4.5:1 | Pass |
 | Filter comments | `code.comment` on `role.surface` | 3.80:1 | 3:1 | Pass (secondary) |
 
@@ -82,7 +80,6 @@ About 1 in 12 men and 1 in 200 women see color differently, most often red and g
 1. **Never color alone.** Status has a word or an icon (✓ Up to date, ✗ Couldn't update). Tiers
    have names. Selected cards have a border and glow, not only a tint.
 2. **Pairs that must differ, differ in lightness too.** Success green (`#56ba76`) and error red
-   (`#e25848`) are close in lightness, so they always carry words. NeverSink blue stays distinct
    under all three types.
 3. **Check it.** `/design` › Color has a "See it as" switch that simulates protanopia,
    deuteranopia, tritanopia and grayscale (Machado, Oliveira & Fernandes 2009 matrices) over the

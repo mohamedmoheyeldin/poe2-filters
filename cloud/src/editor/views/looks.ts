@@ -1,4 +1,4 @@
-/** Looks & visibility of every NeverSink rule, section by section, plus bulk tools. */
+/** Looks & visibility of every rule, section by section, plus bulk tools. */
 import { cleanSoundFile, COLORS, SHAPES, type Sound, type Style } from "../../filter/style";
 import { libraryFile, SLOT_NAMES, SOUND_LIBRARY, SOUND_SLOTS, type SoundSlot } from "../../filter/sound-library";
 
@@ -109,7 +109,7 @@ function sections(): string[] {
   return [...new Set(S.groups.map((g) => g.section))];
 }
 
-/** another tool-style top-level categories over NeverSink's sections. */
+/** another tool-style top-level categories over the base's sections. */
 const CATEGORIES: [string, string, RegExp][] = [
   ["Currency & Rewards", "catCurrency", /gold|currency|socketable|rune|gem|unique|jewel|relic|new league/i],
   ["Endgame (level 65+)", "catEndgame", /waystone|tablet|fragment|splinter|map|endgame|hide layer|exotic|exceptional|crafting|unidentified|decorator|rare|identified mods|hiding rules|flask|charm/i],

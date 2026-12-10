@@ -39,7 +39,7 @@ function dropOn(rank: Rank, it: RankedItem) {
 
 const MOD_NAMES: Record<string, string> = { boots: "Boots", amulets: "Amulets", casterweapons: "Caster weapons", sceptres: "Sceptres", ranged: "Ranged weapons", spears: "Spears", "2handed": "Two-handed weapons" };
 
-/** Mods: NeverSink's mod-based rules (identified items worth showing for their mods). Editable lists. */
+/** Mods: the base's mod-based rules (identified items worth showing for their mods). Editable lists. */
 function renderMods(root: HTMLElement, tabs: HTMLElement): void {
   const rules = S.out.nodes
     .map((n, i) => ({ n, i }))
@@ -74,7 +74,7 @@ function renderMods(root: HTMLElement, tabs: HTMLElement): void {
 
 let changesOpen = false;
 
-/** Items that changed tier since the last visit (NeverSink updates and price moves). */
+/** Items that changed tier since the last visit (rule updates and price moves). */
 function changesPanel(rerender: () => void): HTMLElement | null {
   const c = tierChanges();
   if (!c) return null;

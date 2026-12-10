@@ -12,7 +12,7 @@ async function setup() {
     method: "PUT",
     cookie: s.sid,
     csrf: s.csrf,
-    body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|DARKMODE" }] }),
+    body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|NORMAL" }] }),
   });
   await drain(w);
   return { w, ...s };
@@ -47,7 +47,7 @@ describe("never the same filter twice", () => {
     const w = await world();
     await release(w, SHA1, "0.10.4");
     w.ggg.addAccount("uuid-1", "Exile#1234");
-    const poe1 = w.ggg.addFilter("uuid-1", "NeverSink 2 Semi-Strict");
+    const poe1 = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict");
     w.ggg.accounts.get("uuid-1")!.filters.get(poe1)!.realm = "pc";
     const s = await signInWeb(w);
     await request(w, "/api/selections", {
@@ -63,12 +63,12 @@ describe("never the same filter twice", () => {
   it("re-uses a same-name PoE2 filter after ours was deleted, instead of adding a second one", async () => {
     const { w, sid, csrf } = await setup();
     const acct = w.ggg.accounts.get("uuid-1")!;
-    const ours = [...acct.filters.values()].find((f) => f.filter_name === "NeverSink 2 Semi-Strict")!;
+    const ours = [...acct.filters.values()].find((f) => f.filter_name === "PoE2 Filters Semi-Strict")!;
     acct.filters.delete(ours.id);
-    const mine = w.ggg.addFilter("uuid-1", "NeverSink 2 Semi-Strict"); // player made one with that name
+    const mine = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict"); // player made one with that name
     await request(w, "/api/sync-now", { method: "POST", cookie: sid, csrf });
     await drain(w);
-    expect(w.ggg.filters("uuid-1").filter((f) => f.filter_name === "NeverSink 2 Semi-Strict").map((f) => f.id)).toEqual([mine]);
+    expect(w.ggg.filters("uuid-1").filter((f) => f.filter_name === "PoE2 Filters Semi-Strict").map((f) => f.id)).toEqual([mine]);
   });
 
   it("the dashboard lists the account's PoE2 filters from the last sync, without calling GGG", async () => {
@@ -80,35 +80,18 @@ describe("never the same filter twice", () => {
     };
     expect(w.ggg.calls.length).toBe(calls);
     expect(res.filters.map((f) => [f.name, f.managed])).toEqual([
-      ["NeverSink 2 Semi-Strict", true],
-      ["NeverSink 3 Strict (Dark Mode)", true],
+      ["PoE2 Filters Semi-Strict", true],
+      ["PoE2 Filters Strict", true],
     ]);
   });
 });
 
 describe("clearer default names", () => {
-  it("never-renamed filters switch to the new name with a rename-only update (no filter content sent again)", async () => {
-    const { w } = await setup();
-    // Pretend these were created with the old default names.
-    await w.env.DB.prepare("UPDATE selections SET display_name = 'NS 2-SEMI-STRICT' WHERE filter_key = '2-SEMI-STRICT|NORMAL'").run();
-    const acct = w.ggg.accounts.get("uuid-1")!;
-    for (const f of acct.filters.values()) if (f.filter_name === "NeverSink 2 Semi-Strict") f.filter_name = "NS 2-SEMI-STRICT";
-    const contentBefore = [...acct.filters.values()].map((f) => f.filter);
-
-    const { runSyncJob } = await import("../src/sync/job");
-    await runSyncJob(w.env, w.deps, { account_uuid: "uuid-1", reason: "sync_now" }, 1);
-    const names = [...acct.filters.values()].map((f) => f.filter_name).sort();
-    expect(names).toEqual(["NeverSink 2 Semi-Strict", "NeverSink 3 Strict (Dark Mode)"]);
-    expect([...acct.filters.values()].map((f) => f.filter)).toEqual(contentBefore);
-    const lastBody = w.ggg.calls.filter((c) => c.method === "POST").at(-1);
-    expect(lastBody?.path).toMatch(/^\/item-filter\//);
-  });
-
   it("a name the player chose is never changed", async () => {
     const { w } = await setup();
-    await w.env.DB.prepare("UPDATE selections SET display_name = 'My strict' WHERE filter_key = '3-STRICT|DARKMODE'").run();
+    await w.env.DB.prepare("UPDATE selections SET display_name = 'My strict' WHERE filter_key = '3-STRICT|NORMAL'").run();
     const { runSyncJob } = await import("../src/sync/job");
     await runSyncJob(w.env, w.deps, { account_uuid: "uuid-1", reason: "sync_now" }, 1);
-    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My strict", "NeverSink 2 Semi-Strict"]);
+    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My strict", "PoE2 Filters Semi-Strict"]);
   });
 });

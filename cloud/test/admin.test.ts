@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { codeHash } from "../src/util/beta";
-import { release, request, world } from "./helpers";
+import { request, world } from "./helpers";
 
 const ADMIN = "P2F-AB12C-DE34F-GH56J-KM78N-PQ90R-ST12V";
 const OTHER = "P2F-ZZZZZ-YYYYY-XXXXX-WWWWW-VVVVV-TTTTT";
@@ -29,24 +29,13 @@ describe("admin panel API", () => {
     expect(ok.status).toBe(200);
     const body = await j(ok);
     expect(body.admin).toBe("owner");
-    expect(body.sources.map((s: any) => s.id)).toEqual(["neversink"]);
+    expect(body.sources).toEqual([]);
   });
 
   it("refuses changes from another site", async () => {
     const { w, admin } = await setup();
-    const res = await request(w, "/api/admin/sources/neversink", { method: "PATCH", headers: { cookie: admin, origin: "https://evil.example" }, body: JSON.stringify({ status: "paused" }) });
+    const res = await request(w, "/api/admin/sources/src_any", { method: "PATCH", headers: { cookie: admin, origin: "https://evil.example" }, body: JSON.stringify({ status: "paused" }) });
     expect(res.status).toBe(403);
-  });
-
-  it("logs NeverSink imports and respects pause", async () => {
-    const { w, admin } = await setup();
-    await release(w, "a".repeat(40), "0.10.4");
-    const hist = await j(await request(w, "/api/admin/sources/neversink/imports", { headers: { cookie: admin } }));
-    expect(hist.imports[0]).toMatchObject({ result: "updated", version: "a".repeat(10) });
-    expect((await request(w, "/api/admin/sources/neversink", { method: "PATCH", headers: { cookie: admin }, body: JSON.stringify({ status: "paused" }) })).status).toBe(200);
-    await release(w, "b".repeat(40), "0.10.5");
-    const after = await j(await request(w, "/api/admin/sources/neversink/imports", { headers: { cookie: admin } }));
-    expect(after.imports).toHaveLength(1); // paused: the new release wasn't picked up
   });
 
   it("adds a URL source, validates it, and deletes it", async () => {
@@ -61,6 +50,5 @@ describe("admin panel API", () => {
     const hist = await j(await request(w, `/api/admin/sources/${id}/imports`, { headers: { cookie: admin } }));
     expect(hist.imports[0].result).toBe("failed");
     expect((await request(w, `/api/admin/sources/${id}`, { method: "DELETE", headers: { cookie: admin } })).status).toBe(200);
-    expect((await request(w, "/api/admin/sources/neversink", { method: "DELETE", headers: { cookie: admin } })).status).toBe(400);
   });
 });

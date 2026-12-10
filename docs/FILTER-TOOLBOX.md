@@ -27,7 +27,7 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 
 ## The site's own rules and item tiers
 
-Every poe2filters.com look is drawn over the site's own base, never over NeverSink's file (Eldin, 2026-12-09). NeverSink's filter is only used when the player picks his look.
+Every poe2filters.com look is drawn over the site's own base, never over the base's file (Eldin, 2026-12-09). the base filter is only used when the player picks his look.
 
 - `cloud/src/filter/own/dictionary.ts`: the item dictionary. Families (currency, omens, essences, runes, fragments...) with items in tiers S to E. Tiers are judged by rarity and usefulness, not by trade prices.
 - `cloud/src/filter/own/rules.ts`: `ownBase(level)` writes the rules for strictness 0 to 6, tagged `$type-> $tier-> +rank: +group:` so the look engine and the editor's tier lists read them. `OWN_BASE_VERSION` is the version written into every file.
@@ -73,4 +73,4 @@ Until an item is tiered it still shows in game through the last rule, "New and u
 
 ## To verify once 1.0 is live
 
-- The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when NeverSink's filter names them, so a wrong name can't break a filter.
+- The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when the base filter names them, so a wrong name can't break a filter.

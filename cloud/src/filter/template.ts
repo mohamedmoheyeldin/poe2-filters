@@ -1,17 +1,17 @@
 /**
  * poe2filters.com's own looks ("templates"). Every filter made on the site (editor filters, the
  * filters the site lists itself, community filters) is drawn with one of these unless the player
- * picks "NeverSink's original look".
+ * picks "the base's original look".
  *
  * What comes from where, honestly:
- *   - Which items exist, the rules that find them and the tier each item is in: NeverSink's filter
- *     (MIT license), re-read on every NeverSink release. Tiering data stays NeverSink's.
+ *   - Which items exist, the rules that find them and the tier each item is in: the base filter
+ *     (MIT license), re-read on every new version of the rules. Tiering data stays the base's.
  *   - How everything looks and sounds: ours. Every color, label size, beam, minimap icon and alert
  *     sound is replaced from the tables below, the rule tags are rewritten into our own vocabulary,
  *     and the file gets our own header, section layout, contents and credits (see finishFile).
  *
  * How a rule is restyled: each rule gets a *group* (currency, uniques, maps...) and a *rank*
- * (S best .. E least, F hidden) from NeverSink's tags, and the template decides the look for that
+ * (S best .. E least, F hidden) from the rule tags, and the template decides the look for that
  * pair. Properties are only replaced where the rule already sets them (so rules that add a border
  * on top of an earlier match, with Continue, keep working); beams, icons and sounds are added to
  * S and A ranks and trimmed from the lowest ranks by the template's own rules.
@@ -24,7 +24,8 @@ import { applyStyle, type RGBA, type Sound, type Style } from "./style";
 import { libraryById, libraryFile, slotFor, SOUND_SLOTS, type SoundSlot } from "./sound-library";
 import { ENDGAME_LEVEL } from "../shared/lists";
 
-export const NEVERSINK_LOOK = "neversink";
+/** A look id older recipes and links may still carry (a filter that is no longer offered): read as the default look. */
+export const RETIRED_LOOK = "neversink";
 export const DEFAULT_TEMPLATE = "ember";
 
 export type Group =
@@ -1282,11 +1283,11 @@ for (const t of TEMPLATES) {
   if (SIZES[t.id]) t.sizes = SIZES[t.id];
 }
 
-export const templateById = (id: string | undefined) => TEMPLATES.find((t) => t.id === (id || DEFAULT_TEMPLATE));
+export const templateById = (id: string | undefined) => TEMPLATES.find((t) => t.id === (id && id !== RETIRED_LOOK ? id : DEFAULT_TEMPLATE));
 
 /** Options on top of a look (recipe.look). */
 export interface LookOptions {
-  /** Template id, or "neversink" for NeverSink's original look. Default: the signature look. */
+  /** Template id. Default: the signature look. */
   id?: string;
   /** quiet: sounds only on S. loud: sounds on S, A and B at full volume. */
   sounds?: "quiet" | "normal" | "loud";
@@ -1328,13 +1329,15 @@ export function parseLibPick(v: string | undefined): { pack: string; slot: Sound
   return m && libraryById(m[1]) && (SOUND_SLOTS as readonly string[]).includes(m[2]) ? { pack: m[1], slot: m[2] as SoundSlot } : null;
 }
 
-export const lookId = (o: LookOptions | undefined) => (o?.id === NEVERSINK_LOOK ? NEVERSINK_LOOK : templateById(o?.id)?.id ?? DEFAULT_TEMPLATE);
-export const isOriginalLook = (o: LookOptions | undefined) => lookId(o) !== NEVERSINK_LOOK;
+// Every filter is one of the site's own looks. A recipe saved with a look that no longer exists
+// (older ones could name another author's filter) is drawn in the signature look.
+export const lookId = (o: LookOptions | undefined) => templateById(o?.id)?.id ?? DEFAULT_TEMPLATE;
+export const isOriginalLook = (_o: LookOptions | undefined) => true;
 
 // ---------------------------------------------------------------------------------------------
-// Groups and ranks, read from NeverSink's tags.
+// Groups and ranks, read from the rule tags.
 
-/** NeverSink's style tag ("!currency_a") and importance tags ("%D7"), if the rule still has them. */
+/** the rule style tag ("!currency_a") and importance tags ("%D7"), if the rule still has them. */
 const styleTag = (rest: string) => /!([a-z]+)_([a-z0-9]+)/.exec(rest);
 
 export function groupOf(b: Block): Group {
@@ -1361,7 +1364,7 @@ export function groupOf(b: Block): Group {
 }
 
 /**
- * How important a rule is: S (best) .. E, F for hidden. NeverSink's letter tiers keep their letter;
+ * How important a rule is: S (best) .. E, F for hidden. the base letter tiers keep their letter;
  * "!apex_stier" is S; otherwise his highlight level ("%D7", "%H8") gives the rank.
  */
 export function rankOf(b: Block): Rank {
@@ -1375,7 +1378,7 @@ export function rankOf(b: Block): Rank {
     const n = Number(m[1]);
     return n >= 8 ? "A" : n === 7 ? "B" : n === 6 ? "C" : n === 5 ? "D" : "E";
   }
-  // No tag: judge from the look NeverSink gave it.
+  // No tag: judge from the look the rule has.
   const has = (kw: string) => findLine(b, kw) >= 0;
   const effect = b.lines[findLine(b, "PlayEffect")] ?? "";
   if (has("PlayEffect") && !/Temp/.test(effect) && has("PlayAlertSound")) return "A";
@@ -1419,7 +1422,7 @@ const readable = (c: RGBA, t?: TemplateLook): RGBA => {
 
 /** What a rule of this kind and rank plays with these options, for previews (null: silent). */
 export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank): Sound | null {
-  const t = templateById(opts?.id === NEVERSINK_LOOK ? undefined : opts?.id)!;
+  const t = templateById(lookId(opts))!;
   return lookFor(t, group, rank, opts ?? {}).sound ?? null;
 }
 
@@ -1676,7 +1679,7 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
     }
   }
   applyStyle(b, change);
-  // Our own tags in place of NeverSink's style and highlight tags. $type/$tier stay: they are how
+  // Our own tags in place of the base's style and highlight tags. $type/$tier stay: they are how
   // the editor, imports and other tools find a rule again.
   const comment = b.rest.replace(HOUSE_HEADER, () => ` # $type->${b.type ?? ""} $tier->${b.tier ?? ""}`).replace(/\s*%[HD]\d\b/g, "").replace(/\s*![a-z]+_[a-z0-9]+\b/g, "").replace(/\s*\+(rank|group):\S+/g, "");
   b.rest = `${comment.trimEnd()} +rank:${rank} +group:${group}`;
@@ -1714,10 +1717,9 @@ function growCopies(nodes: Node[]): Node[] {
   return out;
 }
 
-/** Applies a look to every rule. NeverSink's look ("neversink") leaves the rules as they are. */
+/** Applies a look to every rule. */
 export function applyTemplate(nodes: Node[], opts: LookOptions | undefined): void {
-  if (!isOriginalLook(opts)) return;
-  const t = templateById(opts?.id)!;
+  const t = templateById(lookId(opts))!;
   if (t.form?.grow) {
     const grown = growCopies(nodes);
     nodes.splice(0, nodes.length, ...grown);

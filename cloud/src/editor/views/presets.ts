@@ -1,14 +1,13 @@
 /**
- * Presets: where you are in the game (-> NeverSink strictness), the filter's look (ours, or NeverSink's styles), label style
+ * Presets: where you are in the game (-> strictness), the filter's look (ours, or the base's styles), label style
  * presets (tiered colors and sizes), and class (hides weapons you can't use while leveling).
  */
-import { parse } from "../../filter/parse";
 import type { Recipe } from "../../filter/recipe";
 import { CLASS_DEFENSES, CLASS_WEAPONS, CLASSES_SOON, DEFENSE_NAMES, SOON_TEXT, type Defense } from "../../shared/lists";
 import { classRules } from "../../filter/mains";
 import { applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
-import { readStyle, type RGBA, type Style } from "../../filter/style";
+import { type RGBA, type Style } from "../../filter/style";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { keysAtRank, PAGES, RANKS, type Rank } from "../ranks";
@@ -17,9 +16,8 @@ import { download } from "../dom";
 import { check, sectionTitle, seg } from "../ui";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
-import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, isOriginalLook, lookFor, lookId, NEVERSINK_LOOK, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank } from "../../filter/template";
+import { DEFAULT_FORM, DEFAULT_TEMPLATE, FAMILIES, formWords, lookFor, lookId, templateById, TEMPLATES, type Group, type LookOptions, type Rank as TRank } from "../../filter/template";
 import { lookOptions } from "./themes";
-import { publicFetch } from "../../shared/public-fetch";
 import { filterDetails } from "./details";
 
 export const STAGES: { name: string; level: string; strict: number; text: string; glyph: string; tint: string }[] = [
@@ -31,14 +29,6 @@ export const STAGES: { name: string; level: string; strict: number; text: string
   { name: "Very Late Endgame", level: "Level 95+", strict: 6, tint: "#5a1a1a", text: "Only the very best drops are shown. For farming at the top.", glyph: "M50 14 L64 36 L88 50 L64 64 L50 86 L36 64 L12 50 L36 36 Z M50 36 L56 50 L50 64 L44 50 Z" },
 ];
 export const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
-/** One line about each of NeverSink's styles (the same words as the desktop app). */
-const STYLE_TEXT: Record<string, string> = {
-  NORMAL: "NeverSink's standard look", AURA: "Alternative color theme", COBALT: "Cool blue theme",
-  CUSTOMSOUNDS: "Standard look with NeverSink's own drop sounds", DARKMODE: "Darker labels, easy on the eyes",
-  MYTHIC: "Alternative color theme", VAAL: "Blood-red Vaal theme", ZEN: "Calm, minimal labels",
-};
-/** The labels shown on each style card: what the style does to valuable drops. */
-const STYLE_SAMPLES: [string, string, string][] = [["currency", "s", "Divine Orb"], ["currency", "a", "Exalted Orb"], ["currency", "c", "Regal Orb"], ["uniques", "t1", "Unique Belt"]];
 /** Class follows the game: chosen outright, or left alone while strictness is Auto. */
 export const classFromGame = (prefs: Record<string, unknown>): boolean => prefs.clsAuto === true || (prefs.auto === true && !prefs.clsOwn);
 
@@ -106,24 +96,6 @@ function applyScheme(prefs: Record<string, string | number | boolean>): (r: Reci
   };
 }
 
-const styleSamples = new Map<string, Style[]>();
-async function loadStyleSample(level: number, style: string, onDone: () => void) {
-  const key = `${level}|${style}`;
-  if (styleSamples.has(key)) return;
-  styleSamples.set(key, []);
-  try {
-    const res = await publicFetch(`/api/editor/base?level=${level}&style=${style}`);
-    const nodes = parse(await res.text());
-    styleSamples.set(key, STYLE_SAMPLES.map(([type, tier]) => {
-      const b = nodes.find((n) => n.kind === "block" && n.type === type && n.tier === tier);
-      return b && b.kind === "block" ? readStyle(b) : {};
-    }));
-    onDone();
-  } catch {
-    /* sample stays plain */
-  }
-}
-
 export function renderPresets(root: HTMLElement, arg = ""): void {
   const r = S.doc.recipe;
   const prefs = r.prefs ?? {};
@@ -149,7 +121,6 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
   const gold = S.groups.find((g) => g.type === "gold");
   gold?.tiers.slice(0, 4).forEach((t) => strip.append(withCard(labelEl(t.sample, { ...t.style, hide: false }, { beam: true, scale: 0.9 }), { title: t.sample, sub: niceTier(t.tier), nodeIndex: t.blocks[0], block: S.out.nodes[t.blocks[0]] as Block, style: t.style })));
 
-  for (const st of styles) loadStyleSample(level, st, () => renderPresets(root, arg));
   const scheme = (k: string, v: string | number) => {
     const next = { ...prefs, [k]: v };
     setPref(k, v, applyScheme(next));
@@ -251,10 +222,9 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
 
 function pickLook(id: string): void {
   change((x) => {
-    const l: LookOptions = { ...(x.look?.id === NEVERSINK_LOOK ? {} : x.look ?? {}), id };
+    const l: LookOptions = { ...(x.look ?? {}), id };
     if (l.id === DEFAULT_TEMPLATE) delete l.id;
     if (Object.keys(l).length) x.look = l; else delete x.look;
-    // NeverSink's styles only matter for his look: ours start from his plain one.
     x.base = { ...x.base, style: "NORMAL" };
   });
 }
@@ -266,30 +236,20 @@ let lookFamily = "";
  * Every look in one compact list beside the live drop: search, family chips (ours first), and a
  * row per look with three sample labels. Picking one changes the preview at once.
  */
-function lookPicker(styles: string[], again: () => void): HTMLElement {
+function lookPicker(_styles: string[], again: () => void): HTMLElement {
   const r = S.doc.recipe;
   const q = lookQuery.trim().toLowerCase();
-  const fams = [...FAMILIES.map((f) => ({ id: f.id, name: f.name })), { id: "neversink", name: "NeverSink's styles" }];
+  const fams = FAMILIES.map((f) => ({ id: f.id, name: f.name }));
   const match = (...texts: string[]) => !q || texts.some((t) => t.toLowerCase().includes(q));
   const list = h("div", { class: "lp-list", attrs: { role: "radiogroup", "aria-label": "Looks" } });
   for (const f of fams) {
     if (lookFamily && lookFamily !== f.id) continue;
     const rows: HTMLElement[] = [];
-    if (f.id === "neversink") {
-      for (const st of styles) {
-        const name = STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase();
-        const text = STYLE_TEXT[st] ?? "NeverSink color theme";
-        if (!match(name, text, "neversink")) continue;
-        const samples = styleSamples.get(`${r.base.level}|${st}`) ?? [];
-        const on = !isOriginalLook(r.look) && st === r.base.style;
-        rows.push(lpRow(on, name, text, STYLE_SAMPLES.slice(0, 3).map(([, , t], i) => labelEl(t, { ...(samples[i] ?? {}), hide: false }, { scale: 0.55 })),
-          () => change((x) => { x.look = { id: NEVERSINK_LOOK }; x.base = { ...x.base, style: st }; })));
-      }
-    } else {
+    {
       for (const t of TEMPLATES.filter((x) => x.family === f.id)) {
         const form = formWords(t.form ?? DEFAULT_FORM).filter(Boolean).join(" · ");
         if (!match(t.name, t.tagline, form, ...(t.tags ?? []))) continue;
-        const on = isOriginalLook(r.look) && lookId(r.look) === t.id;
+        const on = lookId(r.look) === t.id;
         rows.push(lpRow(on, t.name, t.tagline, LOOK_SAMPLES.slice(0, 3).map(([g, rank, text]) => labelEl(text, { ...lookFor(t, g, rank, r.look), hide: false }, { scale: 0.55 })), () => pickLook(t.id)));
       }
     }
@@ -316,14 +276,6 @@ function lpRow(on: boolean, name: string, text: string, labels: HTMLElement[], p
 /** The chosen look, large, with its options (sounds, minimal, currency tiers). */
 function styleFeature(_level: number, _styles: string[]): HTMLElement {
   const r = S.doc.recipe;
-  if (!isOriginalLook(r.look)) {
-    const st = r.base.style;
-    return feature({
-      kicker: "NeverSink's style",
-      title: STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase(),
-      blurb: `${STYLE_TEXT[st] ?? "NeverSink color theme"}. NeverSink's own look, unchanged.`,
-    });
-  }
   const t = templateById(r.look?.id)!;
   const fam = FAMILIES.find((f) => f.id === t.family)!;
   const form = formWords(t.form ?? DEFAULT_FORM).filter(Boolean).join(" · ");
@@ -378,7 +330,7 @@ function stepBar(cur: StepId, level: number, style: string, prefs: Record<string
   const tuned = prefs.tiered || prefs.transparentGold;
   const value: Record<StepId, string> = {
     stage: `${(typeof prefs.stage === "number" ? STAGES[prefs.stage]?.name : STAGES.find((x) => x.strict === level)?.name) ?? "Custom"} · ${STRICT_NAMES[level]}${prefs.ssf ? " · SSF" : ""}`,
-    look: isOriginalLook(S.doc.recipe.look) ? templateById(S.doc.recipe.look?.id)!.name : `NeverSink's ${STYLE_NAMES[style] ?? style.charAt(0) + style.slice(1).toLowerCase()}`,
+    look: templateById(S.doc.recipe.look?.id)!.name,
     build: build || "Any class",
     tune: tuned ? "Changed" : "As the style has it",
     save: "",

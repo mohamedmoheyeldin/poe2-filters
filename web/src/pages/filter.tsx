@@ -23,7 +23,7 @@ interface Detail extends Omit<UpdatesPart, "versions"> {
   id: string;
   slug: string;
   kind: string;
-  source?: "community" | "neversink" | "poe2filters";
+  source?: "community" | "poe2filters";
   name: string;
   description: string;
   author: string;
@@ -56,7 +56,7 @@ const baseName = (key: string) => {
   const m = /^(\d+)-([A-Z-]+)\|(\w+)$/.exec(key);
   if (!m) return "its own rules";
   const lvl = m[2].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? "-" : ""}${c.toUpperCase()}`);
-  return `NeverSink ${m[1]} ${lvl}${m[3] === "NORMAL" ? "" : ` (${m[3].charAt(0)}${m[3].slice(1).toLowerCase()})`}`;
+  return `poe2filters.com's ${lvl} filter`;
 };
 
 /** The strictness part of a base key ("3-STRICT|NORMAL" -> "Strict"). */
@@ -65,7 +65,7 @@ const levelName = (key: string) => {
   return m ? m[1].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? " " : ""}${c.toUpperCase()}`) : "";
 };
 
-/** The poe2filters.com look a filter is drawn with, or null for NeverSink's look (or no recipe). */
+/** The poe2filters.com look a filter is drawn with, or null (no recipe). */
 const lookOf = (recipe: unknown) => {
   const look = (recipe as { look?: LookOptions } | null)?.look;
   return recipe && isOriginalLook(look) ? templateById(look?.id) ?? null : null;
@@ -117,10 +117,8 @@ export default function FilterPage() {
     );
   }
 
-  const kindName = f.source === "neversink" ? "NeverSink's filter" : f.source === "poe2filters" ? "Custom filter by poe2filters.com" : f.kind === "skin" ? "Community skin" : f.kind === "module" ? "Community module" : "Community filter";
-  const isNeverSink = f.source === "neversink";
-  // Drawn with one of our own looks: the look is ours, the item tiers are NeverSink's.
-  const look = isNeverSink ? null : lookOf(f.recipe);
+  const kindName = f.source === "poe2filters" ? "Custom filter by poe2filters.com" : f.kind === "skin" ? "Community skin" : f.kind === "module" ? "Community module" : "Community filter";
+  const look = lookOf(f.recipe);
   const compareWith = look ? `${look.name} ${levelName(f.baseKey)}`.trim() : baseName(f.baseKey);
   return (
     <SiteShell active="/filters">
@@ -130,11 +128,10 @@ export default function FilterPage() {
         title={f.name}
         lead={
           <>
-            {isNeverSink ? <>by <a className="underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a> · version {f.version} · straight from NeverSink's repository</> : <>
-            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}</>}
+            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}
             {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
             {f.latestBy && f.latestBy.id !== f.authorId && <> · latest version by <PublisherName p={f.latestBy} size={20} /></>}
-            {!isNeverSink && f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
+            {f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
           </>
         }
         actions={
@@ -162,7 +159,7 @@ export default function FilterPage() {
                 }}>Save to game folder</Button>
               )}
               {(f.canUpdate === "direct" || f.canUpdate === "suggest") && <Button size="lg" color="secondary" href={`/editor#update=${f.id}`}>{f.canUpdate === "direct" ? "Update this filter" : "Suggest an update"}</Button>}
-              <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : isNeverSink ? "Customize it" : "Fork and customize"}</Button>
+              <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : "Fork and customize"}</Button>
             </div>
             {saveMsg && <p role="status" className={`w-full text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
             <p className="w-full text-sm text-tertiary">Updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
@@ -211,19 +208,13 @@ export default function FilterPage() {
         )}
       </Section>
 
-      {isNeverSink ? (
-        <Section title="About this filter" lead="NeverSink's own filter, unchanged.">
-          <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
-        </Section>
-      ) : (
         <Section title="What it changes" lead={look ? `Its look, and everything it does differently from poe2filters.com's ${compareWith} filter.` : `Everything this filter does differently from ${compareWith}.`}>
           <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
           <Panel><DiffView lines={f.diffSummary} base={compareWith} limit={12} /></Panel>
           {f.source === "poe2filters" && <RelatedFilterLinks id={f.id} />}
         </Section>
-      )}
 
-      <Section last={isNeverSink} title="Ratings" lead="What players think of it.">
+      <Section title="Ratings" lead="What players think of it.">
         <Panel title="Rating">
           <RatingStars value={f.rating} count={f.ratingCount} />
           {f.owned ? (
@@ -264,18 +255,16 @@ export default function FilterPage() {
         <p className="text-sm text-tertiary">{creditLine(f, look?.name ?? null)}</p>
       </Section>
 
-      {!isNeverSink && <FilterUpdates f={f} onChange={reload} />}
+      {<FilterUpdates f={f} onChange={reload} />}
     </SiteShell>
   );
 }
 
-/** Who made what, stated plainly. NeverSink is credited for exactly what comes from him. */
+/** Who made what, stated plainly. */
 function creditLine(f: Detail, look: string | null): string {
-  if (f.source === "neversink") return "Made by NeverSink and listed here unchanged. All credit goes to NeverSink.";
   if (look) {
     const who = f.source === "poe2filters" ? "This filter and its" : "Its";
     return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. MIT license: the poe2filters.com notice stays in the file.`;
   }
-  if (/^\d+-/.test(f.baseKey)) return `Original filter by NeverSink, customized by ${f.author} with poe2filters.com. All credit for the original filter goes to NeverSink.`;
   return "";
 }

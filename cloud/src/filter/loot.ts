@@ -1,6 +1,6 @@
 /**
  * Random loot for previews: real PoE2 items, taken from the filter's own tier lists (currency,
- * runes, soul cores, omens, essences, splinters, fragments, uniques, jewels, gems...) and NeverSink's
+ * runes, soul cores, omens, essences, splinters, fragments, uniques, jewels, gems...) and the base's
  * gear bases, rolled like the game would drop them for a stage and a kind of fight. Better tiers are
  * rarer; a boss or a juiced map tilts the odds up. Seeded, so the same seed gives the same drop.
  */
@@ -31,7 +31,7 @@ export function rng(seed: number) {
   };
 }
 
-/** Item class from a gear base name (NeverSink's lists carry names only). */
+/** Item class from a gear base name (the base's lists carry names only). */
 export function classOf(base: string): string | null {
   const w = base.split(" ").pop() ?? "";
   const table: [RegExp, string][] = [
@@ -68,7 +68,7 @@ const COUNT: Record<Scenario, number> = { area: 34, boss: 28, juiced: 56, random
 /** Tier odds: tier i (0 = best) weighs (i + 1) ^ steep. Lower is kinder. */
 const STEEP: Record<Scenario, number> = { area: 2.4, boss: 1.3, juiced: 1.7, random: 0.5 };
 const GEAR_RARITY: Record<Scenario, [number, number, number]> = { area: [45, 40, 15], boss: [10, 30, 60], juiced: [25, 40, 35], random: [34, 33, 33] };
-/** Early bases, for campaign drops (NeverSink's gear lists are endgame bases). */
+/** Early bases, for campaign drops (the base's gear lists are endgame bases). */
 const LEVELING_BASES = ["Crude Bow", "Makeshift Crossbow", "Broadhead Quiver", "Hardwood Spear", "Wooden Buckler", "Wrapped Quarterstaff", "Withered Wand", "Rattling Sceptre",
   "Twig Focus", "Wooden Club", "Felled Greatclub", "Splintered Tower Shield", "Wooden Talisman", "Ashen Staff", "Rusted Cuirass", "Leather Vest", "Tattered Robe", "Quilted Vest",
   "Rusted Greathelm", "Leather Cap", "Twig Circlet", "Stocky Mitts", "Suede Bracers", "Rough Greaves", "Leather Shoes", "Straw Sandals", "Rawhide Belt", "Linen Belt", "Wide Belt",

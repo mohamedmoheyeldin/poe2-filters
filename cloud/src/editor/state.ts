@@ -1,4 +1,4 @@
-/** Editor state: the open filter (a recipe), the NeverSink base, the computed output, history. */
+/** Editor state: the open filter (a recipe), the base, the computed output, history. */
 import { parse, type Block, type Node } from "../filter/parse";
 import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
@@ -6,7 +6,7 @@ import { sectionOf } from "../filter/layout";
 import { freshSheet, isPriceSheet, type PriceSheet } from "../filter/prices";
 import { publicFetch } from "../shared/public-fetch";
 import { mainName } from "../filter/mains";
-import { DEFAULT_TEMPLATE, isOriginalLook } from "../filter/template";
+import { DEFAULT_TEMPLATE } from "../filter/template";
 
 export interface CatalogFilter {
   key: string;
@@ -43,7 +43,7 @@ export interface Doc {
   account?: { synced: boolean };
 }
 
-/** One rule group in the filter (a NeverSink type), for the Looks tab and the tier lists. */
+/** One rule group in the filter (a rule type), for the Looks tab and the tier lists. */
 export interface TypeGroup {
   type: string;
   section: string; // "[[2700]] Currency - SPECIAL"
@@ -60,7 +60,7 @@ export const S = {
   baseText: "",
   baseKey: "",
   baseNodes: [] as Node[],
-  /** type -> item -> tier, in the NeverSink base (to show what moved, and to undo moves). */
+  /** type -> item -> tier, in the base (to show what moved, and to undo moves). */
   baseItemTiers: new Map<string, Map<string, string>>(),
   baseStyles: new Map<string, Style>(),
   /** Today's trade prices (via /api/prices): a poe2filters.com look sorts currency with them. */
@@ -120,16 +120,10 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   return data;
 }
 
-const baseCache = new Map<string, string>();
+/** The base is the site's own rules, generated while the recipe is applied: nothing to download. */
 export async function loadBase(level: number, style: string): Promise<void> {
   const key = `${level}|${style}`;
-  let text = baseCache.get(key);
-  if (text === undefined) {
-    const res = await publicFetch(`/api/editor/base?level=${level}&style=${encodeURIComponent(style)}`, (p) => fetchRetry(p, { credentials: "same-origin" }));
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: { message: string } }).error?.message ?? "Couldn't load the base filter");
-    text = await res.text();
-    baseCache.set(key, text);
-  }
+  const text = "# poe2filters.com";
   S.baseText = text;
   S.baseKey = key;
   lookedKey = "";
@@ -147,8 +141,8 @@ export async function loadBase(level: number, style: string): Promise<void> {
 let lookedKey = "";
 let pricesTried = false;
 /**
- * The base as the player sees it before their own changes: NeverSink's rules drawn with the
- * filter's look (a poe2filters.com template, or NeverSink's own). "What changed" is measured
+ * The base as the player sees it before their own changes: the base's rules drawn with the
+ * filter's look (a poe2filters.com template, or the base's own). "What changed" is measured
  * against this, so picking a look doesn't count as changing every rule.
  */
 function refreshLookedBase(): void {
@@ -158,7 +152,7 @@ function refreshLookedBase(): void {
   if (key === lookedKey) return;
   lookedKey = key;
   S.baseNodes = parse(S.baseText && S.doc?.recipe ? applyRecipe(S.baseText, { v: 1, base: S.doc.recipe.base, look, economy }, undefined, { prices: S.prices }).text : S.baseText);
-  // Tiers as the player starts from them (NeverSink's tiers and the look), to show what they moved.
+  // Tiers as the player starts from them (the base tiers and the look), to show what they moved.
   S.baseItemTiers = new Map([...tierLists(S.baseNodes)].map(([t, tiers]) => [t, itemTiers(tiers)]));
   S.baseStyles = new Map();
   for (const n of S.baseNodes) if (n.kind === "block" && n.type && n.tier && !S.baseStyles.has(`${n.type}|${n.tier}`)) S.baseStyles.set(`${n.type}|${n.tier}`, readStyle(n));
@@ -304,7 +298,7 @@ export function redo(): void {
   commit();
 }
 
-/** Move an item in a tier list (back to its NeverSink tier = no change). */
+/** Move an item in a tier list (back to its base tier = no change). */
 export function moveItem(type: string, item: string, tier: string): void {
   change((r) => {
     const base = S.baseItemTiers.get(type)?.get(item);
@@ -321,7 +315,7 @@ export function setStyle(key: string, patch: Style): void {
     r.styles ??= {};
     const cur = { ...(r.styles[key] ?? {}), ...patch };
     const base = S.baseStyles.get(key) ?? {};
-    // Values equal to NeverSink's are no change.
+    // Values equal to the base's are no change.
     for (const k of Object.keys(cur) as (keyof Style)[]) {
       if (JSON.stringify(cur[k]) === JSON.stringify(base[k] ?? (k === "hide" ? false : null))) delete cur[k];
     }
@@ -411,9 +405,7 @@ export async function decodeRecipe(code: string): Promise<{ name: string; recipe
 }
 
 export function baseLabel(r: Recipe): string {
-  if (isOriginalLook(r.look)) return autoName(r);
-  const f = S.catalog?.filters.find((x) => x.level === r.base.level && x.style === r.base.style);
-  return f ? f.default_name : `NeverSink ${r.base.level} (${r.base.style})`;
+  return autoName(r);
 }
 
 export function changeCount(r: Recipe): number {

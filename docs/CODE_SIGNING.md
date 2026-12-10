@@ -44,7 +44,7 @@ The maintainer uses multi-factor authentication on GitHub and SignPath.
 
 ## Privacy
 
-The app connects to only two places: GitHub (NeverSink's filters and the app's own updates) and
+The app connects to only two places: GitHub (the base filter and the app's own updates) and
 poe2filters.com (filters made on the website). It checks them for new versions when it opens and
 on the schedule you pick in the app ("Only when I click" runs nothing in the background). It
 sends no personal data, has no ads, no trackers and no analytics, and never talks to Grinding

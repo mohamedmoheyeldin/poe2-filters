@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { latestCatalog } from "../src/github/release";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
-import { MINI } from "./fixtures/mini-filter";
 import { release, request, signInWeb, world } from "./helpers";
 
 /** What the desktop app reads from the site: share-link filters and the versions of listed filters. */
@@ -11,9 +9,6 @@ const recipe: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, tiers: { cur
 async function ready() {
   const w = await world();
   await release(w, "a".repeat(40), "0.10.4");
-  const c = await latestCatalog(w.env);
-  const entry = c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!;
-  await w.env.FILTERS.put(entry.r2_key, MINI);
   return w;
 }
 
@@ -105,14 +100,16 @@ describe("desktop app: Match my character", () => {
     expect(decodeURIComponent(listed.headers.get("x-filter-name")!)).toBe("Frost Leveling");
     expect(await listed.text()).toContain("Chaos Orb");
     expect((await request(w, "/api/main-filter?filter=flt_nope&level=4")).status).toBe(404);
-    // NeverSink's own filter in one of his color styles.
-    const ns = await request(w, "/api/main-filter?look=neversink&level=3&style=normal");
-    expect(ns.status, await ns.clone().text()).toBe(200);
+    // An older app that still asks for a look that is no longer offered gets the signature look.
+    const old = await request(w, "/api/main-filter?look=neversink&level=3&style=normal");
+    expect(old.status, await old.clone().text()).toBe(200);
+    const oldText = await old.text();
+    expect(oldText).toContain("[look:ember]");
+    expect(oldText).not.toMatch(/NeverSink/i);
   });
 
   it("refuses unknown choices", async () => {
     const w = await ready();
-    expect((await request(w, "/api/main-filter?look=ember&level=3&style=bad%20style")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=nope&level=3")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=ember&level=9")).status).toBe(400);
     expect((await request(w, "/api/main-filter?look=ember&level=3&cls=Bard")).status).toBe(400);

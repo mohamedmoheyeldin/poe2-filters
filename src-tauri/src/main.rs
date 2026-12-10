@@ -57,7 +57,6 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             load_view,
-            refresh,
             apply,
             set_keep_running,
             install_plan,
@@ -67,7 +66,6 @@ fn main() {
             check_app_update,
             install_app_update,
             cloud_view,
-            filter_changes,
             cloud_unlock,
             publisher_view,
             publisher_import,
@@ -79,7 +77,6 @@ fn main() {
             cloud_disconnect,
             cloud_open_dashboard,
             cloud_open_website,
-            open_filter_source,
             open_contact_email,
             site_browse,
             site_resolve,
@@ -323,7 +320,7 @@ fn update_now_from_tray() {
     let settings = Settings::load();
     let mut state = State::load();
     match update_locked(&settings, &mut state) {
-        Ok(r) if !r.updated.is_empty() => notify_updated(&r, &state),
+        Ok(r) if !r.updated.is_empty() => notify_updated(&r),
         Ok(r) => notify("Filters are up to date", &format!("Nothing new right now ({} files checked).", r.unchanged)),
         Err(e) => notify("Couldn't update the filters", &e),
     }
@@ -404,7 +401,7 @@ fn run_checker(app: tauri::AppHandle) {
                 let result = update_locked(&settings, &mut state);
                 if let Ok(r) = &result {
                     if settings.notify && !r.updated.is_empty() {
-                        notify_updated(r, &state);
+                        notify_updated(r);
                     }
                 }
                 if schedule.interval().is_none() && result.is_ok() {
@@ -545,12 +542,12 @@ fn self_updates() -> bool {
     cfg!(windows) || cfg!(target_os = "macos") || std::env::var_os("APPIMAGE").is_some()
 }
 
-fn notify_updated(r: &filters::Report, state: &State) {
-    let version = state.changes.first().map(|c| c.title.as_str()).unwrap_or("new version");
+fn notify_updated(r: &filters::Report) {
     let filters = r.updated.iter().filter(|f| f.ends_with(".filter")).count();
     let body = format!(
-        "{filters} filter(s) updated to NeverSink's {version}.
-If Path of Exile 2 is open, press the reload button next to the filter in Options > Game > Item Filter to load it."
+        "{filters} filter{} updated to the newest version.
+If Path of Exile 2 is open, press the reload button next to the filter in Options > Game > Item Filter to load it.",
+        if filters == 1 { "" } else { "s" }
     );
     notify("Loot filters updated", &body);
 }
@@ -571,30 +568,24 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-const RELEASE_NAME: &str = "Beta V4";
+const RELEASE_NAME: &str = "Beta V5";
 
 #[derive(Serialize)]
 struct View {
     version: String,
     release: &'static str,
-    repo: String,
     settings: Settings,
-    catalog: filters::Catalog,
     state: State,
     folders: Vec<paths::Candidate>,
     autostart: bool,
 }
 
 fn view(app: &tauri::AppHandle) -> View {
-    let mut state = State::load();
-    let catalog = filters::catalog(&state.entries);
-    state.entries.clear(); // the window does not need the file list
+    let state = State::load();
     View {
         version: app.package_info().version.to_string(),
         release: RELEASE_NAME,
-        repo: filters::REPO.to_string(),
         settings: Settings::load(),
-        catalog,
         state,
         folders: paths::detect(),
         autostart: app.autolaunch().is_enabled().unwrap_or(false),
@@ -608,18 +599,6 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> 
 #[tauri::command]
 fn load_view(app: tauri::AppHandle) -> View {
     view(&app)
-}
-
-/// Fetch the latest list of styles and levels from GitHub.
-#[tauri::command]
-async fn refresh(app: tauri::AppHandle) -> Result<View, String> {
-    blocking(move || {
-        let mut state = State::load();
-        filters::refresh_catalog(&mut state)?;
-        state.save()?;
-        Ok(view(&app))
-    })
-    .await?
 }
 
 #[derive(Serialize)]
@@ -800,12 +779,6 @@ fn open_url(url: &str) -> Result<(), String> {
     std::process::Command::new(opener).arg(url).spawn().map(|_| ()).map_err(|e| format!("Couldn't open the browser: {e}"))
 }
 
-/// "Updated" tags for the style and strictness tiles. A nice extra: errors just mean no tags.
-#[tauri::command]
-async fn filter_changes() -> Result<Value, String> {
-    blocking(|| cloud::filter_changes().map_err(|e| e.message)).await?
-}
-
 #[tauri::command]
 async fn cloud_view() -> Result<CloudView, String> {
     blocking(cloud_view_now).await
@@ -875,12 +848,6 @@ fn open_contact_email() -> Result<(), String> {
     open_url("mailto:contact@poe2filters.com?subject=PoE2%20Filters")
 }
 
-/// Open NeverSink's filter repository (where today's filters come from) in the browser.
-#[tauri::command]
-fn open_filter_source() -> Result<(), String> {
-    open_url("https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2")
-}
-
 #[tauri::command]
 fn cloud_open_website(page: Option<String>) -> Result<(), String> {
     let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
@@ -919,9 +886,8 @@ fn open_link(which: String) -> Result<(), String> {
     let site = cloud::origin().unwrap_or_else(|| "https://poe2filters.com".into());
     let url = match which.as_str() {
         "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
-        "neversink" => "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2".to_string(),
         "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
-        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" | "/filters?source=neversink" => format!("{site}{which}"),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" => format!("{site}{which}"),
         _ => return Err("Unknown link".into()),
     };
     open_url(&url)

@@ -3,7 +3,7 @@ import type { Lang } from ".";
 
 export interface HomeText {
   kicker: string; title: string; lead: string; getFilter: string; startBeginning: string; inShort: string; short: [string, string, string, string];
-  previewTitle: string; previewLead: string; nsGroup: string; nsLook: string;
+  previewTitle: string; previewLead: string; 
   storyTitle: string; storyLead: string;
   chapters: { kicker: string; title: string; text: string; alt?: string; action?: string }[];
   endKicker: string; endText: string; makeFilter: string; findOne: string;
@@ -22,11 +22,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "Get your filter", startBeginning: "Start at the beginning", inShort: "In short",
     short: ["Free, always", "Open source", "No account needed", "Original filter looks"],
     previewTitle: "This is how your loot will look",
-    previewLead: "Loot from one area, through a real filter in one of the site's own looks (or NeverSink's, to compare). Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.",
-    nsGroup: "NeverSink's filter", nsLook: "NeverSink's look",
+    previewLead: "Loot from one area, through a real filter in one of the site's own looks. Hover a label to see which rule shows it, click to hear its alert, hold Alt to see what the filter hides.",
     storyTitle: "The story so far", storyLead: "Built by one player, one piece at a time.",
     chapters: [
-      { kicker: "Chapter one", title: "It started with an updater", text: "I play Path of Exile 2, and like most players I use NeverSink's filter. Every time it changed, I downloaded it again and copied it into the game folder by hand. So I built a small app to do that for me: pick a style and a strictness once, and it keeps the filter in your game folder up to date in the background.", alt: "The first PoE2 Filters desktop app: filter styles and strictness levels", action: "Get the desktop app" },
+      { kicker: "Chapter one", title: "It started with an updater", text: "I play Path of Exile 2, and like most players I use a loot filter. Every time it changed, I downloaded it again and copied it into the game folder by hand. So I built a small app to do that for me: pick a style and a strictness once, and it keeps the filter in your game folder up to date in the background.", alt: "The first PoE2 Filters desktop app: filter styles and strictness levels", action: "Get the desktop app" },
       { kicker: "Chapter two", title: "Your changes come first", text: "The first thing I wanted after that was to keep my own tweaks. The app learned to leave filters you edited alone unless you ask, to tell you what changed in each new release, and to update itself." },
       { kicker: "Chapter three", title: "A home on the web", text: "Then came poe2filters.com, so you could pick a filter without installing anything. From day one it's been free for everyone, and the code is open (MIT license). No ads, no paid tiers, no Patreon." },
       { kicker: "Chapter four", title: "Waiting on Grinding Gear Games", text: "I'd love your filters to land straight on your Path of Exile account, on PC and console. I built it and tried it with a practice account, and asked GGG for access to their official API. Until they say yes, that part stays switched off: I'd rather wait than work around their rules.", alt: "Account sync tried out with a practice account (switched off until GGG approves it)" },
@@ -51,11 +50,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "Pegar seu filtro", startBeginning: "Começar do início", inShort: "Resumindo",
     short: ["Grátis, sempre", "Código aberto", "Sem conta", "Visuais originais"],
     previewTitle: "É assim que seu loot vai aparecer",
-    previewLead: "Loot de uma área, passando por um filtro de verdade em um dos visuais do site (ou o do NeverSink, para comparar). Passe o mouse num rótulo para ver qual regra o mostra, clique para ouvir o alerta, segure Alt para ver o que o filtro esconde.",
-    nsGroup: "Filtro do NeverSink", nsLook: "Visual do NeverSink",
+    previewLead: "Loot de uma área, passando por um filtro de verdade em um dos visuais do site. Passe o mouse num rótulo para ver qual regra o mostra, clique para ouvir o alerta, segure Alt para ver o que o filtro esconde.",
     storyTitle: "A história até agora", storyLead: "Feito por um jogador, uma peça de cada vez.",
     chapters: [
-      { kicker: "Capítulo um", title: "Começou com um atualizador", text: "Eu jogo Path of Exile 2 e, como a maioria, uso o filtro do NeverSink. Toda vez que ele mudava, eu baixava de novo e copiava para a pasta do jogo na mão. Então fiz um appzinho para fazer isso por mim: escolha um estilo e um rigor uma vez, e ele mantém o filtro da pasta do jogo atualizado em segundo plano.", alt: "O primeiro app do PoE2 Filters: estilos de filtro e níveis de rigor", action: "Baixar o app para PC" },
+      { kicker: "Capítulo um", title: "Começou com um atualizador", text: "Eu jogo Path of Exile 2 e, como a maioria, uso um filtro de loot. Toda vez que ele mudava, eu baixava de novo e copiava para a pasta do jogo na mão. Então fiz um appzinho para fazer isso por mim: escolha um estilo e um rigor uma vez, e ele mantém o filtro da pasta do jogo atualizado em segundo plano.", alt: "O primeiro app do PoE2 Filters: estilos de filtro e níveis de rigor", action: "Baixar o app para PC" },
       { kicker: "Capítulo dois", title: "Suas mudanças vêm primeiro", text: "A primeira coisa que eu quis depois disso foi manter meus ajustes. O app aprendeu a não mexer nos filtros que você editou, a não ser que você peça, a contar o que mudou em cada versão nova e a se atualizar sozinho." },
       { kicker: "Capítulo três", title: "Uma casa na web", text: "Depois veio o poe2filters.com, para você escolher um filtro sem instalar nada. Desde o primeiro dia é grátis para todos, e o código é aberto (licença MIT). Sem anúncios, sem planos pagos, sem Patreon." },
       { kicker: "Capítulo quatro", title: "Esperando a Grinding Gear Games", text: "Eu adoraria que seus filtros fossem direto para sua conta do Path of Exile, no PC e no console. Construí isso, testei com uma conta de teste e pedi à GGG acesso à API oficial. Até eles dizerem sim, essa parte fica desligada: prefiro esperar a contornar as regras deles.", alt: "Sincronização de conta testada com uma conta de teste (desligada até a GGG aprovar)" },
@@ -80,11 +78,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "Consigue tu filtro", startBeginning: "Empezar por el principio", inShort: "En resumen",
     short: ["Gratis, siempre", "Código abierto", "Sin cuenta", "Estilos originales"],
     previewTitle: "Así se verá tu botín",
-    previewLead: "Botín de una zona, pasado por un filtro real con uno de los estilos del sitio (o el de NeverSink, para comparar). Pasa el ratón por una etiqueta para ver qué regla la muestra, haz clic para oír su alerta y mantén Alt para ver lo que el filtro oculta.",
-    nsGroup: "Filtro de NeverSink", nsLook: "Estilo de NeverSink",
+    previewLead: "Botín de una zona, pasado por un filtro real con uno de los estilos del sitio. Pasa el ratón por una etiqueta para ver qué regla la muestra, haz clic para oír su alerta y mantén Alt para ver lo que el filtro oculta.",
     storyTitle: "La historia hasta ahora", storyLead: "Hecho por un jugador, pieza a pieza.",
     chapters: [
-      { kicker: "Capítulo uno", title: "Empezó con un actualizador", text: "Juego a Path of Exile 2 y, como casi todos, uso el filtro de NeverSink. Cada vez que cambiaba, lo descargaba otra vez y lo copiaba a mano en la carpeta del juego. Así que hice una pequeña app que lo hiciera por mí: eliges un estilo y un nivel de rigor una vez, y mantiene el filtro de tu carpeta del juego al día en segundo plano.", alt: "La primera app de PoE2 Filters: estilos de filtro y niveles de rigor", action: "Descargar la app" },
+      { kicker: "Capítulo uno", title: "Empezó con un actualizador", text: "Juego a Path of Exile 2 y, como casi todos, uso un filtro de botín. Cada vez que cambiaba, lo descargaba otra vez y lo copiaba a mano en la carpeta del juego. Así que hice una pequeña app que lo hiciera por mí: eliges un estilo y un nivel de rigor una vez, y mantiene el filtro de tu carpeta del juego al día en segundo plano.", alt: "La primera app de PoE2 Filters: estilos de filtro y niveles de rigor", action: "Descargar la app" },
       { kicker: "Capítulo dos", title: "Tus cambios van primero", text: "Lo primero que quise después fue conservar mis propios ajustes. La app aprendió a no tocar los filtros que editaste salvo que se lo pidas, a contarte qué cambió en cada versión nueva y a actualizarse sola." },
       { kicker: "Capítulo tres", title: "Un hogar en la web", text: "Luego llegó poe2filters.com, para que pudieras elegir un filtro sin instalar nada. Desde el primer día es gratis para todos y el código es abierto (licencia MIT). Sin anuncios, sin planes de pago, sin Patreon." },
       { kicker: "Capítulo cuatro", title: "Esperando a Grinding Gear Games", text: "Me encantaría que tus filtros llegaran directamente a tu cuenta de Path of Exile, en PC y en consola. Lo construí, lo probé con una cuenta de pruebas y pedí a GGG acceso a su API oficial. Hasta que digan que sí, esa parte sigue apagada: prefiero esperar a saltarme sus reglas.", alt: "Sincronización de cuenta probada con una cuenta de pruebas (apagada hasta que GGG la apruebe)" },
@@ -109,11 +106,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "Hol dir deinen Filter", startBeginning: "Von vorn beginnen", inShort: "Kurz gesagt",
     short: ["Immer kostenlos", "Open Source", "Kein Konto nötig", "Eigene Filter-Looks"],
     previewTitle: "So sieht dein Loot aus",
-    previewLead: "Loot aus einem Gebiet, durch einen echten Filter in einem der Looks dieser Seite (oder NeverSinks, zum Vergleich). Fahr über ein Label, um zu sehen, welche Regel es zeigt, klick, um seinen Ton zu hören, und halte Alt, um zu sehen, was der Filter versteckt.",
-    nsGroup: "NeverSinks Filter", nsLook: "NeverSinks Look",
+    previewLead: "Loot aus einem Gebiet, durch einen echten Filter in einem der Looks dieser Seite. Fahr über ein Label, um zu sehen, welche Regel es zeigt, klick, um seinen Ton zu hören, und halte Alt, um zu sehen, was der Filter versteckt.",
     storyTitle: "Die Geschichte bisher", storyLead: "Gebaut von einem Spieler, Stück für Stück.",
     chapters: [
-      { kicker: "Kapitel eins", title: "Es fing mit einem Updater an", text: "Ich spiele Path of Exile 2 und nutze wie die meisten NeverSinks Filter. Jedes Mal, wenn er sich änderte, habe ich ihn neu heruntergeladen und von Hand in den Spielordner kopiert. Also habe ich eine kleine App gebaut, die das für mich erledigt: einmal Stil und Strenge wählen, und sie hält den Filter in deinem Spielordner im Hintergrund aktuell.", alt: "Die erste PoE2-Filters-App: Filterstile und Strengestufen", action: "Desktop-App holen" },
+      { kicker: "Kapitel eins", title: "Es fing mit einem Updater an", text: "Ich spiele Path of Exile 2 und nutze wie die meisten einen Lootfilter. Jedes Mal, wenn er sich änderte, habe ich ihn neu heruntergeladen und von Hand in den Spielordner kopiert. Also habe ich eine kleine App gebaut, die das für mich erledigt: einmal Stil und Strenge wählen, und sie hält den Filter in deinem Spielordner im Hintergrund aktuell.", alt: "Die erste PoE2-Filters-App: Filterstile und Strengestufen", action: "Desktop-App holen" },
       { kicker: "Kapitel zwei", title: "Deine Änderungen zuerst", text: "Danach wollte ich als Erstes meine eigenen Anpassungen behalten. Die App lernte, Filter, die du bearbeitet hast, in Ruhe zu lassen, außer du willst es anders, dir zu sagen, was sich in jeder neuen Version geändert hat, und sich selbst zu aktualisieren." },
       { kicker: "Kapitel drei", title: "Ein Zuhause im Web", text: "Dann kam poe2filters.com, damit du einen Filter auswählen kannst, ohne etwas zu installieren. Vom ersten Tag an kostenlos für alle, und der Code ist offen (MIT-Lizenz). Keine Werbung, keine Bezahlstufen, kein Patreon." },
       { kicker: "Kapitel vier", title: "Warten auf Grinding Gear Games", text: "Ich würde deine Filter gern direkt in dein Path-of-Exile-Konto bringen, auf PC und Konsole. Ich habe es gebaut, mit einem Testkonto ausprobiert und GGG um Zugang zu ihrer offiziellen API gebeten. Bis sie zustimmen, bleibt dieser Teil aus: Ich warte lieber, als ihre Regeln zu umgehen.", alt: "Kontosynchronisierung, mit einem Testkonto ausprobiert (aus, bis GGG zustimmt)" },
@@ -138,11 +134,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "Получить фильтр", startBeginning: "С самого начала", inShort: "Коротко",
     short: ["Всегда бесплатно", "Открытый код", "Без аккаунта", "Свои стили фильтров"],
     previewTitle: "Так будет выглядеть ваш лут",
-    previewLead: "Лут с одной локации, пропущенный через настоящий фильтр в одном из стилей сайта (или в стиле NeverSink, для сравнения). Наведите на ярлык, чтобы увидеть, какое правило его показывает, нажмите, чтобы услышать звук, удерживайте Alt, чтобы увидеть скрытое.",
-    nsGroup: "Фильтр NeverSink", nsLook: "Стиль NeverSink",
+    previewLead: "Лут с одной локации, пропущенный через настоящий фильтр в одном из стилей сайта. Наведите на ярлык, чтобы увидеть, какое правило его показывает, нажмите, чтобы услышать звук, удерживайте Alt, чтобы увидеть скрытое.",
     storyTitle: "История на сегодня", storyLead: "Сделано одним игроком, шаг за шагом.",
     chapters: [
-      { kicker: "Глава первая", title: "Всё началось с обновлялки", text: "Я играю в Path of Exile 2 и, как большинство, пользуюсь фильтром NeverSink. Каждый раз, когда он менялся, я скачивал его заново и вручную копировал в папку игры. Поэтому я сделал маленькое приложение, которое делает это за меня: один раз выбираете стиль и строгость, и оно обновляет фильтр в папке игры в фоне.", alt: "Первое приложение PoE2 Filters: стили фильтров и уровни строгости", action: "Скачать приложение" },
+      { kicker: "Глава первая", title: "Всё началось с обновлялки", text: "Я играю в Path of Exile 2 и, как большинство, пользуюсь лут-фильтром. Каждый раз, когда он менялся, я скачивал его заново и вручную копировал в папку игры. Поэтому я сделал маленькое приложение, которое делает это за меня: один раз выбираете стиль и строгость, и оно обновляет фильтр в папке игры в фоне.", alt: "Первое приложение PoE2 Filters: стили фильтров и уровни строгости", action: "Скачать приложение" },
       { kicker: "Глава вторая", title: "Ваши правки важнее", text: "Следующее, чего мне захотелось, это сохранять свои правки. Приложение научилось не трогать фильтры, которые вы изменили, пока вы сами не попросите, рассказывать, что поменялось в каждой новой версии, и обновляться самостоятельно." },
       { kicker: "Глава третья", title: "Дом в интернете", text: "Потом появился poe2filters.com, чтобы фильтр можно было выбрать без установки чего-либо. С первого дня он бесплатный для всех, а код открыт (лицензия MIT). Без рекламы, без платных уровней, без Patreon." },
       { kicker: "Глава четвёртая", title: "В ожидании Grinding Gear Games", text: "Я бы очень хотел, чтобы ваши фильтры попадали прямо в ваш аккаунт Path of Exile, на ПК и на консоли. Я это сделал, проверил на тестовом аккаунте и попросил у GGG доступ к их официальному API. Пока они не согласятся, эта часть выключена: лучше подождать, чем обходить их правила.", alt: "Синхронизация аккаунта, проверенная на тестовом аккаунте (выключена до одобрения GGG)" },
@@ -167,11 +162,10 @@ export const HOME: Record<Lang, HomeText> = {
     getFilter: "필터 받기", startBeginning: "처음부터 보기", inShort: "요약",
     short: ["언제나 무료", "오픈 소스", "계정 필요 없음", "독창적인 필터 스타일"],
     previewTitle: "전리품은 이렇게 보여요",
-    previewLead: "한 지역의 전리품을 이 사이트의 스타일(비교용으로 NeverSink 스타일도)을 입힌 실제 필터로 보여 줍니다. 라벨에 마우스를 올리면 어떤 규칙이 보여 주는지 알 수 있고, 클릭하면 알림음을 들을 수 있으며, Alt를 누르면 필터가 숨기는 아이템이 보여요.",
-    nsGroup: "NeverSink 필터", nsLook: "NeverSink 스타일",
+    previewLead: "한 지역의 전리품을 이 사이트의 스타일을 입힌 실제 필터로 보여 줍니다. 라벨에 마우스를 올리면 어떤 규칙이 보여 주는지 알 수 있고, 클릭하면 알림음을 들을 수 있으며, Alt를 누르면 필터가 숨기는 아이템이 보여요.",
     storyTitle: "지금까지의 이야기", storyLead: "플레이어 한 명이 하나씩 만들었어요.",
     chapters: [
-      { kicker: "1장", title: "업데이트 도구에서 시작했어요", text: "저는 패스 오브 엑자일 2를 하고, 대부분의 플레이어처럼 NeverSink 필터를 써요. 필터가 바뀔 때마다 다시 받아서 게임 폴더에 직접 복사했죠. 그래서 그 일을 대신해 주는 작은 앱을 만들었어요. 스타일과 엄격도를 한 번만 고르면 게임 폴더의 필터를 백그라운드에서 최신으로 유지해 줘요.", alt: "PoE2 Filters의 첫 데스크톱 앱: 필터 스타일과 엄격도", action: "데스크톱 앱 받기" },
+      { kicker: "1장", title: "업데이트 도구에서 시작했어요", text: "저는 패스 오브 엑자일 2를 하고, 대부분의 플레이어처럼 루트 필터를 써요. 필터가 바뀔 때마다 다시 받아서 게임 폴더에 직접 복사했죠. 그래서 그 일을 대신해 주는 작은 앱을 만들었어요. 스타일과 엄격도를 한 번만 고르면 게임 폴더의 필터를 백그라운드에서 최신으로 유지해 줘요.", alt: "PoE2 Filters의 첫 데스크톱 앱: 필터 스타일과 엄격도", action: "데스크톱 앱 받기" },
       { kicker: "2장", title: "내가 바꾼 것이 먼저", text: "그다음엔 제가 손본 부분을 지키고 싶었어요. 앱은 직접 고친 필터는 요청하지 않는 한 건드리지 않고, 새 버전마다 무엇이 바뀌었는지 알려 주고, 스스로 업데이트하게 됐어요." },
       { kicker: "3장", title: "웹에 생긴 집", text: "그리고 아무것도 설치하지 않고 필터를 고를 수 있도록 poe2filters.com을 만들었어요. 첫날부터 모두에게 무료이고 코드는 공개되어 있어요(MIT 라이선스). 광고도, 유료 등급도, Patreon도 없어요." },
       { kicker: "4장", title: "Grinding Gear Games를 기다리며", text: "PC와 콘솔 모두에서 필터가 패스 오브 엑자일 계정으로 바로 들어가면 좋겠어요. 그 기능을 만들어 테스트 계정으로 시험해 봤고, GGG에 공식 API 사용을 요청했어요. 허락이 날 때까지 그 기능은 꺼 둡니다. 규칙을 피해 가느니 기다리는 편이 나아요.", alt: "테스트 계정으로 시험한 계정 동기화(GGG가 승인할 때까지 꺼 둠)" },

@@ -66,7 +66,6 @@
               <button class="btn small" id="match-look-change" type="button">Change filter</button>
               <select id="match-look" hidden aria-hidden="true" tabindex="-1"></select>
             </div>
-            <label id="match-style-box" hidden>NeverSink's color style<select id="match-style"></select></label>
             <label id="match-class-box">Class<select id="match-class"></select></label>
             <label id="match-strict-box">Strictness<select id="match-strict"></select></label>
           </div>
@@ -126,7 +125,6 @@
           <div class="seg" role="radiogroup" aria-label="Made by" id="site-source">
             <button type="button" class="seg-btn on" data-source="" role="radio" aria-checked="true">All</button>
             <button type="button" class="seg-btn" data-source="poe2filters" role="radio" aria-checked="false">poe2filters.com</button>
-            <button type="button" class="seg-btn" data-source="neversink" role="radio" aria-checked="false">NeverSink</button>
             <button type="button" class="seg-btn" data-source="community" role="radio" aria-checked="false">Players</button>
           </div>
         </div>
@@ -141,7 +139,6 @@
           <button type="button" class="pick-btn" data-pick="quiet" title="Fewer beams, softer sounds">Calm and quiet</button>
           <button type="button" class="pick-btn" data-pick="accessible" title="Color-blind safe, high contrast, big labels">Easy to see</button>
         </div>
-        <div id="styles" class="ns-note"></div>
         <div id="site-grid" class="site-grid" aria-live="polite"></div>
         <div id="site-status" class="status"></div>
 
@@ -160,14 +157,6 @@
           <h3>Added <small id="site-count" class="hint"></small></h3>
           <ul id="site-chosen" class="chosen"></ul>
         </div>
-      </div>
-    </section>
-
-    <section data-page="filters" class="sec" id="levels-section" hidden>
-      <h2>Strictness</h2>
-      <p class="lead">Only for NeverSink's styles you picked: how much loot they show. Stricter hides more. Filters from poe2filters.com and players already have their strictness in their name.</p>
-      <div class="panel brand">
-        <div id="levels" class="levels"></div>
       </div>
     </section>
 
@@ -348,14 +337,6 @@
       </div>
     </section>
 
-    <section data-page="about" class="sec" id="changes-panel" hidden>
-      <h2>What's new in NeverSink's filters</h2>
-      <p class="lead">From NeverSink's changelog.</p>
-      <div class="panel brand left">
-        <div id="changes"></div>
-      </div>
-    </section>
-
     <section data-page="settings" class="sec" id="settings-save">
       <h2>Save</h2>
       <p class="lead">Saves the folder and update choices above, and brings your filters up to date right away.</p>
@@ -379,10 +360,11 @@
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
       <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>Every filter here updates by itself. NeverSink's filters are by <a href="#" data-link="neversink">NeverSink</a>, used as-is. The poe2filters.com filters are made by the site and the players who share them there, using his item tiers. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>Every filter here updates by itself. The poe2filters.com filters are made by poe2filters.com; shared filters are made by the players who share them. Free for every player, made by a PoE2 player who loves the game.</p>
     <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
     <p id="footer" class="foot-small"></p>
   </footer>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

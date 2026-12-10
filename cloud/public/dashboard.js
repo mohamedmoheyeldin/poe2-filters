@@ -67,10 +67,10 @@ function renderAccount() {
 
 // Same names, text and sample label colors as the desktop app.
 const STYLE_INFO = {
-  NORMAL:       { name: "Normal",        desc: "NeverSink's standard look",                      fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  NORMAL:       { name: "Normal",        desc: "The standard look",                      fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
   AURA:         { name: "Aura",          desc: "Alternative color theme",                       fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
   COBALT:       { name: "Cobalt",        desc: "Cool blue theme",                                fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
-  CUSTOMSOUNDS: { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
+  CUSTOMSOUNDS: { name: "Custom Sounds", desc: "Standard look with its own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
   DARKMODE:     { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",                fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
   MYTHIC:       { name: "Mythic",        desc: "Alternative color theme",                       fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
   VAAL:         { name: "Vaal",          desc: "Blood-red Vaal theme",                           fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
@@ -91,7 +91,7 @@ let pickStyles = new Set();
 let pickLevels = new Set();
 // filter_key -> name the player gave it (kept while the filter stays picked)
 let customNames = new Map();
-// When NeverSink last changed each style / strictness level (public /api/filter-changes).
+// When each style / strictness level (public /api/filter-changes).
 let changes = { styles: {}, levels: {}, released_at: null };
 
 const ago = (sec) => {
@@ -99,7 +99,7 @@ const ago = (sec) => {
   return d === 0 ? "today" : d === 1 ? "yesterday" : d < 45 ? `${d} days ago` : new Date(sec * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
 
-/** "Updated 3 days ago" tag; highlighted when it changed in NeverSink's newest release. */
+/** "Updated 3 days ago" tag; highlighted when it changed in the newest version. */
 function changeTag(sec) {
   if (!sec) return null;
   const fresh = changes.released_at && sec >= changes.released_at - 3600;
@@ -116,7 +116,7 @@ function tile(cls, on, onClick, children) {
   return b;
 }
 
-/** chosen = every picked style × picked level that NeverSink actually has. */
+/** chosen = every picked style × picked level that actually exists. */
 function recompute() {
   const next = new Map();
   for (const f of catalog.filters) {
@@ -237,7 +237,7 @@ function renderRelease() {
   const line = $("release-line");
   line.hidden = false;
   const parts = [];
-  parts.push(el("span", {}, "Filters from ", el("a", { href: r.source, rel: "noopener" }, "NeverSink's repository")));
+  parts.push(el("span", {}, "Filters from poe2filters.com"));
   if (r.version) parts.push(el("b", {}, `version ${r.version}`));
   if (r.committed_at) parts.push(`published ${when(r.committed_at)}`);
   if (r.checked_at) parts.push(`checked ${when(r.checked_at)}`);

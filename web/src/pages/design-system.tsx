@@ -288,7 +288,7 @@ export default function DesignSystem() {
           <ReportButton onReport={async () => {}} />
         </Row>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={CARD.diffSummary} base="NeverSink 0 Soft" /></div>
+          <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={CARD.diffSummary} base="Emberforge Soft" /></div>
           <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={[]} /></div>
           <TierListBoard title="Top 10 · Ranger" items={[CARD, { ...CARD, id: "x", name: "Pathfinder Poison" }]} hrefOf={() => "#"} />
           <TierListBoard title="Trending this week" items={[]} hrefOf={() => "#"} />
