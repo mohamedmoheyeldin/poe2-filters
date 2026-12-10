@@ -68,5 +68,6 @@ if (!process.env.PRERENDER_OFFLINE) {
     console.warn(`GitHub not reached (${e.message}): app release left out of site.json`);
   }
 }
+writeFileSync("public/app/data/filter-pages.json", JSON.stringify(plan.filterIndex()));
 writeFileSync("public/app/data/site.json", JSON.stringify(plan.siteInfo(vars, new Date().toISOString(), release, repo)));
 console.log(`Pre-built ${pages.length} pages (${plan.filterPages().length} of them filter pages).`);
