@@ -1,0 +1,59 @@
+{
+  "decisions": [
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 4,
+      "phase": 1,
+      "strictness": 1,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "Witch",
+      "line": 7,
+      "phase": 1,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "Witch",
+      "line": 14,
+      "phase": 1,
+      "strictness": 0,
+      "sure": "confirmed"
+    }
+  ],
+  "events": {
+    "area_names": 2,
+    "areas": 2,
+    "level_ups": 4,
+    "new_characters": 0,
+    "quits": 0,
+    "sessions": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G3_3",
+    "area_level": 31,
+    "character": "Character1",
+    "in_town": false,
+    "level": 28,
+    "names": [
+      "Character1",
+      "Character2",
+      "Character3"
+    ],
+    "shown_class": "Witch",
+    "sure": "confirmed"
+  }
+}

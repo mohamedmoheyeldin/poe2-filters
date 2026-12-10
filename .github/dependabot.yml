@@ -1,21 +1,76 @@
+# Keeps every dependency current. Process and rules: docs/DEPENDENCIES.md.
+# - Once a week (Monday), one pull request per area for all minor and patch updates together.
+# - A new major version always gets its own pull request and waits for the maintainer.
+# - Security fixes come as soon as they are known (repository setting "Dependabot security
+#   updates"); minor/patch ones are grouped the same way.
+# - Everything targets dev. .github/workflows/dependabot-automerge.yml merges the minor/patch
+#   groups by itself once every check has passed.
 version: 2
+
 updates:
   - package-ecosystem: npm
     directory: /cloud
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
+    open-pull-requests-limit: 5
+    labels: [dependencies, website]
+    commit-message: { prefix: deps(cloud) }
+    groups:
+      cloud-minor-patch: { update-types: [minor, patch] }
+      cloud-security-minor-patch: { applies-to: security-updates, update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
+    target-branch: dev
+    open-pull-requests-limit: 5
+    labels: [dependencies, website]
+    commit-message: { prefix: deps(web) }
+    groups:
+      web-minor-patch: { update-types: [minor, patch] }
+      web-security-minor-patch: { applies-to: security-updates, update-types: [minor, patch] }
+
+  - package-ecosystem: npm
+    directory: /quality
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
+    target-branch: dev
+    open-pull-requests-limit: 3
+    labels: [dependencies, website]
+    commit-message: { prefix: deps(quality) }
+    groups:
+      quality-minor-patch: { update-types: [minor, patch] }
+      quality-security-minor-patch: { applies-to: security-updates, update-types: [minor, patch] }
+
+  # The Tauri command line tool (root package.json).
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
+    open-pull-requests-limit: 3
+    labels: [dependencies, desktop-app]
+    commit-message: { prefix: deps(app) }
+    groups:
+      app-cli-minor-patch: { update-types: [minor, patch] }
+      app-cli-security-minor-patch: { applies-to: security-updates, update-types: [minor, patch] }
+
   - package-ecosystem: cargo
     directory: /src-tauri
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
+    open-pull-requests-limit: 5
+    labels: [dependencies, desktop-app, rust]
+    commit-message: { prefix: deps(app) }
+    groups:
+      rust-minor-patch: { update-types: [minor, patch] }
+      rust-security-minor-patch: { applies-to: security-updates, update-types: [minor, patch] }
+
+  # Actions are pinned to a commit; Dependabot moves the pin and the version comment together.
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: monthly }
+    schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
+    open-pull-requests-limit: 5
+    labels: [dependencies, github_actions]
+    commit-message: { prefix: deps(ci) }
+    groups:
+      actions-minor-patch: { update-types: [minor, patch] }

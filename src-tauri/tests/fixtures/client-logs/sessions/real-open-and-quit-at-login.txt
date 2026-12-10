@@ -1,0 +1,180 @@
+2026/12/02 18:59:21 ***** LOG FILE OPENING *****
+2026/12/02 18:59:21 7870718 84b56fbc [INFO Client 1000] [JOB] Irrecoverable Exception Callback: SET
+2026/12/02 18:59:21 7870765 a1e2f89b [CRIT Client 1000] [SteamdeckSettingsInit] Steam is loaded!
+2026/12/02 18:59:21 7870765 9e08645d [CRIT Client 1000] [SteamdeckSettingsInit] Set is running on steamdeck: 0
+2026/12/02 18:59:21 7870765 415d93f0 [INFO Client 1000] [SteamdeckSettingsInit] Default settings initialization.
+2026/12/02 18:59:21 7870765 415d8bf9 [INFO Client 1000] [SteamdeckSettingsInit] Default UI settings set.
+2026/12/02 18:59:21 7870765 415d9ff1 [INFO Client 1000] [SteamdeckSettingsInit] reloading config
+2026/12/02 18:59:21 7870781 44e52699 [INFO Client 1000] [CMD][Unrecognized] --nopatch
+2026/12/02 18:59:21 7870781 a1e2d5d9 [INFO Client 1000] [HTTP2] User agent: PoE poe2_production/tags/0.5.5h Windows x64
+2026/12/02 18:59:21 7870781 a1e2d631 [INFO Client 1000] [HTTP2] Using backend: cURL
+2026/12/02 18:59:21 7870781 84b56fff [INFO Client 1000] [JOB] Emulate Platforms: OFF
+2026/12/02 18:59:21 7870781 84b56f59 [INFO Client 1000] [JOB] Tight Buffers: ON
+2026/12/02 18:59:21 7870781 84b56bbb [INFO Client 1000] [JOB] Test Many Queues: OFF
+2026/12/02 18:59:21 7870781 84b56f76 [INFO Client 1000] [JOB] Start
+2026/12/02 18:59:21 7870781 84b53571 [INFO Client 1000] [JOB] HIGH: 8
+2026/12/02 18:59:21 7870781 84b53571 [INFO Client 1000] [JOB] MEDIUM: 27
+2026/12/02 18:59:21 7870781 84b53571 [INFO Client 1000] [JOB] LOW: 4
+2026/12/02 18:59:21 7870781 84b53571 [INFO Client 1000] [JOB] IDLE: 0
+2026/12/02 18:59:21 7870781 aa6e6b46 [INFO Client 1000] [STORAGE] Linearize: OFF
+2026/12/02 18:59:21 7870781 aa6e6b61 [INFO Client 1000] [STORAGE] Mapping bucket count: 8
+2026/12/02 18:59:21 7870781 aa6e6b63 [INFO Client 1000] [STORAGE] Consolidate: OFF
+2026/12/02 18:59:21 7870781 aa6e6bab [INFO Client 1000] [STORAGE] Init bundle cache
+2026/12/02 18:59:21 7871171 f6f3c084 [INFO Client 1000] [BUNDLE] Bundle index: Bundles2/_.index.bin
+2026/12/02 18:59:21 7871171 f6f3c083 [INFO Client 1000] [BUNDLE] Found 65055 entries (11.4 MB)
+2026/12/02 18:59:21 7871171 f6f3c082 [INFO Client 1000] [BUNDLE] Found 4325204 slots (82.5 MB)
+2026/12/02 18:59:21 7871171 f6f3c081 [INFO Client 1000] [BUNDLE] Found 97118 directories (1.1 MB)
+2026/12/02 18:59:21 7871171 aa6e6c01 [INFO Client 1000] [STORAGE] Async: ON
+2026/12/02 18:59:21 7871171 2962e3d1 [INFO Client 1000] [RESOURCE] Jobs: ON
+2026/12/02 18:59:21 7871187 bdfe0c38 [INFO Client 1000] [STARTUP] Registration Start
+2026/12/02 18:59:21 7871187 b394acb8 [INFO Client 1000] [ENGINE] Build Revision: 329201
+2026/12/02 18:59:21 7871187 b394acbb [INFO Client 1000] [ENGINE] Init
+2026/12/02 18:59:21 7871187 b394acba [INFO Client 1000] [ENGINE] Current directory: C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2
+2026/12/02 18:59:21 7871187 b394acb5 [INFO Client 1000] [ENGINE] Cache directory: C:\Users\Player\AppData\Local\Path of Exile 2\
+2026/12/02 18:59:21 7871187 b394acb4 [INFO Client 1000] [ENGINE] Download directory: C:\Users\Player\AppData\Local\Path of Exile 2\Download\
+2026/12/02 18:59:21 7871187 b394ac5c [INFO Client 1000] [ENGINE] Settings directory: C:\Users\Player\Documents\My Games\Path of Exile 2\
+2026/12/02 18:59:21 7871187 b394ac59 [INFO Client 1000] [ENGINE] Test Synchronous UI: OFF
+2026/12/02 18:59:21 7871187 b394ac5a [INFO Client 1000] [ENGINE] Test Synchronous Simulation: OFF
+2026/12/02 18:59:21 7871187 b394a7b6 [INFO Client 1000] [ENGINE] Test Disable Frame Move Jobs: OFF
+2026/12/02 18:59:21 7871187 b394a7b7 [INFO Client 1000] [ENGINE] Test Disable Frame Render Jobs: OFF
+2026/12/02 18:59:21 7871187 b394a7b2 [INFO Client 1000] [ENGINE] Linearize: OFF
+2026/12/02 18:59:21 7871187 262768e5 [INFO Client 1000] [ENGINE] Running Engine version 2.10.0
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at C:\Users\Player\AppData\Local\Path of Exile 2\Minimap.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache DailyDealCache at C:\Users\Player\AppData\Local\Path of Exile 2\DailyDealCache.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache MOTDCache at C:\Users\Player\AppData\Local\Path of Exile 2\MOTDCache.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Countdown at C:\Users\Player\AppData\Local\Path of Exile 2\Countdown.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShopImages at C:\Users\Player\AppData\Local\Path of Exile 2\ShopImages.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache PaymentPackage at C:\Users\Player\AppData\Local\Path of Exile 2\PaymentPackage.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache SupporterPackSet at C:\Users\Player\AppData\Local\Path of Exile 2\SupporterPackSet.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache VideoCache at C:\Users\Player\AppData\Local\Path of Exile 2\VideoCache.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Pipelines at C:\Users\Player\AppData\Local\Path of Exile 2\Pipelines.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Shaders at C:\Users\Player\AppData\Local\Path of Exile 2\Shaders.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheNull at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheNull.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D11 at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D11.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12 at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_X at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12_X.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_XS at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12_XS.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheGMNX at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheGMNX.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheAGC at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheAGC.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheVulkan at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheVulkan.tmp
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at C:\Users\Player\AppData\Roaming\Path of Exile 2\Minimap
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache DailyDealCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\DailyDealCache
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache MOTDCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\MOTDCache
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Countdown at C:\Users\Player\AppData\Roaming\Path of Exile 2\Countdown
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShopImages at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShopImages
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache PaymentPackage at C:\Users\Player\AppData\Roaming\Path of Exile 2\PaymentPackage
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache SupporterPackSet at C:\Users\Player\AppData\Roaming\Path of Exile 2\SupporterPackSet
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache VideoCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\VideoCache
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Pipelines at C:\Users\Player\AppData\Roaming\Path of Exile 2\Pipelines
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Shaders at C:\Users\Player\AppData\Roaming\Path of Exile 2\Shaders
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheNull at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheNull
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D11 at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D11
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12 at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_X at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12_X
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_XS at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12_XS
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheGMNX at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheGMNX
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheAGC at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheAGC
+2026/12/02 18:59:21 7871187 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheVulkan at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheVulkan
+2026/12/02 18:59:21 7871187 337870f8 [INFO Client 1000] [ENTITY2] LMDB Cache: ON
+2026/12/02 18:59:21 7871187 9e9f818 [INFO Client 1000] [LMDB] Database 'Pipelines' Size = 222.0 MB MaxSize = 100.00 GB Readers = 0 / 126
+2026/12/02 18:59:21 7871203 b335d60f [INFO Client 1000] [RENDER] Render: ON
+2026/12/02 18:59:21 7871203 b335d608 [INFO Client 1000] [RENDER] Emulate: OFF
+2026/12/02 18:59:21 7871203 b335d605 [INFO Client 1000] [RENDER] Tight: ON
+2026/12/02 18:59:21 7871203 b335d62d [INFO Client 1000] [RENDER] Consolidate: OFF
+2026/12/02 18:59:21 7871203 b335d628 [INFO Client 1000] [RENDER] Linearize: OFF
+2026/12/02 18:59:21 7871203 b335d62b [INFO Client 1000] [RENDER] Linearize Textures: OFF
+2026/12/02 18:59:21 7871203 b335e186 [INFO Client 1000] [RENDER] Validate Bindings: OFF
+2026/12/02 18:59:21 7871203 b335e185 [INFO Client 1000] [RENDER] Single Buffered: OFF
+2026/12/02 18:59:21 7871203 b335e180 [INFO Client 1000] [RENDER] Device Recovery: ON
+2026/12/02 18:59:21 7871203 b335e18f [INFO Client 1000] [RENDER] Resource Manager: OFF
+2026/12/02 18:59:21 7871203 b335e1e1 [INFO Client 1000] [RENDER] Disable Transfer Queue: OFF
+2026/12/02 18:59:21 7871203 b335da0b [INFO Client 1000] [RENDER] Async: ON
+2026/12/02 18:59:21 7871203 b335da6e [INFO Client 1000] [RENDER] Budget: ON
+2026/12/02 18:59:21 7871203 b335da64 [INFO Client 1000] [RENDER] Wait: ON
+2026/12/02 18:59:21 7871203 b335d500 [INFO Client 1000] [RENDER] Warmup: ON
+2026/12/02 18:59:21 7871203 b335d525 [INFO Client 1000] [RENDER] Skip: ON
+2026/12/02 18:59:21 7871203 b335d523 [INFO Client 1000] [RENDER] Throttling: ON
+2026/12/02 18:59:21 7871203 403244fc [INFO Client 1000] [SHADER] Packed Only: OFF
+2026/12/02 18:59:21 7871203 40324496 [INFO Client 1000] [SHADER] Force Compile: OFF
+2026/12/02 18:59:21 7871203 403248b3 [INFO Client 1000] [SHADER] LMDB Cache: ON
+2026/12/02 18:59:21 7871203 9e9f818 [INFO Client 1000] [LMDB] Database 'Shaders' Size = 12.1 MB MaxSize = 100.00 GB Readers = 0 / 126
+2026/12/02 18:59:21 7871203 dd2a291f [INFO Client 1000] [TEXTURE] Streaming: ON
+2026/12/02 18:59:21 7871203 dd2a2938 [INFO Client 1000] [TEXTURE] Budget: ON
+2026/12/02 18:59:21 7871203 dd2a28df [INFO Client 1000] [TEXTURE] Throw: OFF
+2026/12/02 18:59:21 7871203 dd2a28d5 [INFO Client 1000] [TEXTURE] Upload: ON
+2026/12/02 18:59:21 7871203 dd2a2797 [INFO Client 1000] [TEXTURE] Active Always Fits: ON
+2026/12/02 18:59:21 7871203 dd2a27b3 [INFO Client 1000] [TEXTURE] Only keep active: OFF
+2026/12/02 18:59:21 7871203 80ce03d7 [INFO Client 1000] [MESH] Tight Buffers: ON
+2026/12/02 18:59:21 7871203 80ce0273 [INFO Client 1000] [MESH] Small Caches: OFF
+2026/12/02 18:59:21 7871203 80ce0274 [INFO Client 1000] [MESH] Emulate: OFF
+2026/12/02 18:59:21 7871203 80ce03da [INFO Client 1000] [MESH] Dynamic Bucket count: 16
+2026/12/02 18:59:21 7871203 80ce0213 [INFO Client 1000] [MESH] Throw: OFF
+2026/12/02 18:59:21 7871218 2627f10d [INFO Client 1000] [ENGINE] Reset static
+2026/12/02 18:59:21 7871218 d86b4b26 [INFO Client 1000] [TRAILS] Immutable: ON
+2026/12/02 18:59:21 7871218 d86b4b25 [INFO Client 1000] [TRAILS] Debug: OFF
+2026/12/02 18:59:21 7871218 d86b4b20 [INFO Client 1000] [TRAILS] Linearize: OFF
+2026/12/02 18:59:21 7871218 6689d126 [INFO Client 1000] [MAT] Tight: ON
+2026/12/02 18:59:21 7871218 6689d120 [INFO Client 1000] [MAT] Ingore Temp: ON
+2026/12/02 18:59:21 7871218 6689d12d [INFO Client 1000] [MAT] Enable Validation: OFF
+2026/12/02 18:59:21 7871218 6689d0c5 [INFO Client 1000] [MAT] Enable Throw: OFF
+2026/12/02 18:59:21 7871218 6689d0c0 [INFO Client 1000] [MAT] Linearize: OFF
+2026/12/02 18:59:21 7871234 6689d047 [INFO Client 1000] [MAT] Mat table size: 302637.  102731 graph combinations have inlined parameters.  1782259 parameters are inlined.
+2026/12/02 18:59:21 7871250 b18f0f57 [INFO Client 1000] [MAT] Dynamic Bucket count: 8
+2026/12/02 18:59:21 7871250 6689d1ef [INFO Client 1000] [MAT] Async: ON
+2026/12/02 18:59:21 7871250 6689d18a [INFO Client 1000] [MAT] Wait: ON
+2026/12/02 18:59:21 7871250 6689d18c [INFO Client 1000] [MAT] Warmup: ON
+2026/12/02 18:59:21 7871250 80841de1 [INFO Client 1000] [GRAPH] Tight: ON
+2026/12/02 18:59:21 7871250 80841def [INFO Client 1000] [GRAPH] Ignore Temp: ON
+2026/12/02 18:59:21 7871250 80841dc5 [INFO Client 1000] [GRAPH] Inline Uniforms: ON
+2026/12/02 18:59:21 7871250 80841dc2 [INFO Client 1000] [GRAPH] Enable Throw: OFF
+2026/12/02 18:59:21 7871250 80841dcf [INFO Client 1000] [GRAPH] Linearize: OFF
+2026/12/02 18:59:21 7871250 4e0deab [INFO Client 1000] [GRAPH] Dynamic Bucket count: 8
+2026/12/02 18:59:21 7871250 f2559bd7 [INFO Client 1000] [VIDEO] Enable: ON
+2026/12/02 18:59:21 7871250 19b7f173 [INFO Client 1000] [SOUND] Audio: ON
+2026/12/02 18:59:21 7871250 19b7f172 [INFO Client 1000] [SOUND] LiveUpdate: OFF
+2026/12/02 18:59:21 7871281 52958c87 [INFO Client 1000] [SOUND] Buffer size = 128.0 MB
+2026/12/02 18:59:21 7871312 52958446 [INFO Client 1000] [SOUND] Channel count = 128 (asked for 128)
+2026/12/02 18:59:21 7871312 52958445 [INFO Client 1000] [SOUND] Source count = 512
+2026/12/02 18:59:21 7871328 ae8fed84 [INFO Client 1000] [PARTICLE] Immutable: ON
+2026/12/02 18:59:21 7871328 ae8fed89 [INFO Client 1000] [PARTICLE] Debug: OFF
+2026/12/02 18:59:21 7871328 ae8feda1 [INFO Client 1000] [PARTICLE] Keep Persistent: OFF
+2026/12/02 18:59:21 7871328 ae8feda4 [INFO Client 1000] [PARTICLE] Linearize: OFF
+2026/12/02 18:59:21 7871343 52959aa7 [INFO Client 1000] [SOUND] Fmod Init success ( version 0x20311 )
+2026/12/02 18:59:21 7871421 bdfe0bdf [INFO Client 1000] [STARTUP] Registration in 0.232783 seconds
+2026/12/02 18:59:21 7871437 5295a0c0 [INFO Client 1000] [SOUND] Changing to device "Speakers (2- Bose USB Audio)"
+2026/12/02 18:59:21 7871468 52882410 [DEBUG Client 1000] [WINDOW] Dpi Scale = 1
+2026/12/02 18:59:21 7871468 190bb25d [INFO Client 1000] [RENDER] Driver Version: 192.0.2.17
+2026/12/02 18:59:21 7871468 190bb252 [INFO Client 1000] [RENDER] Hardware-accelerated GPU scheduling: Enabled
+2026/12/02 18:59:21 7871468 190bb279 [INFO Client 1000] [ENGINE] Windows Version: Windows 11 Build 26300
+2026/12/02 18:59:21 7871468 190bb231 [INFO Client 1000] [ENGINE] OS: Windows 11 Build 26300
+2026/12/02 18:59:21 7871468 3a82128c [INFO Client 1000] [ENGINE] Use Safe Graph: OFF
+2026/12/02 18:59:21 7871484 b394b355 [INFO Client 1000] [ENGINE] Ready
+2026/12/02 18:59:21 7871500 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/02 18:59:21 7871500 4915b749 [CRIT Client 1000] Failed to preload UI assets, UI::Core is not initialised yet.
+2026/12/02 18:59:21 7871578 bdfe0c38 [INFO Client 1000] [STARTUP] Device Start
+2026/12/02 18:59:21 7871578 b335c90f [INFO Client 1000] [RENDER] Starting device
+2026/12/02 18:59:21 7871578 62857a56 [INFO Client 1000] [RENDER] Starting device: DirectX12
+2026/12/02 18:59:22 7872406 d80b1e02 [INFO Client 1000] [EShopResource] Attempting to request shop data
+2026/12/02 18:59:22 7872421 d80b1127 [DEBUG Client 1000] [EShopResource] Loaded cached shop data from disk
+2026/12/02 18:59:22 7872421 bdfe0bdf [INFO Client 1000] [STARTUP] Game in 0.919164 seconds
+2026/12/02 18:59:23 7872671 d80b11a8 [DEBUG Client 1000] [EShopResource] Cached retrieved shop data to disk
+2026/12/02 18:59:26 7875765 3a81fd4b [DEBUG Client 1000] [WINDOW] TriggerDeviceCreate
+2026/12/02 18:59:26 7875781 669b674b [INFO Client 1000] [EShop Request] Attempting to request site settings
+2026/12/02 18:59:26 7875796 33787176 [INFO Client 1000] [SHADER] PSO Cache: Enabled
+2026/12/02 18:59:26 7875796 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/02 18:59:26 7875812 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/02 18:59:26 7875812 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/02 18:59:26 7875812 bdfe0bdf [INFO Client 1000] [STARTUP] Device in 4.24441 seconds
+2026/12/02 18:59:26 7875812 bdfe0c38 [INFO Client 1000] [STARTUP] Tencent Start
+2026/12/02 18:59:26 7875812 bdfe0bdf [INFO Client 1000] [STARTUP] Tencent in 9e-06 seconds
+2026/12/02 18:59:26 7875812 bdfe0c38 [INFO Client 1000] [STARTUP] None Start
+2026/12/02 18:59:26 7875812 bdfe0bdf [INFO Client 1000] [STARTUP] None in 8e-06 seconds
+2026/12/02 18:59:26 7875812 bdfe0c38 [INFO Client 1000] [STARTUP] Loading Start
+2026/12/02 18:59:26 7875828 bdfe0bdf [INFO Client 1000] [STARTUP] Loading in 0.006793 seconds
+2026/12/02 18:59:26 7875828 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(unknown)]
+2026/12/02 18:59:26 7876046 2627f10d [INFO Client 1000] [ENGINE] Reset static
+2026/12/02 18:59:28 7878156 64a60fe5 [WARN Client 1000] Failed to create effect graph node (ID: 1428025895). Node type does not exist
+2026/12/02 18:59:28 7878156 35d98e36 [WARN Client 1000] Failed to create effect graph node "VertexFlipBookOffset" in graph "Metadata/Effects/Graphs/General/FlipbookOld.fxgraph"
+2026/12/02 18:59:31 7881546 528852df [INFO Client 1000] [WINDOW] Lost focus
+2026/12/02 18:59:33 7883187 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/02 18:59:33 7883250 a1e41499 [INFO Client 1000] Closing game gracefully

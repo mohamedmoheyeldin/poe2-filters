@@ -1,11 +1,11 @@
 name: App
 
-# Builds and tests the desktop app, only when the app changed: src-tauri/, ui/, the root
+# Tests the desktop app on Windows, macOS and Linux, only when the app changed: src-tauri/, ui/, the root
 # package files (the Tauri CLI) or this file. Website-only changes don't run it (see cloud.yml).
 # No secrets are used, so this is safe for pull requests from forks.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths: ['src-tauri/**', 'ui/**', 'scripts/check-versions.mjs', 'cloud/src/shared/app-releases.ts', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
   # Every pull request starts this workflow, because "App tests" is a required check on main.
   # The "changes" job then skips the real tests when the pull request doesn't touch the app,
@@ -17,10 +17,16 @@ permissions:
   contents: read
   pull-requests: read
 
+# A newer push to the same pull request stops the older run. Runs on main are never stopped.
+concurrency:
+  group: app-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   changes:
     name: Did the app change?
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       app: ${{ steps.check.outputs.app }}
     steps:
@@ -49,8 +55,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-22.04, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Release name matches everywhere (players only see "Beta V1", never the build number)
         if: runner.os == 'Linux'
         run: node scripts/check-versions.mjs
@@ -59,16 +66,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
+          # Pull requests read the cache that main and dev keep; they don't write their own
+          # (saving took about 40 seconds per system and no other pull request could use it).
+          save-if: ${{ github.event_name != 'pull_request' }}
       - name: Tests
         working-directory: src-tauri
-        run: cargo test
+        run: cargo test --locked
+      # The slow, fully optimized build (about two and a half minutes per system) runs on main and
+      # on "Run workflow". Pull requests and dev skip it: the tests above compile the same code, and the
+      # Release workflow builds it again before anything ships.
       - name: Release build compiles
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: src-tauri
-        run: cargo build --release
+        run: cargo build --release --locked
 
   # The required check on main. Passes when the tests passed or were skipped (no app changes),
   # fails when any of them failed or was canceled.
@@ -77,6 +91,7 @@ jobs:
     needs: [changes, test]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - run: |
           echo "changes: ${{ needs.changes.result }}, tests: ${{ needs.test.result }}"

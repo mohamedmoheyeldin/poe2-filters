@@ -64,7 +64,7 @@ const ID_OK = new Set(["colour-blind"]);
 const KEEP_EXACT = new Set(["Armour", "Armours", "Grey"]);
 
 // Folders and files that are verbatim third-party text, history or generated output.
-const SKIP = [/package-lock\.json$/, /\.tsbuildinfo$/, /^cloud\/public\/fonts\//, /^cloud\/migrations\//,
+const SKIP = [/^src-tauri\/tests\/fixtures\/client-logs\/sessions\//, /* the game's own log text */ /package-lock\.json$/, /\.tsbuildinfo$/, /^cloud\/public\/fonts\//, /^cloud\/migrations\//,
   /^web\/src\/generated\//, /^scripts\/us-english\.mjs$/, /(^|\/)LICENSE/, /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|wasm|zip|lock)$/i];
 
 const PATTERN = new RegExp(`(?<![A-Za-z0-9_$])(${Object.keys(WORDS).join("|")})(?![A-Za-z0-9_])`, "gi");

@@ -77,9 +77,9 @@ const DEMO: PreviewItem[] = ([
 
 /** How PoE2 Filters came to be. Only things that really happened, in order. */
 const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-collection"];
-const CHAPTER_MEDIA: Record<string, { image?: string; href?: string }> = {
-  "ch-updater": { image: "/img/app/app-top.webp", href: href("/desktop") },
-  "ch-ggg": { image: "/img/dashboard.webp" },
+const CHAPTER_MEDIA: Record<string, { image?: string; small?: string; width?: number; height?: number; href?: string }> = {
+  "ch-updater": { image: "/img/app/app-top.webp", small: "/img/app/app-top-800.webp", width: 1600, height: 1152, href: href("/desktop") },
+  "ch-ggg": { image: "/img/dashboard.webp", width: 1400, height: 1000 },
   "ch-editor": { href: "/editor" },
   "ch-preview": { href: "#preview" },
   "ch-collection": { href: "/filters" },
@@ -88,7 +88,7 @@ const CHAPTERS: Chapter[] = CHAPTER_IDS.map((id, i) => {
   const c = T.chapters[i], m = CHAPTER_MEDIA[id] ?? {};
   return {
     id, kicker: c.kicker, title: c.title, text: <p>{c.text}</p>,
-    ...(m.image ? { image: { src: m.image, alt: c.alt ?? "" } } : {}),
+    ...(m.image ? { image: { src: m.image, alt: c.alt ?? "", width: m.width, height: m.height, small: m.small } } : {}),
     ...(m.href && c.action ? { action: { label: c.action, href: m.href } } : {}),
   };
 });

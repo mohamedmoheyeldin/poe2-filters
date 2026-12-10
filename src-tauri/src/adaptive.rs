@@ -1028,3 +1028,8 @@ mod tests {
         assert!(verify_pack(&changed, &forged, key).unwrap_err().contains("signature is wrong"));
     }
 }
+
+// Sample Client.txt sessions run through the engine: tests/fixtures/client-logs.
+#[cfg(test)]
+#[path = "log_fixture_tests.rs"]
+mod log_fixture_tests;

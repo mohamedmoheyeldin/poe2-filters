@@ -22,7 +22,7 @@ export function DiffView({ lines, base, limit = 8 }: { lines: DiffLine[]; base?:
       {base && <p className="text-md text-tertiary">Changes compared with {base}:</p>}
       {[...groups].map(([area, changes]) => (
         <div key={area}>
-          <h4 className="font-display text-lg text-primary">{area}</h4>
+          <h3 className="font-display text-lg text-primary">{area}</h3>
           <ul className="mt-1 list-disc pl-5 text-md text-secondary">
             {changes.map((c, i) => <li key={i}>{c}</li>)}
           </ul>

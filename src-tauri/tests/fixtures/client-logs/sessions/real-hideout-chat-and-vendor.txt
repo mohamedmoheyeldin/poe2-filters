@@ -1,0 +1,518 @@
+2026/12/05 14:27:45 ***** LOG FILE OPENING *****
+2026/12/05 14:27:45 23241500 84b56fbc [INFO Client 1000] [JOB] Irrecoverable Exception Callback: SET
+2026/12/05 14:27:45 23241546 a1e2f89b [CRIT Client 1000] [SteamdeckSettingsInit] Steam is loaded!
+2026/12/05 14:27:45 23241546 9e08645d [CRIT Client 1000] [SteamdeckSettingsInit] Set is running on steamdeck: 0
+2026/12/05 14:27:45 23241562 415d93f0 [INFO Client 1000] [SteamdeckSettingsInit] Default settings initialization.
+2026/12/05 14:27:45 23241562 415d8bf9 [INFO Client 1000] [SteamdeckSettingsInit] Default UI settings set.
+2026/12/05 14:27:45 23241562 415d9ff1 [INFO Client 1000] [SteamdeckSettingsInit] reloading config
+2026/12/05 14:27:45 23241562 44e52699 [INFO Client 1000] [CMD][Unrecognized] --nopatch
+2026/12/05 14:27:45 23241562 a1e2d5d9 [INFO Client 1000] [HTTP2] User agent: PoE poe2_production/tags/0.5.5h Windows x64
+2026/12/05 14:27:45 23241562 a1e2d631 [INFO Client 1000] [HTTP2] Using backend: cURL
+2026/12/05 14:27:45 23241562 84b56fff [INFO Client 1000] [JOB] Emulate Platforms: OFF
+2026/12/05 14:27:45 23241562 84b56f59 [INFO Client 1000] [JOB] Tight Buffers: ON
+2026/12/05 14:27:45 23241562 84b56bbb [INFO Client 1000] [JOB] Test Many Queues: OFF
+2026/12/05 14:27:45 23241562 84b56f76 [INFO Client 1000] [JOB] Start
+2026/12/05 14:27:45 23241562 84b53571 [INFO Client 1000] [JOB] HIGH: 8
+2026/12/05 14:27:45 23241562 84b53571 [INFO Client 1000] [JOB] MEDIUM: 27
+2026/12/05 14:27:45 23241562 84b53571 [INFO Client 1000] [JOB] LOW: 4
+2026/12/05 14:27:45 23241562 84b53571 [INFO Client 1000] [JOB] IDLE: 0
+2026/12/05 14:27:45 23241562 aa6e6b46 [INFO Client 1000] [STORAGE] Linearize: OFF
+2026/12/05 14:27:45 23241562 aa6e6b61 [INFO Client 1000] [STORAGE] Mapping bucket count: 8
+2026/12/05 14:27:45 23241562 aa6e6b63 [INFO Client 1000] [STORAGE] Consolidate: OFF
+2026/12/05 14:27:45 23241562 aa6e6bab [INFO Client 1000] [STORAGE] Init bundle cache
+2026/12/05 14:27:46 23241937 f6f3c084 [INFO Client 1000] [BUNDLE] Bundle index: Bundles2/_.index.bin
+2026/12/05 14:27:46 23241937 f6f3c083 [INFO Client 1000] [BUNDLE] Found 65055 entries (11.4 MB)
+2026/12/05 14:27:46 23241937 f6f3c082 [INFO Client 1000] [BUNDLE] Found 4325204 slots (82.5 MB)
+2026/12/05 14:27:46 23241937 f6f3c081 [INFO Client 1000] [BUNDLE] Found 97118 directories (1.1 MB)
+2026/12/05 14:27:46 23241937 aa6e6c01 [INFO Client 1000] [STORAGE] Async: ON
+2026/12/05 14:27:46 23241937 2962e3d1 [INFO Client 1000] [RESOURCE] Jobs: ON
+2026/12/05 14:27:46 23241953 bdfe0c38 [INFO Client 1000] [STARTUP] Registration Start
+2026/12/05 14:27:46 23241953 b394acb8 [INFO Client 1000] [ENGINE] Build Revision: 329201
+2026/12/05 14:27:46 23241953 b394acbb [INFO Client 1000] [ENGINE] Init
+2026/12/05 14:27:46 23241953 b394acba [INFO Client 1000] [ENGINE] Current directory: C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2
+2026/12/05 14:27:46 23241953 b394acb5 [INFO Client 1000] [ENGINE] Cache directory: C:\Users\Player\AppData\Local\Path of Exile 2\
+2026/12/05 14:27:46 23241953 b394acb4 [INFO Client 1000] [ENGINE] Download directory: C:\Users\Player\AppData\Local\Path of Exile 2\Download\
+2026/12/05 14:27:46 23241953 b394ac5c [INFO Client 1000] [ENGINE] Settings directory: C:\Users\Player\Documents\My Games\Path of Exile 2\
+2026/12/05 14:27:46 23241953 b394ac59 [INFO Client 1000] [ENGINE] Test Synchronous UI: OFF
+2026/12/05 14:27:46 23241953 b394ac5a [INFO Client 1000] [ENGINE] Test Synchronous Simulation: OFF
+2026/12/05 14:27:46 23241953 b394a7b6 [INFO Client 1000] [ENGINE] Test Disable Frame Move Jobs: OFF
+2026/12/05 14:27:46 23241953 b394a7b7 [INFO Client 1000] [ENGINE] Test Disable Frame Render Jobs: OFF
+2026/12/05 14:27:46 23241953 b394a7b2 [INFO Client 1000] [ENGINE] Linearize: OFF
+2026/12/05 14:27:46 23241953 262768e5 [INFO Client 1000] [ENGINE] Running Engine version 2.10.0
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at C:\Users\Player\AppData\Local\Path of Exile 2\Minimap.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache DailyDealCache at C:\Users\Player\AppData\Local\Path of Exile 2\DailyDealCache.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache MOTDCache at C:\Users\Player\AppData\Local\Path of Exile 2\MOTDCache.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Countdown at C:\Users\Player\AppData\Local\Path of Exile 2\Countdown.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShopImages at C:\Users\Player\AppData\Local\Path of Exile 2\ShopImages.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache PaymentPackage at C:\Users\Player\AppData\Local\Path of Exile 2\PaymentPackage.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache SupporterPackSet at C:\Users\Player\AppData\Local\Path of Exile 2\SupporterPackSet.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache VideoCache at C:\Users\Player\AppData\Local\Path of Exile 2\VideoCache.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Pipelines at C:\Users\Player\AppData\Local\Path of Exile 2\Pipelines.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Shaders at C:\Users\Player\AppData\Local\Path of Exile 2\Shaders.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheNull at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheNull.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D11 at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D11.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12 at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_X at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12_X.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_XS at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheD3D12_XS.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheGMNX at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheGMNX.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheAGC at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheAGC.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheVulkan at C:\Users\Player\AppData\Local\Path of Exile 2\ShaderCacheVulkan.tmp
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at C:\Users\Player\AppData\Roaming\Path of Exile 2\Minimap
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache DailyDealCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\DailyDealCache
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache MOTDCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\MOTDCache
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Countdown at C:\Users\Player\AppData\Roaming\Path of Exile 2\Countdown
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShopImages at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShopImages
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache PaymentPackage at C:\Users\Player\AppData\Roaming\Path of Exile 2\PaymentPackage
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache SupporterPackSet at C:\Users\Player\AppData\Roaming\Path of Exile 2\SupporterPackSet
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache VideoCache at C:\Users\Player\AppData\Roaming\Path of Exile 2\VideoCache
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Pipelines at C:\Users\Player\AppData\Roaming\Path of Exile 2\Pipelines
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Shaders at C:\Users\Player\AppData\Roaming\Path of Exile 2\Shaders
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheNull at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheNull
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D11 at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D11
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12 at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_X at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12_X
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheD3D12_XS at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheD3D12_XS
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheGMNX at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheGMNX
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheAGC at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheAGC
+2026/12/05 14:27:46 23241953 b394a2da [INFO Client 1000] [ENGINE] Wiping cache ShaderCacheVulkan at C:\Users\Player\AppData\Roaming\Path of Exile 2\ShaderCacheVulkan
+2026/12/05 14:27:46 23241953 337870f8 [INFO Client 1000] [ENTITY2] LMDB Cache: ON
+2026/12/05 14:27:46 23241953 9e9f818 [INFO Client 1000] [LMDB] Database 'Pipelines' Size = 222.0 MB MaxSize = 100.00 GB Readers = 0 / 126
+2026/12/05 14:27:46 23241953 b335d60f [INFO Client 1000] [RENDER] Render: ON
+2026/12/05 14:27:46 23241953 b335d608 [INFO Client 1000] [RENDER] Emulate: OFF
+2026/12/05 14:27:46 23241953 b335d605 [INFO Client 1000] [RENDER] Tight: ON
+2026/12/05 14:27:46 23241953 b335d62d [INFO Client 1000] [RENDER] Consolidate: OFF
+2026/12/05 14:27:46 23241953 b335d628 [INFO Client 1000] [RENDER] Linearize: OFF
+2026/12/05 14:27:46 23241953 b335d62b [INFO Client 1000] [RENDER] Linearize Textures: OFF
+2026/12/05 14:27:46 23241953 b335e186 [INFO Client 1000] [RENDER] Validate Bindings: OFF
+2026/12/05 14:27:46 23241953 b335e185 [INFO Client 1000] [RENDER] Single Buffered: OFF
+2026/12/05 14:27:46 23241953 b335e180 [INFO Client 1000] [RENDER] Device Recovery: ON
+2026/12/05 14:27:46 23241953 b335e18f [INFO Client 1000] [RENDER] Resource Manager: OFF
+2026/12/05 14:27:46 23241953 b335e1e1 [INFO Client 1000] [RENDER] Disable Transfer Queue: OFF
+2026/12/05 14:27:46 23241953 b335da0b [INFO Client 1000] [RENDER] Async: ON
+2026/12/05 14:27:46 23241953 b335da6e [INFO Client 1000] [RENDER] Budget: ON
+2026/12/05 14:27:46 23241953 b335da64 [INFO Client 1000] [RENDER] Wait: ON
+2026/12/05 14:27:46 23241953 b335d500 [INFO Client 1000] [RENDER] Warmup: ON
+2026/12/05 14:27:46 23241953 b335d525 [INFO Client 1000] [RENDER] Skip: ON
+2026/12/05 14:27:46 23241953 b335d523 [INFO Client 1000] [RENDER] Throttling: ON
+2026/12/05 14:27:46 23241953 403244fc [INFO Client 1000] [SHADER] Packed Only: OFF
+2026/12/05 14:27:46 23241953 40324496 [INFO Client 1000] [SHADER] Force Compile: OFF
+2026/12/05 14:27:46 23241953 403248b3 [INFO Client 1000] [SHADER] LMDB Cache: ON
+2026/12/05 14:27:46 23241953 9e9f818 [INFO Client 1000] [LMDB] Database 'Shaders' Size = 12.1 MB MaxSize = 100.00 GB Readers = 0 / 126
+2026/12/05 14:27:46 23241953 dd2a291f [INFO Client 1000] [TEXTURE] Streaming: ON
+2026/12/05 14:27:46 23241953 dd2a2938 [INFO Client 1000] [TEXTURE] Budget: ON
+2026/12/05 14:27:46 23241953 dd2a28df [INFO Client 1000] [TEXTURE] Throw: OFF
+2026/12/05 14:27:46 23241953 dd2a28d5 [INFO Client 1000] [TEXTURE] Upload: ON
+2026/12/05 14:27:46 23241953 dd2a2797 [INFO Client 1000] [TEXTURE] Active Always Fits: ON
+2026/12/05 14:27:46 23241953 dd2a27b3 [INFO Client 1000] [TEXTURE] Only keep active: OFF
+2026/12/05 14:27:46 23241968 80ce03d7 [INFO Client 1000] [MESH] Tight Buffers: ON
+2026/12/05 14:27:46 23241968 80ce0273 [INFO Client 1000] [MESH] Small Caches: OFF
+2026/12/05 14:27:46 23241968 80ce0274 [INFO Client 1000] [MESH] Emulate: OFF
+2026/12/05 14:27:46 23241968 80ce03da [INFO Client 1000] [MESH] Dynamic Bucket count: 16
+2026/12/05 14:27:46 23241968 80ce0213 [INFO Client 1000] [MESH] Throw: OFF
+2026/12/05 14:27:46 23241968 2627f10d [INFO Client 1000] [ENGINE] Reset static
+2026/12/05 14:27:46 23241968 d86b4b26 [INFO Client 1000] [TRAILS] Immutable: ON
+2026/12/05 14:27:46 23241968 d86b4b25 [INFO Client 1000] [TRAILS] Debug: OFF
+2026/12/05 14:27:46 23241968 d86b4b20 [INFO Client 1000] [TRAILS] Linearize: OFF
+2026/12/05 14:27:46 23241968 6689d126 [INFO Client 1000] [MAT] Tight: ON
+2026/12/05 14:27:46 23241968 6689d120 [INFO Client 1000] [MAT] Ingore Temp: ON
+2026/12/05 14:27:46 23241968 6689d12d [INFO Client 1000] [MAT] Enable Validation: OFF
+2026/12/05 14:27:46 23241968 6689d0c5 [INFO Client 1000] [MAT] Enable Throw: OFF
+2026/12/05 14:27:46 23241968 6689d0c0 [INFO Client 1000] [MAT] Linearize: OFF
+2026/12/05 14:27:46 23242000 6689d047 [INFO Client 1000] [MAT] Mat table size: 302637.  102731 graph combinations have inlined parameters.  1782259 parameters are inlined.
+2026/12/05 14:27:46 23242000 b18f0f57 [INFO Client 1000] [MAT] Dynamic Bucket count: 8
+2026/12/05 14:27:46 23242000 6689d1ef [INFO Client 1000] [MAT] Async: ON
+2026/12/05 14:27:46 23242000 6689d18a [INFO Client 1000] [MAT] Wait: ON
+2026/12/05 14:27:46 23242000 6689d18c [INFO Client 1000] [MAT] Warmup: ON
+2026/12/05 14:27:46 23242000 80841de1 [INFO Client 1000] [GRAPH] Tight: ON
+2026/12/05 14:27:46 23242000 80841def [INFO Client 1000] [GRAPH] Ignore Temp: ON
+2026/12/05 14:27:46 23242000 80841dc5 [INFO Client 1000] [GRAPH] Inline Uniforms: ON
+2026/12/05 14:27:46 23242000 80841dc2 [INFO Client 1000] [GRAPH] Enable Throw: OFF
+2026/12/05 14:27:46 23242000 80841dcf [INFO Client 1000] [GRAPH] Linearize: OFF
+2026/12/05 14:27:46 23242000 4e0deab [INFO Client 1000] [GRAPH] Dynamic Bucket count: 8
+2026/12/05 14:27:46 23242000 f2559bd7 [INFO Client 1000] [VIDEO] Enable: ON
+2026/12/05 14:27:46 23242000 19b7f173 [INFO Client 1000] [SOUND] Audio: ON
+2026/12/05 14:27:46 23242000 19b7f172 [INFO Client 1000] [SOUND] LiveUpdate: OFF
+2026/12/05 14:27:46 23242031 52958c87 [INFO Client 1000] [SOUND] Buffer size = 128.0 MB
+2026/12/05 14:27:46 23242062 52958446 [INFO Client 1000] [SOUND] Channel count = 128 (asked for 128)
+2026/12/05 14:27:46 23242062 52958445 [INFO Client 1000] [SOUND] Source count = 512
+2026/12/05 14:27:46 23242062 ae8fed84 [INFO Client 1000] [PARTICLE] Immutable: ON
+2026/12/05 14:27:46 23242062 ae8fed89 [INFO Client 1000] [PARTICLE] Debug: OFF
+2026/12/05 14:27:46 23242062 ae8feda1 [INFO Client 1000] [PARTICLE] Keep Persistent: OFF
+2026/12/05 14:27:46 23242062 ae8feda4 [INFO Client 1000] [PARTICLE] Linearize: OFF
+2026/12/05 14:27:46 23242093 52959aa7 [INFO Client 1000] [SOUND] Fmod Init success ( version 0x20311 )
+2026/12/05 14:27:46 23242171 bdfe0bdf [INFO Client 1000] [STARTUP] Registration in 0.226631 seconds
+2026/12/05 14:27:46 23242187 5295a0c0 [INFO Client 1000] [SOUND] Changing to device "Speakers (2- Bose USB Audio)"
+2026/12/05 14:27:46 23242218 52882410 [DEBUG Client 1000] [WINDOW] Dpi Scale = 1
+2026/12/05 14:27:46 23242218 190bb25d [INFO Client 1000] [RENDER] Driver Version: 192.0.2.17
+2026/12/05 14:27:46 23242218 190bb252 [INFO Client 1000] [RENDER] Hardware-accelerated GPU scheduling: Enabled
+2026/12/05 14:27:46 23242218 190bb279 [INFO Client 1000] [ENGINE] Windows Version: Windows 11 Build 26300
+2026/12/05 14:27:46 23242218 190bb231 [INFO Client 1000] [ENGINE] OS: Windows 11 Build 26300
+2026/12/05 14:27:46 23242218 3a82128c [INFO Client 1000] [ENGINE] Use Safe Graph: OFF
+2026/12/05 14:27:46 23242218 b394b355 [INFO Client 1000] [ENGINE] Ready
+2026/12/05 14:27:46 23242250 bdfe0c38 [INFO Client 1000] [STARTUP] Game Start
+2026/12/05 14:27:46 23242250 4915b749 [CRIT Client 1000] Failed to preload UI assets, UI::Core is not initialised yet.
+2026/12/05 14:27:46 23242281 bdfe0c38 [INFO Client 1000] [STARTUP] Device Start
+2026/12/05 14:27:46 23242281 b335c90f [INFO Client 1000] [RENDER] Starting device
+2026/12/05 14:27:46 23242281 62857a56 [INFO Client 1000] [RENDER] Starting device: DirectX12
+2026/12/05 14:27:47 23242937 d80b1e02 [INFO Client 1000] [EShopResource] Attempting to request shop data
+2026/12/05 14:27:47 23242953 d80b1127 [DEBUG Client 1000] [EShopResource] Loaded cached shop data from disk
+2026/12/05 14:27:47 23242953 bdfe0bdf [INFO Client 1000] [STARTUP] Game in 0.713862 seconds
+2026/12/05 14:27:47 23243156 d80b11a8 [DEBUG Client 1000] [EShopResource] Cached retrieved shop data to disk
+2026/12/05 14:27:50 23246328 3a81fd4b [DEBUG Client 1000] [WINDOW] TriggerDeviceCreate
+2026/12/05 14:27:50 23246343 669b674b [INFO Client 1000] [EShop Request] Attempting to request site settings
+2026/12/05 14:27:50 23246359 33787176 [INFO Client 1000] [SHADER] PSO Cache: Enabled
+2026/12/05 14:27:50 23246359 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:27:50 23246359 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:27:50 23246375 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:27:50 23246375 bdfe0bdf [INFO Client 1000] [STARTUP] Device in 4.08753 seconds
+2026/12/05 14:27:50 23246375 bdfe0c38 [INFO Client 1000] [STARTUP] Tencent Start
+2026/12/05 14:27:50 23246375 bdfe0bdf [INFO Client 1000] [STARTUP] Tencent in 1e-05 seconds
+2026/12/05 14:27:50 23246375 bdfe0c38 [INFO Client 1000] [STARTUP] None Start
+2026/12/05 14:27:50 23246375 bdfe0bdf [INFO Client 1000] [STARTUP] None in 8e-06 seconds
+2026/12/05 14:27:50 23246375 bdfe0c38 [INFO Client 1000] [STARTUP] Loading Start
+2026/12/05 14:27:50 23246375 bdfe0bdf [INFO Client 1000] [STARTUP] Loading in 0.004584 seconds
+2026/12/05 14:27:50 23246375 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(unknown)]
+2026/12/05 14:27:50 23246578 2627f10d [INFO Client 1000] [ENGINE] Reset static
+2026/12/05 14:27:52 23248203 64a60fe5 [WARN Client 1000] Failed to create effect graph node (ID: 1428025895). Node type does not exist
+2026/12/05 14:27:52 23248203 35d98e36 [WARN Client 1000] Failed to create effect graph node "VertexFlipBookOffset" in graph "Metadata/Effects/Graphs/General/FlipbookOld.fxgraph"
+2026/12/05 14:28:03 23259531 62857abe [INFO Client 1000] [RENDER] Restarting device
+2026/12/05 14:28:03 23259531 b335c863 [INFO Client 1000] [RENDER] Stopping device
+2026/12/05 14:28:03 23259531 b335c840 [DEBUG Client 1000] [RENDER] Resource GC
+2026/12/05 14:28:03 23259531 b335c8a0 [DEBUG Client 1000] [RENDER] Wait for Idle
+2026/12/05 14:28:03 23259531 3a81fe08 [DEBUG Client 1000] [WINDOW] TriggerDeviceDestroyed
+2026/12/05 14:28:03 23259531 52197a96 [DEBUG Client 1000] [ENTITY2] Regather Pass Types
+2026/12/05 14:28:03 23259546 52198019 [DEBUG Client 1000] [ENTITY2] Regather Object Types
+2026/12/05 14:28:04 23260046 b335c90f [INFO Client 1000] [RENDER] Starting device
+2026/12/05 14:28:04 23260046 62857a56 [INFO Client 1000] [RENDER] Starting device: DirectX12
+2026/12/05 14:28:07 23263406 3a81fd4b [DEBUG Client 1000] [WINDOW] TriggerDeviceCreate
+2026/12/05 14:28:07 23263468 33787176 [INFO Client 1000] [SHADER] PSO Cache: Enabled
+2026/12/05 14:28:07 23263468 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:28:07 23263484 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:28:07 23263515 3a81fd6d [DEBUG Client 1000] [WINDOW] TriggerDeviceReset
+2026/12/05 14:28:46 23302000 4f3e4d2c [INFO Client 1000] Async connecting to wdc.login.pathofexile2.com:21268
+2026/12/05 14:28:47 23303062 4f3e4ba1 [INFO Client 1000] Connected to wdc.login.pathofexile2.com in 16ms.
+2026/12/05 14:29:04 23320500 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/05 14:29:04 23320515 2d8e653d [DEBUG Client 1000] Got Instance Details from login server
+2026/12/05 14:29:04 23320531 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
+2026/12/05 14:29:04 23320546 91c63eb [DEBUG Client 1000] Connect time to instance server was 15ms
+2026/12/05 14:29:04 23320562 2caa2359 [DEBUG Client 1000] Client-Safe Instance ID = 1000000000
+2026/12/05 14:29:04 23320562 2caa22f9 [DEBUG Client 1000] Generating level 65 area "HideoutVampireManor" with seed 1
+2026/12/05 14:29:04 23320625 78f66b0f [WARN Client 1000] Atlas input suspension DISABLED
+2026/12/05 14:29:04 23320640 edcfda61 [CRIT Client 1000] Unknown item class "Targe"
+2026/12/05 14:29:04 23320640 edcfda61 [CRIT Client 1000] Unknown item class "CrestShield"
+2026/12/05 14:29:05 23320656 8fba96a7 [WARN Client 1000] [EShop CallForAction] Failed to load: C:\Users\Player\Documents\My Games\Path of Exile 2\EShop/calls_for_action_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.json does not exist.
+2026/12/05 14:29:05 23320734 f0c29df3 [INFO Client 1000] Tile hash: 2725632365
+2026/12/05 14:29:05 23320734 f0c29dfc [INFO Client 1000] Doodad hash: 2088010357
+2026/12/05 14:29:05 23320734 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Bloodreaver Manor Hideout]
+2026/12/05 14:29:05 23320953 d7c737f0 [CRIT Client 1000] Unable to load steam stats. Achievements will not work. Error: 2
+2026/12/05 14:29:05 23320984 1a62086e [DEBUG Client 1000] Joined guild named Guild1 with 3 members 
+2026/12/05 14:29:05 23321015 1a62036f [DEBUG Client 1000] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/05 14:29:06 23321968 4cba6a95 [INFO Client 1000] [LOADING SCREEN] (Bloodreaver Manor Hideout) Duration = 1.42996 seconds
+2026/12/05 14:29:40 23356390 3ef23348 [INFO Client 1000] #Player1: chat text 1
+2026/12/05 14:29:41 23357218 8fba96cd [DEBUG Client 1000] [EShop CallForAction] Save starts at23357253
+2026/12/05 14:29:41 23357218 8fba9684 [DEBUG Client 1000] [EShop CallForAction] Save ends at 23357254
+2026/12/05 14:29:41 23357218 8fba96cd [DEBUG Client 1000] [EShop CallForAction] Save starts at23357254
+2026/12/05 14:29:41 23357218 8fba9684 [DEBUG Client 1000] [EShop CallForAction] Save ends at 23357254
+2026/12/05 14:29:41 23357406 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(unknown)]
+2026/12/05 14:29:47 23362921 3ef23348 [INFO Client 1000] #Player2: chat text 2
+2026/12/05 14:29:54 23369828 3ef23348 [INFO Client 1000] #Player3: chat text 3
+2026/12/05 14:29:55 23370828 8fba96cd [DEBUG Client 1000] [EShop CallForAction] Save starts at23370852
+2026/12/05 14:29:55 23370828 8fba9684 [DEBUG Client 1000] [EShop CallForAction] Save ends at 23370852
+2026/12/05 14:29:57 23372968 8fba96cd [DEBUG Client 1000] [EShop CallForAction] Save starts at23372998
+2026/12/05 14:29:57 23372968 8fba9684 [DEBUG Client 1000] [EShop CallForAction] Save ends at 23372998
+2026/12/05 14:30:15 23391203 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Bloodreaver Manor Hideout]
+2026/12/05 14:30:18 23393890 3ef23348 [INFO Client 1000] #Player4: chat text 4
+2026/12/05 14:30:27 23402953 528852df [INFO Client 1000] [WINDOW] Lost focus
+2026/12/05 14:30:27 23403390 3ef23348 [INFO Client 1000] #Player4: chat text 5
+2026/12/05 14:30:30 23406625 3ef23348 [INFO Client 1000] #Player2: chat text 6
+2026/12/05 14:30:31 23406656 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/05 14:30:33 23409046 62cf86ba [INFO Client 1000] [DXC] Successfully loaded "dxcompiler.dll"
+2026/12/05 14:30:42 23418406 3ef23348 [INFO Client 1000] #Player5: chat text 7
+2026/12/05 14:30:52 23428625 3ef23348 [INFO Client 1000] #Player6: chat text 8
+2026/12/05 14:31:18 23453812 5bb677cf [INFO Client 1000] Re-ordering tabs to match stash data
+2026/12/05 14:31:24 23460406 3ef23348 [INFO Client 1000] #Player7: chat text 9
+2026/12/05 14:31:30 23465796 3ef23348 [INFO Client 1000] #Player4: chat text 10
+2026/12/05 14:31:59 23495468 3ef23348 [INFO Client 1000] Doryani: This is all we have.
+2026/12/05 14:32:02 23498531 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:32:26 23521703 3ef23348 [INFO Client 1000] #Player8: chat text 11
+2026/12/05 14:32:48 23544375 560827ff [DEBUG Client 1000] [ETrade] Requesting to instance for api type 0, request_id = 1
+2026/12/05 14:32:48 23544375 560827ff [DEBUG Client 1000] [ETrade] Requesting to instance for api type 1, request_id = 2
+2026/12/05 14:32:48 23544375 560827ff [DEBUG Client 1000] [ETrade] Requesting to instance for api type 3, request_id = 3
+2026/12/05 14:32:48 23544562 5608125d [DEBUG Client 1000] [ETrade] Response from instance for request_id 3, error = 0, took 191 ms
+2026/12/05 14:32:49 23544671 5608125d [DEBUG Client 1000] [ETrade] Response from instance for request_id 1, error = 0, took 295 ms
+2026/12/05 14:32:49 23544812 5608125d [DEBUG Client 1000] [ETrade] Response from instance for request_id 2, error = 0, took 441 ms
+2026/12/05 14:32:49 23544843 560827ff [DEBUG Client 1000] [ETrade] Requesting to instance for api type 4, request_id = 4
+2026/12/05 14:32:49 23544921 5608125d [DEBUG Client 1000] [ETrade] Response from instance for request_id 4, error = 0, took 78 ms
+2026/12/05 14:32:50 23546546 560827ff [DEBUG Client 1000] [ETrade] Requesting to instance for api type 4, request_id = 5
+2026/12/05 14:32:51 23546640 5608125d [DEBUG Client 1000] [ETrade] Response from instance for request_id 5, error = 0, took 93 ms
+2026/12/05 14:33:01 23557031 3ef23348 [INFO Client 1000] #Player9: chat text 12
+2026/12/05 14:33:07 23563390 fb9ab9cb [DEBUG Client 1000] Core::OpenVirtualKeyboard called with mode '0', default text '' and title 'Quick Search Stats'
+2026/12/05 14:33:12 23568125 3ef23348 [INFO Client 1000] #Player8: chat text 13
+2026/12/05 14:33:23 23579453 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:33:25 23580937 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:33:45 23601328 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:33:47 23602812 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:33:52 23607734 3ef23348 [INFO Client 1000] #Player8: chat text 14
+2026/12/05 14:34:05 23621390 3ef23348 [INFO Client 1000] #Player2: chat text 15
+2026/12/05 14:34:07 23623203 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:34:09 23624734 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:34:21 23637437 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:34:23 23639015 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:34:30 23646312 3ef23348 [INFO Client 1000] #Player2: chat text 16
+2026/12/05 14:34:34 23650078 3ef23348 [INFO Client 1000] #Player8: chat text 17
+2026/12/05 14:34:38 23654562 3ef23348 [INFO Client 1000] Doryani: This is all we have.
+2026/12/05 14:34:39 23655359 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:34:53 23668843 3ef23348 [INFO Client 1000] #Player10: chat text 18
+2026/12/05 14:34:54 23670171 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:34:58 23673906 3ef23348 [INFO Client 1000] #Player2: chat text 19
+2026/12/05 14:35:00 23676437 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:35:05 23680656 3ef23348 [INFO Client 1000] #Player11: chat text 20
+2026/12/05 14:35:15 23690828 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:35:24 23700328 3ef23348 [INFO Client 1000] #Player2: chat text 21
+2026/12/05 14:35:26 23702578 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:35:34 23710109 3ef23348 [INFO Client 1000] #Player8: chat text 22
+2026/12/05 14:35:54 23730328 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:36:11 23747328 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:36:12 23748484 3ef23348 [INFO Client 1000] #Player12: chat text 23
+2026/12/05 14:36:12 23748578 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:36:20 23756562 3ef23348 [INFO Client 1000] #Player8: chat text 24
+2026/12/05 14:36:26 23762406 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:36:35 23770687 3ef23348 [INFO Client 1000] #Player13: chat text 25
+2026/12/05 14:36:39 23775218 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:36:40 23776171 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:37:04 23800359 3ef23348 [INFO Client 1000] Doryani: This is all we have.
+2026/12/05 14:37:05 23801187 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:37:08 23804156 3ef23348 [INFO Client 1000] #Player8: chat text 26
+2026/12/05 14:37:14 23809890 3ef23348 [INFO Client 1000] #Player1: chat text 27
+2026/12/05 14:37:22 23817859 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:37:24 23819937 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:37:36 23832203 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:37:37 23833359 3ef23348 [INFO Client 1000] #Player14: chat text 28
+2026/12/05 14:37:38 23833765 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:37:45 23841250 528852df [INFO Client 1000] [WINDOW] Lost focus
+2026/12/05 14:37:45 23841640 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/05 14:38:03 23858968 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:38:04 23860062 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:38:11 23866718 3ef23348 [INFO Client 1000] #Player8: chat text 29
+2026/12/05 14:38:16 23872500 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:38:18 23873828 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:38:30 23886531 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:38:31 23887296 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:38:45 23901578 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:38:57 23912859 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:38:59 23915109 3ef23348 [INFO Client 1000] #Player15: chat text 30
+2026/12/05 14:39:00 23916234 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:39:01 23917515 3ef23348 [INFO Client 1000] $Player16: chat text 31
+2026/12/05 14:39:05 23921046 3ef23348 [INFO Client 1000] #Player15: chat text 32
+2026/12/05 14:39:07 23922828 3ef23348 [INFO Client 1000] #Player15: chat text 33
+2026/12/05 14:39:21 23937609 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:39:21 23937609 3ef23348 [INFO Client 1000] $Player17: chat text 34
+2026/12/05 14:39:22 23938468 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:39:42 23957718 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:39:43 23959171 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:39:55 23971171 3ef23348 [INFO Client 1000] #Player8: chat text 35
+2026/12/05 14:40:00 23976453 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:40:02 23978562 3ef23348 [INFO Client 1000] #Player18: chat text 36
+2026/12/05 14:40:08 23984640 3ef23348 [INFO Client 1000] #Player19: chat text 37
+2026/12/05 14:40:14 23990312 3ef23348 [INFO Client 1000] #Player8: chat text 38
+2026/12/05 14:40:15 23991375 3ef23348 [INFO Client 1000] $Player17: chat text 39
+2026/12/05 14:40:18 23993656 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:40:18 23994453 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:40:36 24012265 3ef23348 [INFO Client 1000] Doryani: This is all we have.
+2026/12/05 14:40:40 24015796 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:40:50 24025890 3ef23348 [INFO Client 1000] #Player18: chat text 40
+2026/12/05 14:40:52 24028234 3ef23348 [INFO Client 1000] #Player8: chat text 41
+2026/12/05 14:40:54 24030484 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:40:58 24034015 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:40:58 24034046 3ef23348 [INFO Client 1000] #Player20: chat text 42
+2026/12/05 14:41:00 24036484 3ef23348 [INFO Client 1000] #Player8: chat text 43
+2026/12/05 14:41:13 24049484 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:41:15 24050687 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:41:31 24067578 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:41:32 24068281 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:41:36 24072281 3ef23348 [INFO Client 1000] #Player18: chat text 44
+2026/12/05 14:41:44 24080578 3ef23348 [INFO Client 1000] #Player21: chat text 45
+2026/12/05 14:41:44 24080640 3ef23348 [INFO Client 1000] #Player8: chat text 46
+2026/12/05 14:41:47 24083296 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:42:04 24100015 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:42:06 24101843 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:42:24 24119812 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:42:25 24121203 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:42:33 24129093 3ef23348 [INFO Client 1000] #Player22: chat text 47
+2026/12/05 14:42:40 24136484 3ef23348 [INFO Client 1000] $Player17: chat text 48
+2026/12/05 14:42:43 24139156 3ef23348 [INFO Client 1000] #Player23: chat text 49
+2026/12/05 14:42:53 24149218 3ef23348 [INFO Client 1000] #Player24: chat text 50
+2026/12/05 14:43:00 24156046 3ef23348 [INFO Client 1000] #Player25: chat text 51
+2026/12/05 14:43:13 24169375 3ef23348 [INFO Client 1000] #Player22: chat text 52
+2026/12/05 14:43:16 24171781 3ef23348 [INFO Client 1000] #Player23: chat text 53
+2026/12/05 14:43:22 24178359 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:43:24 24180437 3ef23348 [INFO Client 1000] #Player25: chat text 54
+2026/12/05 14:43:25 24180781 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:43:29 24184718 3ef23348 [INFO Client 1000] #Player25: chat text 55
+2026/12/05 14:43:29 24185312 3ef23348 [INFO Client 1000] #Player24: chat text 56
+2026/12/05 14:43:36 24192500 3ef23348 [INFO Client 1000] Doryani: You should be using it, not selling it.
+2026/12/05 14:43:43 24198687 3ef23348 [INFO Client 1000] #Player8: chat text 57
+2026/12/05 14:43:46 24202250 3ef23348 [INFO Client 1000] #Player19: chat text 58
+2026/12/05 14:43:49 24205156 3ef23348 [INFO Client 1000] #Player22: chat text 59
+2026/12/05 14:43:49 24205359 3ef23348 [INFO Client 1000] #Player8: chat text 60
+2026/12/05 14:44:01 24216906 3ef23348 [INFO Client 1000] #Player26: chat text 61
+2026/12/05 14:44:05 24220703 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:44:05 24221468 3ef23348 [INFO Client 1000] #Player24: chat text 62
+2026/12/05 14:44:06 24221734 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:44:18 24233953 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:44:18 24234156 3ef23348 [INFO Client 1000] #Player27: chat text 63
+2026/12/05 14:44:25 24240890 3ef23348 [INFO Client 1000] #Player8: chat text 64
+2026/12/05 14:44:28 24244515 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:44:33 24249437 3ef23348 [INFO Client 1000] #Player2: chat text 65
+2026/12/05 14:44:39 24254890 3ef23348 [INFO Client 1000] #Player2: chat text 66
+2026/12/05 14:44:46 24261781 3ef23348 [INFO Client 1000] #Player22: chat text 67
+2026/12/05 14:44:51 24266890 3ef23348 [INFO Client 1000] #Player2: chat text 68
+2026/12/05 14:44:53 24269234 3ef23348 [INFO Client 1000] #Player8: chat text 69
+2026/12/05 14:44:56 24272218 3ef23348 [INFO Client 1000] #Player19: chat text 70
+2026/12/05 14:45:02 24278421 3ef23348 [INFO Client 1000] #Player28: chat text 71
+2026/12/05 14:45:02 24278562 3ef23348 [INFO Client 1000] #Player2: chat text 72
+2026/12/05 14:45:22 24298187 3ef23348 [INFO Client 1000] #Player8: chat text 73
+2026/12/05 14:45:32 24307843 3ef23348 [INFO Client 1000] #Player2: chat text 74
+2026/12/05 14:45:34 24309906 3ef23348 [INFO Client 1000] #Player26: chat text 75
+2026/12/05 14:45:34 24310468 3ef23348 [INFO Client 1000] #Player8: chat text 76
+2026/12/05 14:45:43 24318937 3ef23348 [INFO Client 1000] #Player8: chat text 77
+2026/12/05 14:45:43 24319531 3ef23348 [INFO Client 1000] #Player27: chat text 78
+2026/12/05 14:45:51 24327625 3ef23348 [INFO Client 1000] #Player8: chat text 79
+2026/12/05 14:46:00 24336265 3ef23348 [INFO Client 1000] #Player26: chat text 80
+2026/12/05 14:46:11 24346953 3ef23348 [INFO Client 1000] #Player8: chat text 81
+2026/12/05 14:46:17 24353093 3ef23348 [INFO Client 1000] #Player26: chat text 82
+2026/12/05 14:46:23 24359171 3ef23348 [INFO Client 1000] #Player8: chat text 83
+2026/12/05 14:46:25 24361218 3ef23348 [INFO Client 1000] #Player2: chat text 84
+2026/12/05 14:46:50 24386234 3ef23348 [INFO Client 1000] #Player26: chat text 85
+2026/12/05 14:47:10 24406156 3ef23348 [INFO Client 1000] #Player2: chat text 86
+2026/12/05 14:47:17 24412671 3ef23348 [INFO Client 1000] #Player26: chat text 87
+2026/12/05 14:47:24 24420546 3ef23348 [INFO Client 1000] #Player2: chat text 88
+2026/12/05 14:47:29 24424937 3ef23348 [INFO Client 1000] #Player2: chat text 89
+2026/12/05 14:47:35 24431343 3ef23348 [INFO Client 1000] #Player24: chat text 90
+2026/12/05 14:47:38 24434609 3ef23348 [INFO Client 1000] #Player26: chat text 91
+2026/12/05 14:47:48 24443953 3ef23348 [INFO Client 1000] #Player26: chat text 92
+2026/12/05 14:47:52 24447718 3ef23348 [INFO Client 1000] #Player2: chat text 93
+2026/12/05 14:48:05 24460921 3ef23348 [INFO Client 1000] #Player2: chat text 94
+2026/12/05 14:48:08 24464578 3ef23348 [INFO Client 1000] #Player2: chat text 95
+2026/12/05 14:48:09 24464875 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:09 24465578 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:10 24466078 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:10 24466562 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:11 24466890 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:11 24467187 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:11 24467609 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:48:14 24470421 3ef23348 [INFO Client 1000] #Player29: chat text 96
+2026/12/05 14:48:16 24471734 3ef23348 [INFO Client 1000] : 9 Items identified
+2026/12/05 14:48:16 24472562 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:48:18 24473843 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:48:20 24476593 3ef23348 [INFO Client 1000] #Player17: chat text 97
+2026/12/05 14:48:24 24480343 3ef23348 [INFO Client 1000] #Player17: chat text 98
+2026/12/05 14:48:30 24486125 3ef23348 [INFO Client 1000] #Player2: chat text 99
+2026/12/05 14:48:30 24486390 3ef23348 [INFO Client 1000] #Player30: chat text 100
+2026/12/05 14:48:38 24493750 3ef23348 [INFO Client 1000] #Player30: chat text 101
+2026/12/05 14:48:43 24499093 3ef23348 [INFO Client 1000] #Player2: chat text 102
+2026/12/05 14:48:45 24501468 3ef23348 [INFO Client 1000] #Player31: chat text 103
+2026/12/05 14:48:50 24505765 3ef23348 [INFO Client 1000] #Player29: chat text 104
+2026/12/05 14:49:01 24517171 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:49:15 24531140 3ef23348 [INFO Client 1000] #Player30: chat text 105
+2026/12/05 14:49:19 24535265 3ef23348 [INFO Client 1000] #Player30: chat text 106
+2026/12/05 14:49:22 24538359 5bb677cf [INFO Client 1000] Re-ordering tabs to match stash data
+2026/12/05 14:49:41 24556921 3ef23348 [INFO Client 1000] #Player29: chat text 107
+2026/12/05 14:49:46 24562265 3ef23348 [INFO Client 1000] #Player30: chat text 108
+2026/12/05 14:49:49 24565265 3ef23348 [INFO Client 1000] #Player29: chat text 109
+2026/12/05 14:49:50 24566093 3ef23348 [INFO Client 1000] #Player32: chat text 110
+2026/12/05 14:49:52 24567656 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:49:52 24568359 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:50:04 24580406 3ef23348 [INFO Client 1000] Doryani: A useful trade.
+2026/12/05 14:50:06 24581765 3ef23348 [INFO Client 1000] #Player30: chat text 111
+2026/12/05 14:50:09 24584765 3ef23348 [INFO Client 1000] #Player17: chat text 112
+2026/12/05 14:50:37 24613343 3ef23348 [INFO Client 1000] #Player2: chat text 113
+2026/12/05 14:50:39 24615421 3ef23348 [INFO Client 1000] #Player29: chat text 114
+2026/12/05 14:50:42 24617890 3ef23348 [INFO Client 1000] #Player2: chat text 115
+2026/12/05 14:50:50 24625921 3ef23348 [INFO Client 1000] #Player2: chat text 116
+2026/12/05 14:50:52 24628562 3ef23348 [INFO Client 1000] #Player29: chat text 117
+2026/12/05 14:50:57 24633375 3ef23348 [INFO Client 1000] #Player2: chat text 118
+2026/12/05 14:51:03 24639250 3ef23348 [INFO Client 1000] #Player33: chat text 119
+2026/12/05 14:51:08 24643953 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:51:11 24646718 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:51:23 24658953 3ef23348 [INFO Client 1000] #Player2: chat text 120
+2026/12/05 14:51:25 24660937 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:51:59 24695515 3ef23348 [INFO Client 1000] #Player17: chat text 121
+2026/12/05 14:52:10 24706406 3ef23348 [INFO Client 1000] : 1 Item identified
+2026/12/05 14:52:11 24707343 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:52:12 24708187 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:52:16 24712312 3ef23348 [INFO Client 1000] #Player34: chat text 122
+2026/12/05 14:52:19 24714906 3ef23348 [INFO Client 1000] #Player27: chat text 123
+2026/12/05 14:52:26 24721765 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:52:36 24731859 3ef23348 [INFO Client 1000] #Player29: chat text 124
+2026/12/05 14:52:45 24741359 3ef23348 [INFO Client 1000] #Player28: chat text 125
+2026/12/05 14:52:48 24744515 3ef23348 [INFO Client 1000] #Player17: chat text 126
+2026/12/05 14:53:00 24756046 3ef23348 [INFO Client 1000] #Player35: chat text 127
+2026/12/05 14:53:05 24761125 3ef23348 [INFO Client 1000] #Player36: chat text 128
+2026/12/05 14:53:09 24764828 3ef23348 [INFO Client 1000] #Player2: chat text 129
+2026/12/05 14:53:11 24767187 3ef23348 [INFO Client 1000] #Player2: chat text 130
+2026/12/05 14:53:15 24770859 3ef23348 [INFO Client 1000] #Player29: chat text 131
+2026/12/05 14:53:16 24772031 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:53:17 24772812 3ef23348 [INFO Client 1000] Doryani: Gold is useless to me. Take it.
+2026/12/05 14:53:24 24779828 3ef23348 [INFO Client 1000] #Player34: chat text 132
+2026/12/05 14:53:27 24783578 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:53:29 24784687 3ef23348 [INFO Client 1000] #Player17: chat text 133
+2026/12/05 14:53:31 24787625 3ef23348 [INFO Client 1000] #Player34: chat text 134
+2026/12/05 14:53:36 24792140 3ef23348 [INFO Client 1000] #Player17: chat text 135
+2026/12/05 14:53:36 24792640 3ef23348 [INFO Client 1000] #Player2: chat text 136
+2026/12/05 14:53:37 24792937 3ef23348 [INFO Client 1000] #Player34: chat text 137
+2026/12/05 14:53:40 24796015 3ef23348 [INFO Client 1000] #Player29: chat text 138
+2026/12/05 14:53:45 24801046 3ef23348 [INFO Client 1000] #Player37: chat text 139
+2026/12/05 14:53:48 24804000 3ef23348 [INFO Client 1000] Doryani: These are our supplies.
+2026/12/05 14:53:49 24805000 3ef23348 [INFO Client 1000] Doryani: I will make use of this.
+2026/12/05 14:54:01 24817531 3ef23348 [INFO Client 1000] #Player29: chat text 140
+2026/12/05 14:54:04 24820625 3ef23348 [INFO Client 1000] #Player17: chat text 141
+2026/12/05 14:54:06 24822437 3ef23348 [INFO Client 1000] #Player17: chat text 142
+2026/12/05 14:54:09 24825140 3ef23348 [INFO Client 1000] #Player37: chat text 143
+2026/12/05 14:54:10 24826171 3ef23348 [INFO Client 1000] #Player38: chat text 144
+2026/12/05 14:54:11 24827484 3ef23348 [INFO Client 1000] #Player39: chat text 145
+2026/12/05 14:54:32 24848046 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:32 24848250 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:32 24848250 3ef23348 [INFO Client 1000] #Player17: chat text 146
+2026/12/05 14:54:32 24848484 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:33 24848703 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:33 24848906 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:33 24849343 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:54:33 24849593 3ef23348 [INFO Client 1000] #Player2: chat text 147
+2026/12/05 14:54:37 24852812 3ef23348 [INFO Client 1000] Doryani: Choose what you need.
+2026/12/05 14:54:38 24854265 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:54:45 24861343 3ef23348 [INFO Client 1000] #Player39: chat text 148
+2026/12/05 14:54:50 24865906 3ef23348 [INFO Client 1000] #Player17: chat text 149
+2026/12/05 14:54:51 24867296 3ef23348 [INFO Client 1000] #Player38: chat text 150
+2026/12/05 14:54:54 24870156 3ef23348 [INFO Client 1000] #Player17: chat text 151
+2026/12/05 14:55:03 24878671 3ef23348 [INFO Client 1000] #Player39: chat text 152
+2026/12/05 14:55:03 24879437 3ef23348 [INFO Client 1000] #Player40: chat text 153
+2026/12/05 14:55:07 24883562 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:55:08 24883890 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:55:08 24884046 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:55:08 24884218 3ef23348 [INFO Client 1000] #Player29: chat text 154
+2026/12/05 14:55:08 24884578 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:55:09 24884812 3ef23348 [INFO Client 1000] : Your Stash Tab with the Gem Affinity does not have enough space for this item.
+2026/12/05 14:55:14 24890218 3ef23348 [INFO Client 1000] #Player2: chat text 155
+2026/12/05 14:55:17 24892828 3ef23348 [INFO Client 1000] #Player2: chat text 156
+2026/12/05 14:55:26 24902140 3ef23348 [INFO Client 1000] #Player19: chat text 157
+2026/12/05 14:55:32 24907843 3ef23348 [INFO Client 1000] #Player41: chat text 158
+2026/12/05 14:55:40 24916328 3ef23348 [INFO Client 1000] #Player39: chat text 159
+2026/12/05 14:55:46 24921843 3ef23348 [INFO Client 1000] #Player29: chat text 160
+2026/12/05 14:55:46 24922546 3ef23348 [INFO Client 1000] #Player42: chat text 161
+2026/12/05 14:55:48 24924515 3ef23348 [INFO Client 1000] #Player43: chat text 162
+2026/12/05 14:55:52 24928578 3ef23348 [INFO Client 1000] Doryani: Quickly.
+2026/12/05 14:55:54 24929671 3ef23348 [INFO Client 1000] Doryani: As expected.
+2026/12/05 14:55:54 24930390 3ef23348 [INFO Client 1000] #Player29: chat text 163
+2026/12/05 14:56:03 24939046 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Atlas]
+2026/12/05 14:56:04 24940140 3ef23348 [INFO Client 1000] #Player8: chat text 164
+2026/12/05 14:56:11 24946687 528852df [INFO Client 1000] [WINDOW] Lost focus
+2026/12/05 14:56:12 24948562 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/05 14:56:19 24955250 78f66b0f [WARN Client 1000] Atlas input suspension DISABLED
+2026/12/05 14:56:19 24955281 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
+2026/12/05 14:56:19 24955281 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Bloodreaver Manor Hideout]
+2026/12/05 14:56:25 24960890 528852df [INFO Client 1000] [WINDOW] Lost focus
+2026/12/05 14:56:27 24963359 5288531e [INFO Client 1000] [WINDOW] Gained focus
+2026/12/05 14:56:28 24964375 d80b1e02 [INFO Client 1000] [EShopResource] Attempting to request shop data
+2026/12/05 14:56:28 24964390 d80b1127 [DEBUG Client 1000] [EShopResource] Loaded cached shop data from disk
+2026/12/05 14:56:30 24965687 a1e41499 [INFO Client 1000] Closing game gracefully

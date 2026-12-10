@@ -1,0 +1,178 @@
+{
+  "default": {
+    "performance": 0,
+    "accessibility": 0,
+    "best-practices": 0,
+    "seo": 0
+  },
+  "pages": {
+    "home | mobile": {
+      "performance": 72,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "home | desktop": {
+      "performance": 89,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "filters | mobile": {
+      "performance": 79,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "filters | desktop": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "filter page | mobile": {
+      "performance": 74,
+      "accessibility": 95,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "filter page | desktop": {
+      "performance": 89,
+      "accessibility": 95,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "editor | mobile": {
+      "performance": 64,
+      "accessibility": 99,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "editor | desktop": {
+      "performance": 69,
+      "accessibility": 99,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "desktop app | mobile": {
+      "performance": 83,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "desktop app | desktop": {
+      "performance": 89,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "what's new (changelog) | mobile": {
+      "performance": 87,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "what's new (changelog) | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "guide | mobile": {
+      "performance": 81,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "guide | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "adaptive | mobile": {
+      "performance": 82,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "adaptive | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "about | mobile": {
+      "performance": 83,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "about | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "home (German) | mobile": {
+      "performance": 73,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "home (German) | desktop": {
+      "performance": 90,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "desktop app (German) | mobile": {
+      "performance": 87,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "desktop app (German) | desktop": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "guide (German) | mobile": {
+      "performance": 81,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "guide (German) | desktop": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "adaptive (German) | mobile": {
+      "performance": 85,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "adaptive (German) | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "home (Korean) | mobile": {
+      "performance": 70,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "home (Korean) | desktop": {
+      "performance": 90,
+      "accessibility": 97,
+      "best-practices": 96,
+      "seo": 100
+    }
+  }
+}

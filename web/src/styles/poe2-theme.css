@@ -491,7 +491,7 @@
 .ad-alert small { font-size: 13px; color: #cfc4ae; }
 .as-log { margin: 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--p2-panel-border, rgba(201, 162, 90, .25)); background: #0b0907; color: var(--p2-text-2); font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; text-align: start; }
 .as-log b { color: var(--p2-brand-300); }
-.as-log .as-dim { color: var(--p2-text-3); opacity: .7; }
+.as-log .as-dim { color: var(--p2-text-3); }
 
 /* ---- /report ---- */
 .rp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; padding: 24px; text-align: start; }

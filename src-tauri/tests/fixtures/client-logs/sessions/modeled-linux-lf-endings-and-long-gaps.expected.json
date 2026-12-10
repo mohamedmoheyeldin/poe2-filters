@@ -1,0 +1,65 @@
+{
+  "decisions": [
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 5,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "Mercenary",
+      "line": 8,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "Mercenary",
+      "line": 10,
+      "phase": 3,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "Witchhunter",
+      "class": "Mercenary",
+      "line": 11,
+      "phase": 3,
+      "strictness": 2,
+      "sure": "confirmed"
+    }
+  ],
+  "events": {
+    "area_names": 1,
+    "areas": 2,
+    "level_ups": 2,
+    "new_characters": 0,
+    "quits": 0,
+    "sessions": 1
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "MapSteppe",
+    "area_level": 70,
+    "character": "Character1",
+    "in_town": false,
+    "level": 71,
+    "names": [
+      "Character1"
+    ],
+    "shown_class": "Witchhunter",
+    "sure": "confirmed"
+  }
+}

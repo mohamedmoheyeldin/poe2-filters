@@ -1,0 +1,62 @@
+name: Dependency audit
+
+# Checks every dependency against the public security advisory lists: npm audit for the four
+# package folders and cargo audit for the app. Runs on each pull request, on pushes to dev and
+# main, and every Monday (a new advisory can appear without any change here).
+# A known vulnerability fails the check. "Unmaintained" notices are listed but don't fail it.
+# Process: docs/DEPENDENCIES.md.
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CARGO_AUDIT_VERSION: 0.23.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: lts/*
+      # Reads only the lock files: nothing is installed.
+      - name: npm audit (app tools, website, Worker, quality checks)
+        run: |
+          failed=0
+          for dir in . cloud web quality; do
+            echo "::group::npm audit in $dir"
+            (cd "$dir" && npm audit --audit-level=low) || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      # Keeps the installed cargo-audit between runs (compiling it takes about three minutes).
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+          cache-targets: false
+          shared-key: cargo-audit-${{ env.CARGO_AUDIT_VERSION }}
+      - name: Install cargo-audit (once, then cached)
+        run: command -v cargo-audit || cargo install cargo-audit --locked --version "$CARGO_AUDIT_VERSION"
+      - name: cargo audit (desktop app)
+        working-directory: src-tauri
+        run: |
+          cargo audit 2>&1 | tee audit.txt
+          status=${PIPESTATUS[0]}
+          { echo '## cargo audit'; echo '```'; grep -E '^(Crate|Version|Warning|Title|ID|error|warning):' audit.txt || echo 'Nothing to report.'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
