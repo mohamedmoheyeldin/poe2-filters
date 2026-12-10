@@ -220,9 +220,15 @@ pub fn main_filter(source: &str, level: u8, class: &str, style: &str) -> Result<
     let mut path = format!("/api/main-filter?level={level}");
     let own_name = if let Some(id) = source.strip_prefix("filter:") {
         path += &format!("&filter={}", enc(id));
+        if !class.is_empty() {
+            path += &format!("&cls={}", enc(class));
+        }
         true
     } else if let Some(code) = source.strip_prefix("code:") {
         path += &format!("&f={}", enc(code));
+        if !class.is_empty() {
+            path += &format!("&cls={}", enc(class));
+        }
         true
     } else {
         path += &format!("&look={}", enc(source));

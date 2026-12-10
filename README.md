@@ -169,8 +169,8 @@ Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `pack
 a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
 
 ```sh
-git tag -a v0.4.0 -m "PoE2 Filter 0.4.0" && git push origin v0.4.0
-gh release create v0.4.0 --verify-tag --title "PoE2 Filter 0.4.0" --notes "..."
+git tag -a v0.5.0 -m "PoE2 Filter 0.5.0" && git push origin v0.5.0
+gh release create v0.5.0 --verify-tag --title "PoE2 Filter 0.5.0" --notes "..."
 ```
 
 GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches

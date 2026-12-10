@@ -451,3 +451,8 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
   font-size: 14px; color: var(--p2-text-2); text-align: start; user-select: text; -webkit-user-select: text; }
 .match-live:empty { display: none; }
 .match-live b { color: var(--p2-text); }
+
+/* LootSync card on the Filters page */
+.panel.auto-promo { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.auto-promo b { display: block; font-family: var(--p2-font-display); letter-spacing: .04em; color: var(--p2-brand-300, #dab773); margin-bottom: 2px; }
+.auto-promo span { color: var(--p2-text-2); font-size: 14px; }

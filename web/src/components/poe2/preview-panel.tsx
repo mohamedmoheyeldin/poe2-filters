@@ -18,7 +18,7 @@ export const stageArea = (stage: string) => STAGES.find((s) => s[0] === stage)?.
 export function PreviewChoice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={label}>
-      <span className="mr-1 text-sm text-tertiary" aria-hidden>{label}</span>
+      <span className="mr-1 text-sm text-tertiary select-none" aria-hidden>{label}</span>
       {options.map(([v, name]) => (
         <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}
           className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === value ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>

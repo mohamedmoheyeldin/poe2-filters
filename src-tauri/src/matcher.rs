@@ -26,7 +26,38 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 /// The one file "Switch automatically" keeps rewriting. The player picks it once in game.
+/// The Switch file before it was named after its filter ("Frostbound Auto"). Still removed on cleanup.
 pub const AUTO_FILE: &str = "poe2filters Match My Character.filter";
+
+/// "Frostbound Strict (Monk)" or "My Filter - Strict" -> "Frostbound Auto" / "My Filter Auto":
+/// the one file Switch mode keeps matched, named like the filter on the site with Auto strictness.
+pub fn auto_name(name: &str) -> String {
+    let mut base = name.trim().trim_end_matches(".filter").to_string();
+    // Longest strictness names first, so "Uber Plus Strict" isn't cut at "Strict".
+    let mut levels = crate::site::LEVEL_NAMES.to_vec();
+    levels.sort_by_key(|l| std::cmp::Reverse(l.len()));
+    for l in levels {
+        if let Some(at) = base.rfind(&format!(" {l}")) {
+            let end = at + 1 + l.len();
+            if base[end..].is_empty() || base[end..].starts_with(" (") {
+                base.truncate(at);
+                break;
+            }
+        }
+    }
+    let base = base.trim_end_matches(" -").trim();
+    if base.ends_with(" Auto") || base == "Auto" {
+        base.to_string()
+    } else {
+        format!("{base} Auto")
+    }
+}
+
+/// The Switch file's name as the game lists it (without ".filter"), once it has been written.
+pub fn auto_file() -> Option<String> {
+    let mem = memory();
+    (!mem.file.is_empty() && mem.file != AUTO_FILE && mem.written.iter().any(|w| w == &mem.file)).then(|| mem.file.trim_end_matches(".filter").to_string())
+}
 /// How often the log is looked at while the feature is on (a few small reads; the file is
 /// opened, read from where it was left, and closed again).
 const POLL: Duration = Duration::from_secs(3);
@@ -64,7 +95,8 @@ pub struct MatchSettings {
     pub maps_level: u8,
     /// Area level where maps start.
     pub maps_from: u8,
-    /// "" = the class the log shows; "all" = no class rules; or a class name to always use.
+    /// "" or "auto" = the class the log shows ("" on a player's own filter: leave its class rules
+    /// alone); "all" = no class rules; or a class name to always use.
     pub class: String,
     /// The character to follow; "" = whoever leveled up last in the log.
     pub character: String,
@@ -114,7 +146,7 @@ struct Memory {
     rev: String,
     file: String,
     at: u64,
-    /// Files this feature wrote (Suggest mode), so only those are ever replaced or removed.
+    /// Files this feature wrote, so only those are ever replaced or removed.
     written: Vec<String>,
 }
 
@@ -181,8 +213,10 @@ pub fn parse(line: &str) -> Option<Event> {
     }
     if let Some(rest) = msg.strip_prefix("[SCENE] Set Source [") {
         let name = rest.strip_suffix(']')?;
-        if name.is_empty() || name.starts_with('(') {
-            return None; // "(null)", "(unknown)": between areas
+        // "(null)", "(unknown)": between areas or a panel is open. "Act 1": the world map.
+        let act = name.strip_prefix("Act ").is_some_and(|n| n.chars().all(|c| c.is_ascii_digit()));
+        if name.is_empty() || name.starts_with('(') || act {
+            return None;
         }
         return Some(Event::AreaName(name.to_string()));
     }
@@ -352,12 +386,13 @@ pub fn target(ms: &MatchSettings, seen: &Seen) -> Option<Target> {
     // known yet (no play in the log): the campaign filter, so the file is there to pick once.
     let where_ = if seen.area_level > 0 { seen.area_level } else { seen.level };
     let in_maps = where_ >= ms.maps_from as u32;
-    // A listed or editor filter keeps its own rules: only its strictness changes.
+    // A listed or editor filter keeps its own rules unless a class is asked for: "auto" reads it
+    // from the game, a class name sets it, and "" leaves the filter's own class rules alone.
     let own = ms.look.starts_with("filter:") || ms.look.starts_with("code:");
     let class = match ms.class.as_str() {
-        _ if own => String::new(),
         "all" => String::new(),
-        "" => seen.class.clone(),
+        "" if own => String::new(),
+        "" | "auto" => seen.class.clone(),
         fixed => base_class(fixed).unwrap_or_default().to_string(),
     };
     let style = if ms.look == "neversink" { ms.style.clone() } else { String::new() };
@@ -371,7 +406,15 @@ fn download(t: &Target) -> Result<(String, String, String), String> {
 }
 
 /// What the player sees after a change, in plain words.
-fn announce(mode: Mode, t: &Target, name: &str, seen: &Seen) {
+/// The Switch notification: (title, text).
+pub fn switch_notice(why: &str, stem: &str, file: &str) -> (String, String) {
+    (
+        format!("{stem} is ready: press reload in game"),
+        format!("{why} Your \"{file}\" filter now holds {stem}. {RELOAD_HINT}"),
+    )
+}
+
+fn announce(mode: Mode, t: &Target, name: &str, file: &str, seen: &Seen) {
     let who = match (seen.character.is_empty(), seen.class.is_empty()) {
         (false, false) => format!("{} ({})", seen.character, seen.class),
         (false, true) => seen.character.clone(),
@@ -386,10 +429,7 @@ fn announce(mode: Mode, t: &Target, name: &str, seen: &Seen) {
     };
     let stem = name.trim_end_matches(".filter");
     let (title, body) = match mode {
-        Mode::Switch => (
-            format!("{stem} is ready: press reload in game"),
-            format!("{why} Your \"{}\" filter now holds {stem}. {RELOAD_HINT}", AUTO_FILE.trim_end_matches(".filter")),
-        ),
+        Mode::Switch => switch_notice(&why, stem, file.trim_end_matches(".filter")),
         _ => (
             "Time to change your loot filter".to_string(),
             format!("{why} {stem} fits now. In Options > Game > Item Filter, pick \"{stem}\"."),
@@ -419,36 +459,39 @@ fn act(ms: &MatchSettings, t: &Target, seen: &Seen, announce_it: bool) -> Result
         save_memory(&mem);
         return Ok(false);
     }
+    // Switch keeps one file, named after the filter with Auto strictness ("Frostbound Auto").
+    let name_for_file = if ms.mode == Mode::Switch { auto_name(&name) } else { name.clone() };
     let file = match ms.mode {
-        Mode::Switch => AUTO_FILE.to_string(),
+        Mode::Off => return Ok(false),
         _ => {
             // Its own name, so the player can pick it in game. Never over a file this feature
             // didn't write (the player's own, NeverSink's, other site filters).
             let taken: std::collections::BTreeSet<String> = fs::read_dir(&dest)
                 .map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).collect())
                 .unwrap_or_default();
-            let wanted = crate::site::file_name_for(&name, &Default::default());
+            let wanted = crate::site::file_name_for(&name_for_file, &Default::default());
             if mem.written.iter().any(|w| w.eq_ignore_ascii_case(&wanted)) || !taken.contains(&wanted.to_lowercase()) {
                 wanted
             } else {
-                crate::site::file_name_for(&format!("{name} (matched)"), &taken)
+                crate::site::file_name_for(&format!("{name_for_file} (matched)"), &taken)
             }
         }
     };
     write_atomic(&dest.join(&file), text.as_bytes())?;
     crate::site::ensure_sounds(&text, &dest);
-    if ms.mode == Mode::Suggest {
-        // One suggested file at a time: the one before it (written by this feature) goes.
-        for old in mem.written.drain(..).filter(|w| !w.eq_ignore_ascii_case(&file)) {
-            let _ = fs::remove_file(dest.join(old));
-        }
-        mem.written.push(file.clone());
+    // One file at a time: the one before it (written by this feature) goes.
+    for old in mem.written.drain(..).filter(|w| !w.eq_ignore_ascii_case(&file)) {
+        let _ = fs::remove_file(dest.join(old));
+    }
+    mem.written.push(file.clone());
+    if ms.mode == Mode::Switch {
+        let _ = fs::remove_file(dest.join(AUTO_FILE));
     }
     let changed = !same;
     mem = Memory { key: t.key(), name: name.clone(), rev, file: file.clone(), at: now, written: mem.written };
     save_memory(&mem);
     if changed && announce_it {
-        announce(ms.mode, t, &name, seen);
+        announce(ms.mode, t, &name, &file, seen);
     }
     Ok(true)
 }
@@ -484,6 +527,9 @@ pub struct Status {
     pub last_at: u64,
     /// The file in the game folder that holds it.
     pub file: String,
+    /// When the Switch file last changed (seconds since 1970; 0 = not yet): the game needs its
+    /// reload button pressed to use it. The window shows this for players with notifications off.
+    pub reload_at: u64,
 }
 
 pub fn status() -> Option<Status> {
@@ -548,6 +594,9 @@ fn watch() {
                         if wrote {
                             status.last = format!("Wrote {} to \"{}\"", mem.name, mem.file);
                             status.last_at = crate::filters::now();
+                            if ms.mode == Mode::Switch {
+                                status.reload_at = status.last_at;
+                            }
                         }
                     }
                     Err(e) => {
@@ -573,6 +622,15 @@ fn wait_for_change(ms: &MatchSettings, max: Duration) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn switch_file_is_named_auto() {
+        assert_eq!(super::auto_name("Frostbound Strict (Monk)"), "Frostbound Auto");
+        assert_eq!(super::auto_name("NeverSink Uber Plus Strict"), "NeverSink Auto");
+        assert_eq!(super::auto_name("My Filter - Very Strict"), "My Filter Auto");
+        assert_eq!(super::auto_name("Frostbound Auto - Regular"), "Frostbound Auto");
+        assert_eq!(super::auto_name("Strict Business"), "Strict Business Auto");
+    }
+
     use super::*;
 
     const AREA: &str = r#"2026/12/05 14:29:04 23320562 2caa22f9 [DEBUG Client 25088] Generating level 65 area "HideoutVampireManor" with seed 1"#;
@@ -584,6 +642,17 @@ mod tests {
         assert_eq!(parse(scene), Some(Event::AreaName("Bloodreaver Manor Hideout".into())));
         assert_eq!(parse("2026/12/05 14:29:04 23320500 7fbd1225 [INFO Client 25088] [SCENE] Set Source [(null)]"), None);
         assert_eq!(parse("2026/12/05 14:28:57 23313531 2627f9e2 [WARN Client 25088] [TEXTURE] Insufficient VRAM"), None);
+    }
+
+    /// The exact lines a real install wrote (2026-12-09): a new Sorceress reaching level 2.
+    #[test]
+    fn reads_a_real_poe2_level_up() {
+        let up = "2026/12/09 19:54:31 42847406 3ef23348 [INFO Client 31484] : demotgdfgdgdgdg (Sorceress) is now level 2";
+        assert_eq!(parse(up), Some(Event::LevelUp { name: "demotgdfgdgdgdg".into(), class: "Sorceress".into(), level: 2 }));
+        assert_eq!(parse("2026/12/09 19:50:46 42622484 7fbd1225 [INFO Client 31484] [SCENE] Set Source [Act 1]"), None);
+        assert_eq!(parse("2026/12/09 19:50:45 42621031 7fbd1225 [INFO Client 31484] [SCENE] Set Source [(unknown)]"), None);
+        let area = r#"2026/12/09 19:50:21 42596734 2caa22f9 [DEBUG Client 31484] Generating level 1 area "G1_1" with seed 1460160589"#;
+        assert_eq!(parse(area), Some(Event::Area { level: 1, id: "G1_1".into() }));
     }
 
     #[test]
@@ -623,6 +692,13 @@ mod tests {
         // Any filter works: a player's own keeps its rules (no class), only strictness moves.
         let own = target(&MatchSettings { look: "code:abc".into(), ..ms.clone() }, &seen).unwrap();
         assert_eq!((own.class.as_str(), own.level), ("", 3));
+        // ...unless the player asks: class from the game, or one class, on top of their own filter.
+        let own_auto = target(&MatchSettings { look: "code:abc".into(), class: "auto".into(), ..ms.clone() }, &seen).unwrap();
+        assert_eq!(own_auto.class, "Monk");
+        assert_eq!(target(&MatchSettings { look: "filter:flt_1".into(), class: "Witch".into(), ..ms.clone() }, &seen).unwrap().class, "Witch");
+        assert_eq!(target(&MatchSettings { look: "code:abc".into(), class: "all".into(), ..ms.clone() }, &seen).unwrap().class, "");
+        // Class Auto before the game has named the class: the filter for every class.
+        assert_eq!(target(&MatchSettings { class: "auto".into(), ..ms.clone() }, &Seen::default()).unwrap().class, "");
         let ns = target(&MatchSettings { look: "neversink".into(), style: "DARKMODE".into(), ..ms.clone() }, &seen).unwrap();
         assert_eq!((ns.style.as_str(), ns.class.as_str()), ("DARKMODE", "Monk"));
     }
@@ -651,5 +727,38 @@ mod tests {
         fs::write(&p, "fresh\n").unwrap(); // the game started a new log
         assert_eq!(t.read(), vec!["fresh".to_string()]);
         let _ = fs::remove_dir_all(dir);
+    }
+
+    /// Runs on Windows, macOS and Linux in CI: a Steam library on another drive or folder, listed
+    /// in libraryfolders.vdf, is found, and the game's log inside it is the one that gets followed.
+    #[test]
+    fn finds_the_log_in_a_second_steam_library() {
+        let dir = std::env::temp_dir().join(format!("p2f-steam-{}", std::process::id()));
+        let (main, second) = (dir.join("Steam"), dir.join("Second Library"));
+        let logs = second.join("steamapps").join("common").join("Path of Exile 2").join("logs");
+        fs::create_dir_all(main.join("steamapps")).unwrap();
+        fs::create_dir_all(&logs).unwrap();
+        // Steam writes Windows paths with doubled backslashes.
+        let listed = second.to_string_lossy().replace('\\', "\\\\");
+        fs::write(main.join("steamapps").join("libraryfolders.vdf"), format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{listed}\"\n\t}}\n}}\n")).unwrap();
+        fs::write(logs.join("Client.txt"), format!("{AREA}\r\n")).unwrap();
+        let libs = crate::paths::libraries_in(std::slice::from_ref(&main));
+        let found: Vec<PathBuf> = libs.iter().map(|l| l.join("steamapps").join("common").join("Path of Exile 2").join("logs").join("Client.txt")).filter(|p| p.exists()).collect();
+        assert_eq!(found.len(), 1, "libraries: {libs:?}");
+        // Windows line endings don't end up in what's read.
+        let mut t = Tail { path: found[0].clone(), pos: 0, partial: Vec::new() };
+        assert_eq!(t.read(), vec![AREA.to_string()]);
+        // A log the player chose always wins over the ones found.
+        let chosen = MatchSettings { log_file: Some(found[0].to_string_lossy().into_owned()), ..Default::default() };
+        assert_eq!(find_log(&chosen), Some(found[0].clone()));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// Every place looked in ends in logs/Client.txt, whatever the system.
+    #[test]
+    fn log_candidates_point_at_client_txt() {
+        for p in log_candidates() {
+            assert!(p.ends_with(std::path::Path::new("logs").join("Client.txt")), "{p:?}");
+        }
     }
 }

@@ -22,7 +22,19 @@ export interface MainChoice {
   pack?: string;
   /** NeverSink's color style (NeverSink's own filter only). */
   style?: string;
+  /**
+   * Auto strictness: the desktop app changes the strictness as the character levels ("Match my
+   * character"). `level` is then only what a file built on its own holds.
+   */
+  auto?: boolean;
+  /** Auto class: the desktop app reads the class from the game. Until it has, the filter is for every class. */
+  clsAuto?: boolean;
 }
+
+/** What Auto strictness loads with the desktop app's own settings: Regular in the campaign, Strict from maps on. */
+export const AUTO_LEVELS = { campaign: 1, maps: 3 } as const;
+/** The word a filter's name carries in place of a strictness while it is Auto: "Frostbound Auto". */
+export const AUTO_NAME = "Auto";
 
 /** A class's rules: its weapons while leveling, then its weapons and its armor's defenses in the endgame. */
 export function classRules(r: Recipe, cls: string, hide = true): void {
@@ -41,6 +53,7 @@ export function mainRecipe(c: MainChoice): Recipe {
   if (c.library === "none" || libraryById(c.library)) look.library = c.library;
   if (soundPackById(c.pack)) look.pack = c.pack;
   const r: Recipe = { v: 1, base: { level, style: "NORMAL" }, look };
+  if (c.auto) r.prefs = { auto: true };
   if (c.cls && CLASS_WEAPONS[c.cls]) {
     classRules(r, c.cls);
     applyClassRule(r, c.cls);
@@ -48,9 +61,9 @@ export function mainRecipe(c: MainChoice): Recipe {
   return r;
 }
 
-/** "Emberforge Strict", "Emberforge Strict (Monk)". */
+/** "Emberforge Auto", "Emberforge Strict", "Emberforge Strict (Monk)". */
 export function mainName(c: MainChoice): string {
   const base = c.look === NEVERSINK_LOOK ? "NeverSink" : templateById(c.look)?.name ?? "Filter";
-  const level = STRICTNESS_NAMES[STRICTNESS[c.level] ?? "strict"];
+  const level = c.auto ? AUTO_NAME : STRICTNESS_NAMES[STRICTNESS[c.level] ?? "strict"];
   return `${base} ${level}${c.cls && CLASS_WEAPONS[c.cls] ? ` (${c.cls})` : ""}`;
 }

@@ -47,9 +47,14 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "Install a PoE2 loot filter on Windows, Mac, Linux, Steam Deck, PlayStation or Xbox, pick the right strictness for your wealth, and keep your filter up to date. Plain steps and answers.",
     priority: 0.8,
   },
+  "/lootsync": {
+    title: `LootSync: a PoE2 loot filter that changes as you level - ${SITE_NAME}`,
+    description: "Pick any Path of Exile 2 loot filter once. The free desktop app keeps it updated and changes its strictness as you go from the campaign into maps. How it works, and how it stays inside GGG's rules.",
+    priority: 0.9,
+  },
   "/desktop": {
     title: `Desktop app for Windows, Mac and Linux - ${SITE_NAME}`,
-    description: "A free app for Windows, Mac and Linux that installs PoE2 loot filters into your game folder and keeps them updated in the background.",
+    description: "A free app for Windows, Mac and Linux that installs PoE2 loot filters into your game folder, keeps them updated and changes their strictness as you level.",
     priority: 0.8,
   },
   "/desktop/whats-new": {

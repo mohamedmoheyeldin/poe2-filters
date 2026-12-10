@@ -1,5 +1,5 @@
 /**
- * "Match my character": the desktop app keeps any filter at the right strictness as the player
+ * "LootSync": the desktop app keeps any filter at the right strictness as the player
  * moves from the campaign into maps. The headline feature on the home page (short) and /desktop
  * (full: steps, which filters, why it's safe). Words: i18n/auto-switch.ts.
  */
@@ -13,7 +13,8 @@ import { rich } from "@/i18n/rich";
 const T = t(AUTO_SWITCH);
 const bullets = (items: string[]) => items.map((x) => <li key={x}>{rich(x)}</li>);
 
-function Steps() {
+/** The four setup steps (also on /lootsync). */
+export function AutoSteps() {
   return (
     <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label={T.stepsTitle}>
       {T.steps.map(([title, text], i) => (
@@ -34,7 +35,7 @@ export function AutoSwitch({ full = false }: { full?: boolean }) {
   return (
     <Section id="auto-switch" title={T.title} lead={T.lead}>
       <p className="story-kicker -order-1 text-center">{T.kicker}</p>
-      <Steps />
+      <AutoSteps />
       {full && (
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
           <img src="/img/app/app-match.webp" width={1600} height={1152} loading="lazy" alt={T.shotAlt} className="block h-auto w-full" />
@@ -53,7 +54,7 @@ export function AutoSwitch({ full = false }: { full?: boolean }) {
       <p className="mx-auto max-w-3xl text-center text-sm text-tertiary">{T.whyClick} {T.needs}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button size="lg" iconLeading={Download01} href={full ? "#download" : href("/desktop") + "#download"}>{T.get}</Button>
-        {!full && <Button size="lg" color="secondary" href={href("/desktop") + "#auto-switch"}>{T.more}</Button>}
+        <Button size="lg" color="secondary" href={href("/lootsync")}>{T.more}</Button>
       </div>
     </Section>
   );

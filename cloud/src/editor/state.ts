@@ -246,10 +246,10 @@ export function change(fn: (r: Recipe) => void): void {
   commit();
 }
 
-/** The name a filter gets from its look, strictness and class: "Emberforge Strict (Monk)". */
+/** The name a filter gets from its look, strictness and class: "Emberforge Auto", "Emberforge Strict (Monk)". */
 export function autoName(r: Recipe): string {
   const cls = typeof r.prefs?.cls === "string" ? r.prefs.cls : undefined;
-  return mainName({ look: r.look?.id ?? DEFAULT_TEMPLATE, level: r.base.level, cls });
+  return mainName({ look: r.look?.id ?? DEFAULT_TEMPLATE, level: r.base.level, cls, auto: r.prefs?.auto === true });
 }
 
 /**

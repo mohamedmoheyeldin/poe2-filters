@@ -14,7 +14,7 @@ import { ChipChoice, Picker, type PickOption } from "@/components/poe2/search-pa
 import { api, filterHref } from "@/lib/api";
 import { FiltersPreview, downloadInLook } from "@/components/poe2/filters-preview";
 import { FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
-import { MAINS, MainCard, MainOptions, readChoice } from "@/components/poe2/main-filters";
+import { MAINS, MainCard, MainOptions, keepClass, readChoice } from "@/components/poe2/main-filters";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
 
 const SORTS: PickOption[] = [
@@ -47,7 +47,8 @@ const MOODS: [string, string][] = ([
 ] as [string, string][]).filter(([m]) => m === "neversink" || FAMILIES.some((f) => f.id === m) || TEMPLATES.some((t) => t.tags.includes(m)));
 
 /** Where the player is in the game: sets the strictness a card opens with. */
-const STAGES: [string, string][] = [["1", "Campaign"], ["3", "Maps"], ["4", "Late maps"], ["5", "Bossing"]];
+/** Strictness quick picks: Auto (no level in the address), or one fixed level. */
+const LEVELS: [string, string][] = [["1", "Regular"], ["3", "Strict"], ["4", "Very Strict"], ["5", "Uber Strict"]];
 const PAGE = 24;
 
 export default function Filters() {
@@ -120,24 +121,26 @@ export default function Filters() {
       <PageHeader
         kicker="Pick one to start from"
         title="Filters"
-        lead="Pick a look you like. Then choose how strict it is, your class and its sounds, and download it. Every filter is kept up to date automatically."
+        lead="Pick a look you like, then your class and its sounds. Strictness is Auto: with the desktop app it changes as your character levels. Every filter is kept up to date automatically."
         actions={<Button size="lg" href="/editor">Make your own</Button>}
       >
         <p className="text-sm text-tertiary">On PlayStation or Xbox? <a className="underline hover:text-secondary" href="/console">How to put a filter on your account</a></p>
         <LaunchBanner />
       </PageHeader>
 
-      <Section title="Pick a filter" lead={`${MAINS.length} filters, each with its own look. Press one to choose its strictness, class and sounds, and to see it on real loot.`}>
+      <Section title="Pick a filter" lead={`${MAINS.length} filters, each with its own look. Press one to choose its class and sounds, and to see it on real loot.`}>
         <div className="flex flex-col items-center gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Where you are in the game">
-            <span className="sp-label-inline">I'm in</span>
-            {STAGES.map(([v, l]) => (
-              <Button key={v} size="sm" color={String(choice.level) === v && q.level ? "primary" : "tertiary"} aria-pressed={q.level === v} onClick={() => update({ level: q.level === v ? "" : v })}>{l}</Button>
+          <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Strictness">
+            <span className="sp-label-inline">Strictness</span>
+            <Button size="sm" color={choice.auto ? "primary" : "tertiary"} aria-pressed={!!choice.auto} onClick={() => update({ level: "", cls: keepClass(choice, false) })}>LootSync (Auto)</Button>
+            {LEVELS.map(([v, l]) => (
+              <Button key={v} size="sm" color={q.level === v ? "primary" : "tertiary"} aria-pressed={q.level === v} onClick={() => update({ level: q.level === v ? "" : v, cls: keepClass(choice, q.level !== v) })}>{l}</Button>
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Your class">
-            <span className="sp-label-inline">Playing a</span>
-            <Button size="sm" color={!q.cls ? "primary" : "tertiary"} aria-pressed={!q.cls} onClick={() => update({ cls: "" })}>Any class</Button>
+            <span className="sp-label-inline">Class</span>
+            <Button size="sm" color={choice.clsAuto ? "primary" : "tertiary"} aria-pressed={!!choice.clsAuto} onClick={() => update({ cls: choice.auto ? "" : "auto" })}>LootSync (Auto)</Button>
+            <Button size="sm" color={!choice.clsAuto && !choice.cls ? "primary" : "tertiary"} aria-pressed={!choice.clsAuto && !choice.cls} onClick={() => update({ cls: choice.auto ? "all" : "" })}>Any class</Button>
             {Object.keys(CLASSES).map((c) => (
               <Button key={c} size="sm" color={q.cls === c ? "primary" : "tertiary"} aria-pressed={q.cls === c} onClick={() => update({ cls: q.cls === c ? "" : c })}>{c}</Button>
             ))}

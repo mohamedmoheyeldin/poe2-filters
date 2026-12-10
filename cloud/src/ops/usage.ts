@@ -361,12 +361,28 @@ async function ask(env: Env, deps: Deps, query: string): Promise<Account> {
 }
 
 export function usageAlertsOn(env: Env): boolean {
-  return Boolean(env.CF_ACCOUNT_ID && env.CF_ANALYTICS_TOKEN && env.ALERT_EMAIL_TO && env.ALERT_EMAIL);
+  return Boolean(env.CF_ACCOUNT_ID?.trim() && env.CF_ANALYTICS_TOKEN?.trim() && env.ALERT_EMAIL_TO?.trim() && env.ALERT_EMAIL);
 }
 
 /** The hourly check. Never throws: a broken check must not break the rest of the cron. */
 export async function checkUsage(env: Env, deps: Deps): Promise<{ usage: Usage; alerts: Alert[]; failed: string[] } | null> {
-  if (!usageAlertsOn(env)) return null;
+  if (!usageAlertsOn(env)) {
+    // Some set but not all (an empty paste into `wrangler secret put`): say which, instead of silence.
+    const missing = (["CF_ACCOUNT_ID", "CF_ANALYTICS_TOKEN", "ALERT_EMAIL_TO"] as const).filter((k) => !env[k]?.trim());
+    if (missing.length < 3) {
+      log("usage_not_configured", { missing: missing.join(", ") || "ALERT_EMAIL binding" });
+      const day = windowAt(deps.now()).day;
+      if (!missing.includes("ALERT_EMAIL_TO") && (await getMeta(env, BROKEN_KEY).catch(() => null)) !== day) {
+        const sent = await sendEmail(
+          env,
+          "poe2filters.com: usage alerts can't start",
+          `These Worker secrets are empty, so the hourly usage check can't run: ${missing.join(", ")}.\n\nSet each one again inside cloud/, e.g. npx wrangler secret put ${missing[0] ?? "CF_ANALYTICS_TOKEN"}, and paste the value when it asks.\n${FOOTER}`,
+        );
+        if (sent) await setMeta(env, BROKEN_KEY, day).catch(() => {});
+      }
+    }
+    return null;
+  }
   const w = windowAt(deps.now());
   // Pasted secrets can carry quotes, spaces or extra text: take the 32-character ID out of them.
   const account = accountId(env.CF_ACCOUNT_ID);

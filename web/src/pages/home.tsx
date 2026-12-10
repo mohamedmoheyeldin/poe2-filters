@@ -19,6 +19,19 @@ import { UI } from "@/i18n/ui";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, NEVERSINK_LOOK, TEMPLATES } from "@filter/template";
 import { AutoSwitch } from "@/components/poe2/auto-switch";
+import { AUTO_SWITCH } from "@/i18n/auto-switch";
+import { AUTO_LEVELS } from "@filter/mains";
+import type { Lang } from "@/i18n";
+
+/** Under the preview while Strictness is LootSync: which strictness is showing, and why. */
+const SYNC_NOTE: Record<Lang, (level: string) => string> = {
+  en: (l) => `LootSync: ${l} here. Change the stage and the strictness follows, as it does in the game with the desktop app.`,
+  pt: (l) => `LootSync: ${l} aqui. Mude o estágio e o rigor acompanha, como no jogo com o app para PC.`,
+  es: (l) => `LootSync: ${l} aquí. Cambia la etapa y el rigor la sigue, como en el juego con la app de escritorio.`,
+  de: (l) => `LootSync: hier ${l}. Ändere die Phase, und die Strenge folgt, wie im Spiel mit der Desktop-App.`,
+  ru: (l) => `LootSync: здесь ${l}. Смените этап, и строгость изменится, как в игре с приложением.`,
+  ko: (l) => `LootSync: 여기서는 ${l}. 단계를 바꾸면 데스크톱 앱을 쓸 때처럼 엄격도가 따라 바뀝니다.`,
+};
 import { LaunchBanner } from "@/components/poe2/launch-banner";
 import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
@@ -61,7 +74,7 @@ const DEMO: PreviewItem[] = ([
 /** How PoE2 Filters came to be. Only things that really happened, in order. */
 const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-share"];
 const CHAPTER_MEDIA: Record<string, { image?: string; href?: string }> = {
-  "ch-updater": { image: "/img/app.webp", href: href("/desktop") },
+  "ch-updater": { image: "/img/app/app-top.webp", href: href("/desktop") },
   "ch-ggg": { image: "/img/dashboard.webp" },
   "ch-editor": { href: "/editor" },
   "ch-preview": { href: "#preview" },
@@ -86,9 +99,11 @@ export default function Home() {
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
   // the site's own looks (or NeverSink's). Switches: strictness, look, and the game stage.
-  const [level, setLevel] = useState(3);
+  // -1 is LootSync: the strictness follows the stage, as the desktop app would load it.
+  const [pick, setPick] = useState(-1);
   const [style, setStyle] = useState<string>(DEFAULT_TEMPLATE);
   const [stage, setStage] = useState("endgame");
+  const level = pick < 0 ? (stage === "campaign" ? AUTO_LEVELS.campaign : AUTO_LEVELS.maps) : pick;
   const [live, setLive] = useState<boolean | null>(null);
   const [loot, setLoot] = useState<PreviewItem[]>(DEMO);
   const drop = useDrop();
@@ -131,7 +146,8 @@ export default function Home() {
         title={T.title}
         lead={T.lead}
         actions={<div className="flex flex-wrap gap-3">
-          <Button size="lg" href="/editor">{T.getFilter}</Button>
+          <Button size="lg" color="secondary" href="/editor">{T.getFilter}</Button>
+          <Button size="lg" href={href("/lootsync")}>LootSync</Button>
           <Button size="lg" color="secondary" href="#story">{T.startBeginning}</Button>
         </div>}
       >
@@ -141,11 +157,14 @@ export default function Home() {
         <LaunchBanner />
       </PageHeader>
 
+      <AutoSwitch />
+
       <Section id="preview" title={T.previewTitle} lead={T.previewLead}>
         <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
-          <PreviewChoice label={t(UI.preview.strictness)} value={level} options={STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])} onChange={setLevel} />
+          <PreviewChoice label={t(UI.preview.strictness)} value={pick} options={[[-1, "LootSync (Auto)"], ...STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])]} onChange={setPick} />
+          {pick < 0 && <p className="w-full text-center text-sm text-tertiary">{t(SYNC_NOTE)(STRICTNESS_NAMES[STRICTNESS[level]])} <a className="underline hover:text-secondary" href={href("/lootsync")}>{t(AUTO_SWITCH).more}</a></p>}
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
-            <span className="mr-1">{t(UI.preview.look)}</span>
+            <span className="mr-1 select-none">{t(UI.preview.look)}</span>
             <select value={style} onChange={(e) => setStyle(e.target.value)}
               className="rounded-md border border-secondary bg-primary px-2.5 py-1 text-sm text-primary outline-focus-ring focus-visible:outline-2">
               {FAMILIES.map((f) => (
@@ -160,7 +179,6 @@ export default function Home() {
         </>} />
       </Section>
 
-      <AutoSwitch />
 
       <Section id="story" title={T.storyTitle} lead={T.storyLead}>
         <Story

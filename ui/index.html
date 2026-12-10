@@ -36,6 +36,10 @@
   </nav>
 
   <div class="scroll" id="scroll">
+  <div id="reload-note" class="appupdate" role="status" hidden>
+    <span id="reload-note-text"></span>
+    <button class="btn small" id="reload-note-done" type="button">Done</button>
+  </div>
   <div id="appupdate" class="appupdate" role="status" hidden>
     <span id="appupdate-text"></span>
     <button class="btn small" id="appupdate-btn" type="button">Update now</button>
@@ -49,6 +53,15 @@
   </header>
 
   <main>
+    <section data-page="filters" class="sec" id="auto-promo">
+      <div class="panel brand auto-promo">
+        <div>
+          <b>LootSync</b>
+          <span id="auto-promo-text">Pick any filter once, and the app changes its strictness as your character goes from the campaign into maps.</span>
+        </div>
+        <button class="btn small" id="auto-promo-btn" type="button">Set it up</button>
+      </div>
+    </section>
     <section data-page="filters" class="sec" id="site-section">
       <h2>Filters</h2>
       <div class="panel brand">
@@ -68,7 +81,7 @@
           <button type="button" class="pick-btn" data-pick="maps" title="Mapping filters at Strict">Maps</button>
           <button type="button" class="pick-btn" data-pick="endgame" title="Late maps and farming">Endgame</button>
           <button type="button" class="pick-btn" data-pick="bossing" title="Only the best drops, loud">Bossing</button>
-          <button type="button" class="pick-btn" data-pick="sounds" title="Filters built around our original sound packs">Our own sounds</button>
+          <button type="button" class="pick-btn" data-pick="sounds" title="Filters built around poe2filters.com sound packs">With sound packs</button>
           <button type="button" class="pick-btn" data-pick="quiet" title="Fewer beams, softer sounds">Calm and quiet</button>
           <button type="button" class="pick-btn" data-pick="accessible" title="Color-blind safe, high contrast, big labels">Easy to see</button>
         </div>
@@ -135,21 +148,22 @@
     </section>
 
     <section data-page="settings" class="sec" id="match-panel">
-      <h2>Match my character</h2>
+      <h2>LootSync</h2>
       <p class="lead">Pick any filter, and the app keeps it at the right strictness while you play: looser in the campaign,
         stricter once you reach maps, and with your class's weapons and armor on poe2filters.com looks. Off unless you turn it on.</p>
       <div class="panel brand">
-        <div id="match-mode" class="schedule match-mode" role="radiogroup" aria-label="Match my character"></div>
+        <div id="match-mode" class="schedule match-mode" role="radiogroup" aria-label="LootSync"></div>
         <div id="match-options" hidden>
           <div class="match-grid">
             <label>Filter<select id="match-look"></select></label>
             <label id="match-style-box" hidden>NeverSink's color style<select id="match-style"></select></label>
             <label id="match-class-box">Class<select id="match-class"></select></label>
-            <label>In the campaign<select id="match-campaign"></select></label>
-            <label>In maps<select id="match-maps"></select></label>
+            <label>Strictness in the campaign<select id="match-campaign"></select></label>
+            <label>Strictness in maps<select id="match-maps"></select></label>
             <label>Maps start at area level<input id="match-from" type="number" min="1" max="100" step="1"></label>
             <label>Character<select id="match-character"></select></label>
           </div>
+          <p class="hint" id="match-class-hint"></p>
           <p class="hint" id="match-howto"></p>
           <div class="match-live" id="match-live" role="status"></div>
           <div class="folder">
@@ -159,6 +173,7 @@
           <div class="row center">
             <button class="btn small" id="match-choose-log" type="button">Choose the game's log&hellip;</button>
             <button class="btn small" id="match-find-log" type="button">Find it for me</button>
+            <button class="btn small" id="match-test-notice" type="button">Show me the reload notification</button>
           </div>
         </div>
         <details class="explain">
@@ -166,10 +181,13 @@
           <ul>
             <li>It reads the log file Path of Exile 2 writes while you play (Client.txt in the game's logs folder):
               the area level of each area you enter, and your character's class and level when you level up.</li>
+            <li><b>Class:</b> with Auto, the filter is built for the class the game names when your character levels up
+              (a new character is known after its first level-up). Pick Any class for no class rules, or one class to
+              always use it. Strictness and class are separate: set both strictness boxes to the same value to keep one strictness.</li>
             <li><b>Tell me when to switch:</b> you get a notification when a different filter fits, and that filter
               is already in your filter folder, ready to pick in Options &gt; Game &gt; Item Filter.</li>
             <li><b>Switch automatically:</b> you pick one filter in game once. The app then rewrites that same file
-              when your class or the area level calls for another filter, so its name never changes. The game doesn't
+              when your class or the area level calls for another strictness. The file is named after your filter with "Auto" (for example "Frostbound Auto"), so its name never changes. The game doesn't
               reload filter files by itself: a notification tells you when to press the reload button next to the filter
               in Options &gt; Game &gt; Item Filter (your next login loads it too).</li>
             <li>It never presses keys, clicks or types anything in the game. It only reads the log and writes its own filter files.</li>
