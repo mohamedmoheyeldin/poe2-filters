@@ -1,0 +1,51 @@
+PoE2 Filters Adaptive Engine License (proprietary, source-available)
+
+Copyright (c) 2026 Mohamed Moheyeldin. All rights reserved.
+
+This license covers everything in this folder and in data/adaptive/ of the
+PoE2 Filters repository (https://github.com/mohamedmoheyeldin/poe2-filters):
+the Adaptive Filtering engine and orchestrator, its detection logic (Level
+Awareness, Class Awareness, Adaptive Intensity, character-switch handling, and
+the decision logic behind Why Hidden and the Reload Alert) and the Adaptive
+Filtering data packs (profiles, thresholds and tables), together "the Work".
+
+1. Exclusive to the author. The automatic detection features and the
+   orchestrator are exclusive to Mohamed Moheyeldin. No rights in the Work are
+   granted except the single permission in section 2.
+
+2. What you may do. You may view and read the Work, on GitHub or in a copy you
+   obtained from the official repository, for the purpose of understanding how
+   it works. You may run the Work only as part of an unmodified official
+   release of the PoE2 Filter app from poe2filters.com or the official
+   repository.
+
+3. What you may not do. Without the prior written permission of Mohamed
+   Moheyeldin you may not, in whole or in part: copy, modify, reuse,
+   redistribute, publish, sublicense, sell or rent the Work; create derivative
+   works of it; reimplement the code in any language from its source; or use
+   the data packs in any other product, service, model or data set.
+
+4. GitHub. GitHub's Terms of Service let other users view and fork public
+   repositories on GitHub itself. That is the only right that comes from the
+   Work being public on GitHub; forking it there grants no other right.
+
+5. Contributions. Contributions to the Work are not accepted unless Mohamed
+   Moheyeldin approves them and the contributor assigns or licenses the changes
+   to him in writing.
+
+6. Filters. Filter files that the app writes on a player's computer are
+   covered by the filter license (CC BY 4.0, see filters/LICENSE), not by this
+   license. The engine that produces them stays under this license.
+
+7. Earlier versions. Code published in this repository under the MIT License
+   before this license was added (up to app release 0.7.0) stays available
+   under the MIT License in those versions.
+
+8. No warranty. THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.
+
+9. Ending. Any use outside this license ends your permission automatically.
+
+Permission requests: https://poe2filters.com/report (choose "Feedback &
+Suggestions") or contact@poe2filters.com.

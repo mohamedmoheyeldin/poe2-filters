@@ -1,20 +1,150 @@
 # Changelog
 
-What changed for players. Newest first.
+What changed for players, newest first. The website's [/changelog](https://poe2filters.com/changelog) page, its feed, the app's "What's new" and [/desktop/whats-new](https://poe2filters.com/desktop/whats-new) are all built from this file.
 
-## 2026-12-10: one collection, kept up to date
+<!--
+How this file is written (scripts/changelog.mjs reads it; `node scripts/changelog.mjs check` verifies it):
+- Every pull request adds its entries under "## Unreleased", in the right group:
+  ### Added, ### Changed, - [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
+- [Website] Pages load faster, mostly on phones and on a second visit: fonts, pictures and page files are kept by the browser for longer, and pictures come in the size the screen needs.
 
-- poe2filters.com now offers one collection: the filters made by poe2filters.com. The site does its best to keep every filter and everything around it up to date, and new filters keep being added.
-- Publishing, publisher profiles, ratings, reports and the Top lists page are gone. Old links to them open the Filters page. Filters that players had published are no longer listed; the desktop app keeps the last file it installed for them.
-- Still here: customize any filter in the editor, save it to your game folder, and pass it on with a share link.
-- Desktop app: the "Publisher key" setting and the "Players" group in the Filters list are gone.
+### Fixed, ### Removed, ### Security, ### Filters & data packs
+- Every entry starts with one or more tags: [App] [Website] [Filters] [Data]
+- Say what changed for players, in plain words. No thresholds, tables or internals.
+- A release is "## <release name> - YYYY-MM-DD", then a "build" comment when it ships an app build,
+  then one summary line. `node scripts/release.mjs` writes that from Unreleased.
+- "Note: ..." after the entries is shown under the release.
+-->
 
-## 2026-12-10: strictness levels get their own names
+## Unreleased
 
-- The seven strictness levels are now I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember and VII Spark. The less light, the less loot shows: I Bonfire shows the most, VII Spark the least. They replace Soft, Regular, Semi-Strict, Strict, Very Strict, Uber Strict and Uber Plus Strict, in the same order.
-- Nothing you have breaks: links, saved filters and share links work as before, and filters the desktop app already installed keep their files, so nothing is duplicated. New downloads carry the new names ("Emberforge Torch").
+Adaptive Filtering (Beta) replaces LootSync: one filter that adapts to your level and your class as you play. For PC players, in the desktop app.
 
-## 2026-12-09: filters that use everything the game can do (local preview, not released yet)
+### Added
+
+- [App] Adaptive Filtering (Beta): pick a filter once and the app keeps it fitted to how far you are and what you play. It replaces LootSync and Match my character.
+- [App] Level Awareness: strictness follows the area you are in and your character's level through the whole campaign and endgame, in finer steps than before, without flipping back and forth.
+- [App] Class Awareness: the app sees your class, then your ascendancy, and dims or hides gear that doesn't fit the build you are likely playing. It dims before it hides.
+- [App] Adaptive Intensity: one slider from Gather Everything to Maximum. Custom gives you separate sliders for Level Awareness and Class Awareness, a class of your choice and a pinned strictness.
+- [App] Always Show Valuables: on by default. Currency, uniques, rares, jewelry, gems and anything worth trading stay visible at every setting.
+- [App] Why Hidden: a list of everything Adaptive Filtering dims or hides and why, with one click to show it again, a "Would this show?" lookup and a change history.
+- [App] Reload Alert: a small corner alert over the game, a sound, a tray dot and a notification tell you when to press Reload. Each layer has its own switch, and there is a Test alert button.
+- [App] "How Adaptive Filtering works": shown before anything is written. Nothing changes in your filter folder until you confirm it, and later changes are previewed before you apply them.
+- [App] Each character has its own state on your PC. Switching characters brings the right filter back, and when the app isn't sure who is playing it stays relaxed and lets you pick.
+- [App] "Report a problem" prepares the details for you to read and paste. Nothing is sent by the app.
+- [App] "What's new" shows once after each update.
+- [App] The game's log is also found in Proton, Wine, Lutris, Heroic, Flatpak and Snap installs.
+- [Website] A new page, How Adaptive Filtering works, with examples, what is never hidden and what the app reads. In six languages.
+- [Website] Report a bug and Feedback & suggestions, at /report. No account needed.
+- [Website] This changelog as a page at /changelog, with a feed at /changelog.xml and a "Latest update" link on the home page.
+- [Website] A console section: what works on PlayStation and Xbox today, and the static versions of every filter.
+- [Data] Adaptive data: what the app knows about classes, ascendancies and the game's stages now updates by itself after a game patch, signed and checked like app updates.
+
+### Changed
+
+- [App] If you used LootSync, your filter and choices are carried over. Look them over and press Apply once; until then your filter file stays exactly as it is.
+- [App] The "Only tell me" mode is gone. Adaptive Filtering always keeps one file, and the Reload Alert tells you when it changed.
+- [Website] LootSync is now Adaptive Filtering everywhere. Old links to /lootsync and /auto-strictness lead to the new page.
+- [Website] [App] New licenses from this release on: the code is Apache 2.0, the filters are CC BY 4.0 (credit "poe2filters.com by Mohamed Moheyeldin"), and the Adaptive Filtering engine and its data are all rights reserved. Versions already released under MIT stay MIT.
+- [Filters] The notice inside every poe2filters.com filter file now says CC BY 4.0 instead of MIT.
+- [Website] [App] [Filters] The seven strictness levels are now I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember and VII Spark. The less light, the less loot shows. They replace Soft, Regular, Semi-Strict, Strict, Very Strict, Uber Strict and Uber Plus Strict, in the same order. Links, saved filters and installed files keep working.
+- [Website] poe2filters.com now offers one collection: the filters made by poe2filters.com, kept up to date, with new filters added over time. You can still customize any filter in the editor and pass it on with a share link.
+
+### Fixed
+
+- [Website] Screen readers and keyboards: the phone menu button says what it is and whether it is open, the editor's live preview can be scrolled with the keyboard, and dimmed text on the Adaptive Filtering page is easier to read.
+- [Website] Filter pages and the Desktop page no longer jump while they load.
+- [Website] The editor's live preview works like the one on the home page and shows hidden items.
+
+### Removed
+
+- [Website] Publishing, publisher profiles, ratings, reports on filters and the Top lists page. Old links to them open the Filters page.
+- [App] The "Publisher key" setting and the "Players" group in the Filters list.
+
+## Beta V5 - 2026-12-10
+<!-- build: 0.7.0 -->
+
+Every filter in the app is now made by poe2filters.com or shared by players, and choosing a filter is smoother.
+
+### Changed
+
+- [App] The app installs only poe2filters.com filters, filters players share there, and your own from the editor.
+- [App] Filters from the older source are no longer offered. Any the app installed earlier are removed from the game folder on the next update; with Keep my edits on, files you changed stay.
+- [App] If LootSync was following one of those older filters, it now follows Emberforge until you choose another filter.
+- [App] Choosing a filter for LootSync keeps the list where it is and confirms the choice right there, with no jump back to the top.
+- [App] A new app installs nothing until you choose a filter.
+
+## Beta V4 - 2026-12-10
+<!-- build: 0.6.0 -->
+
+LootSync is now at the top of the Filters page, with far fewer choices to make.
+
+### Changed
+
+- [App] LootSync moved from Settings to the top of the Filters page.
+- [App] Three clear choices: Off, LootSync (Auto) and Manual. With LootSync (Auto) you only choose a filter; Manual opens every option.
+- [App] Class and Strictness are two separate choices, and each one can be on LootSync (Auto) or fixed.
+- [App] One place to choose a filter: while LootSync is on, the Filters list is the picker, with a Use button on every filter.
+- [App] A cleaner view: no character names or area levels, just one line that says LootSync is on.
+
+## Beta V3 - 2026-12-10
+<!-- build: 0.5.0 -->
+
+LootSync: the app keeps your filter at the strictness and class that fit your character.
+
+### Changed
+
+- [App] LootSync replaces Match my character. Your filter is one file named after its look, such as Frostbound Auto, and the app changes what it holds as your character goes from the campaign into maps.
+- [App] Class and strictness are separate choices. Each one can follow the game (LootSync (Auto)) or stay where you put it: Any class, one class, one strictness, in any combination.
+- [App] With Class on LootSync (Auto), the app reads your class from the game's log when your character levels up and switches to that class's filter.
+- [App] Paste a LootSync link from poe2filters.com or the editor and the app sets everything up.
+- [App] The reload message now also shows inside the app's window, and a button in Settings shows you what the notification looks like.
+- [App] It still only reads the game's log, never sends anything to the game, and is off until you turn it on. One click on reload in game loads each change.
+
+## Beta V2 - 2026-12-09
+<!-- build: 0.4.0 -->
+
+The app keeps your filters current from the tray, finds filters faster and can match your filter to your character.
+
+### Changed
+
+- [App] Closing the window keeps the app next to the clock (the menu bar on a Mac), so filters keep updating. Turn that off in Settings and closing quits it completely.
+- [App] A clearer Install box: the exact filter names to pick in game, ready to copy.
+- [App] Quick picks in the filter list (Campaign, Maps, Endgame and more) and a last-update tag on every filter.
+- [App] Sound packs are copied next to the filter, so filters with their own sounds work right away.
+- [App] Match my character: pick any filter and the app makes it stricter as you move from the campaign into maps, with your class on poe2filters.com looks. One click on reload in game loads it. It only reads the game's log, never sends anything to the game, and is off until you turn it on.
+- [App] The app shows release names only, like Beta V2.
+
+## Beta V1 - 2026-12-08
+<!-- build: 0.3.0 -->
+
+The app now looks like the website and installs any filter from poe2filters.com.
+
+### Changed
+
+- [App] A new look that matches the website.
+- [App] Three clear pages: Filters, Settings, and About & updates.
+- [App] Install any filter from poe2filters.com: the site's own filters, community filters, and share links from the editor.
+- [App] Every filter you install is kept up to date for you.
+- [App] The app updates itself in the background. No more downloading new versions by hand.
+
+Note: Coming from the first version (0.1.0)? Download Beta V1 once by hand. After that, updates install by themselves.
+
+## First version - 2026-12-06
+<!-- build: 0.1.0 -->
+
+The first public build.
+
+### Changed
+
+- [App] Finds your Path of Exile 2 filter folder and installs ready-made filters into it.
+- [App] Pick a filter style and a strictness, and the app keeps that filter up to date.
+
+## History before versioned releases
+
+Notes from before releases had names, as they were written at the time.
+
+### 2026-12-09: filters that use everything the game can do (local preview, not released yet)
 
 - Every look now uses the whole filter toolbox: flares as an item lands, see-through labels for small drops, a reserved minimap mark for the very best, sounds that come from where the item dropped, and no item clink under an alert.
 - Four exclusive looks: Starfall, Herald's Code, Rising Tide and Resonance.
@@ -33,54 +163,54 @@ What changed for players. Newest first.
 - Filter cards show when the filter was last updated and what is in it.
 - The preview shows only what the game can draw: the glow option is gone.
 
-## 2026-12-07: desktop app 0.3.0 (not released yet)
+### 2026-12-07: desktop app 0.3.0 (not released yet)
 
 - The app has the website's look: the same fonts, centered sections with a gold rule, gold-bordered boxes and the gilded Install button.
 - It installs filters from poe2filters.com too: the site's own looks, filters players share there, and your own from the editor's share link. They update on the same schedule as the base's, and "Keep my edits" works for them too.
 - The app updates itself: a new version installs when you open the app, or quietly in the background once a day. Every update is signed and checked before it installs.
 
-## 2026-12-07: nothing from third-party price sites
+### 2026-12-07: nothing from third-party price sites
 
 - The site no longer uses the price source at all. Trade prices are gone: every filter uses the base tiers, and the editor has no price section. Saved filters still open and work.
 - Item pictures in hover cards and the editor now come from Grinding Gear Games' own public trade data. Currency, runes, essences, omens, fragments and other stackable items have pictures; uniques and bases use our own drawn icons.
 - The trademark note moved from the About page to the footer.
 
-## 2026-12-07: campaign checklist page removed
+### 2026-12-07: campaign checklist page removed
 
 - The Campaign checklist page is gone from the site for now. Its list of rewards is kept in the project's docs (`docs/campaign-rewards.md`).
 
-## 2026-12-07: credits in one place
+### 2026-12-07: credits in one place
 
 - Look names and descriptions no longer name the color themes they're based on. Every outside source (the base filter, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
 
-## 2026-12-07: trade prices are optional
+### 2026-12-07: trade prices are optional
 
 - Filters use the base tiers by default, and the site shows nothing about prices unless you ask for it: no prices on filter pages, publish, Find filters or the item preview.
 - Path of Exile 2 filters can't read prices in the game. If you want them, turn on Trade prices (optional) in the editor's Advanced mode: we sort your currency tiers, and apply your hide/highlight lines, when the filter is built, and filters that use prices are rebuilt once a day.
 
-## 2026-12-07: a guide for every platform, and prices where they're used
+### 2026-12-07: a guide for every platform, and prices where they're used
 
 - The Guide's install steps now have a tab for each platform: Windows PC, Mac, Linux and Steam Deck, and PlayStation and Xbox, each with three numbered steps, the exact folder, and a Terminal command that finds it. The page opens on the tab for the device you're using.
 - The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
 - The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses the base tiers).
 
-## 2026-12-07: clearer look family names
+### 2026-12-07: clearer look family names
 
 - "App and editor themes" is now "Famous color themes", "Signature" is "Our signature looks" and "Game moods" is "Game genre moods", in the editor and on Find filters.
 
-## 2026-12-07: more control over what the game really draws
+### 2026-12-07: more control over what the game really draws
 
 - Every label color can now be see-through, not just the background: text and border opacity sliders in the editor.
 - Sounds: "3D" plays an alert from where the item dropped (PlayAlertSoundPositional), and any rule can use your own sound file (a .mp3, .wav or .ogg next to the filter). The filter still loads if the file is missing.
 - The game's own drop sound can be turned on or off per rule.
 - The preview's label glow is now called "Glow (preview only)" and is off by default, because the game draws no glow. The preview shows what the game draws: text, border and background colors, size, beams, map icons and sounds.
 
-## 2026-12-07: 85 looks, each built its own way
+### 2026-12-07: 85 looks, each built its own way
 
 - 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colors). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
 - Looks now differ in how they're built, not only in color: bold, full, top-only or no frames; washed, solid, glassy or plain labels; colored or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's color, and all text passes the 4.5:1 contrast check.
 
-## 2026-12-07: ready for PoE2 1.0, and prices you can trust
+### 2026-12-07: ready for PoE2 1.0, and prices you can trust
 
 - PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once the base's 1.0 filter has them.
 - Prices follow the new league (Conquerors of Wraeclast) by themselves, with its Hardcore version. Last league's prices are dropped the moment the league changes, and filters keep the base tiers until the new league has enough trade.
@@ -88,12 +218,12 @@ What changed for players. Newest first.
 - Safer prices: the price source is retried when it hiccups, broken or half-empty answers are refused, a wild jump on thin trade keeps the last good price, and rarely traded items say their price is rough. Prices older than a day and a half aren't used at all.
 - Every place that shows prices now says how fresh they are ("updated 12 min ago"), and warns when the price source hasn't answered for a while.
 
-## 2026-12-07: "Filter header"
+### 2026-12-07: "Filter header"
 
 - Filters built on the base's own look now say so at the top of the file: "Filter header". The header lists the ORIGINAL (the base filter and version, MIT) and who CUSTOMIZED it.
 - Add your name as co-author when you publish (or in the editor's Settings) and it reads "customized by <your name> with poe2filters.com". The filter's page shows the same credit line.
 
-## 2026-12-07: install guide, prices page, and proper links in search and chat
+### 2026-12-07: install guide, prices page, and proper links in search and chat
 
 - New **Guide** page (`/guide`): install a filter on PC in three steps, a strictness chooser (where you are and how rich you are), good habits and the questions players ask most. Links to the console guide and the desktop app.
 - New **Prices** page (`/prices`): today's the price source prices for currency, runes, essences, omens, fragments and soul cores, in Divine and Exalted Orbs, grouped by the tier our filters give them, with change since yesterday, a 14-day trend line, and the items that changed tier today. `/api/prices/history` keeps one price per item per day for 14 days.
@@ -102,60 +232,60 @@ What changed for players. Newest first.
 - Filter pages have **Save to game folder** in Chrome and Edge: one click writes the file into `My Games\Path of Exile 2`, using the same remembered folder as the editor.
 - `robots.txt` and `sitemap.xml` (every public page, filter and creator), and structured data for search engines (site search, FAQ, filters with ratings). While the beta gate is on, robots.txt still keeps search engines out.
 
-## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer color-blind looks
+### 2026-12-07: Divine Orb prices, Hardcore prices, and calmer color-blind looks
 
 - Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".
 - Currency tiers per filter: this league's prices, Hardcore's prices, or the base tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
 - Two new quiet looks: Whisper (almost silent, nearly colorless) and Clear Calm (Clear Sight's color-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
 
-## 2026-12-07: price rules and a shorter footer credit
+### 2026-12-07: price rules and a shorter footer credit
 
 - Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's the price source prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.
 - Footer: "the base filter on this site are by the base filter, used as-is. Everything else is made by poe2filters.com." The full credits stay on the Credits page and inside every filter file.
 
-## 2026-12-07: 28 app-style looks and sound packs
+### 2026-12-07: 28 app-style looks and sound packs
 
 - 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
 - Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.
 - Ready-made filters: each new look at IV Torch (168 in all).
 
-## 2026-12-07: our own rule format in every filter file
+### 2026-12-07: our own rule format in every filter file
 
 - Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colors, size, map icon, beam and sound in a fixed order. The header explains how to read it.
 - Rules stay in the same order and match exactly the same items (conditions are only reordered inside a rule, where order makes no difference). The editor and imports read both our format and the base's. Filters in the base's own look keep his format.
 
-## 2026-12-07: 25 poe2filters.com looks, first in the editor
+### 2026-12-07: 25 poe2filters.com looks, first in the editor
 
 - The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. the base's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.
 - 18 new looks: Obsidian Edge, Abyssal Tide, Gravelight, Royal Court, Solar Crown, Parchment (our only light look), Petalfall, Neon Rift, Toxic Bloom, Stormcall, Desert Saffron, Harvest Moon, Clear Sight Blue-Yellow (tritanopia), Monochrome, Big Print, Moonlit Hush, Warhorn and Broadcast.
 - Every label in every look passes the 4.5:1 text contrast check (WCAG AA) against its own background.
 - 140 ready-made filters: each new look at II Brazier, IV Torch and V Candle.
 
-## 2026-12-07: live currency prices
+### 2026-12-07: live currency prices
 
 - Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from the price source (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only the base's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.
 - The site's own filters are rebuilt once a day with the day's prices (a patch version, only when something moved). Editor › Themes › Currency tiers: live prices or the base's.
 
-## 2026-12-07: poe2filters.com's own filter looks
+### 2026-12-07: poe2filters.com's own filter looks
 
 - Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for color-blind players, Ashen Minimal, Blood Moon), with our own colors, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. the base's original look is still one click away.
 - 85 ready-made filters by poe2filters.com: every look at every common strictness, a campaign and a mapping filter for every class, an endgame filter for all 20 ascendancies, and filters for SSF, racing, crafting, bossing, quiet farming, loud mapping, minimal mapping, color-blind leveling, large labels and streaming.
 - Honest credits: the base filter is credited on his own filters, and on ours for the item tiers we still take from his filter (MIT notice kept in every file). The site footer no longer says the base filters are the base's.
 - Editor: pick the look in Themes. Home page preview: switch between looks.
 
-## 2026-12-07 (every editor tab in the site's look)
+### 2026-12-07 (every editor tab in the site's look)
 - **Tier Lists:** tier columns are dark panels with a colored edge instead of solid color bars; group names are small gold titles, so items stand out.
 - **Custom Rules:** examples of what a rule can do when you have none yet; the free-text boxes are framed.
 - **Cosmetic, Changelog, Settings:** a heading and a short explanation at the top of each, framed panels, no repeated headings, readable input widths.
 - **The editor waits and tries again** when the server is busy, instead of stopping with "couldn't start". If it still can't, a Try again button appears.
 
-## 2026-12-07 (pickers and shared modules)
+### 2026-12-07 (pickers and shared modules)
 - **"Where are you in the game?" and "Filter style" look like the class picker:** the chosen stage or style large in gold, with what it does, and a row of medallions to pick from. Strictness and game mode sit right in the stage panel.
 - **Share your modules:** publish a module from the Advanced tab (with your publisher profile). Other players add it to their filter from Advanced › Community modules, or with "Add to my filter" on its page.
 - Each rule group on the Rules tab has its own small icon.
 - Tiered label styles are lined up neatly.
 
-## 2026-12-07 (editor, everything in one place)
+### 2026-12-07 (editor, everything in one place)
 - **Rules tab** now groups the base's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
 - **Click any drop in the Preview** to edit the rule that shows it: show or hide, colors, size, beam, map icon, sound.
 - **New Advanced tab:** save parts of your changes as modules and add them to any other filter; test any .filter file from your computer (syntax, what it's built on, what it changes); see your filter's structure.
@@ -163,34 +293,34 @@ What changed for players. Newest first.
 - Your changes list now includes global edits and custom rules, each with Undo.
 - The Filter Output's line count and syntax check are back to the same size as the controls next to them.
 
-## 2026-12-07 (more customization)
+### 2026-12-07 (more customization)
 - **New Themes tab.** One-click edits for the whole filter: back to the game's default sizes, colors, sounds, map icons or beams; every label at the biggest size; all sizes bigger or smaller; sizes squeezed into a range; see-through backgrounds. Your own looks still win over them.
 - **Global filter themes:** looks shared by many rules (e.g. one used by 33 rules), listed together. Change one and every rule using it changes.
 - **Your endgame build** (Presets): pick the weapons and off-hands you use, and their rares always show in maps with a gold border. Optionally hide normal and magic weapons you don't use. Independent from the campaign class.
 - Rules tab: Reset a whole group at once.
 
-## 2026-12-07 (look and story)
+### 2026-12-07 (look and story)
 - **The home page tells the story** of PoE2 Filters, chapter by chapter, from the first updater to sharing without accounts.
 - **The preview looks more like the game:** loot piles up in tight columns next to your character, with beams falling onto the labels. Switch to stacked rows with the button in the corner. New "Proximity label glow" option; bigger ground tiles under the scene. On the home page, switch the base's strictness, style and game stage.
 - **One look for text:** every heading uses the same Cinzel style as the home page title, and text is a comfortable 18px everywhere.
 - **Editor:** the Filter Output panel on the side no longer covers the editor or hides under the header, and long lines wrap so you can read the whole file. New look for the game stages, strictness, filter styles (with four sample labels and a description each) and customize styles.
 - **Desktop app:** bring your publisher key into the app (kept in your system keychain).
 
-## 2026-12-07 (publishing)
+### 2026-12-07 (publishing)
 - **Publish filters without an account.** The first time you publish, pick a display name and an avatar: you get a private publisher key, saved in your browser. Back it up (download or copy); it's the only way to update or remove your filters. Use it in another browser with "Use a key I already have". Your filters show your name with a short tag, like Ziggy #4f2a, so nobody can pass as you.
 - **Your publisher page** (poe2filters.com/publisher): change your name or avatar, back up or replace your key, see and remove your filters, or delete your profile. Everyone has a public page listing their filters.
 - **Rate and report any filter**, no account needed (one rating per person; rate again to change it).
 - Open your own filter in the editor from its page, and Publish makes a new version of it.
 - Privacy policy and terms updated for publisher profiles.
 
-## 2026-12-07 (later)
+### 2026-12-07 (later)
 - **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own links (another tool, Patreon, Discord) are no longer in filters made here.
 - **One look everywhere.** The editor now has the same header, fonts, colors, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own "Page not found".
 - **Class picker like the game's site:** the chosen class in large gold letters, and round bronze medallions to pick from (in the editor, the first-visit questions and the publish page).
 - **Same tab title everywhere:** "PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator", also on the desktop app's window.
 - Contact page: removed the real-money trading section (also from the terms). Privacy policy and terms now describe the site as it is: no accounts, filters stay in your browser.
 
-## 2026-12-07
+### 2026-12-07
 - **A new loot preview everywhere.** Drops lie scattered on the ground the way they do in game, labels make room for each other, beams glow up from the drops, and a minimap shows the map icons. Names use the game's rarity colors. Hover a label to see which rule shows it, click to hear its alert, hold Alt (or tick "Show hidden items") to see what the filter hides. The editor's Preview tab now shows the same scene.
 - **Nicer grounds** to check your labels on: dark cave, woods, bright desert, snow, jungle and a busy fight, or your own screenshot.
 - **The home page** shows the base filter on a map's worth of drops.

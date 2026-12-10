@@ -22,7 +22,7 @@ export const HTML_LANG: Record<Lang, string> = { en: "en", pt: "pt-BR", es: "es"
 export const OG_LOCALE: Record<Lang, string> = { en: "en_US", pt: "pt_BR", es: "es_ES", de: "de_DE", ru: "ru_RU", ko: "ko_KR" };
 
 /** English addresses of the pages that exist in every language. */
-export const TRANSLATED_PAGES = ["/", "/desktop", "/guide", "/lootsync"] as const;
+export const TRANSLATED_PAGES = ["/", "/desktop", "/guide", "/adaptive", "/report"] as const;
 
 const PREFIX = /^\/(pt|es|de|ru|ko)(?=\/|$)/;
 
@@ -58,9 +58,13 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
       title: "Como instalar um filtro de loot no Path of Exile 2 e qual rigor escolher - PoE2 Filters",
       description: "Instale um filtro de loot de PoE2 no Windows, Mac, Linux, Steam Deck, PlayStation ou Xbox, escolha o rigor certo e mantenha seu filtro atualizado. Passos simples e respostas diretas.",
     },
-    "/lootsync": {
-      title: 'LootSync: um filtro de loot de PoE2 que muda conforme você sobe de nível - PoE2 Filters',
-      description: 'Escolha qualquer filtro de loot de Path of Exile 2 uma vez. O app gratuito para PC o mantém atualizado e muda o rigor quando você sai da campanha e entra nos mapas. Como funciona e como fica dentro das regras da GGG.',
+    "/adaptive": {
+      title: 'Adaptive Filtering (Beta): um filtro de loot que se adapta ao seu nível e à sua classe - PoE2 Filters',
+      description: 'Escolha qualquer filtro de loot uma vez. O app gratuito para PC lê o log local do jogo, acompanha seu nível, área e classe e mantém o filtro ajustado. Você clica em Reload. Para jogadores de PC.',
+    },
+    "/report": {
+      title: 'Relatar um bug ou enviar feedback - PoE2 Filters',
+      description: 'Relate um problema com um filtro, o site, o app ou o Adaptive Filtering, ou envie uma sugestão. Sem conta.',
     },
   },
   es: {
@@ -76,9 +80,13 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
       title: "Cómo instalar un filtro de loot en Path of Exile 2 y qué nivel de rigor elegir - PoE2 Filters",
       description: "Instala un filtro de loot de PoE2 en Windows, Mac, Linux, Steam Deck, PlayStation o Xbox, elige el nivel de rigor adecuado y mantén tu filtro al día. Pasos claros y respuestas directas.",
     },
-    "/lootsync": {
-      title: 'LootSync: un filtro de botín de PoE2 que cambia según subes de nivel - PoE2 Filters',
-      description: 'Elige cualquier filtro de botín de Path of Exile 2 una vez. La app gratuita de escritorio lo mantiene al día y cambia su rigor al pasar de la campaña a los mapas. Cómo funciona y cómo respeta las reglas de GGG.',
+    "/adaptive": {
+      title: 'Adaptive Filtering (Beta): un filtro de botín que se adapta a tu nivel y a tu clase - PoE2 Filters',
+      description: 'Elige cualquier filtro de botín una vez. La app gratuita de escritorio lee el registro local del juego, sigue tu nivel, zona y clase y mantiene el filtro ajustado. Tú haces clic en Reload. Para jugadores de PC.',
+    },
+    "/report": {
+      title: 'Reportar un error o enviar comentarios - PoE2 Filters',
+      description: 'Reporta un problema con un filtro, el sitio, la app o Adaptive Filtering, o envía una sugerencia. Sin cuenta.',
     },
   },
   de: {
@@ -94,9 +102,13 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
       title: "Lootfilter in Path of Exile 2 installieren und die richtige Strenge wählen - PoE2 Filters",
       description: "Einen PoE2-Lootfilter unter Windows, Mac, Linux, Steam Deck, PlayStation oder Xbox installieren, die passende Strenge wählen und den Filter aktuell halten. Klare Schritte und Antworten.",
     },
-    "/lootsync": {
-      title: 'LootSync: ein PoE2-Lootfilter, der sich beim Leveln anpasst - PoE2 Filters',
-      description: 'Wähle einmal einen beliebigen Lootfilter für Path of Exile 2. Die kostenlose Desktop-App hält ihn aktuell und ändert seine Strenge beim Wechsel von der Kampagne in die Maps. So funktioniert es, und so bleibt es innerhalb der GGG-Regeln.',
+    "/adaptive": {
+      title: 'Adaptive Filtering (Beta): ein Lootfilter, der sich an Level und Klasse anpasst - PoE2 Filters',
+      description: 'Wähle einmal einen beliebigen Lootfilter. Die kostenlose Desktop-App liest das lokale Log des Spiels, folgt Level, Gebiet und Klasse und hält den Filter passend. Du klickst auf Reload. Für PC-Spieler.',
+    },
+    "/report": {
+      title: 'Fehler melden oder Feedback senden - PoE2 Filters',
+      description: 'Melde ein Problem mit einem Filter, der Website, der App oder Adaptive Filtering, oder sende einen Vorschlag. Ohne Konto.',
     },
   },
   ru: {
@@ -112,9 +124,13 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
       title: "Как установить фильтр лута в Path of Exile 2 и какую строгость выбрать - PoE2 Filters",
       description: "Установка фильтра лута PoE2 на Windows, Mac, Linux, Steam Deck, PlayStation и Xbox, выбор строгости и обновление фильтра. Простые шаги и ответы.",
     },
-    "/lootsync": {
-      title: 'LootSync: лут-фильтр PoE2, который меняется по мере прокачки - PoE2 Filters',
-      description: 'Выберите любой лут-фильтр для Path of Exile 2 один раз. Бесплатное приложение обновляет его и меняет строгость при переходе из кампании в карты. Как это работает и как соблюдаются правила GGG.',
+    "/adaptive": {
+      title: 'Adaptive Filtering (Beta): лут-фильтр, который подстраивается под уровень и класс - PoE2 Filters',
+      description: 'Выберите любой лут-фильтр один раз. Бесплатное приложение читает локальный лог игры, следит за уровнем, областью и классом и держит фильтр в соответствии с ними. Вы нажимаете Reload. Для игроков на ПК.',
+    },
+    "/report": {
+      title: 'Сообщить об ошибке или оставить отзыв - PoE2 Filters',
+      description: 'Сообщите о проблеме с фильтром, сайтом, приложением или Adaptive Filtering или отправьте предложение. Без аккаунта.',
     },
   },
   ko: {
@@ -130,9 +146,13 @@ export const PAGE_META: Record<Exclude<Lang, "en">, Record<(typeof TRANSLATED_PA
       title: "패스 오브 엑자일 2 아이템 필터 설치 방법과 엄격도 고르기 - PoE2 Filters",
       description: "Windows, Mac, Linux, 스팀 덱, 플레이스테이션, Xbox에서 PoE2 아이템 필터를 설치하고, 알맞은 엄격도를 고르고, 필터를 최신으로 유지하는 방법. 쉬운 단계와 답변.",
     },
-    "/lootsync": {
-      title: 'LootSync: 레벨에 맞춰 바뀌는 PoE2 루트 필터 - PoE2 Filters',
-      description: 'Path of Exile 2 루트 필터를 한 번만 고르세요. 무료 데스크톱 앱이 필터를 최신으로 유지하고 캠페인에서 지도로 넘어갈 때 엄격도를 바꿔 줍니다. 작동 방식과 GGG 규정을 지키는 방법을 설명합니다.',
+    "/adaptive": {
+      title: 'Adaptive Filtering (Beta): 레벨과 직업에 맞춰 바뀌는 루트 필터 - PoE2 Filters',
+      description: '루트 필터를 한 번만 고르세요. 무료 데스크톱 앱이 게임의 로컬 로그를 읽고 레벨, 지역, 직업에 맞게 필터를 유지합니다. Reload만 누르면 됩니다. PC 플레이어용.',
+    },
+    "/report": {
+      title: '버그 신고 또는 피드백 보내기 - PoE2 Filters',
+      description: '필터, 웹사이트, 앱, Adaptive Filtering의 문제를 신고하거나 제안을 보내세요. 계정이 필요 없습니다.',
     },
   },
 };

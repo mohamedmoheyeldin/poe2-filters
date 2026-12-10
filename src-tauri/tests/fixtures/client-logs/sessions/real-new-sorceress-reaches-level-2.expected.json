@@ -1,34 +1,49 @@
 {
   "decisions": [
     {
+      "ascendancy": "",
       "class": "",
-      "in_maps": false,
-      "line": 192,
-      "strictness": 1
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
     },
     {
+      "ascendancy": "",
+      "class": "",
+      "line": 192,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
       "class": "Sorceress",
-      "in_maps": false,
       "line": 245,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
     }
   ],
   "events": {
     "area_names": 9,
     "areas": 1,
-    "level_ups": 1
+    "level_ups": 1,
+    "new_characters": 5,
+    "quits": 1,
+    "sessions": 2
   },
   "follow": "",
   "seen": {
     "area_id": "G1_1",
     "area_level": 1,
-    "area_name": "The Riverbank",
     "character": "Character1",
-    "class": "Sorceress",
+    "in_town": false,
     "level": 2,
     "names": [
       "Character1"
     ],
-    "shown_class": "Sorceress"
+    "shown_class": "Sorceress",
+    "sure": "confirmed"
   }
 }

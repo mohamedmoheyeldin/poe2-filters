@@ -109,7 +109,7 @@ export default function About() {
         <LinkCards columns={2} items={CREDITS.filter((c) => c.main).map(card)} />
         <Panel title="Built with">
           <p className="text-md text-secondary">{linkLine(CREDITS.filter((c) => !c.main))}</p>
-          <p className="text-sm text-tertiary">Open-source software under the MIT, Apache-2.0 and SIL Open Font licenses, hosted on Cloudflare.</p>
+          <p className="text-sm text-tertiary">Open-source software under the MIT, Apache-2.0 and SIL Open Font licenses, hosted on Cloudflare. PoE2 Filters itself: the code is Apache 2.0, the filters are CC BY 4.0 (credit "poe2filters.com by Mohamed Moheyeldin"), and the Adaptive Filtering engine and its data are all rights reserved. <a className="underline hover:text-secondary" href="/licensing">Licensing in full</a>.</p>
         </Panel>
         <Panel title="Color themes">
           <p className="text-md text-secondary">{linkLine(PALETTE_CREDITS)}</p>

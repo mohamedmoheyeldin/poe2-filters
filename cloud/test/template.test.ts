@@ -25,9 +25,10 @@ describe("poe2filters.com looks", () => {
     expect(out).toMatch(/^#:: 01 :: Gold$/m);
     expect(out).toMatch(/^#:: 04 :: Currency$/m);
     expect(out).not.toMatch(/\[\[\d+\]\]|^#={10,}/m);
-    expect(out).toMatch(/#:: CREDITS AND LICENSE[\s\S]*Copyright \(c\) 2026 poe2filters\.com[\s\S]*permission notice shall be included/);
+    expect(out).toMatch(/#:: CREDITS AND LICENSE[\s\S]*Credit: poe2filters\.com by Mohamed Moheyeldin[\s\S]*creativecommons\.org\/licenses\/by\/4\.0\//);
+    expect(out).not.toMatch(/\bMIT, \(c\)|Permission is hereby granted/);
     expect(head).toMatch(/^#  item tiers \.+ poe2filters\.com's own item dictionary and rules/m);
-    expect(head).toMatch(/^#  license \.+ MIT, \(c\) poe2filters\.com\. Keep the notice/m);
+    expect(head).toMatch(/^#  license \.+ CC BY 4\.0\. Credit: poe2filters\.com by Mohamed Moheyeldin\. Keep the notice/m);
     expect(out).not.toMatch(/NeverSink/i);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });

@@ -49,10 +49,20 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "Install a PoE2 loot filter on Windows, Mac, Linux, Steam Deck, PlayStation or Xbox, pick the right strictness for your wealth, and keep your filter up to date. Plain steps and answers.",
     priority: 0.8,
   },
-  "/lootsync": {
-    title: `LootSync: a PoE2 loot filter that changes as you level - ${SITE_NAME}`,
-    description: "Pick any Path of Exile 2 loot filter once. The free desktop app keeps it updated and changes its strictness as you go from the campaign into maps. How it works, and how it stays inside GGG's rules.",
+  "/adaptive": {
+    title: `Adaptive Filtering (Beta): a loot filter that adapts to your level and class - ${SITE_NAME}`,
+    description: "Pick any loot filter once. The free desktop app reads the game's local log, follows your level, area and class, and keeps your filter fitted to them. You click Reload. For PC players.",
     priority: 0.9,
+  },
+  "/report": {
+    title: `Report a bug or send feedback - ${SITE_NAME}`,
+    description: "Report a problem with a filter, the website, the desktop app or Adaptive Filtering, or send a suggestion. No account needed.",
+    priority: 0.4,
+  },
+  "/changelog": {
+    title: `Changelog: what changed in the app, the website and the filters - ${SITE_NAME}`,
+    description: "Every release of the PoE2 Filter app, the website, the filters and the Adaptive Filtering data, newest first.",
+    priority: 0.5,
   },
   "/desktop": {
     title: `Desktop app for Windows, Mac and Linux - ${SITE_NAME}`,
@@ -228,7 +238,7 @@ function desktopLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
     image: abs(env, "/img/app/app-top.webp"),
     screenshot: ["app-top", "app-site", "app-updates"].map((n) => abs(env, `/img/app/${n}.webp`)),
     isAccessibleForFree: true,
-    license: "https://opensource.org/licenses/MIT",
+    license: "https://www.apache.org/licenses/LICENSE-2.0",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     author: { "@type": "Organization", name: SITE_NAME, url: abs(env, "/") },
   };
@@ -267,6 +277,7 @@ export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOri
     `<meta name="theme-color" content="#0c0a09">`,
     `<meta property="og:locale" content="${OG_LOCALE[meta.lang ?? "en"]}">`,
   ];
+  tags.push(`<link rel="alternate" type="application/atom+xml" title="${SITE_NAME}: what's new" href="${esc(abs(env, "/changelog.xml", reqOrigin))}">`);
   for (const a of meta.alternates ?? []) tags.push(`<link rel="alternate" hreflang="${esc(a.lang)}" href="${esc(abs(env, a.path, reqOrigin))}">`);
   if (meta.noindex) tags.push(`<meta name="robots" content="noindex">`);
   if (meta === NOT_FOUND_META) return tags.filter((t) => !t.includes('rel="canonical"') && !t.includes("og:url")).join("");
@@ -277,7 +288,7 @@ export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOri
 /** The main pages, linked from every page's no-JavaScript text so crawlers that don't run the
  *  React app still find them. */
 const MAIN_LINKS: [string, string][] = [
-  ["/", "Home"], ["/filters", "Browse loot filters"], ["/editor", "Filter editor"], ["/lootsync", "LootSync"],
+  ["/", "Home"], ["/filters", "Browse loot filters"], ["/editor", "Filter editor"], ["/adaptive", "Adaptive Filtering"], ["/changelog", "Changelog"], ["/report", "Report a bug"],
   ["/guide", "Install guide and FAQ"], ["/desktop", "Desktop app"], ["/console", "PlayStation and Xbox"], ["/about", "About"],
 ];
 

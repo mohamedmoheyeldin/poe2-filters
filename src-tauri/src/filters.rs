@@ -27,9 +27,13 @@ pub struct Settings {
     /// Closing the window keeps the app in the system tray (menu bar on macOS), where it keeps the
     /// filters updated. Off: closing quits completely, nothing starts at login and no checker runs.
     pub keep_running: bool,
-    /// "Match my character" (off by default): follow the game's log and suggest or switch to the
-    /// poe2filters.com filter that fits the character's class and the area level.
-    pub auto_match: crate::matcher::MatchSettings,
+    /// Adaptive Filtering (off by default): follow the game's log and keep one filter file fitted
+    /// to the character's level and class.
+    pub adaptive: crate::adaptive::AdaptiveSettings,
+    /// The same feature's settings under its older names (LootSync, Match my character). Read
+    /// once, moved into `adaptive`, never written again.
+    #[serde(skip_serializing)]
+    pub auto_match: Option<serde_json::Value>,
 }
 
 impl Default for Settings {
@@ -41,7 +45,8 @@ impl Default for Settings {
             keep_edits: false,
             site: Vec::new(),
             keep_running: true,
-            auto_match: Default::default(),
+            adaptive: Default::default(),
+            auto_match: None,
         }
     }
 }
@@ -128,11 +133,21 @@ fn write_json<T: Serialize>(name: &str, value: &T) -> Result<(), String> {
 impl Settings {
     pub fn load() -> Self {
         let mut s: Settings = read_json("settings.json");
-        // A look that is no longer offered (older versions): the signature look.
-        s.auto_match.look = crate::matcher::own_look(&s.auto_match.look);
+        s.migrate();
         s
     }
     pub fn save(&self) -> Result<(), String> { write_json("settings.json", self) }
+
+    /// Settings of older versions: the feature's old block becomes the Adaptive one (once), and a
+    /// look that is no longer offered becomes the signature look.
+    pub fn migrate(&mut self) {
+        if let Some(old) = self.auto_match.take() {
+            if self.adaptive.migrated_from.is_empty() && !self.adaptive.on {
+                self.adaptive = crate::adaptive::migrate(&old);
+            }
+        }
+        self.adaptive.look = crate::adaptive::own_look(&self.adaptive.look);
+    }
 }
 
 impl State {
@@ -346,7 +361,14 @@ mod tests {
         // Older versions kept picks of a source that is no longer offered: they are ignored.
         let old = r#"{"styles":["(STYLE) DARKMODE"],"levels":[0,1,2,3],"keep_edits":true,"auto_match":{"mode":"switch","look":"ember"}}"#;
         let s: Settings = serde_json::from_str(old).unwrap();
+        let mut s = s;
+        s.migrate();
         assert!(s.keep_edits && s.site.is_empty());
+        // The old feature was on: Adaptive Filtering is on with the same look, but writes nothing
+        // until the player confirms how it works.
+        assert!(s.adaptive.on && !s.adaptive.confirmed && !s.adaptive.active());
+        assert_eq!(s.adaptive.look, "ember");
+        assert!(!serde_json::to_string(&s).unwrap().contains("auto_match"));
         let old = r#"{"commit":"abc","entries":[{"path":"a.filter","sha":"1"}],"installed":["a.filter"],"installed_sha":{"a.filter":"1"},"changes":[]}"#;
         let st: State = serde_json::from_str(old).unwrap();
         assert_eq!(st.installed, vec!["a.filter".to_string()]);

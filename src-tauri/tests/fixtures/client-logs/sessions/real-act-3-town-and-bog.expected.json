@@ -1,26 +1,39 @@
 {
   "decisions": [
     {
+      "ascendancy": "",
       "class": "",
-      "in_maps": false,
-      "line": 186,
-      "strictness": 1
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 259,
+      "phase": 1,
+      "strictness": 1,
+      "sure": "unknown"
     }
   ],
   "events": {
     "area_names": 13,
     "areas": 6,
-    "level_ups": 0
+    "level_ups": 0,
+    "new_characters": 0,
+    "quits": 1,
+    "sessions": 2
   },
   "follow": "",
   "seen": {
     "area_id": "HideoutVampireManor",
     "area_level": 40,
-    "area_name": "Bloodreaver Manor Hideout",
     "character": "",
-    "class": "",
+    "in_town": true,
     "level": 0,
     "names": [],
-    "shown_class": ""
+    "shown_class": "",
+    "sure": "unknown"
   }
 }

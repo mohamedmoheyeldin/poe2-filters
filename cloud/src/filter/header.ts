@@ -17,30 +17,27 @@ export interface FilterMeta {
 }
 
 
+/** The credit CC BY 4.0 asks for, as Eldin worded it. */
+export const FILTER_CREDIT = "poe2filters.com by Mohamed Moheyeldin";
+export const FILTER_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
+
 /**
- * The license of every filter made on poe2filters.com: MIT, in the site's name. It asks for one
- * thing: this notice stays in the file, also in copies and edited versions.
+ * The license of every filter made on poe2filters.com: Creative Commons Attribution 4.0 (CC BY
+ * 4.0). It asks for one thing: credit, which this notice carries, so it stays in the file, also
+ * in copies and edited versions. (Filters made before this notice changed carry the earlier MIT
+ * notice and stay under it: see LICENSING.md.)
  */
 export const OWN_LICENSE = [
-  "Copyright (c) 2026 poe2filters.com",
+  `Credit: ${FILTER_CREDIT}`,
+  "Copyright (c) 2026 Mohamed Moheyeldin (poe2filters.com)",
   "",
-  "Permission is hereby granted, free of charge, to any person obtaining a copy",
-  "of this filter and associated documentation files (the \"Software\"), to deal",
-  "in the Software without restriction, including without limitation the rights",
-  "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
-  "copies of the Software, and to permit persons to whom the Software is",
-  "furnished to do so, subject to the following conditions:",
+  "This filter is licensed under the Creative Commons Attribution 4.0",
+  `International License (CC BY 4.0): ${FILTER_LICENSE_URL}`,
   "",
-  "The above copyright notice and this permission notice shall be included in all",
-  "copies or substantial portions of the Software.",
-  "",
-  "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR",
-  "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
-  "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
-  "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
-  "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
-  "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
-  "SOFTWARE.",
+  "You may use, share and change it, for any purpose, as long as you give credit:",
+  "keep this notice in the file, in every copy and edited version, name",
+  `"${FILTER_CREDIT}" wherever you publish it, and say`,
+  "so if you changed the filter. It comes as it is, without any warranty.",
 ];
 
 /** Comment-safe text: one line, printable, no leading '#'. */

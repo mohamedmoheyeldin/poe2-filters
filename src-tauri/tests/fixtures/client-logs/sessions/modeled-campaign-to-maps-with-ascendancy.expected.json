@@ -1,40 +1,97 @@
 {
   "decisions": [
     {
+      "ascendancy": "",
       "class": "",
-      "in_maps": false,
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
       "line": 4,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
     },
     {
+      "ascendancy": "",
       "class": "Monk",
-      "in_maps": false,
       "line": 7,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
     },
     {
+      "ascendancy": "",
       "class": "Monk",
-      "in_maps": true,
+      "line": 18,
+      "phase": 1,
+      "strictness": 0,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "Monk",
+      "line": 21,
+      "phase": 1,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "Monk",
+      "line": 23,
+      "phase": 1,
+      "strictness": 0,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "Invoker",
+      "class": "Monk",
+      "line": 26,
+      "phase": 1,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "Invoker",
+      "class": "Monk",
       "line": 36,
-      "strictness": 3
+      "phase": 3,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "Invoker",
+      "class": "Monk",
+      "line": 39,
+      "phase": 3,
+      "strictness": 2,
+      "sure": "confirmed"
     }
   ],
   "events": {
     "area_names": 9,
     "areas": 9,
-    "level_ups": 5
+    "level_ups": 5,
+    "new_characters": 0,
+    "quits": 0,
+    "sessions": 1
   },
   "follow": "",
   "seen": {
     "area_id": "HideoutVampireManor",
     "area_level": 65,
-    "area_name": "Bloodreaver Manor Hideout",
     "character": "Character1",
-    "class": "Monk",
+    "in_town": true,
     "level": 66,
     "names": [
       "Character1"
     ],
-    "shown_class": "Invoker"
+    "shown_class": "Invoker",
+    "sure": "confirmed"
   }
 }

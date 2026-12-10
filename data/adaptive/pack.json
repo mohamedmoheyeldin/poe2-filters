@@ -1,0 +1,94 @@
+{
+  "_license": "Proprietary. Copyright (c) 2026 Mohamed Moheyeldin. All rights reserved. See data/adaptive/LICENSE.",
+  "format": 1,
+  "version": "2026.12.10-1",
+  "game": "1.0.0",
+  "kill_switch": false,
+  "texts": { "reload_path": "Options → Game → Item Filter → Reload" },
+  "level": {
+    "phases": [
+      { "key": "c1", "name": "Early campaign", "from": 1 },
+      { "key": "c2", "name": "Mid campaign", "from": 22 },
+      { "key": "c3", "name": "Late campaign", "from": 45 },
+      { "key": "e1", "name": "Early endgame", "from": 65 },
+      { "key": "e2", "name": "Mid endgame", "from": 72 },
+      { "key": "e3", "name": "Late endgame", "from": 79 }
+    ],
+    "endgame_phase": 3,
+    "table": [
+      [0, 0, 0, 0, 0, 1],
+      [0, 0, 1, 1, 2, 2],
+      [0, 1, 1, 2, 3, 3],
+      [1, 1, 2, 3, 4, 5],
+      [1, 2, 3, 4, 5, 6]
+    ],
+    "over": 5,
+    "under": 3,
+    "hysteresis": 3,
+    "down_areas": 2,
+    "cooldown_secs": 90
+  },
+  "intensity": {
+    "names": ["Gather Everything", "Relaxed", "Balanced", "Focused", "Maximum"],
+    "class_target": [0, 1, 2, 3, 3]
+  },
+  "strictness_names": ["Bonfire", "Brazier", "Lantern", "Torch", "Candle", "Ember", "Spark"],
+  "strength_names": ["Off", "Light", "Medium", "High"],
+  "defenses": {
+    "str": { "condition": "BaseArmour", "name": "Armour" },
+    "dex": { "condition": "BaseEvasion", "name": "Evasion" },
+    "int": { "condition": "BaseEnergyShield", "name": "Energy Shield" }
+  },
+  "defence_classes": ["Body Armours", "Helmets", "Gloves", "Boots", "Shields", "Bucklers", "Foci"],
+  "weapon_classes": ["Bows", "Quivers", "Crossbows", "One Hand Maces", "Two Hand Maces", "Quarterstaves", "Spears", "Sceptres", "Staves", "Wands", "Talismans"],
+  "never_touch": [
+    "Stackable Currency", "Currency", "Jewels", "Rings", "Amulets", "Belts", "Life Flasks", "Mana Flasks", "Charms",
+    "Skill Gems", "Support Gems", "Uncut Skill Gems", "Uncut Support Gems", "Uncut Spirit Gems", "Waystones", "Tablet",
+    "Relics", "Quest Items", "Socketable", "Omen", "Map Fragments", "Pinnacle Keys", "Trial Coins", "Inscribed Ultimatum",
+    "Expedition Logbooks", "Vault Keys", "Incubators", "Gold"
+  ],
+  "guards": ["Mirrored False", "Corrupted False", "AnyEnchantment False", "Quality <= 19", "Sockets <= 2", "ItemLevel <= 81"],
+  "classes": {
+    "Warrior": { "attrs": ["str"], "weapons": ["One Hand Maces", "Two Hand Maces"], "confidence": "high" },
+    "Mercenary": { "attrs": ["str", "dex"], "weapons": ["Crossbows"], "confidence": "high" },
+    "Ranger": { "attrs": ["dex"], "weapons": ["Bows", "Quivers"], "confidence": "high" },
+    "Huntress": { "attrs": ["dex"], "weapons": ["Spears", "Bows", "Quivers"], "confidence": "high" },
+    "Monk": { "attrs": ["dex", "int"], "weapons": ["Quarterstaves"], "confidence": "high" },
+    "Witch": { "attrs": ["int"], "weapons": ["Wands", "Staves", "Sceptres"], "confidence": "high" },
+    "Sorceress": { "attrs": ["int"], "weapons": ["Wands", "Staves", "Sceptres"], "confidence": "high" },
+    "Druid": { "attrs": ["str", "int"], "weapons": ["Talismans", "Staves", "Sceptres", "Two Hand Maces"], "confidence": "medium" },
+    "Duelist": { "attrs": ["str", "dex"], "weapons": null, "confidence": "medium" },
+    "Shadow": { "attrs": ["dex", "int"], "weapons": null, "confidence": "medium" }
+  },
+  "ascendancies": {
+    "Titan": { "class": "Warrior" },
+    "Warbringer": { "class": "Warrior" },
+    "Smith of Kitava": { "class": "Warrior" },
+    "Tactician": { "class": "Mercenary" },
+    "Witchhunter": { "class": "Mercenary" },
+    "Gemling Legionnaire": { "class": "Mercenary", "confidence": "low" },
+    "Deadeye": { "class": "Ranger" },
+    "Pathfinder": { "class": "Ranger" },
+    "Amazon": { "class": "Huntress" },
+    "Ritualist": { "class": "Huntress" },
+    "Spirit Walker": { "class": "Huntress" },
+    "Invoker": { "class": "Monk" },
+    "Acolyte of Chayula": { "class": "Monk" },
+    "Martial Artist": { "class": "Monk" },
+    "Infernalist": { "class": "Witch" },
+    "Blood Mage": { "class": "Witch" },
+    "Lich": { "class": "Witch" },
+    "Abyssal Lich": { "class": "Witch" },
+    "Stormweaver": { "class": "Sorceress" },
+    "Chronomancer": { "class": "Sorceress" },
+    "Disciple of Varashta": { "class": "Sorceress" },
+    "Oracle": { "class": "Druid" },
+    "Shaman": { "class": "Druid" },
+    "Knight": { "class": "Duelist" },
+    "Master-at-Arms": { "class": "Duelist" },
+    "Master at Arms": { "class": "Duelist" },
+    "Assassin": { "class": "Shadow" },
+    "Infiltrator": { "class": "Shadow" }
+  },
+  "log": { "town_suffix": "_town", "hideout_prefix": "hideout", "login_marker": "login.pathofexile2.com" }
+}

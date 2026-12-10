@@ -1,13 +1,15 @@
 //! The log-reading tests that run on sample Client.txt files (tests/fixtures/client-logs).
 //!
-//! A child module of the log reader, so it can use `parse`, `Seen`, `target` and `Tail` as they
-//! are. How to add a sample when the game changes a log line: the README in that folder.
+//! A child module of the app's Adaptive Filtering glue (adaptive.rs), so it can use `Tail` as it
+//! is. The lines are read by the engine (`parse_line`, `on_event`, `decide`) through its public
+//! interface only. How to add a sample when the game changes a log line: the README in that folder.
 //!
 //!   cargo test log_fixture                      run them
 //!   UPDATE_GOLDEN=1 cargo test log_fixture      rewrite every *.expected.json from what the
 //!                                               reader does now (then read the diff!)
 
 use super::*;
+use engine::{decide, on_event, parse_line as parse, Event, State};
 use serde_json::{json, Value};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
@@ -35,33 +37,47 @@ fn lines_of(bytes: &[u8]) -> Vec<String> {
 /// Everything the reader concludes from one session: what it counted, what it knows at the end,
 /// and each moment the filter it would pick changed.
 fn replay(lines: &[String], follow: &str) -> Value {
-    let ms = MatchSettings { mode: Mode::Switch, character: follow.to_string(), ..Default::default() };
-    let mut seen = Seen::default();
-    let (mut areas, mut area_names, mut level_ups) = (0, 0, 0);
+    let pack = Pack::bundled();
+    let t = Tuning { follow: follow.to_string(), ..Default::default() };
+    let mut state = State::default();
+    let (mut sessions, mut new_characters, mut areas, mut area_names, mut level_ups, mut quits) = (0, 0, 0, 0, 0, 0);
     let mut decisions: Vec<Value> = Vec::new();
     let mut last = String::new();
     for (i, line) in lines.iter().enumerate() {
         let Some(e) = parse(line) else { continue };
         match e {
+            Event::Session => sessions += 1,
+            Event::NewCharacter => new_characters += 1,
             Event::Area { .. } => areas += 1,
             Event::AreaName(_) => area_names += 1,
             Event::LevelUp { .. } => level_ups += 1,
+            Event::Quit => quits += 1,
         }
-        seen.apply(e, follow);
-        let t = target(&ms, &seen).expect("a target");
-        let key = format!("{}|{}|{}", t.level, t.class, t.in_maps);
+        // The line number stands in for the clock, so a result never depends on the real time.
+        on_event(&pack, &mut state, &e, follow, i as u64 + 1);
+        let d = decide(&pack, &t, &state);
+        let key = format!("{}|{}|{}|{:?}|{:?}", d.strictness, d.class, d.ascendancy, d.phase, d.sure);
         if key != last {
-            decisions.push(json!({ "line": i + 1, "strictness": t.level, "class": t.class, "in_maps": t.in_maps }));
+            decisions.push(json!({
+                "line": i + 1, "strictness": d.strictness, "class": d.class, "ascendancy": d.ascendancy,
+                "phase": d.phase, "sure": d.sure,
+            }));
             last = key;
         }
     }
+    let active = state.active_character().cloned();
     json!({
         "follow": follow,
-        "events": { "areas": areas, "area_names": area_names, "level_ups": level_ups },
+        "events": {
+            "sessions": sessions, "new_characters": new_characters, "areas": areas,
+            "area_names": area_names, "level_ups": level_ups, "quits": quits,
+        },
         "seen": {
-            "character": seen.character, "shown_class": seen.shown_class, "class": seen.class,
-            "level": seen.level, "area_level": seen.area_level, "area_id": seen.area_id,
-            "area_name": seen.area_name, "names": seen.names,
+            "character": state.active, "sure": state.sure,
+            "shown_class": active.as_ref().map(|c| c.shown.clone()).unwrap_or_default(),
+            "level": active.as_ref().map(|c| c.level).unwrap_or(0),
+            "area_level": state.area_level, "area_id": state.area_id, "in_town": state.in_town,
+            "names": state.names(),
         },
         "decisions": decisions,
     })
@@ -195,15 +211,19 @@ fn log_fixture_must_ignore_lines() {
     assert!(n >= 30, "must-ignore.txt lost its lines");
 }
 
-/// Every class and ascendancy the app knows reads as a level-up and maps to its base class.
+/// Every class and ascendancy in the data pack reads as a level-up and is decided as its base class.
 #[test]
 fn log_fixture_every_class_and_ascendancy_levels_up() {
-    for (shown, base) in CLASSES.iter().map(|c| (*c, *c)).chain(ASCENDANCIES.iter().copied()) {
+    let pack = Pack::bundled();
+    let all: Vec<(String, String)> = pack.classes.keys().map(|c| (c.clone(), c.clone())).chain(pack.ascendancies.iter().map(|(a, v)| (a.clone(), v.class.clone()))).collect();
+    assert!(all.len() >= 8, "the pack lost its classes");
+    for (shown, base) in all {
         let line = format!("2026/12/11 10:00:00 1 3ef23348 [INFO Client 1000] : Character1 ({shown}) is now level 50\r");
-        assert_eq!(parse(&line), Some(Event::LevelUp { name: "Character1".into(), class: shown.into(), level: 50 }), "{shown}");
-        let mut seen = Seen::default();
-        seen.apply(parse(&line).unwrap(), "");
-        assert_eq!(seen.class, base, "{shown}");
+        let e = parse(&line);
+        assert_eq!(e, Some(Event::LevelUp { name: "Character1".into(), class: shown.clone(), level: 50 }), "{shown}");
+        let mut state = State::default();
+        on_event(&pack, &mut state, &e.unwrap(), "", 1);
+        assert_eq!(decide(&pack, &Tuning::default(), &state).class, base, "{shown}");
     }
 }
 
@@ -219,6 +239,7 @@ fn check_event(e: &Event, line: &str) {
         Event::LevelUp { name, class, level } => {
             assert!((1..=100).contains(level) && !name.is_empty() && !name.contains(' ') && !class.is_empty(), "{line}");
         }
+        Event::Session | Event::NewCharacter | Event::Quit => {}
     }
 }
 
@@ -229,14 +250,15 @@ fn log_fixture_damaged_and_random_lines_never_crash() {
     let real = real_lines();
     let mut rng = Rng(0xD1B54A32D192ED03);
     let mut tried = 0u32;
+    let pack = Pack::bundled();
     let run = |bytes: &[u8]| {
         let line = String::from_utf8_lossy(bytes).into_owned();
         let r = catch_unwind(AssertUnwindSafe(|| {
             if let Some(e) = parse(&line) {
                 check_event(&e, &line);
-                let mut seen = Seen::default();
-                seen.apply(e, "");
-                let _ = target(&MatchSettings::default(), &seen);
+                let mut state = State::default();
+                on_event(&pack, &mut state, &e, "", 1);
+                let _ = decide(&pack, &Tuning::default(), &state);
             }
         }));
         assert!(r.is_ok(), "the reader crashed on: {line:?}");
@@ -273,10 +295,11 @@ fn log_fixture_damaged_and_random_lines_never_crash() {
 
 /// Property: whatever a player types in chat (any channel, any text, even a copy of a real
 /// system line), it is never read as a level-up, an area or an area name.
+/// (Lines that carry no player data, such as the login connection, are left out.)
 #[test]
 fn log_fixture_chat_can_never_fake_a_system_line() {
     let real = real_lines();
-    let system: Vec<&str> = real.iter().filter_map(|l| message(l)).filter(|m| parse(&format!("x [INFO Client 1] {m}")).is_some()).collect();
+    let system: Vec<&str> = real.iter().filter_map(|l| message(l)).filter(|m| !m.starts_with("Async connecting") && *m != "Closing game gracefully" && !m.starts_with("Core::OpenVirtualKeyboard")).filter(|m| parse(&format!("x [INFO Client 1] {m}")).is_some()).collect();
     assert!(system.len() > 20);
     let prefixes = ["#", "$", "%", "&", "@From ", "@To ", "#<TAG> ", "$<TAG> ", "@From <TAG> ", ""];
     let glue = ["", " ", "] ", ": ", "] : ", " [INFO Client 1] ", "\t", "\u{200b}", "\" ", "[SCENE] "];
@@ -290,4 +313,12 @@ fn log_fixture_chat_can_never_fake_a_system_line() {
         );
         assert_eq!(parse(&line), None, "chat was read as a system line: {line}");
     }
+}
+
+/// The message part of a line: what follows "[INFO Client 123] ".
+fn message(line: &str) -> Option<&str> {
+    let i = line.find(" Client ")?;
+    let rest = &line[i..];
+    let j = rest.find("] ")?;
+    Some(rest[j + 2..].trim_end_matches(['\r', '\n']))
 }

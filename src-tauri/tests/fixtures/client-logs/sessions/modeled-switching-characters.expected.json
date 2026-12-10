@@ -1,41 +1,90 @@
 {
   "decisions": [
     {
+      "ascendancy": "",
       "class": "",
-      "in_maps": false,
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
       "line": 4,
-      "strictness": 1
+      "phase": 2,
+      "strictness": 1,
+      "sure": "unknown"
     },
     {
+      "ascendancy": "",
       "class": "Warrior",
-      "in_maps": false,
       "line": 7,
-      "strictness": 1
+      "phase": 2,
+      "strictness": 0,
+      "sure": "confirmed"
     },
     {
+      "ascendancy": "",
+      "class": "Warrior",
+      "line": 9,
+      "phase": 2,
+      "strictness": 0,
+      "sure": "assumed"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 12,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
       "class": "Huntress",
-      "in_maps": false,
       "line": 15,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "Huntress",
+      "line": 17,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "assumed"
+    },
+    {
+      "ascendancy": "Amazon",
+      "class": "Huntress",
+      "line": 22,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
     }
   ],
   "events": {
     "area_names": 3,
     "areas": 3,
-    "level_ups": 3
+    "level_ups": 3,
+    "new_characters": 0,
+    "quits": 1,
+    "sessions": 3
   },
   "follow": "",
   "seen": {
     "area_id": "G1_5",
     "area_level": 6,
-    "area_name": "The Red Vale",
     "character": "Character2",
-    "class": "Huntress",
+    "in_town": false,
     "level": 7,
     "names": [
       "Character2",
       "Character1"
     ],
-    "shown_class": "Amazon"
+    "shown_class": "Amazon",
+    "sure": "confirmed"
   }
 }

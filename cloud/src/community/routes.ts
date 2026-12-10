@@ -127,7 +127,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
 }
 
 /**
- * A listed filter as a recipe the site can rebuild at another strictness ("Match my character"):
+ * A listed filter as a recipe the site can rebuild at another strictness (Adaptive Filtering):
  * a player's editor filter or a site starter. Null when it doesn't exist; "fixed"
  * when it's an uploaded file with no recipe (one strictness only).
  */

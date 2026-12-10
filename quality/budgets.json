@@ -90,13 +90,13 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lootsync | mobile": {
+    "adaptive | mobile": {
       "performance": 82,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
     },
-    "lootsync | desktop": {
+    "adaptive | desktop": {
       "performance": 92,
       "accessibility": 100,
       "best-practices": 100,
@@ -150,13 +150,13 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lootsync (German) | mobile": {
+    "adaptive (German) | mobile": {
       "performance": 82,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
     },
-    "lootsync (German) | desktop": {
+    "adaptive (German) | desktop": {
       "performance": 92,
       "accessibility": 100,
       "best-practices": 100,

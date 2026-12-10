@@ -1,40 +1,65 @@
 {
   "decisions": [
     {
+      "ascendancy": "",
       "class": "",
-      "in_maps": false,
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
       "line": 5,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
     },
     {
+      "ascendancy": "",
       "class": "Mercenary",
-      "in_maps": false,
       "line": 8,
-      "strictness": 1
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
     },
     {
+      "ascendancy": "",
       "class": "Mercenary",
-      "in_maps": true,
       "line": 10,
-      "strictness": 3
+      "phase": 3,
+      "strictness": 1,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "Witchhunter",
+      "class": "Mercenary",
+      "line": 11,
+      "phase": 3,
+      "strictness": 2,
+      "sure": "confirmed"
     }
   ],
   "events": {
     "area_names": 1,
     "areas": 2,
-    "level_ups": 2
+    "level_ups": 2,
+    "new_characters": 0,
+    "quits": 0,
+    "sessions": 1
   },
   "follow": "",
   "seen": {
     "area_id": "MapSteppe",
     "area_level": 70,
-    "area_name": "The Grim Tangle",
     "character": "Character1",
-    "class": "Mercenary",
+    "in_town": false,
     "level": 71,
     "names": [
       "Character1"
     ],
-    "shown_class": "Witchhunter"
+    "shown_class": "Witchhunter",
+    "sure": "confirmed"
   }
 }

@@ -1,0 +1,42 @@
+name: Filter issue
+description: A filter shows, hides, colors or sounds something wrong (also for Adaptive Filtering)
+labels: [filter]
+body:
+  - type: input
+    id: filter
+    attributes:
+      label: Which filter
+      description: The look and strictness, e.g. "Emberforge IV Torch", or the share link.
+    validations: { required: true }
+  - type: dropdown
+    id: adaptive
+    attributes:
+      label: Adaptive Filtering
+      options: ["Off / not used", "On, Auto", "On, Custom"]
+    validations: { required: true }
+  - type: input
+    id: character
+    attributes:
+      label: Class, ascendancy and level
+      description: e.g. "Witch, Blood Mage, level 38". No character names, please.
+  - type: textarea
+    id: item
+    attributes:
+      label: Which item, and what happened?
+      description: The item's name and rarity, what the filter did (hidden, dimmed, wrong color, no sound) and what you expected. A screenshot helps.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: App release and system
+      description: The release name at the top of the app, e.g. "Beta V6, Windows 11". Leave empty for the website.
+  - type: textarea
+    id: details
+    attributes:
+      label: Details from the app (optional)
+      description: In the app, "Report a problem" prepares this text for you. Read it before pasting.
+      render: text
+  - type: markdown
+    attributes:
+      value: |
+        Please don't post character names, account details or tokens here.

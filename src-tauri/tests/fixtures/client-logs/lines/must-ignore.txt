@@ -2,7 +2,6 @@
 // Rows starting with // and empty rows are skipped. Add a row whenever a line fooled the reader.
 
 // Real lines (names replaced).
-2026/12/01 16:52:35 ***** LOG FILE OPENING *****
 2026/12/01 16:52:46 31943906 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(unknown)]
 2026/12/01 16:53:09 31967125 7fbd1225 [INFO Client 1000] [SCENE] Set Source [(null)]
 2026/12/09 17:30:10 34185843 7fbd1225 [INFO Client 1000] [SCENE] Set Source [Act 3]
@@ -17,7 +16,6 @@
 2026/12/01 16:53:09 31967640 1a62086e [DEBUG Client 1000] Joined guild named Guild1 with 3 members 
 2026/12/01 16:53:09 31967171 91c6ce9 [INFO Client 1000] Connecting to instance server at 192.0.2.1:21360 
 2026/12/01 16:53:09 31967218 2caa2359 [DEBUG Client 1000] Client-Safe Instance ID = 1000000000
-2026/12/01 16:56:12 32150453 a1e41499 [INFO Client 1000] Closing game gracefully
 2026/12/09 17:30:42 34217859 ff746a61 [CRIT Client 1000] Tried to issue a MoveTo with NaN speed! Object: Metadata/Monsters/VaalSavage/VaalSavageDagger_@40
 2026/12/01 16:53:09 31967296 edcfda61 [CRIT Client 1000] Unknown item class "Targe"
 2026/12/01 16:52:35 31933250 b394a2da [INFO Client 1000] [ENGINE] Wiping cache Minimap at C:\Users\Player\AppData\Local\Path of Exile 2\Minimap.tmp

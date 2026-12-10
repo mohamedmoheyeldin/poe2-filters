@@ -277,7 +277,7 @@ function scene(): HTMLElement {
  * The live preview beside the editor's controls: the home page's preview (Stage row, Random loot,
  * Beams, Hidden items, Minimap, Sound on hover), with random loot rolled the same way (shared
  * rollLoot, scenario "random") for the stage's area level. The seed only changes on "Random loot",
- * so every change you make is shown on the same pile. While the strictness is LootSync (Auto), the
+ * so every change you make is shown on the same pile. While the strictness is Adaptive (Auto), the
  * preview shows the strictness the desktop app would load for the stage, as the home page does.
  */
 const LS_STAGE = "poe2f.editor.liveStage";
@@ -291,7 +291,7 @@ let liveStage = (() => {
 const MEDAL_STAGE = ["campaign", "campaign", "maps", "endgame", "endgame", "endgame"];
 let lastMedal: unknown;
 
-/** The filter the live preview runs: S.out, or under LootSync the strictness for the stage. */
+/** The filter the live preview runs: S.out, or under Adaptive (Auto) the strictness for the stage. */
 let autoCache = { key: "", nodes: [] as Node[] };
 function liveFilter(): { nodes: Node[]; level: number; auto: boolean } {
   const r = S.doc.recipe;
@@ -322,7 +322,7 @@ export function lookScene(reroll = false, alt = altHeld): HTMLElement {
   const items = liveItems(nodes);
   // Random loot: hear what this pile would sound like in game (nothing when the filter has sounds off).
   if (reroll) playDrop(items.map((it) => evaluate(nodes, it).style));
-  const note = auto ? `LootSync: ${STRICTNESS_NAMES[STRICTNESS[level]]} here. Change the stage and the strictness follows, as it does in the game with the desktop app.` : "";
+  const note = auto ? `Adaptive Filtering: ${STRICTNESS_NAMES[STRICTNESS[level]]} here. Change the stage and the strictness follows, as it does in the game with the desktop app.` : "";
   return lookEmbed.show(items, "Nothing drops here with this filter. Try Random loot.", alt, nodes, { stage: liveStage, note, seed: liveSeed });
 }
 

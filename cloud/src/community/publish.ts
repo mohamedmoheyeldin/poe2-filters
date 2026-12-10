@@ -31,7 +31,7 @@ async function baseText(_env: Env, entry: CatalogEntry | undefined): Promise<str
 /** What a filter's credit says. */
 export function licenseLine(recipe: Recipe | undefined): string {
   if (!recipe) return "Shared on poe2filters.com.";
-  return `Made with poe2filters.com (${templateById(lookId(recipe.look))!.name} look, poe2filters.com's own item tiers). MIT license: keep the poe2filters.com notice in the file.`;
+  return `Made with poe2filters.com (${templateById(lookId(recipe.look))!.name} look, poe2filters.com's own item tiers). License: CC BY 4.0. Keep the notice in the file and credit poe2filters.com by Mohamed Moheyeldin.`;
 }
 
 /** Where the queue keeps a rebuilt filter between its "build" and "finish" steps. */

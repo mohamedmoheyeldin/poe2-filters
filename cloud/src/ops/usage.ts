@@ -20,7 +20,7 @@ import { log } from "../util/log";
 
 export const USAGE_CRON = "45 * * * *";
 const GRAPHQL = "https://api.cloudflare.com/client/v4/graphql";
-const SENDER = "alerts@poe2filters.com";
+export const SENDER = "alerts@poe2filters.com";
 const STATE_KEY = "usage_alerts";
 const HELLO_KEY = "usage_alerts_hello";
 const BROKEN_KEY = "usage_alerts_broken";

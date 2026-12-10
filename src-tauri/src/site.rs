@@ -90,6 +90,11 @@ fn get_ok(path: &str) -> Result<(String, Option<String>, Option<String>), String
     }
 }
 
+/// A plain file of the site (the Adaptive Filtering data pack), as text.
+pub fn plain(path: &str) -> Result<String, String> {
+    get_ok(path).map(|(body, _, _)| body)
+}
+
 fn enc(s: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
@@ -209,7 +214,7 @@ pub const LEVEL_NAMES: [&str; 7] = ["Bonfire", "Brazier", "Lantern", "Torch", "C
 /// The names before 2026-12-10, still found in older filter names and files.
 pub const OLD_LEVEL_NAMES: [&str; 7] = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 
-/// Any filter "Match my character" can use, at one strictness: (text, name, rev).
+/// Any filter Adaptive Filtering can use, at one strictness: (text, name, rev).
 /// `source` is a look id ("frost"), "filter:<id>" for a listed filter (players' or a starter),
 /// or "code:<share code>" for the player's own editor filter. `class`: "" = every class.
 pub fn main_filter(source: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
@@ -251,7 +256,7 @@ pub fn main_filter(source: &str, level: u8, class: &str) -> Result<(String, Stri
     Ok((text, name, rev.unwrap_or_default()))
 }
 
-/// The looks and classes "Match my character" can use, from the site.
+/// The looks and classes Adaptive Filtering can use, from the site.
 pub fn main_looks() -> Result<Value, String> {
     let (body, _, _) = get_ok("/api/main-looks")?;
     serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())

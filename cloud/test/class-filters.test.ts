@@ -1,5 +1,5 @@
 /**
- * LootSync with class Auto builds "<look> for <class>" (GET /api/main-filter?look=&cls=&level=).
+ * A filter with a class on top builds "<look> for <class>" (GET /api/main-filter?look=&cls=&level=).
  * This scans every look with every class and proves the class filters really behave differently:
  * while leveling, plain weapons the class can't use are hidden and its own are not; in maps, rare
  * weapons the class uses always show. "Any class" (no class, "all", or Auto before the first
@@ -20,11 +20,11 @@ const ALL_WEAPONS = [...new Set(Object.values(CLASS_WEAPONS).flat())];
 const item = (cls: string, rarity: Item["rarity"], areaLevel: number): Item => ({ baseType: "Test Base", class: cls, rarity, areaLevel, itemLevel: areaLevel });
 const build = (look: string, cls: string, level: number) => parse(applyRecipe(MINI, mainRecipe({ look, cls, level }), mainName({ look, cls, level })).text);
 
-describe("class filters (LootSync with class Auto or a picked class)", () => {
+describe("class filters (class from the game or a picked class)", () => {
   it("every look builds a different, working filter for every class, in the campaign and in maps", () => {
     let checked = 0;
     for (const [i, t] of TEMPLATES.entries()) {
-      // Every look gets two classes (all classes are covered many times over), at both LootSync strictnesses.
+      // Every look gets two classes (all classes are covered many times over), at both strictnesses older app versions ask for.
       for (const cls of [CLASSES[i % CLASSES.length], CLASSES[(i + 3) % CLASSES.length]]) {
         const own = CLASS_WEAPONS[cls];
         const other = ALL_WEAPONS.find((w) => !own.includes(w))!;
@@ -52,7 +52,7 @@ describe("class filters (LootSync with class Auto or a picked class)", () => {
   it("each class gets its own rules, and Any class gets none of them", () => {
     const text = (cls: string, level = 1) => applyRecipe(MINI, mainRecipe({ look: "frost", cls, level })).text;
     const any = text("");
-    expect(text("all")).toBe(any); // "Any class" as the LootSync link writes it
+    expect(text("all")).toBe(any); // "Any class" as the share link writes it
     expect(text("auto")).toBe(any); // class Auto before the game has named the class
     expect(any).not.toContain("Leveling: hide weapons");
     const seen = new Set<string>([any]);

@@ -22,7 +22,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "Free desktop app", title: "Your loot filter, always up to date",
     lead: "A small app for Windows, Mac and Linux that puts poe2filters.com's filters and your own straight into your game folder, and keeps them and itself up to date in the background. Pick once, play forever.",
     download: "Download", meta: "Free for Windows, Mac and Linux", whatsNew: "What's new",
-    appAlt: "The PoE2 Filter app: its title band, then the Filters list with a search box, quick picks like Campaign, Maps and Endgame, and poe2filters.com filters such as Emberforge Torch (added).",
+    appAlt: "The PoE2 Filter app: its title band, then Adaptive Filtering (Beta) switched on, with the chosen filter and a status line for the character.",
     doesTitle: "What it does", doesLead: "Everything your filters need on your PC, and nothing else.",
     features: [
       ["Finds your game folder", "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), every Steam library on Linux, Proton included, and Documents or Application Support on a Mac. Or pick it yourself."],
@@ -85,7 +85,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "App grátis para PC", title: "Seu filtro de loot, sempre atualizado",
     lead: "Um appzinho para Windows, Mac e Linux que coloca os filtros do poe2filters.com e os seus direto na pasta do jogo, e mantém tudo (inclusive ele mesmo) atualizado em segundo plano. Escolha uma vez, jogue para sempre.",
     download: "Baixar", meta: "Grátis para Windows, Mac e Linux", whatsNew: "Novidades",
-    appAlt: "O app PoE2 Filter: a faixa do título e a lista de filtros com busca, atalhos como Campaign, Maps e Endgame, e filtros do poe2filters.com como Emberforge Torch (adicionado).",
+    appAlt: "O app PoE2 Filter: a faixa do título e o Adaptive Filtering (Beta) ligado, com o filtro escolhido e uma linha de status do personagem.",
     doesTitle: "O que ele faz", doesLead: "Tudo o que seus filtros precisam no seu PC, e nada mais.",
     features: [
       ["Encontra a pasta do jogo", "Documentos › My Games › Path of Exile 2 no Windows (OneDrive também), todas as bibliotecas Steam no Linux, incluindo Proton, e Documentos ou Application Support no Mac. Ou escolha você mesmo."],
@@ -148,7 +148,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "App de escritorio gratis", title: "Tu filtro de loot, siempre al día",
     lead: "Una pequeña app para Windows, Mac y Linux que pone los filtros de poe2filters.com y los tuyos directamente en la carpeta del juego, y los mantiene al día (a ella también) en segundo plano. Elige una vez y juega para siempre.",
     download: "Descargar", meta: "Gratis para Windows, Mac y Linux", whatsNew: "Novedades",
-    appAlt: "La app PoE2 Filter: su franja de título y la lista de filtros con buscador, accesos como Campaign, Maps y Endgame, y filtros de poe2filters.com como Emberforge Torch (añadido).",
+    appAlt: "La app PoE2 Filter: su franja de título y Adaptive Filtering (Beta) activado, con el filtro elegido y una línea de estado del personaje.",
     doesTitle: "Qué hace", doesLead: "Todo lo que tus filtros necesitan en tu PC, y nada más.",
     features: [
       ["Encuentra la carpeta del juego", "Documentos › My Games › Path of Exile 2 en Windows (también OneDrive), todas las bibliotecas de Steam en Linux, Proton incluido, y Documentos o Application Support en Mac. O elígela tú."],
@@ -211,7 +211,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "Kostenlose Desktop-App", title: "Dein Lootfilter, immer aktuell",
     lead: "Eine kleine App für Windows, Mac und Linux, die die Filter von poe2filters.com und deine eigenen direkt in deinen Spielordner legt und sie und sich selbst im Hintergrund aktuell hält. Einmal auswählen, für immer spielen.",
     download: "Herunterladen", meta: "Kostenlos für Windows, Mac und Linux", whatsNew: "Neuigkeiten",
-    appAlt: "Die PoE2-Filter-App: das Titelband, dann die Filterliste mit Suchfeld, Schnellauswahl wie Campaign, Maps und Endgame und poe2filters.com-Filter wie Emberforge Torch (hinzugefügt).",
+    appAlt: "Die PoE2-Filter-App: das Titelband, darunter Adaptive Filtering (Beta) eingeschaltet, mit dem gewählten Filter und einer Statuszeile zum Charakter.",
     doesTitle: "Was sie macht", doesLead: "Alles, was deine Filter auf deinem PC brauchen, und sonst nichts.",
     features: [
       ["Findet deinen Spielordner", "Dokumente › My Games › Path of Exile 2 unter Windows (auch OneDrive), jede Steam-Bibliothek unter Linux, Proton inklusive, und Dokumente oder Application Support auf dem Mac. Oder wähl ihn selbst."],
@@ -274,7 +274,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "Бесплатное приложение", title: "Ваш фильтр лута всегда актуален",
     lead: "Небольшое приложение для Windows, Mac и Linux, которое кладёт фильтры poe2filters.com и ваши собственные прямо в папку игры и обновляет их (и себя) в фоне. Выберите один раз и просто играйте.",
     download: "Скачать", meta: "Бесплатно для Windows, Mac и Linux", whatsNew: "Что нового",
-    appAlt: "Приложение PoE2 Filter: заголовок, список фильтров с поиском, быстрый выбор Campaign, Maps и Endgame и фильтры poe2filters.com, например Emberforge Torch (добавлен).",
+    appAlt: "Приложение PoE2 Filter: заголовок, ниже включённый Adaptive Filtering (Beta) с выбранным фильтром и строкой состояния персонажа.",
     doesTitle: "Что оно делает", doesLead: "Всё, что нужно вашим фильтрам на ПК, и ничего лишнего.",
     features: [
       ["Находит папку игры", "Документы › My Games › Path of Exile 2 в Windows (и в OneDrive), все библиотеки Steam в Linux, включая Proton, и Documents или Application Support на Mac. Или укажите папку сами."],
@@ -337,7 +337,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     kicker: "무료 데스크톱 앱", title: "아이템 필터를 항상 최신으로",
     lead: "Windows, Mac, Linux용 작은 앱으로, poe2filters.com 필터와 직접 만든 필터를 게임 폴더에 바로 넣고, 필터와 앱 자신을 백그라운드에서 최신으로 유지해요. 한 번 고르면 계속 플레이만 하면 돼요.",
     download: "다운로드", meta: "Windows, Mac, Linux 무료", whatsNew: "새로운 점",
-    appAlt: "PoE2 Filter 앱: 제목 띠 아래 검색창이 있는 필터 목록, Campaign, Maps, Endgame 같은 빠른 선택, Emberforge Torch(추가됨) 같은 poe2filters.com 필터.",
+    appAlt: "PoE2 Filter 앱: 제목 띠 아래 켜져 있는 Adaptive Filtering (Beta), 선택한 필터와 캐릭터 상태 줄.",
     doesTitle: "하는 일", doesLead: "PC에서 필터에 필요한 모든 것을, 그리고 그것만 해요.",
     features: [
       ["게임 폴더를 찾아요", "Windows는 문서 › My Games › Path of Exile 2(OneDrive 포함), Linux는 Proton을 포함한 모든 Steam 라이브러리, Mac은 문서나 Application Support. 직접 골라도 돼요."],

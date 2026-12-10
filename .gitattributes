@@ -1,0 +1,4 @@
+
+# Signed test fixtures and the data pack are checked byte for byte: never convert their line endings.
+src-tauri/adaptive/tests/fixtures/signed/* -text
+data/adaptive/pack.json text eol=lf

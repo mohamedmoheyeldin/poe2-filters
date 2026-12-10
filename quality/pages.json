@@ -8,12 +8,12 @@
     { "name": "desktop app", "path": "/desktop" },
     { "name": "what's new (changelog)", "path": "/desktop/whats-new" },
     { "name": "guide", "path": "/guide" },
-    { "name": "lootsync", "path": "/lootsync" },
+    { "name": "adaptive", "path": "/adaptive" },
     { "name": "about", "path": "/about" },
     { "name": "home (German)", "path": "/de" },
     { "name": "desktop app (German)", "path": "/de/desktop" },
     { "name": "guide (German)", "path": "/de/guide" },
-    { "name": "lootsync (German)", "path": "/de/lootsync" },
+    { "name": "adaptive (German)", "path": "/de/adaptive" },
     { "name": "home (Korean)", "path": "/ko" }
   ]
 }

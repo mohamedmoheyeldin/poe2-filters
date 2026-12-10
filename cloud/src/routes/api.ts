@@ -1,3 +1,4 @@
+import { submitReport } from "../reports";
 import { ICON_HOST, itemIcons } from "../art/icons";
 import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
 import { staleAfter } from "../filter/prices";
@@ -56,6 +57,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
   if (route === "GET /api/catalog") return catalogRoute(env, deps);
   if (route === "POST /api/client-error") return clientError(req, env, deps);
+  if (route === "POST /api/report") return submitReport(req, env, deps);
   if (route === "GET /api/filter-changes") {
     // Older desktop apps ask when another author's styles last changed: nothing to tell any more.
     return json({ version: null, released_at: null, styles: {}, levels: {}, filters: {} }, 200, { "cache-control": "public, max-age=3600" });
@@ -75,7 +77,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   // The desktop app: current versions of the site filters it installed, and a share link's filter.
   if (route === "GET /api/filters/versions") return filterVersions(url, env);
   if (route === "GET /api/recipe-filter") return recipeFilter(url, env);
-  // The desktop app's "Match my character": a main filter for one look, strictness and class.
+  // The desktop app's Adaptive Filtering: a main filter for one look, strictness and class.
   if (route === "GET /api/main-filter") return mainFilter(url, env);
   if (route === "GET /api/main-looks") return json(mainLooks(), 200, { "cache-control": "public, max-age=3600" });
   const one = /^\/api\/filters\/([\w-]{1,80})(\/text)?$/.exec(url.pathname);
@@ -362,14 +364,14 @@ async function recipeFilter(url: URL, env: Env): Promise<Response> {
   return recipeResponse(env, recipe, name);
 }
 
-/** The looks the desktop app offers for "Match my character" (id and name, in the site's order). */
+/** The looks the desktop app offers for Adaptive Filtering (id and name, in the site's order). */
 function mainLooks(): { looks: { id: string; name: string; description: string; swatch: string[] }[]; classes: string[] } {
   // The description and swatch let the desktop app show each look as a card to pick from.
   return { looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name, description: t.description, swatch: t.swatch })), classes: Object.keys(CLASS_WEAPONS) };
 }
 
 /**
- * GET /api/main-filter: the finished .filter for "Match my character" in the desktop app, at the
+ * GET /api/main-filter: the finished .filter for Adaptive Filtering in the desktop app, at the
  * strictness the character needs now. The filter is one of:
  *   look=<id>&cls=<class>                           a main filter (any poe2filters.com look)
  *   filter=<id or slug>                              any listed filter with a recipe (players', starters)
@@ -382,7 +384,7 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const q = url.searchParams;
   const level = Number(q.get("level"));
   if (!Number.isInteger(level) || level < 0 || level > 6) return apiError(400, "bad_level", "Strictness must be 0 to 6");
-  // LootSync with class Auto: the class the app saw in the game goes on top of the filter's own
+  // A link with class Auto (older app versions): the class the app saw in the game goes on top of the filter's own
   // rules, replacing any class rules it already had. Without "cls" the filter stays as it is.
   // "all" and "auto" are the site's words for no fixed class: the same as leaving it out.
   const asked = q.get("cls") ?? "";

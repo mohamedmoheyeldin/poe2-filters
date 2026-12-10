@@ -9,7 +9,7 @@ export const UI = {
   nav: {
     "/filters": { en: "Filters", pt: "Filtros", es: "Filtros", de: "Filter", ru: "Фильтры", ko: "필터" },
     // The feature's name, the same in every language (it's what the app calls it).
-    "/lootsync": { en: "LootSync", pt: "LootSync", es: "LootSync", de: "LootSync", ru: "LootSync", ko: "LootSync" },
+    "/adaptive": { en: "Adaptive", pt: "Adaptive", es: "Adaptive", de: "Adaptive", ru: "Adaptive", ko: "Adaptive" },
     "/editor": { en: "Editor", pt: "Editor", es: "Editor", de: "Editor", ru: "Редактор", ko: "편집기" },
     "/guide": { en: "Guide", pt: "Guia", es: "Guía", de: "Anleitung", ru: "Гайд", ko: "가이드" },
     "/desktop": { en: "Desktop app", pt: "App para PC", es: "App de escritorio", de: "Desktop-App", ru: "Приложение", ko: "데스크톱 앱" },
@@ -58,8 +58,19 @@ export const UI = {
       ru: "Фильтры и стили здесь сделаны poe2filters.com. Изображения предметов © Grinding Gear Games, показаны с благодарностью и только на этом сайте. Некоторые стили используют цвета открытых тем Nord, Dracula и Catppuccin. Сделано на открытом ПО.",
       ko: "이곳의 필터와 스타일은 poe2filters.com이 만들었습니다. 아이템 그림 © Grinding Gear Games, 감사한 마음으로 이 웹사이트에서만 보여 줍니다. 일부 스타일은 Nord, Dracula, Catppuccin 같은 오픈 소스 테마의 색을 씁니다. 오픈 소스 소프트웨어로 만들었습니다.",
     },
+    changelog: { en: "What's new", pt: "Novidades", es: "Novedades", de: "Neuigkeiten", ru: "Что нового", ko: "새로운 점" },
+    report: { en: "Report a bug", pt: "Relatar um problema", es: "Informar de un error", de: "Fehler melden", ru: "Сообщить об ошибке", ko: "버그 신고" },
+    /** Who owns what: the same line as the app's About. The license names stay as they are. */
+    license: {
+      en: "PoE2 Filters by Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive engine: all rights reserved · Filters: CC BY 4.0",
+      pt: "PoE2 Filters por Mohamed Moheyeldin · poe2filters.com · Código: Apache 2.0 · Motor Adaptive: todos os direitos reservados · Filtros: CC BY 4.0",
+      es: "PoE2 Filters por Mohamed Moheyeldin · poe2filters.com · Código: Apache 2.0 · Motor Adaptive: todos los derechos reservados · Filtros: CC BY 4.0",
+      de: "PoE2 Filters von Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive-Engine: alle Rechte vorbehalten · Filter: CC BY 4.0",
+      ru: "PoE2 Filters, автор Mohamed Moheyeldin · poe2filters.com · Код: Apache 2.0 · Движок Adaptive: все права защищены · Фильтры: CC BY 4.0",
+      ko: "PoE2 Filters, 제작 Mohamed Moheyeldin · poe2filters.com · 코드: Apache 2.0 · Adaptive 엔진: 모든 권리 보유 · 필터: CC BY 4.0",
+    },
     trademark: {
-      en: "Path of Exile is a trademark of Grinding Gear Games. This site is fan-made and isn't affiliated with or endorsed by Grinding Gear Games. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.",
+      en: "Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.",
       pt: "Path of Exile é uma marca registrada da Grinding Gear Games. Este site é feito por fã e não tem ligação nem aprovação da Grinding Gear Games. Rótulos, ícones do mapa, fundos e logo são desenhos meus; não uso logos do jogo nem fontes oficiais.",
       es: "Path of Exile es una marca registrada de Grinding Gear Games. Este sitio es hecho por un fan y no está afiliado ni respaldado por Grinding Gear Games. Las etiquetas, los iconos del mapa, los fondos y el logo son dibujos míos; no uso logos del juego ni fuentes oficiales.",
       de: "Path of Exile ist eine Marke von Grinding Gear Games. Diese Seite ist ein Fanprojekt und steht in keiner Verbindung zu Grinding Gear Games und wird von ihnen nicht unterstützt. Labels, Kartensymbole, Hintergründe und Logo sind meine eigenen Zeichnungen; ich nutze keine Spiellogos oder offiziellen Schriften.",

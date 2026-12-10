@@ -130,6 +130,18 @@ export default function Console() {
         </Panel>
       </Section>
 
+      <Section id="adaptive" title="Adaptive Filtering on console" lead="Adaptive Filtering is for PC players: it needs the game's log file and filter folder on the computer the game runs on, and consoles have neither.">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Panel title="What works today: the static version">
+            <p className="text-md text-secondary">Every filter here has a static version that works on PlayStation and Xbox. Pick your class and a strictness by hand on {a("/filters", "Filters")} or in the {a("/editor", "editor")}, and the filter uses the area level the game reports to show more while you level and less later. It doesn't change by itself: when you want a stricter one, copy the new version and paste it over the old one.</p>
+          </Panel>
+          <Panel title="What's next" tone="brand">
+            <p className="text-md text-secondary">I'm exploring different ways to bring more of this to console players and will keep everyone updated.</p>
+            <p className="text-sm text-tertiary">{a("/adaptive", "How Adaptive Filtering works")}</p>
+          </Panel>
+        </div>
+      </Section>
+
       <Section title="If something goes wrong">
         <div className="flex flex-col gap-3">
           {PROBLEMS.map((p) => <Disclosure key={p.q} title={p.q}>{p.a}</Disclosure>)}

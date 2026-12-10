@@ -28,7 +28,7 @@ node lighthouse.mjs                                       # terminal 2: Lighthou
 ## Pages
 
 `pages.json` lists them: home, filters, one filter page, editor, desktop app, what's new (the
-app's changelog), guide, LootSync and about in English, plus home, desktop, guide and LootSync
+app's changelog), guide, Adaptive Filtering and about in English, plus home, desktop, guide and Adaptive Filtering
 in German and home in Korean. Add a page there and all three checks pick it up; then run
 `node lighthouse.mjs --only "<name>" --update` to give it a budget.
 

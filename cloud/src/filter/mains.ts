@@ -24,8 +24,8 @@ export interface MainChoice {
   /** Text size of every label: "small", "large" or "xlarge" ("" = the look's own sizes). See TEXT_SIZES. */
   size?: string;
   /**
-   * Auto strictness: the desktop app changes the strictness as the character levels ("Match my
-   * character"). `level` is then only what a file built on its own holds.
+   * Auto strictness: the desktop app changes the strictness as the character levels (Adaptive
+   * Filtering). `level` is then only what a file built on its own holds.
    */
   auto?: boolean;
   /** Auto class: the desktop app reads the class from the game. Until it has, the filter is for every class. */
