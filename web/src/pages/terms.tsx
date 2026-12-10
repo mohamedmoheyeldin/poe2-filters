@@ -4,16 +4,16 @@ import { DocBox, DocPage } from "@/components/doc-page";
 export default function Terms() {
   return (
     <DocPage title="Terms" lead="By using poe2filters.com or the PoE2 Filters app you agree to these terms.">
-      <p className="text-sm text-tertiary">Last updated: December 7, 2026.</p>
+      <p className="text-sm text-tertiary">Last updated: December 10, 2026 (publishing filters on the site ended).</p>
       <DocBox align="start" title="Free">
         <p>PoE2 Filters costs nothing and has no paid features.</p>
       </DocBox>
       <DocBox align="start" title="What it does">
-        <p>It helps you get, preview, customize and share Path of Exile 2 loot filters, installs them in your game folder (desktop app) and keeps them up to date when their base filters are updated.</p>
+        <p>It helps you get, preview and customize Path of Exile 2 loot filters, installs them in your game folder (desktop app) and keeps them up to date when their base filters are updated.</p>
       </DocBox>
-      <DocBox align="start" title="Filters you make and share">
-        <p>Filters made here name PoE2 Filters as the author and you as the co-author, and credit the base filter they're built on. Only share filters you made yourself or have the right to share, keep names and descriptions respectful, and credit what you built on. I may remove shared filters that break these rules or that players report as copied, broken or abusive.</p>
-        <p>Publishing needs a publisher profile: a display name and a private key. Your key is yours to keep safe. It's the only way to update or remove your filters, and I can't recover a lost key. Published filters are public: anyone may download, use and fork them on PoE2 Filters, with credit to you.</p>
+      <DocBox align="start" title="Filters you make">
+        <p>Filters made in the editor name PoE2 Filters as the author and you as the co-author, and credit the base filter they're built on. They're yours to use and to pass on with a share link; keep the poe2filters.com notice in the file.</p>
+        <p>Publishing filters on the site ended on December 10, 2026. Every filter listed here is made and kept up to date by poe2filters.com.</p>
       </DocBox>
       <DocBox align="start" title="No guarantee">
         <p>PoE2 Filters is provided "as is", without warranty. I'm not responsible for problems caused by filters (for example a hidden item), or by the service changing or stopping. Path of Exile's own terms always apply.</p>

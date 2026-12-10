@@ -36,7 +36,7 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
   "/": { title: `${SITE_NAME} - Free Path of Exile 2 Loot Filters, Always Up to Date`, description: DEFAULT_DESC, priority: 1 },
   "/filters": {
     title: `Browse Path of Exile 2 loot filters - ${SITE_NAME}`,
-    description: "Hundreds of ready-made PoE2 loot filters for every class, stage and strictness, plus filters shared by players. Preview any of them before you download.",
+    description: "Hundreds of ready-made PoE2 loot filters for every class, stage and strictness, all made and kept up to date by poe2filters.com. Preview any of them before you download.",
     priority: 0.9,
   },
   "/editor": {
@@ -69,11 +69,6 @@ export const STATIC_PAGES: Record<string, { title: string; description: string; 
     description: "How to put a poe2filters.com filter on your Path of Exile account and pick it in game on console.",
     priority: 0.7,
   },
-  "/charts": {
-    title: `Top Path of Exile 2 loot filters - ${SITE_NAME}`,
-    description: "The most downloaded, best rated and trending PoE2 loot filters this week, by class and purpose.",
-    priority: 0.7,
-  },
   "/about": {
     title: `About - ${SITE_NAME}`,
     description: "Who makes PoE2 Filters, where the filters come from, and the credits.",
@@ -92,12 +87,10 @@ for (const lang of LANGS) {
 }
 
 /** Pages that work but shouldn't show up in search. */
-const PRIVATE = /^\/(admin|publisher|publish|embed\/|design|design-system|beta|dashboard)(\/|$|\.html$)/;
+const PRIVATE = /^\/(admin|embed\/|design|design-system|beta|dashboard)(\/|$|\.html$)/;
 
 /** Browser-tab titles for those pages (they stay out of search). */
 const PRIVATE_TITLES: Record<string, string> = {
-  "/publish": `Publish a filter - ${SITE_NAME}`,
-  "/publisher": `Your publisher profile - ${SITE_NAME}`,
   "/admin": `Admin - ${SITE_NAME}`,
   "/design": `Design - ${SITE_NAME}`,
   "/design-system": `Design system - ${SITE_NAME}`,
@@ -152,15 +145,13 @@ export async function pageMeta(env: Env, path: string): Promise<PageMeta | null>
   if (fixed) return fixed;
   const f = /^\/f\/([^/]+)$/.exec(p);
   if (f) return filterMeta(env, decodeURIComponent(f[1]));
-  const pub = /^\/p\/(pub_[a-z0-9]{10})$/.exec(p);
-  if (pub) return publisherMeta(env, pub[1]);
   return null;
 }
 
 async function filterMeta(env: Env, idOrSlug: string): Promise<PageMeta | null> {
   const r = await env.DB.prepare(
     `SELECT f.id, f.slug, f.name, f.description, f.kind, f.source, f.strictness, f.classes, f.purpose, f.downloads,
-            f.rating_sum, f.rating_count, f.created_at, f.updated_at, f.owner_uuid, u.account_name AS author
+            f.created_at, f.updated_at, f.owner_uuid, u.account_name AS author
      FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid
      WHERE (f.id = ?1 OR f.slug = ?1) AND f.status NOT IN ('removed', 'hidden') ORDER BY f.score DESC LIMIT 1`,
   ).bind(idOrSlug).first<Row>().catch(() => null);
@@ -176,7 +167,6 @@ export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMet
   const facts = [r.strictness ? `${STRICTNESS_NAMES[r.strictness as Strictness] ?? r.strictness} strictness` : "", String(r.classes ?? "").split(",").filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
   const desc = clip(String(r.description || `A Path of Exile 2 ${kind} by ${author}.`) + (facts ? ` ${facts}.` : ""), 200);
   const canonical = `/f/${encodeURIComponent(String(r.id))}`;
-  const ratingCount = Number(r.rating_count) || 0;
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -189,27 +179,7 @@ export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMet
     dateModified: iso(r.updated_at),
     interactionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/DownloadAction", userInteractionCount: Number(r.downloads) || 0 },
   };
-  if (ratingCount >= 3) {
-    ld.aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round((Number(r.rating_sum) / ratingCount) * 10) / 10, ratingCount, bestRating: 5, worstRating: 1 };
-  }
   return { title: `${name} by ${author} - PoE2 ${kind} - ${SITE_NAME}`, description: desc, canonical, type: "article", jsonLd: [ld] };
-}
-
-async function publisherMeta(env: Env, id: string): Promise<PageMeta | null> {
-  const r = await env.DB.prepare(
-    `SELECT p.display_name, p.tag, (SELECT COUNT(*) FROM filters f WHERE f.owner_uuid = p.id AND f.status = 'live') AS n
-     FROM publishers p WHERE p.id = ? AND p.key_hash NOT LIKE 'deleted:%'`,
-  ).bind(id).first<Row>().catch(() => null);
-  if (!r) return null;
-  const who = `${r.display_name} #${r.tag}`;
-  const n = Number(r.n) || 0;
-  return {
-    title: `${who} - PoE2 loot filter creator - ${SITE_NAME}`,
-    description: `${n} Path of Exile 2 loot filter${n === 1 ? "" : "s"} by ${who} on ${SITE_NAME}. Preview, rate and download them for free.`,
-    canonical: `/p/${id}`,
-    type: "profile",
-    jsonLd: [{ "@context": "https://schema.org", "@type": "ProfilePage", name: who, url: abs(env, `/p/${id}`), mainEntity: { "@type": "Person", name: who } }],
-  };
 }
 
 const iso = (s: unknown) => (Number(s) ? new Date(Number(s) * 1000).toISOString() : undefined);
@@ -308,7 +278,7 @@ export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOri
  *  React app still find them. */
 const MAIN_LINKS: [string, string][] = [
   ["/", "Home"], ["/filters", "Browse loot filters"], ["/editor", "Filter editor"], ["/lootsync", "LootSync"],
-  ["/guide", "Install guide and FAQ"], ["/desktop", "Desktop app"], ["/console", "PlayStation and Xbox"], ["/charts", "Top filters"], ["/about", "About"],
+  ["/guide", "Install guide and FAQ"], ["/desktop", "Desktop app"], ["/console", "PlayStation and Xbox"], ["/about", "About"],
 ];
 
 /** What's inside <noscript>: the page's own headline and summary, and links to the main pages.
@@ -349,7 +319,6 @@ export function robots(env: Env, reqOrigin: string): Response {
         "Allow: /",
         "Disallow: /api/",
         "Disallow: /admin",
-        "Disallow: /publisher",
         "Disallow: /embed/",
         "Disallow: /download/",
         "Disallow: /beta",
@@ -361,7 +330,7 @@ export function robots(env: Env, reqOrigin: string): Response {
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
-/** sitemap.xml: the public pages, every live filter and every creator with a live filter. */
+/** sitemap.xml: the public pages and every live filter. */
 export async function sitemap(env: Env, reqOrigin: string): Promise<Response> {
   const urls: { loc: string; lastmod?: string; priority: number }[] = Object.entries(STATIC_PAGES).map(([p, m]) => ({ loc: p, priority: m.priority }));
   // Not every filter page: the base's copies stay out of search (filterMetaFrom), and of the site's
@@ -371,10 +340,6 @@ export async function sitemap(env: Env, reqOrigin: string): Promise<Response> {
     "SELECT id, slug, updated_at FROM filters WHERE status = 'live' ORDER BY score DESC LIMIT 20000",
   ).all<Row>().catch(() => ({ results: [] as Row[] }));
   for (const r of filters.results) if (!skip.has(String(r.id))) urls.push({ loc: `/f/${encodeURIComponent(String(r.id))}`, lastmod: iso(r.updated_at)?.slice(0, 10), priority: 0.6 });
-  const pubs = await env.DB.prepare(
-    "SELECT p.id, MAX(f.updated_at) AS at FROM publishers p JOIN filters f ON f.owner_uuid = p.id AND f.status = 'live' WHERE p.key_hash NOT LIKE 'deleted:%' GROUP BY p.id LIMIT 5000",
-  ).all<Row>().catch(() => ({ results: [] as Row[] }));
-  for (const r of pubs.results) urls.push({ loc: `/p/${r.id}`, lastmod: iso(r.at)?.slice(0, 10), priority: 0.4 });
   const seen = new Set<string>();
   const body =
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

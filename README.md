@@ -18,7 +18,7 @@ rule you like, and keep it up to date. No account, no ads, no paid features.
 - **Preview it** like in game: the loot labels, beams and map icons on a drawn PoE2-style scene, before you download.
 - **Customize it** in the [editor](https://poe2filters.com/editor): presets for your class and stage, tier lists,
   colors, sounds, beams and a live preview. Simple mode for new players, Advanced mode for every rule.
-- **Share and publish**: a share link, or publish to the community with a publisher profile (no account).
+- **Share**: pass your filter on with a share link (no account).
   Creators choose whether other players may suggest or make updates.
 - **Install it** on any platform: the [guide](https://poe2filters.com/guide) covers Windows, Mac, Linux,
   Steam Deck, PlayStation and Xbox. The [desktop app](https://poe2filters.com/desktop) installs any filter
@@ -37,7 +37,7 @@ rule you like, and keep it up to date. No account, no ads, no paid features.
 
 **Desktop app**
 
-| LootSync keeps your filter matched to your character | Install site and community filters |
+| LootSync keeps your filter matched to your character | Install any filter from the site |
 |---|---|
 | ![The desktop app's LootSync screen](cloud/public/img/app/app-top.webp) | ![The desktop app's filter list](cloud/public/img/app/app-site.webp) |
 
@@ -70,7 +70,7 @@ A small app for **Windows, macOS and Linux** that installs loot filters into the
 folder and keeps them up to date. It looks like the website and has three pages: **Filters**, **Settings**
 and **About & updates**. What changed in each version: [/desktop/whats-new](https://poe2filters.com/desktop/whats-new).
 
-- **Any filter from poe2filters.com**: the site's own filters, community filters, and share links from the
+- **Any filter from poe2filters.com**: the site's own filters and share links from the
   editor. Every filter you install is kept up to date for you.
 - **LootSync**: the app keeps one filter at the strictness and class that fit your character.
 

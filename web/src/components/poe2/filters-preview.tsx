@@ -122,7 +122,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
         <div className="flex min-w-0 flex-col items-center gap-1">
           <p className="fp-kicker">{picked ? "Previewing from the list" : doc ? "Your filter in the editor" : "Make your own in the editor"}</p>
           <h3 className="font-display text-xl text-primary">{title}</h3>
-          {!picked && !doc && <p className="text-md text-tertiary">Below is the site's {STRICTNESS_LABELS[STRICTNESS[2]]} filter in its default look. Pick a look to try, or press Preview on any filter in the list.</p>}
+          {!picked && !doc && <p className="text-md text-tertiary">Below is the site's {STRICTNESS_LABELS[STRICTNESS[2]]} filter in its default look. Pick a look to try.</p>}
           {facts.length > 0 && (
             <dl className="fp-facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -146,8 +146,8 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
             options={[...(doc ? [["mine", "My filter"] as [string, string]] : []), ...(picked ? [["picked", picked.name] as [string, string]] : [])]} />}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-sm text-tertiary">Look</span>
-            <div className="w-72 max-w-full"><Picker label="Look" value={skin} placeholder="Each filter's own look" onChange={onSkin} options={LOOK_OPTIONS} /></div>
-            {skin && <span className="text-sm text-tertiary">Every filter below is shown and downloaded in {lookName(skin)}. <button type="button" className="underline hover:text-secondary" onClick={() => onSkin("")}>Use their own looks</button></span>}
+            <div className="w-72 max-w-full"><Picker label="Look" value={skin} placeholder="The filter's own look" onChange={onSkin} options={LOOK_OPTIONS} /></div>
+            {skin && <span className="text-sm text-tertiary">Shown and downloaded in {lookName(skin)}. <button type="button" className="underline hover:text-secondary" onClick={() => onSkin("")}>Use its own look</button></span>}
           </div>
           <StageChoice value={stage} onChange={setStage} />
         </>} />

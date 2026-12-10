@@ -2,6 +2,13 @@
 
 What changed for players. Newest first.
 
+## 2026-12-10: one collection, kept up to date
+
+- poe2filters.com now offers one collection: the filters made by poe2filters.com. The site does its best to keep every filter and everything around it up to date, and new filters keep being added.
+- Publishing, publisher profiles, ratings, reports and the Top lists page are gone. Old links to them open the Filters page. Filters that players had published are no longer listed; the desktop app keeps the last file it installed for them.
+- Still here: customize any filter in the editor, save it to your game folder, and pass it on with a share link.
+- Desktop app: the "Publisher key" setting and the "Players" group in the Filters list are gone.
+
 ## 2026-12-10: strictness levels get their own names
 
 - The seven strictness levels are now I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember and VII Spark. The less light, the less loot shows: I Bonfire shows the most, VII Spark the least. They replace Soft, Regular, Semi-Strict, Strict, Very Strict, Uber Strict and Uber Plus Strict, in the same order.

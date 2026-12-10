@@ -10,7 +10,6 @@ export const UI = {
     "/filters": { en: "Filters", pt: "Filtros", es: "Filtros", de: "Filter", ru: "Фильтры", ko: "필터" },
     // The feature's name, the same in every language (it's what the app calls it).
     "/lootsync": { en: "LootSync", pt: "LootSync", es: "LootSync", de: "LootSync", ru: "LootSync", ko: "LootSync" },
-    "/charts": { en: "Top lists", pt: "Mais populares", es: "Más populares", de: "Bestenlisten", ru: "Топ", ko: "인기 순위" },
     "/editor": { en: "Editor", pt: "Editor", es: "Editor", de: "Editor", ru: "Редактор", ko: "편집기" },
     "/guide": { en: "Guide", pt: "Guia", es: "Guía", de: "Anleitung", ru: "Гайд", ko: "가이드" },
     "/desktop": { en: "Desktop app", pt: "App para PC", es: "App de escritorio", de: "Desktop-App", ru: "Приложение", ko: "데스크톱 앱" },
@@ -52,12 +51,12 @@ export const UI = {
     credits: { en: "Credits", pt: "Créditos", es: "Créditos", de: "Danksagungen", ru: "Благодарности", ko: "크레딧" },
     /** Who makes what, before the Credits link. */
     made: {
-      en: "The filters and looks here are made by poe2filters.com; shared filters are made by the players who share them. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software.",
-      pt: "Os filtros e visuais daqui são feitos pelo poe2filters.com; os filtros compartilhados são dos jogadores que os compartilham. Arte dos itens © Grinding Gear Games, exibida com agradecimento, só neste site. Alguns visuais usam cores de temas de código aberto como Nord, Dracula e Catppuccin. Feito com software de código aberto.",
-      es: "Los filtros y estilos de aquí los hace poe2filters.com; los filtros compartidos son de los jugadores que los comparten. Arte de objetos © Grinding Gear Games, mostrado con agradecimiento, solo en este sitio. Algunos estilos usan colores de temas de código abierto como Nord, Dracula y Catppuccin. Hecho con software de código abierto.",
-      de: "Die Filter und Looks hier stammen von poe2filters.com; geteilte Filter stammen von den Spielern, die sie teilen. Gegenstandsbilder © Grinding Gear Games, mit Dank gezeigt, nur auf dieser Website. Einige Looks nutzen Farben aus Open-Source-Themes wie Nord, Dracula und Catppuccin. Gebaut mit Open-Source-Software.",
-      ru: "Фильтры и стили здесь сделаны poe2filters.com; общие фильтры сделаны игроками, которые ими делятся. Изображения предметов © Grinding Gear Games, показаны с благодарностью и только на этом сайте. Некоторые стили используют цвета открытых тем Nord, Dracula и Catppuccin. Сделано на открытом ПО.",
-      ko: "이곳의 필터와 스타일은 poe2filters.com이 만들었고, 공유 필터는 공유한 플레이어가 만들었습니다. 아이템 그림 © Grinding Gear Games, 감사한 마음으로 이 웹사이트에서만 보여 줍니다. 일부 스타일은 Nord, Dracula, Catppuccin 같은 오픈 소스 테마의 색을 씁니다. 오픈 소스 소프트웨어로 만들었습니다.",
+      en: "The filters and looks here are made by poe2filters.com. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software.",
+      pt: "Os filtros e visuais daqui são feitos pelo poe2filters.com. Arte dos itens © Grinding Gear Games, exibida com agradecimento, só neste site. Alguns visuais usam cores de temas de código aberto como Nord, Dracula e Catppuccin. Feito com software de código aberto.",
+      es: "Los filtros y estilos de aquí los hace poe2filters.com. Arte de objetos © Grinding Gear Games, mostrado con agradecimiento, solo en este sitio. Algunos estilos usan colores de temas de código abierto como Nord, Dracula y Catppuccin. Hecho con software de código abierto.",
+      de: "Die Filter und Looks hier stammen von poe2filters.com. Gegenstandsbilder © Grinding Gear Games, mit Dank gezeigt, nur auf dieser Website. Einige Looks nutzen Farben aus Open-Source-Themes wie Nord, Dracula und Catppuccin. Gebaut mit Open-Source-Software.",
+      ru: "Фильтры и стили здесь сделаны poe2filters.com. Изображения предметов © Grinding Gear Games, показаны с благодарностью и только на этом сайте. Некоторые стили используют цвета открытых тем Nord, Dracula и Catppuccin. Сделано на открытом ПО.",
+      ko: "이곳의 필터와 스타일은 poe2filters.com이 만들었습니다. 아이템 그림 © Grinding Gear Games, 감사한 마음으로 이 웹사이트에서만 보여 줍니다. 일부 스타일은 Nord, Dracula, Catppuccin 같은 오픈 소스 테마의 색을 씁니다. 오픈 소스 소프트웨어로 만들었습니다.",
     },
     trademark: {
       en: "Path of Exile is a trademark of Grinding Gear Games. This site is fan-made and isn't affiliated with or endorsed by Grinding Gear Games. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.",
@@ -125,9 +124,8 @@ export const UI = {
     home: { en: "Go to the home page", pt: "Ir para a página inicial", es: "Ir a la página de inicio", de: "Zur Startseite", ru: "На главную", ko: "홈페이지로 가기" },
     next: { en: "Where to next", pt: "Para onde agora", es: "¿A dónde ahora?", de: "Wie geht's weiter", ru: "Куда дальше", ko: "이제 어디로 갈까요" },
     places: [
-      ["/filters", { en: "Find a filter", pt: "Encontrar um filtro", es: "Buscar un filtro", de: "Filter finden", ru: "Найти фильтр", ko: "필터 찾기" }, { en: "The site's own filters and filters shared by players.", pt: "Os filtros do próprio site e filtros compartilhados por jogadores.", es: "Los filtros propios del sitio y los que comparten los jugadores.", de: "Die eigenen Filter der Seite und Filter von Spielern.", ru: "Собственные фильтры сайта и фильтры от игроков.", ko: "사이트 자체 필터와 플레이어가 공유한 필터." }],
+      ["/filters", { en: "Find a filter", pt: "Encontrar um filtro", es: "Buscar un filtro", de: "Filter finden", ru: "Найти фильтр", ko: "필터 찾기" }, { en: "Every look, class and strictness, kept up to date.", pt: "Todos os visuais, classes e níveis de rigor, sempre atualizados.", es: "Todos los estilos, clases y niveles de rigor, siempre al día.", de: "Jeder Look, jede Klasse und jede Strenge, immer aktuell.", ru: "Все стили, классы и уровни строгости, всегда актуальные.", ko: "모든 스타일, 직업, 엄격도를 늘 최신으로." }],
       ["/editor", { en: "Make your own", pt: "Faça o seu", es: "Haz el tuyo", de: "Eigenen bauen", ru: "Сделать свой", ko: "직접 만들기" }, { en: "Start from any filter and change what you want.", pt: "Comece de qualquer filtro e mude o que quiser.", es: "Empieza desde cualquier filtro y cambia lo que quieras.", de: "Starte mit einem beliebigen Filter und ändere, was du willst.", ru: "Начните с любого фильтра и меняйте что хотите.", ko: "아무 필터에서나 시작해 원하는 대로 바꾸세요." }],
-      ["/charts", { en: "Top lists", pt: "Mais populares", es: "Más populares", de: "Bestenlisten", ru: "Топ", ko: "인기 순위" }, { en: "The filters players download and rate most.", pt: "Os filtros mais baixados e mais bem avaliados.", es: "Los filtros más descargados y mejor valorados.", de: "Die meistgeladenen und bestbewerteten Filter.", ru: "Самые скачиваемые и высоко оценённые фильтры.", ko: "가장 많이 받고 높게 평가된 필터." }],
     ] as [string, Tr, Tr][],
   },
   launch: {

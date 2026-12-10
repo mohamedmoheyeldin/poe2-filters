@@ -11,7 +11,6 @@ import { check, explainer, sectionTitle } from "../ui";
 import { styleControls } from "./looks";
 import { withCard } from "../hovercard";
 import type { Block } from "../../filter/parse";
-import { openSelector } from "../selector";
 
 let pageId = "currency";
 let open: Rank | null = null;
@@ -97,8 +96,7 @@ export function renderCosmetic(root: HTMLElement): void {
         h("label", { class: "inline" }, h("span", { text: "Label size" }),
           h("input", { type: "range", min: "-10", max: "10", value: String(shift), onchange: (e: Event) => change((r) => { const v = Number((e.target as HTMLInputElement).value); if (v) r.fontShift = v; else delete r.fontShift; }) }),
           h("b", { class: "num", text: shift ? (shift > 0 ? `+${shift}` : String(shift)) : "Default" })),
-        h("button", { text: "Cosmetic presets", onclick: presets }),
-        h("button", { text: "Skin gallery", onclick: () => openSelector("skins") }))),
+        h("button", { text: "Cosmetic presets", onclick: presets }))),
     sectionTitle("Drop tier styles", "The look of each drop tier. Changes apply to every list on the page at that tier."),
     h("div", { class: "subtabs" }, ...pages.map((p) => h("button", { class: p.id === page.id ? "on" : "", text: p.name, onclick: () => { pageId = p.id; open = null; renderCosmetic(root); } }))),
     h("div", { class: "ct-table" }, ...RANKS.map(row)),

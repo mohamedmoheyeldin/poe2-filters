@@ -14,8 +14,8 @@ const vars = { PUBLIC_ORIGIN: "https://poe2filters.com", TURNSTILE_SITE_KEY: "",
 describe("pre-built pages", () => {
   it("covers the pages most visitors open, and nothing that needs the database or the robot check", () => {
     const routes = prebuiltPages().map((p) => p.route);
-    for (const r of ["/", "/filters", "/editor", "/guide", "/desktop", "/console", "/charts", "/about"]) expect(routes).toContain(r);
-    for (const r of ["/publish", "/publisher", "/admin"]) expect(routes).not.toContain(r);
+    for (const r of ["/", "/filters", "/editor", "/guide", "/desktop", "/console", "/about"]) expect(routes).toContain(r);
+    for (const r of ["/publish", "/publisher", "/charts", "/admin"]) expect(routes).not.toContain(r);
     expect(routes.some((r) => r.startsWith("/f/") || r.startsWith("/p/") || r.startsWith("/api"))).toBe(false);
     expect(new Set(prebuiltPages().map((p) => p.name)).size).toBe(routes.length);
   });

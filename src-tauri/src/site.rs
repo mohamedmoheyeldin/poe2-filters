@@ -126,7 +126,7 @@ pub fn browse(q: &str, source: &str, sort: &str, page: u32, pick: &str) -> Resul
         path += &format!("&q={}", enc(q.trim()));
     }
     path += pick_query(pick);
-    if source == "poe2filters" || source == "community" {
+    if source == "poe2filters" {
         path += &format!("&source={source}");
     }
     let (body, _, _) = get_ok(&path)?;

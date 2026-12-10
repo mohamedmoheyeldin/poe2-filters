@@ -17,7 +17,7 @@ import { renderSounds } from "./views/sounds";
 import { openFind } from "./find";
 import { trackTierChanges, tierChanges, when } from "./tierchanges";
 import { renderAdvanced } from "./views/advanced";
-import { checkFollowUpdate, openFork, openUpdate, publishDialog } from "./views/gallery";
+import { openFork } from "./views/gallery";
 import { openLooks, renderLooks } from "./views/looks";
 import { renderOutput } from "./views/output";
 import { classFromGame, renderPresets } from "./views/presets";
@@ -83,9 +83,10 @@ function render(): void {
     openDock(Number(arg) || 0);
     history.replaceState(null, "", "#presets");
   }
+  // The old gallery of players' filters: the site's own filters are on /filters.
   if (location.hash.startsWith("#gallery")) {
-    openSelector("filters", arg || undefined);
-    history.replaceState(null, "", "#presets");
+    location.href = arg ? `/f/${encodeURIComponent(arg)}` : "/filters";
+    return;
   }
   if (mode === "simple" && !SIMPLE.has(tab)) {
     setMode("advanced");
@@ -298,10 +299,7 @@ async function bottomBar(): Promise<void> {
             icon(folder ? "download" : "folder"), h("span", { text: folder ? "Save to game folder" : "Select game folder" }))
         : h("button", { class: "primary", title: "Download the .filter file, then put it in Documents › My Games › Path of Exile 2", onclick: () => saveFile() }, icon("download"), h("span", { text: "Download .filter" })),
       S.poeSync ? h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }) : null,
-      h("button", { title: "A link that opens a copy of your filter, for friends", onclick: () => shareLink() }, icon("share"), h("span", { text: "Share link" })),
-      S.doc.updateOf
-        ? h("button", { class: "publish", title: "Send your changes to that filter (its creator lets the community update it)", onclick: () => publishDialog() }, icon("upload"), h("span", { text: `Update “${S.doc.updateOf.name}”` }))
-        : h("button", { class: "publish", title: "List your filter on the Filters page so anyone can use it", onclick: () => publishDialog() }, icon("upload"), h("span", { class: "lbl-long", text: "Publish to the community" }), h("span", { class: "lbl-short", text: "Publish" }))),
+      h("button", { title: "A link that opens a copy of your filter, for friends", onclick: () => shareLink() }, icon("share"), h("span", { text: "Share link" }))),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
       h("button", { title: "Undo every change", onclick: () => { if (confirm("Undo every change and go back to the filter as it started?")) change((r) => { for (const k of ["tiers", "styles", "mods", "rules", "top", "bottom", "fontShift", "prefs"] as const) delete r[k]; }); } }, icon("reset"), h("span", { text: "Reset" }))));
@@ -456,9 +454,9 @@ async function boot(): Promise<void> {
     topBar();
     const fork = /[#&]fork=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
     if (fork && (await openFork(fork))) history.replaceState(null, "", "#tiers");
+    // Old "update this filter" links (community updates were retired): open a copy instead.
     const upd = /[#&]update=(flt_[a-z0-9]+)/.exec(location.hash)?.[1];
-    if (upd && (await openUpdate(upd))) history.replaceState(null, "", "#tiers");
-    checkFollowUpdate();
+    if (upd && (await openFork(upd))) history.replaceState(null, "", "#tiers");
   } catch (e) {
     reportError(e, "editor", "boot");
     clear($("#view"), h("div", { class: "panel" },

@@ -2,7 +2,7 @@
  * The site in other languages. English is the main site at its usual addresses; each other
  * language lives under its own prefix (/pt, /pt/desktop, /pt/guide...) so search engines can list
  * every language separately (hreflang). Only the pages in TRANSLATED_PAGES have translations; the
- * rest of the site (filters, editor, community) stays in English for now.
+ * rest of the site (filters, editor) stays in English for now.
  *
  * Shared by the Worker (page titles, descriptions, search data: seo.ts), the build (pre-built pages:
  * prerender.ts) and the React pages (web/src/i18n). Filter, look and item names stay in English

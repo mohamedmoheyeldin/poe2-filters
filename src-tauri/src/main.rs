@@ -67,9 +67,6 @@ fn main() {
             install_app_update,
             cloud_view,
             cloud_unlock,
-            publisher_view,
-            publisher_import,
-            publisher_forget,
             cloud_connect,
             cloud_save,
             cloud_set_auto,
@@ -784,23 +781,6 @@ async fn cloud_view() -> Result<CloudView, String> {
     blocking(cloud_view_now).await
 }
 
-/// The publisher key made on poe2filters.com: the saved profile (null when none is saved).
-#[tauri::command]
-async fn publisher_view() -> Result<Option<Value>, String> {
-    blocking(cloud::publisher_saved).await?
-}
-
-/// Paste a publisher key (or the whole backup file): checked with the website, then kept in the keychain.
-#[tauri::command]
-async fn publisher_import(text: String) -> Result<Value, String> {
-    blocking(move || cloud::publisher_import(&text)).await?
-}
-
-#[tauri::command]
-async fn publisher_forget() -> Result<(), String> {
-    blocking(cloud::publisher_forget).await
-}
-
 /// Private beta: swap a tester code for a pass, then show the cloud panel.
 #[tauri::command]
 async fn cloud_unlock(code: String) -> Result<CloudView, String> {
@@ -849,14 +829,9 @@ fn open_contact_email() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn cloud_open_website(page: Option<String>) -> Result<(), String> {
+fn cloud_open_website() -> Result<(), String> {
     let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
-    // Only known pages of our own site.
-    let path = match page.as_deref() {
-        Some("publisher") => "/publisher",
-        _ => "/",
-    };
-    open_url(&format!("{base}{path}"))
+    open_url(&format!("{base}/"))
 }
 
 #[tauri::command]
@@ -887,7 +862,7 @@ fn open_link(which: String) -> Result<(), String> {
     let url = match which.as_str() {
         "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
         "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
-        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" => format!("{site}{which}"),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" => format!("{site}{which}"),
         _ => return Err("Unknown link".into()),
     };
     open_url(&url)

@@ -1,5 +1,7 @@
 # Staying on Cloudflare's free plan
 
+> **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
+
 The Workers Free plan allows **100,000 Worker requests a day** (it resets at midnight UTC). Requests
 that Cloudflare answers from static files or from its cache, without running the Worker, are free
 and unlimited. So the site is built to run the Worker only when it has to.

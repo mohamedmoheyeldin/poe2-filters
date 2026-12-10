@@ -1,43 +1,21 @@
 /**
- * "Your filters" dialog (Active filter card › Change): the player's saved filters and the ones
- * they follow, plus the community's shared filters and skins, each tab with a plain intro.
+ * "Your filters" dialog (Active filter card › Change): the player's saved filters.
  */
-import { ago, clear, h, modal, toast } from "./dom";
-import { api, baseLabel, blankRecipe, changeCount, followed, library, newId, removeLocal, S, setFollowed } from "./state";
+import { ago, clear, h, modal } from "./dom";
+import { api, baseLabel, blankRecipe, changeCount, library, newId, removeLocal, S } from "./state";
 import { accountFilters, openDoc, type AccountFilter } from "./views/start";
-import { renderGalleryInto, setGalleryKind } from "./views/gallery";
 import { importDialog } from "./views/start";
 
-export type SelectorTab = "mine" | "followed" | "skins" | "filters";
+export type SelectorTab = "mine";
 let current: { close: () => void; el: HTMLElement } | null = null;
 
-export function openSelector(tab: SelectorTab = "mine", openId?: string): void {
+export function openSelector(_tab: SelectorTab = "mine"): void {
   current?.close();
   const body = h("div", { class: "selector" });
-  const tabs = h("div", { class: "sel-tabs", attrs: { role: "tablist" } });
   const content = h("div", { class: "sel-body" });
-  body.append(tabs, content);
-  const tabBtn = (k: SelectorTab, label: string, t: SelectorTab, hint: string) =>
-    h("button", { class: k === t ? "on" : "", text: label, title: hint, attrs: { role: "tab", "aria-selected": String(k === t) }, onclick: () => show(k) });
-  const show = (t: SelectorTab) => {
-    clear(tabs,
-      h("div", { class: "sel-group" },
-        h("span", { class: "sel-group-label", text: "Yours" }),
-        tabBtn("mine", "Saved filters", t, "The filters you made, kept in this browser"),
-        tabBtn("followed", `Following (${followed().length} of 5)`, t, "Community filters and skins you follow, so you get their updates")),
-      h("div", { class: "sel-group" },
-        h("span", { class: "sel-group-label", text: "Community" }),
-        tabBtn("filters", "Shared filters", t, "Whole filters other players shared"),
-        tabBtn("skins", "Shared skins", t, "Looks only: colors, sizes, sounds and icons you can put on your filter")));
-    if (t === "mine") mine(content, () => show("mine"));
-    else if (t === "followed") follows(content, () => show("followed"));
-    else {
-      setGalleryKind(t === "skins" ? "skin" : "filter");
-      renderGalleryInto(content, openId);
-      openId = undefined;
-    }
-  };
-  show(tab);
+  body.append(content);
+  const show = () => mine(content, show);
+  show();
   current = modal("Your filters", body);
   current.el.querySelector(".modal")?.classList.add("wide", "sel-modal");
 }
@@ -98,20 +76,4 @@ function mine(root: HTMLElement, again: () => void) {
         h("button", { text: "Import…", onclick: () => { closeSelector(); importDialog(); } }),
         h("span", { text: "Bring in a .filter file, a share link or a backup." }))),
     S.me || !S.poeSync ? null : h("p", { class: "muted" }, h("a", { href: "/oauth/start?flow=web", text: "Log in" }), " with your Path of Exile account to keep your filters online and on your account."));
-}
-
-function follows(root: HTMLElement, again: () => void) {
-  const list = followed();
-  clear(root,
-    h("p", { class: "sel-intro", text: "Filters and skins other players shared that you follow (up to 5). When the author updates one, the editor offers you the update. Your own changes stay." }),
-    list.length ? null : h("div", { class: "sel-empty" },
-      h("p", { text: "You don't follow anything yet." }),
-      h("button", { text: "Browse shared filters", onclick: () => { closeSelector(); openSelector("filters"); } })),
-    ...list.map((f) =>
-      h("div", { class: "sel-row" },
-        h("div", { class: "sel-name" }, h("b", { text: f.name }), h("span", { class: "sel-badge quiet", text: f.kind === "skin" ? "Skin" : "Filter" })),
-        h("div", { class: "sel-meta" }, h("span", { text: `Version ${f.version}` })),
-        h("div", { class: "sel-acts" },
-          h("button", { text: "Open", onclick: () => { closeSelector(); location.hash = `#gallery/${f.id}`; } }),
-          h("button", { text: "Unfollow", onclick: () => { setFollowed(followed().filter((x) => x.id !== f.id)); toast("Unfollowed"); again(); } })))));
 }

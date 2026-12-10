@@ -1,19 +1,17 @@
 /**
  * / : the home page, told as a story (like another site's anniversary page): a short hero, the
- * live preview, then how PoE2 Filters came to be, chapter by chapter, ending at today. Then top
- * filters, the desktop app and the one-developer note. Wording in the owner's voice ("I").
+ * live preview, then how PoE2 Filters came to be, chapter by chapter, ending at today. Then
+ * the desktop app and the one-developer note. Wording in the owner's voice ("I").
  */
 import { filterCounts, roundedDown } from "@filter/counts";
 import { useEffect, useState } from "react";
 import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
-import { TierListBoard, type FilterCardData } from "@/components/poe2/community";
 import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, PreviewChoice, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { Skeleton } from "@/components/poe2/states";
 import { Story, type Chapter } from "@/components/poe2/story";
-import { api, filterHref } from "@/lib/api";
 import { href, t } from "@/i18n";
 import { HOME } from "@/i18n/home";
 import { UI } from "@/i18n/ui";
@@ -73,13 +71,13 @@ const DEMO: PreviewItem[] = ([
 
 
 /** How PoE2 Filters came to be. Only things that really happened, in order. */
-const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-share"];
+const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-collection"];
 const CHAPTER_MEDIA: Record<string, { image?: string; href?: string }> = {
   "ch-updater": { image: "/img/app/app-top.webp", href: href("/desktop") },
   "ch-ggg": { image: "/img/dashboard.webp" },
   "ch-editor": { href: "/editor" },
   "ch-preview": { href: "#preview" },
-  "ch-share": { href: "/filters" },
+  "ch-collection": { href: "/filters" },
 };
 const CHAPTERS: Chapter[] = CHAPTER_IDS.map((id, i) => {
   const c = T.chapters[i], m = CHAPTER_MEDIA[id] ?? {};
@@ -93,11 +91,9 @@ const CHAPTERS: Chapter[] = CHAPTER_IDS.map((id, i) => {
 const COUNTS = filterCounts();
 
 export default function Home() {
-  const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
   // undefined while loading, null when the download server can't be reached.
   const [dl, setDl] = useState<DownloadInfo | null | undefined>(undefined);
   useEffect(() => {
-    api<{ charts: Record<string, FilterCardData[]> }>("/api/charts").then((c) => setCharts(c.charts)).catch(() => setCharts({}));
     void getDownloadInfo().then(setDl);
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
@@ -157,6 +153,7 @@ export default function Home() {
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-tertiary" aria-label={T.inShort}>
           <li>{T.short[0]}</li><li aria-hidden>·</li><li>{T.short[1]}</li><li aria-hidden>·</li><li>{T.short[2]}</li><li aria-hidden>·</li><li>{T.short[3]}</li>
         </ul>
+        <p className="max-w-2xl text-md text-secondary">{T.promise}</p>
         <LaunchBanner />
       </PageHeader>
 
@@ -197,11 +194,6 @@ export default function Home() {
             </>
           }
         />
-      </Section>
-
-      <Section title={T.topTitle} lead={T.topLead}
-        actions={<Button color="link-color" href="/charts">{T.allTop}</Button>}>
-        {charts === null ? <Skeleton className="h-48" label={T.loadingTop} /> : <TierListBoard title={T.top10} items={charts.top ?? []} hrefOf={filterHref} />}
       </Section>
 
       <Section id="download" title={T.appTitle} lead={T.appLead}>

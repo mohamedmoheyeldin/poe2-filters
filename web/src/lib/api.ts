@@ -1,5 +1,4 @@
-/** Talking to the Worker API from the React pages: JSON, publisher key, sign-in state (parked), CSRF. */
-import { savedPublisher } from "./publisher";
+/** Talking to the Worker API from the React pages: JSON, sign-in state (parked), CSRF. */
 
 export interface Me {
   account_name: string;
@@ -33,11 +32,8 @@ export function getMe(): Promise<Me | null> {
   return mePromise;
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown; key?: string | null } = {}): Promise<T> {
+export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  // The publisher key goes with every API call from this site (it's what makes a filter "yours").
-  const key = opts.key === undefined ? savedPublisher()?.key : opts.key;
-  if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET") {
     const me = await getMe();

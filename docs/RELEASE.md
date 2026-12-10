@@ -1,5 +1,7 @@
 # Public release checklist
 
+> **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
+
 How poe2filters.com, the desktop app and this repository go from private beta to public.
 Work happens on `dev`. **Only Eldin merges `dev` into `main`, and pushing to `main`
 deploys the website** (`.github/workflows/cloud.yml`).

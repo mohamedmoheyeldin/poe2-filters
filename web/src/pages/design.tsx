@@ -409,7 +409,7 @@ export default function Design() {
         <div className="flex flex-col gap-6">
           {[
             ["get-a-filter", "Get a filter", "/editor"],
-            ["browse-and-share", "Find, customize and share", "/filters"],
+            ["browse-and-share", "Find, customize and save", "/filters"],
             ["desktop-app", "Stay up to date with the app", "/desktop"],
             ["page-anatomy", "Page anatomy", "/about"],
           ].map(([id, name, live]) => (

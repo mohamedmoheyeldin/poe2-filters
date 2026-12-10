@@ -122,11 +122,6 @@
       <div class="panel brand">
         <div class="site-bar">
           <input id="site-q" class="text" type="search" placeholder="Search by name, build or item" aria-label="Search the site's filters" spellcheck="false">
-          <div class="seg" role="radiogroup" aria-label="Made by" id="site-source">
-            <button type="button" class="seg-btn on" data-source="" role="radio" aria-checked="true">All</button>
-            <button type="button" class="seg-btn" data-source="poe2filters" role="radio" aria-checked="false">poe2filters.com</button>
-            <button type="button" class="seg-btn" data-source="community" role="radio" aria-checked="false">Players</button>
-          </div>
         </div>
         <div class="site-picks" role="group" aria-label="Quick picks" id="site-picks">
           <button type="button" class="pick-btn" data-pick="exclusive" title="Starfall, Herald's Code, Rising Tide and Resonance: looks you'll only find here">Exclusive looks</button>
@@ -293,30 +288,6 @@
       </div>
     </section>
 
-    <section data-page="settings" class="sec" id="publisher-panel">
-      <h2>Publisher key</h2>
-      <p class="lead">For filters you share on poe2filters.com: your key is what lets you update or remove them.
-        Keep it safe in your system keychain too. No account, email or password.</p>
-      <div class="panel brand">
-        <div id="publisher-none">
-          <div class="row center">
-            <input id="publisher-input" class="text" type="password" autocomplete="off" spellcheck="false"
-              placeholder="Paste your key (p2fk_…) or the whole backup file" aria-label="Publisher key">
-            <button class="btn small" id="publisher-import" type="button">Use this key</button>
-          </div>
-          <p class="hint">No key yet? Make a publisher profile on <a href="#" id="publisher-web">poe2filters.com/publisher</a>.</p>
-        </div>
-        <div id="publisher-saved" hidden>
-          <p class="cloud-account">Publishing as <b id="publisher-name"></b></p>
-          <div class="row center">
-            <button class="btn small danger" id="publisher-forget" type="button">Remove the key from this computer</button>
-            <button class="btn small danger" id="publisher-forget-confirm" type="button" hidden>Yes, remove it</button>
-          </div>
-        </div>
-        <div id="publisher-status" class="status"></div>
-      </div>
-    </section>
-
     <section data-page="about" class="sec" id="about-app">
       <h2>About this app</h2>
       <p class="lead">The version you have, and its updates. The app checks by itself when it opens and once a day, and installs new versions for you.</p>
@@ -359,7 +330,7 @@
       <a href="mailto:contact@poe2filters.com" id="contact-link">Contact</a>
       <a href="#" data-link="github">GitHub</a>
     </nav>
-    <p>Every filter here updates by itself. The poe2filters.com filters are made by poe2filters.com; shared filters are made by the players who share them. Free for every player, made by a PoE2 player who loves the game.</p>
+    <p>Every filter here updates by itself. poe2filters.com does its best to keep every filter up to date, and new filters keep being added. Free for every player, made by a PoE2 player who loves the game.</p>
     <p>Path of Exile is a trademark of Grinding Gear Games. This app is fan-made and isn't affiliated with or endorsed by Grinding Gear Games.</p>
     <p id="footer" class="foot-small"></p>
   </footer>

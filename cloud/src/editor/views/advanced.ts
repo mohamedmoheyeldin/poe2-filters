@@ -12,7 +12,7 @@ import { detectBase } from "../../filter/diff";
 import { summaryFromText } from "../../filter/summary";
 import { validate } from "../../filter/validate";
 import { clear, h, toast } from "../dom";
-import { api, change, S } from "../state";
+import { change, S } from "../state";
 import { sectionTitle } from "../ui";
 import { showLine } from "./output";
 
@@ -54,40 +54,8 @@ function modulesPanel(root: HTMLElement): HTMLElement {
           h("td", { class: "muted small", text: new Date(m.at * 1000).toLocaleDateString() }),
           h("td", {},
             h("button", { text: "Add to this filter", onclick: () => { change((x) => mergeModule(x, m.recipe)); toast(`Added “${m.name}”`); } }),
-            h("button", { text: "Publish", title: "Share it with everyone (needs your publisher profile)", onclick: () => {
-              localStorage.setItem("poe2f.publish.module", JSON.stringify({ id: m.id, name: m.name, recipe: { v: 1, base: S.doc.recipe.base, ...m.recipe } }));
-              location.href = "/publish?module=1";
-            } }),
             h("button", { class: "danger", text: "Delete", onclick: () => { if (confirm(`Delete the module “${m.name}”?`)) { saveModules(list.filter((x) => x.id !== m.id)); renderAdvanced(root); } } })))))
       : h("p", { class: "muted", text: "No modules yet." }));
-}
-
-let community: { id: string; name: string; author: string; authorTag: string | null; description: string; downloads: number; diffSummary: { area: string; change: string }[] }[] | "loading" | "error" | null = null;
-
-/** Modules other players published: add one to this filter in a click. */
-function communityPanel(root: HTMLElement): HTMLElement {
-  if (community === null) {
-    community = "loading";
-    api<{ items: typeof community }>("/api/filters?kind=module&sort=top")
-      .then((r) => { community = r.items as never; })
-      .catch(() => { community = "error"; })
-      .finally(() => { if (root.isConnected) renderAdvanced(root); });
-  }
-  if (community === "loading") return h("p", { class: "muted", text: "Loading shared modules…" });
-  if (community === "error") return h("p", { class: "muted", text: "Couldn't load shared modules. Try again later." });
-  if (!community.length) return h("p", { class: "muted", text: "No shared modules yet. Publish one of yours above to be the first." });
-  return h("div", { class: "panel" }, h("table", { class: "list" }, ...community.map((m) => h("tr", {},
-    h("td", {}, h("a", { href: `/f/${m.id}`, text: m.name }), h("div", { class: "muted small", text: `by ${m.author}${m.authorTag ? ` #${m.authorTag}` : ""} · ${m.downloads} downloads` }),
-      h("div", { class: "muted small", text: m.diffSummary.slice(0, 2).map((d) => `${d.area}: ${d.change}`).join(" · ") })),
-    h("td", {}, h("button", { class: "primary", text: "Add to this filter", onclick: async () => {
-      try {
-        const d = await api<{ recipe: Partial<Recipe> | null }>(`/api/filters/${m.id}`);
-        if (!d.recipe) throw new Error("This module has no changes to add");
-        const { v: _v, base: _b, ...parts } = d.recipe as Recipe;
-        change((x) => mergeModule(x, parts));
-        toast(`Added “${m.name}”`);
-      } catch (e) { toast((e as Error).message, true); }
-    } }))))));
 }
 
 function structurePanel(): HTMLElement {
@@ -154,8 +122,6 @@ export function renderAdvanced(root: HTMLElement): void {
     h("div", { class: "banner", text: "For experienced players and filter authors. Most players never need this tab." }),
     sectionTitle("My modules", "Reusable sets of your changes."),
     modulesPanel(root),
-    sectionTitle("Community modules", "Modules other players shared. Adding one puts its changes on top of yours."),
-    communityPanel(root),
     sectionTitle("Test a .filter file", "Check any filter file: syntax, what it's built on, and what it changes."),
     testPanel(root),
     sectionTitle("Filter structure", "Every section of your filter, with how many rules show and hide items. Click one to see it in the Filter Output."),

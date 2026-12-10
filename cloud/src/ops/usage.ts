@@ -57,14 +57,14 @@ export const LIMITS: Limit[] = [
     label: "D1 rows read today",
     max: 5_000_000,
     period: "day",
-    effect: "Database reads fail until midnight UTC: filter lists, publishers and the editor stop loading.",
+    effect: "Database reads fail until midnight UTC: filter lists, filter pages and the editor stop loading.",
   },
   {
     id: "d1_rows_written",
     label: "D1 rows written today",
     max: 100_000,
     period: "day",
-    effect: "Database writes fail until midnight UTC: publishing, ratings and download counts stop saving.",
+    effect: "Database writes fail until midnight UTC: filter rebuilds and download counts stop saving.",
   },
   {
     id: "queue_operations",

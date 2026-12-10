@@ -16,8 +16,6 @@ const KEYCHAIN_SERVICE: &str = "io.github.mohamedmoheyeldin.poe2filters";
 const KEYCHAIN_USER: &str = "cloud-device-token";
 /// Private beta: the tester pass the cloud service gave for a tester code (not the code).
 const BETA_USER: &str = "cloud-beta-pass";
-/// The publisher key made on poe2filters.com (lets you update your published filters).
-const PUBLISHER_USER: &str = "publisher-key";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 /// The public cloud service.
@@ -48,7 +46,6 @@ pub enum Storage {
 fn secret_file(user: &str) -> std::path::PathBuf {
     crate::filters::data_dir().join(match user {
         KEYCHAIN_USER => "cloud-token",
-        PUBLISHER_USER => "publisher-key",
         _ => "cloud-beta",
     })
 }
@@ -112,68 +109,6 @@ pub fn unlock_beta(code: &str) -> Result<String, String> {
     let pass = resp["pass"].as_str().filter(|p| !p.is_empty()).ok_or("The cloud service sent no pass")?;
     store_secret(BETA_USER, pass)?;
     Ok(resp["name"].as_str().unwrap_or("tester").to_string())
-}
-
-// ---------- publisher key (no account: made on poe2filters.com, imported here) ----------
-
-/// Finds a key in pasted text (the whole backup file works too): `p2fk_` + 43 URL-safe characters.
-pub fn key_from_text(text: &str) -> Option<String> {
-    let i = text.find("p2fk_")?;
-    let key: String = text[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect();
-    (key.len() == 48).then_some(key)
-}
-
-/// The profile for a key, asked from poe2filters.com.
-fn publisher_for(key: &str) -> Result<Value, CloudError> {
-    let base = origin().ok_or(CloudError { status: 0, message: "This version has no website address".into() })?;
-    let mut r = agent()
-        .get(&format!("{base}/api/publishers/me"))
-        .header("User-Agent", &format!("poe2-filter-updater/{}", env!("CARGO_PKG_VERSION")))
-        .header("Accept", "application/json")
-        .header("X-Publisher-Key", key);
-    if let Some(b) = beta_pass() {
-        r = r.header("X-Beta-Pass", &b);
-    }
-    let mut resp = r.call().map_err(|e| CloudError { status: 0, message: format!("Can't reach poe2filters.com ({e})") })?;
-    let status = resp.status().as_u16();
-    let value: Value = serde_json::from_str(&resp.body_mut().read_to_string().unwrap_or_default()).unwrap_or(Value::Null);
-    match status {
-        200..=299 => Ok(value["publisher"].clone()),
-        401 => Err(CloudError { status, message: "That key doesn't work. It may have been replaced with a new one.".into() }),
-        _ => Err(CloudError { status, message: value["error"]["message"].as_str().unwrap_or("poe2filters.com didn't answer").to_string() }),
-    }
-}
-
-/// Check a pasted key with the website, then keep it in the keychain.
-pub fn publisher_import(text: &str) -> Result<Value, String> {
-    let key = key_from_text(text).ok_or("That doesn't look like a publisher key. It starts with p2fk_.")?;
-    let p = publisher_for(&key).map_err(|e| e.message)?;
-    store_secret(PUBLISHER_USER, &key)?;
-    Ok(p)
-}
-
-/// The saved publisher (checked online), Ok(None) when no key is saved.
-pub fn publisher_saved() -> Result<Option<Value>, String> {
-    let Some((key, _)) = load_secret(PUBLISHER_USER) else { return Ok(None) };
-    publisher_for(&key).map(Some).map_err(|e| e.message)
-}
-
-pub fn publisher_forget() {
-    clear_secret(PUBLISHER_USER)
-}
-
-#[cfg(test)]
-mod publisher_tests {
-    use super::key_from_text;
-    #[test]
-    fn finds_the_key_in_a_backup_file() {
-        let k = format!("p2fk_{}", "A".repeat(43));
-        assert_eq!(key_from_text(&format!("Publisher: Ziggy #4f2a
-Key: {k}
-Keep it")), Some(k.clone()));
-        assert_eq!(key_from_text(&k[..20]), None);
-        assert_eq!(key_from_text("nothing here"), None);
-    }
 }
 
 #[cfg(unix)]

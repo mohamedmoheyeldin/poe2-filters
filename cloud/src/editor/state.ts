@@ -29,15 +29,13 @@ export interface Doc {
   id: string;
   name: string;
   recipe: Recipe;
-  /** Set when this filter follows a shared one: share id + version we last pulled. */
+  /** Left on filters that followed a shared one before following was retired; not used any more. */
   follows?: { id: string; version: string; name: string };
-  /** Community filter this was forked from (credited when published). */
+  /** The site filter this was opened from ("Customize in the editor"). */
   forkOf?: string;
-  /** Community filter id once published (new versions publish onto it). */
+  /** Left on filters saved before publishing was retired (2026-12-10); not used any more. */
   publishedId?: string;
-  /** An update to another player's filter (its creator lets the community update it): Publish sends it there. */
   updateOf?: { id: string; name: string; version: string };
-  /** Gallery share id once published. */
   share?: string;
   /** Saved to the account (server copy) and whether it's kept on the PoE account. */
   account?: { synced: boolean };
@@ -87,16 +85,6 @@ export function blankRecipe(level = 2, style = "NORMAL"): Recipe {
 
 // ---------- server ----------
 
-/** The publisher key and profile saved by the website (/publisher), shared through localStorage. */
-export function savedPublisher(): { key: string; publisher: { id: string; displayName: string; tag: string }; backedUp?: boolean } | null {
-  try {
-    const v = JSON.parse(localStorage.getItem("poe2f.publisher") || "null");
-    return v && /^p2fk_[A-Za-z0-9_-]{43}$/.test(v.key) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
 /** GET with patience: when the server says "too many requests" (or is briefly down), wait and try again (up to 4 times). */
 export async function fetchRetry(url: string, init: RequestInit = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
@@ -109,8 +97,6 @@ export async function fetchRetry(url: string, init: RequestInit = {}): Promise<R
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  const key = savedPublisher()?.key;
-  if (key && path.startsWith("/api/")) headers["x-publisher-key"] = key;
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.method && opts.method !== "GET" && S.me?.csrf) headers["x-csrf-token"] = S.me.csrf;
   const send = !opts.method || opts.method === "GET" ? fetchRetry : fetch;

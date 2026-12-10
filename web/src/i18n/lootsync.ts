@@ -34,7 +34,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Changes strictness for you", "Looser while you level, stricter once you reach maps. No more loading a new file every few acts, and no more playing maps with a leveling filter."],
       ["Keeps the filter up to date", "New item tiers and fixes arrive in the same file. Your filter never goes stale after a patch."],
-      ["Works with any filter", "Every poe2filters.com look, your own from the editor and filters players share. With a class picked or with Any class."],
+      ["Works with any filter", "Every poe2filters.com look and your own from the editor. With a class picked or with Any class."],
     ],
     trackTitle: "One filter, the whole way",
     trackLead: "The same file in your game changes as your character moves on. These are the settings the app starts with; both strictnesses and the area level are yours to change.",
@@ -70,7 +70,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "Questions",
     faq: [
       ["Does it work if I don't pick a class?", "Yes. Any class filters change strictness the same way. Picking a class only adds that class's weapons and armor to poe2filters.com looks."],
-      ["Does it work with my own filter?", "Yes, with filters made in the editor here and filters players share here: they keep their own rules and only the strictness moves. A filter uploaded as a finished file has one strictness, so it can't change."],
+      ["Does it work with my own filter?", "Yes, with filters made in the editor here: they keep their own rules and only the strictness moves."],
       ["Is it fully automatic?", "Almost. The app does the switching and the updating. Loading the new version in the game takes one click on reload from you, because the game doesn't reload filter files by itself."],
       ["Can I turn it off?", "Yes. It's off until you turn it on, and when it's off the log isn't read at all. Turning it off removes the files it wrote."],
       ["Does it work on PlayStation or Xbox?", "No. Console filters live on your Path of Exile account and can't be changed by an app on a PC. Pick one strictness on the [filters page](/filters) instead."],
@@ -87,7 +87,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Troca o rigor por você", "Mais solto enquanto você sobe de nível, mais rigoroso quando chega aos mapas. Chega de carregar um arquivo novo a cada poucos atos ou de jogar mapas com filtro de campanha."],
       ["Mantém o filtro atualizado", "Novos tiers de itens e correções chegam no mesmo arquivo. Seu filtro não fica velho depois de um patch."],
-      ["Funciona com qualquer filtro", "Todos os visuais do poe2filters.com, os seus do editor e os que os jogadores compartilham. Com uma classe escolhida ou com Any class."],
+      ["Funciona com qualquer filtro", "Todos os visuais do poe2filters.com e os seus do editor. Com uma classe escolhida ou com Any class."],
     ],
     trackTitle: "Um filtro, o caminho todo",
     trackLead: "O mesmo arquivo no jogo muda conforme seu personagem avança. Estes são os ajustes iniciais do app; os dois rigores e o nível da área podem ser alterados.",
@@ -123,7 +123,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "Perguntas",
     faq: [
       ["Funciona se eu não escolher uma classe?", "Sim. Filtros Any class trocam de rigor do mesmo jeito. Escolher uma classe só acrescenta as armas e armaduras dela aos visuais do poe2filters.com."],
-      ["Funciona com o meu próprio filtro?", "Sim, com filtros feitos no editor daqui e filtros que os jogadores compartilham aqui: mantêm as próprias regras e só o rigor muda. Um filtro enviado como arquivo pronto tem um só rigor, então não pode mudar."],
+      ["Funciona com o meu próprio filtro?", "Sim, com filtros feitos no editor daqui: mantêm as próprias regras e só o rigor muda."],
       ["É totalmente automático?", "Quase. O app faz a troca e a atualização. Carregar a nova versão no jogo exige um clique seu em recarregar, porque o jogo não recarrega arquivos de filtro sozinho."],
       ["Posso desligar?", "Sim. Fica desligado até você ligar e, desligado, o log não é lido. Ao desligar, os arquivos que ele escreveu são removidos."],
       ["Funciona no PlayStation ou Xbox?", "Não. Filtros de console ficam na sua conta do Path of Exile e não podem ser alterados por um app no PC. Escolha um rigor na [página de filtros](/filters)."],
@@ -140,7 +140,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Cambia el rigor por ti", "Más suave mientras subes de nivel, más estricto al llegar a los mapas. Se acabó cargar un archivo nuevo cada pocos actos o jugar mapas con un filtro de campaña."],
       ["Mantiene el filtro al día", "Los nuevos niveles de objetos y las correcciones llegan al mismo archivo. Tu filtro no se queda viejo tras un parche."],
-      ["Funciona con cualquier filtro", "Todos los estilos de poe2filters.com, los tuyos del editor y los que comparten los jugadores. Con una clase elegida o con Any class."],
+      ["Funciona con cualquier filtro", "Todos los estilos de poe2filters.com y los tuyos del editor. Con una clase elegida o con Any class."],
     ],
     trackTitle: "Un filtro, todo el camino",
     trackLead: "El mismo archivo en tu juego cambia a medida que tu personaje avanza. Estos son los ajustes iniciales de la app; puedes cambiar los dos rigores y el nivel de área.",
@@ -176,7 +176,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "Preguntas",
     faq: [
       ["¿Funciona si no elijo una clase?", "Sí. Los filtros Any class cambian de rigor igual. Elegir una clase solo añade sus armas y armaduras a los estilos de poe2filters.com."],
-      ["¿Funciona con mi propio filtro?", "Sí, con los filtros hechos en el editor de aquí y los que comparten los jugadores aquí: mantienen sus reglas y solo cambia el rigor. Un filtro subido como archivo terminado tiene un solo rigor, así que no puede cambiar."],
+      ["¿Funciona con mi propio filtro?", "Sí, con los filtros hechos en el editor de aquí: mantienen sus reglas y solo cambia el rigor."],
       ["¿Es totalmente automático?", "Casi. La app hace el cambio y la actualización. Cargar la nueva versión en el juego requiere un clic tuyo en recargar, porque el juego no recarga los archivos de filtro por sí solo."],
       ["¿Puedo desactivarlo?", "Sí. Está desactivado hasta que lo activas y, desactivado, el registro no se lee. Al desactivarlo se borran los archivos que escribió."],
       ["¿Funciona en PlayStation o Xbox?", "No. Los filtros de consola están en tu cuenta de Path of Exile y una app de PC no puede cambiarlos. Elige un rigor en la [página de filtros](/filters)."],
@@ -193,7 +193,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Ändert die Strenge für dich", "Lockerer beim Leveln, strenger in den Maps. Kein neues Laden einer Datei alle paar Akte mehr, und keine Maps mehr mit einem Level-Filter."],
       ["Hält den Filter aktuell", "Neue Item-Stufen und Korrekturen landen in derselben Datei. Dein Filter veraltet nach einem Patch nicht."],
-      ["Funktioniert mit jedem Filter", "Jeder Look von poe2filters.com, deine eigenen aus dem Editor und Filter anderer Spieler. Mit gewählter Klasse oder mit Any class."],
+      ["Funktioniert mit jedem Filter", "Jeder Look von poe2filters.com und deine eigenen aus dem Editor. Mit gewählter Klasse oder mit Any class."],
     ],
     trackTitle: "Ein Filter für den ganzen Weg",
     trackLead: "Dieselbe Datei in deinem Spiel ändert sich mit deinem Charakter. Das sind die Starteinstellungen der App; beide Strengen und das Gebietslevel kannst du ändern.",
@@ -229,7 +229,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "Fragen",
     faq: [
       ["Funktioniert es, wenn ich keine Klasse wähle?", "Ja. Any-class-Filter ändern die Strenge genauso. Eine Klasse zu wählen, ergänzt bei poe2filters.com-Looks nur deren Waffen und Rüstungen."],
-      ["Funktioniert es mit meinem eigenen Filter?", "Ja, mit Filtern aus dem Editor hier und mit Filtern, die Spieler hier teilen: Sie behalten ihre Regeln, nur die Strenge ändert sich. Ein als fertige Datei hochgeladener Filter hat nur eine Strenge und kann sich nicht ändern."],
+      ["Funktioniert es mit meinem eigenen Filter?", "Ja, mit Filtern aus dem Editor hier: Sie behalten ihre Regeln, nur die Strenge ändert sich."],
       ["Ist es vollautomatisch?", "Fast. Die App übernimmt das Wechseln und Aktualisieren. Die neue Version im Spiel zu laden, kostet dich einen Klick auf Neu laden, weil das Spiel Filterdateien nicht von selbst neu lädt."],
       ["Kann ich es ausschalten?", "Ja. Es ist aus, bis du es einschaltest, und solange es aus ist, wird das Protokoll gar nicht gelesen. Beim Ausschalten werden die geschriebenen Dateien entfernt."],
       ["Funktioniert es auf PlayStation oder Xbox?", "Nein. Konsolenfilter liegen in deinem Path-of-Exile-Konto und können von einer PC-App nicht geändert werden. Wähle stattdessen eine Strenge auf der [Filterseite](/filters)."],
@@ -246,7 +246,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Меняет строгость за вас", "Мягче во время прокачки, строже на картах. Больше не нужно загружать новый файл каждые несколько актов или играть на картах с фильтром для прокачки."],
       ["Обновляет фильтр", "Новые уровни предметов и исправления приходят в тот же файл. Фильтр не устаревает после патча."],
-      ["Работает с любым фильтром", "Все виды poe2filters.com, ваши фильтры из редактора и фильтры других игроков. С выбранным классом или с Any class."],
+      ["Работает с любым фильтром", "Все виды poe2filters.com и ваши фильтры из редактора. С выбранным классом или с Any class."],
     ],
     trackTitle: "Один фильтр на весь путь",
     trackLead: "Один и тот же файл в игре меняется по мере продвижения персонажа. Это начальные настройки приложения; обе строгости и уровень области можно изменить.",
@@ -282,7 +282,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "Вопросы",
     faq: [
       ["Работает ли это, если не выбирать класс?", "Да. Фильтры Any class меняют строгость точно так же. Выбор класса лишь добавляет его оружие и броню в виды poe2filters.com."],
-      ["Работает ли это с моим собственным фильтром?", "Да, с фильтрами из здешнего редактора и фильтрами, которыми делятся игроки: они сохраняют свои правила, меняется только строгость. У фильтра, загруженного готовым файлом, одна строгость, поэтому он меняться не может."],
+      ["Работает ли это с моим собственным фильтром?", "Да, с фильтрами из здешнего редактора: они сохраняют свои правила, меняется только строгость."],
       ["Это полностью автоматически?", "Почти. Приложение переключает и обновляет фильтр. Чтобы загрузить новую версию в игре, нужен один ваш клик на перезагрузку, потому что игра сама не перезагружает файлы фильтров."],
       ["Можно ли это выключить?", "Да. Функция выключена, пока вы её не включите, и в выключенном состоянии журнал не читается. При выключении записанные ею файлы удаляются."],
       ["Работает ли это на PlayStation или Xbox?", "Нет. Консольные фильтры хранятся в аккаунте Path of Exile, и приложение на ПК не может их менять. Выберите одну строгость на [странице фильтров](/filters)."],
@@ -299,7 +299,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["엄격도를 대신 바꿔 줍니다", "레벨업 중에는 느슨하게, 지도에 도달하면 더 엄격하게. 몇 막마다 새 파일을 불러오거나 레벨업용 필터로 지도를 도는 일이 없어집니다."],
       ["필터를 최신으로 유지합니다", "새 아이템 등급과 수정 사항이 같은 파일에 반영됩니다. 패치 후에도 필터가 낡지 않습니다."],
-      ["어떤 필터에나 작동합니다", "poe2filters.com의 모든 룩, 편집기로 만든 내 필터, 다른 플레이어가 공유한 필터까지. 직업을 골랐든 Any class든 됩니다."],
+      ["어떤 필터에나 작동합니다", "poe2filters.com의 모든 룩과 편집기로 만든 내 필터까지. 직업을 골랐든 Any class든 됩니다."],
     ],
     trackTitle: "필터 하나로 끝까지",
     trackLead: "게임 속 같은 파일이 캐릭터의 진행에 따라 바뀝니다. 아래는 앱의 기본 설정이며, 두 엄격도와 지역 레벨은 바꿀 수 있습니다.",
@@ -335,7 +335,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     faqTitle: "자주 묻는 질문",
     faq: [
       ["직업을 고르지 않아도 작동하나요?", "네. Any class 필터도 똑같이 엄격도가 바뀝니다. 직업을 고르면 poe2filters.com 룩에 그 직업의 무기와 방어구가 더해질 뿐입니다."],
-      ["내가 만든 필터에도 작동하나요?", "네. 이곳 편집기로 만든 필터와 플레이어가 공유한 필터에 작동합니다. 규칙은 그대로이고 엄격도만 바뀝니다. 완성된 파일로 올린 필터는 엄격도가 하나뿐이라 바뀔 수 없습니다."],
+      ["내가 만든 필터에도 작동하나요?", "네. 이곳 편집기로 만든 필터에 작동합니다. 규칙은 그대로이고 엄격도만 바뀝니다."],
       ["완전 자동인가요?", "거의 그렇습니다. 교체와 업데이트는 앱이 합니다. 게임이 필터 파일을 스스로 다시 읽지 않기 때문에, 새 버전을 불러오려면 새로고침을 한 번 눌러야 합니다."],
       ["끌 수 있나요?", "네. 직접 켜기 전에는 꺼져 있고, 꺼져 있으면 로그를 전혀 읽지 않습니다. 끄면 앱이 쓴 파일도 지워집니다."],
       ["PlayStation이나 Xbox에서도 되나요?", "아니요. 콘솔 필터는 Path of Exile 계정에 저장되어 PC 앱으로 바꿀 수 없습니다. 대신 [필터 페이지](/filters)에서 엄격도를 하나 고르세요."],

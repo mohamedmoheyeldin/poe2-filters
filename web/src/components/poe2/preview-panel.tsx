@@ -1,7 +1,7 @@
 /**
  * The site's one loot preview: an optional box of choice rows (strictness, look, stage...) above
  * the LootPreview scene, with the same size, scene, background picker and label sizes everywhere.
- * Used by the home page, filter pages and publish page; the editor can use it too.
+ * Used by the home page and filter pages; the editor can use it too.
  */
 import { t } from "@/i18n";
 import { UI } from "@/i18n/ui";

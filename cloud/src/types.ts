@@ -50,7 +50,7 @@ export interface Env {
   ACCESS_AUD?: string;
   /** Optional: only these emails (comma-separated) may use the admin panel through Access. */
   ACCESS_ADMINS?: string;
-  /** Cloudflare Turnstile secret. When set, new publishers and publishes need a passed check. */
+  /** Cloudflare Turnstile secret. Unused since publishing was retired (docs/RETIRED-PUBLISHING.md). */
   TURNSTILE_SECRET?: string;
   /** Turnstile site key (public, a var). Sent to pages through /api/features. */
   TURNSTILE_SITE_KEY?: string;
@@ -106,7 +106,7 @@ export interface FileDatesMessage {
 }
 
 /**
- * Re-apply one community filter's recipe to a new version of the rules. The queue does it in two
+ * Re-apply one listed filter's recipe to a new version of the rules. The queue does it in two
  * steps, so each stays well inside the Workers CPU limit: "build" applies the recipe and stages
  * the text in R2, "finish" fingerprints and publishes it. No step means "build".
  */

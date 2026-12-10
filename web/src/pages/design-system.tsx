@@ -28,7 +28,7 @@ import { SoundPicker, SoundPlayButton } from "@/components/poe2/sound-picker";
 import { BACKGROUNDS, LootPreview, type PreviewItem } from "@/components/poe2/loot-preview";
 import { TierEditor, type TierRow } from "@/components/poe2/tier-editor";
 import { RuleCard } from "@/components/poe2/rule-card";
-import { DiffView, FilterCard, FilterCardSkeleton, RatingStars, ReportButton, TierListBoard, type FilterCardData } from "@/components/poe2/community";
+import { DiffView, FilterCard, FilterCardSkeleton, type FilterCardData } from "@/components/poe2/community";
 import { ClassAscendancyPicker, GameStagePicker, StrictnessSelector, UpdatePrompt } from "@/components/poe2/pickers";
 
 const S_TIER: Style = { size: 45, text: [255, 0, 0, 255], border: [255, 0, 0, 255], bg: [255, 255, 255, 255], sound: { id: "6", vol: 300 }, effect: { color: "Red", temp: false }, icon: { size: 0, color: "Red", shape: "Star" } };
@@ -53,8 +53,8 @@ const SAMPLE_ITEMS: PreviewItem[] = [
 ];
 
 const CARD: FilterCardData = {
-  id: "flt_demo000001", slug: "deadeye-bow-leveling-soft", name: "Deadeye Leveling - Bonfire", description: "Clean leveling filter for bow builds. Louder exalts, quieter shards.", author: "Exile#1234",
-  classes: ["Ranger"], ascendancies: ["Deadeye"], purpose: ["leveling"], strictness: "soft", downloads: 1284, rating: 4.4, ratingCount: 37,
+  id: "flt_demo000001", slug: "deadeye-bow-leveling-soft", name: "Deadeye Leveling - Bonfire", description: "Clean leveling filter for bow builds. Louder exalts, quieter shards.", author: "PoE2 Filters",
+  classes: ["Ranger"], ascendancies: ["Deadeye"], purpose: ["leveling"], strictness: "soft", downloads: 1284, source: "poe2filters",
   diffSummary: [{ area: "Currency", change: "Exalted Orb moved from C tier to A tier" }, { area: "Currency", change: "S tier: sound changed" }, { area: "Custom rules", change: "Shows Bows, Quivers" }],
   preview: [{ text: "Divine Orb", look: S_TIER }, { text: "Exalted Orb", look: { ...C_TIER, bg: [245, 105, 90, 255] } }, { text: "Heavy Belt", look: UNIQUE }],
 };
@@ -99,7 +99,6 @@ export default function DesignSystem() {
   const [stage, setStage] = useState("campaign");
   const [strict, setStrict] = useState<Strictness>("regular");
   const [cls, setCls] = useState<{ c: string; a: string | null }>({ c: "Ranger", a: "Deadeye" });
-  const [rating, setRating] = useState<number | null>(4);
   const [color, setColor] = useState<Style["bg"]>([245, 105, 90, 255]);
   const [sound, setSound] = useState<Style["sound"]>({ id: "6", vol: 300 });
   const [bg, setBg] = useState("cave");
@@ -200,9 +199,9 @@ export default function DesignSystem() {
                 <Dialog>
                   {({ close }) => (
                     <div className="flex max-w-md flex-col gap-3 rounded-xl bg-primary p-6 ring-1 ring-secondary">
-                      <h3 className="text-lg font-semibold text-primary">Publish your filter?</h3>
-                      <p className="text-sm text-secondary">Everyone can see and download it. You can publish new versions any time.</p>
-                      <div className="flex justify-end gap-2"><Button color="secondary" onClick={close}>Cancel</Button><Button onClick={close}>Publish</Button></div>
+                      <h3 className="text-lg font-semibold text-primary">Replace your filter?</h3>
+                      <p className="text-sm text-secondary">The filter in your game folder is replaced by this one. Your saved versions stay in the editor.</p>
+                      <div className="flex justify-end gap-2"><Button color="secondary" onClick={close}>Cancel</Button><Button onClick={close}>Replace</Button></div>
                     </div>
                   )}
                 </Dialog>
@@ -273,25 +272,16 @@ export default function DesignSystem() {
         <RuleCard rule={rule} onChange={setRule} onDelete={() => {}} onMove={() => {}} isFirst />
       </Section>
 
-      <Section id="community" title="FilterCard, RatingStars, ReportButton, DiffView, TierListBoard">
+      <Section id="community" title="FilterCard, DiffView">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FilterCard f={CARD} href="#" onDownload={() => {}} />
-          <FilterCard f={{ ...CARD, id: "2", name: "Witch Minions - Torch", author: "Necro#9", ascendancies: [], classes: ["Witch"], rating: null, ratingCount: 0, downloads: 3, preview: undefined, kind: "skin" }} href="#" />
+          <FilterCard f={{ ...CARD, id: "2", name: "Witch Minions - Torch", ascendancies: [], classes: ["Witch"], downloads: 3, preview: undefined }} href="#" />
           <FilterCardSkeleton />
           <FilterCardSkeleton />
         </div>
-        <Row label="Ratings">
-          <RatingStars value={rating} count={12} onRate={setRating} />
-          <RatingStars value={3.6} count={128} />
-          <RatingStars value={null} count={0} />
-          <RatingStars value={4} onRate={() => {}} isDisabled />
-          <ReportButton onReport={async () => {}} />
-        </Row>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={CARD.diffSummary} base="Emberforge Bonfire" /></div>
           <div className="rounded-xl border border-secondary bg-secondary p-4"><DiffView lines={[]} /></div>
-          <TierListBoard title="Top 10 · Ranger" items={[CARD, { ...CARD, id: "x", name: "Pathfinder Poison" }]} hrefOf={() => "#"} />
-          <TierListBoard title="Trending this week" items={[]} hrefOf={() => "#"} />
         </div>
       </Section>
 
@@ -299,7 +289,7 @@ export default function DesignSystem() {
         <GameStagePicker value={stage} onChange={(id, s) => { setStage(id); setStrict(s); }} />
         <StrictnessSelector value={strict} onChange={setStrict} />
         <ClassAscendancyPicker cls={cls.c} ascendancy={cls.a} onChange={(c, a) => setCls({ c, a })} />
-        <UpdatePrompt version="0.3.0" notes={["Community filters in the app", "Faster updates"]} onUpdate={() => {}} onLater={() => {}} />
+        <UpdatePrompt version="0.3.0" notes={["More looks in the app", "Faster updates"]} onUpdate={() => {}} onLater={() => {}} />
       </Section>
     </main>
   );
