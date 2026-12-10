@@ -52,7 +52,7 @@ export function MainCard({ m, open, onOpen }: { m: Main; open: boolean; onOpen: 
 export function readChoice(q: Record<string, string>): MainChoice {
   // Strictness is Auto unless a level is picked: the desktop app changes it as the character levels.
   const fixed = q.level !== undefined && /^[0-6]$/.test(q.level);
-  // Class: a name, "all" (Any class) or "auto" (LootSync reads it from the game). Left open, it is
+  // Class: a name, "all" (Any class) or "auto" (Adaptive Filtering reads it from the game). Left open, it is
   // Auto together with Auto strictness, and Any class with a fixed strictness.
   const raw = q.cls ?? "";
   const clsAuto = raw === "auto" || (!fixed && !raw);
@@ -68,7 +68,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
   const [stage, setStage] = useState("endgame");
   const auto = !!choice.auto;
   const clsAuto = !!choice.clsAuto;
-  /** LootSync is in play: the desktop app keeps the strictness, the class, or both matched. */
+  /** Adaptive Filtering is in play: the desktop app keeps the strictness, the class, or both matched. */
   const sync = auto || clsAuto;
   // Auto: the preview (and a plain download) show what the desktop app loads for the loot's area.
   const level = auto ? (stage === "campaign" ? AUTO_LEVELS.campaign : AUTO_LEVELS.maps) : choice.level;
@@ -104,14 +104,14 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
       if (sync) flash(`Downloaded ${fileTitle}. A file by itself doesn't change: the desktop app is what keeps it matched as you level.`);
     } catch { flash("The download didn't work. Try again in a moment."); } finally { setBusy(false); }
   };
-  // The link carries the whole choice. With LootSync, "&auto=1" tells the desktop app to keep it
+  // The link carries the whole choice. With Adaptive Filtering, "&auto=1" tells the desktop app to keep it
   // matched: "cls" is the class ("" = from the game, "all" = Any class) and "level" a fixed strictness.
   const syncPart = () => `&auto=1&cls=${clsAuto ? "" : choice.cls && CLASS_WEAPONS[choice.cls] ? encodeURIComponent(choice.cls) : "all"}${auto ? "" : `&level=${choice.level}`}`;
   const editorLink = async () => `${location.origin}/editor#f=${await shareCode(name, mainRecipe({ ...choice, level: auto ? AUTO_LEVELS.maps : choice.level }))}${sync ? syncPart() : ""}`;
   const customize = async () => { location.href = await editorLink(); };
   const copy = async () => {
     const url = await editorLink();
-    try { await navigator.clipboard.writeText(url); flash(sync ? `Link copied. Paste it in the desktop app: LootSync keeps this filter's ${[auto && "strictness", clsAuto && "class"].filter(Boolean).join(" and ")} matched to your character.` : "Link copied. Paste it in the desktop app to install this filter and keep it updated, or open it to change it in the editor."); } catch { flash(url); }
+    try { await navigator.clipboard.writeText(url); flash(sync ? "Link copied. Paste it in the desktop app: Adaptive Filtering keeps this filter fitted to your character." : "Link copied. Paste it in the desktop app to install this filter and keep it updated, or open it to change it in the editor."); } catch { flash(url); }
   };
 
   const facts: [string, string][] = [
@@ -129,11 +129,11 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Strictness</span>
-          <Picker label="Strictness" value={auto ? "" : String(choice.level)} placeholder="LootSync (Auto)" onChange={(v) => onChange({ level: v, cls: keepClass(choice, v !== "") })}
+          <Picker label="Strictness" value={auto ? "" : String(choice.level)} placeholder="Adaptive (Auto)" onChange={(v) => onChange({ level: v, cls: keepClass(choice, v !== "") })}
             options={STRICTNESS.map((s, i) => ({ value: String(i), label: STRICTNESS_LABELS[s] }))} /></label>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Your class</span>
             <Picker label="Your class" value={clsAuto ? "auto" : choice.cls ?? ""} placeholder="Any class" onChange={(v) => onChange({ cls: v === "auto" ? (auto ? "" : "auto") : v === "" ? (auto ? "all" : "") : v })}
-              options={[{ value: "auto", label: "LootSync (Auto)", hint: "Your class, read from the game" }, ...Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} /></label>
+              options={[{ value: "auto", label: "Adaptive (Auto)", hint: "Your class, read from the game" }, ...Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} /></label>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Sounds</span>
             <Picker label="Sounds" value={choice.library ?? ""} placeholder={`This look's own${t ? ` (${libraryById(defaultLibrary(t))?.name ?? ""})` : ""}`} onChange={(v) => onChange({ lib: v })}
               options={[{ value: "none", label: "The game's alerts only" }, ...SOUND_LIBRARY.map((p) => ({ value: p.id, label: p.name, hint: p.text }))]} /></label>
@@ -149,10 +149,10 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
       </p>
       {sync && (
         <p className="mx-auto max-w-3xl text-center text-sm text-secondary">
-          <b><a className="underline hover:text-primary" href="/lootsync">LootSync</a></b>, in the free desktop app, keeps this filter matched to your character.{" "}
-          {auto ? `Strictness: ${levelName(AUTO_LEVELS.campaign)} in the campaign and ${levelName(AUTO_LEVELS.maps)} from maps on (both can be changed in the app). ` : `Strictness stays ${levelName(level)}. `}
-          {clsAuto ? "Class: read from the game the first time your character levels up; until then the filter is for any class. " : choice.cls ? `Class: stays ${choice.cls}. ` : "Class: stays Any class. "}
-          Each time something changes, the app tells you and you press the reload button in the game's options once.{" "}
+          <b><a className="underline hover:text-primary" href="/adaptive">Adaptive Filtering</a></b> (Beta), in the free desktop app for PC, keeps this filter fitted to your character.{" "}
+          {auto ? "Strictness: follows how far you are, looser while you level and tighter in the endgame. " : `Strictness stays ${levelName(level)}. `}
+          {clsAuto ? "Class: read from the game the first time your character levels up; until then nothing is dimmed for your class. " : choice.cls ? `Class: stays ${choice.cls}. ` : "Class: stays Any class. "}
+          Each time something changes, the app tells you and you press Reload in the game's options once.{" "}
           Copy the link and paste it in the app. Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}.
         </p>
       )}

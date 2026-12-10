@@ -18,7 +18,7 @@ body:
     id: version
     attributes:
       label: App version and OS
-      description: Shown at the bottom of the app, e.g. "v0.2.0, Windows 11"
+      description: The release name at the top of the app, e.g. "Beta V6, Windows 11"
   - type: markdown
     attributes:
       value: |

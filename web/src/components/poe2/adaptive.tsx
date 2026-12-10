@@ -1,20 +1,25 @@
 /**
- * "LootSync": the desktop app keeps any filter at the right strictness as the player
- * moves from the campaign into maps. The headline feature on the home page (short) and /desktop
- * (full: steps, which filters, why it's safe). Words: i18n/auto-switch.ts.
+ * Adaptive Filtering (Beta): the desktop app keeps any filter fitted to the character's level,
+ * area and class. The headline feature on the home page (short) and /desktop (full: steps,
+ * which filters, why it's safe). Words: i18n/adaptive.ts.
  */
 import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { Panel, Section } from "@/components/site-shell";
 import { href, t } from "@/i18n";
-import { AUTO_SWITCH } from "@/i18n/auto-switch";
+import { ADAPTIVE } from "@/i18n/adaptive";
 import { rich } from "@/i18n/rich";
 
-const T = t(AUTO_SWITCH);
+const T = t(ADAPTIVE);
 const bullets = (items: string[]) => items.map((x) => <li key={x}>{rich(x)}</li>);
 
-/** The four setup steps (also on /lootsync). */
-export function AutoSteps() {
+/** The small "Beta" mark that goes next to the feature's name. */
+export function BetaTag() {
+  return <span className="ad-beta-tag">Beta</span>;
+}
+
+/** The four setup steps (also on /adaptive). */
+export function AdaptiveSteps() {
   return (
     <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label={T.stepsTitle}>
       {T.steps.map(([title, text], i) => (
@@ -31,11 +36,11 @@ export function AutoSteps() {
 }
 
 /** `full` (on /desktop) adds which filters it works with and why it's safe. */
-export function AutoSwitch({ full = false }: { full?: boolean }) {
+export function AdaptiveSection({ full = false }: { full?: boolean }) {
   return (
-    <Section id="auto-switch" title={T.title} lead={T.lead}>
+    <Section id="adaptive" title={T.title} lead={T.lead}>
       <p className="story-kicker -order-1 text-center">{T.kicker}</p>
-      <AutoSteps />
+      <AdaptiveSteps />
       {full && (
         <figure className="p2-plate mx-auto w-full max-w-3xl overflow-hidden rounded-xl border">
           <img src="/img/app/app-match.webp" width={1600} height={1152} loading="lazy" alt={T.shotAlt} className="block h-auto w-full" />
@@ -54,7 +59,7 @@ export function AutoSwitch({ full = false }: { full?: boolean }) {
       <p className="mx-auto max-w-3xl text-center text-sm text-tertiary">{T.whyClick} {T.needs}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button size="lg" iconLeading={Download01} href={full ? "#download" : href("/desktop") + "#download"}>{T.get}</Button>
-        <Button size="lg" color="secondary" href={href("/lootsync")}>{T.more}</Button>
+        <Button size="lg" color="secondary" href={href("/adaptive")}>{T.more}</Button>
       </div>
     </Section>
   );

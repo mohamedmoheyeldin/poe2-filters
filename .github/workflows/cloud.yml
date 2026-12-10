@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     tags: ['cloud-v*']
-    paths: ['cloud/**', 'web/**', 'design/**', 'scripts/**', '.github/workflows/cloud.yml']
+    paths: ['cloud/**', 'web/**', 'design/**', 'scripts/**', 'data/**', 'docs/CHANGELOG.md', '.github/workflows/cloud.yml']
   # Every pull request starts this workflow, because "Cloud tests" is a required check on main.
   # The "changes" job then skips the website tests when the pull request doesn't touch the
   # website, and the "Cloud tests" job still checks spelling and reports the result.
@@ -41,7 +41,7 @@ jobs:
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "website=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(gh api "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           echo "$files"
-          if echo "$files" | grep -qE '^(cloud/|web/|design/|scripts/|\.github/workflows/cloud\.yml$)'; then
+          if echo "$files" | grep -qE '^(cloud/|web/|design/|scripts/|data/|docs/CHANGELOG\.md$|\.github/workflows/cloud\.yml$)'; then
             echo "website=true" >> "$GITHUB_OUTPUT"
           else
             echo "website=false" >> "$GITHUB_OUTPUT"
@@ -96,6 +96,15 @@ jobs:
       - name: US English in everything we write (color, center, license...)
         working-directory: .
         run: node scripts/us-english.mjs
+      - name: Changelog is well formed and its generated files are current
+        working-directory: .
+        run: node scripts/changelog.mjs check
+      - name: The pull request adds to the changelog (or says "No user-facing change")
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        working-directory: .
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          node scripts/changelog.mjs check --base FETCH_HEAD
       - name: Website tests passed or were skipped
         working-directory: .
         run: |
@@ -141,4 +150,8 @@ jobs:
         if: steps.creds.outputs.ok == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Signs the Adaptive Filtering data pack (scripts/adaptive-pack.mjs) with the key that
+          # signs app updates. Without it the pack is published unsigned and the app ignores it.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx wrangler deploy

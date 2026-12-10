@@ -1,7 +1,7 @@
 [package]
 name = "poe2-filter-updater"
 version = "0.7.0"
-license = "MIT"
+license = "Apache-2.0"
 description = "Installs poe2filters.com loot filters for Path of Exile 2 and keeps them up to date"
 edition = "2021"
 
@@ -24,6 +24,12 @@ sha1 = "0.11"
 dirs = "7"
 keyring = "4.2.0"
 getrandom = "0.4.3"
+# The Adaptive Filtering engine: proprietary, its own license (see adaptive/LICENSE).
+poe2filters-adaptive = { path = "adaptive" }
+# Data pack check: same signature format as the app's own updates.
+minisign-verify = "0.3"
+sha2 = "0.11"
+base64 = "0.22"
 
 [profile.release]
 # Small binary: the app is opened rarely and mostly runs as a tiny background checker.

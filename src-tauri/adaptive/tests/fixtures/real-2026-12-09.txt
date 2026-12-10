@@ -1,0 +1,30 @@
+2026/12/09 17:28:40 ***** LOG FILE OPENING *****
+2026/12/09 17:28:41 34096000 a1e2f89b [INFO Client 29356] [STARTUP] Game Start
+2026/12/09 17:28:50 34105000 7fbd1225 [INFO Client 29356] Async connecting to wdc.login.pathofexile2.com:21268
+2026/12/09 17:28:51 34106000 7fbd1225 [INFO Client 29356] Connected to wdc.login.pathofexile2.com in 16ms.
+2026/12/09 17:29:00 34115765 2caa22f9 [DEBUG Client 29356] Generating level 65 area "HideoutVampireManor" with seed 1
+2026/12/09 17:29:01 34116000 7fbd1225 [INFO Client 29356] [SCENE] Set Source [Bloodreaver Manor Hideout]
+2026/12/09 17:30:13 34189218 2caa22f9 [DEBUG Client 29356] Generating level 44 area "G3_town" with seed 1
+2026/12/09 17:30:14 34189300 7fbd1225 [INFO Client 29356] [SCENE] Set Source [Ziggurat Encampment]
+2026/12/09 17:30:30 34200000 7fbd1225 [INFO Client 29356] [SCENE] Set Source [Act 3]
+2026/12/09 17:30:33 34208984 2caa22f9 [DEBUG Client 29356] Generating level 40 area "G3_7" with seed 1591858044
+2026/12/09 17:30:34 34209000 7fbd1225 [INFO Client 29356] [SCENE] Set Source [The Azak Bog]
+2026/12/09 17:30:50 34220000 7fbd1225 [INFO Client 29356] #SomePlayer: <chat text omitted>
+2026/12/09 17:31:27 34263437 2caa22f9 [DEBUG Client 29356] Generating level 44 area "G3_town" with seed 1
+2026/12/09 17:31:32 34268328 2caa22f9 [DEBUG Client 29356] Generating level 40 area "G3_7" with seed 1591858044
+2026/12/09 17:34:14 34430609 2caa22f9 [DEBUG Client 29356] Generating level 65 area "HideoutVampireManor" with seed 1
+2026/12/09 17:34:22 34438109 a1e41499 [INFO Client 29356] Closing game gracefully
+2026/12/09 19:49:08 ***** LOG FILE OPENING *****
+2026/12/09 19:49:09 42524000 a1e2f89b [INFO Client 31484] [STARTUP] Game Start
+2026/12/09 19:49:13 42528000 7fbd1225 [INFO Client 31484] [SCENE] Set Source [(unknown)]
+2026/12/09 19:49:31 42546000 7fbd1225 [INFO Client 31484] Async connecting to wdc.login.pathofexile2.com:21268
+2026/12/09 19:49:32 42547000 7fbd1225 [INFO Client 31484] Connected to wdc.login.pathofexile2.com in 16ms.
+2026/12/09 19:49:44 42559000 2caa22f9 [DEBUG Client 31484] Core::OpenVirtualKeyboard called with mode '0', default text '' and title 'Name'
+2026/12/09 19:50:21 42596000 7fbd1225 [INFO Client 31484] [SCENE] Set Source [(null)]
+2026/12/09 19:50:21 42596100 2caa22f9 [DEBUG Client 31484] Got Instance Details from login server
+2026/12/09 19:50:21 42596200 7fbd1225 [INFO Client 31484] Connecting to instance server at 0.0.0.0:21360
+2026/12/09 19:50:21 42596734 2caa22f9 [DEBUG Client 31484] Generating level 1 area "G1_1" with seed 1460160589
+2026/12/09 19:50:21 42596800 7fbd1225 [INFO Client 31484] [SCENE] Set Source [The Riverbank]
+2026/12/09 19:51:10 42645000 7fbd1225 [INFO Client 31484] Mortimer: You out there! Help us!
+2026/12/09 19:54:31 42847406 3ef23348 [INFO Client 31484] : NAME (Sorceress) is now level 2
+2026/12/09 20:05:30 43505781 a1e41499 [INFO Client 31484] Closing game gracefully

@@ -12,7 +12,7 @@ const DEST = path.join(__dirname, '..', 'cloud', 'public', 'img', 'app');
 fs.mkdirSync(OUT, { recursive: true });
 const now = Math.floor(Date.now()/1000);
 const view = {
-  version: "0.7.0", release: "Beta V5",
+  version: "0.8.0", release: "Beta V6",
   folders: [{ path: "C:\\Users\\Exile\\Documents\\My Games\\Path of Exile 2", exists: true }],
   settings: { folder: null, schedule: "daily", notify: true, keep_edits: true, keep_running: true,
     site: [{ id: "flt_1", name: "Emberforge Torch", by: "poe2filters.com" }, { id: "code:1", name: "My Witch Leveling", by: "You", code: "x" }] },
@@ -23,33 +23,50 @@ const view = {
 };
 const site = { items: [
   { id: "flt_1", slug: "emberforge-strict", source: "poe2filters", name: "Emberforge Torch", description: "Warm forge colors, loud drops for currency and uniques.", strictness: "strict", classes: ["Any"], swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] },
-  { id: "flt_2", slug: "deadeye-bow-leveling", source: "community", author: "Ziggy", name: "Deadeye Bow Leveling", description: "Shows every bow and quiver while leveling.", strictness: "regular", classes: ["Ranger"], swatch: ["#0c1410", "#9be37a", "#e8e2c8", "#f08a3c"] },
   { id: "flt_3", slug: "neon-rift-very-strict", source: "poe2filters", name: "Neon Rift Candle", description: "Bright neon labels for late maps.", strictness: "very-strict", classes: ["Any"], swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] },
 ], more: true };
+// Adaptive Filtering as it looks once it's set up: on, confirmed, a Witch in the mid campaign.
+const LOG = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt";
+const decision = {
+  strictness: 1, phase: 1, pinned: false, character: "Exile", sure: "confirmed", class: "Witch", ascendancy: "Blood Mage", class_strength: 2, rules: [], key: "k", summary: "",
+  status: "Mid campaign · Lv 38 · Witch → Blood Mage · Level: Balanced (Brazier) · Class: Medium",
+  why: [
+    { id: "", text: "Level Awareness: II Brazier strictness for the mid campaign.", shown_again: false },
+    { id: "armor-off-attribute", text: "Armor and offhands without Energy Shield (normal, magic) are hidden: a Blood Mage rarely uses them.", shown_again: false },
+    { id: "weapons-unusual", text: "Weapons a Blood Mage rarely uses (normal, magic) are dimmed.", shown_again: false },
+  ],
+  warnings: [],
+};
+const adaptive = {
+  settings: { on: true, confirmed: true, look: "frost", log_file: null, experience: "played", hide_popup: true, migrated_from: "",
+    tuning: { mode: "auto", intensity: 2, level_on: true, level_step: 2, class_on: true, class_step: 2, class_choice: "auto", valuables: true, pin: null, show_again: [], follow: "", hold_until_town: false },
+    alert: { corner_on: true, corner: "top-right", seconds: 8, sound_on: true, volume: 60, tray_on: true, notify_on: true } },
+  status: { log: LOG, decision, characters: [{ name: "Exile", class: "Blood Mage", level: 38, mine: true, intensity: null, pin: null }], last: "Mid campaign: II Brazier", last_at: now - 240, waiting: "", file: "Frostbound Auto.filter", reload_at: 0, history: [{ at: now - 240, what: "II Brazier", why: "Entered the mid campaign" }] },
+  decision, log: LOG, file: "Frostbound Auto.filter", data_version: "2026.12.10-1",
+  intensity_names: ["Gather Everything", "Relaxed", "Balanced", "Focused", "Maximum"],
+  strictness_names: ["Bonfire", "Brazier", "Lantern", "Torch", "Candle", "Ember", "Spark"],
+  classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"],
+  item_classes: ["Body Armours", "Helmets", "Gloves", "Boots"], reload_path: "Options → Game → Item Filter",
+};
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
-  await p.addInitScript(([view, site]) => {
-    const res = { load_view: view, publisher_view: { displayName: "Ziggy", tag: "4f2a" }, cloud_view: null, site_browse: site, check_app_update: null, set_keep_running: view,
-      match_looks: { looks: [{ id: "ember", name: "Emberforge", description: "Warm charcoal labels with ember and gold accents. The poe2filters.com signature look.", swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] }, { id: "frost", name: "Frostbound", description: "Cold steel blues with ice-white text; warm amber only for the best drops.", swatch: ["#0a141e", "#8cdeff", "#ecf6ff", "#ffaa5a"] }, { id: "neon", name: "Neon Rift", description: "Violet and teal on deep indigo, bright and easy to read.", swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] }], classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid"] },
-      match_view: { settings: { mode: "switch", look: "frost", style: "", campaign_level: 1, maps_level: 3, maps_from: 65, class: "", character: "", log_file: null },
-        log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", auto_file: "Frostbound Auto",
-        reload_hint: "Press the reload button next to it in Options > Game > Item Filter to use it now: the game doesn't reload filter files by itself.",
-        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Torch (Monk)", file: "Frostbound Auto.filter",
-          last: 'Wrote Frostbound Torch (Monk) to "Frostbound Auto.filter"', last_at: Math.floor(Date.now() / 1000) - 240, reload_at: Math.floor(Date.now() / 1000) - 240,
-          seen: { character: "Exile", shown_class: "Invoker", class: "Monk", level: 66, area_level: 66, area_id: "MapCrypt", area_name: "Crypt", names: ["Exile"] } } },
+  await p.addInitScript(([view, site, adaptive]) => {
+    const res = { load_view: view, cloud_view: null, site_browse: site, check_app_update: null, set_keep_running: view,
+      adaptive_looks: { looks: [{ id: "ember", name: "Emberforge", description: "Warm charcoal labels with ember and gold accents. The poe2filters.com signature look.", swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] }, { id: "frost", name: "Frostbound", description: "Cold steel blues with ice-white text; warm amber only for the best drops.", swatch: ["#0a141e", "#8cdeff", "#ecf6ff", "#ffaa5a"] }, { id: "neon", name: "Neon Rift", description: "Violet and teal on deep indigo, bright and easy to read.", swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] }], classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"] },
+      adaptive_view: adaptive,
       install_plan: { filters: [
         { file: "Emberforge Torch", site_name: "Emberforge Torch", installed: true },
         { file: "My Witch Leveling", site_name: "My Witch Leveling", installed: false }], remove: [] } };
     window.__TAURI__ = { core: { invoke: async (c, a) => { if (c === "site_browse") return { items: site.items.filter((f) => f.source === a.source), more: a.source === "poe2filters" }; if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
-  }, [view, site]);
+  }, [view, site, adaptive]);
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + path.join(__dirname, '..', 'ui', 'index.html'));
   await p.waitForTimeout(800);
   // No version numbers or moving embers in the pictures.
   await p.addStyleTag({ content: '#footer { visibility: hidden; } .embers { display: none; }' });
   await p.screenshot({ path: path.join(OUT, 'app-top.png') });
-  for (const [sel, name, page] of [['#keep-running', 'updates', 'settings'], ['#match-mode', 'match', 'filters'], ['#site-grid', 'site', 'filters']]) {
+  for (const [sel, name, page] of [['#keep-running', 'updates', 'settings'], ['#ad-onoff', 'match', 'filters'], ['#site-grid', 'site', 'filters']]) {
     await p.click(`.nav-btn[data-go=${page}]`);
     await p.evaluate((s) => { const e = document.querySelector(s).closest('section'); e.scrollIntoView({ block: 'start' }); const g = document.getElementById('site-grid'); if (g) g.scrollTop = 0; }, sel);
     await p.waitForTimeout(400);

@@ -37,9 +37,9 @@ rule you like, and keep it up to date. No account, no ads, no paid features.
 
 **Desktop app**
 
-| LootSync keeps your filter matched to your character | Install any filter from the site |
+| Adaptive Filtering keeps your filter fitted to your character | Install any filter from the site |
 |---|---|
-| ![The desktop app's LootSync screen](cloud/public/img/app/app-top.webp) | ![The desktop app's filter list](cloud/public/img/app/app-site.webp) |
+| ![The desktop app's Adaptive Filtering section](cloud/public/img/app/app-top.webp) | ![The desktop app's filter list](cloud/public/img/app/app-site.webp) |
 
 ## Where things live
 
@@ -72,7 +72,7 @@ and **About & updates**. What changed in each version: [/desktop/whats-new](http
 
 - **Any filter from poe2filters.com**: the site's own filters and share links from the
   editor. Every filter you install is kept up to date for you.
-- **LootSync**: the app keeps one filter at the strictness and class that fit your character.
+- **Adaptive Filtering (Beta)**: pick a filter once and the app keeps it fitted to your level and your class as you play (Level Awareness, Class Awareness, Adaptive Intensity, Always Show Valuables, Why Hidden, Reload Alert). It only reads the game's log and writes its own filter file; you press Reload in the game. [How it works](https://poe2filters.com/adaptive).
 
 Settings:
 
@@ -192,8 +192,7 @@ gh release create v0.7.0 --verify-tag --title "PoE2 Filter 0.7.0" --notes "..."
 
 GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches
 the installers to the release. Installer files are named `PoE2-Filter_<version>_…` (no spaces).
-Add each new version at the top of `cloud/src/shared/app-releases.ts` (shown on /desktop/whats-new)
-and to `RELEASE_NAMES` in `ui/app.js`.
+A release is cut with `node scripts/release.mjs "<release name>" <build>`: it turns the changelog's Unreleased section (`docs/CHANGELOG.md`) into the release, and the website's /changelog, its feed, /desktop/whats-new and the app's "What's new" are all built from that one file.
 
 The website deploys to poe2filters.com on every push to `main` that touches `cloud/` (after the tests pass).
 The repository has two branches: `main` is what runs on poe2filters.com, and all new work goes to `dev` first (from `feature/<short-name>` branches), then reaches `main` through a pull request; the launch steps are in [docs/RELEASE.md](docs/RELEASE.md).
@@ -203,7 +202,22 @@ The repository has two branches: `main` is what runs on poe2filters.com, and all
 Help is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (setup, the rules that keep the project safe, pull requests),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) (report security problems privately).
 
-## License
+## License & credit
 
-PoE2 Filters is open source under the [MIT License](LICENSE): free to use, copy, change and share.
-Filters made on the site carry that license notice in their credits.
+PoE2 Filters is created by Mohamed Moheyeldin ([poe2filters.com](https://poe2filters.com)). It has three parts, each with its own license:
+
+| Part | License | In plain English |
+|---|---|---|
+| Code (app shell and UI, website, Worker, editor, scripts, docs) | [Apache 2.0](LICENSE) + [NOTICE](NOTICE) | Free to use, change and ship. Keep the license and NOTICE, and credit Mohamed Moheyeldin and poe2filters.com. |
+| Adaptive Filtering engine and data packs (`src-tauri/adaptive/`, `data/adaptive/`) | Proprietary, all rights reserved | Read it here, run it in the official app. No copying, changing or reuse without written permission. |
+| Filters | [CC BY 4.0](filters/LICENSE) | Free to use, share and change. Keep the notice in the file and give credit. |
+
+Credit line, ready to copy:
+
+> Built on PoE2 Filters by Mohamed Moheyeldin (https://poe2filters.com), Apache License 2.0.
+
+For a filter: `Filter by poe2filters.com by Mohamed Moheyeldin (https://poe2filters.com), CC BY 4.0.`
+
+Versions released up to Beta V5 stay under the MIT License. Details: [LICENSING.md](LICENSING.md). Other people's work: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

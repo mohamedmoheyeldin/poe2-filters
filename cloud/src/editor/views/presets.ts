@@ -131,22 +131,22 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
 
   const steps: Record<StepId, () => (Node | null)[]> = {
     stage: () => [
-    sectionTitle("Strictness", "How much the filter hides. LootSync (Auto) lets the desktop app change it as your character levels; or pick one strictness yourself."),
+    sectionTitle("Strictness", "How much the filter hides. Adaptive (Auto) lets the desktop app change it as your character levels; or pick one strictness yourself."),
     feature({
       tint: stage?.tint,
       kicker: auto ? "With the desktop app" : stage ? stage.level : "Custom",
-      title: auto ? "LootSync (Auto strictness)" : stage ? stage.name : "Strictness",
+      title: auto ? "Adaptive (Auto strictness)" : stage ? stage.name : "Strictness",
       blurb: auto
-        ? `LootSync in the desktop app loads this filter at the strictness that fits your character: ${STRICT_NAMES[1]} in the campaign, ${STRICT_NAMES[3]} from maps on, both yours to change in the app. With Class on LootSync (Auto), it also switches to your class's weapons and armor after your character's first level-up. Each time, the app tells you and you press reload in the game once. Copy the Share link and paste it in the app. A file saved from here stays at ${STRICT_NAMES[level]}.`
-        : stage && classFromGame(prefs) ? `${stage.text} Class is LootSync (Auto): with the Share link in the desktop app, the filter switches to your character's class after its first level-up, and the strictness stays ${STRICT_NAMES[level]}.`
+        ? `Adaptive Filtering in the desktop app loads this filter at the strictness that fits your character: ${STRICT_NAMES[1]} in the campaign, ${STRICT_NAMES[3]} from maps on, both yours to change in the app. With Class on Adaptive (Auto), it also switches to your class's weapons and armor after your character's first level-up. Each time, the app tells you and you press reload in the game once. Copy the Share link and paste it in the app. A file saved from here stays at ${STRICT_NAMES[level]}.`
+        : stage && classFromGame(prefs) ? `${stage.text} Class is Adaptive (Auto): with the Share link in the desktop app, the filter switches to your character's class after its first level-up, and the strictness stays ${STRICT_NAMES[level]}.`
         : stage ? stage.text : "Strictness set by hand.",
       art: glyph(stage?.glyph ?? STAGES[3].glyph, 150),
       extra: h("div", { class: "feature-controls" },
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Strictness" }),
-          seg([["auto", "LootSync (Auto)"], ...STRICT_LABELS.map((n, i): [string, string] => [String(i), n])], auto ? "auto" : String(level), (v) => (v === "auto" ? setPref("auto", true) : setLevel(Number(v))), STRICTNESS.map((k) => STRICTNESS_HINTS[k]))),
+          seg([["auto", "Adaptive (Auto)"], ...STRICT_LABELS.map((n, i): [string, string] => [String(i), n])], auto ? "auto" : String(level), (v) => (v === "auto" ? setPref("auto", true) : setLevel(Number(v))), STRICTNESS.map((k) => STRICTNESS_HINTS[k]))),
         h("p", { class: "strict-hint", text: `${STRICT_LABELS[0]} shows the most loot, ${STRICT_LABELS[6]} the least: the less light, the less shows.` }),
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Class" }),
-          seg([["game", "LootSync (Auto): from the game"], ["own", typeof prefs.cls === "string" && prefs.cls ? `Stays ${prefs.cls}` : "Stays Any class"]], classFromGame(prefs) ? "game" : "own",
+          seg([["game", "Adaptive (Auto): from the game"], ["own", typeof prefs.cls === "string" && prefs.cls ? `Stays ${prefs.cls}` : "Stays Any class"]], classFromGame(prefs) ? "game" : "own",
             (v) => setPref("clsOwn", v === "own" || undefined, (x) => { if (v === "game") (x.prefs ??= {}).clsAuto = true; else if (x.prefs) delete x.prefs.clsAuto; }))),
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Game mode" }),
           seg([["trade", "Trade league"], ["ssf", "Solo Self-Found (shows a bit more)"]], prefs.ssf ? "ssf" : "trade", (v) => {

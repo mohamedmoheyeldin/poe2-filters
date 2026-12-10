@@ -14,6 +14,7 @@ import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 import { handleDownload, updatesInfo } from "./routes/download";
 import { downloadFilter } from "./community/routes";
 import { authenticate } from "./db/sessions";
+import { changelogFeed } from "./changelog-feed";
 import { pageMeta, robots, sitemap, withPageMeta } from "./seo";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
@@ -40,10 +41,13 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
     // Pages of the retired publishing feature (docs/RETIRED-PUBLISHING.md): to the filters.
     else if (RETIRED_PAGES.test(path)) res = Response.redirect(new URL("/filters", url.origin).toString(), 301);
-    // The LootSync page's first address.
-    else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?auto-strictness\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/auto-strictness\/?$/, "lootsync"), url.origin).toString(), 301);
+    // The Adaptive Filtering page's earlier addresses (Auto Strictness, then LootSync).
+    else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?(?:auto-strictness|lootsync)\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/(?:auto-strictness|lootsync)\/?$/, "adaptive"), url.origin).toString(), 301);
+    // The licenses, in full, live in the repository (LICENSING.md); the footer and the app link here.
+    else if (path === "/licensing" && req.method === "GET") res = Response.redirect("https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/LICENSING.md", 302);
     else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
     else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
+    else if (path === "/changelog.xml" && req.method === "GET") res = changelogFeed(env, url.origin);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else if (REACT_ROUTES.test(path) && req.method === "GET") {
@@ -112,7 +116,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|lootsync))?|guide|lootsync|design|design-system|desktop|desktop\/whats-new|console|filters|about|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|adaptive|report))?|guide|adaptive|report|changelog|design|design-system|desktop|desktop\/whats-new|console|filters|about|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
 
 /** Addresses of the retired publishing feature and top lists (docs/RETIRED-PUBLISHING.md). */
 const RETIRED_PAGES = /^\/(publish|publisher|charts|p\/[^/]+)\/?$/;

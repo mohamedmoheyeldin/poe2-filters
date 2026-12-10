@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Bell01, CheckVerified01, Download01, Edit05, FolderCheck, Globe01, RefreshCcw01, ShieldTick } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { Disclosure, PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
-import { AutoSwitch } from "@/components/poe2/auto-switch";
+import { AdaptiveSection } from "@/components/poe2/adaptive";
 import { Skeleton } from "@/components/poe2/states";
 import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, type DownloadInfo } from "@/lib/site-info";
@@ -58,7 +58,7 @@ export default function Desktop() {
         </figure>
       </Section>
 
-      <AutoSwitch full />
+      <AdaptiveSection full />
 
       <Section title={T.doesTitle} lead={T.doesLead}>
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -40,7 +40,7 @@ describe("desktop app: share-link filters", () => {
   });
 });
 
-describe("desktop app: Match my character", () => {
+describe("desktop app: Adaptive Filtering", () => {
   it("builds a main filter for a look, strictness and class", async () => {
     const w = await ready();
     const looks = (await (await request(w, "/api/main-looks")).json()) as { looks: { id: string; name: string }[]; classes: string[] };
@@ -80,7 +80,7 @@ describe("desktop app: Match my character", () => {
     expect(b).toContain("Chaos Orb"); // the player's own changes stay
     expect(a).not.toBe(b); // and the strictness changed
     expect(soft.headers.get("x-filter-rev")).not.toBe(strict.headers.get("x-filter-rev"));
-    // LootSync with class Auto: the class the app saw in the game goes on top of the player's own filter.
+    // Older app versions with class Auto: the class the app saw in the game goes on top of the player's own filter.
     const monk = await request(w, `/api/main-filter?f=${code}&level=1&cls=Monk`);
     const witch = await request(w, `/api/main-filter?f=${code}&level=1&cls=Witch`);
     const [m, wi] = [await monk.text(), await witch.text()];

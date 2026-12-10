@@ -17,20 +17,25 @@ import { HOME } from "@/i18n/home";
 import { UI } from "@/i18n/ui";
 import { STRICTNESS, STRICTNESS_HINTS, STRICTNESS_LABELS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, TEMPLATES } from "@filter/template";
-import { AutoSwitch } from "@/components/poe2/auto-switch";
-import { AUTO_SWITCH } from "@/i18n/auto-switch";
+import { AdaptiveSection } from "@/components/poe2/adaptive";
+import { ADAPTIVE } from "@/i18n/adaptive";
 import { AUTO_LEVELS } from "@filter/mains";
 import type { Lang } from "@/i18n";
 
-/** Under the preview while Strictness is LootSync: which strictness is showing, and why. */
+/** Under the preview while Strictness is Adaptive: which strictness is showing, and why. */
 const SYNC_NOTE: Record<Lang, (level: string) => string> = {
-  en: (l) => `LootSync: ${l} here. Change the stage and the strictness follows, as it does in the game with the desktop app.`,
-  pt: (l) => `LootSync: ${l} aqui. Mude o estágio e o rigor acompanha, como no jogo com o app para PC.`,
-  es: (l) => `LootSync: ${l} aquí. Cambia la etapa y el rigor la sigue, como en el juego con la app de escritorio.`,
-  de: (l) => `LootSync: hier ${l}. Ändere die Phase, und die Strenge folgt, wie im Spiel mit der Desktop-App.`,
-  ru: (l) => `LootSync: здесь ${l}. Смените этап, и строгость изменится, как в игре с приложением.`,
-  ko: (l) => `LootSync: 여기서는 ${l}. 단계를 바꾸면 데스크톱 앱을 쓸 때처럼 엄격도가 따라 바뀝니다.`,
+  en: (l) => `Adaptive Filtering: ${l} here. Change the stage and the strictness follows, as it does in the game with the desktop app.`,
+  pt: (l) => `Adaptive Filtering: ${l} aqui. Mude o estágio e o rigor acompanha, como no jogo com o app para PC.`,
+  es: (l) => `Adaptive Filtering: ${l} aquí. Cambia la etapa y el rigor la sigue, como en el juego con la app de escritorio.`,
+  de: (l) => `Adaptive Filtering: hier ${l}. Ändere die Phase, und die Strenge folgt, wie im Spiel mit der Desktop-App.`,
+  ru: (l) => `Adaptive Filtering: здесь ${l}. Смените этап, и строгость изменится, как в игре с приложением.`,
+  ko: (l) => `Adaptive Filtering: 여기서는 ${l}. 단계를 바꾸면 데스크톱 앱을 쓸 때처럼 엄격도가 따라 바뀝니다.`,
 };
+/** The link under the hero to the newest changelog entry. */
+const LATEST_UPDATE: Record<Lang, string> = {
+  en: "Latest update", pt: "Última atualização", es: "Última actualización", de: "Letztes Update", ru: "Последнее обновление", ko: "최근 업데이트",
+};
+import { CHANGELOG } from "@shared/changelog-data";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
 import { appDownloadHref, countAppDownload } from "@/lib/downloads";
 import { getDownloadInfo, publicFetch, type DownloadInfo } from "@/lib/site-info";
@@ -98,7 +103,7 @@ export default function Home() {
   }, []);
   // The real thing when it's available: a strict filter run on a sample of drops, drawn with one of
   // the site's own looks (or the base's). Switches: strictness, look, and the game stage.
-  // -1 is LootSync: the strictness follows the stage, as the desktop app would load it.
+  // -1 is Adaptive: the strictness follows the stage, as the desktop app would load it.
   const [pick, setPick] = useState(-1);
   const [style, setStyle] = useState<string>(DEFAULT_TEMPLATE);
   const [stage, setStage] = useState("endgame");
@@ -146,7 +151,7 @@ export default function Home() {
         lead={T.lead(COUNTS.looks, roundedDown(COUNTS.filters).replace("+", ""))}
         actions={<div className="flex flex-wrap gap-3">
           <Button size="lg" color="secondary" href="/editor">{T.getFilter}</Button>
-          <Button size="lg" href={href("/lootsync")}>LootSync</Button>
+          <Button size="lg" href={href("/adaptive")}>Adaptive Filtering</Button>
           <Button size="lg" color="secondary" href="#story">{T.startBeginning}</Button>
         </div>}
       >
@@ -154,16 +159,17 @@ export default function Home() {
           <li>{T.short[0]}</li><li aria-hidden>·</li><li>{T.short[1]}</li><li aria-hidden>·</li><li>{T.short[2]}</li><li aria-hidden>·</li><li>{T.short[3]}</li>
         </ul>
         <p className="max-w-2xl text-md text-secondary">{T.promise}</p>
+        {CHANGELOG[0] && <p className="text-sm text-tertiary">{t(LATEST_UPDATE)}: <a className="underline hover:text-secondary" href={`/changelog#${CHANGELOG[0].id}`}>{CHANGELOG[0].name}</a></p>}
         <LaunchBanner />
       </PageHeader>
 
-      <AutoSwitch />
+      <AdaptiveSection />
 
       <Section id="preview" title={T.previewTitle} lead={T.previewLead}>
         <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
-          <PreviewChoice label={t(UI.preview.strictness)} value={pick} options={[[-1, "LootSync (Auto)"], ...STRICTNESS.map((k, i) => [i, STRICTNESS_LABELS[k], STRICTNESS_HINTS[k]] as [number, string, string])]} onChange={setPick} />
+          <PreviewChoice label={t(UI.preview.strictness)} value={pick} options={[[-1, "Adaptive (Auto)"], ...STRICTNESS.map((k, i) => [i, STRICTNESS_LABELS[k], STRICTNESS_HINTS[k]] as [number, string, string])]} onChange={setPick} />
           <p className="w-full text-center text-xs text-tertiary">{t(UI.preview.strictnessOrder)}</p>
-          {pick < 0 && <p className="w-full text-center text-sm text-tertiary">{t(SYNC_NOTE)(STRICTNESS_NAMES[STRICTNESS[level]])} <a className="underline hover:text-secondary" href={href("/lootsync")}>{t(AUTO_SWITCH).more}</a></p>}
+          {pick < 0 && <p className="w-full text-center text-sm text-tertiary">{t(SYNC_NOTE)(STRICTNESS_NAMES[STRICTNESS[level]])} <a className="underline hover:text-secondary" href={href("/adaptive")}>{t(ADAPTIVE).more}</a></p>}
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
             <span className="mr-1 select-none">{t(UI.preview.look)}</span>
             <select value={style} onChange={(e) => setStyle(e.target.value)}

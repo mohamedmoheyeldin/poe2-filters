@@ -45,6 +45,8 @@ export interface Env {
   TOKEN_KEY_V2?: string;
   SESSION_PEPPER?: string;
   GITHUB_TOKEN?: string;
+  /** A GitHub token that can only write issues in this repository: reports from /report become issues (src/reports.ts). Unset = reports are emailed or just stored. */
+  REPORTS_GITHUB_TOKEN?: string;
   /** Cloudflare Access for the admin panel: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag. Both set = Access required. */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;

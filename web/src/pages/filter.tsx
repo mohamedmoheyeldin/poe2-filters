@@ -209,6 +209,6 @@ export default function FilterPage() {
 /** Who made what, stated plainly. */
 function creditLine(look: string | null): string {
   return look
-    ? `This filter and its ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. MIT license: the poe2filters.com notice stays in the file.`
+    ? `This filter and its ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. License: CC BY 4.0. Credit poe2filters.com by Mohamed Moheyeldin; the notice stays in the file.`
     : "";
 }

@@ -20,6 +20,9 @@ the item tiers and rules are in `cloud/src/filter/own/`.
 | `src-tauri/` | Desktop app (Rust, Tauri 2) |
 | `ui/` | Desktop app UI (plain HTML/CSS/JS) |
 | `cloud/` | Website + API + background sync (Cloudflare Worker, TypeScript) |
+| `web/` | Website pages (React) |
+| `src-tauri/adaptive/`, `data/adaptive/` | Adaptive Filtering engine and its data: proprietary, not open to contributions |
+| `filters/` | The filters' license (CC BY 4.0) |
 | `docs/` | Design spec, GGG notes, setup and secrets docs |
 
 ## Run it
@@ -80,7 +83,15 @@ These come from Grinding Gear Games' developer rules and the project spec (`docs
   CI runs them on every pull request.
 - Explain **what** changed and **why** in the description, with a screenshot for UI changes.
 - Don't bump versions or edit release files; the maintainer does releases.
-- By contributing you agree your work is published under the [MIT License](LICENSE).
+- Every pull request adds its entries to `docs/CHANGELOG.md` under "Unreleased" (or ticks "No
+  user-facing change" in the template). `node scripts/changelog.mjs check` verifies the format.
+- By contributing you agree your work is published under the [Apache License 2.0](LICENSE): what
+  comes in goes out under the same license.
+- **The Adaptive Filtering engine is not open to contributions.** `src-tauri/adaptive/` and
+  `data/adaptive/` are proprietary (see their LICENSE files). Pull requests that touch those folders
+  are not accepted without Mohamed Moheyeldin's approval and a written assignment or license for
+  the contributed work. Ideas and bug reports about Adaptive Filtering are welcome as issues.
+- Filters (the files the site and app produce) are under CC BY 4.0. See [LICENSING.md](LICENSING.md).
 
 ## Code style
 

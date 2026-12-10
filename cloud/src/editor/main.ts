@@ -202,15 +202,15 @@ async function shareLink(): Promise<void> {
   // Auto strictness: "&auto=1" tells the desktop app to keep the strictness matched to the character.
   const auto = S.doc.recipe.prefs?.auto === true;
   const prefs = S.doc.recipe.prefs ?? {};
-  // "cls": the class LootSync uses ("" = from the game, "all" = Any class).
+  // "cls": the class Adaptive Filtering uses ("" = from the game, "all" = Any class).
   const game = classFromGame(prefs);
   const cls = game ? "" : typeof prefs.cls === "string" && prefs.cls ? prefs.cls : "all";
-  // A fixed strictness with the class from the game is still a LootSync link: "&level=N" holds it.
+  // A fixed strictness with the class from the game is still a Adaptive Filtering link: "&level=N" holds it.
   const sync = auto || game;
   const url = `${location.origin}/editor#f=${code}${sync ? `&auto=1&cls=${encodeURIComponent(cls)}${auto ? "" : `&level=${S.doc.recipe.base.level}`}` : ""}`;
   modal("Share link", h("div", {},
     h("p", { text: "Anyone with this link opens a copy of your filter: your look, choices and changes." }),
-    sync ? h("p", { text: (auto ? "Strictness is Auto: paste this link in the desktop app and LootSync changes the strictness as your character levels." : "Paste this link in the desktop app and LootSync keeps this strictness.") + (game ? " The filter switches to your character's class after its first level-up." : "") }) : null,
+    sync ? h("p", { text: (auto ? "Strictness is Auto: paste this link in the desktop app and Adaptive Filtering changes the strictness as your character levels." : "Paste this link in the desktop app and Adaptive Filtering keeps this strictness.") + (game ? " The filter switches to your character's class after its first level-up." : "") }) : null,
     h("textarea", { rows: 3, readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() })),
     [h("button", { class: "primary", text: "Copy link", onclick: () => navigator.clipboard?.writeText(url).then(() => toast("Link copied")) })]);
 }

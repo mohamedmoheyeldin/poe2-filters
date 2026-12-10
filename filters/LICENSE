@@ -1,0 +1,38 @@
+PoE2 Filters: the filters
+Credit: poe2filters.com by Mohamed Moheyeldin
+Copyright (c) 2026 Mohamed Moheyeldin (https://poe2filters.com)
+
+The filters of PoE2 Filters are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+  Summary:     https://creativecommons.org/licenses/by/4.0/
+  Legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
+
+"The filters" means every .filter file that poe2filters.com or the PoE2 Filter
+app produces from the project's own rules, item tiers and looks, the example
+files in this folder, and the filter content itself (rules, tiers, looks and
+file layout as they appear in those files).
+
+You may use, share and change the filters, for any purpose, as long as you
+give credit:
+
+  1. Keep the notice that is inside each filter file, in every copy and in
+     every edited version.
+  2. Wherever you publish a filter or something made from it, name
+     "poe2filters.com by Mohamed Moheyeldin" and link to
+     https://poe2filters.com where a link is possible.
+  3. Say so if you changed the filter.
+
+The filters come as they are, without any warranty. The legal code at the
+address above is the license; this file is a pointer to it and a summary.
+
+Not covered by this license:
+  - The program code that produces the filters (Apache License 2.0, see the
+    LICENSE file at the root of the repository).
+  - The Adaptive Filtering engine and its data packs (proprietary, all rights
+    reserved, see src-tauri/adaptive/LICENSE and data/adaptive/LICENSE). A
+    filter file the engine wrote is under CC BY 4.0 like any other filter;
+    the engine and the data that decided its content are not.
+  - Item names and other game content: those belong to Grinding Gear Games.
+  - Filter files made before this notice changed carry the earlier MIT notice
+    and stay under it (see LICENSING.md).
