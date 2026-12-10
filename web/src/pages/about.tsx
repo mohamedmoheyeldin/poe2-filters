@@ -65,6 +65,36 @@ export default function About() {
           <p className="text-md text-secondary">{SYNC_TEXT}</p>
         </Panel>
       </Section>
+      <Section title="My promise to players" lead="Kept current after every change to the game, and better with your help.">
+        <Panel title="Fixed and updated soon after every game change">
+          <p className="text-md text-secondary">
+            Whenever Path of Exile 2 changes, from a patch or a hotfix to a new league or new items, I do my best to fix,
+            update and improve everything here as soon as I can: the filters, the editor, the preview and the desktop app.
+            If something looks wrong after a patch, let me know and it goes straight to the top of my list.
+          </p>
+        </Panel>
+        <Panel title="Community help is always welcome" tone="brand">
+          <p className="text-md text-secondary">
+            I'm always happy when players pitch in. Report a bug, suggest an idea, share a filter you made, or send code on
+            GitHub. Every bit of help makes PoE2 Filters better for everyone who plays.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <Button color="secondary" href="/contact">Send feedback</Button>
+            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/issues">Report a bug on GitHub</Button>
+          </div>
+        </Panel>
+        <Panel title="About me">
+          <p className="text-md text-secondary">
+            I'm Mohamed Moheyeldin, a Forward Deployed Engineer building software with the people who use it. I've spent
+            more than 11 years in software and quality engineering, and I build PoE2 Filters the same way I build everything
+            else: listen to the people using it first, show the work early, test every change before it ships, and let your
+            feedback decide what comes next.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <Button color="secondary" href="https://mohamedmoheyeldin.com/">Visit mohamedmoheyeldin.com</Button>
+          </div>
+        </Panel>
+      </Section>
       <Section title="Questions" lead="The things players ask me most.">
         <div className="flex flex-col gap-3">
           {FAQ.map(([q, a]) => <Disclosure key={q} title={q}><p>{a}</p></Disclosure>)}
