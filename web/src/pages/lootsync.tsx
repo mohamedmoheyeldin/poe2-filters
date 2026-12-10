@@ -52,10 +52,10 @@ function Track() {
 /** The app's notification, as it reads (the app's own English words). */
 function Notice() {
   return (
-    <div className="as-toast" role="img" aria-label="The app's notification: Frostbound Strict is ready: press reload in game">
+    <div className="as-toast" role="img" aria-label="The app's notification: Frostbound Torch is ready: press reload in game">
       <div className="as-toast-app"><img src="/img/logo.png" width={18} height={18} alt="" /> PoE2 Filter</div>
-      <b>Frostbound Strict is ready: press reload in game</b>
-      <p>Your character reached maps (area level 65). Your "Frostbound Auto" filter now holds Frostbound Strict. Press the reload button next to it in Options &gt; Game &gt; Item Filter to use it now: the game doesn't reload filter files by itself.</p>
+      <b>Frostbound Torch is ready: press reload in game</b>
+      <p>Your character reached maps (area level 65). Your "Frostbound Auto" filter now holds Frostbound Torch. Press the reload button next to it in Options &gt; Game &gt; Item Filter to use it now: the game doesn't reload filter files by itself.</p>
     </div>
   );
 }

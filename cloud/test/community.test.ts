@@ -6,7 +6,7 @@ import type { PublishFields } from "../src/shared/manifest";
 import { release, request, signInWeb, world, type World } from "./helpers";
 
 const fields: PublishFields = {
-  name: "Ranger Leveling Soft",
+  name: "Ranger Leveling Bonfire",
   description: "Shows every bow and quiver while leveling, louder exalts.",
   purpose: ["leveling"],
   classes: ["Ranger"],
@@ -92,7 +92,7 @@ describe("community", () => {
     expect((await j(await request(w, "/api/filters?source=community&q=Chaos"))).items).toHaveLength(1);
 
     const d1 = await request(w, `/download/filter/${m.id}`);
-    expect(d1.headers.get("content-disposition")).toContain("Ranger Leveling Soft.filter");
+    expect(d1.headers.get("content-disposition")).toContain("Ranger Leveling Bonfire.filter");
     expect(await d1.text()).toContain('"Chaos Orb"');
     await request(w, `/download/filter/${m.id}`);
     expect((await j(await request(w, `/api/filters/${m.id}`))).downloads).toBe(1);

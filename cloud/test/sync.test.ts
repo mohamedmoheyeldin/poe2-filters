@@ -33,9 +33,9 @@ describe("sync job", () => {
     const { w } = await setup();
     await drain(w);
     const f = w.ggg.filters("uuid-1");
-    expect(f.map((x) => x.filter_name).sort()).toEqual(["PoE2 Filters Semi-Strict", "PoE2 Filters Strict"]);
+    expect(f.map((x) => x.filter_name).sort()).toEqual(["PoE2 Filters Lantern", "PoE2 Filters Torch"]);
     expect(f.every((x) => x.public === false && x.realm === "poe2" && x.type === "Normal")).toBe(true);
-    expect(f.find((x) => x.filter_name === "PoE2 Filters Strict")!.filter).toContain("poe2filters.com");
+    expect(f.find((x) => x.filter_name === "PoE2 Filters Torch")!.filter).toContain("poe2filters.com");
     expect(f[0].version).toBe(OWN_BASE_VERSION);
     expect((await sels(w)).every((s: any) => s.ggg_filter_id && s.uploaded_sha && !s.last_error)).toBe(true);
     // every GGG call carried the mandatory User-Agent
@@ -72,7 +72,7 @@ describe("sync job", () => {
     const w = await world();
     await release(w, SHA1, "0.10.4");
     w.ggg.addAccount("uuid-1", "Exile#1234");
-    const existing = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict");
+    const existing = w.ggg.addFilter("uuid-1", "PoE2 Filters Lantern");
     const { sid, csrf } = await signInWeb(w);
     await request(w, "/api/selections", { method: "PUT", cookie: sid, csrf, body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }] }) });
     await drain(w);
@@ -88,7 +88,7 @@ describe("sync job", () => {
       body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL", display_name: "My semi" }, { filter_key: "3-STRICT|NORMAL" }] }),
     });
     await drain(w);
-    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "PoE2 Filters Strict"]);
+    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "PoE2 Filters Torch"]);
   });
 
   it("stops at the account filter cap with an error, without calling GGG for it", async () => {

@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, SearchLg, XClose } from "@untitledui/icons";
-import { CLASSES, CLASSES_SOON, PURPOSES, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { CLASSES, CLASSES_SOON, PURPOSES, SOON_TEXT, STRICTNESS, STRICTNESS_LABELS } from "@shared/lists";
 import { Button } from "@/components/base/buttons/button";
 import { EmptyPanel, ErrorPanel } from "@/components/poe2/states";
 import { FilterDirectory } from "@/components/poe2/filter-directory";
@@ -50,7 +50,7 @@ const MOODS: [string, string][] = ([
 
 /** Where the player is in the game: sets the strictness a card opens with. */
 /** Strictness quick picks: Auto (no level in the address), or one fixed level. */
-const LEVELS: [string, string][] = [["1", "Regular"], ["3", "Strict"], ["4", "Very Strict"], ["5", "Uber Strict"]];
+const LEVELS: [string, string][] = [1, 3, 4, 5].map((i) => [String(i), STRICTNESS_LABELS[STRICTNESS[i]]]);
 const PAGE = 24;
 
 const COUNTS = filterCounts();
@@ -204,7 +204,7 @@ export default function Filters() {
           </div>
           <div className="sp-foot">
             <div className="flex flex-wrap items-center gap-2">
-              <Picker label="Strictness" value={q.strictness ?? ""} placeholder="Any strictness" onChange={(v) => update({ strictness: v })} options={STRICTNESS.map((s) => ({ value: s, label: STRICTNESS_NAMES[s] }))} />
+              <Picker label="Strictness" value={q.strictness ?? ""} placeholder="Any strictness" onChange={(v) => update({ strictness: v })} options={STRICTNESS.map((s) => ({ value: s, label: STRICTNESS_LABELS[s] }))} />
               <Picker label="Kind" value={q.kind ?? ""} options={KINDS} placeholder="Filters" onChange={(v) => update({ kind: v })} />
               <Picker label="Sort by" value={q.sort === "top" ? "" : (q.sort ?? "")} placeholder="Top rated and popular" onChange={(v) => update({ sort: v })} options={SORTS} />
             </div>

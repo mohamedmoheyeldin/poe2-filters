@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download01, FolderCheck, GitBranch01 } from "@untitledui/icons";
 import { filterFileName, folderSupported, saveToGameFolder } from "@/lib/game-folder";
-import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { PURPOSES, STRICTNESS, STRICTNESS_LABELS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
@@ -55,14 +55,13 @@ interface Detail extends Omit<UpdatesPart, "versions"> {
 const baseName = (key: string) => {
   const m = /^(\d+)-([A-Z-]+)\|(\w+)$/.exec(key);
   if (!m) return "its own rules";
-  const lvl = m[2].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? "-" : ""}${c.toUpperCase()}`);
-  return `poe2filters.com's ${lvl} filter`;
+  return `poe2filters.com's ${levelName(key)} filter`;
 };
 
-/** The strictness part of a base key ("3-STRICT|NORMAL" -> "Strict"). */
+/** The strictness part of a base key ("3-STRICT|NORMAL" -> "Torch"). */
 const levelName = (key: string) => {
-  const m = /^\d+-([A-Z-]+)\|/.exec(key);
-  return m ? m[1].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? " " : ""}${c.toUpperCase()}`) : "";
+  const m = /^(\d+)-[A-Z-]+\|/.exec(key);
+  return m ? STRICTNESS_NAMES[STRICTNESS[Number(m[1])]] ?? "" : "";
 };
 
 /** The poe2filters.com look a filter is drawn with, or null (no recipe). */
@@ -174,7 +173,7 @@ export default function FilterPage() {
           {f.updatePolicy !== "owner" && <Badge color="success">Community-updated</Badge>}
           {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
           {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
-          <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
+          <Badge color="gray">{STRICTNESS_LABELS[f.strictness as Strictness] ?? f.strictness}</Badge>
           <Badge color="gray">PoE2 {f.gameVersion}</Badge>
           {f.buildTags.map((t) => <Badge key={t} color="gray">#{t}</Badge>)}
         </div>

@@ -475,6 +475,12 @@ function setupBetaUnlock() {
 let cloud = null; // last CloudView from Rust
 let cloudChosen = new Map(); // filter_key -> name on the account (unsaved edits included)
 
+// Strictness, 0 (shows the most) to 6 (shows the least), as the site names them (2026-12-10).
+const LEVEL_NAMES = ["Bonfire", "Brazier", "Lantern", "Torch", "Candle", "Ember", "Spark"];
+const LEVEL_LABELS = LEVEL_NAMES.map((n, i) => `${["I", "II", "III", "IV", "V", "VI", "VII"][i]} ${n}`);
+const LEVEL_IDS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"];
+// "3-STRICT" (catalog key), "strict" (id) -> "IV Torch".
+const LEVEL_LABEL = (x) => { const m = /^(\d+)-/.exec(String(x)); const i = m ? Number(m[1]) : LEVEL_IDS.indexOf(String(x).toLowerCase()); return LEVEL_LABELS[i] || NICE(String(x)); };
 const NICE = (x) => x.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
 
 function cloudMsg(text, cls = "") {
@@ -525,7 +531,7 @@ function renderCloud() {
   }
   for (const [strictness, list] of levels) {
     const row = el("div", "cloud-level");
-    row.append(el("span", "lv", NICE(strictness)));
+    row.append(el("span", "lv", LEVEL_LABEL(strictness)));
     for (const f of list) {
       const on = cloudChosen.has(f.key);
       const full = !on && cloudChosen.size >= cap;
@@ -562,7 +568,7 @@ function renderCloud() {
     input.addEventListener("input", () => cloudChosen.set(key, input.value));
     const stText = !st ? "Not saved" : st.status === "up_to_date" ? `Up to date ${st.version || ""}` : st.status === "error" ? "Error" : "Pending";
     li.append(
-      el("span", "what", f ? `${NICE(f.strictness)} · ${NICE(f.style)}` : key),
+      el("span", "what", f ? `${LEVEL_LABEL(f.strictness)} · ${NICE(f.style)}` : key),
       input,
       el("span", `st ${st ? st.status : "pending"}`, stText),
     );
@@ -666,7 +672,7 @@ for (const a of document.querySelectorAll("a[data-link]")) {
 // group instead of a long run of one kind.
 const site = { q: "", source: "", pick: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
 const isChosen = (id) => sel.site.some((c) => c.id === id);
-const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
+const STRICT_NAMES = Object.fromEntries(LEVEL_IDS.map((id, i) => [id, LEVEL_LABELS[i]]));
 
 function siteMsg(id, text, cls = "") {
   $(id).textContent = text;
@@ -982,7 +988,7 @@ function pickMatchMode(key) {
   // Auto means Auto: the settings Manual may have changed go back to what LootSync uses.
   return saveMatch(key === "auto" ? { mode: "switch", ...MATCH_AUTO } : { mode: match.settings.mode === "off" ? "switch" : match.settings.mode });
 }
-const MATCH_LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+const MATCH_LEVELS = LEVEL_LABELS;
 const MATCH_CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"];
 let match = null; // the last view from the app
 let matchLooks = null; // [{ id, name }] from poe2filters.com
@@ -1068,7 +1074,7 @@ function renderMatch() {
   $("match-strict-box").hidden = choice !== "auto";
   const oneLevel = ms.campaign_level === ms.maps_level;
   options($("match-strict"), [["auto", "LootSync (Auto)"], ...MATCH_LEVELS.map((n, i) => [i, n])], oneLevel ? ms.campaign_level : "auto");
-  const levels = MATCH_LEVELS.map((n, i) => [i, `${i} ${n}`]);
+  const levels = MATCH_LEVELS.map((n, i) => [i, n]);
   options($("match-campaign"), levels, ms.campaign_level);
   options($("match-maps"), levels, ms.maps_level);
   $("match-from").value = ms.maps_from;

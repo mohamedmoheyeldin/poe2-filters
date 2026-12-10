@@ -97,10 +97,38 @@ export const PURPOSES: Record<string, string> = {
   racing: "Racing",
 };
 
-/** the base's strictness levels, by number (0 = Soft). */
+/**
+ * The base's strictness levels, by number: 0 shows the most loot, 6 the least. The ids stay the
+ * old ones (saved filters, links and the database use them); players only ever see the names.
+ */
 export const STRICTNESS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"] as const;
 export type Strictness = (typeof STRICTNESS)[number];
+/** The site's own strictness names: the less light, the less loot shows (Eldin, 2026-12-10). */
 export const STRICTNESS_NAMES: Record<Strictness, string> = {
+  soft: "Bonfire",
+  regular: "Brazier",
+  "semi-strict": "Lantern",
+  strict: "Torch",
+  "very-strict": "Candle",
+  "uber-strict": "Ember",
+  "uber-plus-strict": "Spark",
+};
+/** Roman numerals, I (shows the most) to VII (shows the least), shown with the names in pickers and tags. */
+export const STRICTNESS_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"] as const;
+/** "IV Torch": a strictness as pickers, buttons and tags show it. Filter and file names use the bare name. */
+export const STRICTNESS_LABELS = Object.fromEntries(STRICTNESS.map((k, i) => [k, `${STRICTNESS_NUMERALS[i]} ${STRICTNESS_NAMES[k]}`])) as Record<Strictness, string>;
+/** A few words under each name, so the order reads without knowing the names. */
+export const STRICTNESS_HINTS: Record<Strictness, string> = {
+  soft: "Shows the most",
+  regular: "Hides the clutter",
+  "semi-strict": "Early maps",
+  strict: "Maps",
+  "very-strict": "Late maps",
+  "uber-strict": "Only valuable drops",
+  "uber-plus-strict": "Shows the least",
+};
+/** The names used before 2026-12-10. Only read, never shown: old filter headers and names still parse. */
+export const STRICTNESS_OLD_NAMES: Record<Strictness, string> = {
   soft: "Soft",
   regular: "Regular",
   "semi-strict": "Semi-Strict",
@@ -109,6 +137,11 @@ export const STRICTNESS_NAMES: Record<Strictness, string> = {
   "uber-strict": "Uber Strict",
   "uber-plus-strict": "Uber Plus Strict",
 };
+/** The level (0-6) a strictness name stands for, current or old ("Torch", "IV Torch", "Strict", "very-strict"), or -1. */
+export function strictnessLevel(name: string): number {
+  const n = name.trim().toLowerCase();
+  return STRICTNESS.findIndex((k) => [k, STRICTNESS_NAMES[k], STRICTNESS_LABELS[k], STRICTNESS_OLD_NAMES[k]].some((x) => x.toLowerCase() === n));
+}
 
 export const BUILD_TAG_RE = /^[a-z0-9][a-z0-9 -]{0,23}$/;
 export const MAX_BUILD_TAGS = 8;

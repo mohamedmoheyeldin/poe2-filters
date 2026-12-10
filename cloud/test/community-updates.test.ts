@@ -5,7 +5,7 @@ import type { PublishFields } from "../src/shared/manifest";
 import { release, request, world, type World } from "./helpers";
 
 const fields: PublishFields = {
-  name: "Ranger Leveling Soft",
+  name: "Ranger Leveling Bonfire",
   description: "Shows every bow and quiver while leveling, louder exalts.",
   purpose: ["leveling"],
   classes: ["Ranger"],
@@ -61,7 +61,7 @@ describe("community updates", () => {
     expect((await update(w, bob.key, id, 2, "")).status).toBe(400);
     const res = await post(w, bob.key, "/api/publish", { filterId: id, fields: { ...fields, name: "Bob's now", changelog: "Bigger labels" }, recipe: { ...recipe, fontShift: 2 } });
     expect(res.status).toBe(200);
-    expect((await j(res)).manifest).toMatchObject({ version: "1.0.1", name: "Ranger Leveling Soft", author: { displayName: "Ziggy" } });
+    expect((await j(res)).manifest).toMatchObject({ version: "1.0.1", name: "Ranger Leveling Bonfire", author: { displayName: "Ziggy" } });
 
     let d = await detail(w, id, ziggy.key);
     expect(d.version).toBe("1.0.1");

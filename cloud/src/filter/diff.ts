@@ -8,7 +8,7 @@ import { applyRecipe, itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recip
 import { detectLook } from "./layout";
 import { DEFAULT_TEMPLATE } from "./template";
 import { readStyle, type Style } from "./style";
-import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { strictnessLevel } from "../shared/lists";
 
 /** The header has "# TYPE: 3-STRICT" and "# STYLE: DARKMODE" in the header. */
 export function detectBase(text: string): { level: number; style: string } | null {
@@ -16,10 +16,10 @@ export function detectBase(text: string): { level: number; style: string } | nul
   // Ours: "#  base ........... 3-STRICT DEFAULT" (filters drawn with a poe2filters.com look).
   const ours = /^#\s*base \.+ (\d+)-\S+ ([A-Z]+)/m.exec(head);
   if (ours) return { level: Number(ours[1]), style: ours[2] === "DEFAULT" ? "NORMAL" : ours[2] };
-  // Ours since the site's own base rules: "#  strictness ..... Very Strict".
+  // Ours since the site's own base rules: "#  strictness ..... Candle" (or an old name, "Very Strict").
   const strict = /^#\s*strictness \.+ (.+)$/m.exec(head);
   if (strict && /^#\s*made by \.+ poe2filters\.com/m.test(head)) {
-    const level = STRICTNESS.findIndex((k) => STRICTNESS_NAMES[k] === strict[1].trim());
+    const level = strictnessLevel(strict[1]);
     if (level >= 0) return { level, style: "NORMAL" };
   }
   const type = /^#\s*TYPE:\s*(\d+)-/m.exec(head);

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Download01, Eye, Flag01, Star01 } from "@untitledui/icons";
 import type { DiffLine } from "@shared/manifest";
-import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { PURPOSES, STRICTNESS_LABELS, type Strictness } from "@shared/lists";
 import type { Style } from "@filter/style";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
@@ -268,7 +268,7 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
               </span>
             </TagLink>
           )}
-          <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
+          <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_LABELS[f.strictness as Strictness] ?? f.strictness}</TagLink>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />

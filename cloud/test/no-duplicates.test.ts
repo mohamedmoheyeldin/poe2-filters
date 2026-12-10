@@ -47,7 +47,7 @@ describe("never the same filter twice", () => {
     const w = await world();
     await release(w, SHA1, "0.10.4");
     w.ggg.addAccount("uuid-1", "Exile#1234");
-    const poe1 = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict");
+    const poe1 = w.ggg.addFilter("uuid-1", "PoE2 Filters Lantern");
     w.ggg.accounts.get("uuid-1")!.filters.get(poe1)!.realm = "pc";
     const s = await signInWeb(w);
     await request(w, "/api/selections", {
@@ -63,12 +63,12 @@ describe("never the same filter twice", () => {
   it("re-uses a same-name PoE2 filter after ours was deleted, instead of adding a second one", async () => {
     const { w, sid, csrf } = await setup();
     const acct = w.ggg.accounts.get("uuid-1")!;
-    const ours = [...acct.filters.values()].find((f) => f.filter_name === "PoE2 Filters Semi-Strict")!;
+    const ours = [...acct.filters.values()].find((f) => f.filter_name === "PoE2 Filters Lantern")!;
     acct.filters.delete(ours.id);
-    const mine = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict"); // player made one with that name
+    const mine = w.ggg.addFilter("uuid-1", "PoE2 Filters Lantern"); // player made one with that name
     await request(w, "/api/sync-now", { method: "POST", cookie: sid, csrf });
     await drain(w);
-    expect(w.ggg.filters("uuid-1").filter((f) => f.filter_name === "PoE2 Filters Semi-Strict").map((f) => f.id)).toEqual([mine]);
+    expect(w.ggg.filters("uuid-1").filter((f) => f.filter_name === "PoE2 Filters Lantern").map((f) => f.id)).toEqual([mine]);
   });
 
   it("the dashboard lists the account's PoE2 filters from the last sync, without calling GGG", async () => {
@@ -80,8 +80,8 @@ describe("never the same filter twice", () => {
     };
     expect(w.ggg.calls.length).toBe(calls);
     expect(res.filters.map((f) => [f.name, f.managed])).toEqual([
-      ["PoE2 Filters Semi-Strict", true],
-      ["PoE2 Filters Strict", true],
+      ["PoE2 Filters Lantern", true],
+      ["PoE2 Filters Torch", true],
     ]);
   });
 });
@@ -92,6 +92,6 @@ describe("clearer default names", () => {
     await w.env.DB.prepare("UPDATE selections SET display_name = 'My strict' WHERE filter_key = '3-STRICT|NORMAL'").run();
     const { runSyncJob } = await import("../src/sync/job");
     await runSyncJob(w.env, w.deps, { account_uuid: "uuid-1", reason: "sync_now" }, 1);
-    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My strict", "PoE2 Filters Semi-Strict"]);
+    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My strict", "PoE2 Filters Lantern"]);
   });
 });

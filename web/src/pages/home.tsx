@@ -17,7 +17,7 @@ import { api, filterHref } from "@/lib/api";
 import { href, t } from "@/i18n";
 import { HOME } from "@/i18n/home";
 import { UI } from "@/i18n/ui";
-import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { STRICTNESS, STRICTNESS_HINTS, STRICTNESS_LABELS, STRICTNESS_NAMES } from "@shared/lists";
 import { DEFAULT_TEMPLATE, FAMILIES, TEMPLATES } from "@filter/template";
 import { AutoSwitch } from "@/components/poe2/auto-switch";
 import { AUTO_SWITCH } from "@/i18n/auto-switch";
@@ -164,7 +164,8 @@ export default function Home() {
 
       <Section id="preview" title={T.previewTitle} lead={T.previewLead}>
         <FilterPreview items={loot} drop={live !== false ? drop : undefined} controls={live !== false && <>
-          <PreviewChoice label={t(UI.preview.strictness)} value={pick} options={[[-1, "LootSync (Auto)"], ...STRICTNESS.map((k, i) => [i, STRICTNESS_NAMES[k]] as [number, string])]} onChange={setPick} />
+          <PreviewChoice label={t(UI.preview.strictness)} value={pick} options={[[-1, "LootSync (Auto)"], ...STRICTNESS.map((k, i) => [i, STRICTNESS_LABELS[k], STRICTNESS_HINTS[k]] as [number, string, string])]} onChange={setPick} />
+          <p className="w-full text-center text-xs text-tertiary">{t(UI.preview.strictnessOrder)}</p>
           {pick < 0 && <p className="w-full text-center text-sm text-tertiary">{t(SYNC_NOTE)(STRICTNESS_NAMES[STRICTNESS[level]])} <a className="underline hover:text-secondary" href={href("/lootsync")}>{t(AUTO_SWITCH).more}</a></p>}
           <label className="flex items-center gap-1.5 text-sm text-tertiary">
             <span className="mr-1 select-none">{t(UI.preview.look)}</span>

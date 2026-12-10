@@ -973,7 +973,7 @@ async fn match_save(settings: matcher::MatchSettings) -> Result<MatchView, Strin
 #[tauri::command]
 fn match_test_notice() {
     let file = matcher::auto_file().unwrap_or_else(|| "Frostbound Auto".into());
-    let stem = file.trim_end_matches(" Auto").to_string() + " Strict";
+    let stem = file.trim_end_matches(" Auto").to_string() + " " + site::LEVEL_NAMES[3];
     let (title, body) = matcher::switch_notice("Example: your character reached maps (area level 65).", &stem, &file);
     notify(&title, &body);
 }

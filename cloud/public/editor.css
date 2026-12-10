@@ -829,6 +829,7 @@ body.dock-left .ed-dock .ln i, body.dock-right .ed-dock .ln i { position: absolu
 /* ===== Editor polish (2026-12): page header band, active-filter card, Import / Export menus,
    help boxes, sub tabs and the bottom bar, all from /tokens.css. Keep this block last. ===== */
 .ed .strict-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-3); }
+.ed .strict-hint { margin: 0; font-size: 0.8125rem; color: var(--text-3); }
 
 /* Page header: the same band as the React pages' PageHeader. */
 .ed .ed-hero { background: var(--p2-hero-glow); border-bottom: var(--p2-border) solid var(--p2-line); padding-bottom: var(--p2-space-4); }

@@ -79,6 +79,8 @@ export const UI = {
     loot: { en: "Loot", pt: "Loot", es: "Botín", de: "Loot", ru: "Лут", ko: "전리품" },
     random: { en: "Random loot", pt: "Loot aleatório", es: "Botín al azar", de: "Zufälliger Loot", ru: "Случайный лут", ko: "무작위 전리품" },
     strictness: { en: "Strictness", pt: "Rigor", es: "Rigor", de: "Strenge", ru: "Строгость", ko: "엄격도" },
+    /** Under the strictness row: the names are the site's own, so say which way they go. */
+    strictnessOrder: { en: "I Bonfire shows the most loot, VII Spark the least: the less light, the less shows.", pt: "I Bonfire mostra mais loot, VII Spark mostra menos: quanto menos luz, menos aparece.", es: "I Bonfire muestra más botín y VII Spark menos: cuanta menos luz, menos se ve.", de: "I Bonfire zeigt den meisten Loot, VII Spark den wenigsten: je weniger Licht, desto weniger siehst du.", ru: "I Bonfire показывает больше всего лута, VII Spark меньше всего: чем меньше света, тем меньше видно.", ko: "I Bonfire는 전리품을 가장 많이, VII Spark는 가장 적게 보여 줍니다. 빛이 적을수록 덜 보입니다." },
     look: { en: "Look", pt: "Visual", es: "Estilo", de: "Look", ru: "Стиль", ko: "스타일" },
     loading: { en: "Loading the preview…", pt: "Carregando a prévia…", es: "Cargando la vista previa…", de: "Vorschau wird geladen…", ru: "Загружаю превью…", ko: "미리 보기를 불러오는 중…" },
     beams: { en: "Beams", pt: "Feixes", es: "Haces", de: "Strahlen", ru: "Лучи", ko: "빛기둥" },

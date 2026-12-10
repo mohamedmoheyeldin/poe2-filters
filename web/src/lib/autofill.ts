@@ -58,7 +58,7 @@ export function buildTagsOf(r: Recipe): string[] {
 export function draftDescription(r: Recipe, summary: DiffLine[]): string {
   const stage = stageOf(r);
   const cls = typeof r.prefs?.cls === "string" && CLASS_WEAPONS[r.prefs.cls] ? r.prefs.cls : null;
-  const strict = STRICTNESS_NAMES[STRICTNESS[r.base.level] as Strictness] ?? "Regular";
+  const strict = STRICTNESS_NAMES[STRICTNESS[r.base.level] as Strictness] ?? STRICTNESS_NAMES.regular;
   const who = [stage !== null ? STAGES[stage][0] : "", cls ? `${cls} players` : ""].filter(Boolean).join(", for ");
   let text = `${lookName(r)} look, ${strict} strictness${who ? `, for ${who}` : ""}${r.prefs?.ssf ? ", Solo Self-Found" : ""}.`;
   const changes = summary.filter((l) => l.area !== "Look").slice(0, 3).map((l) => `${l.area}: ${l.change}`);

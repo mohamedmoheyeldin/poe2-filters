@@ -3,7 +3,7 @@
  * presets (tiered colors and sizes), and class (hides weapons you can't use while leveling).
  */
 import type { Recipe } from "../../filter/recipe";
-import { CLASS_DEFENSES, CLASS_WEAPONS, CLASSES_SOON, DEFENSE_NAMES, SOON_TEXT, type Defense } from "../../shared/lists";
+import { CLASS_DEFENSES, CLASS_WEAPONS, CLASSES_SOON, DEFENSE_NAMES, SOON_TEXT, STRICTNESS, STRICTNESS_HINTS, STRICTNESS_LABELS, STRICTNESS_NAMES, type Defense } from "../../shared/lists";
 import { classRules } from "../../filter/mains";
 import { applyClassRule, applyDefenseRules, applyEndgameRules, ENDGAME_GEAR } from "../../filter/presets";
 import { CLASS_BLURB, CLASS_GLYPH } from "../../shared/class-emblems";
@@ -32,7 +32,10 @@ export const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE:
 /** Class follows the game: chosen outright, or left alone while strictness is Auto. */
 export const classFromGame = (prefs: Record<string, unknown>): boolean => prefs.clsAuto === true || (prefs.auto === true && !prefs.clsOwn);
 
-export const STRICT_NAMES = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+/** Strictness names by level, 0 (Bonfire, shows the most) to 6 (Spark, shows the least). */
+export const STRICT_NAMES = STRICTNESS.map((k) => STRICTNESS_NAMES[k]);
+/** The same with their numerals, as buttons show them: "IV Torch". */
+export const STRICT_LABELS = STRICTNESS.map((k) => STRICTNESS_LABELS[k]);
 const CLASSES = CLASS_WEAPONS;
 
 export { applyClassRule };
@@ -134,13 +137,14 @@ export function renderPresets(root: HTMLElement, arg = ""): void {
       kicker: auto ? "With the desktop app" : stage ? stage.level : "Custom",
       title: auto ? "LootSync (Auto strictness)" : stage ? stage.name : "Strictness",
       blurb: auto
-        ? `LootSync in the desktop app loads this filter at the strictness that fits your character: Regular in the campaign, Strict from maps on, both yours to change in the app. With Class on LootSync (Auto), it also switches to your class's weapons and armor after your character's first level-up. Each time, the app tells you and you press reload in the game once. Copy the Share link and paste it in the app. A file saved from here stays at ${STRICT_NAMES[level]}.`
+        ? `LootSync in the desktop app loads this filter at the strictness that fits your character: ${STRICT_NAMES[1]} in the campaign, ${STRICT_NAMES[3]} from maps on, both yours to change in the app. With Class on LootSync (Auto), it also switches to your class's weapons and armor after your character's first level-up. Each time, the app tells you and you press reload in the game once. Copy the Share link and paste it in the app. A file saved from here stays at ${STRICT_NAMES[level]}.`
         : stage && classFromGame(prefs) ? `${stage.text} Class is LootSync (Auto): with the Share link in the desktop app, the filter switches to your character's class after its first level-up, and the strictness stays ${STRICT_NAMES[level]}.`
         : stage ? stage.text : "Strictness set by hand.",
       art: glyph(stage?.glyph ?? STAGES[3].glyph, 150),
       extra: h("div", { class: "feature-controls" },
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Strictness" }),
-          seg([["auto", "LootSync (Auto)"], ...STRICT_NAMES.map((n, i): [string, string] => [String(i), n])], auto ? "auto" : String(level), (v) => (v === "auto" ? setPref("auto", true) : setLevel(Number(v))))),
+          seg([["auto", "LootSync (Auto)"], ...STRICT_LABELS.map((n, i): [string, string] => [String(i), n])], auto ? "auto" : String(level), (v) => (v === "auto" ? setPref("auto", true) : setLevel(Number(v))), STRICTNESS.map((k) => STRICTNESS_HINTS[k]))),
+        h("p", { class: "strict-hint", text: `${STRICT_LABELS[0]} shows the most loot, ${STRICT_LABELS[6]} the least: the less light, the less shows.` }),
         h("div", { class: "strict-row" }, h("span", { class: "feature-label", text: "Class" }),
           seg([["game", "LootSync (Auto): from the game"], ["own", typeof prefs.cls === "string" && prefs.cls ? `Stays ${prefs.cls}` : "Stays Any class"]], classFromGame(prefs) ? "game" : "own",
             (v) => setPref("clsOwn", v === "own" || undefined, (x) => { if (v === "game") (x.prefs ??= {}).clsAuto = true; else if (x.prefs) delete x.prefs.clsAuto; }))),
@@ -329,7 +333,7 @@ function stepBar(cur: StepId, level: number, style: string, prefs: Record<string
   const build = [prefs.cls && prefs.cls !== "Any" ? String(prefs.cls) : "", prefs.endgame ? "endgame gear" : ""].filter(Boolean).join(" + ");
   const tuned = prefs.tiered || prefs.transparentGold;
   const value: Record<StepId, string> = {
-    stage: `${(typeof prefs.stage === "number" ? STAGES[prefs.stage]?.name : STAGES.find((x) => x.strict === level)?.name) ?? "Custom"} · ${STRICT_NAMES[level]}${prefs.ssf ? " · SSF" : ""}`,
+    stage: `${(typeof prefs.stage === "number" ? STAGES[prefs.stage]?.name : STAGES.find((x) => x.strict === level)?.name) ?? "Custom"} · ${STRICT_LABELS[level]}${prefs.ssf ? " · SSF" : ""}`,
     look: templateById(S.doc.recipe.look?.id)!.name,
     build: build || "Any class",
     tune: tuned ? "Changed" : "As the style has it",

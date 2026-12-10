@@ -342,9 +342,9 @@ export default function Design() {
           <div className="grid gap-4 md:grid-cols-3">
             <NativeSelect label="Where are you?" value="maps" onChange={() => {}} options={[{ label: "Early maps", value: "maps" }]} />
             <NativeSelect label="Roughly how much are your items worth?" value="2" onChange={() => {}} options={[{ label: "1 to 5 Divine Orbs", value: "2" }]} />
-            <NativeSelect label="Strictness" value="" onChange={() => {}} options={[{ label: "Recommended: Semi-Strict", value: "" }]} />
+            <NativeSelect label="Strictness" value="" onChange={() => {}} options={[{ label: "Recommended: III Lantern", value: "" }]} />
           </div>
-          <p className="mt-4 text-md text-secondary">Start with <b className="text-primary">Semi-Strict</b>. The result of the controls, in one centered line.</p>
+          <p className="mt-4 text-md text-secondary">Start with <b className="text-primary">III Lantern</b>. The result of the controls, in one centered line.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button size="md">The one main action</Button>
             <Button size="md" color="secondary">Another way</Button>
@@ -399,8 +399,8 @@ export default function Design() {
           <DoDont
             doText="Cinzel for titles only; reading text in Inter at 18px."
             dontText="Paragraphs in Cinzel caps: slow to read and shouty."
-            good={<div className="max-w-sm"><p className="font-display text-lg text-primary">Strictness</p><p className="text-md text-secondary">How much is hidden. Start with Regular.</p></div>}
-            bad={<p className="max-w-sm font-display text-md tracking-widest text-secondary uppercase">How much is hidden. Start with Regular and go stricter as you level.</p>}
+            good={<div className="max-w-sm"><p className="font-display text-lg text-primary">Strictness</p><p className="text-md text-secondary">How much is hidden. Start with II Brazier.</p></div>}
+            bad={<p className="max-w-sm font-display text-md tracking-widest text-secondary uppercase">How much is hidden. Start with II Brazier and go stricter as you level.</p>}
           />
         </div>
       </Section>
@@ -427,10 +427,10 @@ export default function Design() {
         <div className="grid gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
           <FilterPrintCard
             f={{
-              name: "Deadeye Leveling, Soft",
+              name: "Deadeye Leveling, Bonfire",
               by: "Exile#1234",
-              credit: "Forked from Emberforge Regular",
-              tags: ["Ranger", "Deadeye", "Leveling", "Soft"],
+              credit: "Forked from Emberforge Brazier",
+              tags: ["Ranger", "Deadeye", "Leveling", "I Bonfire"],
               labels: [{ text: "Divine Orb", look: LOOK.top }, { text: "Exalted Orb", look: LOOK.high }, { text: "Heavy Belt", look: LOOK.unique }],
               url: "poe2filters.com/f/deadeye-leveling-soft",
             }}

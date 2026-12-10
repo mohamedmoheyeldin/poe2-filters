@@ -12,7 +12,7 @@ describe("publish autofill", () => {
     expect(s.fields.classes).toEqual(["Ranger"]);
     expect(s.fields.buildTags).toEqual(["bows", "quivers"]);
     expect(s.fields.strictness).toBe("regular");
-    expect(s.fields.description).toMatch(/Regular strictness, for the campaign, for Ranger players\. Changes: Currency: Exalted Orb moved to S\./);
+    expect(s.fields.description).toMatch(/Brazier strictness, for the campaign, for Ranger players\. Changes: Currency: Exalted Orb moved to S\./);
     expect(s.fields.description!.length).toBeGreaterThanOrEqual(20);
     expect(s.from.classes).toBe("your campaign class");
   });

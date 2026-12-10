@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "@filter/recipe";
 import { applyRecipe } from "@filter/recipe";
 import { summaryFromRecipe } from "@filter/summary";
-import { gameVersionAt, PURPOSES, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { gameVersionAt, PURPOSES, STRICTNESS, STRICTNESS_LABELS, type Strictness } from "@shared/lists";
 import { checkFields, DESCRIPTION_MIN, type PublishFields } from "@shared/manifest";
 import { Button } from "@/components/base/buttons/button";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
@@ -227,7 +227,7 @@ function PublishOwn() {
             onChange={(v) => { setTags(v); set({ buildTags: v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) }); }} />
           <div className="flex flex-wrap items-end gap-6">
             <Input label="Game version" value={f.gameVersion} onChange={(v) => set({ gameVersion: v })} isInvalid={!!problem("gameVersion")} hint={problem("gameVersion") ?? src("gameVersion")} />
-            <p className="pb-2 text-md text-secondary">Strictness: <b className="text-primary">{STRICTNESS_NAMES[f.strictness]}</b> (from the editor)</p>
+            <p className="pb-2 text-md text-secondary">Strictness: <b className="text-primary">{STRICTNESS_LABELS[f.strictness]}</b> (from the editor)</p>
           </div>
           {draft.publishedId && <TextArea label="What's new in this version" value={f.changelog ?? ""} onChange={(v) => set({ changelog: v })} rows={4} hint={src("changelog")} />}
           {!isModule && <Checkbox label="Share only the looks (a skin)" hint="Others can apply your colors, sizes, beams and sounds to their own filter." isSelected={skin} onChange={setSkin} />}

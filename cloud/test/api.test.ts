@@ -15,7 +15,7 @@ describe("API", () => {
     const { w } = await ready();
     const cat = (await (await request(w, "/api/catalog")).json()) as any;
     expect(cat.filters).toHaveLength(7);
-    expect(cat.filters[0]).toEqual({ key: "0-SOFT|NORMAL", strictness: "0-SOFT", level: 0, style: "NORMAL", default_name: "PoE2 Filters Soft" });
+    expect(cat.filters[0]).toEqual({ key: "0-SOFT|NORMAL", strictness: "0-SOFT", level: 0, style: "NORMAL", default_name: "PoE2 Filters Bonfire" });
     expect((await request(w, "/api/me")).status).toBe(401);
     expect((await request(w, "/api/selections")).status).toBe(401);
   });

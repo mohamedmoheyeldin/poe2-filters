@@ -10,6 +10,7 @@ import { starters } from "./community/listed";
 import { betaOn } from "./util/beta";
 import { faqFor } from "./shared/guide";
 import { HTML_LANG, isTranslated, LANGS, localPath, OG_LOCALE, PAGE_META, splitLang, TRANSLATED_PAGES, type Lang } from "./shared/i18n";
+import { STRICTNESS_NAMES, type Strictness } from "./shared/lists";
 
 export const SITE_NAME = "PoE2 Filters";
 const SHARE_IMAGE = "/img/share-card.jpg";
@@ -172,7 +173,7 @@ export function filterMetaFrom(env: Pick<Env, "PUBLIC_ORIGIN">, r: Row): PageMet
   const name = String(r.name);
   const author = r.source === "poe2filters" ? SITE_NAME : String(r.author ?? "a player");
   const kind = r.kind === "module" ? "loot filter module" : "loot filter";
-  const facts = [r.strictness ? `${r.strictness} strictness` : "", String(r.classes ?? "").split(",").filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
+  const facts = [r.strictness ? `${STRICTNESS_NAMES[r.strictness as Strictness] ?? r.strictness} strictness` : "", String(r.classes ?? "").split(",").filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
   const desc = clip(String(r.description || `A Path of Exile 2 ${kind} by ${author}.`) + (facts ? ` ${facts}.` : ""), 200);
   const canonical = `/f/${encodeURIComponent(String(r.id))}`;
   const ratingCount = Number(r.rating_count) || 0;

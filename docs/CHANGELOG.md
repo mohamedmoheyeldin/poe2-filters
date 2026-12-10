@@ -2,6 +2,11 @@
 
 What changed for players. Newest first.
 
+## 2026-12-10: strictness levels get their own names
+
+- The seven strictness levels are now I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember and VII Spark. The less light, the less loot shows: I Bonfire shows the most, VII Spark the least. They replace Soft, Regular, Semi-Strict, Strict, Very Strict, Uber Strict and Uber Plus Strict, in the same order.
+- Nothing you have breaks: links, saved filters and share links work as before, and filters the desktop app already installed keep their files, so nothing is duplicated. New downloads carry the new names ("Emberforge Torch").
+
 ## 2026-12-09: filters that use everything the game can do (local preview, not released yet)
 
 - Every look now uses the whole filter toolbox: flares as an item lands, see-through labels for small drops, a reserved minimap mark for the very best, sounds that come from where the item dropped, and no item clink under an alert.
@@ -14,7 +19,7 @@ What changed for players. Newest first.
 - Items the filter doesn't know yet (new after a patch) always show, with a clear label.
 - A new "Your armor" choice in the editor.
 - Name your filter where you save it: the name, your name, version and description are in the editor's Save step, in Export and import, and behind Rename on the Active filter box.
-- The filter's name follows your choices: pick another look, strictness or class and it renames itself ("Emberforge Very Strict (Monk)"), unless you typed your own name.
+- The filter's name follows your choices: pick another look, strictness or class and it renames itself ("Emberforge Candle (Monk)"), unless you typed your own name.
 - The editor's Simple mode is three steps: pick a look, set strictness and class, save.
 - Shorter Credits on the About page.
 - Currency follows the market again: once a day, the site's own filters move currency, omens, essences, runes, soul cores and fragments up when they become valuable. A cheap day never hides an item the filter normally shows. Prices come from the price source for now (credited on the About page); the plan is to switch to Grinding Gear Games' official Currency Exchange data once GGG approves the site's developer application.
@@ -105,7 +110,7 @@ What changed for players. Newest first.
 
 - 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
 - Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.
-- Ready-made filters: each new look at Strict (168 in all).
+- Ready-made filters: each new look at IV Torch (168 in all).
 
 ## 2026-12-07: our own rule format in every filter file
 
@@ -117,7 +122,7 @@ What changed for players. Newest first.
 - The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. the base's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.
 - 18 new looks: Obsidian Edge, Abyssal Tide, Gravelight, Royal Court, Solar Crown, Parchment (our only light look), Petalfall, Neon Rift, Toxic Bloom, Stormcall, Desert Saffron, Harvest Moon, Clear Sight Blue-Yellow (tritanopia), Monochrome, Big Print, Moonlit Hush, Warhorn and Broadcast.
 - Every label in every look passes the 4.5:1 text contrast check (WCAG AA) against its own background.
-- 140 ready-made filters: each new look at Regular, Strict and Very Strict.
+- 140 ready-made filters: each new look at II Brazier, IV Torch and V Candle.
 
 ## 2026-12-07: live currency prices
 

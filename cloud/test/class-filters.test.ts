@@ -41,7 +41,7 @@ describe("class filters (LootSync with class Auto or a picked class)", () => {
           const by = mine.decided === null ? "" : (campaign[mine.decided] as { lines: string[] }).lines.join("\n");
           expect(by.includes("Rarity <= Magic") && by.includes(`"${other}"`), `${where}: own ${w} hidden by the class rule`).toBe(false);
         }
-        // Maps (area 70): a rare weapon the class uses always shows, even at Strict.
+        // Maps (area 70): a rare weapon the class uses always shows, even at IV Torch.
         for (const w of own) expect(evaluate(maps, item(w, "Rare", 70)).style.hide, `${where}: rare ${w} in maps`).toBe(false);
         checked++;
       }
@@ -62,7 +62,7 @@ describe("class filters (LootSync with class Auto or a picked class)", () => {
       seen.add(out);
       expect(out).toContain(`Leveling: hide weapons a ${cls} can't use`);
       expect(validate(out).filter((p) => p.level === "error"), cls).toEqual([]);
-      expect(mainName({ look: "frost", cls, level: 1 })).toBe(`Frostbound Regular (${cls})`);
+      expect(mainName({ look: "frost", cls, level: 1 })).toBe(`Frostbound Brazier (${cls})`);
       expect(mainName({ look: "frost", cls, level: 1, auto: true })).toBe(`Frostbound Auto (${cls})`);
     }
   });

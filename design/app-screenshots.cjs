@@ -15,16 +15,16 @@ const view = {
   version: "0.7.0", release: "Beta V5",
   folders: [{ path: "C:\\Users\\Exile\\Documents\\My Games\\Path of Exile 2", exists: true }],
   settings: { folder: null, schedule: "daily", notify: true, keep_edits: true, keep_running: true,
-    site: [{ id: "flt_1", name: "Emberforge Strict", by: "poe2filters.com" }, { id: "code:1", name: "My Witch Leveling", by: "You", code: "x" }] },
+    site: [{ id: "flt_1", name: "Emberforge Torch", by: "poe2filters.com" }, { id: "code:1", name: "My Witch Leveling", by: "You", code: "x" }] },
   state: { installed: [],
-    site: { flt_1: { file: "Emberforge Strict.filter", name: "Emberforge Strict", rev: "", sha: "" } },
+    site: { flt_1: { file: "Emberforge Torch.filter", name: "Emberforge Torch", rev: "", sha: "" } },
     last_check: now-600, last_result: "3 filters up to date", last_ok: true, commit: "a1b2c3d4e5",
-    changes: [{ title: "VERSION 0.10.4a", lines: ["New uniques from the latest patch are tiered.", "Fixed: some quest items were hidden on Strict.", "Exalted Orbs now play the louder drop sound."] }] },
+    changes: [{ title: "VERSION 0.10.4a", lines: ["New uniques from the latest patch are tiered.", "Fixed: some quest items were hidden on IV Torch.", "Exalted Orbs now play the louder drop sound."] }] },
 };
 const site = { items: [
-  { id: "flt_1", slug: "emberforge-strict", source: "poe2filters", name: "Emberforge Strict", description: "Warm forge colors, loud drops for currency and uniques.", strictness: "strict", classes: ["Any"], swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] },
+  { id: "flt_1", slug: "emberforge-strict", source: "poe2filters", name: "Emberforge Torch", description: "Warm forge colors, loud drops for currency and uniques.", strictness: "strict", classes: ["Any"], swatch: ["#1a0f0a", "#ff962c", "#f6ce60", "#ec603a"] },
   { id: "flt_2", slug: "deadeye-bow-leveling", source: "community", author: "Ziggy", name: "Deadeye Bow Leveling", description: "Shows every bow and quiver while leveling.", strictness: "regular", classes: ["Ranger"], swatch: ["#0c1410", "#9be37a", "#e8e2c8", "#f08a3c"] },
-  { id: "flt_3", slug: "neon-rift-very-strict", source: "poe2filters", name: "Neon Rift Very Strict", description: "Bright neon labels for late maps.", strictness: "very-strict", classes: ["Any"], swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] },
+  { id: "flt_3", slug: "neon-rift-very-strict", source: "poe2filters", name: "Neon Rift Candle", description: "Bright neon labels for late maps.", strictness: "very-strict", classes: ["Any"], swatch: ["#0e0a20", "#ba84ff", "#46e6c8", "#ff925c"] },
 ], more: true };
 (async () => {
   const b = await chromium.launch();
@@ -35,11 +35,11 @@ const site = { items: [
       match_view: { settings: { mode: "switch", look: "frost", style: "", campaign_level: 1, maps_level: 3, maps_from: 65, class: "", character: "", log_file: null },
         log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", auto_file: "Frostbound Auto",
         reload_hint: "Press the reload button next to it in Options > Game > Item Filter to use it now: the game doesn't reload filter files by itself.",
-        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Strict (Monk)", file: "Frostbound Auto.filter",
-          last: 'Wrote Frostbound Strict (Monk) to "Frostbound Auto.filter"', last_at: Math.floor(Date.now() / 1000) - 240, reload_at: Math.floor(Date.now() / 1000) - 240,
+        status: { log: "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt", fits: "Frostbound Torch (Monk)", file: "Frostbound Auto.filter",
+          last: 'Wrote Frostbound Torch (Monk) to "Frostbound Auto.filter"', last_at: Math.floor(Date.now() / 1000) - 240, reload_at: Math.floor(Date.now() / 1000) - 240,
           seen: { character: "Exile", shown_class: "Invoker", class: "Monk", level: 66, area_level: 66, area_id: "MapCrypt", area_name: "Crypt", names: ["Exile"] } } },
       install_plan: { filters: [
-        { file: "Emberforge Strict", site_name: "Emberforge Strict", installed: true },
+        { file: "Emberforge Torch", site_name: "Emberforge Torch", installed: true },
         { file: "My Witch Leveling", site_name: "My Witch Leveling", installed: false }], remove: [] } };
     window.__TAURI__ = { core: { invoke: async (c, a) => { if (c === "site_browse") return { items: site.items.filter((f) => f.source === a.source), more: a.source === "poe2filters" }; if (c in res) return res[c]; throw new Error("x"); } }, event: { listen: async () => () => {} }, window: { getCurrentWindow: () => ({ minimize(){}, toggleMaximize(){}, close(){}, startDragging(){}, onResized: async()=>()=>{}, isMaximized: async()=>false }) } };
   }, [view, site]);

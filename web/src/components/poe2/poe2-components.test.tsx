@@ -118,7 +118,7 @@ describe("setup pickers and update prompt", () => {
   });
   it("strictness selector marks the selection", () => {
     render(<StrictnessSelector value="strict" onChange={() => {}} />);
-    expect(screen.getByRole("radio", { name: "Strict: Mid endgame" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "IV Torch: Maps" }).getAttribute("aria-checked")).toBe("true");
   });
   it("update prompt offers Update now and Later", () => {
     const onUpdate = vi.fn();
