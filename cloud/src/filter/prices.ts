@@ -174,7 +174,7 @@ export type PriceRules = Partial<Record<PriceKind, PriceRule>>;
 
 /**
  * Suggested thresholds (in Exalted Orbs) per strictness 0-6, the same for every kind: nothing is
- * hidden by price below Strict, and the bar for a top-tier highlight rises with strictness.
+ * hidden by price below IV Torch, and the bar for a top-tier highlight rises with strictness.
  */
 export const PRICE_SUGGESTIONS: PriceRule[] = [
   { highlight: 20 }, { highlight: 20 }, { highlight: 30 }, { hide: 0.1, highlight: 50 }, { hide: 0.25, highlight: 50 }, { hide: 0.5, highlight: 100 }, { hide: 1, highlight: 100 },

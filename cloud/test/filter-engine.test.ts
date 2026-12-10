@@ -44,7 +44,8 @@ describe("recipe", () => {
     expect(out).toMatch(/^#  version \.+ 0\.1\.0$/m);
     expect(out).toMatch(/^#  made by \.+ poe2filters\.com with Exile#1234$/m);
     expect(out).toContain("poe2filters.com's own item dictionary and rules");
-    expect(out).toContain("Copyright (c) 2026 poe2filters.com");
+    expect(out).toContain("Credit: poe2filters.com by Mohamed Moheyeldin");
+    expect(out).toContain("https://creativecommons.org/licenses/by/4.0/");
     expect(out).not.toMatch(/NeverSink|another tool|patreon/i);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });

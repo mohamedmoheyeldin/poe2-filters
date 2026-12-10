@@ -8,14 +8,15 @@
  *          then the options row and the background thumbnails.
  * Every label is run through the filter as it is now (shared matcher).
  */
-import { blockText, listOf, type Block } from "../../filter/parse";
+import { blockText, listOf, parse, type Block, type Node } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
-import { USER_HIDDEN_TIER, itemTiers } from "../../filter/recipe";
+import { USER_HIDDEN_TIER, applyRecipe, itemTiers } from "../../filter/recipe";
+import { AUTO_LEVELS } from "../../filter/mains";
 import { groundTile } from "../../filter/ground-tex";
 import { rollLoot } from "../../filter/loot";
 import { playDrop } from "../../filter/sound";
 import { ruleWords } from "../hovercard";
-import { CLASS_WEAPONS } from "../../shared/lists";
+import { CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "../../shared/lists";
 import { clear, h, modal, toast } from "../dom";
 import { labelEl } from "../label";
 import { niceTier, niceType, resetStyle, S, setStyle } from "../state";
@@ -187,6 +188,8 @@ class Embed {
   ready = false;
   pending: unknown = null;
   ruleOf = new Map<string, number>();
+  /** The filter the items were run through (the live preview can use another strictness than S.out). */
+  nodes: Node[] = [];
   constructor(readonly cls: string) {}
   get heightKey(): string { return `poe2f.editor.frameH.${this.cls.replace(/\s+/g, ".")}`; }
   post(msg: unknown) {
@@ -194,7 +197,7 @@ class Embed {
     else this.pending = msg;
   }
   /** The frame (made once, kept while it's on the page) showing these items. */
-  show(items: Item[], empty: string, alt = altHeld): HTMLIFrameElement {
+  show(items: Item[], empty: string, alt = altHeld, nodes: Node[] = S.out.nodes, extra: Record<string, unknown> = {}): HTMLIFrameElement {
     if (!this.frame?.isConnected) {
       this.frame = h("iframe", { class: this.cls, attrs: { src: "/embed/preview", title: "Loot preview" } }) as HTMLIFrameElement;
       // Start at the height it had last time (the frame reports its height once drawn), so the page
@@ -203,16 +206,17 @@ class Embed {
       if (last > 0) this.frame.style.height = `${last}px`;
       this.ready = false;
     }
-    this.post({ type: "poe2f-preview", items: this.items(items), alt, empty });
+    this.nodes = nodes;
+    this.post({ type: "poe2f-preview", items: this.items(items), alt, empty, ...extra });
     return this.frame;
   }
   private items(list: Item[]) {
     this.ruleOf = new Map();
     return list.map((it, i) => {
-      const res = evaluate(S.out.nodes, it);
+      const res = evaluate(this.nodes, it);
       const key = `${i}-${it.baseType}`;
       if (res.decided !== null) this.ruleOf.set(key, res.decided);
-      const b = res.decided !== null ? (S.out.nodes[res.decided] as Block) : null;
+      const b = res.decided !== null ? (this.nodes[res.decided] as Block) : null;
       return {
         key,
         text: it.class === "Gold" ? `${it.stackSize ?? 1} Gold` : it.baseType,
@@ -231,7 +235,7 @@ window.addEventListener("message", (e) => {
   if (e.origin !== location.origin) return;
   const em = EMBEDS.find((x) => x.frame && e.source === x.frame.contentWindow);
   if (!em || !em.frame) return;
-  const d = e.data as { type?: string; height?: number; key?: string };
+  const d = e.data as { type?: string; height?: number; key?: string; stage?: string };
   if (d.type === "poe2f-ready") {
     em.ready = true;
     if (em.pending) { const m = em.pending; em.pending = null; em.post(m); }
@@ -241,12 +245,27 @@ window.addEventListener("message", (e) => {
     try { localStorage.setItem(em.heightKey, String(px)); } catch { /* private mode */ }
   }
   else if (d.type === "poe2f-rule" && d.key) {
-    const i = em.ruleOf.get(d.key);
+    const i = outIndex(em, em.ruleOf.get(d.key));
     if (i !== undefined) showLine(S.out.lineOf[i]);
+  } else if (d.type === "poe2f-stage" && d.stage && em === lookEmbed) {
+    liveStage = STAGE_AREAS[d.stage] ? d.stage : "endgame";
+    try { localStorage.setItem(LS_STAGE, liveStage); } catch { /* private mode */ }
+    lookScene();
+  } else if (d.type === "poe2f-random" && em === lookEmbed) {
+    lookScene(true);
   } else if (d.type === "poe2f-pick" && d.key) {
     editPicked(em, d.key);
   }
 });
+
+/** The rule in S.out (the filter that is saved) for rule i of the filter a frame used: same rule type and tier. */
+function outIndex(em: Embed, i: number | undefined): number | undefined {
+  if (i === undefined || em.nodes === S.out.nodes) return i;
+  const b = em.nodes[i] as Block;
+  if (!b?.type || !b.tier) return undefined;
+  const j = S.out.nodes.findIndex((n) => n.kind === "block" && (n as Block).type === b.type && (n as Block).tier === b.tier);
+  return j < 0 ? undefined : j;
+}
 
 const rarityOf = (it: Item) => (/Currency/.test(it.class) ? "Currency" : /Gem/.test(it.class) ? "Gem" : it.rarity);
 
@@ -255,30 +274,62 @@ function scene(): HTMLElement {
 }
 
 /*
- * The live preview beside the editor's controls: random loot rolled the same way as the site's
- * previews (shared rollLoot, scenario "random"), for the area level of the chosen game stage. The seed
- * only changes on "Random loot", so every change you make is shown on the same pile.
+ * The live preview beside the editor's controls: the home page's preview (Stage row, Random loot,
+ * Beams, Hidden items, Minimap, Sound on hover), with random loot rolled the same way (shared
+ * rollLoot, scenario "random") for the stage's area level. The seed only changes on "Random loot",
+ * so every change you make is shown on the same pile. While the strictness is Adaptive (Auto), the
+ * preview shows the strictness the desktop app would load for the stage, as the home page does.
  */
+const LS_STAGE = "poe2f.editor.liveStage";
+/** Area level per stage, as on the home page (preview-panel.tsx STAGES). */
+const STAGE_AREAS: Record<string, number> = { campaign: 30, maps: 68, endgame: 82 };
 let liveSeed = 1 + Math.floor(Math.random() * 1e6);
-const STAGE_AREA = [12, 55, 70, 79, 82, 83];
-const LEVEL_AREA = [8, 12, 55, 70, 79, 82, 83];
-function liveArea(): number {
+let liveStage = (() => {
+  try { const v = localStorage.getItem(LS_STAGE) ?? ""; return STAGE_AREAS[v] ? v : "endgame"; } catch { return "endgame"; }
+})();
+/** The Setup tab's stage medals (Campaign ... Very late endgame) pick the preview's stage too. */
+const MEDAL_STAGE = ["campaign", "campaign", "maps", "endgame", "endgame", "endgame"];
+let lastMedal: unknown;
+
+/** The filter the live preview runs: S.out, or under Adaptive (Auto) the strictness for the stage. */
+let autoCache = { key: "", nodes: [] as Node[] };
+function liveFilter(): { nodes: Node[]; level: number; auto: boolean } {
   const r = S.doc.recipe;
-  const st = r.prefs?.stage;
-  return typeof st === "number" && STAGE_AREA[st] ? STAGE_AREA[st] : LEVEL_AREA[r.base.level] ?? 80;
+  if (r.prefs?.auto !== true) return { nodes: S.out.nodes, level: r.base.level, auto: false };
+  const level = liveStage === "campaign" ? AUTO_LEVELS.campaign : AUTO_LEVELS.maps;
+  if (level === r.base.level) return { nodes: S.out.nodes, level, auto: true };
+  const key = `${level}|${S.baseText}|${S.doc.name}|${JSON.stringify(r)}|${S.prices ? 1 : 0}`;
+  if (autoCache.key !== key) {
+    const text = applyRecipe(S.baseText, { ...r, base: { ...r.base, level } }, S.doc.name, { prices: S.prices }).text;
+    autoCache = { key, nodes: parse(text) };
+  }
+  return { nodes: autoCache.nodes, level, auto: true };
 }
-export function lookScene(reroll = false): HTMLElement {
+
+function liveItems(nodes: Node[]): Item[] {
+  return rollLoot(nodes, { seed: liveSeed, areaLevel: STAGE_AREAS[liveStage], scenario: "random" });
+}
+
+export function lookScene(reroll = false, alt = altHeld): HTMLElement {
+  const medal = S.doc.recipe.prefs?.stage;
+  if (medal !== lastMedal) {
+    // Picking a stage medal in Setup moves the preview there (not on first load: the row keeps its own).
+    if (lastMedal !== undefined && typeof medal === "number" && MEDAL_STAGE[medal]) liveStage = MEDAL_STAGE[medal];
+    lastMedal = medal;
+  }
   if (reroll) liveSeed = 1 + Math.floor(Math.random() * 1e9);
-  const items = rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "random" });
+  const { nodes, level, auto } = liveFilter();
+  const items = liveItems(nodes);
   // Random loot: hear what this pile would sound like in game (nothing when the filter has sounds off).
-  if (reroll) playDrop(items.map((it) => evaluate(S.out.nodes, it).style));
-  return lookEmbed.show(items, "Nothing drops here with this filter. Try Random loot.");
+  if (reroll) playDrop(items.map((it) => evaluate(nodes, it).style));
+  const note = auto ? `Adaptive Filtering: ${STRICTNESS_NAMES[STRICTNESS[level]]} here. Change the stage and the strictness follows, as it does in the game with the desktop app.` : "";
+  return lookEmbed.show(items, "Nothing drops here with this filter. Try Random loot.", alt, nodes, { stage: liveStage, note, seed: liveSeed });
 }
 
 // ---------- click a drop: edit the rule that shows it ----------
 
 function editPicked(em: Embed, key: string): void {
-  const i = em.ruleOf.get(key);
+  const i = outIndex(em, em.ruleOf.get(key));
   const name = key.replace(/^\d+-/, "");
   if (i === undefined) {
     toast(`No rule matches ${name}: the game shows it plainly. Add a custom rule to style it.`);
@@ -387,7 +438,7 @@ function bindAlt() {
   const set = (v: boolean) => {
     if (altHeld === v || !document.querySelector(".pv-frame")) return;
     altHeld = v;
-    if (lookEmbed.frame?.isConnected) lookEmbed.show(rollLoot(S.out.nodes, { seed: liveSeed, areaLevel: liveArea(), scenario: "random" }), "", v);
+    if (lookEmbed.frame?.isConnected) lookScene(false, v);
     const root = document.querySelector<HTMLElement>("#view");
     if (root && location.hash.startsWith("#preview")) renderPreview(root);
   };

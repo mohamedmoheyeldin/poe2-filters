@@ -18,14 +18,16 @@ prototype of each flow: test a change there, on a branch, before it ships.
 
 Success: a first-time player downloads a filter without opening Advanced mode or reading help.
 
-## Find, customize and share
+## Find, customize and save
 
-![Find, customize and share](../../cloud/public/img/design/flow-browse-and-share.svg)
+![Find, customize and save](../../cloud/public/img/design/flow-browse-and-share.svg)
 
-2. **A filter**: preview, who made it and what it was forked from, ratings, the list of changes.
+1. **Filters**: every filter is made by poe2filters.com; search by look, class and strictness.
+2. **A filter**: preview, its look and strictness, the list of changes, its version history.
    One primary action: Download. Customize is secondary.
 3. **Customize**: the editor opens on that filter, in the mode the player last used.
-4. **Publish**: name, tags, and the "forked from" credit, which can't be removed.
+4. **Save**: to the game folder, as a file, or as a share link. (Publishing to the site was
+   retired on 2026-12-10: [RETIRED-PUBLISHING.md](../RETIRED-PUBLISHING.md).)
 
 ## Stay up to date with the desktop app
 

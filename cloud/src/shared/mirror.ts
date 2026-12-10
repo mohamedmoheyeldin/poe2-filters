@@ -1,6 +1,6 @@
 /**
  * Public data as files. A few API answers are the same for every visitor and change at most every
- * half hour: the top lists, the default /filters list, the item pictures, the catalog and
+ * half hour: the default /filters list, the item pictures, the catalog and
  * the base files. The scheduled job copies them into a public storage bucket (src/publicdata.ts)
  * that Cloudflare serves from its cache on its own address (DATA_ORIGIN, e.g. data.poe2filters.com)
  * without running the Worker, so reading them doesn't count against the Workers Free plan's
@@ -17,7 +17,6 @@ export function mirrorKey(pathAndQuery: string): string | null {
   const [path, query = ""] = pathAndQuery.split("?");
   const q = new URLSearchParams(query);
   const only = (...allowed: string[]) => [...q.keys()].every((k) => allowed.includes(k));
-  if (path === "/api/charts" && only()) return `${ROOT}/charts.json`;
   if (path === "/api/icons" && only()) return `${ROOT}/icons.json`;
   if (path === "/api/catalog" && only()) return `${ROOT}/catalog.json`;
   if (path === "/api/prices" && only()) return `${ROOT}/prices.json`;
@@ -35,7 +34,7 @@ export function mirrorKey(pathAndQuery: string): string | null {
 }
 
 /** The API paths copied on every scheduled run (the base files are added when the rules change). */
-export const MIRRORED_PATHS = ["/api/charts", "/api/icons", "/api/catalog", "/api/filters?kind=filter", "/api/prices"];
+export const MIRRORED_PATHS = ["/api/icons", "/api/catalog", "/api/filters?kind=filter", "/api/prices"];
 
 /** Where a file is read from, or null when there's no public data address or no file for the path. */
 export function mirrorUrl(dataOrigin: string | null | undefined, pathAndQuery: string): string | null {

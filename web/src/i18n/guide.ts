@@ -76,7 +76,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "Good habits", habitsLead: "What experienced players do with their filters.",
     habits: [
       ["Hold Alt to see hidden loot", "Hidden items are still on the ground. Hold Alt (L3 on a controller) to show them while you hold it."],
-      ["Go stricter as you get richer", "Start the campaign on Regular, then move up a strictness or two in maps. One click in the editor, and your own changes stay."],
+      ["Go stricter as you get richer", "Start the campaign on II Brazier, then move up a strictness or two in maps. One click in the editor, and your own changes stay."],
       ["Keep it up to date", "Update after patches and as you get richer. The desktop app does it in the background for free."],
       ["Turn sounds down for cheap drops", "Keep loud sounds for drops that matter, so you notice them. The editor changes any sound in one click."],
     ],
@@ -138,7 +138,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "Bons hábitos", habitsLead: "O que jogadores experientes fazem com seus filtros.",
     habits: [
       ["Segure Alt para ver o loot escondido", "Itens escondidos continuam no chão. Segure Alt (L3 no controle) para mostrá-los enquanto segura."],
-      ["Fique mais rigoroso conforme enriquece", "Comece a campanha no Regular e suba um ou dois níveis de rigor nos mapas. Um clique no editor, e suas mudanças continuam."],
+      ["Fique mais rigoroso conforme enriquece", "Comece a campanha no II Brazier e suba um ou dois níveis de rigor nos mapas. Um clique no editor, e suas mudanças continuam."],
       ["Mantenha atualizado", "Atualize depois dos patches e conforme você enriquece. O app para PC faz isso em segundo plano, de graça."],
       ["Abaixe o som dos drops baratos", "Deixe os sons altos para os drops que importam, para notá-los. O editor muda qualquer som com um clique."],
     ],
@@ -200,7 +200,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "Buenos hábitos", habitsLead: "Lo que hacen los jugadores con experiencia con sus filtros.",
     habits: [
       ["Mantén Alt para ver el botín oculto", "Los objetos ocultos siguen en el suelo. Mantén Alt (L3 en el mando) para verlos mientras lo mantienes."],
-      ["Sube el rigor a medida que te enriqueces", "Empieza la campaña en Regular y sube uno o dos niveles en los mapas. Un clic en el editor, y tus cambios se mantienen."],
+      ["Sube el rigor a medida que te enriqueces", "Empieza la campaña en II Brazier y sube uno o dos niveles en los mapas. Un clic en el editor, y tus cambios se mantienen."],
       ["Mantenlo al día", "Actualízalo después de los parches y a medida que te enriqueces. La app de escritorio lo hace gratis en segundo plano."],
       ["Baja el sonido de los drops baratos", "Guarda los sonidos fuertes para lo que importa, así lo notas. El editor cambia cualquier sonido en un clic."],
     ],
@@ -262,7 +262,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "Gute Gewohnheiten", habitsLead: "Was erfahrene Spieler mit ihren Filtern machen.",
     habits: [
       ["Alt halten für versteckten Loot", "Versteckte Gegenstände liegen weiter am Boden. Halte Alt (L3 am Controller), um sie zu sehen, solange du hältst."],
-      ["Strenger werden, je reicher du wirst", "Starte die Kampagne mit Regular und geh in Maps eine oder zwei Stufen hoch. Ein Klick im Editor, und deine Änderungen bleiben."],
+      ["Strenger werden, je reicher du wirst", "Starte die Kampagne mit II Brazier und geh in Maps eine oder zwei Stufen hoch. Ein Klick im Editor, und deine Änderungen bleiben."],
       ["Aktuell halten", "Aktualisiere nach Patches und wenn du reicher wirst. Die Desktop-App macht das kostenlos im Hintergrund."],
       ["Leise Töne für billige Drops", "Heb laute Töne für Drops auf, die zählen, damit du sie bemerkst. Der Editor ändert jeden Ton mit einem Klick."],
     ],
@@ -324,7 +324,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "Полезные привычки", habitsLead: "Что опытные игроки делают со своими фильтрами.",
     habits: [
       ["Держите Alt, чтобы видеть скрытый лут", "Скрытые предметы остаются на земле. Удерживайте Alt (L3 на геймпаде), чтобы видеть их, пока держите."],
-      ["Строже по мере богатства", "Начните кампанию на Regular, а на картах поднимите строгость на один-два уровня. Один клик в редакторе, и ваши правки останутся."],
+      ["Строже по мере богатства", "Начните кампанию на II Brazier, а на картах поднимите строгость на один-два уровня. Один клик в редакторе, и ваши правки останутся."],
       ["Держите фильтр актуальным", "Обновляйте после патчей и по мере роста богатства. Приложение для ПК делает это бесплатно в фоне."],
       ["Тише для дешёвого лута", "Оставьте громкие звуки для важного лута, чтобы его замечать. Редактор меняет любой звук в один клик."],
     ],
@@ -386,7 +386,7 @@ export const GUIDE: Record<Lang, GuideText> = {
     habitsTitle: "좋은 습관", habitsLead: "숙련된 플레이어들이 필터로 하는 일.",
     habits: [
       ["Alt를 눌러 숨긴 전리품 보기", "숨긴 아이템도 바닥에 그대로 있어요. Alt(컨트롤러는 L3)를 누르고 있으면 보여요."],
-      ["부자가 될수록 더 엄격하게", "캠페인은 Regular로 시작하고 지도에서 한두 단계 올리세요. 편집기에서 클릭 한 번이면 되고, 직접 바꾼 내용은 그대로 남아요."],
+      ["부자가 될수록 더 엄격하게", "캠페인은 II Brazier로 시작하고 지도에서 한두 단계 올리세요. 편집기에서 클릭 한 번이면 되고, 직접 바꾼 내용은 그대로 남아요."],
       ["항상 최신으로", "패치 후와 부자가 될 때마다 업데이트하세요. 데스크톱 앱이 백그라운드에서 무료로 해 줘요."],
       ["싼 드롭은 소리를 작게", "중요한 드롭에만 큰 소리를 남겨 두면 놓치지 않아요. 편집기에서 어떤 소리든 클릭 한 번으로 바꿀 수 있어요."],
     ],

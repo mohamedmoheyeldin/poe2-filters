@@ -14,6 +14,7 @@ import { demoDeps, demoEnv, demoOn, handleDemo } from "./demo/ggg";
 import { handleDownload, updatesInfo } from "./routes/download";
 import { downloadFilter } from "./community/routes";
 import { authenticate } from "./db/sessions";
+import { changelogFeed } from "./changelog-feed";
 import { pageMeta, robots, sitemap, withPageMeta } from "./seo";
 
 /** Every request: API and OAuth routes, otherwise the static website. */
@@ -28,24 +29,34 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
+    // The account sync dashboard only exists while sign-in is on; otherwise it's an unknown page.
+    else if (!poeSyncOn(env) && /^\/dashboard(?:\.html|\.js)?\/?$/.test(path)) {
+      const app = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
+      res = new Response(app.ok ? app.body : "Not found", { status: 404, headers: app.ok ? app.headers : { "content-type": "text/plain; charset=utf-8" } });
+    }
     else if (path === "/api/updates" && req.method === "GET") res = await updatesInfo(env, deps);
     else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || null }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
     else if (path.startsWith("/download/filter/") && req.method === "GET") res = await downloadFilter(req, env, deps, path.slice("/download/filter/".length), await authenticate(req, env, deps));
     else if (path.startsWith("/download/") && req.method === "GET") res = await handleDownload(req, env, deps);
-    // The LootSync page's first address.
-    else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?auto-strictness\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/auto-strictness\/?$/, "lootsync"), url.origin).toString(), 301);
+    // Pages of the retired publishing feature (docs/RETIRED-PUBLISHING.md): to the filters.
+    else if (RETIRED_PAGES.test(path)) res = Response.redirect(new URL("/filters", url.origin).toString(), 301);
+    // The Adaptive Filtering page's earlier addresses (Auto Strictness, then LootSync).
+    else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?(?:auto-strictness|lootsync)\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/(?:auto-strictness|lootsync)\/?$/, "adaptive"), url.origin).toString(), 301);
+    // The licenses, in full, live in the repository (LICENSING.md); the footer and the app link here.
+    else if (path === "/licensing" && req.method === "GET") res = Response.redirect("https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/LICENSING.md", 302);
     else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
     else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
+    else if (path === "/changelog.xml" && req.method === "GET") res = changelogFeed(env, url.origin);
     else if (path.startsWith("/api/")) res = await handleApi(req, env, deps);
     else if (path.startsWith("/oauth/")) res = await handleOAuth(req, env, deps);
     else if (REACT_ROUTES.test(path) && req.method === "GET") {
       // The React app (web/ build). If it isn't built (e.g. tests), fall back to the static page.
       res = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
       if (res.status === 404) res = await env.ASSETS.fetch(req);
-      // A filter or creator page whose filter or creator doesn't exist: same page, but a real 404
-      // so search engines don't index empty pages.
-      else if (res.ok && /^\/(f|p)\//.test(path) && !(await pageMeta(env, path))) res = new Response(res.body, { status: 404, headers: res.headers });
+      // A filter page whose filter doesn't exist (or was a player's, retired with publishing): same
+      // page, but a real 404 so search engines don't index empty pages.
+      else if (res.ok && /^\/f\//.test(path) && !(await pageMeta(env, path))) res = new Response(res.body, { status: 404, headers: res.headers });
     }
     else {
       res = await env.ASSETS.fetch(req);
@@ -105,7 +116,10 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|lootsync))?|guide|lootsync|design|design-system|desktop|desktop\/whats-new|console|filters|charts|about|publish|publisher|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+|p\/pub_[a-z0-9]{10})\/?$/;
+const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|adaptive|report))?|guide|adaptive|report|changelog|design|design-system|desktop|desktop\/whats-new|console|filters|about|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
+
+/** Addresses of the retired publishing feature and top lists (docs/RETIRED-PUBLISHING.md). */
+const RETIRED_PAGES = /^\/(publish|publisher|charts|p\/[^/]+)\/?$/;
 
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/mac", "/download/linux", "/fonts/", "/app/assets/"];

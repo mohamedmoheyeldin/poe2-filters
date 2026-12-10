@@ -1,7 +1,7 @@
 /**
  * The site's one loot preview: an optional box of choice rows (strictness, look, stage...) above
  * the LootPreview scene, with the same size, scene, background picker and label sizes everywhere.
- * Used by the home page, filter pages and publish page; the editor can use it too.
+ * Used by the home page and filter pages; the editor can use it too.
  */
 import { t } from "@/i18n";
 import { UI } from "@/i18n/ui";
@@ -15,12 +15,12 @@ export const STAGES: [string, string, number][] = [["campaign", t(UI.preview.cam
 export const stageArea = (stage: string) => STAGES.find((s) => s[0] === stage)?.[2] ?? 82;
 
 /** A row of small toggle buttons (one choice). */
-export function PreviewChoice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+export function PreviewChoice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: ([T, string] | [T, string, string])[]; onChange: (v: T) => void }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={label}>
       <span className="mr-1 text-sm text-tertiary select-none" aria-hidden>{label}</span>
-      {options.map(([v, name]) => (
-        <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onChange(v)}
+      {options.map(([v, name, hint]) => (
+        <button key={String(v)} type="button" aria-pressed={v === value} title={hint} onClick={() => onChange(v)}
           className={`rounded-md border px-2.5 py-1 text-sm transition outline-focus-ring focus-visible:outline-2 ${v === value ? "border-brand bg-brand-primary/15 text-primary" : "border-secondary text-tertiary hover:border-primary hover:text-secondary"}`}>
           {name}
         </button>

@@ -1,24 +1,22 @@
 /**
- * Community API. Public: browse, filter pages, filter text, charts, changes feed, downloads,
- * publisher pages, rating and reporting (no account needed: one rating per person).
- * Publisher key (or the parked sign-in): publish, remove your own, list your own.
- * Lists and charts are cached at the edge for a minute; charts are computed by the cron.
+ * Filter list API (all public, read-only): browse, filter pages, filter text, the changes feed and
+ * downloads. Every listed filter is made by poe2filters.com (listed.ts). Players' publishing,
+ * ratings, reports and top lists were retired on 2026-12-10 (docs/RETIRED-PUBLISHING.md).
+ * Lists are cached at the edge for a minute.
  */
 import type { Recipe } from "../filter/recipe";
 import type { Auth } from "../db/sessions";
+import type { DiffLine } from "../shared/manifest";
 import { CLASS_NAMES, PURPOSES, STRICTNESS } from "../shared/lists";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json } from "../util/http";
-import { publish, type PublishInput } from "./publish";
-import { getPublisher, raterOf, turnstileOk } from "./publishers";
-import { addChange, changesSince, filterKey } from "./store";
-import { communityPart } from "./updates";
+import { changesSince, filterKey } from "./store";
 import { cardFacets, facetWhere } from "./facets";
 import { featuredIds } from "./listed";
 
-/** Filter rows with their author's name and, for publishers, tag and avatar. */
-export const FILTER_SELECT = "f.*, u.account_name AS author, p.tag AS author_tag, p.avatar AS author_avatar, p.verified AS author_verified";
-export const FILTER_FROM = "FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid LEFT JOIN publishers p ON p.id = f.owner_uuid";
+/** Filter rows with their author's name (poe2filters.com for every listed filter). */
+export const FILTER_SELECT = "f.*, u.account_name AS author";
+export const FILTER_FROM = "FROM filters f JOIN users u ON u.account_uuid = f.owner_uuid";
 
 const PAGE = 24;
 const SORTS: Record<string, string> = {
@@ -26,7 +24,6 @@ const SORTS: Record<string, string> = {
   new: "created_at DESC",
   updated: "updated_at DESC",
   downloads: "downloads DESC",
-  rating: "(rating_sum * 1.0 + 3.5 * 5) / (rating_count + 5) DESC, rating_count DESC",
   trending: "downloads_week DESC, score DESC",
 };
 
@@ -38,15 +35,11 @@ export function card(r: Row) {
     id: r.id,
     slug: r.slug,
     kind: r.kind,
-    /** community: published by a player · poe2filters: a starter made by this site. */
-    source: r.source ?? "community",
+    /** poe2filters: made by this site (the only kind listed since publishing was retired). */
+    source: r.source ?? "poe2filters",
     name: r.name,
     description: r.description,
     author: r.author,
-    authorTag: r.author_tag ?? null,
-    authorAvatar: r.author_avatar ?? null,
-    authorId: String(r.owner_uuid ?? "").startsWith("pub_") ? r.owner_uuid : null,
-    authorVerified: !!r.author_verified,
     purpose: unlist(r.purpose),
     classes: unlist(r.classes),
     ascendancies: unlist(r.ascendancies),
@@ -56,10 +49,7 @@ export function card(r: Row) {
     baseKey: r.base_key,
     version: r.version,
     status: r.status,
-    updatePolicy: r.update_policy ?? "owner",
     downloads: r.downloads,
-    rating: Number(r.rating_count) ? Math.round((Number(r.rating_sum) / Number(r.rating_count)) * 10) / 10 : null,
-    ratingCount: r.rating_count,
     diffSummary: JSON.parse(String(r.diff_json ?? "[]")),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -85,7 +75,8 @@ async function edgeCached(req: Request, deps: Deps, make: () => Promise<Response
 export async function browse(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
   return edgeCached(req, deps, async () => {
     const p = url.searchParams;
-    const where = ["f.status = 'live'"];
+    // Only the site's own filters are listed (players' publishing was retired).
+    const where = ["f.status = 'live'", "f.source = 'poe2filters'"];
     const args: unknown[] = [];
     const k = p.get("kind");
     const kind = k === "skin" || k === "module" ? k : k === "all" ? null : "filter";
@@ -101,32 +92,25 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     if (strict && (STRICTNESS as readonly string[]).includes(strict)) { where.push("f.strictness = ?"); args.push(strict); }
     // Look, mood, loudness, sound pack, economy, price rules, popularity (facets.ts).
     facetWhere(p, where, args, nowSec(deps));
-    const source = p.get("source");
-    if (source === "poe2filters" || source === "community") { where.push("f.source = ?"); args.push(source); }
-    const author = p.get("author");
-    if (author) { where.push("u.account_name = ?"); args.push(author.slice(0, 64)); }
-    const publisher = p.get("publisher");
-    if (publisher && /^pub_[a-z0-9]{10}$/.test(publisher)) { where.push("f.owner_uuid = ?"); args.push(publisher); }
     const q = (p.get("q") ?? "").trim().slice(0, 60).replace(/[%_]/g, "");
     if (q) {
-      // Name, description, author, build tags, or an item the filter's changes mention.
-      where.push("(f.name LIKE ? OR f.description LIKE ? OR u.account_name LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
-      args.push(...Array(5).fill(`%${q}%`));
+      // Name, description, build tags, or an item the filter's changes mention.
+      where.push("(f.name LIKE ? OR f.description LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
+      args.push(...Array(4).fill(`%${q}%`));
     }
     // The count of everything that matches, so the page can say "Page 2 of 9".
     const countArgs = [...args];
     const sortKey = p.get("sort") ?? "top";
     let sort = SORTS[sortKey] ?? SORTS.top;
-    // The default order leads with the site's own filters, then players', then the base's.
-    // Among equals (new filters have no ratings yet), filters for every class come before class ones.
-    // With nothing picked at all, a short list of picks for new players leads (listed.ts featuredIds).
+    // Among equals, filters for every class come before class ones. With nothing picked at all, a
+    // short list of picks for new players leads (listed.ts featuredIds).
     const plain = [...p.keys()].every((k) => k === "kind" || k === "sort" || k === "page");
     if (sortKey === "top" && plain) {
       sort = `COALESCE((SELECT CAST(j.key AS INTEGER) FROM json_each(?) j WHERE j.value = f.id), 9999), ` +
-        `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
+        `${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
       args.push(JSON.stringify(featuredIds()));
     }
-    else if (sortKey === "top" && !source) sort = `CASE f.source WHEN 'poe2filters' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, ${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
+    else if (sortKey === "top") sort = `${sort}, CASE WHEN f.classes LIKE '%,Any,%' THEN 0 ELSE 1 END, f.name`;
     else sort = `${sort}, f.name`;
     const page = Math.max(0, Math.min(100, Number(p.get("page")) || 0));
     const [rows, count] = await Promise.all([
@@ -143,7 +127,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
 }
 
 /**
- * A listed filter as a recipe the site can rebuild at another strictness ("Match my character"):
+ * A listed filter as a recipe the site can rebuild at another strictness (Adaptive Filtering):
  * a player's editor filter or a site starter. Null when it doesn't exist; "fixed"
  * when it's an uploaded file with no recipe (one strictness only).
  */
@@ -162,20 +146,18 @@ async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {
   ).bind(idOrSlug).first<Row>();
 }
 
-export async function detail(req: Request, env: Env, deps: Deps, idOrSlug: string, auth: Auth | null): Promise<Response> {
+/** GET /api/filters/<id>: a filter page's data: the card, its recipe and its version history. */
+export async function detail(env: Env, idOrSlug: string): Promise<Response> {
   const r = await findFilter(env, idOrSlug);
-  if (!r) return apiError(404, "not_found", "This filter doesn't exist or was removed by its author");
-  const mine = await env.DB.prepare("SELECT stars FROM ratings WHERE filter_id = ? AND rater = ?").bind(r.id, await raterOf(env, req, auth)).first<{ stars: number }>();
-  const fork = r.fork_of ? await env.DB.prepare("SELECT id, slug, name FROM filters WHERE id = ?").bind(r.fork_of).first<Row>() : null;
+  if (!r) return apiError(404, "not_found", "This filter isn't on poe2filters.com any more");
+  const versions = await env.DB.prepare(
+    "SELECT version, changelog, created_at, changes_json FROM filter_versions WHERE filter_id = ? ORDER BY version = ? DESC, created_at DESC, rowid DESC LIMIT 50",
+  ).bind(r.id, r.version).all<Row>();
+  const changes = (raw: unknown): DiffLine[] => { try { return JSON.parse(String(raw ?? "[]")) as DiffLine[]; } catch { return []; } };
   return json({
     ...card(r),
     recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null,
-    attention: auth?.accountUuid === r.owner_uuid ? r.attention : null,
-    owned: auth?.accountUuid === r.owner_uuid,
-    forkOf: fork,
-    myRating: mine?.stars ?? null,
-    // Who can update it, its history (who changed what), contributors and suggestions.
-    ...(await communityPart(env, deps, r, auth)),
+    versions: versions.results.map((v) => ({ version: v.version, changelog: v.changelog, created_at: v.created_at, changes: changes(v.changes_json) })),
   });
 }
 
@@ -240,99 +222,7 @@ export async function downloadFilter(req: Request, env: Env, deps: Deps, idOrSlu
   });
 }
 
-export async function rate(req: Request, env: Env, deps: Deps, auth: Auth | null, id: string): Promise<Response> {
-  const body = (await req.json().catch(() => ({}))) as { stars?: unknown };
-  const stars = Number(body.stars);
-  const r = await env.DB.prepare("SELECT owner_uuid FROM filters WHERE id = ? AND status = 'live'").bind(id).first<{ owner_uuid: string }>();
-  if (!r) return apiError(404, "not_found", "Filter not found");
-  if (auth && r.owner_uuid === auth.accountUuid) return apiError(400, "own_filter", "You can't rate your own filter");
-  const rater = await raterOf(env, req, auth);
-  if (body.stars === null) {
-    await env.DB.prepare("DELETE FROM ratings WHERE filter_id = ? AND rater = ?").bind(id, rater).run();
-  } else {
-    if (!Number.isInteger(stars) || stars < 1 || stars > 5) return apiError(400, "bad_stars", "Rate from 1 to 5 stars");
-    await env.DB.prepare(
-      `INSERT INTO ratings (filter_id, rater, stars, updated_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT(filter_id, rater) DO UPDATE SET stars = excluded.stars, updated_at = excluded.updated_at`,
-    ).bind(id, rater, stars, nowSec(deps)).run();
-  }
-  const agg = await env.DB.prepare("SELECT COALESCE(SUM(stars), 0) AS s, COUNT(*) AS n FROM ratings WHERE filter_id = ?").bind(id).first<{ s: number; n: number }>();
-  await env.DB.prepare("UPDATE filters SET rating_sum = ?, rating_count = ? WHERE id = ?").bind(agg?.s ?? 0, agg?.n ?? 0, id).run();
-  return json({ rating: agg?.n ? Math.round(((agg.s ?? 0) / agg.n) * 10) / 10 : null, ratingCount: agg?.n ?? 0, myRating: body.stars === null ? null : stars });
-}
-
-const REASONS = ["broken", "copied", "abusive", "vandalism", "other"];
-export async function report(req: Request, env: Env, deps: Deps, auth: Auth | null, id: string): Promise<Response> {
-  const body = (await req.json().catch(() => ({}))) as { reason?: unknown; note?: unknown; version?: unknown };
-  const reason = String(body.reason ?? "");
-  if (!REASONS.includes(reason)) return apiError(400, "bad_reason", "Pick a reason: broken, copied, abusive, vandalism or other");
-  const version = /^\d+\.\d+\.\d+$/.test(String(body.version ?? "")) ? String(body.version) : null;
-  const exists = await env.DB.prepare("SELECT 1 FROM filters WHERE id = ?").bind(id).first();
-  if (!exists) return apiError(404, "not_found", "Filter not found");
-  const reporter = await raterOf(env, req, auth);
-  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND created_at > ?").bind(reporter, nowSec(deps) - 86400).first<{ n: number }>();
-  if ((recent?.n ?? 0) >= 10) return apiError(429, "too_many", "You've sent a lot of reports today. Thank you; try again tomorrow.");
-  const dup = await env.DB.prepare("SELECT 1 FROM reports WHERE reporter = ? AND filter_id = ? AND status = 'open'").bind(reporter, id).first();
-  if (dup) return json({ reported: true });
-  await env.DB.prepare("INSERT INTO reports (filter_id, reporter, reason, note, created_at, version) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(id, reporter, reason, String(body.note ?? "").replace(/[\x00-\x09\x0b-\x1f]/g, "").slice(0, 500), nowSec(deps), version).run();
-  return json({ reported: true });
-}
-
-export async function removeOwn(env: Env, deps: Deps, auth: Auth, id: string): Promise<Response> {
-  const r = await env.DB.prepare("SELECT version, content_hash FROM filters WHERE id = ? AND owner_uuid = ? AND status != 'removed'").bind(id, auth.accountUuid).first<Row>();
-  if (!r) return apiError(404, "not_found", "That filter isn't yours or was already removed");
-  await env.DB.prepare("UPDATE filters SET status = 'removed', updated_at = ? WHERE id = ?").bind(nowSec(deps), id).run();
-  await addChange(env, deps.now(), { id, version: String(r.version), hash: String(r.content_hash), at: nowSec(deps), kind: "removed" });
-  return json({ removed: true });
-}
-
-export async function mine(env: Env, auth: Auth): Promise<Response> {
-  const rows = await env.DB.prepare(
-    `SELECT ${FILTER_SELECT}, (SELECT COUNT(*) FROM filter_suggestions s WHERE s.filter_id = f.id AND s.status = 'open') AS open_suggestions ${FILTER_FROM}
-     WHERE f.owner_uuid = ? AND f.status != 'removed' ORDER BY f.updated_at DESC`,
-  ).bind(auth.accountUuid).all<Row>();
-  return json({ items: rows.results.map((r) => ({ ...card(r), attention: r.attention, recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null, openSuggestions: Number(r.open_suggestions ?? 0) })) });
-}
-
-export async function doPublish(req: Request, env: Env, deps: Deps, auth: Auth): Promise<Response> {
-  let body: PublishInput & { turnstile?: unknown };
-  try {
-    body = (await req.json()) as PublishInput;
-  } catch {
-    return apiError(400, "bad_json", "Body must be JSON");
-  }
-  if (!(await turnstileOk(env, req, body.turnstile))) return apiError(403, "turnstile", "The robot check didn't pass. Try it again.");
-  const r = await publish(env, deps, auth.accountUuid, body);
-  if (r.ok) return json(r.suggestion ? { suggestion: r.suggestion } : { manifest: r.manifest });
-  return json({ error: { code: r.code, message: r.message }, fields: r.fields, problems: r.problems, similar: r.similar, existing: r.existing }, r.status);
-}
-
-export async function charts(req: Request, env: Env, deps: Deps): Promise<Response> {
-  return edgeCached(req, deps, async () => {
-    const rows = await env.DB.prepare("SELECT key, json, updated_at FROM charts").all<{ key: string; json: string; updated_at: number }>();
-    const out: Record<string, unknown> = {};
-    let at = 0;
-    for (const r of rows.results) {
-      out[r.key] = JSON.parse(r.json);
-      at = Math.max(at, r.updated_at);
-    }
-    return json({ updatedAt: at || null, charts: out });
-  });
-}
-
 export async function changes(url: URL, env: Env, deps: Deps): Promise<Response> {
   const since = Math.max(0, Number(url.searchParams.get("since")) || 0);
   return json(await changesSince(env, deps.now(), since), 200, { "cache-control": "public, max-age=60" });
-}
-
-/** GET /api/publishers/<id>: a creator page (name, tag, avatar and their live filters). */
-export async function publisherPage(env: Env, id: string): Promise<Response> {
-  const p = await getPublisher(env, id);
-  if (!p) return apiError(404, "not_found", "No such publisher");
-  const rows = await env.DB.prepare(
-    `SELECT ${FILTER_SELECT} ${FILTER_FROM} WHERE f.owner_uuid = ? AND f.status = 'live' ORDER BY f.score DESC LIMIT 100`,
-  ).bind(id).all<Row>();
-  const { createdAt, ...pub } = p;
-  return json({ publisher: { ...pub, since: createdAt }, filters: rows.results.map(card) }, 200, { "cache-control": "public, max-age=60" });
 }

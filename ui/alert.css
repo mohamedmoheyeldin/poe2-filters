@@ -1,0 +1,14 @@
+/* The Reload Alert's corner window: readable at a glance over a game. */
+html, body { margin: 0; height: 100%; background: #14110d; overflow: hidden; }
+.alert {
+  box-sizing: border-box; height: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+  border: 2px solid #c9a058; background: #14110d; color: #f3ead9;
+  font: 15px/1.35 var(--p2-font-body, system-ui, sans-serif);
+}
+.alert img { width: 40px; height: 40px; flex: none; }
+.alert div { display: grid; gap: 2px; min-width: 0; }
+.alert b { font-size: 16px; color: #f2c66a; }
+.alert span { font-weight: 600; }
+.alert small { font-size: 13px; color: #cfc4ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert.out { opacity: 0; transition: opacity .6s; }
+@media (prefers-reduced-motion: reduce) { .alert.out { transition: none; } }

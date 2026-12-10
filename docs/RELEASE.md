@@ -1,5 +1,7 @@
 # Public release checklist
 
+> **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
+
 How poe2filters.com, the desktop app and this repository go from private beta to public.
 Work happens on `dev`. **Only Eldin merges `dev` into `main`, and pushing to `main`
 deploys the website** (`.github/workflows/cloud.yml`).
@@ -80,3 +82,12 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 
 Path of Exile account sync stays switched off (`FEATURE_POE_SYNC`) until Grinding Gear Games approves the
 application ([FUTURE-GGG.md](FUTURE-GGG.md)).
+
+## Release log
+
+- **2026-12-10, Beta V6 (app build 0.8.0), Adaptive Filtering.** Eldin authorized this merge to
+  `main` for this one task in his spec of 2026-12-10 05:41 UTC (Phase 7). Cut with
+  `node scripts/release.mjs "Beta V6" 0.8.0` on `release/adaptive-filtering` (from `dev`), merged
+  into `main` when every check passed, then synced back into `dev`. The app tag `v0.8.0` is pushed
+  from Eldin's PC after his OK. The rule for everything else stays: nothing goes to `main` without
+  Eldin's go-ahead.

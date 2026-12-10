@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { APP_RELEASES } from "../src/shared/app-releases";
 import { syncListed } from "../src/community/listed";
 import { buildListed, release, request, world } from "./helpers";
 
@@ -64,7 +65,7 @@ describe("search and sharing", () => {
   it("missing pages are real 404s with their own title and no index", async () => {
     const w = await world();
     const html = { headers: { accept: "text/html" } };
-    for (const path of ["/no-such-page", "/f/does-not-exist", "/p/pub_aaaaaaaaaa"]) {
+    for (const path of ["/no-such-page", "/f/does-not-exist"]) {
       const res = await request(w, path, html);
       expect(res.status, path).toBe(404);
       const body = await res.text();
@@ -75,7 +76,8 @@ describe("search and sharing", () => {
       }
     }
     const { pageMeta } = await import("../src/seo");
-    expect((await pageMeta(w.env, "/publish"))!.title).toBe("Publish a filter - PoE2 Filters");
+    expect((await pageMeta(w.env, "/admin"))!.title).toBe("Admin - PoE2 Filters");
+    expect(await pageMeta(w.env, "/publish")).toBeNull();
   });
 });
 
@@ -86,6 +88,6 @@ describe("the desktop app page", () => {
     expect(ld["@type"]).toBe("SoftwareApplication");
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
-    expect(ld.softwareVersion).toBe("Beta V5");
+    expect(ld.softwareVersion).toBe(APP_RELEASES[0]!.name); // the newest release in docs/CHANGELOG.md
   });
 });

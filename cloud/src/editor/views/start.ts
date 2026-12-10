@@ -2,7 +2,7 @@
 import { ago, clear, h, modal, toast } from "../dom";
 import { exportBackup, exportFilterSettings, isBackup, pickBackup, restoreBackup } from "../backup";
 import { detectBase, diffToRecipe } from "../../filter/diff";
-import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, followed, library, newId, removeLocal, S, setFollowed, type Doc } from "../state";
+import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, library, newId, removeLocal, S, type Doc } from "../state";
 
 const LEVEL_NOTES: Record<number, string> = {
   0: "Shows almost everything. For the campaign and new characters.",
@@ -55,13 +55,12 @@ export function renderStart(root: HTMLElement): void {
   const nice = (s: string) => s.replace(/^\d+-/, "").toLowerCase().replace(/(^|-)(\w)/g, (_m, d, c) => `${d ? "-" : ""}${c.toUpperCase()}`);
   const styleName = (s: string) => (s === "CUSTOMSOUNDS" ? "Custom Sounds" : s === "DARKMODE" ? "Dark Mode" : s.charAt(0) + s.slice(1).toLowerCase());
   const lib = Object.values(library()).sort((a, b) => b.updated - a.updated);
-  const follows = followed();
 
   const myFilter = h("section", { class: "panel" },
     h("h2", { text: "Your filter" }),
     h("label", { class: "field" }, h("span", { text: "Name (as it appears in game)" }),
       h("input", { value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "My filter"; commit(); } })),
-    h("p", { class: "muted small", text: `Based on ${baseLabel(r)} · ${changeCount(r)} change(s) of yours${S.doc.follows ? ` · follows “${S.doc.follows.name}”` : ""}` }),
+    h("p", { class: "muted small", text: `Based on ${baseLabel(r)} · ${changeCount(r)} change(s) of yours` }),
     h("h3", { text: "1. How strict?" }),
     h("div", { class: "levels" }, ...levels.map(([lv, name]) =>
       h("button", { class: `level${lv === r.base.level ? " on" : ""}`, onclick: () => change((x) => { x.base = { ...x.base, level: lv }; }) },
@@ -99,18 +98,6 @@ export function renderStart(root: HTMLElement): void {
       : null,
   );
 
-  const follow = h("section", { class: "panel" },
-    h("h2", { text: `Followed filters (${follows.length})` }),
-    h("p", { class: "muted small", text: "Filters and skins shared by other players that you follow. When the author updates them, you're offered the update here and when you open them." }),
-    follows.length
-      ? h("table", { class: "list" }, ...follows.map((f) =>
-          h("tr", {},
-            h("td", {}, h("b", { text: f.name }), h("span", { class: "muted small", text: ` ${f.kind} · version ${f.version}` })),
-            h("td", {}, h("a", { class: "btn", href: `#gallery/${f.id}`, text: "Open" })),
-            h("td", {}, h("button", { text: "Unfollow", onclick: () => { setFollowed(followed().filter((x) => x.id !== f.id)); renderStart(root); } })))))
-      : h("p", { class: "muted", text: "You don't follow any filters yet. Find some in the Gallery." }),
-    h("a", { class: "btn", href: "#gallery", text: "Open the Gallery" }));
-
   const io = h("section", { class: "panel" },
     h("h2", { text: "Import and export" }),
     h("div", { class: "row" },
@@ -119,7 +106,7 @@ export function renderStart(root: HTMLElement): void {
       h("button", { text: "Back up everything", onclick: exportBackup }),
       h("button", { text: "Restore a backup", onclick: pickBackup })));
 
-  clear(root, h("div", { class: "start" }, h("div", { class: "col" }, myFilter, io), h("div", { class: "col" }, mine, follow)));
+  clear(root, h("div", { class: "start" }, h("div", { class: "col" }, myFilter, io), h("div", { class: "col" }, mine)));
 }
 
 export function importDialog(prefill = ""): void {

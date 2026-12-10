@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas
-    url: https://poe2filters.com/contact
+    url: https://poe2filters.com/report?type=feedback
     about: Ask about a filter or suggest an idea.
   - name: Security problem
     url: https://github.com/mohamedmoheyeldin/poe2-filters/security/advisories/new

@@ -9,8 +9,7 @@ export const UI = {
   nav: {
     "/filters": { en: "Filters", pt: "Filtros", es: "Filtros", de: "Filter", ru: "Фильтры", ko: "필터" },
     // The feature's name, the same in every language (it's what the app calls it).
-    "/lootsync": { en: "LootSync", pt: "LootSync", es: "LootSync", de: "LootSync", ru: "LootSync", ko: "LootSync" },
-    "/charts": { en: "Top lists", pt: "Mais populares", es: "Más populares", de: "Bestenlisten", ru: "Топ", ko: "인기 순위" },
+    "/adaptive": { en: "Adaptive", pt: "Adaptive", es: "Adaptive", de: "Adaptive", ru: "Adaptive", ko: "Adaptive" },
     "/editor": { en: "Editor", pt: "Editor", es: "Editor", de: "Editor", ru: "Редактор", ko: "편집기" },
     "/guide": { en: "Guide", pt: "Guia", es: "Guía", de: "Anleitung", ru: "Гайд", ko: "가이드" },
     "/desktop": { en: "Desktop app", pt: "App para PC", es: "App de escritorio", de: "Desktop-App", ru: "Приложение", ko: "데스크톱 앱" },
@@ -52,15 +51,26 @@ export const UI = {
     credits: { en: "Credits", pt: "Créditos", es: "Créditos", de: "Danksagungen", ru: "Благодарности", ko: "크레딧" },
     /** Who makes what, before the Credits link. */
     made: {
-      en: "The filters and looks here are made by poe2filters.com; shared filters are made by the players who share them. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software.",
-      pt: "Os filtros e visuais daqui são feitos pelo poe2filters.com; os filtros compartilhados são dos jogadores que os compartilham. Arte dos itens © Grinding Gear Games, exibida com agradecimento, só neste site. Alguns visuais usam cores de temas de código aberto como Nord, Dracula e Catppuccin. Feito com software de código aberto.",
-      es: "Los filtros y estilos de aquí los hace poe2filters.com; los filtros compartidos son de los jugadores que los comparten. Arte de objetos © Grinding Gear Games, mostrado con agradecimiento, solo en este sitio. Algunos estilos usan colores de temas de código abierto como Nord, Dracula y Catppuccin. Hecho con software de código abierto.",
-      de: "Die Filter und Looks hier stammen von poe2filters.com; geteilte Filter stammen von den Spielern, die sie teilen. Gegenstandsbilder © Grinding Gear Games, mit Dank gezeigt, nur auf dieser Website. Einige Looks nutzen Farben aus Open-Source-Themes wie Nord, Dracula und Catppuccin. Gebaut mit Open-Source-Software.",
-      ru: "Фильтры и стили здесь сделаны poe2filters.com; общие фильтры сделаны игроками, которые ими делятся. Изображения предметов © Grinding Gear Games, показаны с благодарностью и только на этом сайте. Некоторые стили используют цвета открытых тем Nord, Dracula и Catppuccin. Сделано на открытом ПО.",
-      ko: "이곳의 필터와 스타일은 poe2filters.com이 만들었고, 공유 필터는 공유한 플레이어가 만들었습니다. 아이템 그림 © Grinding Gear Games, 감사한 마음으로 이 웹사이트에서만 보여 줍니다. 일부 스타일은 Nord, Dracula, Catppuccin 같은 오픈 소스 테마의 색을 씁니다. 오픈 소스 소프트웨어로 만들었습니다.",
+      en: "The filters and looks here are made by poe2filters.com. Item art © Grinding Gear Games, shown with thanks, on this website only. Some looks use colors from open-source themes such as Nord, Dracula and Catppuccin. Built with open-source software.",
+      pt: "Os filtros e visuais daqui são feitos pelo poe2filters.com. Arte dos itens © Grinding Gear Games, exibida com agradecimento, só neste site. Alguns visuais usam cores de temas de código aberto como Nord, Dracula e Catppuccin. Feito com software de código aberto.",
+      es: "Los filtros y estilos de aquí los hace poe2filters.com. Arte de objetos © Grinding Gear Games, mostrado con agradecimiento, solo en este sitio. Algunos estilos usan colores de temas de código abierto como Nord, Dracula y Catppuccin. Hecho con software de código abierto.",
+      de: "Die Filter und Looks hier stammen von poe2filters.com. Gegenstandsbilder © Grinding Gear Games, mit Dank gezeigt, nur auf dieser Website. Einige Looks nutzen Farben aus Open-Source-Themes wie Nord, Dracula und Catppuccin. Gebaut mit Open-Source-Software.",
+      ru: "Фильтры и стили здесь сделаны poe2filters.com. Изображения предметов © Grinding Gear Games, показаны с благодарностью и только на этом сайте. Некоторые стили используют цвета открытых тем Nord, Dracula и Catppuccin. Сделано на открытом ПО.",
+      ko: "이곳의 필터와 스타일은 poe2filters.com이 만들었습니다. 아이템 그림 © Grinding Gear Games, 감사한 마음으로 이 웹사이트에서만 보여 줍니다. 일부 스타일은 Nord, Dracula, Catppuccin 같은 오픈 소스 테마의 색을 씁니다. 오픈 소스 소프트웨어로 만들었습니다.",
+    },
+    changelog: { en: "What's new", pt: "Novidades", es: "Novedades", de: "Neuigkeiten", ru: "Что нового", ko: "새로운 점" },
+    report: { en: "Report a bug", pt: "Relatar um problema", es: "Informar de un error", de: "Fehler melden", ru: "Сообщить об ошибке", ko: "버그 신고" },
+    /** Who owns what: the same line as the app's About. The license names stay as they are. */
+    license: {
+      en: "PoE2 Filters by Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive engine: all rights reserved · Filters: CC BY 4.0",
+      pt: "PoE2 Filters por Mohamed Moheyeldin · poe2filters.com · Código: Apache 2.0 · Motor Adaptive: todos os direitos reservados · Filtros: CC BY 4.0",
+      es: "PoE2 Filters por Mohamed Moheyeldin · poe2filters.com · Código: Apache 2.0 · Motor Adaptive: todos los derechos reservados · Filtros: CC BY 4.0",
+      de: "PoE2 Filters von Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive-Engine: alle Rechte vorbehalten · Filter: CC BY 4.0",
+      ru: "PoE2 Filters, автор Mohamed Moheyeldin · poe2filters.com · Код: Apache 2.0 · Движок Adaptive: все права защищены · Фильтры: CC BY 4.0",
+      ko: "PoE2 Filters, 제작 Mohamed Moheyeldin · poe2filters.com · 코드: Apache 2.0 · Adaptive 엔진: 모든 권리 보유 · 필터: CC BY 4.0",
     },
     trademark: {
-      en: "Path of Exile is a trademark of Grinding Gear Games. This site is fan-made and isn't affiliated with or endorsed by Grinding Gear Games. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.",
+      en: "Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Labels, map icons, backgrounds and logo are my own drawings; I use no game logos or official fonts.",
       pt: "Path of Exile é uma marca registrada da Grinding Gear Games. Este site é feito por fã e não tem ligação nem aprovação da Grinding Gear Games. Rótulos, ícones do mapa, fundos e logo são desenhos meus; não uso logos do jogo nem fontes oficiais.",
       es: "Path of Exile es una marca registrada de Grinding Gear Games. Este sitio es hecho por un fan y no está afiliado ni respaldado por Grinding Gear Games. Las etiquetas, los iconos del mapa, los fondos y el logo son dibujos míos; no uso logos del juego ni fuentes oficiales.",
       de: "Path of Exile ist eine Marke von Grinding Gear Games. Diese Seite ist ein Fanprojekt und steht in keiner Verbindung zu Grinding Gear Games und wird von ihnen nicht unterstützt. Labels, Kartensymbole, Hintergründe und Logo sind meine eigenen Zeichnungen; ich nutze keine Spiellogos oder offiziellen Schriften.",
@@ -79,6 +89,8 @@ export const UI = {
     loot: { en: "Loot", pt: "Loot", es: "Botín", de: "Loot", ru: "Лут", ko: "전리품" },
     random: { en: "Random loot", pt: "Loot aleatório", es: "Botín al azar", de: "Zufälliger Loot", ru: "Случайный лут", ko: "무작위 전리품" },
     strictness: { en: "Strictness", pt: "Rigor", es: "Rigor", de: "Strenge", ru: "Строгость", ko: "엄격도" },
+    /** Under the strictness row: the names are the site's own, so say which way they go. */
+    strictnessOrder: { en: "I Bonfire shows the most loot, VII Spark the least: the less light, the less shows.", pt: "I Bonfire mostra mais loot, VII Spark mostra menos: quanto menos luz, menos aparece.", es: "I Bonfire muestra más botín y VII Spark menos: cuanta menos luz, menos se ve.", de: "I Bonfire zeigt den meisten Loot, VII Spark den wenigsten: je weniger Licht, desto weniger siehst du.", ru: "I Bonfire показывает больше всего лута, VII Spark меньше всего: чем меньше света, тем меньше видно.", ko: "I Bonfire는 전리품을 가장 많이, VII Spark는 가장 적게 보여 줍니다. 빛이 적을수록 덜 보입니다." },
     look: { en: "Look", pt: "Visual", es: "Estilo", de: "Look", ru: "Стиль", ko: "스타일" },
     loading: { en: "Loading the preview…", pt: "Carregando a prévia…", es: "Cargando la vista previa…", de: "Vorschau wird geladen…", ru: "Загружаю превью…", ko: "미리 보기를 불러오는 중…" },
     beams: { en: "Beams", pt: "Feixes", es: "Haces", de: "Strahlen", ru: "Лучи", ko: "빛기둥" },
@@ -90,6 +102,7 @@ export const UI = {
     sound: { en: "Sound on hover", pt: "Som ao passar o mouse", es: "Sonido al pasar el ratón", de: "Ton beim Überfahren", ru: "Звук при наведении", ko: "마우스를 올리면 소리" },
     soundText: { en: "Play a label's alert sound when you point at it", pt: "Tocar o som de alerta do rótulo quando você aponta para ele", es: "Reproducir el sonido de alerta de una etiqueta al señalarla", de: "Den Alarmton eines Labels abspielen, wenn du darauf zeigst", ru: "Проигрывать звук ярлыка при наведении", ko: "라벨을 가리키면 알림음 재생" },
     holdAlt: { en: "Hold Alt for hidden", pt: "Segure Alt para ver os escondidos", es: "Mantén Alt para ver lo oculto", de: "Alt halten für Verstecktes", ru: "Держите Alt, чтобы увидеть скрытое", ko: "Alt를 누르면 숨긴 아이템" },
+    noneHidden: { en: "Nothing hidden in this pile", pt: "Nada escondido nesta pilha", es: "Nada oculto en este montón", de: "Nichts Verstecktes in diesem Haufen", ru: "В этой куче ничего не скрыто", ko: "이 더미에는 숨긴 아이템이 없음" },
     showingHidden: { en: "Showing hidden items", pt: "Mostrando itens escondidos", es: "Mostrando objetos ocultos", de: "Versteckte Gegenstände sichtbar", ru: "Скрытые предметы показаны", ko: "숨긴 아이템 표시 중" },
     toRows: { en: "Switch to rows", pt: "Mostrar em linhas", es: "Ver en filas", de: "Als Reihen zeigen", ru: "Показать рядами", ko: "줄로 보기" },
     toPile: { en: "Switch to a pile, like in game", pt: "Mostrar amontoado, como no jogo", es: "Ver en montón, como en el juego", de: "Als Haufen zeigen, wie im Spiel", ru: "Показать кучей, как в игре", ko: "게임처럼 더미로 보기" },
@@ -123,9 +136,8 @@ export const UI = {
     home: { en: "Go to the home page", pt: "Ir para a página inicial", es: "Ir a la página de inicio", de: "Zur Startseite", ru: "На главную", ko: "홈페이지로 가기" },
     next: { en: "Where to next", pt: "Para onde agora", es: "¿A dónde ahora?", de: "Wie geht's weiter", ru: "Куда дальше", ko: "이제 어디로 갈까요" },
     places: [
-      ["/filters", { en: "Find a filter", pt: "Encontrar um filtro", es: "Buscar un filtro", de: "Filter finden", ru: "Найти фильтр", ko: "필터 찾기" }, { en: "The site's own filters and filters shared by players.", pt: "Os filtros do próprio site e filtros compartilhados por jogadores.", es: "Los filtros propios del sitio y los que comparten los jugadores.", de: "Die eigenen Filter der Seite und Filter von Spielern.", ru: "Собственные фильтры сайта и фильтры от игроков.", ko: "사이트 자체 필터와 플레이어가 공유한 필터." }],
+      ["/filters", { en: "Find a filter", pt: "Encontrar um filtro", es: "Buscar un filtro", de: "Filter finden", ru: "Найти фильтр", ko: "필터 찾기" }, { en: "Every look, class and strictness, kept up to date.", pt: "Todos os visuais, classes e níveis de rigor, sempre atualizados.", es: "Todos los estilos, clases y niveles de rigor, siempre al día.", de: "Jeder Look, jede Klasse und jede Strenge, immer aktuell.", ru: "Все стили, классы и уровни строгости, всегда актуальные.", ko: "모든 스타일, 직업, 엄격도를 늘 최신으로." }],
       ["/editor", { en: "Make your own", pt: "Faça o seu", es: "Haz el tuyo", de: "Eigenen bauen", ru: "Сделать свой", ko: "직접 만들기" }, { en: "Start from any filter and change what you want.", pt: "Comece de qualquer filtro e mude o que quiser.", es: "Empieza desde cualquier filtro y cambia lo que quieras.", de: "Starte mit einem beliebigen Filter und ändere, was du willst.", ru: "Начните с любого фильтра и меняйте что хотите.", ko: "아무 필터에서나 시작해 원하는 대로 바꾸세요." }],
-      ["/charts", { en: "Top lists", pt: "Mais populares", es: "Más populares", de: "Bestenlisten", ru: "Топ", ko: "인기 순위" }, { en: "The filters players download and rate most.", pt: "Os filtros mais baixados e mais bem avaliados.", es: "Los filtros más descargados y mejor valorados.", de: "Die meistgeladenen und bestbewerteten Filter.", ru: "Самые скачиваемые и высоко оценённые фильтры.", ko: "가장 많이 받고 높게 평가된 필터." }],
     ] as [string, Tr, Tr][],
   },
   launch: {

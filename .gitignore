@@ -9,3 +9,6 @@ src-tauri/gen/
 Thumbs.db
 coverage/
 .wrangler/
+src-tauri/adaptive/target/
+# Built from data/adaptive/pack.json by scripts/adaptive-pack.mjs
+cloud/public/data/adaptive/

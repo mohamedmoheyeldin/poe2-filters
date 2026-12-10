@@ -31,6 +31,7 @@ Every poe2filters.com look is drawn over the site's own base, never over the bas
 
 - `cloud/src/filter/own/dictionary.ts`: the item dictionary. Families (currency, omens, essences, runes, fragments...) with items in tiers S to E. Tiers are judged by rarity and usefulness, not by trade prices.
 - `cloud/src/filter/own/rules.ts`: `ownBase(level)` writes the rules for strictness 0 to 6, tagged `$type-> $tier-> +rank: +group:` so the look engine and the editor's tier lists read them. `OWN_BASE_VERSION` is the version written into every file.
+- Strictness names (2026-12-10): levels 0 to 6 are I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember, VII Spark (`STRICTNESS_NAMES`, `STRICTNESS_LABELS` in `cloud/src/shared/lists.ts`). The ids (`soft` … `uber-plus-strict`) never change; `strictnessLevel()` also reads the old names, so older filter headers and names still parse.
 - `recipe.ts applyRecipe` switches to this base for every original look. The header and the license block (MIT, poe2filters.com) come from `layout.ts` and `header.ts OWN_LICENSE`.
 - Other authors' filters are reference for how rules are structured. Never copy their tier lists.
 

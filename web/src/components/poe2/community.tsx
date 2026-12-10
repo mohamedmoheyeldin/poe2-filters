@@ -1,100 +1,15 @@
-/** FilterCard, RatingStars, ReportButton, DiffView, TierListBoard: community pieces. */
+/** FilterCard, DiffView and the source badge: the pieces of the filter list and filter pages. */
 import { useState } from "react";
-import { Download01, Eye, Flag01, Star01 } from "@untitledui/icons";
+import { Download01, Eye } from "@untitledui/icons";
 import type { DiffLine } from "@shared/manifest";
-import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { PURPOSES, STRICTNESS_LABELS, type Strictness } from "@shared/lists";
 import type { Style } from "@filter/style";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
-import { NativeSelect } from "@/components/base/select/select-native";
-import { TextArea } from "@/components/base/textarea/textarea";
-import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
 import { DEFAULT_FORM, formWords, lookFor, soundPackById, templateById, type Group, type Rank } from "@filter/template";
 import { libraryById } from "@filter/sound-library";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
-import { PublisherName } from "./publisher";
-
-/** Stars 1-5. Read-only shows the average; interactive lets a signed-in player rate. */
-export function RatingStars({ value, count, onRate, isDisabled, size = 16 }: { value: number | null; count?: number; onRate?: (n: number) => void; isDisabled?: boolean; size?: number }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const shown = hover ?? value ?? 0;
-  const label = value ? `${value.toFixed(1)} out of 5${count !== undefined ? `, ${count} rating${count === 1 ? "" : "s"}` : ""}` : "Not rated yet";
-  return (
-    <div className="inline-flex items-center gap-1" role={onRate ? "radiogroup" : "img"} aria-label={onRate ? "Rate this filter" : label}>
-      {[1, 2, 3, 4, 5].map((n) => {
-        const filled = n <= Math.round(shown);
-        const star = <Star01 width={size} height={size} className={filled ? "fill-current text-warning-500" : "text-quaternary"} aria-hidden />;
-        return onRate ? (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={Math.round(value ?? 0) === n}
-            aria-label={`${n} star${n > 1 ? "s" : ""}`}
-            disabled={isDisabled}
-            onMouseEnter={() => setHover(n)}
-            onMouseLeave={() => setHover(null)}
-            onClick={() => onRate(n)}
-            className="rounded outline-focus-ring focus-visible:outline-2 disabled:opacity-50"
-          >
-            {star}
-          </button>
-        ) : (
-          <span key={n}>{star}</span>
-        );
-      })}
-      <span className="ml-1 text-xs text-tertiary tabular-nums">{value ? `${value.toFixed(1)}${count !== undefined ? ` (${count})` : ""}` : "No ratings"}</span>
-    </div>
-  );
-}
-
-export function ReportButton({ onReport, isDisabled }: { onReport: (reason: string, note: string) => Promise<void>; isDisabled?: boolean }) {
-  const [reason, setReason] = useState("broken");
-  const [note, setNote] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  return (
-    <DialogTrigger>
-      <Button size="sm" color="tertiary" iconLeading={Flag01} isDisabled={isDisabled}>Report</Button>
-      <ModalOverlay isDismissable>
-        <Modal>
-          <Dialog>
-            {({ close }) => (
-              <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-primary p-6 shadow-xl ring-1 ring-secondary">
-                <h2 className="font-display text-xl text-primary">Report this filter</h2>
-                {state === "sent" ? (
-                  <>
-                    <p className="text-md text-secondary">Thanks. The report is in the review queue.</p>
-                    <Button onClick={close}>Close</Button>
-                  </>
-                ) : (
-                  <>
-                    <NativeSelect label="What's wrong?" value={reason} onChange={(e) => setReason(e.target.value)} options={[
-                      { label: "It's broken (doesn't load in game)", value: "broken" },
-                      { label: "It's copied from someone else", value: "copied" },
-                      { label: "Abusive name or description", value: "abusive" },
-                      { label: "Someone vandalized it (a bad community update)", value: "vandalism" },
-                      { label: "Something else", value: "other" },
-                    ]} />
-                    <TextArea label="Details (optional)" value={note} onChange={setNote} maxLength={500} rows={3} />
-                    {state === "error" && <p className="text-sm text-error-primary" role="alert">The report couldn't be sent. Try again in a minute.</p>}
-                    <div className="flex justify-end gap-2">
-                      <Button color="secondary" onClick={close}>Cancel</Button>
-                      <Button isLoading={state === "sending"} onClick={async () => {
-                        setState("sending");
-                        try { await onReport(reason, note); setState("sent"); } catch { setState("error"); }
-                      }}>Send report</Button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </Dialog>
-        </Modal>
-      </ModalOverlay>
-    </DialogTrigger>
-  );
-}
 
 export function DiffView({ lines, base, limit = 8 }: { lines: DiffLine[]; base?: string; limit?: number }) {
   const [all, setAll] = useState(false);
@@ -126,19 +41,14 @@ export interface FilterCardData {
   name: string;
   description: string;
   author: string;
-  authorTag?: string | null;
-  authorAvatar?: string | null;
-  authorId?: string | null;
   classes: string[];
   ascendancies: string[];
   purpose: string[];
   strictness: string;
   downloads: number;
-  rating: number | null;
-  ratingCount: number;
   diffSummary: DiffLine[];
   kind?: string;
-  /** community: published by a player · poe2filters: a starter made by this site. */
+  /** poe2filters: made by this site (every listed filter since players' publishing was retired). */
   source?: "community" | "poe2filters";
   /** The base: "3-STRICT|NORMAL" (strictness). */
   baseKey?: string;
@@ -174,8 +84,7 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
   const when = f.updatedAt ? new Date(f.updatedAt * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "";
   const v = f.version && f.version !== "0.0.0" ? `version ${f.version}` : "";
   if (when || v) {
-    const what = f.source === "poe2filters" ? "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again."
-      : "The creator's newest version.";
+    const what = "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again.";
     out.push({ title: "Latest update", text: `${[when, v].filter(Boolean).join(", ")}. ${what}${f.gameVersion ? ` Made for PoE2 ${f.gameVersion}.` : ""}` });
   }
   const t = f.look ? templateById(f.look) : null;
@@ -193,21 +102,9 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
   return out;
 }
 
-/** Where a filter comes from, said plainly on every card and filter page. */
-export const SOURCE_LABEL: Record<string, string> = {
-  poe2filters: "Custom filter by poe2filters.com",
-  community: "Shared by a player",
-};
-
-export function SourceBadge({ source, size = "md" }: { source?: string; size?: "sm" | "md" }) {
-  const s = source ?? "community";
-  const src = s in SOURCE_LABEL ? s : "community";
-  return (
-    <a href={`/filters?source=${src}`} title={src === "poe2filters" ? "Every filter made by poe2filters.com" : "Every filter shared by players"}
-      className="rounded-full outline-focus-ring transition hover:brightness-125 focus-visible:outline-2">
-      <Badge size={size} color={src === "poe2filters" ? "brand" : "gray"}>{SOURCE_LABEL[src]}</Badge>
-    </a>
-  );
+/** Who made a filter, said plainly on every card and filter page. */
+export function SourceBadge({ size = "md" }: { source?: string; size?: "sm" | "md" }) {
+  return <Badge size={size} color="brand">Made by poe2filters.com</Badge>;
 }
 
 /** A tag that lists every filter sharing it: /filters with that one choice set. */
@@ -248,7 +145,6 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div>
           <h3 className="font-display text-lg text-primary"><a href={href} className="outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">{f.name}</a></h3>
-          <p className="text-sm text-tertiary">by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar }} size={20} /></p>
         </div>
         <p className="line-clamp-2 text-md text-secondary">{f.description}</p>
         <div className="flex flex-wrap gap-1.5">
@@ -268,10 +164,9 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
               </span>
             </TagLink>
           )}
-          <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
+          <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_LABELS[f.strictness as Strictness] ?? f.strictness}</TagLink>
         </div>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <RatingStars value={f.rating} count={f.ratingCount} size={14} />
+        <div className="mt-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={`about-${f.id}`}
             className="rounded text-xs text-tertiary underline decoration-dotted underline-offset-2 outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">
             {ago ? `Updated ${ago}` : "About this filter"}{open ? " · hide" : " · what's in it"}
@@ -307,53 +202,5 @@ export function FilterCardSkeleton() {
       <div className="h-3 w-1/3 rounded bg-tertiary" />
       <div className="h-8 rounded bg-tertiary" />
     </div>
-  );
-}
-
-/** Download counts are never shown to visitors (Eldin, 2026-12-08). They're still counted, and
- *  they still rank the top lists; owners see their own numbers on their profile page. */
-
-/** TierListBoard: ranked top lists (charts). */
-export function TierListBoard({ title, items, hrefOf, quietEmpty }: {
-  title: string; items: FilterCardData[]; hrefOf: (f: FilterCardData) => string;
-  /** In a grid of many small lists: rows stack, and an empty list says so in one line, with no button. */
-  quietEmpty?: boolean;
-}) {
-  // A new list nobody has downloaded from or rated yet: say so, instead of a column of zeros.
-  const fresh = (f: FilterCardData) => !f.downloads && !f.ratingCount;
-  const allFresh = items.length > 0 && items.every(fresh);
-  return (
-    <section className="p2-plate p2-center rounded-xl border bg-secondary p-5">
-      <h3 className="font-display text-lg text-primary">{title}</h3>
-      {allFresh && !quietEmpty && <p className="mt-1 text-sm text-tertiary">Just getting started: the newest filters come first until players download and rate them.</p>}
-      {items.length === 0 && quietEmpty ? (
-        <p className="mt-2 text-md text-quaternary">Nothing here yet.</p>
-      ) : items.length === 0 ? (
-        <div className="mt-3 flex flex-col items-center gap-3">
-          <p className="text-md text-tertiary">No filters here yet. Publish yours and it could be the first one on this list.</p>
-          <Button size="sm" color="secondary" href="/publish">Publish a filter</Button>
-        </div>
-      ) : (
-        <ol className="mt-3 flex flex-col divide-y divide-secondary">
-          {items.map((f, i) => (
-            <li key={f.id} className="flex items-center gap-3 py-3">
-              <span aria-label={`Rank ${i + 1}`}
-                className={cx("flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold tabular-nums",
-                  i < 3 ? "border-brand bg-brand-primary/15 text-brand-secondary" : "border-secondary text-tertiary")}>{i + 1}</span>
-              <div className={cx("flex min-w-0 flex-1 flex-col gap-1", !quietEmpty && "sm:flex-row sm:items-center sm:gap-3")}>
-                <a href={hrefOf(f)} className={cx("min-w-0 truncate text-md font-medium text-primary outline-focus-ring hover:text-brand-secondary focus-visible:outline-2", !quietEmpty && "sm:flex-1")}>{f.name}</a>
-                {fresh(f) ? (
-                  <span className="w-fit shrink-0 rounded-full border border-brand px-2 py-0.5 text-xs font-semibold text-brand-secondary">New</span>
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <RatingStars value={f.rating} size={14} />
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
   );
 }

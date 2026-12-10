@@ -1,0 +1,1429 @@
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#::
+#::   STARFALL STRICT (TEST)
+#::   a Path of Exile 2 loot filter from poe2filters.com
+#::
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#
+#  filter ......... Starfall Strict (test)
+#  version ........ 0.1.0
+#  made by ........ poe2filters.com
+#  look ........... Starfall, an original poe2filters.com look [look:starfall]
+#  sounds ......... Starfall, poe2filters.com's own sound pack, played from where each item drops.
+#                   Put the p2f-starfall-*.mp3 files next to this filter (https://poe2filters.com/editor#sounds); without
+#                   them (and on consoles) the game's own alerts play instead.
+#  strictness ..... Strict
+#  item tiers ..... poe2filters.com's own item dictionary and rules (1.1.0)
+#  license ........ MIT, (c) poe2filters.com. Keep the notice at the end of this file in
+#                   every copy and edited version (see LICENSE at the end).
+#
+#  install  Put this file in Documents/My Games/Path of Exile 2, then pick it in the
+#           game's options (Game > Item filter). The free poe2filters.com app can do
+#           this for you and keeps the filter up to date.
+#  edit     https://poe2filters.com/editor
+#  more     https://poe2filters.com/filters
+#  help     https://poe2filters.com/contact
+#
+#  reading  Every rule starts with  # [kind rank] type / tier  e.g.  # [currency A] currency / a
+#           Rank S is the best drop, then A to E; F is hidden. Inside a rule: what it
+#           matches first, then colors, size, map icon, beam and sound.
+#
+#  CONTENTS
+#    01  Gold
+#    02  Quest items and trials
+#    03  Uniques
+#    04  Currency
+#    05  Runes and soul cores
+#    06  Fragments, splinters and tablets
+#    07  Gems
+#    08  Waystones
+#    09  Jewels
+#    10  Flasks and charms
+#    11  Equipment: always worth a look
+#    12  Equipment: campaign
+#    13  Equipment: maps
+#    14  Other gear
+#    15  New and unknown items
+#
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 01 :: Gold
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [gold B] gold / pile4
+    BaseType == "Gold"
+    StackSize >= 3000
+    SetTextColor 255 235 171 255
+    SetBackgroundColor 72 67 57 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Raindrop
+    PlayEffect Yellow Temp
+
+Show # [gold C] gold / pile3
+    BaseType == "Gold"
+    StackSize >= 1000
+    SetTextColor 255 230 150 240
+    SetBackgroundColor 47 44 44 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Raindrop
+
+Show # [gold D] gold / pile2
+    BaseType == "Gold"
+    StackSize >= 300
+    SetTextColor 227 209 153 220
+    SetBackgroundColor 27 27 34 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [gold D] gold / early
+    BaseType == "Gold"
+    StackSize >= 60
+    AreaLevel < 30
+    SetTextColor 227 209 153 220
+    SetBackgroundColor 27 27 34 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [gold E] gold / pile1
+    BaseType == "Gold"
+    SetTextColor 203 192 156 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 02 :: Quest items and trials
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [quest A] quest / items
+    Class == "Quest Items"
+    SetTextColor 192 245 203 255
+    SetBackgroundColor 62 103 80 175
+    SetFontSize 42
+    MinimapIcon 0 Green Star
+    PlayEffect Green Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [fragment B] fragments->trial / b
+    BaseType == "Djinn Barya" "Test of Strength Barya" "Test of Will Barya" "Test of Cunning Barya" "Test of Time Barya" "Inscribed Ultimatum"
+    SetTextColor 219 187 255 255
+    SetBackgroundColor 61 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Moon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 10 140
+    CustomAlertSoundOptional "p2f-starfall-fragment.mp3" 140
+    DisableDropSoundIfAlertSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 03 :: Uniques
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [unique S] uniques / chase
+    BaseType == "Heavy Belt" "Runemastered Heavy Belt" "Utility Belt" "Ring" "Stellar Amulet" "Silk Robe" "Runemastered Silk Robe" "Grand Regalia" "Runemastered Grand Regalia" "Sacrificial Regalia" "Runemastered Sacrificial Regalia" "Spiral Wraps" "Runemastered Spiral Wraps" "Furtive Wraps" "Runemastered Furtive Wraps" "Armoured Cap" "Runemastered Armoured Cap" "Moulded Mitts" "Runemastered Moulded Mitts" "Conqueror Plate" "Runeforged Conqueror Plate" "Desolate Crossbow" "Shrine Sceptre" "Tethering Bands" "Golden Visage" "Timeless Jewel" "Time-Lost Diamond" "Diamond" "Sapphire"
+    Rarity Unique
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 255 150 90 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Orange
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / vaal
+    Rarity Unique
+    IsVaalUnique True
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / vaalmod
+    Rarity Unique
+    HasVaalUniqueMod True
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / twicecorrupted
+    Rarity Unique
+    TwiceCorrupted True
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / jewelry
+    Class == "Rings" "Amulets" "Belts" "Jewels"
+    Rarity Unique
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / maps
+    Class == "Tablet" "Waystones"
+    Rarity Unique
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique A] uniques / relics
+    BaseType == "Urn Relic" "Amphora Relic" "Vase Relic" "Seal Relic" "Coffer Relic" "Tapestry Relic" "Incense Relic"
+    Rarity Unique
+    SetTextColor 255 197 164 255
+    SetBackgroundColor 109 67 51 175
+    SetFontSize 42
+    MinimapIcon 0 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 240
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [unique B] uniques / any
+    Rarity Unique
+    SetTextColor 255 171 123 255
+    SetBackgroundColor 72 46 41 150
+    SetFontSize 37
+    MinimapIcon 1 Orange UpsideDownHouse
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 13 140
+    CustomAlertSoundOptional "p2f-starfall-unique.mp3" 140
+    DisableDropSoundIfAlertSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 04 :: Currency
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+#   -- 04.1 -- Currency
+
+Show # [currency S] currency / s
+    BaseType == "Mirror of Kalandra" "Hinekora's Lock" "Perfect Jeweller's Orb" "Fracturing Orb" "Perfect Exalted Orb" "Perfect Chaos Orb"
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 255 226 140 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Yellow
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [currency A] currency / a
+    BaseType == "Divine Orb" "Orb of Annulment" "Greater Jeweller's Orb" "Perfect Regal Orb" "Greater Chaos Orb" "Orb of Chance"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency / b
+    BaseType == "Chaos Orb" "Exalted Orb" "Greater Exalted Orb" "Greater Regal Orb" "Vaal Orb" "Gemcutter's Prism" "Lesser Jeweller's Orb" "Orb of Alchemy" "Perfect Orb of Augmentation" "Perfect Orb of Transmutation" "Cryptic Key" "Exotic Coinage"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency / c
+    BaseType == "Regal Orb" "Artificer's Orb" "Glassblower's Bauble" "Arcanist's Etcher" "Greater Orb of Augmentation" "Greater Orb of Transmutation"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+Show # [currency D] currency / d
+    BaseType == "Armourer's Scrap" "Blacksmith's Whetstone" "Orb of Augmentation" "Orb of Transmutation" "Regal Shard" "Chance Shard"
+    SetTextColor 227 206 146 220
+    SetBackgroundColor 27 27 33 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [currency E] currency / e
+    BaseType == "Scroll of Wisdom" "Transmutation Shard" "Artificer's Shard"
+    AreaLevel < 65
+    SetTextColor 203 190 151 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Show # [currency E] currency / e
+    BaseType == "Scroll of Wisdom" "Transmutation Shard" "Artificer's Shard"
+    StackSize >= 10
+    SetTextColor 203 190 151 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Hide # [currency F] currency / e
+    BaseType == "Scroll of Wisdom" "Transmutation Shard" "Artificer's Shard"
+    SetTextColor 189 180 154 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#   -- 04.2 -- Vaal temple currency
+
+Show # [currency A] currency->vaal / a
+    BaseType == "Architect's Orb" "Core Destabiliser" "Orb of Extraction" "Yaomac's Orb of Sacrifice" "Kopec's Orb of Sacrifice" "Kamasa's Orb of Sacrifice" "Yugul's Orb of Sacrifice"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency->vaal / b
+    BaseType == "Crystallised Corruption" "Ancient Infuser" "Vaal Cultivation Orb" "Vaal Catalysing Infuser" "Guatelitzi's Thesis" "Citaqualotl's Thesis" "Jiquani's Thesis" "Quipolatl's Thesis"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->vaal / c
+    BaseType == "Vaal Armourer's Infuser" "Vaal Blacksmith's Infuser" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+#   -- 04.3 -- Omens
+
+Show # [currency S] currency->omen / s
+    BaseType == "Omen of Whittling" "Omen of Sinistral Erasure" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Dextral Annulment" "Omen of Light"
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 255 226 140 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Yellow
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [currency A] currency->omen / a
+    BaseType == "Omen of Sanctification" "Omen of Corruption" "Omen of Greater Exaltation" "Omen of Sinistral Exaltation" "Omen of Dextral Exaltation" "Omen of Homogenising Exaltation" "Omen of Homogenising Coronation" "Omen of Catalysing Exaltation" "Omen of Dextral Crystallisation" "Omen of Sinistral Crystallisation" "Omen of Sinistral Necromancy" "Omen of Dextral Necromancy" "Omen of Abyssal Echoes" "Omen of the Sovereign" "Omen of the Liege" "Omen of the Blackblooded" "Omen of Putrefaction" "Omen of Chance" "Omen of the Ancients" "Omen of Greater Annulment" "Omen of Sinistral Alchemy" "Omen of Dextral Alchemy" "Omen of Sinistral Coronation" "Omen of Dextral Coronation" "Omen of Recombination"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency->omen / b
+    BaseType == "Omen of Refreshment" "Omen of Resurgence" "Omen of Amelioration" "Omen of Answered Prayers" "Omen of the Hunt" "Omen of Reinforcements" "Omen of Secret Compartments" "Omen of Gambling" "Omen of Bartering" "Omen of the Blessed" "Omen of Chaotic Rarity" "Omen of Chaotic Quantity" "Omen of Chaotic Monsters" "Omen of Chaotic Effectiveness"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+#   -- 04.4 -- Essences
+
+Show # [currency A] currency->essence / a
+    BaseType == "Perfect Essence of the Body" "Perfect Essence of the Mind" "Perfect Essence of Enhancement" "Perfect Essence of Abrasion" "Perfect Essence of Flames" "Perfect Essence of Insulation" "Perfect Essence of Ice" "Perfect Essence of Thawing" "Perfect Essence of Electricity" "Perfect Essence of Grounding" "Perfect Essence of Ruin" "Perfect Essence of Command" "Perfect Essence of Battle" "Perfect Essence of Sorcery" "Perfect Essence of Haste" "Perfect Essence of Alacrity" "Perfect Essence of the Infinite" "Perfect Essence of Seeking" "Perfect Essence of Opulence" "Essence of Hysteria" "Essence of Delirium" "Essence of Horror" "Essence of Insanity" "Essence of the Abyss" "Essence of the Breach"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->essence / c
+    BaseType == "Greater Essence of the Body" "Greater Essence of the Mind" "Greater Essence of Enhancement" "Greater Essence of Abrasion" "Greater Essence of Flames" "Greater Essence of Insulation" "Greater Essence of Ice" "Greater Essence of Thawing" "Greater Essence of Electricity" "Greater Essence of Grounding" "Greater Essence of Ruin" "Greater Essence of Command" "Greater Essence of Battle" "Greater Essence of Sorcery" "Greater Essence of Haste" "Greater Essence of Alacrity" "Greater Essence of the Infinite" "Greater Essence of Seeking" "Greater Essence of Opulence"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+Show # [currency D] currency->essence / d
+    BaseType == "Essence of the Body" "Essence of the Mind" "Essence of Enhancement" "Essence of Abrasion" "Essence of Flames" "Essence of Insulation" "Essence of Ice" "Essence of Thawing" "Essence of Electricity" "Essence of Grounding" "Essence of Ruin" "Essence of Command" "Essence of Battle" "Essence of Sorcery" "Essence of Haste" "Essence of Alacrity" "Essence of the Infinite" "Essence of Seeking" "Essence of Opulence"
+    SetTextColor 227 206 146 220
+    SetBackgroundColor 27 27 33 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [currency E] currency->essence / e
+    BaseType == "Lesser Essence of the Body" "Lesser Essence of the Mind" "Lesser Essence of Enhancement" "Lesser Essence of Abrasion" "Lesser Essence of Flames" "Lesser Essence of Insulation" "Lesser Essence of Ice" "Lesser Essence of Thawing" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Ruin" "Lesser Essence of Command" "Lesser Essence of Battle" "Lesser Essence of Sorcery" "Lesser Essence of Haste" "Lesser Essence of Alacrity" "Lesser Essence of the Infinite" "Lesser Essence of Seeking" "Lesser Essence of Opulence"
+    AreaLevel < 65
+    SetTextColor 203 190 151 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Show # [currency E] currency->essence / e
+    BaseType == "Lesser Essence of the Body" "Lesser Essence of the Mind" "Lesser Essence of Enhancement" "Lesser Essence of Abrasion" "Lesser Essence of Flames" "Lesser Essence of Insulation" "Lesser Essence of Ice" "Lesser Essence of Thawing" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Ruin" "Lesser Essence of Command" "Lesser Essence of Battle" "Lesser Essence of Sorcery" "Lesser Essence of Haste" "Lesser Essence of Alacrity" "Lesser Essence of the Infinite" "Lesser Essence of Seeking" "Lesser Essence of Opulence"
+    StackSize >= 10
+    SetTextColor 203 190 151 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Hide # [currency F] currency->essence / e
+    BaseType == "Lesser Essence of the Body" "Lesser Essence of the Mind" "Lesser Essence of Enhancement" "Lesser Essence of Abrasion" "Lesser Essence of Flames" "Lesser Essence of Insulation" "Lesser Essence of Ice" "Lesser Essence of Thawing" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Ruin" "Lesser Essence of Command" "Lesser Essence of Battle" "Lesser Essence of Sorcery" "Lesser Essence of Haste" "Lesser Essence of Alacrity" "Lesser Essence of the Infinite" "Lesser Essence of Seeking" "Lesser Essence of Opulence"
+    SetTextColor 189 180 154 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#   -- 04.5 -- Catalysts
+
+Show # [currency B] currency->catalyst / b
+    BaseType == "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Carapace Catalyst" "Refined Uul-Netol's Catalyst" "Refined Xoph's Catalyst" "Refined Tul's Catalyst" "Refined Esh's Catalyst" "Refined Chayula's Catalyst" "Refined Reaver Catalyst" "Refined Sibilant Catalyst" "Refined Skittering Catalyst" "Refined Adaptive Catalyst" "Refined Necrotic Catalyst"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->catalyst / c
+    BaseType == "Flesh Catalyst" "Neural Catalyst" "Carapace Catalyst" "Uul-Netol's Catalyst" "Xoph's Catalyst" "Tul's Catalyst" "Esh's Catalyst" "Chayula's Catalyst" "Reaver Catalyst" "Sibilant Catalyst" "Skittering Catalyst" "Adaptive Catalyst" "Necrotic Catalyst"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+#   -- 04.6 -- Liquid emotions
+
+Show # [currency A] currency->emotion / a
+    BaseType == "Ancient Potent Liquid Melancholy" "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Contempt" "Potent Liquid Melancholy" "Potent Liquid Ferocity" "Potent Liquid Contempt" "Ancient Concentrated Liquid Fear" "Ancient Concentrated Liquid Suffering" "Ancient Concentrated Liquid Isolation"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency->emotion / b
+    BaseType == "Concentrated Liquid Fear" "Concentrated Liquid Suffering" "Concentrated Liquid Isolation" "Ancient Liquid Paranoia" "Ancient Liquid Envy" "Ancient Liquid Disgust" "Ancient Liquid Despair"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->emotion / c
+    BaseType == "Liquid Paranoia" "Liquid Envy" "Liquid Disgust" "Liquid Despair" "Ancient Diluted Liquid Ire" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Greed"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+Show # [currency D] currency->emotion / d
+    BaseType == "Diluted Liquid Ire" "Diluted Liquid Guilt" "Diluted Liquid Greed"
+    SetTextColor 227 206 146 220
+    SetBackgroundColor 27 27 33 80
+    SetFontSize 23
+    DisableDropSound
+
+#   -- 04.7 -- Abyssal bones
+
+Show # [currency A] currency->abyss / a
+    BaseType == "Amanamu's Gaze" "Tecrod's Gaze" "Kurgal's Gaze" "Ulaman's Gaze"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency->abyss / b
+    BaseType == "Ancient Jawbone" "Ancient Rib" "Ancient Collarbone" "Altered Collarbone" "Preserved Cranium" "Preserved Vertebrae"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->abyss / c
+    BaseType == "Preserved Jawbone" "Preserved Rib" "Preserved Collarbone"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+Show # [currency D] currency->abyss / d
+    BaseType == "Gnawed Jawbone" "Gnawed Rib" "Gnawed Collarbone"
+    SetTextColor 227 206 146 220
+    SetBackgroundColor 27 27 33 80
+    SetFontSize 23
+    DisableDropSound
+
+#   -- 04.8 -- Expedition and verisium
+
+Show # [currency A] currency->expedition / a
+    BaseType == "Aldur's Saga" "Medved's Saga" "Vorana's Saga" "Uhtred's Saga" "Olroth's Saga" "Medved's Crest of the Circle" "Vorana's Crest of the Scythe" "Uhtred's Crest of the Chalice" "Olroth's Crest of the Sun" "The Runebinder's Alloy" "The Runefather's Alloy" "Perfect Flux"
+    SetTextColor 255 239 192 255
+    SetBackgroundColor 109 99 72 175
+    SetFontSize 42
+    MinimapIcon 0 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [currency B] currency->expedition / b
+    BaseType == "Exceptional Verisium" "Liquid Verisium" "Sovereign Alloy" "Celestial Alloy" "Transcendent Alloy" "Mystic Alloy" "Prismatic Alloy" "Venerable Starlit Ore" "Revered Starlit Ore" "Veridical Starlit Ore" "Warding Starlit Ore" "Void Flux"
+    SetTextColor 255 232 163 255
+    SetBackgroundColor 72 66 54 150
+    SetFontSize 37
+    MinimapIcon 1 Yellow Kite
+    PlayEffect Yellow Temp
+    PlayAlertSoundPositional 3 140
+    CustomAlertSoundOptional "p2f-starfall-currency.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [currency C] currency->expedition / c
+    BaseType == "Verisium" "Runic Alloy" "Adaptive Alloy" "Protective Alloy" "Expansive Alloy" "Swift Alloy" "Cyclonic Alloy" "Blazing Flux" "Chilling Flux" "Crackling Flux" "Broken Circle Artifact" "Black Scythe Artifact" "Order Artifact" "Sun Artifact"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+Show # [currency C] currency->expedition / flux
+    BaseType "Thaumaturgic Flux"
+    SetTextColor 255 226 140 240
+    SetBackgroundColor 47 44 42 110
+    SetFontSize 28
+    MinimapIcon 2 Yellow Kite
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 05 :: Runes and soul cores
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+#   -- 05.1 -- Runes
+
+Show # [socket A] sockets->rune / a
+    BaseType == "Masterwork Rune" "Aldur's Legacy" "Passion of Aldur" "Breath of Aldur" "Ire of Aldur" "Betrayal of Aldur" "Serle's Triumph" "Cadigan's Epiphany" "Astrid's Creativity" "Uhtred's Sidereus" "Kolr's Hunt" "Vorana's Carnage" "Thrud's Might" "Medved's Tending" "Katla's Gloom"
+    SetTextColor 227 212 188 255
+    SetBackgroundColor 88 78 69 175
+    SetFontSize 42
+    MinimapIcon 0 Orange Pentagon
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [socket B] sockets->rune / b
+    BaseType == "Perfect Desert Rune" "Perfect Glacial Rune" "Perfect Storm Rune" "Perfect Iron Rune" "Perfect Body Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Inspiration Rune" "Perfect Stone Rune" "Perfect Vision Rune" "Perfect Robust Rune" "Perfect Adept Rune" "Perfect Resolve Rune" "Perfect Ward Rune" "Perfect Charging Rune" "Greater Rune of Leadership" "Greater Rune of Tithing" "Greater Rune of Alacrity" "Greater Rune of Nobility" "Hedgewitch Assandra's Rune of Wisdom" "Saqawal's Rune of the Sky" "Fenumus' Rune of Agony" "Farrul's Rune of Grace" "Farrul's Rune of the Chase" "Craiceann's Rune of Warding" "Saqawal's Rune of Memory" "Saqawal's Rune of Erosion" "Farrul's Rune of the Hunt" "Craiceann's Rune of Recovery" "Courtesan Mannan's Rune of Cruelty" "Thane Grannell's Rune of Mastery" "Fenumus' Rune of Spinning" "Countess Seske's Rune of Archery" "Thane Girt's Rune of Wildness" "Fenumus' Rune of Draining" "Thane Myrk's Rune of Summer" "Lady Hestra's Rune of Winter" "Thane Leld's Rune of Spring" "The Greatwolf's Rune of Claws" "The Greatwolf's Rune of Willpower" "Ancient Rune of Splinters" "Ancient Rune of Dueling" "Ancient Rune of the Titan" "Ancient Rune of Shattering" "Ancient Rune of Prowess" "Ancient Rune of Control" "Ancient Rune of Discovery" "Ancient Rune of Decay" "Ancient Rune of Witchcraft" "Ancient Rune of the Horde" "Ancient Rune of Animosity" "Ancient Rune of Detonation" "Ancient Rune of Retaliation"
+    SetTextColor 214 192 158 255
+    SetBackgroundColor 59 53 53 150
+    SetFontSize 37
+    MinimapIcon 1 Orange Pentagon
+    PlayEffect Orange Temp
+
+Show # [socket C] sockets->rune / c
+    BaseType == "Greater Desert Rune" "Greater Glacial Rune" "Greater Storm Rune" "Greater Iron Rune" "Greater Body Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Inspiration Rune" "Greater Stone Rune" "Greater Vision Rune" "Greater Robust Rune" "Greater Adept Rune" "Greater Resolve Rune" "Greater Ward Rune" "Greater Charging Rune" "Rune of Vitality" "Rune of the Hunt" "Rune of Acrobatics" "Rune of Culmination" "Rune of Renown" "Rune of Accumulation" "Rune of Foundations" "Rune of the Prism" "Rune of the Blossom" "Rune of Consistency" "Rune of Reach" "Rune of Vital Flame" "Rune of Confrontation" "Warding Rune of Reinforcement" "Warding Rune of Protection" "Warding Rune of Disintegration" "Warding Rune of Desperation" "Warding Rune of Symbiosis" "Warding Rune of Courage" "Warding Rune of Stability" "Warding Rune of Glancing" "Warding Rune of Heart" "Warding Rune of Nourishment" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Obsession" "Warding Rune of Equinox" "Warding Rune of Salvaging" "Warding Rune of Bodyguards" "Warding Rune of Hollowing"
+    SetTextColor 204 176 134 240
+    SetBackgroundColor 39 36 41 110
+    SetFontSize 28
+    MinimapIcon 2 Orange Pentagon
+
+Show # [socket D] sockets->rune / d
+    BaseType == "Desert Rune" "Glacial Rune" "Storm Rune" "Iron Rune" "Body Rune" "Mind Rune" "Rebirth Rune" "Inspiration Rune" "Stone Rune" "Vision Rune" "Robust Rune" "Adept Rune" "Resolve Rune" "Ward Rune" "Charging Rune"
+    SetTextColor 191 171 142 220
+    SetBackgroundColor 23 23 33 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [socket E] sockets->rune / e
+    BaseType == "Lesser Desert Rune" "Lesser Glacial Rune" "Lesser Storm Rune" "Lesser Iron Rune" "Lesser Body Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Inspiration Rune" "Lesser Stone Rune" "Lesser Vision Rune" "Lesser Robust Rune" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Ward Rune"
+    AreaLevel < 65
+    SetTextColor 180 167 148 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Show # [socket E] sockets->rune / e
+    BaseType == "Lesser Desert Rune" "Lesser Glacial Rune" "Lesser Storm Rune" "Lesser Iron Rune" "Lesser Body Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Inspiration Rune" "Lesser Stone Rune" "Lesser Vision Rune" "Lesser Robust Rune" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Ward Rune"
+    StackSize >= 10
+    SetTextColor 180 167 148 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Hide # [socket F] sockets->rune / e
+    BaseType == "Lesser Desert Rune" "Lesser Glacial Rune" "Lesser Storm Rune" "Lesser Iron Rune" "Lesser Body Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Inspiration Rune" "Lesser Stone Rune" "Lesser Vision Rune" "Lesser Robust Rune" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Ward Rune"
+    SetTextColor 173 165 152 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#   -- 05.2 -- Legacy runes
+
+Show # [socket A] sockets->legacy / a
+    BaseType == "Legacy of Bramblejack" "Legacy of Blackbraid" "Legacy of Edyrn's Tusks" "Legacy of Kingsguard" "Legacy of Bristleboar" "Legacy of Foxshade" "Legacy of Ashrend" "Legacy of Briskwrap" "Legacy of The Unleashed" "Legacy of Horns of Bynden" "Legacy of Wings of Caelyn" "Legacy of Ezomyte Peak" "Legacy of Deidbell" "Legacy of Elevore" "Legacy of Starkonja's Head" "Legacy of Crown of Thorns" "Legacy of Greymake" "Legacy of Erian's Cobble" "Legacy of The Smiling Knight" "Legacy of The Vile Knight" "Legacy of Northpaw" "Legacy of Candlemaker" "Legacy of Deathblow" "Legacy of Legionstride" "Legacy of Trampletoe" "Legacy of Briarpatch" "Legacy of Bushwhack" "Legacy of Wanderlust" "Legacy of The Knight-errant" "Legacy of Obern's Bastion" "Legacy of Dionadair" "Legacy of Wulfsbane" "Legacy of Chernobog's Pillar" "Legacy of Alkem Eira" "Legacy of Oaksworn" "Legacy of Dunkelhalt" "Legacy of Rondel de Ezo" "Legacy of Brynhand's Mark" "Legacy of Trenchtimbre" "Legacy of Mjölner" "Legacy of Twisted Empyrean" "Legacy of Hoghunt" "Legacy of Hrimnor's Hymn" "Legacy of Brain Rattler" "Legacy of Lifesprig" "Legacy of Duality" "Legacy of Tyranny's Grip" "Legacy of The Sentry" "Legacy of Adonia's Ego" "Legacy of Cursecarver" "Legacy of Dusk Vigil" "Legacy of The Blood Thorn" "Legacy of Quill Rain" "Legacy of Ironbound" "Legacy of Amor Mandragora" "Legacy of Spiteful Floret" "Legacy of Svalinn" "Legacy of Keeper of the Arc" "Legacy of Olrovasara" "Legacy of A Worthy Foe" "Legacy of Serle's Grit" "Legacy of Runeseeker's Call" "Legacy of Facebreaker"
+    SetTextColor 227 212 188 255
+    SetBackgroundColor 88 78 69 175
+    SetFontSize 42
+    MinimapIcon 0 Orange Pentagon
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+#   -- 05.3 -- Soul cores
+
+Show # [socket A] sockets->soulcore / a
+    BaseType == "Atziri's Soul Core of Devotion" "Atziri's Soul Core of Vitality" "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Inoculation"
+    SetTextColor 227 212 188 255
+    SetBackgroundColor 88 78 69 175
+    SetFontSize 42
+    MinimapIcon 0 Orange Pentagon
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [socket B] sockets->soulcore / b
+    BaseType == "Hayoxi's Soul Core of Heatproofing" "Zalatl's Soul Core of Insulation" "Topotante's Soul Core of Dampening" "Atmohua's Soul Core of Retreat" "Quipolatl's Soul Core of Flow" "Tzamoto's Soul Core of Ferocity" "Uromoti's Soul Core of Attenuation" "Opiloti's Soul Core of Assault" "Guatelitzi's Soul Core of Endurance" "Xopec's Soul Core of Power" "Estazunti's Soul Core of Convalescence" "Tacati's Soul Core of Affliction" "Cholotl's Soul Core of War" "Citaqualotl's Soul Core of Foulness" "Xipocado's Soul Core of Dominion" "Jiquani's Soul Core of Automation" "Jiquani's Soul Core of Malediction" "Jiquani's Soul Core of Targeting" "Jiquani's Soul Core of Rallying" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Jiquani's Soul Core of Rippling" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Snares" "Jiquani's Soul Core of Abundance" "Jiquani's Soul Core of Squalls" "Jiquani's Soul Core of Thundering"
+    SetTextColor 214 192 158 255
+    SetBackgroundColor 59 53 53 150
+    SetFontSize 37
+    MinimapIcon 1 Orange Pentagon
+    PlayEffect Orange Temp
+
+Show # [socket C] sockets->soulcore / c
+    BaseType == "Soul Core of Tacati" "Soul Core of Opiloti" "Soul Core of Jiquani" "Soul Core of Zalatl" "Soul Core of Citaqualotl" "Soul Core of Puhuarte" "Soul Core of Tzamoto" "Soul Core of Xopec" "Soul Core of Azcapa" "Soul Core of Topotante" "Soul Core of Quipolatl" "Soul Core of Ticaba" "Soul Core of Atmohua" "Soul Core of Cholotl" "Soul Core of Zantipi" "Soul Core of Vizoma"
+    SetTextColor 204 176 134 240
+    SetBackgroundColor 39 36 41 110
+    SetFontSize 28
+    MinimapIcon 2 Orange Pentagon
+
+#   -- 05.4 -- Idols and other augments
+
+Show # [socket A] sockets->idol / a
+    BaseType == "Raven-Touched Shard"
+    SetTextColor 227 212 188 255
+    SetBackgroundColor 88 78 69 175
+    SetFontSize 42
+    MinimapIcon 0 Orange Pentagon
+    PlayEffect Orange Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [socket B] sockets->idol / b
+    BaseType == "Idol of Sirrius" "Idol of Thruldana" "Idol of Grold" "Idol of Eeshta" "Idol of Egrin" "Idol of Maxarius" "Idol of Ralakesh" "Idol of the Sycophant" "Idol of the Martyr" "Idol of the Pharisee" "Idol of Greust" "Idol of Yeena" "Idol of Eramir" "Idol of Oak" "Idol of Alira" "Idol of Kraityn" "Idol of Silk" "Emergent Vigour" "Emergent Possibility" "Emergent Protection" "Emergent Instinct" "Carved Cunning" "Carved Majesty" "Carved Mischief" "Carved Tenacity"
+    SetTextColor 214 192 158 255
+    SetBackgroundColor 59 53 53 150
+    SetFontSize 37
+    MinimapIcon 1 Orange Pentagon
+    PlayEffect Orange Temp
+
+Show # [socket C] sockets->idol / c
+    BaseType == "Bear Idol" "Primate Idol" "Stag Idol" "Boar Idol" "Snake Idol" "Wolf Idol" "Cat Idol" "Owl Idol" "Ox Idol" "Fox Idol" "Rabbit Idol" "Hawk Idol" "Panther Idol" "Stoat Idol"
+    SetTextColor 204 176 134 240
+    SetBackgroundColor 39 36 41 110
+    SetFontSize 28
+    MinimapIcon 2 Orange Pentagon
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 06 :: Fragments, splinters and tablets
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+#   -- 06.1 -- Fragments, keys and boss items
+
+Show # [fragment S] fragments / s
+    BaseType == "Primary Calamity Fragment" "Secondary Calamity Fragment" "Tertiary Calamity Fragment" "The Arbiter's Reliquary Key" "Zarokh's Reliquary Key: Temporalis" "Olroth's Reliquary Key" "Xesht's Reliquary Key" "The Trialmaster's Reliquary Key"
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 210 170 255 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Purple
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [fragment A] fragments / a
+    BaseType == "Ancient Crisis Fragment" "Faded Crisis Fragment" "Weathered Crisis Fragment" "Simulacrum" "Breachstone" "An Audience with the King" "Kulemak's Invitation" "Cowardly Fate" "Deadly Fate" "Victorious Fate" "Origin Spark" "Origin Cradle" "Origin Core" "Idol of Estazunti" "Call of the Shadows" "Head of the King" "Expedition Logbook" "Twilight Reliquary Key" "Ritualistic Reliquary Key" "Tangmazu's Reliquary Key" "Azmeri Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness" "Raven's Reflection" "The Triskelion Reforged"
+    SetTextColor 230 208 255 255
+    SetBackgroundColor 91 76 119 175
+    SetFontSize 42
+    MinimapIcon 0 Purple Moon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 10 240
+    CustomAlertSoundOptional "p2f-starfall-fragment.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [fragment B] fragments / b
+    BaseType == "Sacred Bloom" "Lavish Wombgift" "Ornate Wombgift" "Banded Wombgift" "Signet Wombgift" "Revelatory Wombgift"
+    SetTextColor 219 187 255 255
+    SetBackgroundColor 61 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Moon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 10 140
+    CustomAlertSoundOptional "p2f-starfall-fragment.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [fragment C] fragments / c
+    BaseType == "Simulacrum Splinter" "Breach Splinter" "Petition Splinter" "Runic Splinter"
+    SetTextColor 210 170 255 240
+    SetBackgroundColor 40 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Purple Moon
+
+Show # [fragment B] fragments->tablet / rare
+    Class == "Tablet"
+    Rarity Rare
+    SetTextColor 219 187 255 255
+    SetBackgroundColor 61 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Moon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 10 140
+    CustomAlertSoundOptional "p2f-starfall-fragment.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [fragment B] fragments->tablet / any
+    Class == "Tablet"
+    SetTextColor 219 187 255 255
+    SetBackgroundColor 61 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Moon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 10 140
+    CustomAlertSoundOptional "p2f-starfall-fragment.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [fragment C] relics / any
+    BaseType == "Urn Relic" "Amphora Relic" "Vase Relic" "Seal Relic" "Coffer Relic" "Tapestry Relic" "Incense Relic"
+    SetTextColor 210 170 255 240
+    SetBackgroundColor 40 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Purple Moon
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 07 :: Gems
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+#   -- 07.1 -- Lineage support gems
+
+Show # [gem S] gems->lineage / s
+    BaseType == "Atalui's Bloodletting" "Einhar's Beastrite" "Brutus' Brain" "Uruk's Smelting" "Paquate's Pact" "Vilenta's Propulsion" "Ailith's Chimes" "Tecrod's Revenge" "Doedre's Undoing" "Ratha's Assault" "Arjun's Medal" "Kaom's Madness" "Sione's Temper" "Ixchel's Torment" "Romira's Requital" "Tawhoa's Tending" "Dominus' Grasp" "Dialla's Desire" "Kalisa's Crescendo" "Kulemak's Dominion" "Amanamu's Tithe" "Xoph's Pyre" "Esh's Radiance" "Tul's Stillness" "Uul-Netol's Embrace" "Rakiata's Flow" "Garukhan's Resolve" "Tasalio's Rhythm" "Tacati's Ire" "Rigwald's Ferocity" "Khatal's Rejuvenation" "Bhatair's Vengeance" "Uhtred's Exodus" "Uhtred's Omen" "Uhtred's Augury" "Daresso's Passion" "Ahn's Citadel" "Atziri's Allure" "Hayoxi's Fulmination" "Zarokh's Refrain" "Kurgal's Leash" "Varashta's Blessing" "Arbiter's Ignition" "Arakaali's Lust" "Xibaqua's Rending" "Guatelitzi's Ablation" "Atziri's Communion" "Atziri's Impatience" "Zerphi's Infamy" "Zarokh's Revolt" "Oisín's Oath" "Cirel's Cultivation" "Morgana's Tempest" "Her Declaration" "Prototype Seventeen" "Seraph's Heart" "Uhtred's Rite" "Trickster's Shard" "Arbiter's Reach" "Tangmazu's Thurible" "Esh's Prowess" "Breachlord's Rift" "Breachlord's Amalgam" "Vruun's Aftermath" "Vruun's Inevitability" "Uhtred's Constellation" "Medved's Felling" "Vorana's Siege" "Styrn's Mountain" "Styrn's Ferocity" "Styrn's Anthem" "Catha's Brilliance" "Mórrigan's Insight" "Tul's Avalanche" "Olroth's Hubris" "Olroth's Conviction"
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 120 240 230 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Cyan
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [gem S] gems->uncut / skill20
+    BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+    GemLevel >= 20
+    SetTextColor 18 14 2 255
+    SetBorderColor 236 240 255 255
+    SetBackgroundColor 120 240 230 255
+    SetFontSize 45
+    MinimapIcon 0 White Cross
+    PlayEffect Cyan
+    PlayAlertSoundPositional 6 300
+    CustomAlertSoundOptional "p2f-starfall-jackpot.mp3" 300
+    DisableDropSoundIfAlertSound
+
+Show # [gem B] gems->uncut / skill19
+    BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+    GemLevel >= 19
+    SetTextColor 147 243 235 255
+    SetBackgroundColor 37 70 78 150
+    SetFontSize 37
+    MinimapIcon 1 Cyan Pentagon
+    PlayEffect Cyan Temp
+
+Show # [gem B] gems->uncut / support5
+    BaseType "Uncut Support Gem"
+    GemLevel >= 5
+    SetTextColor 147 243 235 255
+    SetBackgroundColor 37 70 78 150
+    SetFontSize 37
+    MinimapIcon 1 Cyan Pentagon
+    PlayEffect Cyan Temp
+
+Show # [gem C] gems->uncut / support4
+    BaseType "Uncut Support Gem"
+    GemLevel >= 4
+    SetTextColor 120 240 230 240
+    SetBackgroundColor 25 46 56 110
+    SetFontSize 28
+    MinimapIcon 2 Cyan Pentagon
+
+Show # [gem C] gems->uncut / spirit
+    BaseType "Uncut Spirit Gem"
+    SetTextColor 120 240 230 240
+    SetBackgroundColor 25 46 56 110
+    SetFontSize 28
+    MinimapIcon 2 Cyan Pentagon
+
+Show # [gem C] gems->uncut / support
+    BaseType "Uncut Support Gem"
+    AreaLevel < 65
+    SetTextColor 120 240 230 240
+    SetBackgroundColor 25 46 56 110
+    SetFontSize 28
+    MinimapIcon 2 Cyan Pentagon
+
+Show # [gem D] gems->uncut / supportmaps
+    BaseType "Uncut Support Gem"
+    SetTextColor 132 216 209 220
+    SetBackgroundColor 17 28 40 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [gem C] gems->uncut / skill17
+    BaseType "Uncut Skill Gem"
+    GemLevel >= 17
+    SetTextColor 120 240 230 240
+    SetBackgroundColor 25 46 56 110
+    SetFontSize 28
+    MinimapIcon 2 Cyan Pentagon
+
+Show # [gem C] gems->uncut / skillcampaign
+    BaseType "Uncut Skill Gem"
+    AreaLevel < 65
+    SetTextColor 120 240 230 240
+    SetBackgroundColor 25 46 56 110
+    SetFontSize 28
+    MinimapIcon 2 Cyan Pentagon
+
+Hide # [gem F] gems->uncut / skillmaps
+    BaseType "Uncut Skill Gem"
+    SetTextColor 148 184 181 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Show # [gem A] gems / level20
+    Class == "Skill Gems" "Support Gems"
+    GemLevel >= 20
+    SetTextColor 181 247 241 255
+    SetBackgroundColor 54 104 108 175
+    SetFontSize 42
+    MinimapIcon 0 Cyan Pentagon
+    PlayEffect Cyan Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-gem.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [gem A] gems / quality20
+    Class == "Skill Gems" "Support Gems"
+    Quality >= 20
+    SetTextColor 181 247 241 255
+    SetBackgroundColor 54 104 108 175
+    SetFontSize 42
+    MinimapIcon 0 Cyan Pentagon
+    PlayEffect Cyan Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-gem.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [gem B] gems / corrupted
+    Class == "Skill Gems" "Support Gems"
+    Corrupted True
+    SetTextColor 147 243 235 255
+    SetBackgroundColor 37 70 78 150
+    SetFontSize 37
+    MinimapIcon 1 Cyan Pentagon
+    PlayEffect Cyan Temp
+
+Show # [gem B] gems / quality
+    Class == "Skill Gems" "Support Gems"
+    Quality >= 10
+    SetTextColor 147 243 235 255
+    SetBackgroundColor 37 70 78 150
+    SetFontSize 37
+    MinimapIcon 1 Cyan Pentagon
+    PlayEffect Cyan Temp
+
+Show # [gem D] gems / any
+    Class == "Skill Gems" "Support Gems"
+    SetTextColor 132 216 209 220
+    SetBackgroundColor 17 28 40 80
+    SetFontSize 23
+    DisableDropSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 08 :: Waystones
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [map A] waystones / t16
+    Class == "Waystones"
+    WaystoneTier >= 16
+    SetTextColor 214 230 255 255
+    SetBackgroundColor 79 92 119 175
+    SetFontSize 42
+    MinimapIcon 0 Blue Triangle
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 5 240
+    CustomAlertSoundOptional "p2f-starfall-map.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [map A] waystones / t15corrupted
+    Class == "Waystones"
+    WaystoneTier >= 15
+    Corrupted True
+    SetTextColor 214 230 255 255
+    SetBackgroundColor 79 92 119 175
+    SetFontSize 42
+    MinimapIcon 0 Blue Triangle
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 5 240
+    CustomAlertSoundOptional "p2f-starfall-map.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [map B] waystones / t15
+    Class == "Waystones"
+    WaystoneTier >= 15
+    SetTextColor 195 219 255 255
+    SetBackgroundColor 53 62 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Triangle
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 5 140
+    CustomAlertSoundOptional "p2f-starfall-map.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [map B] waystones / twicecorrupted
+    Class == "Waystones"
+    TwiceCorrupted True
+    SetTextColor 195 219 255 255
+    SetBackgroundColor 53 62 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Triangle
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 5 140
+    CustomAlertSoundOptional "p2f-starfall-map.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Hide # [map F] waystones / low2
+    Class == "Waystones"
+    WaystoneTier <= 9
+    AreaLevel >= 78
+    SetTextColor 166 175 189 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [map F] waystones / low1
+    Class == "Waystones"
+    WaystoneTier <= 5
+    AreaLevel >= 75
+    SetTextColor 166 175 189 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Show # [map B] waystones / rare
+    Class == "Waystones"
+    Rarity Rare
+    WaystoneTier >= 11
+    SetTextColor 195 219 255 255
+    SetBackgroundColor 53 62 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Triangle
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 5 140
+    CustomAlertSoundOptional "p2f-starfall-map.mp3" 140
+    DisableDropSoundIfAlertSound
+
+Show # [map C] waystones / high
+    Class == "Waystones"
+    WaystoneTier >= 11
+    SetTextColor 180 210 255 240
+    SetBackgroundColor 35 41 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Triangle
+
+Show # [map C] waystones / mid
+    Class == "Waystones"
+    WaystoneTier >= 6
+    SetTextColor 180 210 255 240
+    SetBackgroundColor 35 41 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Triangle
+
+Show # [map D] waystones / any
+    Class == "Waystones"
+    SetTextColor 174 195 227 220
+    SetBackgroundColor 21 26 42 80
+    SetFontSize 23
+    DisableDropSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 09 :: Jewels
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [jewel A] jewels / timelost
+    Class == "Jewels"
+    BaseType "Time-Lost"
+    SetTextColor 225 203 255 255
+    SetBackgroundColor 87 72 119 175
+    SetFontSize 42
+    MinimapIcon 0 Purple Hexagon
+    PlayEffect Purple Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [jewel B] jewels / corrupted
+    Class == "Jewels"
+    Rarity Magic Rare
+    Corrupted True
+    SetTextColor 211 179 255 255
+    SetBackgroundColor 58 49 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Hexagon
+    PlayEffect Purple Temp
+
+Show # [jewel B] jewels / rare
+    Class == "Jewels"
+    Rarity Rare
+    SetTextColor 255 255 119 255
+    SetBackgroundColor 58 49 84 150
+    SetFontSize 37
+    MinimapIcon 1 Purple Hexagon
+    PlayEffect Purple Temp
+
+Show # [jewel C] jewels / magic
+    Class == "Jewels"
+    Rarity Magic
+    SetTextColor 169 169 255 240
+    SetBackgroundColor 38 33 60 110
+    SetFontSize 28
+    MinimapIcon 2 Purple Hexagon
+
+Show # [jewel D] jewels / any
+    Class == "Jewels"
+    SetTextColor 188 160 227 220
+    SetBackgroundColor 23 22 42 80
+    SetFontSize 23
+    DisableDropSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 10 :: Flasks and charms
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [flask C] flasks / quality
+    Class == "Life Flasks" "Mana Flasks" "Charms"
+    Quality >= 10
+    SetTextColor 150 230 190 240
+    SetBackgroundColor 30 44 50 110
+    SetFontSize 28
+    MinimapIcon 2 Green Raindrop
+
+Show # [flask D] flasks / campaign
+    Class == "Life Flasks" "Mana Flasks"
+    AreaLevel < 65
+    SetTextColor 153 209 181 220
+    SetBackgroundColor 19 27 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [flask D] flasks / best
+    Class == "Life Flasks" "Mana Flasks"
+    BaseType "Ultimate"
+    ItemLevel >= 80
+    SetTextColor 153 209 181 220
+    SetBackgroundColor 19 27 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Hide # [flask F] flasks / any
+    Class == "Life Flasks" "Mana Flasks"
+    SetTextColor 157 181 169 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Show # [flask D] charms / campaign
+    Class == "Charms"
+    AreaLevel < 65
+    SetTextColor 153 209 181 220
+    SetBackgroundColor 19 27 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [flask D] charms / any
+    Class == "Charms"
+    SetTextColor 153 209 181 220
+    SetBackgroundColor 19 27 37 80
+    SetFontSize 23
+    DisableDropSound
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 11 :: Equipment: always worth a look
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [gear A] gear->special / mirrored
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Mirrored True
+    SetTextColor 192 208 255 255
+    SetBackgroundColor 62 76 119 175
+    SetFontSize 42
+    MinimapIcon 0 Blue Hexagon
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [gear B] gear->special / twicecorrupted
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    TwiceCorrupted True
+    SetTextColor 163 187 255 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [gear B] gear->special / enchanted
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    AnyEnchantment True
+    SetTextColor 163 187 255 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [gear A] gear->rare / tier5
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Rare
+    UnidentifiedItemTier >= 5
+    SetTextColor 255 255 119 255
+    SetBackgroundColor 62 76 119 175
+    SetFontSize 42
+    MinimapIcon 0 Blue Hexagon
+    PlayEffect Blue Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-great.mp3" 240
+    DisableDropSoundIfAlertSound
+
+Show # [gear B] gear->rare / tier4
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Rare
+    UnidentifiedItemTier >= 4
+    SetTextColor 255 255 119 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [gear B] gear->sockets / three
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Sockets >= 3
+    SetTextColor 163 187 255 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [craft B] gear->quality / q20
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Normal Magic
+    Quality >= 20
+    SetTextColor 216 211 203 255
+    SetBackgroundColor 59 59 67 150
+    SetFontSize 37
+    MinimapIcon 1 White Square
+    PlayEffect White Temp
+
+Show # [gear B] gear->rare / jewelry
+    Class == "Rings" "Amulets" "Belts"
+    Rarity Rare
+    SetTextColor 255 255 119 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [gear C] gear->rare / tier3
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Rare
+    UnidentifiedItemTier >= 3
+    SetTextColor 255 255 119 240
+    SetBackgroundColor 29 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Hexagon
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 12 :: Equipment: campaign
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [gear C] leveling->rare / any
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Rare
+    AreaLevel < 65
+    SetTextColor 255 255 119 240
+    SetBackgroundColor 29 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Hexagon
+
+Show # [gear D] leveling->jewelry / magic
+    Class == "Rings" "Amulets" "Belts"
+    Rarity Normal Magic
+    AreaLevel < 65
+    SetTextColor 146 167 227 220
+    SetBackgroundColor 18 22 42 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [craft D] leveling->salvage / quality
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    Quality >= 1
+    AreaLevel < 65
+    SetTextColor 192 188 181 220
+    SetBackgroundColor 23 25 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [craft D] leveling->salvage / sockets
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    Sockets >= 1
+    AreaLevel < 65
+    SetTextColor 192 188 181 220
+    SetBackgroundColor 23 25 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [gear D] leveling->magic / early
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Magic
+    AreaLevel < 30
+    SetTextColor 169 169 255 220
+    SetBackgroundColor 18 22 42 80
+    SetFontSize 23
+    DisableDropSound
+
+Show # [gear E] leveling->normal / first
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal
+    AreaLevel < 8
+    SetTextColor 200 200 200 205
+    SetBackgroundColor 8 10 24 60
+    SetFontSize 20
+    DisableDropSound
+
+Hide # [gear F] leveling->magic / any
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Magic
+    AreaLevel < 65
+    SetTextColor 169 169 255 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [gear F] leveling->normal / any
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    AreaLevel < 65
+    SetTextColor 169 177 199 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 13 :: Equipment: maps
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [gear C] endgame->rare / topbase
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Rare
+    ItemLevel >= 80
+    DropLevel >= 65
+    SetTextColor 255 255 119 240
+    SetBackgroundColor 29 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Hexagon
+
+Show # [gear C] endgame->rare / high
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Rare
+    ItemLevel >= 79
+    SetTextColor 255 255 119 240
+    SetBackgroundColor 29 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Hexagon
+
+Hide # [gear F] endgame->rare / any
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Rare
+    SetTextColor 255 255 119 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [craft F] endgame->craft / jewelry
+    Class == "Rings" "Amulets" "Belts"
+    Rarity Normal Magic
+    ItemLevel >= 79
+    SetTextColor 174 172 169 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [craft F] endgame->craft / quality
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    Quality >= 10
+    SetTextColor 174 172 169 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [craft F] endgame->craft / sockets
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal
+    Sockets >= 2
+    SetTextColor 200 200 200 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Show # [craft D] endgame->craft / topbase
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    ItemLevel >= 82
+    DropLevel >= 65
+    SetTextColor 192 188 181 220
+    SetBackgroundColor 23 25 37 80
+    SetFontSize 23
+    DisableDropSound
+
+Hide # [craft F] endgame->craft / top
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans"
+    Rarity Normal Magic
+    ItemLevel >= 82
+    SetTextColor 174 172 169 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+Hide # [gear F] endgame->normalmagic / any
+    Class == "Body Armours" "Helmets" "Gloves" "Boots" "Shields" "Bucklers" "Foci" "Quivers" "Bows" "Crossbows" "One Hand Maces" "Two Hand Maces" "Quarterstaves" "Spears" "Sceptres" "Staves" "Wands" "Talismans" "Rings" "Amulets" "Belts"
+    Rarity Normal Magic
+    SetTextColor 169 177 199 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 14 :: Other gear
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [gear B] othergear / special
+    Height >= 2
+    Mirrored True
+    SetTextColor 163 187 255 255
+    SetBackgroundColor 42 52 84 150
+    SetFontSize 37
+    MinimapIcon 1 Blue Hexagon
+    PlayEffect Blue Temp
+
+Show # [gear C] othergear / rare
+    Rarity Rare
+    Height >= 2
+    SetTextColor 255 255 119 240
+    SetBackgroundColor 29 35 60 110
+    SetFontSize 28
+    MinimapIcon 2 Blue Hexagon
+
+Hide # [gear F] othergear / normalmagic
+    Rarity Normal Magic
+    Height >= 2
+    SetTextColor 169 177 199 255
+    SetBackgroundColor 8 10 24 140
+    SetFontSize 18
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: 15 :: New and unknown items
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+Show # [unknown A] unknown / any
+    SetTextColor 255 142 233 255
+    SetBackgroundColor 109 26 102 175
+    SetFontSize 42
+    MinimapIcon 0 Pink Star
+    PlayEffect Pink Temp
+    PlayAlertSoundPositional 15 240
+    CustomAlertSoundOptional "p2f-starfall-unknown.mp3" 240
+    DisableDropSoundIfAlertSound
+
+
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#:: CREDITS AND LICENSE
+#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+#
+#  This filter is made by poe2filters.com: its rules, item tiers, look, label sizes, beams,
+#  map icons, sounds and file layout (the Starfall look).
+#  Item names are the game's own (Path of Exile 2 by Grinding Gear Games).
+#
+#  LICENSE: you may use, share and change this filter freely. The one condition is that
+#  this notice stays in the file, in every copy and edited version:
+#
+#  Copyright (c) 2026 poe2filters.com
+#
+#  Permission is hereby granted, free of charge, to any person obtaining a copy
+#  of this filter and associated documentation files (the "Software"), to deal
+#  in the Software without restriction, including without limitation the rights
+#  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+#  copies of the Software, and to permit persons to whom the Software is
+#  furnished to do so, subject to the following conditions:
+#
+#  The above copyright notice and this permission notice shall be included in all
+#  copies or substantial portions of the Software.
+#
+#  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+#  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+#  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+#  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+#  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+#  SOFTWARE.

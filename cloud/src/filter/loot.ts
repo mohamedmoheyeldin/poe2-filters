@@ -73,6 +73,18 @@ const LEVELING_BASES = ["Crude Bow", "Makeshift Crossbow", "Broadhead Quiver", "
   "Twig Focus", "Wooden Club", "Felled Greatclub", "Splintered Tower Shield", "Wooden Talisman", "Ashen Staff", "Rusted Cuirass", "Leather Vest", "Tattered Robe", "Quilted Vest",
   "Rusted Greathelm", "Leather Cap", "Twig Circlet", "Stocky Mitts", "Suede Bracers", "Rough Greaves", "Leather Shoes", "Straw Sandals", "Rawhide Belt", "Linen Belt", "Wide Belt",
   "Iron Ring", "Lazuli Ring", "Ruby Ring", "Sapphire Ring", "Topaz Ring", "Crimson Amulet", "Azure Amulet", "Amber Amulet", "Jade Amulet"];
+/**
+ * Endgame gear bases, for filters whose lists don't name any (the site's own rules sort gear by
+ * class and rarity, not by base name). Without them a pile had no gear at all, so nothing in it
+ * was ever hidden. Names only: one or two per item class.
+ */
+const ENDGAME_BASES = ["Gemini Bow", "Obliterator Bow", "Siege Crossbow", "Desolate Crossbow", "Primed Quiver", "Visceral Quiver", "Flying Spear", "Grand Spear", "Ornate Buckler", "Desert Buckler",
+  "Aegis Quarterstaff", "Striking Quarterstaff", "Attuned Wand", "Siphoning Wand", "Shrine Sceptre", "Omen Sceptre", "Sacred Focus", "Druidic Focus", "Marauding Mace", "Flanged Mace",
+  "Massive Greathammer", "Ruination Maul", "Royal Tower Shield", "Vaal Crest Shield", "Golden Targe", "Fury Talisman", "Thunder Talisman", "Sanctified Staff", "Voltaic Staff",
+  "Soldier Cuirass", "Ornate Plate", "Corsair Coat", "Sleek Jacket", "Sacramental Robe", "Conjurer Mantle", "Death Mail", "Falconer's Jacket", "Imperial Greathelm", "Divine Crown", "Trapper Hood",
+  "Sandsworn Tiara", "Soaring Mask", "Gladiatorial Helm", "Vaal Gloves", "Ornate Mitts", "Blacksteel Gauntlets", "Grand Bracers", "Gleaming Cuffs", "Vaal Wraps", "Dragonscale Boots",
+  "Vaal Greaves", "Fortress Sabatons", "Luxurious Slippers", "Quickslip Shoes", "Sekhema Sandals"];
+const ENDGAME_JEWELRY = ["Gloam Ring", "Dusk Ring", "Penumbra Ring", "Tenebrous Ring", "Breach Ring", "Two-Stone Ring", "Gloam Amulet", "Dusk Amulet", "Penumbra Amulet", "Tenebrous Amulet", "Sinew Belt", "Stalking Belt", "Invoking Belt"];
 const FLASKS = ["Lesser", "Medium", "Greater", "Grand", "Giant", "Colossal", "Gargantuan", "Transcendent", "Ultimate"];
 
 function buckets(nodes: Node[]): Map<string, Bucket> {
@@ -105,8 +117,10 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
   };
   const campaign = areaLevel < 65;
   const all = buckets(nodes);
-  const gearBases = [...new Set([...(all.get("rr")?.tiers ?? []), ...(all.get("exoticbases")?.tiers ?? [])].flatMap((t) => t.items))].filter((b) => classOf(b));
-  const jewelry = [...new Set((all.get("rr->jewellery")?.tiers ?? []).flatMap((t) => t.items))];
+  const listed = [...new Set([...(all.get("rr")?.tiers ?? []), ...(all.get("exoticbases")?.tiers ?? [])].flatMap((t) => t.items))].filter((b) => classOf(b));
+  const gearBases = listed.length ? listed : ENDGAME_BASES;
+  const listedJewelry = [...new Set((all.get("rr->jewellery")?.tiers ?? []).flatMap((t) => t.items))];
+  const jewelry = listedJewelry.length ? listedJewelry : ENDGAME_JEWELRY;
   const charms = [...new Set((all.get("endgame->charms")?.tiers ?? []).flatMap((t) => t.items))];
   const mix = Object.entries(MIX[scenario]).filter(([k]) => {
     if (campaign && (k === "waystone" || k === "fragments->generic" || k === "maplike->special" || k === "currency->catalysts" || k === "currency->emotions" || k === "relics->generic")) return false;

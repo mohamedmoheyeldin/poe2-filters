@@ -36,7 +36,7 @@ const PARTS: { where: string; lead: string; steps: Step[] }[] = [
         text: <>Sign in at {a(`${POE}/login`, "pathofexile.com")}, click your account name, then {b("Manage Account")}. Under {b("Secondary Login")}, press {b("Connect")} next to PlayStation or Xbox and sign in with that account. Already linked? Skip this step.</> },
       { img: "5-item-filters", alt: "Your pathofexile.com profile with the Item Filters tab and the Create filter button highlighted.", title: "Open your Item Filters",
         text: <>Click your account name to open your profile, then the {b("Item Filters")} tab. Start a new filter with the button to create one.</> },
-      { img: "6-paste", alt: "The new filter form: name poe2filters Strict, game Path of Exile 2, platform PlayStation, and the pasted filter text in the big box, with a Save button.", title: "Paste it and save",
+      { img: "6-paste", alt: "The new filter form: name poe2filters Torch, game Path of Exile 2, platform PlayStation, and the pasted filter text in the big box, with a Save button.", title: "Paste it and save",
         text: <>Give it a name you'll recognize (it's the name you'll pick in game). Choose {b("Path of Exile 2")}, and if the form asks for a platform, the console you play on. Click into the big filter box, paste ({b("Ctrl+V")}, or long-press and Paste on a phone), and save. Keep it private unless you want others to find it.</> },
     ],
   },
@@ -44,7 +44,7 @@ const PARTS: { where: string; lead: string; steps: Step[] }[] = [
     where: "On your console",
     lead: "The game reads your account's filters when it loads.",
     steps: [
-      { img: "7-in-game", alt: "The game's Options, Game tab, with the Item Filter list open and poe2filters Strict highlighted.", title: "Pick it in game",
+      { img: "7-in-game", alt: "The game's Options, Game tab, with the Item Filter list open and poe2filters Torch highlighted.", title: "Pick it in game",
         text: <>Start Path of Exile 2 and open {b("Options › Game")}. At the top, open the {b("Item Filter")} list, choose your filter by its name, and save. It works from the next area you load.</> },
     ],
   },
@@ -128,6 +128,18 @@ export default function Console() {
             Coming: one-click sync, where poe2filters.com puts the filter on your account and keeps it updated for you. It's waiting on Grinding Gear Games' approval. Until then, the steps above work today.
           </p>
         </Panel>
+      </Section>
+
+      <Section id="adaptive" title="Adaptive Filtering on console" lead="Adaptive Filtering is for PC players: it needs the game's log file and filter folder on the computer the game runs on, and consoles have neither.">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Panel title="What works today: the static version">
+            <p className="text-md text-secondary">Every filter here has a static version that works on PlayStation and Xbox. Pick your class and a strictness by hand on {a("/filters", "Filters")} or in the {a("/editor", "editor")}, and the filter uses the area level the game reports to show more while you level and less later. It doesn't change by itself: when you want a stricter one, copy the new version and paste it over the old one.</p>
+          </Panel>
+          <Panel title="What's next" tone="brand">
+            <p className="text-md text-secondary">I'm exploring different ways to bring more of this to console players and will keep everyone updated.</p>
+            <p className="text-sm text-tertiary">{a("/adaptive", "How Adaptive Filtering works")}</p>
+          </Panel>
+        </div>
       </Section>
 
       <Section title="If something goes wrong">

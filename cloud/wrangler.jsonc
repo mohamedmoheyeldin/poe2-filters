@@ -20,7 +20,7 @@
     // free, and not counted against the Workers Free plan's 100,000 requests a day. That's the plain
     // files (scripts, styles, fonts, pictures) and the pre-built pages (src/prerender.ts; public/_redirects
     // maps each address to its file). Their headers come from public/_headers. The Worker runs for
-    // everything else: the API, downloads, filter and creator pages, publishing, unknown addresses.
+    // everything else: the API, downloads, filter pages, old addresses that redirect, unknown addresses.
     // "node scripts/prerender.mjs --check" (CI) fails if a pre-built page is missing from this list.
     "run_worker_first": [
       "/*",
@@ -38,15 +38,17 @@
       "!/footer-updates.js",
       "!/dashboard.js",
       "!/app/data/*",
+      "!/data/adaptive/*",
       "!/",
       "!/filters",
       "!/editor",
       "!/guide",
-      "!/lootsync",
+      "!/adaptive",
+      "!/report",
+      "!/changelog",
       "!/desktop",
       "!/desktop/whats-new",
       "!/console",
-      "!/charts",
       "!/about",
       "!/contact",
       "!/privacy",
@@ -58,23 +60,28 @@
       "!/pt",
       "!/pt/desktop",
       "!/pt/guide",
-      "!/pt/lootsync",
+      "!/pt/adaptive",
+      "!/pt/report",
       "!/es",
       "!/es/desktop",
       "!/es/guide",
-      "!/es/lootsync",
+      "!/es/adaptive",
+      "!/es/report",
       "!/de",
       "!/de/desktop",
       "!/de/guide",
-      "!/de/lootsync",
+      "!/de/adaptive",
+      "!/de/report",
       "!/ru",
       "!/ru/desktop",
       "!/ru/guide",
-      "!/ru/lootsync",
+      "!/ru/adaptive",
+      "!/ru/report",
       "!/ko",
       "!/ko/desktop",
       "!/ko/guide",
-      "!/ko/lootsync",
+      "!/ko/adaptive",
+      "!/ko/report",
       "!/f/flt_p2f*"
     ]
   },

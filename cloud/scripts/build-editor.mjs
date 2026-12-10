@@ -23,4 +23,7 @@ if (existsSync("../web/node_modules/.bin") && !process.env.SKIP_WEB_BUILD) {
   console.warn("web/ not installed (npm ci in web/): React pages not rebuilt");
 }
 
+// The Adaptive Filtering data pack the desktop app downloads (signed in the deploy job).
+execSync("node ../scripts/adaptive-pack.mjs build", { stdio: "inherit" });
+
 execSync("node scripts/prerender.mjs", { stdio: "inherit" });

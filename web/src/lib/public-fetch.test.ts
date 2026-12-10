@@ -22,15 +22,15 @@ describe("public data as files", () => {
   it("reads the file, without touching the API", async () => {
     const { publicFetch, calls } = await load({
       "/app/data/site.json": site("https://data.example.com"),
-      "https://data.example.com/v1/charts.json": () => json({ from: "file" }),
+      "https://data.example.com/v1/catalog.json": () => json({ from: "file" }),
     });
-    expect(await (await publicFetch("/api/charts")).json()).toEqual({ from: "file" });
-    expect(calls).toEqual(["/app/data/site.json", "https://data.example.com/v1/charts.json"]);
+    expect(await (await publicFetch("/api/catalog")).json()).toEqual({ from: "file" });
+    expect(calls).toEqual(["/app/data/site.json", "https://data.example.com/v1/catalog.json"]);
   });
 
   it("asks the API when there's no data address, or the path has no file", async () => {
-    const off = await load({ "/app/data/site.json": site(null), "/api/charts": () => json({ from: "api" }) });
-    expect(await (await off.publicFetch("/api/charts")).json()).toEqual({ from: "api" });
+    const off = await load({ "/app/data/site.json": site(null), "/api/catalog": () => json({ from: "api" }) });
+    expect(await (await off.publicFetch("/api/catalog")).json()).toEqual({ from: "api" });
     const on = await load({ "/app/data/site.json": site("https://data.example.com"), "/api/filters?q=dark": () => json({ from: "api" }) });
     expect(await (await on.publicFetch("/api/filters?q=dark")).json()).toEqual({ from: "api" });
     expect(on.calls).not.toContain("https://data.example.com/v1/filters.json");
@@ -40,21 +40,21 @@ describe("public data as files", () => {
     const { publicFetch, calls } = await load({
       "/app/data/site.json": site("https://data.example.com"),
       "/api/editor/base?level=3&style=NORMAL": () => new Response("Show", { status: 200 }),
-      "https://data.example.com/v1/charts.json": () => json({ from: "file" }),
+      "https://data.example.com/v1/catalog.json": () => json({ from: "file" }),
     });
     expect(await (await publicFetch("/api/editor/base?level=3&style=NORMAL")).text()).toBe("Show");
-    expect(await (await publicFetch("/api/charts")).json()).toEqual({ from: "file" });
+    expect(await (await publicFetch("/api/catalog")).json()).toEqual({ from: "file" });
     expect(calls).toContain("https://data.example.com/v1/base/3-NORMAL.filter");
   });
 
   it("stops using the data address for the visit once it fails outright", async () => {
     const { publicFetch, calls } = await load({
       "/app/data/site.json": site("https://data.example.com"),
-      "https://data.example.com/v1/charts.json": () => { throw new TypeError("blocked"); },
-      "/api/charts": () => json({ from: "api" }),
+      "https://data.example.com/v1/catalog.json": () => { throw new TypeError("blocked"); },
+      "/api/catalog": () => json({ from: "api" }),
       "/api/icons": () => json({ from: "api" }),
     });
-    expect(await (await publicFetch("/api/charts")).json()).toEqual({ from: "api" });
+    expect(await (await publicFetch("/api/catalog")).json()).toEqual({ from: "api" });
     expect(await (await publicFetch("/api/icons")).json()).toEqual({ from: "api" });
     expect(calls.filter((c) => c.startsWith("https://data.example.com"))).toHaveLength(1);
   });

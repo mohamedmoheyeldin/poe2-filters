@@ -1,9 +1,9 @@
 // No console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod adaptive;
 mod cloud;
 mod filters;
-mod matcher;
 mod paths;
 mod site;
 
@@ -67,9 +67,6 @@ fn main() {
             install_app_update,
             cloud_view,
             cloud_unlock,
-            publisher_view,
-            publisher_import,
-            publisher_forget,
             cloud_connect,
             cloud_save,
             cloud_set_auto,
@@ -82,11 +79,17 @@ fn main() {
             site_resolve,
             open_site_filter,
             open_link,
-            match_view,
-            match_save,
-            match_looks,
-            match_pick_log,
-            match_test_notice
+            adaptive_view,
+            adaptive_save,
+            adaptive_preview,
+            adaptive_character,
+            adaptive_would_show,
+            adaptive_test_alert,
+            adaptive_dismiss_reload,
+            adaptive_looks,
+            adaptive_pick_log,
+            adaptive_pack_reset,
+            adaptive_report
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -145,8 +148,10 @@ fn main() {
             // The filter checker lives in this process: it stops when the app quits.
             let handle = app.handle().clone();
             std::thread::spawn(move || run_checker(handle));
-            // "Match my character": sleeps without reading anything unless the player turned it on.
-            std::thread::spawn(matcher::run);
+            // Adaptive Filtering: sleeps without reading anything unless the player turned it on
+            // and confirmed how it works.
+            adaptive::set_app(app.handle().clone());
+            std::thread::spawn(adaptive::run);
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -229,6 +234,34 @@ fn ensure_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
     }
     tray.build(app)?;
     Ok(())
+}
+
+/// Reload Alert, tray layer: a gold dot on the tray icon and a tooltip that says what to do,
+/// until the player says they reloaded. Display only.
+pub(crate) fn tray_badge(app: &tauri::AppHandle, on: bool) {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
+    let _ = tray.set_tooltip(Some(if on { "PoE2 Filter: your filter was updated. Reload it in game." } else { TRAY_TOOLTIP }));
+    let Some(icon) = app.default_window_icon() else { return };
+    if !on {
+        let _ = tray.set_icon(Some(icon.clone()));
+        return;
+    }
+    let (w, h) = (icon.width() as i64, icon.height() as i64);
+    let mut rgba = icon.rgba().to_vec();
+    // A filled dot in the top-right corner, a third of the icon wide.
+    let r = (w.min(h) / 3).max(2);
+    let (cx, cy) = (w - r - 1, r);
+    for y in 0..h {
+        for x in 0..w {
+            if (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r {
+                let i = ((y * w + x) * 4) as usize;
+                if i + 3 < rgba.len() {
+                    rgba[i..i + 4].copy_from_slice(&[0xF2, 0xB1, 0x3C, 0xFF]);
+                }
+            }
+        }
+    }
+    let _ = tray.set_icon(Some(tauri::image::Image::new_owned(rgba, w as u32, h as u32)));
 }
 
 fn remove_tray(app: &tauri::AppHandle) {
@@ -326,7 +359,7 @@ fn update_now_from_tray() {
     }
 }
 
-fn notify(summary: &str, body: &str) {
+pub(crate) fn notify(summary: &str, body: &str) {
     let mut n = notify_rust::Notification::new();
     n.summary(summary).body(body).appname("PoE2 Filter");
     // Windows shows toasts under the app's Start-menu shortcut, which the installer
@@ -568,7 +601,7 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-const RELEASE_NAME: &str = "Beta V5";
+pub(crate) const RELEASE_NAME: &str = "Beta V6";
 
 #[derive(Serialize)]
 struct View {
@@ -610,9 +643,10 @@ struct ApplyResult {
 /// Save the choice, install/update the filters, and set up (or stop) automatic updates.
 #[tauri::command]
 async fn apply(app: tauri::AppHandle, settings: Settings) -> Result<ApplyResult, String> {
-    // "Match my character" has its own Save (match_save); this one leaves it as it is.
+    // Adaptive Filtering has its own Apply (adaptive_save); this one leaves it as it is.
     let mut settings = settings;
-    settings.auto_match = Settings::load().auto_match;
+    settings.adaptive = Settings::load().adaptive;
+    settings.auto_match = None;
     settings.save()?;
     // Also kept while cloud sync is connected: the checker warns before the sign-in ends.
     sync_login_entry(&app, &settings)?;
@@ -681,8 +715,8 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     cloud::clear_token();
     cloud::clear_beta();
     let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
-    matcher::sync(&Default::default());
-    blocking(matcher::remove_files).await?;
+    adaptive::sync(&Default::default());
+    blocking(|| adaptive::remove_files(true)).await?;
     let report = blocking(filters::remove_everything).await?;
     Ok(Some(report))
 }
@@ -784,23 +818,6 @@ async fn cloud_view() -> Result<CloudView, String> {
     blocking(cloud_view_now).await
 }
 
-/// The publisher key made on poe2filters.com: the saved profile (null when none is saved).
-#[tauri::command]
-async fn publisher_view() -> Result<Option<Value>, String> {
-    blocking(cloud::publisher_saved).await?
-}
-
-/// Paste a publisher key (or the whole backup file): checked with the website, then kept in the keychain.
-#[tauri::command]
-async fn publisher_import(text: String) -> Result<Value, String> {
-    blocking(move || cloud::publisher_import(&text)).await?
-}
-
-#[tauri::command]
-async fn publisher_forget() -> Result<(), String> {
-    blocking(cloud::publisher_forget).await
-}
-
 /// Private beta: swap a tester code for a pass, then show the cloud panel.
 #[tauri::command]
 async fn cloud_unlock(code: String) -> Result<CloudView, String> {
@@ -849,14 +866,9 @@ fn open_contact_email() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn cloud_open_website(page: Option<String>) -> Result<(), String> {
+fn cloud_open_website() -> Result<(), String> {
     let base = cloud::origin().ok_or("Cloud sync isn't available in this version yet")?;
-    // Only known pages of our own site.
-    let path = match page.as_deref() {
-        Some("publisher") => "/publisher",
-        _ => "/",
-    };
-    open_url(&format!("{base}{path}"))
+    open_url(&format!("{base}/"))
 }
 
 #[tauri::command]
@@ -887,7 +899,7 @@ fn open_link(which: String) -> Result<(), String> {
     let url = match which.as_str() {
         "github" => "https://github.com/mohamedmoheyeldin/poe2-filters".to_string(),
         "releases" => "https://github.com/mohamedmoheyeldin/poe2-filters/releases".to_string(),
-        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/publisher" => format!("{site}{which}"),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/adaptive" | "/adaptive#reload" | "/report" | "/changelog" | "/licensing" => format!("{site}{which}"),
         _ => return Err("Unknown link".into()),
     };
     open_url(&url)
@@ -918,73 +930,134 @@ mod tests {
     }
 }
 
-// ---------- "Match my character" ----------
+// ---------- Adaptive Filtering ----------
+// The open app's side of the feature. Every decision comes from the engine crate
+// (src-tauri/adaptive, its own license); nothing here decides what to show or hide.
 
 #[derive(Serialize)]
-struct MatchView {
-    settings: matcher::MatchSettings,
-    /// What the log said, while the feature is on.
-    status: Option<matcher::Status>,
+struct AdaptiveView {
+    settings: adaptive::AdaptiveSettings,
+    /// What the log said, while the feature is on and confirmed.
+    status: Option<adaptive::Status>,
+    /// What the engine decides with the saved settings, from what is known now.
+    decision: poe2filters_adaptive::Decision,
     /// The log that would be used (found by itself or chosen), even while off. Only its path:
     /// nothing is opened while the feature is off.
     log: Option<String>,
-    /// The Switch file's name in the game's list, once written ("Frostbound Auto").
-    auto_file: Option<String>,
-    reload_hint: &'static str,
+    /// The Adaptive file's name in the game's list, once written ("Frostbound Auto").
+    file: Option<String>,
+    /// The data pack in use and what the screen needs from it (names only, no thresholds).
+    data_version: String,
+    intensity_names: Vec<String>,
+    strictness_names: Vec<String>,
+    classes: Vec<String>,
+    item_classes: Vec<String>,
+    reload_path: String,
+    why_no_reload: &'static str,
 }
 
-fn match_view_now() -> MatchView {
-    let settings = Settings::load().auto_match;
-    MatchView {
-        log: matcher::find_log(&settings).map(|p| p.display().to_string()),
-        status: matcher::status(),
+fn adaptive_view_now() -> AdaptiveView {
+    let settings = Settings::load().adaptive;
+    let pack = adaptive::pack();
+    AdaptiveView {
+        log: adaptive::find_log(&settings).map(|p| p.display().to_string()),
+        status: adaptive::status(),
+        decision: adaptive::preview(&settings),
+        file: adaptive::auto_file(),
+        data_version: pack.version.clone(),
+        intensity_names: pack.intensity.names.clone(),
+        strictness_names: pack.strictness_names.clone(),
+        classes: adaptive::class_names(&pack),
+        item_classes: adaptive::item_classes(&pack),
+        reload_path: pack.texts.reload_path.clone(),
+        why_no_reload: adaptive::WHY_NO_RELOAD,
         settings,
-        auto_file: matcher::auto_file(),
-        reload_hint: matcher::RELOAD_HINT,
     }
 }
 
 #[tauri::command]
-async fn match_view() -> Result<MatchView, String> {
-    blocking(match_view_now).await
+async fn adaptive_view() -> Result<AdaptiveView, String> {
+    blocking(adaptive_view_now).await
 }
 
-/// Save "Match my character" on its own and start or stop the watcher right away. Turning it off
-/// also removes the filter files it wrote.
+/// What these settings (not saved yet) would do, so the player sees a change before applying it.
 #[tauri::command]
-async fn match_save(settings: matcher::MatchSettings) -> Result<MatchView, String> {
+async fn adaptive_preview(settings: adaptive::AdaptiveSettings) -> Result<poe2filters_adaptive::Decision, String> {
+    blocking(move || adaptive::preview(&settings)).await
+}
+
+/// Apply: save Adaptive Filtering's settings and start or stop the watcher right away. Turning it
+/// off removes the files it wrote and nothing else.
+#[tauri::command]
+async fn adaptive_save(settings: adaptive::AdaptiveSettings) -> Result<AdaptiveView, String> {
     blocking(move || {
         let mut all = Settings::load();
-        let was_on = all.auto_match.mode != matcher::Mode::Off;
-        let mode_changed = all.auto_match.mode != settings.mode;
-        all.auto_match = settings.clone();
+        let was_on = all.adaptive.on;
+        let mut settings = settings;
+        // The one-time "this used to be LootSync" note is done once the player applies anything.
+        settings.migrated_from.clear();
+        all.adaptive = settings.clone();
+        all.auto_match = None;
         all.save()?;
-        matcher::sync(&settings);
-        if was_on && mode_changed {
-            // Off, or Suggest <-> Switch: the other mode's files go.
-            matcher::remove_files();
+        adaptive::sync(&settings);
+        if was_on && !settings.on {
+            adaptive::remove_files(false);
         }
-        Ok(match_view_now())
+        Ok(adaptive_view_now())
     })
     .await?
 }
 
-/// Show the "press reload" notification once, as an example, so the player knows what to look for.
+/// The character picker: "this is my character", "forget this one", or its own intensity / pin.
 #[tauri::command]
-fn match_test_notice() {
-    let file = matcher::auto_file().unwrap_or_else(|| "Frostbound Auto".into());
-    let stem = file.trim_end_matches(" Auto").to_string() + " Strict";
-    let (title, body) = matcher::switch_notice("Example: your character reached maps (area level 65).", &stem, &file);
-    notify(&title, &body);
+fn adaptive_character(action: String, name: String, intensity: Option<u8>, pin: Option<u8>) -> Result<(), String> {
+    let name: String = name.chars().take(64).collect();
+    adaptive::ask(match action.as_str() {
+        "pick" => adaptive::Ask::Pick(name),
+        "forget" => adaptive::Ask::Forget(name),
+        "tune" => adaptive::Ask::Character { name, intensity: intensity.map(|i| i.min(4)), pin: pin.map(|p| p.min(6)) },
+        _ => return Err("Unknown action".into()),
+    });
+    Ok(())
+}
+
+/// "Would this show?": an item class, rarity and its defenses, against the settings on screen.
+#[tauri::command]
+async fn adaptive_would_show(settings: adaptive::AdaptiveSettings, query: poe2filters_adaptive::Query) -> Result<poe2filters_adaptive::Verdict, String> {
+    blocking(move || poe2filters_adaptive::would_show(&adaptive::pack(), &adaptive::preview(&settings), &query)).await
+}
+
+/// "Test alert": every Reload Alert layer that is switched on, once, with an example line.
+#[tauri::command]
+fn adaptive_test_alert(alert: adaptive::AlertSettings) {
+    adaptive::alert(&alert, &adaptive::pack(), "Test alert: this is what a filter change looks like.");
+}
+
+/// "I reloaded": the banner and the tray dot go.
+#[tauri::command]
+fn adaptive_dismiss_reload() {
+    adaptive::dismiss_reload();
 }
 
 #[tauri::command]
-async fn match_looks() -> Result<Value, String> {
+async fn adaptive_looks() -> Result<Value, String> {
     blocking(site::main_looks).await?
 }
 
+/// Roll back to the data built into this version of the app.
 #[tauri::command]
-async fn match_pick_log(app: tauri::AppHandle) -> Result<Option<String>, String> {
+async fn adaptive_pack_reset() -> Result<String, String> {
+    blocking(adaptive::use_bundled_pack).await
+}
+
+/// "Report a problem": the text the player reviews before sending anything themselves.
+#[tauri::command]
+async fn adaptive_report(with_log: bool) -> Result<Value, String> {
+    blocking(move || adaptive::diagnostics(with_log)).await
+}
+
+#[tauri::command]
+async fn adaptive_pick_log(app: tauri::AppHandle) -> Result<Option<String>, String> {
     blocking(move || {
         app.dialog()
             .file()

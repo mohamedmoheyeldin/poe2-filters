@@ -8,7 +8,7 @@ import { ItemLabel, MinimapIcon } from "./item-label";
 import { LootPreview } from "./loot-preview";
 import { TierEditor } from "./tier-editor";
 import { RuleCard } from "./rule-card";
-import { DiffView, FilterCard, RatingStars, TierListBoard } from "./community";
+import { DiffView, FilterCard } from "./community";
 import { GameStagePicker, StrictnessSelector, UpdatePrompt } from "./pickers";
 
 afterEach(cleanup);
@@ -83,14 +83,7 @@ describe("RuleCard", () => {
   });
 });
 
-describe("community pieces", () => {
-  it("RatingStars rates and shows the average", () => {
-    const onRate = vi.fn();
-    render(<RatingStars value={3.5} count={4} onRate={onRate} />);
-    fireEvent.click(screen.getByRole("radio", { name: "5 stars" }));
-    expect(onRate).toHaveBeenCalledWith(5);
-    expect(screen.getByText("3.5 (4)")).toBeTruthy();
-  });
+describe("filter list pieces", () => {
   it("DiffView groups by area and collapses long lists", () => {
     const lines = Array.from({ length: 10 }, (_, i) => ({ area: i < 5 ? "Currency" : "Uniques", change: `change ${i}` }));
     render(<DiffView lines={lines} limit={3} />);
@@ -98,14 +91,12 @@ describe("community pieces", () => {
     fireEvent.click(screen.getByText("Show all 10 changes"));
     expect(screen.getAllByRole("listitem")).toHaveLength(10);
   });
-  it("FilterCard and TierListBoard render data and empty states", () => {
-    const f = { id: "1", slug: "s", name: "My Filter", description: "d", author: "A", classes: ["Ranger"], ascendancies: [], purpose: ["leveling"], strictness: "soft", downloads: 1200, rating: null, ratingCount: 0, diffSummary: [] };
+  it("FilterCard renders its data, with no stars", () => {
+    const f = { id: "1", slug: "s", name: "My Filter", description: "d", author: "A", classes: ["Ranger"], ascendancies: [], purpose: ["leveling"], strictness: "soft", downloads: 1200, diffSummary: [] };
     render(<FilterCard f={f} href="/f/s" />);
     expect(screen.getByRole("link", { name: "My Filter" }).getAttribute("href")).toBe("/f/s");
     expect(screen.getByText("Leveling")).toBeTruthy();
-    cleanup();
-    render(<TierListBoard title="Top" items={[]} hrefOf={() => "#"} />);
-    expect(screen.getByText(/No filters here yet/)).toBeTruthy();
+    expect(screen.queryByText(/ratings?/i)).toBeNull();
   });
 });
 
@@ -118,7 +109,7 @@ describe("setup pickers and update prompt", () => {
   });
   it("strictness selector marks the selection", () => {
     render(<StrictnessSelector value="strict" onChange={() => {}} />);
-    expect(screen.getByRole("radio", { name: "Strict: Mid endgame" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "IV Torch: Maps" }).getAttribute("aria-checked")).toBe("true");
   });
   it("update prompt offers Update now and Later", () => {
     const onUpdate = vi.fn();

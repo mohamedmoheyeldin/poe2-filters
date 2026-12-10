@@ -14,8 +14,8 @@ const vars = { PUBLIC_ORIGIN: "https://poe2filters.com", TURNSTILE_SITE_KEY: "",
 describe("pre-built pages", () => {
   it("covers the pages most visitors open, and nothing that needs the database or the robot check", () => {
     const routes = prebuiltPages().map((p) => p.route);
-    for (const r of ["/", "/filters", "/editor", "/guide", "/desktop", "/console", "/charts", "/about"]) expect(routes).toContain(r);
-    for (const r of ["/publish", "/publisher", "/admin"]) expect(routes).not.toContain(r);
+    for (const r of ["/", "/filters", "/editor", "/guide", "/desktop", "/console", "/about"]) expect(routes).toContain(r);
+    for (const r of ["/publish", "/publisher", "/charts", "/admin"]) expect(routes).not.toContain(r);
     expect(routes.some((r) => r.startsWith("/f/") || r.startsWith("/p/") || r.startsWith("/api"))).toBe(false);
     expect(new Set(prebuiltPages().map((p) => p.name)).size).toBe(routes.length);
   });
@@ -48,7 +48,7 @@ describe("pre-built pages", () => {
     expect(pages.every((p) => /^\/f\/flt_p2f[a-z0-9]+$/.test(p.route))).toBe(true);
     const ember = pages.find((p) => p.route === "/f/flt_p2femberstrict")!;
     const html = renderPage(SHELL, ember, vars);
-    expect(html).toContain("<title>Emberforge Strict by PoE2 Filters - PoE2 loot filter - PoE2 Filters</title>");
+    expect(html).toContain("<title>Emberforge Torch by PoE2 Filters - PoE2 loot filter - PoE2 Filters</title>");
     expect(html).toContain('<link rel="canonical" href="https://poe2filters.com/f/flt_p2femberstrict">');
     expect(html).toContain('<meta property="og:type" content="article">');
     expect(html).toContain('<meta name="description" content="Warm charcoal');

@@ -11,7 +11,7 @@ import { SOUND_LIBRARY } from "../filter/sound-library";
 import type { CustomRule, Recipe } from "../filter/recipe";
 import type { RGBA } from "../filter/style";
 import { latestCatalog } from "../shared/catalog";
-import { CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
+import { CLASSES, CLASS_DEFENSES, CLASS_NAMES, CLASS_WEAPONS, DEFENSE_NAMES, ENDGAME_LEVEL, gameVersionAt, slugPart, STRICTNESS, STRICTNESS_NAMES, STRICTNESS_OLD_NAMES } from "../shared/lists";
 import { GENERATED_LOOKS, RETIRED_LOOK, TEMPLATES, type LookOptions } from "../filter/template";
 import type { PublishFields } from "../shared/manifest";
 import { nowSec, type Deps, type Env } from "../types";
@@ -41,6 +41,8 @@ export interface Starter {
   /** One look filter of each look is "the" page for that look (search and the sitemap); the
    *  look's other strictness levels are linked from it. */
   lookMain?: boolean;
+  /** Name the page address (slug) is made from, when it must stay as it was before a rename. */
+  slugName?: string;
 }
 
 const GOLD: RGBA = [232, 194, 122, 255];
@@ -78,7 +80,7 @@ const LEVEL_PURPOSE: string[][] = [["leveling"], ["leveling", "mapping"], ["leve
 const LEVEL_WORDS = [
   "shows almost everything: good for the first days of a league",
   "for the campaign: shows plenty, hides the junk",
-  "for late campaign and early maps: a little stricter than Regular",
+  "for late campaign and early maps: a little stricter than Brazier",
   "for maps: hides most normal and magic gear",
   "for late maps: only drops with real value show",
   "for juiced maps and bossing: only the very best shows",
@@ -109,7 +111,7 @@ export function starters(): Starter[] {
     // The generated looks are main filters on /filters (built from the player's choices there), with no rows of their own.
     if (GENERATED_LOOKS.has(t.id)) continue;
     // The signature look at every strictness, the first looks at the five common ones, newer
-    // looks at the three most players use (campaign, maps, late maps), app-style themes at Strict.
+    // looks at the three most players use (campaign, maps, late maps), app-style themes at IV Torch.
     const levels = t.id === "ember" ? [0, 1, 2, 3, 4, 5, 6] : t.family === "exclusive" || FIRST_LOOKS.includes(t.id) ? [1, 2, 3, 4, 5] : t.family === "apps" || t.family === "games" ? [3] : [1, 3, 4];
     const main = levels.includes(3) ? 3 : levels[0];
     for (const level of levels) {
@@ -117,6 +119,8 @@ export function starters(): Starter[] {
         look: t.name,
         lookMain: level === main,
         id: `flt_p2f${t.id}${idPart(STRICTNESS[level])}`,
+        // The page address keeps the strictness's old name, so links shared before the rename work.
+        slugName: `${t.name} ${STRICTNESS_OLD_NAMES[STRICTNESS[level]]}`,
         fields: {
           name: `${t.name} ${levelName(level)}`,
           description: `${t.tagline} ${levelName(level)} strictness, ${LEVEL_WORDS[level]}. poe2filters.com's own item tiers, kept up to date automatically, with currency following live trade prices daily.`,
@@ -135,7 +139,7 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}campaign`,
       fields: {
         name: `${c} Campaign`,
-        description: `Leveling a ${c}, in the ${lookName(look)} look at Regular strictness. Until area level ${ENDGAME_LEVEL}, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
+        description: `Leveling a ${c}, in the ${lookName(look)} look at Brazier strictness. Until area level ${ENDGAME_LEVEL}, normal and magic weapons a ${c} can't use (anything but ${weapons.join(", ")}) are hidden, so the ground stays readable.`,
         purpose: ["leveling"], classes: [c], strictness: "regular", buildTags: lookTags(look),
       },
       recipe: recipeWith(1, { id: look }, (r) => { applyClassRule(r, c); r.prefs = { cls: c }; }),
@@ -144,7 +148,7 @@ export function starters(): Starter[] {
       id: `flt_p2f${idPart(c)}maps`,
       fields: {
         name: `${c} Mapping`,
-        description: `A ${c} in maps, in the ${lookName(look)} look at Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+        description: `A ${c} in maps, in the ${lookName(look)} look at Torch strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
         purpose: ["mapping", "endgame"], classes: [c], strictness: "strict", buildTags: lookTags(look),
       },
       recipe: recipeWith(3, { id: look }, (r) => { buildRules(r, c); }),
@@ -160,7 +164,7 @@ export function starters(): Starter[] {
         id: `flt_p2f${idPart(a)}endgame`,
         fields: {
           name: `${a} Endgame`,
-          description: `For ${an(a)} (${c}) in the endgame, in the ${lookName(look)} look at Very Strict strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
+          description: `For ${an(a)} (${c}) in the endgame, in the ${lookName(look)} look at Candle strictness. From area level ${ENDGAME_LEVEL}, rare ${weapons.join(", ")} and rare ${defenseWords(c)} armor always show with a gold border, and normal and magic weapons a ${c} doesn't use are hidden.`,
           purpose: ["endgame", "farming"], classes: [c], ascendancies: [a], strictness: "very-strict", buildTags: lookTags(look),
         },
         recipe: recipeWith(4, { id: look }, (r) => { buildRules(r, c); }),
@@ -175,7 +179,7 @@ export function starters(): Starter[] {
       id: "flt_p2fssfjewellery",
       fields: {
         name: "Solo Self-Found",
-        description: "For solo self-found play, in the Wildwood look at Semi-Strict strictness: every rare ring, amulet and belt shows with a gold border, so you can check them for upgrades.",
+        description: "For solo self-found play, in the Wildwood look at Lantern strictness: every rare ring, amulet and belt shows with a gold border, so you can check them for upgrades.",
         purpose: ["ssf", "leveling", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: lookTags("verdant"),
       },
       recipe: recipeWith(2, { id: "verdant" }, (r) => { r.rules = [rule("p2f-ssf-jewellery", "Show every rare ring, amulet and belt", "Show", ["Rarity == Rare", `Class == ${q(JEWELLERY)}`], { border: GOLD, size: 40 })]; }),
@@ -184,7 +188,7 @@ export function starters(): Starter[] {
       id: "flt_p2fracing",
       fields: {
         name: "Campaign Racing",
-        description: `For racing through the campaign, in the Ashen Minimal look at Semi-Strict strictness: until area level ${ENDGAME_LEVEL}, normal and magic weapons and armor are hidden, so only rares, uniques, currency and gems catch your eye.`,
+        description: `For racing through the campaign, in the Ashen Minimal look at Lantern strictness: until area level ${ENDGAME_LEVEL}, normal and magic weapons and armor are hidden, so only rares, uniques, currency and gems catch your eye.`,
         purpose: ["racing", "leveling"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("ashen"), "racing"],
       },
       recipe: recipeWith(2, { id: "ashen" }, (r) => { r.rules = [rule("p2f-race-hide", "Racing: hide normal and magic weapons and armor", "Hide", [`AreaLevel < ${ENDGAME_LEVEL}`, "Rarity <= Magic", `Class == ${q(gear)}`])]; }),
@@ -193,7 +197,7 @@ export function starters(): Starter[] {
       id: "flt_p2fcrafting",
       fields: {
         name: "Crafting Bases",
-        description: "For crafters, in the Frostbound look at Semi-Strict strictness: every normal ring, amulet and belt shows with a white border at every area level, so you always have bases to craft on.",
+        description: "For crafters, in the Frostbound look at Lantern strictness: every normal ring, amulet and belt shows with a white border at every area level, so you always have bases to craft on.",
         purpose: ["crafting", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: lookTags("frost"),
       },
       recipe: recipeWith(2, { id: "frost" }, (r) => { r.rules = [rule("p2f-craft-bases", "Show every normal ring, amulet and belt", "Show", ["Rarity == Normal", `Class == ${q(JEWELLERY)}`], { border: WHITE, size: 38 })]; }),
@@ -202,7 +206,7 @@ export function starters(): Starter[] {
       id: "flt_p2flargelabels",
       fields: {
         name: "Large Labels",
-        description: "Big, easy-to-read labels for big or far-away screens: the Clear Sight look at Strict strictness, with every label at least size 36, keeping their order from small to large.",
+        description: "Big, easy-to-read labels for big or far-away screens: the Clear Sight look at Torch strictness, with every label at least size 36, keeping their order from small to large.",
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("clear"), "large labels"],
       },
       recipe: recipeWith(3, { id: "clear" }, (r) => { r.global = { sizeMin: 36 }; }),
@@ -211,7 +215,7 @@ export function starters(): Starter[] {
       id: "flt_p2fdarkendgame",
       fields: {
         name: "Arcane Endgame, Bigger Labels",
-        description: "The Arcane Night look at Very Strict strictness, with every label two sizes larger. For late maps, when only valuable drops should show.",
+        description: "The Arcane Night look at Candle strictness, with every label two sizes larger. For late maps, when only valuable drops should show.",
         purpose: ["endgame", "farming"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("arcane"), "large labels"],
       },
       recipe: recipeWith(4, { id: "arcane" }, (r) => { r.fontShift = 2; }),
@@ -220,7 +224,7 @@ export function starters(): Starter[] {
       id: "flt_p2fbossing",
       fields: {
         name: "Bossing",
-        description: "For boss fights: the Blood Moon look at Uber Strict strictness, with every shown label at the largest size and loud alerts, so the few drops worth picking up stand out in the chaos.",
+        description: "For boss fights: the Blood Moon look at Ember strictness, with every shown label at the largest size and loud alerts, so the few drops worth picking up stand out in the chaos.",
         purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict", buildTags: [...lookTags("bloodmoon"), "loud"],
       },
       recipe: recipeWith(5, { id: "bloodmoon", sounds: "loud" }, (r) => { r.global = { maxSize: true }; }),
@@ -229,7 +233,7 @@ export function starters(): Starter[] {
       id: "flt_p2fquietfarming",
       fields: {
         name: "Quiet Farming",
-        description: "For long farming sessions: the Emberforge look at Very Strict strictness with quiet sounds. Only the very best drops make a sound, and softer than usual.",
+        description: "For long farming sessions: the Emberforge look at Candle strictness with quiet sounds. Only the very best drops make a sound, and softer than usual.",
         purpose: ["farming", "endgame"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("ember"), "quiet"],
       },
       recipe: recipeWith(4, { id: "ember", sounds: "quiet" }),
@@ -238,7 +242,7 @@ export function starters(): Starter[] {
       id: "flt_p2fquietcampaign",
       fields: {
         name: "Quiet Campaign",
-        description: "Leveling without the noise: the Frostbound look at Regular strictness with quiet sounds and minimal labels. Beams only for the best drops, soft backgrounds on everything else.",
+        description: "Leveling without the noise: the Frostbound look at Brazier strictness with quiet sounds and minimal labels. Beams only for the best drops, soft backgrounds on everything else.",
         purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("frost"), "quiet", "minimal"],
       },
       recipe: recipeWith(1, { id: "frost", sounds: "quiet", minimal: true }),
@@ -247,7 +251,7 @@ export function starters(): Starter[] {
       id: "flt_p2floudmapping",
       fields: {
         name: "Loud Mapping",
-        description: "Never miss a good drop: the Blood Moon look at Strict strictness with loud sounds on the top three ranks, at full volume.",
+        description: "Never miss a good drop: the Blood Moon look at Torch strictness with loud sounds on the top three ranks, at full volume.",
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("bloodmoon"), "loud"],
       },
       recipe: recipeWith(3, { id: "bloodmoon", sounds: "loud" }),
@@ -256,7 +260,7 @@ export function starters(): Starter[] {
       id: "flt_p2fminimalmapping",
       fields: {
         name: "Minimal Mapping",
-        description: "A calm screen in maps: the Arcane Night look at Strict strictness, made minimal. Beams only on the top two ranks, see-through backgrounds below.",
+        description: "A calm screen in maps: the Arcane Night look at Torch strictness, made minimal. Beams only on the top two ranks, see-through backgrounds below.",
         purpose: ["mapping"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("arcane"), "minimal"],
       },
       recipe: recipeWith(3, { id: "arcane", minimal: true }),
@@ -265,7 +269,7 @@ export function starters(): Starter[] {
       id: "flt_p2fcolourblindcampaign",
       fields: {
         name: "Color-Blind Campaign",
-        description: "Leveling with a color-blind-safe palette: the Clear Sight look at Regular strictness. Every kind of drop has its own map icon shape, and sizes show how good it is.",
+        description: "Leveling with a color-blind-safe palette: the Clear Sight look at Brazier strictness. Every kind of drop has its own map icon shape, and sizes show how good it is.",
         purpose: ["leveling"], classes: ["Any"], strictness: "regular", buildTags: [...lookTags("clear"), "leveling"],
       },
       recipe: recipeWith(1, { id: "clear" }, (r) => { r.global = { sizeMin: 34 }; }),
@@ -274,7 +278,7 @@ export function starters(): Starter[] {
       id: "flt_p2fcontrollertv",
       fields: {
         name: "Controller and TV",
-        description: "For playing from the couch on a TV: the Clear Sight look at Semi-Strict strictness, made minimal, with every label at least size 38, so labels read from across the room and don't cover the fight.",
+        description: "For playing from the couch on a TV: the Clear Sight look at Lantern strictness, made minimal, with every label at least size 38, so labels read from across the room and don't cover the fight.",
         purpose: ["leveling", "mapping"], classes: ["Any"], strictness: "semi-strict", buildTags: [...lookTags("clear"), "minimal", "large labels", "controller"],
       },
       recipe: recipeWith(2, { id: "clear", minimal: true }, (r) => { r.global = { sizeMin: 38 }; }),
@@ -283,7 +287,7 @@ export function starters(): Starter[] {
       id: "flt_p2fstreamer",
       fields: {
         name: "Streamer Friendly",
-        description: "Labels that read well on a compressed stream: the Emberforge look at Strict strictness, with labels at least size 34 and no see-through backgrounds.",
+        description: "Labels that read well on a compressed stream: the Emberforge look at Torch strictness, with labels at least size 34 and no see-through backgrounds.",
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "streaming"],
       },
       recipe: recipeWith(3, { id: "ember" }, (r) => { r.global = { sizeMin: 34 }; }),
@@ -297,7 +301,7 @@ export function starters(): Starter[] {
       id: `flt_p2fsound${p.id}`,
       fields: {
         name: `${p.name} Sounds`,
-        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Strict strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
+        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Torch strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags(look), "own sounds"],
       },
       recipe: recipeWith(3, { id: look, library: p.id }),
@@ -307,37 +311,37 @@ export function starters(): Starter[] {
   out.push(
     {
       id: "flt_p2fcurrencyhunter",
-      fields: { name: "Currency Hunter", description: "For currency farming: the Herald's Code look at Very Strict strictness with the Currency Hunter alerts. Currency rings out loud; everything else stays soft.", purpose: ["farming", "endgame"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("herald"), "currency"] },
+      fields: { name: "Currency Hunter", description: "For currency farming: the Herald's Code look at Candle strictness with the Currency Hunter alerts. Currency rings out loud; everything else stays soft.", purpose: ["farming", "endgame"], classes: ["Any"], strictness: "very-strict", buildTags: [...lookTags("herald"), "currency"] },
       recipe: recipeWith(4, { id: "herald", pack: "currency" }),
     },
     {
       id: "flt_p2funiquehunter",
-      fields: { name: "Unique Hunter", description: "For chasing uniques: the Starfall look at Strict strictness with the Unique Hunter alerts. Uniques get their own loud alert; everything else stays soft.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("starfall"), "uniques"] },
+      fields: { name: "Unique Hunter", description: "For chasing uniques: the Starfall look at Torch strictness with the Unique Hunter alerts. Uniques get their own loud alert; everything else stays soft.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("starfall"), "uniques"] },
       recipe: recipeWith(3, { id: "starfall", pack: "uniques" }),
     },
     {
       id: "flt_p2fwaystonerunner",
-      fields: { name: "Waystone Runner", description: "For keeping your maps going: the Rising Tide look at Strict strictness with the Waystone Runner alerts. Waystones and fragments get loud alerts of their own, and high-tier waystones grow a rank.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("tide"), "waystones"] },
+      fields: { name: "Waystone Runner", description: "For keeping your maps going: the Rising Tide look at Torch strictness with the Waystone Runner alerts. Waystones and fragments get loud alerts of their own, and high-tier waystones grow a rank.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("tide"), "waystones"] },
       recipe: recipeWith(3, { id: "tide", pack: "mapper" }),
     },
     {
       id: "flt_p2fbossroom",
-      fields: { name: "Boss Room", description: "For pinnacle bosses: the Herald's Code look at Uber Strict strictness with the Boss Room alerts. Only the top two ranks make a sound, both at full volume.", purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict", buildTags: [...lookTags("herald"), "loud"] },
+      fields: { name: "Boss Room", description: "For pinnacle bosses: the Herald's Code look at Ember strictness with the Boss Room alerts. Only the top two ranks make a sound, both at full volume.", purpose: ["bossing", "endgame"], classes: ["Any"], strictness: "uber-strict", buildTags: [...lookTags("herald"), "loud"] },
       recipe: recipeWith(5, { id: "herald", pack: "bossroom" }),
     },
     {
       id: "flt_p2ffirstcharacter",
-      fields: { name: "My First Character", description: "For your very first playthrough: the Rising Tide look at Soft strictness with the Campaign Guide alerts. Almost everything shows, valuable drops grow a rank in the campaign, and soft alerts teach you what matters.", purpose: ["leveling"], classes: ["Any"], strictness: STRICTNESS[0], buildTags: [...lookTags("tide"), "new players"] },
+      fields: { name: "My First Character", description: "For your very first playthrough: the Rising Tide look at Bonfire strictness with the Campaign Guide alerts. Almost everything shows, valuable drops grow a rank in the campaign, and soft alerts teach you what matters.", purpose: ["leveling"], classes: ["Any"], strictness: STRICTNESS[0], buildTags: [...lookTags("tide"), "new players"] },
       recipe: recipeWith(0, { id: "tide", pack: "campaign" }),
     },
     {
       id: "flt_p2fnightowl",
-      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Strict strictness with the soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
+      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Torch strictness with the soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
       recipe: recipeWith(3, { id: "resonance", pack: "soft", library: "hush" }),
     },
     {
       id: "flt_p2fgamealerts",
-      fields: { name: "Classic Alerts", description: "For players who want only the game's own alert sounds: the Emberforge look at Strict strictness with no sound files, alerts played at your character.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "game alerts"] },
+      fields: { name: "Classic Alerts", description: "For players who want only the game's own alert sounds: the Emberforge look at Torch strictness with no sound files, alerts played at your character.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "game alerts"] },
       recipe: recipeWith(3, { id: "ember", library: "none", positional: false }),
     },
   );
@@ -393,7 +397,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
          base_version = CASE WHEN filters.recipe_json IS excluded.recipe_json THEN filters.base_version ELSE NULL END,
          status = CASE WHEN filters.status = 'removed' THEN 'pending' ELSE filters.status END`,
     ).bind(
-      s.id, `p2f-${slugPart(f.name)}`, SITE_OWNER, f.name, f.description, list_(f.purpose), list_(f.classes), list_(f.ascendancies ?? []),
+      s.id, `p2f-${slugPart(s.slugName ?? f.name)}`, SITE_OWNER, f.name, f.description, list_(f.purpose), list_(f.classes), list_(f.ascendancies ?? []),
       list_(f.buildTags ?? []), f.strictness, GAME_VERSION, recipe, now, now,
     ));
   }

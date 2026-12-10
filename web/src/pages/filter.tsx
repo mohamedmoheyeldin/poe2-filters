@@ -1,25 +1,23 @@
-/** /f/<id>: a community filter: preview, what it changes, credit, versions, download, rate, report, fork. */
+/** /f/<id>: one of the site's filters: preview, what it changes, credit, versions, download, customize. */
 import { useEffect, useMemo, useState } from "react";
 import { Download01, FolderCheck, GitBranch01 } from "@untitledui/icons";
 import { filterFileName, folderSupported, saveToGameFolder } from "@/lib/game-folder";
-import { PURPOSES, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
+import { PURPOSES, STRICTNESS, STRICTNESS_LABELS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import type { DiffLine } from "@shared/manifest";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
-import { DiffView, RatingStars, ReportButton, SourceBadge } from "@/components/poe2/community";
+import { DiffView, SourceBadge } from "@/components/poe2/community";
 import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { RelatedFilterLinks } from "@/components/poe2/filter-directory";
-import { PublisherName } from "@/components/poe2/publisher";
-import { FilterUpdates, policyLine, type UpdatesPart } from "@/components/poe2/filter-updates";
-import { api, apiText, ApiError } from "@/lib/api";
+import { api, apiText } from "@/lib/api";
 import { downloadFilter, filterText } from "@/lib/downloads";
 import { previewFromText } from "@/lib/preview";
 import { isOriginalLook, templateById, type LookOptions } from "@filter/template";
 
-interface Detail extends Omit<UpdatesPart, "versions"> {
-  versions: UpdatesPart["versions"];
+interface Version { version: string; changelog: string; created_at: number; changes: DiffLine[] }
+interface Detail {
   id: string;
   slug: string;
   kind: string;
@@ -27,10 +25,6 @@ interface Detail extends Omit<UpdatesPart, "versions"> {
   name: string;
   description: string;
   author: string;
-  authorTag: string | null;
-  authorAvatar: string | null;
-  authorId: string | null;
-  authorVerified: boolean;
   classes: string[];
   ascendancies: string[];
   purpose: string[];
@@ -40,14 +34,9 @@ interface Detail extends Omit<UpdatesPart, "versions"> {
   baseKey: string;
   version: string;
   downloads: number;
-  rating: number | null;
-  ratingCount: number;
-  myRating: number | null;
   diffSummary: DiffLine[];
-  forkOf: { id: string; name: string } | null;
-  owned: boolean;
-  attention: string | null;
   recipe: unknown;
+  versions: Version[];
   createdAt: number;
   updatedAt: number;
 }
@@ -55,14 +44,13 @@ interface Detail extends Omit<UpdatesPart, "versions"> {
 const baseName = (key: string) => {
   const m = /^(\d+)-([A-Z-]+)\|(\w+)$/.exec(key);
   if (!m) return "its own rules";
-  const lvl = m[2].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? "-" : ""}${c.toUpperCase()}`);
-  return `poe2filters.com's ${lvl} filter`;
+  return `poe2filters.com's ${levelName(key)} filter`;
 };
 
-/** The strictness part of a base key ("3-STRICT|NORMAL" -> "Strict"). */
+/** The strictness part of a base key ("3-STRICT|NORMAL" -> "Torch"). */
 const levelName = (key: string) => {
-  const m = /^\d+-([A-Z-]+)\|/.exec(key);
-  return m ? m[1].toLowerCase().replace(/(^|-)(\w)/g, (_x, d, c) => `${d ? " " : ""}${c.toUpperCase()}`) : "";
+  const m = /^(\d+)-[A-Z-]+\|/.exec(key);
+  return m ? STRICTNESS_NAMES[STRICTNESS[Number(m[1])]] ?? "" : "";
 };
 
 /** The poe2filters.com look a filter is drawn with, or null (no recipe). */
@@ -79,12 +67,10 @@ export default function FilterPage() {
   const [textErr, setTextErr] = useState(false);
   const [stage, setStage] = useState("endgame");
   const area = stageArea(stage);
-  const [rateMsg, setRateMsg] = useState<string | null>(null);
   const [rule, setRule] = useState<PreviewItem | null>(null);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const reload = () => api<Detail>(`/api/filters/${encodeURIComponent(id)}`).then(setF).catch(() => {});
   useEffect(() => {
     api<Detail>(`/api/filters/${encodeURIComponent(id)}`)
       .then((d) => {
@@ -101,7 +87,9 @@ export default function FilterPage() {
   if (err) {
     return (
       <SiteShell active="/filters">
-        <PageHeader back={{ href: "/filters", label: "All filters" }} title="Filter not found" lead={err} actions={<Button size="lg" href="/filters">Browse filters</Button>} />
+        <PageHeader back={{ href: "/filters", label: "All filters" }} title="This filter isn't here any more"
+          lead={`${err}. Players' filters were taken off the site when sharing ended; every filter here is now made and kept up to date by poe2filters.com. Pick one from the full collection, or make your own in the editor.`}
+          actions={<div className="flex flex-wrap justify-center gap-3"><Button size="lg" href="/filters">Browse filters</Button><Button size="lg" color="secondary" href="/editor">Make your own</Button></div>} />
       </SiteShell>
     );
   }
@@ -117,7 +105,7 @@ export default function FilterPage() {
     );
   }
 
-  const kindName = f.source === "poe2filters" ? "Custom filter by poe2filters.com" : f.kind === "skin" ? "Community skin" : f.kind === "module" ? "Community module" : "Community filter";
+  const kindName = "Made by poe2filters.com";
   const look = lookOf(f.recipe);
   const compareWith = look ? `${look.name} ${levelName(f.baseKey)}`.trim() : baseName(f.baseKey);
   return (
@@ -128,10 +116,7 @@ export default function FilterPage() {
         title={f.name}
         lead={
           <>
-            by <PublisherName p={{ id: f.authorId, displayName: f.author, tag: f.authorTag, avatar: f.authorAvatar, verified: f.authorVerified }} size={24} /> · version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}
-            {f.forkOf && <> · forked from <a className="underline" href={`/f/${f.forkOf.id}`}>{f.forkOf.name}</a></>}
-            {f.latestBy && f.latestBy.id !== f.authorId && <> · latest version by <PublisherName p={f.latestBy} size={20} /></>}
-            {f.source !== "poe2filters" && <> · <a className="underline" href="#updates">{policyLine(f.updatePolicy)}</a>{f.contributors.length > 0 && <>, {f.contributors.length} contributor{f.contributors.length === 1 ? "" : "s"}</>}</>}
+            Version {f.version} · {look ? <>{look.name} look · {levelName(f.baseKey)} strictness</> : <>based on {baseName(f.baseKey)}</>}
           </>
         }
         actions={
@@ -158,8 +143,7 @@ export default function FilterPage() {
                   }
                 }}>Save to game folder</Button>
               )}
-              {(f.canUpdate === "direct" || f.canUpdate === "suggest") && <Button size="lg" color="secondary" href={`/editor#update=${f.id}`}>{f.canUpdate === "direct" ? "Update this filter" : "Suggest an update"}</Button>}
-              <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>{f.kind === "module" ? "Add to my filter" : "Fork and customize"}</Button>
+              <Button size="lg" color="secondary" iconLeading={GitBranch01} href={`/editor#fork=${f.id}`}>Customize in the editor</Button>
             </div>
             {saveMsg && <p role="status" className={`w-full text-sm ${saveMsg.ok ? "text-success-primary" : "text-error-primary"}`}>{saveMsg.text}</p>}
             <p className="w-full text-sm text-tertiary">Updated {new Date(f.updatedAt * 1000).toLocaleDateString()}</p>
@@ -169,24 +153,13 @@ export default function FilterPage() {
       >
         <div className="flex flex-wrap gap-1.5">
           <SourceBadge source={f.source} />
-          {f.kind === "skin" && <Badge color="purple">Skin</Badge>}
-          {f.kind === "module" && <Badge color="purple">Module</Badge>}
-          {f.updatePolicy !== "owner" && <Badge color="success">Community-updated</Badge>}
           {(f.ascendancies.length ? f.ascendancies : f.classes).map((c) => <Badge key={c} color="brand">{c === "Any" ? "All classes" : c}</Badge>)}
           {f.purpose.map((p) => <Badge key={p} color="gray">{PURPOSES[p] ?? p}</Badge>)}
-          <Badge color="gray">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</Badge>
+          <Badge color="gray">{STRICTNESS_LABELS[f.strictness as Strictness] ?? f.strictness}</Badge>
           <Badge color="gray">PoE2 {f.gameVersion}</Badge>
           {f.buildTags.map((t) => <Badge key={t} color="gray">#{t}</Badge>)}
         </div>
       </PageHeader>
-
-      {f.owned && f.attention && (
-        <Section label="Needs your attention">
-          <Panel tone="warning" role="alert">
-            <p className="text-md text-secondary"><b className="text-primary">Needs your attention:</b> {f.attention} <a className="underline" href={`/editor#fork=${f.id}`}>Open it in the editor</a></p>
-          </Panel>
-        </Section>
-      )}
 
       <Section
         title="How it looks"
@@ -211,60 +184,31 @@ export default function FilterPage() {
         <Section title="What it changes" lead={look ? `Its look, and everything it does differently from poe2filters.com's ${compareWith} filter.` : `Everything this filter does differently from ${compareWith}.`}>
           <p className="mx-auto max-w-3xl text-center text-md text-secondary">{f.description}</p>
           <Panel><DiffView lines={f.diffSummary} base={compareWith} limit={12} /></Panel>
-          {f.source === "poe2filters" && <RelatedFilterLinks id={f.id} />}
+          <RelatedFilterLinks id={f.id} />
+          <p className="text-center text-sm text-tertiary">{creditLine(look?.name ?? null)}</p>
         </Section>
 
-      <Section title="Ratings" lead="What players think of it.">
-        <Panel title="Rating">
-          <RatingStars value={f.rating} count={f.ratingCount} />
-          {f.owned ? (
-            <p className="text-md text-tertiary">You can't rate your own filter.</p>
-          ) : (
-            <div className="flex flex-col gap-1">
-              <p className="text-md text-secondary">Your rating</p>
-              <RatingStars
-                value={f.myRating}
-                onRate={async (n) => {
-                  try {
-                    const r = await api<{ rating: number; ratingCount: number; myRating: number }>(`/api/filters/${f.id}/rate`, { method: "POST", body: { stars: n } });
-                    setF({ ...f, rating: r.rating, ratingCount: r.ratingCount, myRating: r.myRating });
-                    setRateMsg("Thanks for rating!");
-                  } catch (e) {
-                    setRateMsg((e as ApiError).message);
-                  }
-                }}
-              />
-              {rateMsg && <p className="text-md text-tertiary" role="status">{rateMsg}</p>}
-              <p className="text-sm text-tertiary">No account needed. Rate again any time to change your stars.</p>
-            </div>
+      <Section last id="updates" title="Version history" lead="I do my best to keep every filter up to date: each new version is rebuilt on the newest item tiers, with its look, sounds and rules applied again.">
+        <Panel>
+          {f.versions.length === 0 ? <p className="text-md text-tertiary">No versions yet.</p> : (
+            <ol className="flex flex-col divide-y divide-secondary">
+              {f.versions.slice(0, 12).map((v) => (
+                <li key={v.version} className="flex flex-col gap-1 py-3">
+                  <p className="text-md text-primary"><b>Version {v.version}</b> <span className="text-tertiary">· {new Date(v.created_at * 1000).toLocaleDateString()}</span></p>
+                  {v.changelog && <p className="text-md text-secondary">{v.changelog}</p>}
+                </li>
+              ))}
+            </ol>
           )}
         </Panel>
-        {f.owned && (
-          <Panel title="Your filter">
-            <p className="text-md text-tertiary">To publish a new version, open it in the editor, change it, and press Publish.</p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="md" color="secondary" href={`/editor#fork=${f.id}`}>Open in the editor</Button>
-              <Button size="md" color="secondary" onClick={async () => {
-                if (!confirm("Remove this filter from the site? People who downloaded it keep their copy.")) return;
-                try { await api(`/api/filters/${f.id}`, { method: "DELETE" }); location.href = "/publisher"; } catch (e) { alert((e as ApiError).message); }
-              }}>Remove from the site</Button>
-            </div>
-          </Panel>
-        )}
-        {!f.owned && <div><ReportButton onReport={async (reason, note) => { await api(`/api/filters/${f.id}/report`, { method: "POST", body: { reason, note } }); }} /></div>}
-        <p className="text-sm text-tertiary">{creditLine(f, look?.name ?? null)}</p>
       </Section>
-
-      {<FilterUpdates f={f} onChange={reload} />}
     </SiteShell>
   );
 }
 
 /** Who made what, stated plainly. */
-function creditLine(f: Detail, look: string | null): string {
-  if (look) {
-    const who = f.source === "poe2filters" ? "This filter and its" : "Its";
-    return `${who} ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. MIT license: the poe2filters.com notice stays in the file.`;
-  }
-  return "";
+function creditLine(look: string | null): string {
+  return look
+    ? `This filter and its ${look} look (colors, label sizes, beams, map icons, sounds and file layout) are poe2filters.com's own. So are its item tiers and rules. License: CC BY 4.0. Credit poe2filters.com by Mohamed Moheyeldin; the notice stays in the file.`
+    : "";
 }

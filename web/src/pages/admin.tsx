@@ -1,5 +1,5 @@
 /**
- * /admin: filter sources (pause, run now, history, add a URL source), the reports queue and a few
+ * /admin: filter sources (pause, run now, history, add a URL source), hiding a filter and a few
  * numbers. Only for testers listed in ADMIN_TESTERS; others get a pointer to /beta?next=/admin.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -16,13 +16,12 @@ interface Source {
 }
 interface Unbuilt { id: string; name: string; status: string; base_version: string | null; gaveUp: boolean }
 interface Overview { admin: string; stats: Record<string, number>; sources: Source[]; unbuilt?: Unbuilt[] }
-interface Report { id: number; filter_id: string; filter_name: string | null; filter_status: string | null; reason: string; note: string; created_at: number; open_for_filter: number }
 interface Import { at: number; result: string; version: string | null; detail: string | null }
 
 const when = (t: number | null) => (t ? new Date(t * 1000).toLocaleString() : "never");
 const STAT_NAMES: Record<string, string> = {
-  filters: "Community filters", attention: "Need their author's attention", versions: "Versions stored", downloads_today: "Downloads today",
-  ratings: "Ratings", open_reports: "Open reports", publishers: "Publishers", hidden: "Hidden filters", accounts: "Signed-in accounts (parked)",
+  filters: "Filters", attention: "Need attention", versions: "Versions stored", downloads_today: "Downloads today",
+  hidden: "Hidden filters", accounts: "Signed-in accounts (parked)",
   unbuilt: "Not rebuilt for the latest release",
 };
 const box = "flex flex-col gap-4 rounded-xl bg-primary p-5 ring-1 ring-secondary";
@@ -138,36 +137,6 @@ function Unbuilt({ list, reload }: { list: Unbuilt[]; reload: () => void }) {
   );
 }
 
-function Reports() {
-  const [list, setList] = useState<Report[] | null>(null);
-  const load = useCallback(() => { api<{ reports: Report[] }>("/api/admin/reports?status=open").then((r) => setList(r.reports)).catch(() => setList([])); }, []);
-  useEffect(load, [load]);
-  const act = async (id: number, action: "dismiss" | "hide" | "remove") => {
-    if (action === "remove" && !confirm("Take this filter down? Every open report about it is closed too.")) return;
-    await api(`/api/admin/reports/${id}`, { method: "POST", body: { action } });
-    load();
-  };
-  return (
-    <section className={box}>
-      <h3 className="font-display text-lg text-primary">Open reports</h3>
-      {!list ? <p className="text-sm text-tertiary">Loading…</p> : !list.length ? <p className="text-sm text-tertiary">Nothing reported.</p> : list.map((r) => (
-        <div key={r.id} className="flex flex-wrap items-start justify-between gap-3 border-t border-secondary pt-3">
-          <div>
-            <a className="font-medium text-brand-secondary underline" href={`/f/${r.filter_id}`}>{r.filter_name ?? r.filter_id}</a>
-            <span className="text-sm text-tertiary"> · {r.reason} · {when(r.created_at)}{r.open_for_filter > 1 ? ` · ${r.open_for_filter} open reports` : ""}{r.filter_status === "removed" ? " · already removed" : ""}</span>
-            {r.note && <p className="text-sm text-secondary">“{r.note}”</p>}
-          </div>
-          <div className="flex gap-2">
-            <Button size="sm" color="secondary" onClick={() => act(r.id, "dismiss")}>Dismiss</Button>
-            <Button size="sm" color="secondary" onClick={() => act(r.id, "hide")}>Hide</Button>
-            <Button size="sm" color="primary-destructive" onClick={() => act(r.id, "remove")}>Take down</Button>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 interface ClientErr { hash: string; app: string; message: string; stack: string; source: string; page: string; browser: string; count: number; first_seen: number; last_seen: number }
 
 /** Errors players hit in their browser (the friendly error screen and the editor send them). */
@@ -198,9 +167,9 @@ function ClientErrors() {
   );
 }
 
-interface ModFilter { id: string; name: string; status: string; version: string; downloads: number; updated_at: number; author: string; author_tag: string | null; open_reports: number }
+interface ModFilter { id: string; name: string; status: string; version: string; downloads: number; updated_at: number; author: string }
 
-/** Every published filter, newest first: hide one (reversible) or show it again. */
+/** Every one of the site's filters, newest first: hide one (reversible) or show it again. */
 function Moderation() {
   const [q, setQ] = useState("");
   const [onlyHidden, setOnlyHidden] = useState(false);
@@ -215,17 +184,17 @@ function Moderation() {
   };
   return (
     <section className={box}>
-      <h3 className="font-display text-lg text-primary">Published filters</h3>
-      <p className="text-sm text-tertiary">Hidden filters disappear from lists, pages and downloads until shown again. Their author can still see them in their own list.</p>
+      <h3 className="font-display text-lg text-primary">Filters</h3>
+      <p className="text-sm text-tertiary">Hidden filters disappear from lists, pages and downloads until shown again.</p>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-72"><Input label="Search name, author or id" value={q} onChange={setQ} /></div>
+        <div className="w-72"><Input label="Search name or id" value={q} onChange={setQ} /></div>
         <Button size="sm" color={onlyHidden ? "primary" : "secondary"} onClick={() => setOnlyHidden(!onlyHidden)}>{onlyHidden ? "Showing hidden only" : "Show hidden only"}</Button>
       </div>
       {!list ? <p className="text-sm text-tertiary">Loading…</p> : !list.length ? <p className="text-sm text-tertiary">No filters.</p> : list.map((f) => (
         <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-secondary pt-3">
           <div>
             <a className="font-medium text-brand-secondary underline" href={`/f/${f.id}`}>{f.name}</a>
-            <span className="text-sm text-tertiary"> · {f.author}{f.author_tag ? ` #${f.author_tag}` : ""} · v{f.version} · {f.downloads} downloads · {when(f.updated_at)}{f.open_reports ? ` · ${f.open_reports} open reports` : ""}</span>
+            <span className="text-sm text-tertiary"> · v{f.version} · {f.downloads} downloads · {when(f.updated_at)}</span>
             {f.status === "hidden" && <span className="ml-2 text-sm font-semibold text-warning-primary">Hidden</span>}
           </div>
           {f.status === "hidden"
@@ -244,7 +213,7 @@ export default function Admin() {
   useEffect(load, [load]);
   return (
     <SiteShell active="/admin">
-      <PageHeader title="Admin" lead={data ? `Signed in as ${data.admin}. Filter sources, reports and numbers.` : "Filter sources, reports and numbers."} />
+      <PageHeader title="Admin" lead={data ? `Signed in as ${data.admin}. Filter sources and numbers.` : "Filter sources and numbers."} />
       <div className="flex w-full flex-col gap-6 px-4 py-12 md:px-8">
         {err && (err.status === 403
           ? <section className={box}><p className="text-secondary">This page is for admins. Enter your tester code first.</p><div><Button href="/beta?next=/admin">Enter tester code</Button></div></section>
@@ -260,7 +229,6 @@ export default function Admin() {
               </div>
             </section>
             <Unbuilt list={data.unbuilt ?? []} reload={load} />
-            <Reports />
             <ClientErrors />
             <Moderation />
             {data.sources.map((s) => <SourceRow key={s.id} s={s} reload={load} />)}

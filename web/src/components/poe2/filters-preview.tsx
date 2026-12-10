@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, LinkExternal01 } from "@untitledui/icons";
-import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { STRICTNESS, STRICTNESS_LABELS, STRICTNESS_NAMES } from "@shared/lists";
 import type { Recipe } from "@filter/recipe";
 import { DEFAULT_TEMPLATE, FAMILIES, TEMPLATES, templateById } from "@filter/template";
 import { Button } from "@/components/base/buttons/button";
@@ -69,11 +69,11 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     if (picked) detail(picked.id).then(setPickedRecipe).catch(() => setState("error"));
   }, [picked?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What's drawn: the picked filter, else the editor's filter, else the base's Regular in the site's default look.
+  // What's drawn: the picked filter, else the editor's filter, else the site's III Lantern filter in the site's default look.
   const shown = useMemo((): { recipe: Recipe; source?: string; name: string } | null => {
     if (picked) return pickedRecipe?.recipe ? { recipe: pickedRecipe.recipe, source: picked.source, name: picked.name } : null;
     if (doc) return { recipe: doc.recipe, name: doc.name };
-    return { recipe: { v: 1, base: { level: 2, style: "NORMAL" }, look: { id: DEFAULT_TEMPLATE } }, name: `${templateById(DEFAULT_TEMPLATE)?.name ?? "Filter"} Regular` };
+    return { recipe: { v: 1, base: { level: 2, style: "NORMAL" }, look: { id: DEFAULT_TEMPLATE } }, name: `${templateById(DEFAULT_TEMPLATE)?.name ?? "Filter"} ${STRICTNESS_NAMES[STRICTNESS[2]]}` };
   }, [picked, pickedRecipe, doc]);
   const recipe = shown ? withLook(shown.recipe, shown.source, skin) : null;
 
@@ -109,7 +109,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     if (pickedRecipe?.updatedAt) facts.push(["Updated", `${when(pickedRecipe.updatedAt)}${pickedRecipe.version ? `, version ${pickedRecipe.version}` : ""}`]);
   } else if (doc) {
     const n = changeCount(doc.recipe as Recipe & Record<string, unknown>);
-    facts.push(["Strictness", STRICTNESS_NAMES[STRICTNESS[doc.recipe.base.level]] ?? String(doc.recipe.base.level)]);
+    facts.push(["Strictness", STRICTNESS_LABELS[STRICTNESS[doc.recipe.base.level]] ?? String(doc.recipe.base.level)]);
     facts.push(["Your changes", n ? `${n} change${n === 1 ? "" : "s"}, saved in this browser${updated ? ` (last edit ${when(updated)})` : ""}` : "None yet"]);
     facts.push(["Look", skin ? `${ownLook}, shown here in ${lookName(skin)}` : ownLook]);
     if (doc.follows) facts.push(["Follows", follow && vNewer(follow.version, String(doc.follows.version)) ? `${doc.follows.name}: version ${follow.version} is out, open the editor to update` : `${doc.follows.name}, up to date`]);
@@ -122,7 +122,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
         <div className="flex min-w-0 flex-col items-center gap-1">
           <p className="fp-kicker">{picked ? "Previewing from the list" : doc ? "Your filter in the editor" : "Make your own in the editor"}</p>
           <h3 className="font-display text-xl text-primary">{title}</h3>
-          {!picked && !doc && <p className="text-md text-tertiary">Below is the site's Regular filter in its default look. Pick a look to try, or press Preview on any filter in the list.</p>}
+          {!picked && !doc && <p className="text-md text-tertiary">Below is the site's {STRICTNESS_LABELS[STRICTNESS[2]]} filter in its default look. Pick a look to try.</p>}
           {facts.length > 0 && (
             <dl className="fp-facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -146,8 +146,8 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
             options={[...(doc ? [["mine", "My filter"] as [string, string]] : []), ...(picked ? [["picked", picked.name] as [string, string]] : [])]} />}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-sm text-tertiary">Look</span>
-            <div className="w-72 max-w-full"><Picker label="Look" value={skin} placeholder="Each filter's own look" onChange={onSkin} options={LOOK_OPTIONS} /></div>
-            {skin && <span className="text-sm text-tertiary">Every filter below is shown and downloaded in {lookName(skin)}. <button type="button" className="underline hover:text-secondary" onClick={() => onSkin("")}>Use their own looks</button></span>}
+            <div className="w-72 max-w-full"><Picker label="Look" value={skin} placeholder="The filter's own look" onChange={onSkin} options={LOOK_OPTIONS} /></div>
+            {skin && <span className="text-sm text-tertiary">Shown and downloaded in {lookName(skin)}. <button type="button" className="underline hover:text-secondary" onClick={() => onSkin("")}>Use its own look</button></span>}
           </div>
           <StageChoice value={stage} onChange={setStage} />
         </>} />
