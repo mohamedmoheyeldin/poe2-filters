@@ -136,9 +136,8 @@ function studio(tab: string): HTMLElement {
       h("div", { class: "studio-panel", id: "studio-panel" }),
       h("aside", { class: "studio-live", attrs: { "aria-label": "Live preview" } },
         h("div", { class: "live-head" },
-          h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, hold Alt for hidden items." })),
+          h("div", { class: "live-title" }, h("b", { text: "Live preview" }), h("span", { text: "Every change shows here. Hover a label for its rule, click to hear its alert, hold Alt for hidden items." })),
           h("div", { class: "live-acts" },
-            h("button", { class: "live-random", text: "Random loot", title: "A fully random drop from every kind of item, any tier", onclick: () => lookScene(true) }),
             h("button", { class: "live-hide", title: "Hide the preview", "aria-label": "Hide the preview", onclick: () => { localStorage.setItem(LS_LIVE, "0"); render(); } }, icon("close", 16)))),
         h("div", { class: "live-slot" })),
       h("button", { class: "live-show", onclick: () => { localStorage.setItem(LS_LIVE, "1"); render(); } }, icon("preview"), h("span", { text: "Show live preview" })));

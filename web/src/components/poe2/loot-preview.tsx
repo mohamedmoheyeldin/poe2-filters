@@ -51,6 +51,8 @@ export interface LootPreviewProps {
   onRule?: (item: PreviewItem) => void;
   /** Show hidden items because the host says so (e.g. Alt held in the page around a frame). */
   forceHidden?: boolean;
+  /** Below this scene width the labels go in rows and the minimap and Alt chip hide (phones). The editor's frame beside its controls uses less. */
+  narrowBelow?: number;
 }
 
 /** The game's default name colors. */
@@ -122,12 +124,12 @@ export const playerAt = (W: number, H: number) => ({ x: W / 2, y: H * 0.6 });
  * nearest free spot, so they end up in tight, touching clusters. Stacked: centered rows.
  * Returns the height the layout needs.
  */
-function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number, scale: number, mode: PreviewLayout, sizes: Sizes): { placed: Placed[]; need: number } {
+function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number, scale: number, mode: PreviewLayout, sizes: Sizes, top = 26): { placed: Placed[]; need: number } {
   let s = hashSeed(items.map((i) => i.it.key).join("|"));
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const sorted = items.map((x, i) => ({ ...x, i, ...measure(x.it, x.look, scale, sizes) })).sort((a, b) => weight(b.look) - weight(a.look) || a.i - b.i);
   const placed: Placed[] = [];
-  const top = 26; // room for the beams' origin above the first row
+  // top: room for the beams' origin above the first row (more when the minimap sits over a small scene)
 
   if (mode === "stacked") {
     const maxW = Math.min(W - 24, Math.max(320, W * 0.8));
@@ -152,14 +154,19 @@ function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number,
     return { placed, need: y + 40 };
   }
 
-  const p = playerAt(W, H);
+  const p0 = playerAt(W, H);
+  const p = { x: p0.x, y: Math.max(p0.y, top + 60) };
   const gap = 1;
   // The drop area: an ellipse (the camera looks down at an angle) big enough for every label.
   const area = sorted.reduce((t, x) => t + (x.w + gap) * (x.h + gap), 0);
   const aspect = 2.4;
-  let a = Math.sqrt((area * 0.42 * aspect) / Math.PI) + 30;
-  a = Math.max(40, Math.min(a, W / 2 - 30));
-  const b = a / aspect;
+  const want = Math.sqrt((area * 0.42 * aspect) / Math.PI) + 30;
+  const a = Math.max(40, Math.min(want, W / 2 - 30));
+  // A scene too small for the pile's width (the editor's frame) gets a taller pile instead of labels
+  // running off its sides; the scene then grows to fit.
+  const b = Math.max(a / aspect, Math.min(360, ((want / a) * want) / aspect));
+  // In a scene too small for the pile, labels look for a free spot inside it (not past its sides).
+  const fits = want <= a;
   const hits = (x: number, y: number, w: number, h: number) =>
     placed.some((q) => x < q.x + q.w + gap && x + w + gap > q.x && y < q.y + q.h + gap && y + h + gap > q.y);
   const n = sorted.length;
@@ -172,12 +179,13 @@ function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number,
     const x0 = dropX - x.w / 2, y0 = dropY - x.h;
     let best: [number, number] | null = null;
     // Try the spot above the drop, then step up and down a label at a time, then a little sideways.
-    for (let step = 0; step < 40 && !best; step++) {
+    for (let step = 0; step < (fits ? 40 : 80) && !best; step++) {
       const k = Math.ceil(step / 2) * (step % 2 ? -1 : 1);
       for (const dx of [0, x.w * 0.35, -x.w * 0.35, x.w * 0.7, -x.w * 0.7]) {
         const yy = y0 + k * (x.h + gap);
         if (yy < top) continue;
-        if (!hits(x0 + dx, yy, x.w, x.h)) { best = [x0 + dx, yy]; break; }
+        const xx = fits ? x0 + dx : Math.max(6, Math.min(x0 + dx, W - 6 - x.w));
+        if (!hits(xx, yy, x.w, x.h)) { best = [xx, yy]; break; }
       }
     }
     const [lx, ly] = best ?? [x0, y0];
@@ -187,7 +195,14 @@ function layout(items: { it: PreviewItem; look: Style }[], W: number, H: number,
   const minX = Math.min(...placed.map((q) => q.x)), maxX = Math.max(...placed.map((q) => q.x + q.w));
   const shift = minX < 6 ? 6 - minX : maxX > W - 6 ? W - 6 - maxX : 0;
   if (shift) for (const q of placed) { q.x += shift; q.dropX += shift; }
-  const need = Math.max(...placed.map((q) => q.y + q.h), p.y + 20) + 28;
+  // A pile wider than the scene: move what still sticks out back inside.
+  for (const q of placed) {
+    const x = Math.max(6, Math.min(q.x, W - 6 - q.w));
+    if (x !== q.x) { q.dropX += x - q.x; q.x = x; }
+  }
+  // A taller pile (or a lowered top) needs room above the player too.
+  const above = want > a || top > 26 ? (top + b + 20) / 0.6 : 0;
+  const need = Math.max(Math.max(...placed.map((q) => q.y + q.h), p.y + 20) + 28, above);
   return { placed, need };
 }
 
@@ -295,7 +310,7 @@ function patches(seed: number) {
 
 // ---------- the component ----------
 
-export function LootPreview({ items, background, onBackgroundChange, showHidden = false, alwaysBeams = true, onSelect, selectedKey, isLoading, emptyText = "No items to show yet.", compact, onRule, forceHidden = false }: LootPreviewProps) {
+export function LootPreview({ items, background, onBackgroundChange, showHidden = false, alwaysBeams = true, onSelect, selectedKey, isLoading, emptyText = "No items to show yet.", compact, onRule, forceHidden = false, narrowBelow = 640 }: LootPreviewProps) {
   const saved = useMemo(() => {
     try { return JSON.parse(localStorage.getItem(OPTS) || "{}") as Record<string, boolean | string>; } catch { return {}; }
   }, []);
@@ -352,11 +367,11 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     return () => { ro?.disconnect(); document.fonts?.removeEventListener?.("loadingdone", bump); };
   }, []);
   // Labels at about the size they have in game next to a 1080p character; the scene grows if needed.
-  const baseH = compact ? 260 : W < 640 ? 380 : 440;
   // Phones: the pile's columns don't fit side by side, so the scene uses rows.
-  const narrow = W > 0 && W < 640;
+  const narrow = W > 0 && W < narrowBelow;
+  const baseH = compact ? 260 : narrow ? 380 : 440;
   const used: PreviewLayout = narrow ? "stacked" : mode;
-  const scale = compact ? 0.75 : W < 640 ? 0.62 : 0.72;
+  const scale = compact ? 0.75 : narrow ? 0.62 : 0.72;
 
   const bgRaw = background ?? bgLocal;
   const bg = bgRaw === "mine" ? "cave" : bgRaw; // "mine" was the removed own-screenshot ground
@@ -372,6 +387,8 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
   const fog = fogTile();
   const theme = BACKGROUNDS[bg] ?? BACKGROUNDS.cave;
   const revealHidden = opt.hidden || altHeld || forceHidden;
+  // A small scene (the editor's frame): the pile starts below the minimap and the Alt chip instead of under them.
+  const top = !compact && !narrow && W > 0 && W < 900 ? (opt.minimap ? 164 : 50) : 26;
 
   const tallest = useRef({ W: 0, h: 0 });
   const { placed, H } = useMemo(() => {
@@ -380,17 +397,17 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
       .filter((i) => revealHidden || !i.look.hide)
       .map((it) => ({ it, look: { ...it.look, text: it.look.text ?? (it.rarity ? RARITY_TEXT[it.rarity] : undefined) } as Style }));
     let h = baseH;
-    let out = layout(shown, W, h, scale, used, sizes);
-    // Stacked rows that don't fit make the scene taller (the pile adds columns instead).
-    if (out.need > h) { h = Math.min(1400, Math.ceil(out.need)); out = layout(shown, W, h, scale, used, sizes); }
+    let out = layout(shown, W, h, scale, used, sizes, top);
+    // A layout that doesn't fit makes the scene taller.
+    if (out.need > h) { h = Math.min(1400, Math.ceil(out.need)); out = layout(shown, W, h, scale, used, sizes, top); }
     // Once grown, the scene keeps its height at this width: growing and shrinking with every new pile
     // moved everything below it each time (layout shift). It starts over when the width changes.
     const kept = tallest.current;
-    if (kept.W === W && kept.h > h) { h = kept.h; out = layout(shown, W, h, scale, used, sizes); }
+    if (kept.W === W && kept.h > h) { h = kept.h; out = layout(shown, W, h, scale, used, sizes, top); }
     tallest.current = { W, h };
     return { placed: out.placed, H: h };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, W, baseH, scale, revealHidden, fontsReady, used, sizes]);
+  }, [items, W, baseH, scale, revealHidden, fontsReady, used, sizes, top]);
   // Measure the drawn labels; if any estimate was off, lay out again with the real sizes.
   useLayoutEffect(() => {
     let changed = false;
@@ -525,7 +542,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
               </svg>
             </button>
             <span className={cx("lp2-alt px-2.5 text-xs font-semibold", revealHidden && "lp2-alt-on")}>
-              {revealHidden ? t(UI.preview.showingHidden) : t(UI.preview.holdAlt)}
+              {revealHidden ? t(items.some((i) => i.look.hide) ? UI.preview.showingHidden : UI.preview.noneHidden) : t(UI.preview.holdAlt)}
             </span>
           </div>
         )}

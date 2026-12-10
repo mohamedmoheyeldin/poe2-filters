@@ -91,6 +91,7 @@ export const UI = {
     sound: { en: "Sound on hover", pt: "Som ao passar o mouse", es: "Sonido al pasar el ratón", de: "Ton beim Überfahren", ru: "Звук при наведении", ko: "마우스를 올리면 소리" },
     soundText: { en: "Play a label's alert sound when you point at it", pt: "Tocar o som de alerta do rótulo quando você aponta para ele", es: "Reproducir el sonido de alerta de una etiqueta al señalarla", de: "Den Alarmton eines Labels abspielen, wenn du darauf zeigst", ru: "Проигрывать звук ярлыка при наведении", ko: "라벨을 가리키면 알림음 재생" },
     holdAlt: { en: "Hold Alt for hidden", pt: "Segure Alt para ver os escondidos", es: "Mantén Alt para ver lo oculto", de: "Alt halten für Verstecktes", ru: "Держите Alt, чтобы увидеть скрытое", ko: "Alt를 누르면 숨긴 아이템" },
+    noneHidden: { en: "Nothing hidden in this pile", pt: "Nada escondido nesta pilha", es: "Nada oculto en este montón", de: "Nichts Verstecktes in diesem Haufen", ru: "В этой куче ничего не скрыто", ko: "이 더미에는 숨긴 아이템이 없음" },
     showingHidden: { en: "Showing hidden items", pt: "Mostrando itens escondidos", es: "Mostrando objetos ocultos", de: "Versteckte Gegenstände sichtbar", ru: "Скрытые предметы показаны", ko: "숨긴 아이템 표시 중" },
     toRows: { en: "Switch to rows", pt: "Mostrar em linhas", es: "Ver en filas", de: "Als Reihen zeigen", ru: "Показать рядами", ko: "줄로 보기" },
     toPile: { en: "Switch to a pile, like in game", pt: "Mostrar amontoado, como no jogo", es: "Ver en montón, como en el juego", de: "Als Haufen zeigen, wie im Spiel", ru: "Показать кучей, как в игре", ko: "게임처럼 더미로 보기" },
