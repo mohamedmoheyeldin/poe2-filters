@@ -5,10 +5,7 @@ What changed for players, newest first. The website's [/changelog](https://poe2f
 <!--
 How this file is written (scripts/changelog.mjs reads it; `node scripts/changelog.mjs check` verifies it):
 - Every pull request adds its entries under "## Unreleased", in the right group:
-  ### Added, ### Changed, - [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
-- [Website] Pages load faster, mostly on phones and on a second visit: fonts, pictures and page files are kept by the browser for longer, and pictures come in the size the screen needs.
-
-### Fixed, ### Removed, ### Security, ### Filters & data packs
+  ### Added, ### Changed, ### Fixed, ### Removed, ### Security, ### Filters & data packs
 - Every entry starts with one or more tags: [App] [Website] [Filters] [Data]
 - Say what changed for players, in plain words. No thresholds, tables or internals.
 - A release is "## <release name> - YYYY-MM-DD", then a "build" comment when it ships an app build,
@@ -17,6 +14,19 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 -->
 
 ## Unreleased
+
+### Changed
+
+- [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
+- [Website] Pages load faster, mostly on phones and on a second visit: fonts, pictures and page files are kept by the browser for longer, and pictures come in the size the screen needs.
+
+### Fixed
+
+- [Website] Screen readers and keyboards: the phone menu button says what it is and whether it is open, the editor's live preview can be scrolled with the keyboard, and dimmed text on the Adaptive Filtering page is easier to read.
+- [Website] Filter pages and the Desktop page no longer jump while they load.
+
+## Beta V6 - 2026-12-10
+<!-- build: 0.8.0 -->
 
 Adaptive Filtering (Beta) replaces LootSync: one filter that adapts to your level and your class as you play. For PC players, in the desktop app.
 
@@ -52,8 +62,6 @@ Adaptive Filtering (Beta) replaces LootSync: one filter that adapts to your leve
 
 ### Fixed
 
-- [Website] Screen readers and keyboards: the phone menu button says what it is and whether it is open, the editor's live preview can be scrolled with the keyboard, and dimmed text on the Adaptive Filtering page is easier to read.
-- [Website] Filter pages and the Desktop page no longer jump while they load.
 - [Website] The editor's live preview works like the one on the home page and shows hidden items.
 
 ### Removed

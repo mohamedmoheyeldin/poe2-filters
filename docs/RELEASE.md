@@ -156,3 +156,12 @@ The signature check itself can't be switched off from outside: the public key is
 the app (`src-tauri/tauri.conf.json`), and the update files are signed in the Release workflow with
 the `TAURI_SIGNING_PRIVATE_KEY` secret. **Never change that key pair**: installed apps would
 refuse every later update. If the private key is ever lost or leaked, see `SECRETS.md`.
+
+## Release log
+
+- **2026-12-10, Beta V6 (app build 0.8.0), Adaptive Filtering.** Eldin authorized this merge to
+  `main` for this one task in his spec of 2026-12-10 05:41 UTC (Phase 7). Cut with
+  `node scripts/release.mjs "Beta V6" 0.8.0` on `release/adaptive-filtering` (from `dev`), merged
+  into `main` when every check passed, then synced back into `dev`. The app tag `v0.8.0` is pushed
+  from Eldin's PC after his OK. The rule for everything else stays: nothing goes to `main` without
+  Eldin's go-ahead.
