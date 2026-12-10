@@ -21,6 +21,7 @@ import { browse, changes, charts, detail, doPublish, filterText, filterVersions,
 import { createPublisher, publisherAuth, rotateKey, selfRoute } from "../community/publishers";
 import { block, decide, restore, settings, suggestionText } from "../community/updates";
 import { poeSyncOn } from "../index";
+import { TEXT_SIZES, textSizeOf } from "../filter/counts";
 import { classRules, mainName, mainRecipe } from "../filter/mains";
 import { applyClassRule } from "../filter/presets";
 import { RETIRED_LOOK, TEMPLATES, templateById } from "../filter/template";
@@ -397,8 +398,15 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const asked = q.get("cls") ?? "";
   const forClass = asked === "all" || asked === "auto" ? "" : asked;
   if (forClass && !CLASS_WEAPONS[forClass]) return apiError(400, "bad_class", "Unknown class");
+  // size=<small|large|xlarge> sets the text size of every label (left out: the filter's own).
+  const size = q.get("size") ?? "";
+  if (size && !(size in TEXT_SIZES)) return apiError(400, "bad_size", "Text size must be small, default, large or xlarge");
   const at = (r: Recipe): Recipe => {
     const x: Recipe = { ...structuredClone(r), base: { ...r.base, level } };
+    if (size) {
+      if (TEXT_SIZES[textSizeOf(size)]) x.fontShift = TEXT_SIZES[textSizeOf(size)];
+      else delete x.fontShift;
+    }
     if (forClass) {
       classRules(x, forClass);
       applyClassRule(x, forClass);
@@ -434,7 +442,7 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const look = q.get("look") === RETIRED_LOOK ? templateById(RETIRED_LOOK)!.id : q.get("look") ?? "";
   const cls = q.get("cls") ?? "";
   if (!TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
-  const choice = { look, level, cls };
+  const choice = { look, level, cls, size };
   return recipeResponse(env, mainRecipe(choice), mainName({ ...choice, look: templateById(look)!.id }));
 }
 

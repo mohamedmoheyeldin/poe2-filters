@@ -15,6 +15,7 @@ import { ChipChoice, Picker, type PickOption } from "@/components/poe2/search-pa
 import { api, filterHref } from "@/lib/api";
 import { FiltersPreview, downloadInLook } from "@/components/poe2/filters-preview";
 import { FAMILIES, TEMPLATES } from "@filter/template";
+import { filterCounts, roundedDown } from "@filter/counts";
 import { MAINS, MainCard, MainOptions, keepClass, readChoice } from "@/components/poe2/main-filters";
 import { LaunchBanner } from "@/components/poe2/launch-banner";
 
@@ -42,7 +43,7 @@ function useQueryState() {
 
 /** Kinds of look to narrow the main filters by: the look families first, then a few of the looks' own tags. */
 const MOODS: [string, string][] = ([
-  ["signature", "Signature"], ["exclusive", "Exclusive"], ["accessible", "Easy to see"], ["quiet", "Calm and quiet"], ["dark", "Dark"], ["bright", "Bright"],
+  ["signature", "Signature"], ["exclusive", "Exclusive"], ["pro", "Pro: clean"], ["accessible", "Easy to see"], ["quiet", "Calm and quiet"], ["dark", "Dark"], ["bright", "Bright"],
   ["vivid", "Neon and vivid"], ["natural", "Earthy"], ["loud", "Loud and bold"], ["color-blind", "Color-blind safe"], ["minimal", "Minimal"], ["apps", "Famous themes"], ["games", "Game moods"],
   ["elements", "Elements and weather"], ["gems", "Gems and metals"], ["skies", "Seasons and skies"], ["wilds", "Wild places"], ["myth", "Myth and legend"], ["craft", "Art and craft"], ["realms", "Ancient realms"], ["light", "Light labels"],
 ] as [string, string][]).filter(([m]) => FAMILIES.some((f) => f.id === m) || TEMPLATES.some((t) => t.tags.includes(m)));
@@ -51,6 +52,8 @@ const MOODS: [string, string][] = ([
 /** Strictness quick picks: Auto (no level in the address), or one fixed level. */
 const LEVELS: [string, string][] = [["1", "Regular"], ["3", "Strict"], ["4", "Very Strict"], ["5", "Uber Strict"]];
 const PAGE = 24;
+
+const COUNTS = filterCounts();
 
 export default function Filters() {
   const [q, update] = useQueryState();
@@ -73,7 +76,7 @@ export default function Filters() {
   const choice = readChoice(q);
   const optionsRef = useRef<HTMLDivElement>(null);
   const openMain = (id: string) => {
-    update({ main: q.main === id ? "" : id, lib: "", pack: "", style: "" });
+    update({ main: q.main === id ? "" : id, lib: "", pack: "", style: "", size: "" });
     if (q.main !== id) window.setTimeout(() => optionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
@@ -128,7 +131,7 @@ export default function Filters() {
         <LaunchBanner />
       </PageHeader>
 
-      <Section title="Pick a filter" lead={`${MAINS.length} filters, each with its own look. Press one to choose its class and sounds, and to see it on real loot.`}>
+      <Section title="Pick a filter" lead={`The biggest collection of ready-made Path of Exile 2 filters: ${COUNTS.looks} looks and more than ${roundedDown(COUNTS.filters).replace("+", "")} filters across every class and strictness, each in ${COUNTS.sizes} text sizes. Press a look to choose its class, sounds and text size, and to see it on real loot.`}>
         <div className="flex flex-col items-center gap-3">
           <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Strictness">
             <span className="sp-label-inline">Strictness</span>
@@ -157,7 +160,7 @@ export default function Filters() {
         </div>
 
         <div ref={optionsRef} className="scroll-mt-24">
-          {open && <MainOptions key={open.id} m={open} choice={choice} onChange={update} onClose={() => update({ main: "", lib: "", pack: "" })} />}
+          {open && <MainOptions key={open.id} m={open} choice={choice} onChange={update} onClose={() => update({ main: "", lib: "", pack: "", size: "" })} />}
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">

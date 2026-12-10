@@ -54,6 +54,10 @@ describe("desktop app: Match my character", () => {
     expect((await res.text()).length).toBeGreaterThan(100);
     // Without a class: the look for every class.
     const all = await request(w, `/api/main-filter?look=${look.id}&level=3`);
+    const big = await request(w, `/api/main-filter?look=${look.id}&level=3&size=large`);
+    expect(big.status).toBe(200);
+    expect(big.headers.get("x-filter-rev")).not.toBe(all.headers.get("x-filter-rev"));
+    expect((await request(w, `/api/main-filter?look=${look.id}&level=3&size=huge`)).status).toBe(400);
     expect(decodeURIComponent(all.headers.get("x-filter-name")!)).toBe(`${look.name} Strict`);
     // The site's words for "no fixed class" answer the same file, not an error.
     const allText = await all.text();

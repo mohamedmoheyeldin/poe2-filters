@@ -3,7 +3,9 @@ import { filterCounts, roundedDown } from "../src/filter/counts";
 import { TEMPLATES } from "../src/filter/template";
 import { evaluate, type Item } from "../src/filter/match";
 import { ownBase, ownRules, STRICTNESS_COUNT } from "../src/filter/own/rules";
+import { mainRecipe } from "../src/filter/mains";
 import { parse } from "../src/filter/parse";
+import { applyRecipe } from "../src/filter/recipe";
 import { CONDITIONS, validate } from "../src/filter/validate";
 
 const levels = Array.from({ length: STRICTNESS_COUNT }, (_, i) => i);
@@ -73,5 +75,16 @@ describe("headline counts", () => {
     const pro = TEMPLATES.filter((t) => t.family === "pro");
     expect(pro.length).toBeGreaterThanOrEqual(6);
     expect(new Set(pro.map((t) => t.sizes.join())).size).toBe(pro.length);
+  });
+});
+
+describe("text size on a main filter", () => {
+  const sizes = (size: string) => applyRecipe("", mainRecipe({ look: "ember", level: 3, size })).text.split("\n").filter((l) => /SetFontSize/.test(l)).map((l) => Number(l.trim().split(" ")[1]));
+  it("moves every label, inside what the game allows, and an unknown size changes nothing", () => {
+    const base = sizes(""), large = sizes("large"), small = sizes("small");
+    expect(large.length).toBe(base.length);
+    expect(large.every((v, i) => v === Math.min(45, base[i] + 4))).toBe(true);
+    expect(small.every((v, i) => v === Math.max(18, base[i] - 4))).toBe(true);
+    expect(sizes("huge")).toEqual(base);
   });
 });

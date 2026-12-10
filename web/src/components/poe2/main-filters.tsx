@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, Link01, XClose } from "@untitledui/icons";
 import { CLASS_WEAPONS, CLASSES_SOON, SOON_TEXT, STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
+import { TEXT_SIZES, TEXT_SIZE_NAMES, textSizeOf, type TextSize } from "@filter/counts";
 import { AUTO_LEVELS, mainName, mainRecipe, type MainChoice } from "@filter/mains";
 import { SOUND_LIBRARY, libraryById } from "@filter/sound-library";
 import { FAMILIES, SOUND_PACKS, TEMPLATES, defaultLibrary, formWords, templateById, DEFAULT_FORM } from "@filter/template";
@@ -55,7 +56,7 @@ export function readChoice(q: Record<string, string>): MainChoice {
   // Auto together with Auto strictness, and Any class with a fixed strictness.
   const raw = q.cls ?? "";
   const clsAuto = raw === "auto" || (!fixed && !raw);
-  return { look: q.main ?? "", level: fixed ? Number(q.level) : AUTO_LEVELS.maps, auto: !fixed, clsAuto, cls: clsAuto || raw === "all" ? "" : raw, library: q.lib ?? "", pack: q.pack ?? "" };
+  return { look: q.main ?? "", level: fixed ? Number(q.level) : AUTO_LEVELS.maps, auto: !fixed, clsAuto, cls: clsAuto || raw === "all" ? "" : raw, library: q.lib ?? "", pack: q.pack ?? "", size: textSizeOf(q.size) === "default" ? "" : q.size };
 }
 
 /** The class to keep in the address when the strictness changes between Auto and a fixed one, so the class choice stays what it was. */
@@ -126,7 +127,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
         <h3 className="font-display text-2xl text-primary">{m.name}</h3>
         <p className="max-w-3xl text-md text-secondary">{t?.description || m.tagline}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Strictness</span>
           <Picker label="Strictness" value={auto ? "" : String(choice.level)} placeholder="LootSync (Auto)" onChange={(v) => onChange({ level: v, cls: keepClass(choice, v !== "") })}
             options={STRICTNESS.map((s, i) => ({ value: String(i), label: STRICTNESS_NAMES[s] }))} /></label>
@@ -139,9 +140,12 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">What makes a sound</span>
             <Picker label="What makes a sound" value={choice.pack ?? ""} placeholder="This look's own alerts" onChange={(v) => onChange({ pack: v })}
               options={SOUND_PACKS.map((p) => ({ value: p.id, label: p.name, hint: p.text }))} /></label>
+          <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Text size</span>
+            <Picker label="Text size" value={choice.size ?? ""} placeholder="Standard (this look's own)" onChange={(v) => onChange({ size: v })}
+              options={(Object.keys(TEXT_SIZES) as TextSize[]).filter((k) => k !== "default").map((k) => ({ value: k, label: TEXT_SIZE_NAMES[k], hint: k === "small" ? "Smaller labels, more of the ground stays visible" : k === "large" ? "Bigger labels, easier to read" : "The biggest labels, for big screens and couch play" }))} /></label>
       </div>
       <p className="text-center text-md text-primary" role="status">
-        You get <b>{name}</b>{choice.cls && CLASS_WEAPONS[choice.cls] ? `: weapons and armor a ${choice.cls} uses stand out, and weapons it can't use are hidden` : ""}{pack ? `, with the ${pack.name} alerts` : ""}.
+        You get <b>{name}</b>{choice.cls && CLASS_WEAPONS[choice.cls] ? `: weapons and armor a ${choice.cls} uses stand out, and weapons it can't use are hidden` : ""}{pack ? `, with the ${pack.name} alerts` : ""}{choice.size ? `, in ${TEXT_SIZE_NAMES[textSizeOf(choice.size)].toLowerCase()} text` : ""}.
       </p>
       {sync && (
         <p className="mx-auto max-w-3xl text-center text-sm text-secondary">

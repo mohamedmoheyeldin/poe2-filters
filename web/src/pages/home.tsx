@@ -3,6 +3,7 @@
  * live preview, then how PoE2 Filters came to be, chapter by chapter, ending at today. Then top
  * filters, the desktop app and the one-developer note. Wording in the owner's voice ("I").
  */
+import { filterCounts, roundedDown } from "@filter/counts";
 import { useEffect, useState } from "react";
 import { Download01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
@@ -89,6 +90,8 @@ const CHAPTERS: Chapter[] = CHAPTER_IDS.map((id, i) => {
   };
 });
 
+const COUNTS = filterCounts();
+
 export default function Home() {
   const [charts, setCharts] = useState<Record<string, FilterCardData[]> | null>(null);
   // undefined while loading, null when the download server can't be reached.
@@ -144,7 +147,7 @@ export default function Home() {
       <PageHeader
         kicker={T.kicker}
         title={T.title}
-        lead={T.lead}
+        lead={T.lead(COUNTS.looks, roundedDown(COUNTS.filters).replace("+", ""))}
         actions={<div className="flex flex-wrap gap-3">
           <Button size="lg" color="secondary" href="/editor">{T.getFilter}</Button>
           <Button size="lg" href={href("/lootsync")}>LootSync</Button>

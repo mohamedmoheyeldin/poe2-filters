@@ -2,7 +2,7 @@
 import type { Lang } from ".";
 
 export interface HomeText {
-  kicker: string; title: string; lead: string; getFilter: string; startBeginning: string; inShort: string; short: [string, string, string, string];
+  kicker: string; title: string; lead: (looks: number, filters: string) => string; getFilter: string; startBeginning: string; inShort: string; short: [string, string, string, string];
   previewTitle: string; previewLead: string; 
   storyTitle: string; storyLead: string;
   chapters: { kicker: string; title: string; text: string; alt?: string; action?: string }[];
@@ -17,8 +17,8 @@ export interface HomeText {
 export const HOME: Record<Lang, HomeText> = {
   en: {
     kicker: "From one PoE2 player to another",
-    title: "Loot filters, made with you",
-    lead: "What started as a small app to keep filters up to date grew into a place to make, preview and share your own. This is how it happened, and where it is today.",
+    title: "Every loot filter you can think of",
+    lead: (looks, filters) => `The biggest collection of ready-made Path of Exile 2 filters: ${looks} looks and more than ${filters} filters across every class and every strictness. Pick one, see it on real loot, and it keeps itself up to date. Free, no account.`,
     getFilter: "Get your filter", startBeginning: "Start at the beginning", inShort: "In short",
     short: ["Free, always", "Open source", "No account needed", "Original filter looks"],
     previewTitle: "This is how your loot will look",
@@ -45,8 +45,8 @@ export const HOME: Record<Lang, HomeText> = {
   },
   pt: {
     kicker: "De um jogador de PoE2 para outro",
-    title: "Filtros de loot, feitos com você",
-    lead: "O que começou como um appzinho para manter filtros atualizados virou um lugar para criar, testar e compartilhar os seus. É assim que tudo aconteceu, e onde está hoje.",
+    title: "Todo filtro de loot que você imaginar",
+    lead: (looks, filters) => `A maior coleção de filtros prontos para Path of Exile 2: ${looks} visuais e mais de ${filters} filtros para todas as classes e todos os níveis de rigor. Escolha um, veja em loot de verdade, e ele se mantém atualizado sozinho. Grátis, sem conta.`,
     getFilter: "Pegar seu filtro", startBeginning: "Começar do início", inShort: "Resumindo",
     short: ["Grátis, sempre", "Código aberto", "Sem conta", "Visuais originais"],
     previewTitle: "É assim que seu loot vai aparecer",
@@ -73,8 +73,8 @@ export const HOME: Record<Lang, HomeText> = {
   },
   es: {
     kicker: "De un jugador de PoE2 a otro",
-    title: "Filtros de loot, hechos contigo",
-    lead: "Lo que empezó como una pequeña app para mantener los filtros al día se convirtió en un lugar para crear, previsualizar y compartir los tuyos. Así es como pasó, y donde está hoy.",
+    title: "Todos los filtros de loot que puedas imaginar",
+    lead: (looks, filters) => `La mayor colección de filtros listos para Path of Exile 2: ${looks} estilos y más de ${filters} filtros para cada clase y cada nivel de rigor. Elige uno, míralo con loot real, y se mantiene al día por sí solo. Gratis, sin cuenta.`,
     getFilter: "Consigue tu filtro", startBeginning: "Empezar por el principio", inShort: "En resumen",
     short: ["Gratis, siempre", "Código abierto", "Sin cuenta", "Estilos originales"],
     previewTitle: "Así se verá tu botín",
@@ -101,8 +101,8 @@ export const HOME: Record<Lang, HomeText> = {
   },
   de: {
     kicker: "Von einem PoE2-Spieler für den nächsten",
-    title: "Lootfilter, gemacht mit dir",
-    lead: "Was als kleine App zum Aktualisieren von Filtern begann, ist zu einem Ort geworden, an dem du eigene Filter baust, ansiehst und teilst. So ist es passiert, und da steht es heute.",
+    title: "Jeder Lootfilter, den du dir vorstellen kannst",
+    lead: (looks, filters) => `Die größte Sammlung fertiger Filter für Path of Exile 2: ${looks} Looks und mehr als ${filters} Filter für jede Klasse und jede Strenge. Such dir einen aus, sieh ihn an echtem Loot, und er hält sich selbst aktuell. Kostenlos, ohne Konto.`,
     getFilter: "Hol dir deinen Filter", startBeginning: "Von vorn beginnen", inShort: "Kurz gesagt",
     short: ["Immer kostenlos", "Open Source", "Kein Konto nötig", "Eigene Filter-Looks"],
     previewTitle: "So sieht dein Loot aus",
@@ -129,8 +129,8 @@ export const HOME: Record<Lang, HomeText> = {
   },
   ru: {
     kicker: "От одного игрока PoE2 другому",
-    title: "Фильтры лута, сделанные вместе с вами",
-    lead: "То, что начиналось как маленькое приложение для обновления фильтров, выросло в место, где можно делать, смотреть и делиться своими. Вот как это было и где мы сейчас.",
+    title: "Любой фильтр лута, какой только можно представить",
+    lead: (looks, filters) => `Самая большая коллекция готовых фильтров для Path of Exile 2: ${looks} стилей и более ${filters} фильтров для каждого класса и каждой строгости. Выберите один, посмотрите его на настоящем луте, и он будет обновляться сам. Бесплатно, без аккаунта.`,
     getFilter: "Получить фильтр", startBeginning: "С самого начала", inShort: "Коротко",
     short: ["Всегда бесплатно", "Открытый код", "Без аккаунта", "Свои стили фильтров"],
     previewTitle: "Так будет выглядеть ваш лут",
@@ -157,8 +157,8 @@ export const HOME: Record<Lang, HomeText> = {
   },
   ko: {
     kicker: "PoE2 플레이어가 PoE2 플레이어에게",
-    title: "함께 만드는 아이템 필터",
-    lead: "필터를 최신으로 유지하는 작은 앱에서 시작해, 이제는 나만의 필터를 만들고 미리 보고 공유하는 곳이 됐어요. 어떻게 여기까지 왔는지, 지금은 어떤지 소개할게요.",
+    title: "상상할 수 있는 모든 아이템 필터",
+    lead: (looks, filters) => `Path of Exile 2용 완성형 필터를 가장 많이 모아 둔 곳: ${looks}가지 스타일, 모든 직업과 모든 엄격도에 걸친 ${filters}개 이상의 필터. 하나 골라 실제 전리품으로 확인하면, 알아서 최신으로 유지됩니다. 무료, 계정 필요 없음.`,
     getFilter: "필터 받기", startBeginning: "처음부터 보기", inShort: "요약",
     short: ["언제나 무료", "오픈 소스", "계정 필요 없음", "독창적인 필터 스타일"],
     previewTitle: "전리품은 이렇게 보여요",

@@ -5,6 +5,7 @@
  */
 import { CLASS_DEFENSES, CLASS_WEAPONS, STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { applyClassRule, applyDefenseRules, applyEndgameRules } from "./presets";
+import { TEXT_SIZES, textSizeOf } from "./counts";
 import type { Recipe } from "./recipe";
 import { libraryById } from "./sound-library";
 import { soundPackById, templateById, type LookOptions } from "./template";
@@ -20,6 +21,8 @@ export interface MainChoice {
   library?: string;
   /** An alert pack (SOUND_PACKS), or "" for the look's own alerts. */
   pack?: string;
+  /** Text size of every label: "small", "large" or "xlarge" ("" = the look's own sizes). See TEXT_SIZES. */
+  size?: string;
   /**
    * Auto strictness: the desktop app changes the strictness as the character levels ("Match my
    * character"). `level` is then only what a file built on its own holds.
@@ -50,6 +53,8 @@ export function mainRecipe(c: MainChoice): Recipe {
   if (c.library === "none" || libraryById(c.library)) look.library = c.library;
   if (soundPackById(c.pack)) look.pack = c.pack;
   const r: Recipe = { v: 1, base: { level, style: "NORMAL" }, look };
+  const shift = TEXT_SIZES[textSizeOf(c.size)];
+  if (shift) r.fontShift = shift;
   if (c.auto) r.prefs = { auto: true };
   if (c.cls && CLASS_WEAPONS[c.cls]) {
     classRules(r, c.cls);
