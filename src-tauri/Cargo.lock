@@ -2992,7 +2992,7 @@ dependencies = [
 
 [[package]]
 name = "poe2-filter-updater"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "auto-launch",
  "base64 0.22.1",
