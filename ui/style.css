@@ -249,7 +249,10 @@ code {
 }
 .btn:hover { border-color: var(--p2-brand); color: var(--p2-brand-text); }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: .55; cursor: wait; }
+.btn:disabled { opacity: .4; filter: grayscale(1); box-shadow: none; cursor: not-allowed; }
+.btn:disabled:hover { border-color: inherit; color: inherit; }
+/* The loading cursor only while the app is really working (see busy() in app.js). */
+body.busy .btn:disabled { cursor: wait; }
 .btn.small { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .btn.primary {
   align-self: center; min-width: min(100%, 380px); min-height: 52px; padding: 0 28px; font-size: 18px;
@@ -510,3 +513,9 @@ dialog.modal ul, dialog.modal ol { padding-left: 20px; display: grid; gap: 8px; 
 .how-steps li { line-height: 1.45; }
 .how-path { font-weight: 700; color: var(--p2-brand-300, #dab773); white-space: nowrap; }
 dialog.modal .hint { margin: 8px 0; }
+
+/* Under "Test alert": what each layer did. */
+.al-result { list-style: none; margin: 8px auto 0; padding: 0; max-width: 560px; font-size: 13px; line-height: 1.5; }
+.al-result:empty { display: none; }
+.al-result li.ok { color: var(--green); }
+.al-result li.bad { color: var(--red-text); }

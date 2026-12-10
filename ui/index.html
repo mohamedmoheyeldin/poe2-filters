@@ -162,6 +162,7 @@
               <label class="wide ad-slider"><span class="ad-slider-head"><span>Sound volume</span><b id="al-volume-name"></b></span><input type="range" id="al-volume" min="0" max="100" step="5" aria-label="Sound volume"></label>
             </div>
             <div class="row center"><button class="btn small" id="al-test" type="button">Test alert</button></div>
+            <ul class="al-result" id="al-result" role="status" aria-live="polite"></ul>
             <p class="hint">Play in Borderless (Windowed Fullscreen) so the corner alert can show over the game. In exclusive Fullscreen the game covers every other window, so only the sound, the tray dot and the notification reach you there. Do Not Disturb and Focus modes can hold the system notification back.</p>
           </details>
 
@@ -300,16 +301,17 @@
       </div>
     </section>
 
-    <section data-page="filters" class="sec">
+    <section data-page="filters" class="sec" id="install-section">
       <h2>Install</h2>
       <p class="lead">Exactly what goes in your game folder when you save. It changes as you pick.</p>
       <div class="panel brand">
         <ul id="plan" class="chosen plan" aria-live="polite"></ul>
-        <p id="plan-empty" class="hint" hidden>Nothing picked yet. Add a filter above.</p>
+        <p id="plan-empty" class="hint" hidden>Nothing picked yet, so there is nothing to install. Pick a filter above first; with Adaptive Filtering, press Use on a filter and then Apply.</p>
         <details id="plan-remove-box" class="plan-remove" hidden>
           <summary id="plan-remove-title"></summary>
           <ul id="plan-remove" class="log"></ul>
         </details>
+        <p id="install-adaptive" class="hint" hidden>Adaptive Filtering is on, so there is nothing to install here: it writes its one filter file itself when you press Apply at the top of this page.</p>
         <button class="btn primary" id="install" type="button">Install Filters</button>
         <div id="status" class="status" role="status"></div>
         <ul id="log" class="log"></ul>
@@ -431,6 +433,7 @@
     <p class="hint" id="how-file"></p>
     <p class="hint">Beta: it only reads the log and writes its own filter file. It never presses a key, clicks or types in the game, and nothing about your characters leaves this computer. Turning it off removes the file it wrote.</p>
     <label class="check" id="how-hide-box"><input type="checkbox" id="how-hide"><span class="box"></span><span>Don't show this again</span></label>
+    <p class="hint" id="how-need" hidden>Choose "I'm new" or "I've played before" above, then the button below turns on.</p>
     <div class="row center">
       <button class="btn primary" id="how-ok" type="button">I understand, turn it on</button>
       <button class="btn" id="how-cancel" type="button">Not now</button>

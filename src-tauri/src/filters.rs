@@ -265,6 +265,18 @@ pub fn remove_everything() -> Report {
         }
         crate::site::remove_all(&settings, &state, &dest, &mut report);
     }
+    // The site's sounds that no filter left in the game folder uses (also when only Adaptive
+    // Filtering wrote there, so no folder was stored).
+    if let Ok(dest) = resolve_folder(&settings) {
+        if report.folder.is_empty() {
+            report.folder = dest.to_string_lossy().to_string();
+        }
+        for name in crate::site::remove_unused_sounds(&dest) {
+            if !report.removed.contains(&name) {
+                report.removed.push(name);
+            }
+        }
+    }
     for f in ["settings.json", "state.json", "settings.part", "state.part"] {
         let _ = fs::remove_file(data_dir().join(f));
     }

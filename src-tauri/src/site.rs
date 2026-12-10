@@ -196,6 +196,39 @@ fn fetch_sounds(state: &State, dest: &Path, report: &mut Report) -> Option<Strin
     (failed > 0).then(|| format!("{failed} sound file{} couldn't be downloaded; the game's own alerts play instead", if failed == 1 { "" } else { "s" }))
 }
 
+/// Is this file name one of the site's own sounds ("p2f-<pack>-<slot>.mp3")? Only those are ever
+/// removed; a player's own sound files have other names.
+fn is_site_sound(name: &str) -> bool {
+    name.strip_prefix("p2f-").and_then(|r| r.strip_suffix(".mp3")).is_some_and(|mid| {
+        !mid.is_empty() && mid.len() <= 56 && mid.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    })
+}
+
+/// Remove the site's sound files in `dest` that no filter file left in that folder asks for
+/// (after a filter was removed or swapped for another). Returns the names removed. A sound a
+/// remaining filter uses, the player's own filters included, always stays. If a filter file
+/// can't be read, nothing is removed: better a leftover than a missing sound.
+pub fn remove_unused_sounds(dest: &Path) -> Vec<String> {
+    let Ok(rd) = fs::read_dir(dest) else { return Vec::new() };
+    let (mut sounds, mut used) = (Vec::new(), BTreeSet::new());
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if !e.file_type().is_ok_and(|t| t.is_file()) {
+            continue;
+        }
+        if is_site_sound(&name) {
+            sounds.push(name);
+        } else if name.to_lowercase().ends_with(".filter") {
+            match fs::read(e.path()) {
+                Ok(b) => used.extend(sound_files(&String::from_utf8_lossy(&b))),
+                Err(_) => return Vec::new(),
+            }
+        }
+    }
+    sounds.sort();
+    sounds.into_iter().filter(|n| !used.contains(n) && fs::remove_file(dest.join(n)).is_ok()).collect()
+}
+
 /// Put the site's sound files that `text` asks for next to it (files already there stay).
 /// Returns how many couldn't be downloaded; the game plays its own alerts for those.
 pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
@@ -471,6 +504,8 @@ pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut 
     if let Some(note) = fetch_sounds(state, dest, report) {
         errors.push(note);
     }
+    // Sounds of filters that were just removed go with them.
+    report.removed.extend(remove_unused_sounds(dest));
 
     if errors.is_empty() {
         Ok(())
@@ -495,6 +530,27 @@ pub fn remove_all(settings: &Settings, state: &State, dest: &Path, report: &mut 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unused_site_sounds_are_removed_and_everything_else_stays() {
+        let dir = std::env::temp_dir().join(format!("p2f-sounds-{}-{}", std::process::id(), line!()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("p2f-folder.mp3")).unwrap();
+        for f in ["p2f-crystal-gem.mp3", "p2f-crystal-map.mp3", "p2f-forge-jackpot.mp3", "mine.mp3", "p2f-notes.txt", "P2F-Upper.mp3"] {
+            fs::write(dir.join(f), b"x").unwrap();
+        }
+        // The player's own filter still uses one of the site's sounds.
+        fs::write(dir.join("My own.filter"), "CustomAlertSoundOptional \"p2f-forge-jackpot.mp3\" 300\nCustomAlertSound \"mine.mp3\" 100").unwrap();
+        assert_eq!(remove_unused_sounds(&dir), ["p2f-crystal-gem.mp3", "p2f-crystal-map.mp3"]);
+        let mut left: Vec<String> = fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        left.sort();
+        assert_eq!(left, ["My own.filter", "P2F-Upper.mp3", "mine.mp3", "p2f-folder.mp3", "p2f-forge-jackpot.mp3", "p2f-notes.txt"]);
+        // With no filter left, the last site sound goes too; the player's own sound never does.
+        fs::remove_file(dir.join("My own.filter")).unwrap();
+        assert_eq!(remove_unused_sounds(&dir), ["p2f-forge-jackpot.mp3"]);
+        assert!(dir.join("mine.mp3").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn finds_the_sites_sound_files_and_nothing_else() {
