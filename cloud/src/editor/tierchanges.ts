@@ -1,7 +1,7 @@
 /**
  * "Changed tier since your last visit": the editor keeps a small snapshot of which tier each
- * item is in (NeverSink's tiers plus today's prices, without the player's own moves). On the
- * next visit it lists what moved, up or down, so price swings and NeverSink updates are visible.
+ * item is in (the base tiers plus today's prices, without the player's own moves). On the
+ * next visit it lists what moved, up or down, so price swings and rule updates are visible.
  */
 import { tierLists } from "../filter/recipe";
 import { typeTitles } from "../filter/summary";

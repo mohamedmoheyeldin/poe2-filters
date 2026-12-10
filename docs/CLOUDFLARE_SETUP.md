@@ -20,7 +20,7 @@ Everything cloud runs in **one Cloudflare Worker** that serves the website, the 
         └──────────────┬──────────────────────────────┬──────────────────────────┘
                        │                              │
             api.github.com / raw.githubusercontent.com    pathofexile.com OAuth + api.pathofexile.com
-               (NeverSink releases)                         (only place GGG is called)
+               (the rules change)                         (only place GGG is called)
 ```
 
 Why Cloudflare (not GitHub Pages): the OAuth callback must land on the server that holds the client secret, and the sync must run while users' PCs are off. GitHub Pages is static-only. Putting the site in the same Worker keeps one domain, one deploy, and no CORS.
@@ -74,7 +74,6 @@ Create a `staging` set too (`<app>-db-staging`, etc.) and use it until launch.
     "PUBLIC_ORIGIN": "https://<DOMAIN>",
     "GGG_CLIENT_ID": "<from GGG>",
     "GGG_CONTACT": "<your email>",
-    "NEVERSINK_REPO": "NeverSinkDev/NeverSink-Filter-for-PoE2",
     "GGG_MIN_GAP_MS": "1500",
     "ACCOUNT_FILTER_CAP_DEFAULT": "10",
     "TOKEN_KEY_CURRENT": "1"
@@ -110,7 +109,7 @@ Key rotation: add `TOKEN_KEY_V2` and set `TOKEN_KEY_CURRENT=2`. Old rows still d
 ## 8. Cost expectations (check current pricing before launch)
 
 - **Small scale (hundreds to low thousands of users):** likely fits the Workers Free plan, but check the free limits on Queues, D1 and cron at build time.
-- **Larger scale:** Workers Paid (about $5/month base) plus usage. Requests, D1 rows, R2 storage (filters are tiny and stored once per version, not per user) and queue operations all scale cheaply. Expect single to low double digits of dollars per month even at large user counts, because work only happens when NeverSink releases.
+- **Larger scale:** Workers Paid (about $5/month base) plus usage. Requests, D1 rows, R2 storage (filters are tiny and stored once per version, not per user) and queue operations all scale cheaply. Expect single to low double digits of dollars per month even at large user counts, because work only happens when the rules change.
 - **The real ceiling isn't Cloudflare.** It's GGG's rate limits on item-filter updates. At large scale you need GGG to raise your client's limits (see GGG_COMMUNICATION.md).
 
 ## 9. Environments & domains

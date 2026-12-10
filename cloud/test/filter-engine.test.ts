@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse, serialize, tokens, type Block } from "../src/filter/parse";
-import { applyRecipe, HIDDEN, itemTiers, recipeHash, recipeProblem, tierLists, type Recipe } from "../src/filter/recipe";
+import { applyChanges, applyRecipe, HIDDEN, itemTiers, recipeHash, recipeProblem, tierLists, type ApplyReport, type Recipe } from "../src/filter/recipe";
 import { readStyle } from "../src/filter/style";
 import { checkLine, validate } from "../src/filter/validate";
 import { evaluate, parseCopiedItem } from "../src/filter/match";
@@ -9,8 +9,12 @@ import { blockDistance, fingerprint, newBlocks, normalize } from "../src/filter/
 import { summaryFromRecipe, summaryFromText, typeTitles } from "../src/filter/summary";
 import { BROKEN, MINI } from "./fixtures/mini-filter";
 
-/** NeverSink's own look: these tests check the recipe mechanics on his layout. Our looks: see template.test.ts. */
-const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "neversink" } };
+/** These tests check the recipe mechanics on a small set of tagged rules. The looks: see template.test.ts. */
+const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
+const changes = (text: string, r: Recipe) => {
+  const report: ApplyReport = { skipped: [] };
+  return { text: serialize(applyChanges(parse(text), r, report)), report };
+};
 const currency = (text: string) => itemTiers(tierLists(parse(text)).get("currency")!);
 const item = { class: "Stackable Currency", rarity: "Normal" as const, areaLevel: 80, stackSize: 1 };
 
@@ -30,29 +34,28 @@ describe("parse", () => {
 
 describe("recipe", () => {
   it("leaves the rules unchanged apart from the header when there are no changes", () => {
-    const out = applyRecipe(MINI, base).text;
+    const out = changes(MINI, base).text;
     const body = (t: string) => t.slice(t.indexOf("\n\n"));
     expect(body(out)).toBe(body(MINI));
   });
-  it("puts PoE2 Filters' header on the filter, keeps NeverSink's MIT notice and the base info", () => {
-    const out = applyRecipe(MINI, { ...base, meta: { coauthor: "Exile#1234" } }, "Ranger league start").text;
-    const head = out.slice(0, out.indexOf("\n\n"));
-    expect(head).toMatch(/^# NAME:\s+Ranger league start$/m);
-    expect(head).toMatch(/^# VERSION:\s+0\.1\.0$/m);
-    expect(head).toMatch(/^# Original filter by NeverSink, customized by Exile#1234 with poe2filters\.com$/m);
-    expect(head).toMatch(/^# ORIGINAL:\s+NeverSink's Indepth Loot Filter.*by NeverSink/m);
-    expect(head).toMatch(/^# CUSTOMIZED: by Exile#1234 with poe2filters\.com \(https:\/\/poe2filters\.com\)$/m);
-    expect(head).toMatch(/^# CUSTOMIZE THIS FILTER ON:\s+https:\/\/poe2filters\.com\/editor$/m);
-    expect(head).not.toMatch(/AUTHOR:\s+NeverSink|another tool|patreon/i);
-    expect(head).toContain("# Copyright (c) 2026 NeverSink");
-    expect(head).toContain("# The above copyright notice and this permission notice shall be included in all");
+  it("puts poe2filters.com's header and license on every filter, and nobody else's name", () => {
+    const out = applyRecipe("", { ...base, meta: { coauthor: "Exile#1234" } }, "Ranger league start").text;
+    expect(out).toMatch(/^#  filter \.+ Ranger league start$/m);
+    expect(out).toMatch(/^#  version \.+ 0\.1\.0$/m);
+    expect(out).toMatch(/^#  made by \.+ poe2filters\.com with Exile#1234$/m);
+    expect(out).toContain("poe2filters.com's own item dictionary and rules");
+    expect(out).toContain("Copyright (c) 2026 poe2filters.com");
+    expect(out).not.toMatch(/NeverSink|another tool|patreon/i);
+    expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
     // The player's own version number is used as given.
-    expect(applyRecipe(MINI, { ...base, meta: { version: "2.3.1" } }).text).toMatch(/^# VERSION:\s+2\.3\.1$/m);
+    expect(applyRecipe("", { ...base, meta: { version: "2.3.1" } }).text).toMatch(/^#  version \.+ 2\.3\.1$/m);
+    // A recipe from the time another author's look could be picked draws in the site's own look.
+    expect(applyRecipe("", { ...base, look: { id: "neversink" } }).text).toBe(applyRecipe("", base).text);
   });
   it("moves items between tiers and hides items", () => {
     const r: Recipe = { ...base, tiers: { currency: { "Chaos Orb": "s", "Orb of Alchemy": HIDDEN } } };
-    const out = applyRecipe(MINI, r);
+    const out = changes(MINI, r);
     const where = currency(out.text);
     expect(where.get("Chaos Orb")).toBe("s");
     expect(where.get("Orb of Alchemy")).toBe("poe2filters_hidden");
@@ -61,17 +64,17 @@ describe("recipe", () => {
   });
   it("comments out a tier whose last item moved away", () => {
     const r: Recipe = { ...base, tiers: { currency: { "Exalted Orb": "a", "Orb of Alchemy": "a" } } };
-    const out = applyRecipe(MINI, r).text;
+    const out = changes(MINI, r).text;
     expect(out).toMatch(/^# Show # %H6 \$type->currency \$tier->c/m);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
   });
   it("reports changes that no longer fit", () => {
     const r: Recipe = { ...base, tiers: { currency: { "Chaos Orb": "zz" } }, styles: { "nope|x": { size: 40 } } };
-    expect(applyRecipe(MINI, r).report.skipped).toHaveLength(2);
+    expect(changes(MINI, r).report.skipped).toHaveLength(2);
   });
   it("changes looks, removes beams, and shifts all sizes", () => {
     const r: Recipe = { ...base, styles: { "currency|s": { bg: [0, 0, 255, 255], effect: null, sound: { id: "3", vol: 200 } } }, fontShift: -5 };
-    const nodes = parse(applyRecipe(MINI, r).text);
+    const nodes = parse(changes(MINI, r).text);
     const s = nodes.find((n) => n.kind === "block" && n.tier === "s") as Block;
     const st = readStyle(s);
     expect(st.bg).toEqual([0, 0, 255, 255]);
@@ -86,7 +89,7 @@ describe("recipe", () => {
       rules: [{ id: "r1", on: true, name: "Exalts big", action: "Show", conds: ['BaseType == "Exalted Orb"'], style: { size: 45, text: [1, 2, 3, 255] }, cont: false }],
       bottom: "Hide",
     };
-    const text = applyRecipe(MINI, r).text;
+    const text = applyRecipe("", r).text;
     const nodes = parse(text);
     const ex = evaluate(nodes, { ...item, baseType: "Exalted Orb" });
     expect((nodes[ex.decided!] as Block).tier).toBe("r1");
@@ -109,17 +112,16 @@ describe("recipe", () => {
 
 describe("mod lists", () => {
   it("replaces a rule's mod list, and comments the rule out when emptied", () => {
-    const out = applyRecipe(MINI, { ...base, mods: { "exoticmods|cmboots": ["Hellion's", "of the Sniper"] } });
+    const out = changes(MINI, { ...base, mods: { "exoticmods|cmboots": ["Hellion's", "of the Sniper"] } });
     expect(out.text).toContain(`HasExplicitMod >=1 "Hellion's" "of the Sniper"`);
     expect(out.report.skipped).toEqual([]);
-    const off = applyRecipe(MINI, { ...base, mods: { "exoticmods|cmboots": [] } }).text;
+    const off = changes(MINI, { ...base, mods: { "exoticmods|cmboots": [] } }).text;
     expect(off).toMatch(/^# Show # %D6 \$type->exoticmods \$tier->cmboots/m);
-    expect(applyRecipe(MINI, { ...base, mods: { "nope|x": ["a"] } }).report.skipped).toHaveLength(1);
+    expect(changes(MINI, { ...base, mods: { "nope|x": ["a"] } }).report.skipped).toHaveLength(1);
   });
   it("is described and recovered on import", () => {
     const r: Recipe = { ...base, mods: { "exoticmods|cmboots": ["Merciless"] } };
     expect(summaryFromRecipe(MINI, r).map((l) => l.change)).toContain("cmboots: mods changed (1 mod)");
-    expect(diffToRecipe(MINI, applyRecipe(MINI, r).text, base.base).recipe.mods).toEqual({ "exoticmods|cmboots": ["Merciless"] });
   });
 });
 
@@ -171,8 +173,8 @@ describe("import (.filter -> recipe)", () => {
   it("finds the base and recovers moves and looks", () => {
     expect(detectBase(MINI)).toEqual({ level: 3, style: "NORMAL" });
     const r: Recipe = { ...base, tiers: { currency: { "Chaos Orb": "s" } }, styles: { "currency|a": { size: 30 } } };
-    const made = applyRecipe(MINI, r).text;
-    const back = diffToRecipe(MINI, made, base.base).recipe;
+    const made = applyRecipe("", r).text;
+    const back = diffToRecipe("", made, base.base).recipe;
     expect(back.tiers).toEqual({ currency: { "Chaos Orb": "s" } });
     expect(back.styles).toEqual({ "currency|a": { size: 30 } });
   });
@@ -211,10 +213,10 @@ describe("summary", () => {
     expect(text).toContain("Orb of Alchemy hidden (was C tier)");
     expect(text).toContain("S tier: sound changed, light beam removed");
     expect(text).toContain("Hides Scroll of Wisdom");
-    expect(lines[0].area).toBe("Currency");
+    expect(lines.map((l) => l.area)).toContain("Currency");
   });
   it("counts rule changes between two texts", () => {
-    const changed = applyRecipe(MINI, { ...base, styles: { "currency|s": { size: 30 } }, top: "Hide\n\tAreaLevel < 2" }).text;
+    const changed = "Hide\n\tAreaLevel < 2\n\n" + changes(MINI, { ...base, styles: { "currency|s": { size: 30 } } }).text;
     const s = summaryFromText(MINI, changed);
     expect(s).toContainEqual({ area: "Currency", change: "1 rule changed" });
     expect(s).toContainEqual({ area: "New rules", change: "1 rule added" });

@@ -1,3 +1,4 @@
+import { OWN_BASE_VERSION } from "../src/filter/own/rules";
 import { describe, expect, it } from "vitest";
 import { drain, release, request, signInWeb, world } from "./helpers";
 
@@ -13,8 +14,8 @@ describe("API", () => {
   it("public: health and catalog; everything else needs sign-in", async () => {
     const { w } = await ready();
     const cat = (await (await request(w, "/api/catalog")).json()) as any;
-    expect(cat.filters).toHaveLength(6);
-    expect(cat.filters[0]).toEqual({ key: "0-SOFT|NORMAL", strictness: "0-SOFT", level: 0, style: "NORMAL", default_name: "NeverSink 0 Soft" });
+    expect(cat.filters).toHaveLength(7);
+    expect(cat.filters[0]).toEqual({ key: "0-SOFT|NORMAL", strictness: "0-SOFT", level: 0, style: "NORMAL", default_name: "PoE2 Filters Soft" });
     expect((await request(w, "/api/me")).status).toBe(401);
     expect((await request(w, "/api/selections")).status).toBe(401);
   });
@@ -58,7 +59,7 @@ describe("API", () => {
     expect(before.selections[0].status).toBe("pending");
     await drain(w);
     const after = (await (await request(w, "/api/selections", { cookie: sid })).json()) as any;
-    expect(after.selections[0]).toMatchObject({ status: "up_to_date", version: "0.10.4" });
+    expect(after.selections[0]).toMatchObject({ status: "up_to_date", version: OWN_BASE_VERSION });
   });
 
   it("Sync now: at most once per 10 minutes", async () => {

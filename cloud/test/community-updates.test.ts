@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { latestCatalog } from "../src/github/release";
 import { DIRECT_UPDATE_MIN_AGE, MAX_OPEN_SUGGESTIONS } from "../src/community/publish";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
-import { MINI } from "./fixtures/mini-filter";
 import { release, request, world, type World } from "./helpers";
 
 const fields: PublishFields = {
@@ -22,8 +20,6 @@ const j = async (r: Response) => (await r.json()) as any;
 async function ready() {
   const w = await world({ FEATURE_POE_SYNC: "off" });
   await release(w, "a".repeat(40), "0.10.4");
-  const c = await latestCatalog(w.env);
-  await w.env.FILTERS.put(c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!.r2_key, MINI);
   return w;
 }
 let ip = 1;

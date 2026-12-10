@@ -139,7 +139,7 @@ const PRINCIPLES: [string, string][] = [
   ["Loot first", "The player's items are the brightest thing on any screen. The site stays warm and dark so labels, beams and icons carry the color."],
   ["One minute to a good filter", "Every flow has one primary action and sensible defaults. A new player gets a filter without reading anything; an expert can still tune every rule."],
   ["Show, then tell", "Preview before download, before and after for every change. A picture of the loot beats a paragraph about it."],
-  ["Credit travels with the filter", "NeverSink's name, the base a filter was forked from and the player who made it stay visible everywhere the filter goes, including print."],
+  ["Credit travels with the filter", "The player who made a filter and the filter it was forked from stay visible everywhere the filter goes, including print."],
   ["Calm, then delightful", "Quiet layouts, strong hierarchy and one gold accent. Motion is short and purposeful; atmosphere (glow, embers, parchment) lives in headers and empty states, never behind text."],
   ["Everyone can use it", "WCAG 2.2 AA contrast, full keyboard use, visible focus, words or icons next to every color, and no meaning carried by color alone."],
 ];
@@ -209,7 +209,7 @@ export default function Design() {
               <li><b className="text-primary">I, not we.</b> One person runs this.</li>
               <li><b className="text-primary">Plain words.</b> "Hides junk you'd never pick up", not "optimizes loot visibility".</li>
               <li><b className="text-primary">No invented numbers.</b> Only facts the site can show.</li>
-              <li><b className="text-primary">Credit first.</b> NeverSink by name, every time his work is used.</li>
+              <li><b className="text-primary">Credit first.</b> Every player by name, every time their work is shown.</li>
             </ul>
           </Panel>
           <Panel title="Logo">
@@ -247,9 +247,9 @@ export default function Design() {
           </div>
           <div className="flex flex-col gap-3">
             <h3 className="font-display text-lg text-primary">Status and credit</h3>
-            <div className="flex flex-wrap gap-4">{["status.success", "status.success-text", "status.warning", "status.error", "status.error-text", "neversink.neversink"].map((p) => <Swatch key={p} path={p} />)}</div>
+            <div className="flex flex-wrap gap-4">{["status.success", "status.success-text", "status.warning", "status.error", "status.error-text"].map((p) => <Swatch key={p} path={p} />)}</div>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <SourceBadge source="neversink" /><SourceBadge source="poe2filters" />
+              <SourceBadge source="poe2filters" />
               <ItemLabel text="Divine Orb" look={LOOK.top} /><ItemLabel text="Chaos Orb" look={LOOK.high} /><ItemLabel text="Heavy Belt" look={LOOK.unique} /><ItemLabel text="Ruby Ring" look={LOOK.rare} />
             </div>
           </div>
@@ -361,7 +361,6 @@ export default function Design() {
           </Panel>
           <Panel title="Tags and badges">
             <div className="flex flex-wrap items-center gap-2">
-              <SourceBadge source="neversink" />
               <Badge color="brand">Custom filter by poe2filters.com</Badge>
               <Badge color="gray">Leveling</Badge>
               <Badge color="success">Up to date</Badge>
@@ -430,7 +429,7 @@ export default function Design() {
             f={{
               name: "Deadeye Leveling, Soft",
               by: "Exile#1234",
-              credit: "Forked from NeverSink's Regular",
+              credit: "Forked from Emberforge Regular",
               tags: ["Ranger", "Deadeye", "Leveling", "Soft"],
               labels: [{ text: "Divine Orb", look: LOOK.top }, { text: "Exalted Orb", look: LOOK.high }, { text: "Heavy Belt", look: LOOK.unique }],
               url: "poe2filters.com/f/deadeye-leveling-soft",

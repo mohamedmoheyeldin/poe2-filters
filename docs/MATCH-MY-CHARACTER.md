@@ -16,9 +16,9 @@ Status: in dev (2026-12-09), off by default. Still open: the real PoE2 level-up 
 
 Turning it off (or switching between the two modes) removes the files it wrote. "Remove everything" does too.
 
-Works with any filter: a poe2filters.com look, NeverSink's own filter in any of his color styles, a filter listed on the site (`filter:<id>`) or the player's own editor filter (`code:<share code>`). Listed and editor filters keep their own rules and only change strictness; a filter uploaded as a file has no recipe and is refused (409). Website: headline section on / and /desktop (web/src/components/poe2/auto-switch.tsx, words in web/src/i18n/auto-switch.ts, six languages). No "only tool" claim: Exile Advisor also picks NeverSink's strictness by level.
+Works with any filter: a poe2filters.com look, the base filter in any of his color styles, a filter listed on the site (`filter:<id>`) or the player's own editor filter (`code:<share code>`). Listed and editor filters keep their own rules and only change strictness; a filter uploaded as a file has no recipe and is refused (409). Website: headline section on / and /desktop (web/src/components/poe2/auto-switch.tsx, words in web/src/i18n/auto-switch.ts, six languages). No "only tool" claim: Exile Advisor also picks the base's strictness by level.
 
-Choices: look (any poe2filters.com look, or NeverSink's own filter), class (from the game, every
+Choices: look (any poe2filters.com look, or the base filter), class (from the game, every
 class, or a fixed class), strictness in the campaign and in maps, the area level where maps start
 (65), and which character to follow (whoever levels up, or one name, for parties).
 
@@ -111,7 +111,7 @@ Each one follows the game or stays fixed, in any combination.
 
 - A player's own filter (`filter:`/`code:`) keeps the class it was made with unless the app's
   class is set to Auto or a class; then `/api/main-filter` gets `&cls=` and rebuilds the class
-  rules for it. NeverSink's filter has no class versions.
+  rules for it. the base filter has no class versions.
 - The class is only in the level-up line, read with the game in English. In another game
   language the line may differ (unchecked); then the class stays Any class.
 - Tests: `cloud/test/class-filters.test.ts` scans every look for two classes at the campaign and

@@ -1,10 +1,10 @@
 /**
- * Custom filters made in the editor. Each is a recipe on top of a NeverSink filter; it's synced
- * like a NeverSink filter under the selection key "custom:<id>". Its content marker is
- * "<NeverSink blob>:<recipe hash>", so it's uploaded again when either NeverSink or the
+ * Custom filters made in the editor. Each is a recipe on top of a base filter; it's synced
+ * like a base filter under the selection key "custom:<id>". Its content marker is
+ * "<base version>:<recipe hash>", so it's uploaded again when either the rules or the
  * player's changes move on.
  */
-import type { Catalog, CatalogEntry } from "../github/catalog";
+import { entryFor, type Catalog, type CatalogEntry } from "../shared/catalog";
 import type { Recipe } from "../filter/recipe";
 import type { Env } from "../types";
 
@@ -25,7 +25,7 @@ interface Row {
 }
 
 export function baseOf(catalog: Catalog, recipe: Recipe): CatalogEntry | undefined {
-  return catalog.entries.find((e) => e.level === recipe.base.level && e.style === recipe.base.style);
+  return entryFor(catalog, recipe.base.level);
 }
 
 function toEntry(catalog: Catalog, r: Row): CustomEntry | null {

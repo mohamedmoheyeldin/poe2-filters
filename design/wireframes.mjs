@@ -29,7 +29,7 @@ const FLOWS = {
   "browse-and-share": {
     title: "Find, customize and share a filter",
     screens: [
-      { name: "1 · Filters", note: "poe2filters.com filters first, NEVERSINK tagged", boxes: [...SHELL, [1, 2, 10, 1, "Search · tags · strictness", "line"], [1, 4, 3, 5, "Card", "box"], [4.5, 4, 3, 5, "Card", "box"], [8, 4, 3, 5, "Card", "box"], [1, 10, 3, 4, "Card", "box"], [4.5, 10, 3, 4, "Card", "box"], [8, 10, 3, 4, "Card", "box"]] },
+      { name: "1 · Filters", note: "poe2filters.com filters first, then players'", boxes: [...SHELL, [1, 2, 10, 1, "Search · tags · strictness", "line"], [1, 4, 3, 5, "Card", "box"], [4.5, 4, 3, 5, "Card", "box"], [8, 4, 3, 5, "Card", "box"], [1, 10, 3, 4, "Card", "box"], [4.5, 10, 3, 4, "Card", "box"], [8, 10, 3, 4, "Card", "box"]] },
       { name: "2 · A filter", note: "Preview, credit, rating, what changed", boxes: [...SHELL, [1, 2, 7, 2, "Name · by · forked from", "title"], [8.3, 2, 2.7, 1, "Download", "cta"], [8.3, 3.5, 2.7, 1, "Customize", "chip"], [1, 5, 10, 5, "Preview", "img"], [1, 11, 5, 3, "Changes", "box"], [6.5, 11, 4.5, 3, "Ratings", "box"]] },
       { name: "3 · Customize", note: "Editor opens on that filter", boxes: [...SHELL, [1, 2, 10, 1, "Simple | Advanced", "line"], [1, 4, 4, 10, "Tiers and rules", "box"], [5.5, 4, 5.5, 10, "Preview", "img"]] },
       { name: "4 · Publish", note: "Name it, credit the base, share the link", boxes: [...SHELL, [1, 2, 10, 2, "Publish your filter", "title"], [1, 5, 10, 1, "Name", "line"], [1, 7, 10, 1, "Tags", "line"], [1, 9, 10, 2, "Forked from … (kept)", "box"], [1, 12, 3, 1, "Publish", "cta"]] },
@@ -40,7 +40,7 @@ const FLOWS = {
     screens: [
       { name: "1 · First run", note: "Finds the game folder itself", boxes: [[0, 0, 12, 1, "Title bar", "bar"], [1, 2, 10, 2, "PoE2 Filters", "title"], [1, 5, 10, 2, "Filter folder: found ✓", "box"], [1, 8, 10, 3, "Pick a filter (or sign in to sync yours)", "box"], [1, 12, 4, 1, "Install", "cta"]] },
       { name: "2 · Installed", note: "One line on what happened", boxes: [[0, 0, 12, 1, "Title bar", "bar"], [1, 2, 10, 2, "Up to date", "title"], [1, 5, 10, 3, "Installed filters, last checked", "box"], [1, 9, 10, 2, "Check every … · start with Windows", "box"]] },
-      { name: "3 · An update", note: "Quiet: no pop-ups mid-map", boxes: [[0, 0, 12, 1, "Title bar", "bar"], [1, 2, 10, 2, "New tiers from NeverSink", "title"], [1, 5, 10, 4, "Your changes re-applied · 1 needs a look", "box"], [1, 10, 3, 1, "Review", "cta"], [5, 10, 3, 1, "Later", "chip"]] },
+      { name: "3 · An update", note: "Quiet: no pop-ups mid-map", boxes: [[0, 0, 12, 1, "Title bar", "bar"], [1, 2, 10, 2, "New item tiers", "title"], [1, 5, 10, 4, "Your changes re-applied · 1 needs a look", "box"], [1, 10, 3, 1, "Review", "cta"], [5, 10, 3, 1, "Later", "chip"]] },
     ],
   },
   "page-anatomy": {

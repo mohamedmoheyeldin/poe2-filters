@@ -6,7 +6,7 @@
  * (web.poecdn.com/api/currency-exchange) once GGG approves the site's developer application.
  *
  * Careful by design:
- *   - only NeverSink's letter tiers (S..E) are re-sorted; what he hides stays hidden and what he
+ *   - only the base letter tiers (S..E) are re-sorted; what he hides stays hidden and what he
  *     shows stays shown (prices never hide an item);
  *   - an item is only moved when it trades enough to trust its price;
  *   - the player's own tier moves win over prices (they are applied afterwards).
@@ -101,7 +101,7 @@ export function priceMoves(nodes: Node[], prices: PriceSheet): NonNullable<Recip
     const have = tiers.map((t) => t.tier).filter((t) => LETTERS.includes(t));
     if (have.length < 2) continue;
     for (const [item, tier] of itemTiers(tiers)) {
-      if (!LETTERS.includes(tier)) continue; // hidden or special tiers stay NeverSink's
+      if (!LETTERS.includes(tier)) continue; // hidden or special tiers stay the base's
       const p = prices.items[item];
       if (!p || !(p.div > 0) || p.vol < MIN_VOLUME || p.low) continue;
       // The wanted letter, or the closest one this list has.
@@ -202,7 +202,7 @@ export function divValue(prices: PriceSheet, item: string): number | null {
 
 /**
  * Tier moves for the player's price rules: type -> item -> tier. Highlighted items go to the best
- * letter tier their list has (even ones NeverSink hides); items below the hide line go to the
+ * letter tier their list has (even ones hidden by default); items below the hide line go to the
  * player's hidden tier. Items without a trusted price are left alone.
  */
 export function priceRuleMoves(nodes: Node[], prices: PriceSheet, rules: PriceRules, hiddenTier: string): NonNullable<Recipe["tiers"]> {

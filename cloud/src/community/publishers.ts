@@ -10,6 +10,7 @@ import { CLASS_NAMES } from "../shared/lists";
 import { nowSec, type Deps, type Env } from "../types";
 import { apiError, clientIp, json } from "../util/http";
 import { log } from "../util/log";
+import { RETIRED_LOOK } from "../filter/template";
 
 export const KEY_PREFIX = "p2fk_";
 const KEY_RE = /^p2fk_[A-Za-z0-9_-]{43}$/;
@@ -24,7 +25,7 @@ export const PUBLISHERS_PER_IP_DAY = 10;
 export const BIO_MAX = 280;
 export const LINKS_MAX = 3;
 export const AVATARS = ["ident", ...CLASS_NAMES.filter((c) => c !== "Any").map((c) => `class:${c}`)];
-const RESERVED = ["poe2filters", "neversink", "admin", "administrator", "moderator", "mod", "grindinggear", "ggg", "official", "support"];
+const RESERVED = ["poe2filters", RETIRED_LOOK, "admin", "administrator", "moderator", "mod", "grindinggear", "ggg", "official", "support"];
 
 export interface Publisher {
   id: string;

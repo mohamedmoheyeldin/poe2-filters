@@ -24,7 +24,6 @@ The CSS name is `--p2-` plus the token's path joined with `-`, so `space.4` is `
 and match what pages already use:
 
 - `color.*` ramps: `color.brand.500` is `--p2-brand-500`.
-- `role`, `status`, `effect`, `layout`, `motion`, `neversink`: `role.text-2` is `--p2-text-2`.
 
 (The group sets `"$extensions": { "com.poe2filters": { "omitFromName": true } }`.) A token can
 also set its own `cssName`. The build fails if two tokens would get the same CSS name.

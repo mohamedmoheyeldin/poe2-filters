@@ -20,7 +20,7 @@ Last audit: December 7, 2026.
 | Accessibility | axe (WCAG 2 A/AA) is clean on every public page except the loot labels in the home page's preview, which use the game's own colors on purpose. |
 | Repo | MIT `LICENSE`, `README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY` (private reporting is on), issue and PR templates, Dependabot, secret scanning with push protection. No secrets or keys in any file or in history. |
 | CI | Split by area. App changes (src-tauri/, ui/, root package files) run only the app tests; website changes (cloud/, web/, design/, scripts/) run only the website tests and, on main, the deploy. Every pull request still reports the required checks **Cloud tests** (also the US English check, always) and **App tests**, which pass when their area didn't change. |
-| Credits | NeverSink named in the footer, on filter pages, on /about and in every file's CREDITS (MIT). GGG trademark line in the footer. |
+| Credits | the base filter named in the footer, on filter pages, on /about and in every file's CREDITS (MIT). GGG trademark line in the footer. |
 
 ## What only Eldin can do, in order
 

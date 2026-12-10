@@ -164,8 +164,8 @@ describe("the site's own filters", () => {
 });
 
 describe("main filters (one per look, choices made on the card)", () => {
-  it("are 300 with NeverSink's own, and every one builds a valid filter for every class", () => {
-    expect(TEMPLATES.length + 1).toBeGreaterThanOrEqual(300);
+  it("are hundreds, and every one builds a valid filter for every class", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(299);
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     expect(new Set(TEMPLATES.map((t) => t.name)).size).toBe(TEMPLATES.length);
     for (const [i, t] of TEMPLATES.entries()) {
@@ -178,8 +178,7 @@ describe("main filters (one per look, choices made on the card)", () => {
     }
   });
 
-  it("keep NeverSink's own filter unchanged and fall back to safe defaults", () => {
-    expect(mainRecipe({ look: "neversink", level: 2, style: "darkmode", cls: "Monk", library: "drums" })).toEqual({ v: 1, base: { level: 2, style: "DARKMODE" }, look: { id: "neversink" } });
+  it("fall back to safe defaults", () => {
     expect(mainRecipe({ look: "ember", level: 99, cls: "Nobody", library: "nope", pack: "nope" })).toEqual({ v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "ember" } });
     const monk = mainRecipe({ look: "starfall", level: 4, cls: "Monk" });
     expect(monk.rules!.map((x) => x.id)).toEqual(expect.arrayContaining(["preset-class", "preset-endgame", "preset-defense"]));

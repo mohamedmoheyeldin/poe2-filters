@@ -1,7 +1,7 @@
 /**
  * Loot filter text <-> a list of blocks and raw lines, losslessly: serialize(parse(t)) === t.
  *
- * NeverSink tags every rule with its type and tier in the header comment, which is what the
+ * Each rule carries every rule with its type and tier in the header comment, which is what the
  * editor works with:   Show # %H8 $type->currency $tier->a !currency_a
  * Filters in a poe2filters.com look use our own form (house.ts): Show # [currency A] currency / a
  * Shared by the website editor (bundled for the browser) and the Worker (custom filter sync).
@@ -18,7 +18,7 @@ export interface Block {
   tier: string | null;
   /** Body lines without the leading indentation. */
   lines: string[];
-  /** Original indentation of the body (NeverSink uses a tab). */
+  /** Original indentation of the body (a tab). */
   indent: string;
   /** Turned off by an edit (e.g. its last item moved away): written out commented. */
   disabled?: boolean;

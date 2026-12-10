@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { latestCatalog } from "../src/github/release";
 import { rebaseFilter } from "../src/community/publish";
 import { rebuildCharts, score } from "../src/community/charts";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
-import { MINI } from "./fixtures/mini-filter";
 import { release, request, signInWeb, world, type World } from "./helpers";
 
 const fields: PublishFields = {
@@ -22,10 +20,6 @@ const recipe: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, tiers: { cur
 async function ready() {
   const w = await world();
   await release(w, "a".repeat(40), "0.10.4");
-  // Put the NeverSink-format fixture where the 3-STRICT base is stored.
-  const c = await latestCatalog(w.env);
-  const entry = c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!;
-  await w.env.FILTERS.put(entry.r2_key, MINI);
   const a = await signInWeb(w, "uuid-a", "Alice#1");
   const b = await signInWeb(w, "uuid-b", "Bob#2");
   return { w, a, b };
@@ -52,7 +46,7 @@ describe("publish pipeline", () => {
     const m = (await j(res)).manifest;
     expect(m).toMatchObject({ schemaVersion: 1, slug: "deadeye-bow-leveling-strict", version: "1.0.0", author: { displayName: "Alice#1" } });
     expect(m.diffSummary[0]).toMatchObject({ area: "Look", change: expect.stringContaining("Emberforge") });
-    expect(m.diffSummary.map((l: any) => l.change).join("\n")).toContain("Chaos Orb moved from A tier to S tier");
+    expect(m.diffSummary.map((l: any) => l.change).join("\n")).toContain("Chaos Orb moved from B tier to S tier");
     expect(m.contentHash).toMatch(/^sha256:/);
     expect(await w.env.FILTERS.get(`filters/${m.id}/versions/1.0.0/filter.filter`)).not.toBeNull();
     expect(await (await w.env.FILTERS.get(`filters/${m.id}/latest.json`))!.json()).toMatchObject({ version: "1.0.0" });
@@ -138,21 +132,13 @@ describe("community", () => {
     expect(c.charts["purpose:mapping"]).toHaveLength(0);
   });
 
-  it("rebases on a new NeverSink release, or flags the filter when changes don't fit", async () => {
-    const { w, a, b } = await ready();
-    // Only filters in NeverSink's own look follow his releases; the site's own looks run on the site's rules.
-    const ns = { ...recipe, look: { id: "neversink" } };
-    const m = (await j(await pub(w, a, { fields, recipe: ns }))).manifest;
-    const m2 = (await j(await pub(w, b, { fields: { ...fields, name: "Other" }, recipe: { ...ns, tiers: { currency: { "Exalted Orb": "s" } } }, confirmNear: true }))).manifest;
-    await release(w, "b".repeat(40), "0.10.5");
-    const c = await latestCatalog(w.env);
-    const entry = c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!;
-    // The new release drops the A tier: Alice's move still fits (to S), Bob's too; then Alice's C tier vanishes.
-    await w.env.FILTERS.put(entry.r2_key, MINI.replace("Mirror of Kalandra", "Mirror of Kalandra\" \"Hinekora's Lock"));
-    expect(await rebaseFilter(w.env, w.deps, m.id)).toBe("rebased to 1.1.0");
-    await w.env.FILTERS.put(entry.r2_key, MINI.replace(/\$tier->s /, "$tier->top "));
-    expect(await rebaseFilter(w.env, w.deps, m2.id)).toBe("attention: changes don't fit");
-    const mineB = await j(await request(w, "/api/my-filters", { cookie: b.sid }));
-    expect(mineB.items[0].attention).toContain("Exalted Orb");
+  it("checks every shared filter again when the site's rules change, and keeps its version when nothing changed", async () => {
+    const { w, a } = await ready();
+    const m = (await j(await pub(w, a, { fields, recipe }))).manifest;
+    await release(w, "b".repeat(40));
+    expect(await rebaseFilter(w.env, w.deps, m.id)).toBe("unchanged");
+    expect(await rebaseFilter(w.env, w.deps, m.id)).toBe("skipped: already on this release");
+    const mine = await j(await request(w, "/api/my-filters", { cookie: a.sid }));
+    expect(mine.items[0]).toMatchObject({ version: "1.0.0", attention: null });
   });
 });

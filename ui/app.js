@@ -1,40 +1,6 @@
 const { invoke } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
 
-// Friendly names, a line of text and a sample label color for each known style.
-const STYLE_INFO = {
-  "":                      { name: "Normal",        desc: "NeverSink's standard look",          fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
-  "(STYLE) DARKMODE":      { name: "Dark Mode",     desc: "Darker labels, easy on the eyes",    fg: "#e0c070", bg: "#0d0c0a", bd: "#6a5a30" },
-  "(STYLE) AURA":          { name: "Aura",          desc: "Alternative color theme",           fg: "#f4e6ff", bg: "#3b1d55", bd: "#c79cff" },
-  "(STYLE) COBALT":        { name: "Cobalt",        desc: "Cool blue theme",                    fg: "#d8ecff", bg: "#0f2848", bd: "#5aa0ff" },
-  "(STYLE) CUSTOMSOUNDS":  { name: "Custom Sounds", desc: "Standard look with NeverSink's own drop sounds", fg: "#ffcf4a", bg: "#2a1e05", bd: "#ffcf4a" },
-  "(STYLE) MYTHIC":        { name: "Mythic",        desc: "Alternative color theme",           fg: "#fff1c9", bg: "#4a2a00", bd: "#ffb347" },
-  "(STYLE) VAAL":          { name: "Vaal",          desc: "Blood-red Vaal theme",               fg: "#ffd9d0", bg: "#4a0d08", bd: "#e0442f" },
-  "(STYLE) ZEN":           { name: "Zen",           desc: "Calm, minimal labels",               fg: "#e8efe6", bg: "#1e2b22", bd: "#8fb59a" },
-};
-
-// The list of strictness levels comes from NeverSink's file names, so levels added or
-// removed there show up here by themselves. These are only the descriptions of the ones we know,
-// by name (not number), in case they're ever renumbered.
-const LEVEL_INFO = {
-  "SOFT": "Shows nearly everything. Very early campaign.",
-  "REGULAR": "The campaign. A good first pick.",
-  "SEMI-STRICT": "Late campaign and first maps.",
-  "STRICT": "Early and mid mapping.",
-  "VERY-STRICT": "Mid to late maps.",
-  "UBER-STRICT": "Late endgame: only valuable items.",
-  "UBER-PLUS-STRICT": "Only the very best drops.",
-};
-
-function levelDesc(l, all) {
-  const known = LEVEL_INFO[l.name.toUpperCase()];
-  if (known) return known;
-  const i = all.indexOf(l);
-  if (i === 0) return "Shows the most loot.";
-  if (i === all.length - 1) return "Shows the least loot.";
-  return "Stricter than the level above.";
-}
-
 const SCHEDULES = [
   { key: "manual", name: "Only when I click", desc: "Nothing runs in the background" },
   { key: "login",  name: "At login",          desc: "Once each time you sign in" },
@@ -44,33 +10,14 @@ const SCHEDULES = [
 ];
 
 let view = null;
-// When NeverSink last changed each style / strictness level (from poe2filters.com, read from NeverSink's repo).
-let changes = { styles: {}, levels: {}, released_at: null };
-
 const ago = (sec) => {
   const d = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 86400));
   return d === 0 ? "today" : d === 1 ? "yesterday" : d < 45 ? `${d} days ago` : new Date(sec * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
-function changeTag(sec) {
-  if (!sec) return null;
-  const fresh = changes.released_at && sec >= changes.released_at - 3600;
-  const t = el("span", `tag${fresh ? " fresh" : ""}`, `${fresh ? "Updated" : "Changed"} ${ago(sec)}`);
-  t.title = new Date(sec * 1000).toLocaleString();
-  return t;
-}
-// App style keys are folder names ("" = Normal, "(STYLE) DARKMODE"); the website uses "NORMAL", "DARKMODE".
-const styleId = (key) => (key ? key.replace("(STYLE)", "").trim() : "NORMAL");
-const sel = { styles: new Set(), levels: new Set(), folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, site: [] };
+const sel = { folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, site: [] };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
-}
-
-/** The "Divine Orb" label in a style's colors: the same everywhere it's shown. */
-function sampleLabel(info) {
-  const s = el("span", "sample", "Divine Orb");
-  Object.assign(s.style, { color: info.fg, background: info.bg, borderColor: info.bd });
-  return s;
 }
 
 function tile(cls, on, onClick, children) {
@@ -89,29 +36,8 @@ function el(tag, cls, text) {
   return e;
 }
 
-function toggle(set, value) {
-  set.has(value) ? set.delete(value) : set.add(value);
-  render();
-}
-
-// The sample label for each style, reused (copied) in the in-game tiles.
-const sampleByStyle = new Map();
-
 function render() {
-  if (view.catalog.styles.length) $("styles").replaceChildren();
-  sampleByStyle.clear();
-  for (const s of view.catalog.styles) sampleByStyle.set(s.key, sampleLabel(styleInfo(s)));
   renderSite();
-
-  const levels = $("levels");
-  levels.replaceChildren();
-  for (const l of view.catalog.levels) {
-    const num = el("span", "num"); num.append(el("b", null, String(l.level)));
-    const txt = el("span", "txt");
-    txt.append(el("span", "name", titleCase(l.name)), el("span", "desc", levelDesc(l, view.catalog.levels)));
-    const tag = changeTag(changes.levels[`${l.level}-${l.name}`]);
-    levels.append(tile("level", sel.levels.has(l.level), () => toggle(sel.levels, l.level), [num, txt, ...(tag ? [tag] : [])]));
-  }
 
   // folder
   const detected = view.folders.find((f) => f.exists);
@@ -140,8 +66,6 @@ function render() {
   $("keep-edits").checked = sel.keep_edits;
   renderKeepRunning();
 
-  $("levels-section").hidden = sel.styles.size === 0;
-  renderChanges();
   renderPlan();
 
   const st = view.state;
@@ -158,8 +82,6 @@ function render() {
 /** The settings as picked on screen right now (what Save sends). */
 function currentSettings() {
   return {
-    styles: [...sel.styles],
-    levels: [...sel.levels].sort(),
     folder: sel.folder,
     schedule: sel.schedule,
     notify: sel.notify,
@@ -167,15 +89,6 @@ function currentSettings() {
     keep_running: sel.keep_running,
     site: sel.site,
   };
-}
-
-/** NeverSink's "NeverSink's filter 2 - 3-STRICT (darkmode)" as "Dark Mode · 3 Strict". */
-function neverSinkLabel(n) {
-  const m = / - (\d+)-([A-Z-]+)(?:\s*\(([^)]+)\))?\s*$/.exec(n);
-  if (!m) return n;
-  const styleKey = m[3] ? `(STYLE) ${m[3].toUpperCase().replace(/\s+/g, "")}` : "";
-  const style = (STYLE_INFO[styleKey] || { name: m[3] ? titleCase(m[3]) : "Normal" }).name;
-  return `${style} · ${m[1]} ${titleCase(m[2])}`;
 }
 
 // The Install box shows exactly what Save will leave in the game folder, asked from the app
@@ -196,9 +109,9 @@ async function renderPlan() {
     const li = el("li");
     const what = el("span", "what");
     what.append(
-      el("b", null, f.site_name || neverSinkLabel(f.file)),
+      el("b", null, f.site_name || f.file),
       document.createTextNode(" "),
-      el("span", null, f.site_name ? "· poe2filters.com" : "· NeverSink"),
+      el("span", null, "· poe2filters.com"),
     );
     const exact = el("code", "exact", f.file);
     exact.title = "The name to pick in game";
@@ -224,7 +137,7 @@ async function renderPlan() {
   $("plan-empty").hidden = n !== 0;
   $("plan-hint").hidden = n === 0;
   $("plan-remove-box").hidden = plan.remove.length === 0;
-  $("plan-remove-title").textContent = `Save also removes ${plan.remove.length} filter${plan.remove.length === 1 ? "" : "s"} you no longer picked`;
+  $("plan-remove-title").textContent = `Save also removes ${plan.remove.length} filter${plan.remove.length === 1 ? "" : "s"} that ${plan.remove.length === 1 ? "is" : "are"} no longer picked or offered`;
   $("plan-remove").replaceChildren(...plan.remove.map((r) => el("li", null, r)));
   const plural = (k) => `${k} Filter${k === 1 ? "" : "s"}`;
   const btn = $("install");
@@ -232,43 +145,6 @@ async function renderPlan() {
   btn.textContent = n === 0
     ? (plan.remove.length ? `Remove ${plural(plan.remove.length)}` : "Install Filters")
     : changed ? `Save & Install ${plural(n)}` : `Update ${plural(n)}`;
-}
-
-function renderChanges() {
-  const changes = view.state.changes || [];
-  $("changes-panel").hidden = changes.length === 0;
-  const box = $("changes");
-  box.replaceChildren();
-  changes.forEach((c, i) => {
-    const d = el("details", "change");
-    d.open = i === 0;
-    d.append(el("summary", null, c.title));
-    const ul = el("ul");
-    for (const line of c.lines) ul.append(el("li", line.endsWith(":") ? "sub" : null, line));
-    d.append(ul);
-    box.append(d);
-  });
-}
-
-/** No list of NeverSink's styles yet (first start, offline): say so in their boxes. */
-function emptyCatalog(text, bad = false) {
-  for (const id of ["styles", "levels"]) {
-    const p = el("p", `status${bad ? " bad" : ""}`, id === "styles" ? text.replace("filter list", "filters") : text);
-    p.style.margin = "0 auto";
-    p.style.gridColumn = "1 / -1";
-    p.style.flexBasis = "100%";
-    $(id).replaceChildren(p);
-  }
-  if (bad) {
-    const retry = el("button", "btn small", "Try again");
-    retry.type = "button";
-    retry.addEventListener("click", async () => {
-      emptyCatalog("Loading NeverSink's filter list from GitHub…");
-      try { adopt(await invoke("refresh")); render(); } catch (e) { emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true); }
-    });
-    retry.style.gridColumn = "2 / 4";
-    $("styles").append(retry);
-  }
 }
 
 let statusFresh = false; // set once a Save ran in this window
@@ -287,11 +163,6 @@ function busy(on) {
 function adopt(v) {
   view = v;
   const s = v.settings;
-  // Forget styles or levels NeverSink no longer has (once the list is known).
-  const haveStyles = new Set(v.catalog.styles.map((x) => x.key));
-  const haveLevels = new Set(v.catalog.levels.map((x) => x.level));
-  sel.styles = new Set(s.styles.filter((k) => !haveStyles.size || haveStyles.has(k)));
-  sel.levels = new Set(s.levels.filter((n) => !haveLevels.size || haveLevels.has(n)));
   sel.folder = s.folder || null;
   sel.schedule = s.schedule;
   sel.notify = s.notify;
@@ -364,17 +235,7 @@ async function install() {
 
 async function init() {
   adopt(await invoke("load_view"));
-  if (view.catalog.styles.length) render();
-  else emptyCatalog("Loading NeverSink's filter list from GitHub…");
-  try {
-    adopt(await invoke("refresh"));
-    render();
-  } catch (e) {
-    if (!view.catalog.styles.length) {
-      render();
-      emptyCatalog(`Couldn't load NeverSink's filter list: ${e}`, true);
-    }
-  }
+  render();
 
   $("install").addEventListener("click", install);
   $("notify").addEventListener("change", (e) => { sel.notify = e.target.checked; });
@@ -395,7 +256,6 @@ async function init() {
   });
   setupCloud();
   setupSite();
-  invoke("filter_changes").then((c) => { changes = c; render(); }).catch(() => { /* offline: no tags */ });
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
     if (p) { sel.folder = p; render(); }
@@ -803,7 +663,7 @@ for (const a of document.querySelectorAll("a[data-link]")) {
 // ---------- Filters from poe2filters.com ----------
 
 // The site's own filters and the players' ones are paged apart, so "All" shows the start of each
-// group (with NeverSink's styles between them) instead of a long run of one kind.
+// group instead of a long run of one kind.
 const site = { q: "", source: "", pick: "", loading: false, groups: { poe2filters: { page: 0, items: [], more: false }, community: { page: 0, items: [], more: false } } };
 const isChosen = (id) => sel.site.some((c) => c.id === id);
 const STRICT_NAMES = { soft: "Soft", regular: "Regular", "semi-strict": "Semi-strict", strict: "Strict", "very-strict": "Very strict", "uber-strict": "Uber strict", "uber-plus-strict": "Uber plus strict" };
@@ -836,17 +696,6 @@ async function loadSite(reset, only) {
     site.loading = false;
     renderSite();
   }
-}
-
-const styleInfo = (s) => STYLE_INFO[s.key] || { name: s.name, desc: "Alternative color theme", fg: "#ddd", bg: "#222", bd: "#888" };
-
-/** NeverSink's name as a tag of its own, like on the website. Opens his filters on poe2filters.com. */
-function neverSinkTag() {
-  const a = el("button", "ns-tag", "NeverSink");
-  a.type = "button";
-  a.title = "Made by NeverSink. Show all of NeverSink's filters on poe2filters.com";
-  a.addEventListener("click", (e) => { e.stopPropagation(); invoke("open_link", { which: "/filters?source=neversink" }).catch(() => {}); });
-  return a;
 }
 
 /** The little preview on the left of a row: three sample labels in the look's colors. */
@@ -891,32 +740,6 @@ function lookRow({ on, swatch, name, by, desc, meta = [], onToggle, details, pic
   return row;
 }
 
-/** One of NeverSink's color styles, as a row with his NEVERSINK tag. */
-function neverSinkCard(s) {
-  const info = styleInfo(s);
-  const tag = changeTag(changes.styles[styleId(s.key)]);
-  return lookRow({
-    on: sel.styles.has(s.key),
-    swatch: swatchBox("#0d0b09", ["Divine Orb", "Exalted Orb", "Unique Belt"].map((t) => [t, info.fg, info.bg, info.bd])),
-    name: info.name,
-    by: neverSinkTag(),
-    desc: info.desc,
-    meta: tag ? [tag] : [],
-    onToggle: () => toggle(sel.styles, s.key),
-  });
-}
-
-/** NeverSink's styles that fit the chosen source and the search. */
-function neverSinkMatches() {
-  if (site.source && site.source !== "neversink") return [];
-  const q = site.q.trim().toLowerCase();
-  return view.catalog.styles.filter((s) => {
-    if (!q) return true;
-    const i = styleInfo(s);
-    return `${i.name} ${i.desc} neversink`.toLowerCase().includes(q);
-  });
-}
-
 /** "today", "3 days ago", "2 months ago" for a time in milliseconds or an ISO date. */
 function agoWords(t) {
   const ms = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t || "");
@@ -957,15 +780,31 @@ function siteCard(f) {
 
 // ---------- The Filters list while LootSync is on: one place to choose its filter ----------
 // LootSync keeps ONE filter, so the list becomes its picker: one card per look (strictness and
-// class are LootSync's choices, set above), NeverSink's filter, players' filters, and the player's own.
+// class are LootSync's choices, set above), players' filters, and the player's own.
 
 const USE = ["Use", "✓ In use"];
 const syncOn = () => !!match && match.settings.mode !== "off";
 let syncShown = 30;
 
-function useLook(value) {
+/** A short confirmation at the bottom of the window, so a choice made far down a list is seen where it was made. */
+let toastTimer = 0;
+function toast(text, cls = "ok") {
+  const t = $("toast");
+  t.textContent = text;
+  t.className = `toast ${cls} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = "toast"; }, 3500);
+}
+
+/** Choose LootSync's filter from the list: the page stays where it is and the card shows "In use". */
+async function useLook(value, name) {
   if (match.settings.look === value) return;
-  saveMatch({ look: value }).then(() => $("match-panel").scrollIntoView({ behavior: "smooth", block: "start" }));
+  const scroller = $("scroll");
+  const top = scroller.scrollTop;
+  const ok = await saveMatch({ look: value });
+  scroller.scrollTop = top;
+  if (ok) toast(`LootSync now uses ${name || "this filter"}. Its strictness follows your character.`);
+  else toast($("match-status").textContent || "That didn't work. Try again.", "bad");
 }
 
 function syncCard({ value, name, by, desc, swatch, meta, details }) {
@@ -974,7 +813,7 @@ function syncCard({ value, name, by, desc, swatch, meta, details }) {
     on: match.settings.look === value,
     swatch: swatchBox(sw[0], [["Divine Orb", sw[1]], ["Exalted Orb", sw[2]], ["Unique Belt", sw[3]]]),
     name, by, desc, meta, details, pick: USE,
-    onToggle: () => useLook(value),
+    onToggle: () => useLook(value, name),
   });
 }
 
@@ -1000,10 +839,6 @@ function renderSyncList() {
       out.push(b);
     }
   }
-  if (shown("neversink") && hit("NeverSink's filter neversink")) {
-    out.push(el("h3", "look-group", "By NeverSink"));
-    out.push(syncCard({ value: "neversink", name: "NeverSink's filter", by: neverSinkTag(), desc: "NeverSink's own filter, exactly as he makes it. LootSync changes its strictness; pick its color style above.", swatch: ["#0d0b09", "#ffffff", "#e0c080", "#af6025"] }));
-  }
   if (shown("community") && site.groups.community.items.length) {
     out.push(el("h3", "look-group", "Shared by players"));
     for (const f of site.groups.community.items) out.push(syncCard({ value: `filter:${f.id}`, name: f.name, by: el("span", "by", `By ${f.author || "a player"}`), desc: f.description, swatch: f.swatch, details: () => invoke("open_site_filter", { id: f.slug || f.id }).catch(() => {}) }));
@@ -1016,14 +851,12 @@ function renderSite() {
   const sync = syncOn();
   $("site-sync-lead").hidden = !sync;
   $("site-picks").hidden = sync;
-  $("styles").hidden = sync;
   if (sync) return renderSyncList();
   const grid = $("site-grid");
-  // The site's own filters first, then NeverSink's, then the ones players share.
+  // The site's own filters first, then the ones players share.
   const shown = (k) => !site.source || site.source === k;
   const ours = shown("poe2filters") ? site.groups.poe2filters : { items: [], more: false };
   const players = shown("community") ? site.groups.community : { items: [], more: false };
-  const ns = neverSinkMatches();
   const more = (key) => {
     const b = el("button", "btn small look-more", "Show more");
     b.type = "button";
@@ -1034,9 +867,8 @@ function renderSite() {
     ? [el("h3", "look-group", title), ...g.items.map(make), ...(g.more ? [more(key)] : [])] : [];
   grid.replaceChildren(
     ...group("Made by poe2filters.com", ours, siteCard, "poe2filters"),
-    ...group("NeverSink's styles", { items: ns }, neverSinkCard),
     ...group("Shared by players", players, siteCard, "community"));
-  if (!ours.items.length && !players.items.length && !ns.length && !site.loading && !$("site-status").textContent) {
+  if (!ours.items.length && !players.items.length && !site.loading && !$("site-status").textContent) {
     grid.append(el("p", "site-empty", site.q ? "No filters match that search." : "No filters here yet."));
   }
 }
@@ -1200,7 +1032,7 @@ function renderMatch() {
   $("match-manual").hidden = choice !== "manual";
   $("match-auto-note").hidden = choice !== "auto";
   options($("match-how"), [["switch", "Switch the filter for me"], ["suggest", "Only tell me"]], ms.mode === "suggest" ? "suggest" : "switch");
-  // Any filter: the player's own and picked ones from this app, every poe2filters.com look, NeverSink's.
+  // Any filter: the player's own and picked ones from this app, every poe2filters.com look.
   const look = $("match-look");
   look.replaceChildren();
   const group = (label, list) => {
@@ -1212,25 +1044,15 @@ function renderMatch() {
   };
   const picked = (view && view.settings.site || []).map((c) => [c.code ? `code:${c.code}` : `filter:${c.id}`, c.name]);
   const looks = (matchLooks || []).map((l) => [l.id, l.name]);
-  if (!picked.some(([v]) => v === ms.look) && !looks.some(([v]) => v === ms.look) && ms.look !== "neversink") {
+  if (!picked.some(([v]) => v === ms.look) && !looks.some(([v]) => v === ms.look)) {
     if (/^(filter|code):/.test(ms.look)) picked.unshift([ms.look, match.auto_file || "Your filter from a link"]);
     else looks.unshift([ms.look, ms.look]);
   }
   group("Your filters in this app", picked);
   group("poe2filters.com looks", looks);
-  group("By NeverSink", [["neversink", "NeverSink's filter"]]);
   look.value = ms.look;
   $("match-look-name").textContent = look.selectedOptions[0] ? look.selectedOptions[0].textContent : "Choose one below";
-  const ns = ms.look === "neversink";
   const own = /^(filter|code):/.test(ms.look);
-  $("match-style-box").hidden = !ns;
-  if (ns) {
-    const styles = (view && view.catalog.styles.length ? view.catalog.styles.map((s) => s.key) : [""])
-      .map((k) => [k.replace(/^\(STYLE\) /, ""), (STYLE_INFO[k] || { name: titleCase(k.replace(/^\(STYLE\) /, "")) }).name]);
-    options($("match-style"), styles, ms.style || "");
-  }
-  // NeverSink's own filter has no class rules to add.
-  $("match-class-box").hidden = ns;
   const seen = match.status && match.status.seen;
   const auto = "LootSync (Auto)"; // never names the class it sees: Auto is Auto
   const classes = (matchLooks && matchLooks.classes) || MATCH_CLASSES;
@@ -1238,8 +1060,7 @@ function renderMatch() {
   options($("match-class"), own
     ? [["", "As the filter was made"], ["auto", auto], ["all", "Any class"], ...classes.map((c) => [c, c])]
     : [["", auto], ["all", "Any class"], ...classes.map((c) => [c, c])], !own && ms.class === "auto" ? "" : ms.class);
-  $("match-class-hint").textContent = ns ? ""
-    : (ms.class === "" && !own) || ms.class === "auto"
+  $("match-class-hint").textContent = (ms.class === "" && !own) || ms.class === "auto"
       ? "Class on LootSync (Auto): the filter follows the class you play. A new character is picked up after its first level-up; until then the filter is for any class."
       : ms.class === "all" ? "No class rules: the same filter for every class."
         : ms.class ? `Always built for a ${ms.class}, whoever you play.` : "The filter keeps the class rules it was made with.";
@@ -1257,7 +1078,7 @@ function renderMatch() {
   options($("match-character"), chars, ms.character);
 
   const lookName = look.selectedOptions[0] ? look.selectedOptions[0].textContent : "";
-  const file = match.auto_file ? `"${match.auto_file}"` : !ns && !own && lookName ? `"${lookName} Auto"` : "the filter whose name ends in Auto";
+  const file = match.auto_file ? `"${match.auto_file}"` : !own && lookName ? `"${lookName} Auto"` : "the filter whose name ends in Auto";
   const keeps = own ? (ms.class ? " It keeps the filter's own rules and changes its strictness and class rules." : " It keeps the filter's own rules and only changes its strictness.") : "";
   $("match-howto").textContent = ms.mode === "switch"
     ? `Pick ${file} once in Options > Game > Item Filter. The app keeps that file matched to your character.${keeps} ${match.reload_hint}`
@@ -1290,9 +1111,11 @@ async function saveMatch(patch) {
     renderMatch();
     matchMsg(next.mode === "off" ? "Off. The game's log isn't read, and the filter files this wrote were removed." : "Saved.", "ok");
     pollMatch();
+    return true;
   } catch (e) {
     matchMsg(String(e), "bad");
     renderMatch();
+    return false;
   }
 }
 
@@ -1323,7 +1146,6 @@ async function setupMatch() {
   invoke("match_looks").then((v) => { matchLooks = Object.assign(v.looks || [], { classes: v.classes }); renderMatch(); }).catch(() => {});
   const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   $("match-look").addEventListener("change", (e) => saveMatch({ look: e.target.value }));
-  $("match-style").addEventListener("change", (e) => saveMatch({ style: e.target.value }));
   $("match-class").addEventListener("change", (e) => saveMatch({ class: e.target.value }));
   $("match-campaign").addEventListener("change", (e) => saveMatch({ campaign_level: Number(e.target.value) }));
   $("match-maps").addEventListener("change", (e) => saveMatch({ maps_level: Number(e.target.value) }));

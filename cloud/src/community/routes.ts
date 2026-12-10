@@ -38,7 +38,7 @@ export function card(r: Row) {
     id: r.id,
     slug: r.slug,
     kind: r.kind,
-    /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
+    /** community: published by a player · poe2filters: a starter made by this site. */
     source: r.source ?? "community",
     name: r.name,
     description: r.description,
@@ -102,7 +102,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     // Look, mood, loudness, sound pack, economy, price rules, popularity (facets.ts).
     facetWhere(p, where, args, nowSec(deps));
     const source = p.get("source");
-    if (source === "neversink" || source === "poe2filters" || source === "community") { where.push("f.source = ?"); args.push(source); }
+    if (source === "poe2filters" || source === "community") { where.push("f.source = ?"); args.push(source); }
     const author = p.get("author");
     if (author) { where.push("u.account_name = ?"); args.push(author.slice(0, 64)); }
     const publisher = p.get("publisher");
@@ -113,16 +113,11 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
       where.push("(f.name LIKE ? OR f.description LIKE ? OR u.account_name LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
       args.push(...Array(5).fill(`%${q}%`));
     }
-    // NeverSink publishes each strictness in ~9 color styles. Unless someone asks for his filters,
-    // a style, or searches, list only his Normal style so the variants don't flood the page.
-    const style = p.get("style");
-    if (style && /^[A-Z]{3,20}$/.test(style)) { where.push("f.base_key LIKE ?"); args.push(`%|${style}`); }
-    else if (source !== "neversink" && !q) where.push("(f.source != 'neversink' OR f.base_key LIKE '%|NORMAL')");
     // The count of everything that matches, so the page can say "Page 2 of 9".
     const countArgs = [...args];
     const sortKey = p.get("sort") ?? "top";
     let sort = SORTS[sortKey] ?? SORTS.top;
-    // The default order leads with the site's own filters, then players', then NeverSink's.
+    // The default order leads with the site's own filters, then players', then the base's.
     // Among equals (new filters have no ratings yet), filters for every class come before class ones.
     // With nothing picked at all, a short list of picks for new players leads (listed.ts featuredIds).
     const plain = [...p.keys()].every((k) => k === "kind" || k === "sort" || k === "page");
@@ -147,15 +142,9 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
   });
 }
 
-/** NeverSink's own filters have no recipe: opening one in the editor starts from that base. */
-function neverSinkRecipe(baseKey: string) {
-  const m = /^(\d+)-[A-Z0-9-]+\|(\w+)$/.exec(baseKey);
-  return m ? { v: 1, base: { level: Number(m[1]), style: m[2] } } : null;
-}
-
 /**
  * A listed filter as a recipe the site can rebuild at another strictness ("Match my character"):
- * a player's editor filter, a site starter, or NeverSink's own. Null when it doesn't exist; "fixed"
+ * a player's editor filter or a site starter. Null when it doesn't exist; "fixed"
  * when it's an uploaded file with no recipe (one strictness only).
  */
 export async function listedRecipe(env: Env, idOrSlug: string): Promise<{ recipe: Recipe; name: string } | "fixed" | null> {
@@ -163,8 +152,7 @@ export async function listedRecipe(env: Env, idOrSlug: string): Promise<{ recipe
   if (!r) return null;
   const name = String(r.name);
   if (r.recipe_json) return { recipe: JSON.parse(String(r.recipe_json)) as Recipe, name };
-  const ns = r.source === "neversink" ? neverSinkRecipe(String(r.base_key)) : null;
-  return ns ? { recipe: { ...ns, look: { id: "neversink" } } as Recipe, name } : "fixed";
+  return "fixed";
 }
 
 async function findFilter(env: Env, idOrSlug: string): Promise<Row | null> {
@@ -181,7 +169,7 @@ export async function detail(req: Request, env: Env, deps: Deps, idOrSlug: strin
   const fork = r.fork_of ? await env.DB.prepare("SELECT id, slug, name FROM filters WHERE id = ?").bind(r.fork_of).first<Row>() : null;
   return json({
     ...card(r),
-    recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : r.source === "neversink" ? neverSinkRecipe(String(r.base_key)) : null,
+    recipe: r.recipe_json ? JSON.parse(String(r.recipe_json)) : null,
     attention: auth?.accountUuid === r.owner_uuid ? r.attention : null,
     owned: auth?.accountUuid === r.owner_uuid,
     forkOf: fork,

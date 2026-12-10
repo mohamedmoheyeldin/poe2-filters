@@ -231,7 +231,7 @@ h2 { font-size: 24px; }
 /* footer always centered */
 footer.site { text-align: center; }
 
-/* one-line NeverSink release note above the picker */
+/* one-line version of the rules note above the picker */
 .release-line { text-align: center; color: var(--muted); margin: 6px 0 2px; }
 .release-line b { color: var(--gold-hi); }
 

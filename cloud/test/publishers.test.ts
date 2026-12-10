@@ -1,10 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { latestCatalog } from "../src/github/release";
 import { cleanBio, cleanLinks, cleanName, isLoopback, PUBLISHERS_PER_IP_DAY } from "../src/community/publishers";
 import type { Recipe } from "../src/filter/recipe";
 import type { PublishFields } from "../src/shared/manifest";
 import { codeHash } from "../src/util/beta";
-import { MINI } from "./fixtures/mini-filter";
 import { release, request, world, type World } from "./helpers";
 
 const fields: PublishFields = {
@@ -25,8 +23,6 @@ async function ready(overrides = {}) {
   // Sign-in parked, as on the real site.
   const w = await world({ FEATURE_POE_SYNC: "off", BETA_TESTERS: `owner:${await codeHash(ADMIN)}`, ADMIN_TESTERS: "owner", ...overrides });
   await release(w, "a".repeat(40), "0.10.4");
-  const c = await latestCatalog(w.env);
-  await w.env.FILTERS.put(c!.entries.find((e) => e.key === "3-STRICT|NORMAL")!.r2_key, MINI);
   return w;
 }
 const make = (w: World, displayName: string, avatar = "class:Ranger", ip = "1.1.1.1") =>

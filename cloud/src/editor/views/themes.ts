@@ -1,7 +1,7 @@
 /**
  * Themes: whole-filter changes.
  *  - The filter's look (recipe.look): one of poe2filters.com's own looks (template.ts), or
- *    NeverSink's original look. Every other change is applied on top of it.
+ *    the signature look. Every other change is applied on top of it.
  *  - Global one-click edits (recipe.global): back to game defaults, sizes, transparency. They're
  *    applied before every other change, so your own looks still win.
  *  - Global filter themes: every look the filter uses more than once (e.g. "currency A tier" is
@@ -9,7 +9,7 @@
  */
 import type { GlobalEdits } from "../../filter/recipe";
 import type { Style } from "../../filter/style";
-import { DEFAULT_TEMPLATE, lookFor, lookId, NEVERSINK_LOOK, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
+import { DEFAULT_TEMPLATE, lookFor, lookId, SOUND_PACKS, TEMPLATES, type Group, type LookOptions, type Rank } from "../../filter/template";
 import { clear, h } from "../dom";
 import { labelEl } from "../label";
 import { change, niceTier, niceType, S, setStyles } from "../state";
@@ -72,7 +72,6 @@ export function setLook(patch: Partial<LookOptions>): void {
     if (l.alerts && !Object.keys(l.alerts).length) delete l.alerts;
     if (l.positional !== false) delete l.positional;
     if (!l.library) delete l.library;
-    if (l.id === NEVERSINK_LOOK) { delete l.sounds; delete l.minimal; delete l.pack; delete l.alerts; delete l.positional; delete l.library; }
     if (Object.keys(l).length) r.look = l;
     else delete r.look;
   });
@@ -103,18 +102,16 @@ export function lookOptions(): HTMLElement {
 /** The current look, with a way to the full picker on the Presets page. */
 function lookPanel(): HTMLElement {
   const cur = lookId(S.doc.recipe.look);
-  const t = cur === NEVERSINK_LOOK ? null : TEMPLATES.find((x) => x.id === cur)!;
+  const t = TEMPLATES.find((x) => x.id === cur)!;
   const samples: [Group, Rank, string][] = [["currency", "S", "Divine Orb"], ["unique", "A", "Unique"], ["map", "C", "Waystone"]];
   return h("div", { class: "panel" },
     h("div", { class: "look-current" },
-      t
-        ? h("span", { class: "look-samples" }, ...samples.map(([g, r, n]) => labelEl(n, { ...lookFor(t, g, r, S.doc.recipe.look), hide: false }, { scale: 0.6 })))
-        : null,
+      h("span", { class: "look-samples" }, ...samples.map(([g, r, n]) => labelEl(n, { ...lookFor(t, g, r, S.doc.recipe.look), hide: false }, { scale: 0.6 }))),
       h("div", {},
-        h("b", { text: t ? t.name : "NeverSink's look" }),
-        h("span", { class: "muted", text: t ? ` ${t.tagline}` : " NeverSink's own colors, sounds and file layout, unchanged." })),
+        h("b", { text: t.name }),
+        h("span", { class: "muted", text: ` ${t.tagline}` })),
       h("a", { class: "btn", href: "#presets/look", text: `Choose from ${TEMPLATES.length} looks` })),
-    t ? lookOptions() : h("p", { class: "muted", text: "Your filter uses NeverSink's look: its header credits NeverSink's filter as the base." }));
+    lookOptions());
 }
 
 

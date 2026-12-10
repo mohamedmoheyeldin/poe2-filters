@@ -98,7 +98,7 @@
   // Deploy time of this version: the footer's "Website last updated".
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // FILTERS is private (every filter's files). PUBLIC_DATA holds only what the site shows everyone
-  // (top lists, item pictures, NeverSink's base filters); it's connected to DATA_ORIGIN below and
+  // (top lists, item pictures, the base's base filters); it's connected to DATA_ORIGIN below and
   // served from Cloudflare's cache without running the Worker (src/shared/mirror.ts).
   "r2_buckets": [
     { "binding": "FILTERS", "bucket_name": "poe2fu-filters" },
@@ -138,7 +138,6 @@
     // Empty until GGG approves the application; cloud sign-in stays closed until then.
     "GGG_CLIENT_ID": "",
     "GGG_CONTACT": "",
-    "NEVERSINK_REPO": "NeverSinkDev/NeverSink-Filter-for-PoE2",
     "GGG_MIN_GAP_MS": "1500",
     // Hours between trade-price updates (prices/ninja.ts). 24 = once a day; 48 = every two days.
     "PRICE_UPDATE_HOURS": "24",

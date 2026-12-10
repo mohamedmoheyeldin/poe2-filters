@@ -20,7 +20,6 @@
         ["status.error-text", "role.surface", 4.5, "Error message"],
         ["status.success-text", "role.surface", 4.5, "Success message"],
         ["status.warning", "role.surface", 4.5, "Warning text"],
-        ["neversink.neversink", "role.surface", 4.5, "NEVERSINK tag"],
         ["code.rule", "role.surface", 4.5, "Filter text"],
         ["code.comment", "role.surface", 3, "Filter comments (secondary)"],
         ["code.string", "role.surface", 4.5, "Filter strings"],
@@ -30,7 +29,7 @@
         ["code.action", "role.surface", 4.5, "Filter actions (SetTextColor, PlayAlertSound)"],
         ["code.continue", "role.surface", 4.5, "Filter Continue keyword"],
         ["code.section", "role.surface", 4.5, "Filter section headings"],
-        ["code.tag", "role.surface", 3, "NeverSink's $type and $tier tags"],
+        ["code.tag", "role.surface", 3, "The $type and $tier rule tags"],
         ["role.on-brand", "color.brand.200", 4.5, "Primary button label, top of the gild"],
         ["role.on-brand", "color.brand.500", 4.5, "Primary button label, bottom of the gild"],
         ["role.text", "color.stone.top", 4.5, "Headings on a plate"],
@@ -242,7 +241,7 @@
     "action": {"$value": "{color.teal.300}", "$description": "Actions: SetTextColor, PlayAlertSound, MinimapIcon."},
     "continue": {"$value": "{color.ember.400}", "$description": "The Continue keyword."},
     "section": {"$value": "{role.text}", "$description": "Section headings such as [[0100]] Gold."},
-    "tag": {"$value": "{color.brand.500}", "$description": "NeverSink's $type->x and $tier->y tags in comments."},
+    "tag": {"$value": "{color.brand.500}", "$description": "The $type->x and $tier->y rule tags in comments."},
     "mine": {
       "$value": {"colorSpace": "srgb", "components": [0.8392, 0.6667, 0.3608], "alpha": 0.1, "hex": "#d6aa5c"},
       "$description": "Highlight for the player's own lines."
@@ -251,15 +250,6 @@
       "$value": {"colorSpace": "srgb", "components": [0.9412, 0.7843, 0.3922], "alpha": 0.28, "hex": "#f0c864"},
       "$description": "Highlight for a jumped-to line."
     }
-  },
-  "neversink": {
-    "$type": "color",
-    "$extensions": {
-      "com.poe2filters": {"omitFromName": true}
-    },
-    "$description": "The NEVERSINK tag on NeverSink's own filters: his name, in a color of its own. Never reuse it.",
-    "neversink": {"$value": "{color.sky.400}", "$description": "The tag text and border."},
-    "neversink-bg": {"$value": {"colorSpace": "srgb", "components": [0.4863, 0.7686, 0.9098], "alpha": 0.12, "hex": "#7cc4e8"}}
   },
   "effect": {
     "$extensions": {

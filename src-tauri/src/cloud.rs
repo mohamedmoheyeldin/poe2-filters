@@ -274,10 +274,6 @@ fn call(method: &str, path: &str, body: Option<Value>, auth: bool) -> Result<Val
 pub fn me() -> Result<Value, CloudError> {
     call("GET", "/api/me", None, true)
 }
-/// When NeverSink last changed each style and strictness level (public, no sign-in).
-pub fn filter_changes() -> Result<Value, CloudError> {
-    call("GET", "/api/filter-changes", None, false)
-}
 pub fn catalog() -> Result<Value, CloudError> {
     call("GET", "/api/catalog", None, false)
 }

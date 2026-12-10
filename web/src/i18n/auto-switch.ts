@@ -5,7 +5,7 @@
  *
  * Keep it honest: the game loads a changed filter only after its reload button (tested 2026-12-09),
  * so the app switches for you and you click reload once. Never "fully automatic", and never "the
- * only tool": Exile Advisor also picks NeverSink's strictness by level.
+ * only tool": Exile Advisor also picks the base's strictness by level.
  */
 import type { Lang } from ".";
 
@@ -31,7 +31,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "Works with any filter",
     any: [
       "Every poe2filters.com look, such as Frostbound or Emberforge, with your class's weapons and armor.",
-      "NeverSink's own filter, in any of his color styles.",
       "Your own filters from the editor, and filters players share here: they keep their own rules, only the strictness moves.",
       "Prefer to switch yourself? Choose **Manual**, then **Only tell me**, and you get a notification with the filter ready to pick.",
     ],
@@ -59,7 +58,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "Funciona com qualquer filtro",
     any: [
       "Todos os visuais do poe2filters.com, como Frostbound ou Emberforge, com as armas e armaduras da sua classe.",
-      "O próprio filtro do NeverSink, em qualquer estilo de cores dele.",
       "Seus filtros do editor e os filtros que os jogadores compartilham aqui: mantêm as próprias regras, só o rigor muda.",
       "Prefere trocar você mesmo? Escolha **Manual**, depois **Only tell me**, e receba uma notificação com o filtro pronto.",
     ],
@@ -87,7 +85,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "Funciona con cualquier filtro",
     any: [
       "Todos los estilos de poe2filters.com, como Frostbound o Emberforge, con las armas y armaduras de tu clase.",
-      "El filtro propio de NeverSink, en cualquiera de sus estilos de color.",
       "Tus filtros del editor y los que comparten los jugadores aquí: mantienen sus reglas, solo cambia la rigurosidad.",
       "¿Prefieres cambiarlo tú? Elige **Manual**, luego **Only tell me**, y recibe una notificación con el filtro listo.",
     ],
@@ -115,7 +112,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "Funktioniert mit jedem Filter",
     any: [
       "Jeder poe2filters.com-Look, etwa Frostbound oder Emberforge, mit den Waffen und Rüstungen deiner Klasse.",
-      "NeverSinks eigener Filter, in jedem seiner Farbstile.",
       "Deine eigenen Filter aus dem Editor und Filter, die Spieler hier teilen: Ihre Regeln bleiben, nur die Strenge ändert sich.",
       "Lieber selbst wechseln? Wähle **Manual**, dann **Only tell me**, und erhalte eine Benachrichtigung mit dem fertigen Filter.",
     ],
@@ -143,7 +139,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "Работает с любым фильтром",
     any: [
       "Все стили poe2filters.com, например Frostbound или Emberforge, с оружием и бронёй вашего класса.",
-      "Собственный фильтр NeverSink в любом из его цветовых стилей.",
       "Ваши фильтры из редактора и фильтры, которыми делятся игроки: их правила остаются, меняется только строгость.",
       "Хотите переключать сами? Выберите **Manual**, затем **Only tell me**, и получайте уведомление с готовым фильтром.",
     ],
@@ -171,7 +166,6 @@ export const AUTO_SWITCH: Record<Lang, AutoSwitchText> = {
     anyTitle: "어떤 필터든 작동",
     any: [
       "Frostbound, Emberforge 같은 모든 poe2filters.com 룩, 직업의 무기와 방어구 포함.",
-      "NeverSink의 필터, 모든 색상 스타일.",
       "에디터로 만든 내 필터와 플레이어들이 공유한 필터: 각자의 규칙은 그대로, 엄격도만 바뀝니다.",
       "직접 바꾸고 싶다면 **Manual**에서 **Only tell me**를 선택해 준비된 필터를 알림으로 받으세요.",
     ],

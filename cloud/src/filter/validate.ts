@@ -16,12 +16,14 @@ const NUMERIC = new Set([
   "AreaLevel", "ItemLevel", "DropLevel", "Quality", "Sockets", "Height", "Width", "StackSize", "GemLevel",
   "UnidentifiedItemTier", "WaystoneTier", "BaseArmour", "BaseEnergyShield", "BaseEvasion", "BaseWard",
   "CorruptedMods", "EnchantmentPassiveNum", "MapTier", "LinkedSockets", "BaseDefencePercentile", "MemoryStrands",
+  "HasEaterOfWorldsImplicit", "HasSearingExarchImplicit",
 ]);
 const LISTS = new Set(["Class", "BaseType", "HasExplicitMod", "HasEnchantment", "HasImplicitMod", "EnchantmentPassiveNode", "Rarity", "HasInfluence", "SocketGroup", "GemQualityType", "ArchnemesisMod"]);
 const BOOLS = new Set([
   "Identified", "Corrupted", "Mirrored", "TwiceCorrupted", "HasVaalUniqueMod", "IsVaalUnique", "AnyEnchantment",
   "FracturedItem", "SynthesisedItem", "Replica", "TransfiguredGem", "ZanaMemory", "Scourged", "BlightedMap", "UberBlightedMap",
   "ElderMap", "ShapedMap", "ShaperItem", "ElderItem", "HasCruciblePassiveTree", "AlternateQuality", "Sanctified", "AlwaysShow",
+  "Exceptional", "Fated", "Foulborn", "Imbued", "MirageMap", "Vestigial",
 ]);
 const RARITIES = new Set(["Normal", "Magic", "Rare", "Unique"]);
 const NUM_OPS = new Set(["<", "<=", ">", ">=", "=", "==", "!=", "!"]);
@@ -56,6 +58,7 @@ export function checkLine(line: string): { level: "error" | "warning"; message: 
       return inRange(args[0], 1, 45) && args.length === 1 ? null : { level: "error", message: "SetFontSize needs one number from 1 to 45" };
     case "PlayAlertSound":
     case "PlayAlertSoundPositional":
+      if (args[0] === "None" && args.length === 1) return null;
       if (!args[0] || (!inRange(args[0], 1, 16) && !/^Sh[A-Za-z]+$/.test(args[0]))) return { level: "error", message: `${kw} needs a sound from 1 to 16` };
       if (args[1] !== undefined && !inRange(args[1], 0, 300)) return { level: "error", message: "Volume must be 0 to 300" };
       return null;
@@ -82,6 +85,7 @@ export function checkLine(line: string): { level: "error" | "warning"; message: 
 
   if (NUMERIC.has(kw)) {
     const op = args[0] && NUM_OPS.has(args[0]) ? args.shift() : "";
+    if (kw === "Sockets" && args.length === 1 && /^\d*[RGBADW]*$/i.test(args[0]) && args[0]) return null;
     if (!args.length || !args.every((a) => isInt(a))) return { level: "error", message: `${kw} needs a whole number, e.g. ${kw} >= 2` };
     if (op && op !== "==" && op !== "=" && args.length > 1) return { level: "error", message: `Only one number after ${op}` };
     return null;
@@ -131,6 +135,11 @@ export function validate(text: string): Problem[] {
       return;
     }
     if (/^\s*#/.test(line)) return;
+    if (/^Import\b/.test(line)) {
+      closeBlock();
+      if (!/^Import\s+"[^"]+"(\s+Optional)?\s*(#.*)?$/.test(line)) out.push({ line: n, level: "error", message: 'Import needs a file name in quotes, e.g. Import "extra.filter" Optional' });
+      return;
+    }
     if (/^\S/.test(line)) {
       const kw = line.trim().split(/\s/)[0];
       out.push({

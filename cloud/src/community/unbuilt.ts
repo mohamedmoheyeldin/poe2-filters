@@ -6,7 +6,7 @@
  * queues it again, and after several rounds marks it 'attention' so it shows in the admin panel.
  */
 import { getMeta, setMeta } from "../db/meta";
-import { latestCatalog } from "../github/release";
+import { latestCatalog } from "../shared/catalog";
 import { type Env } from "../types";
 import { log } from "../util/log";
 import { buildStamp } from "../filter/own/rules";

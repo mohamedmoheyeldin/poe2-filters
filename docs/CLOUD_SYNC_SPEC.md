@@ -1,6 +1,6 @@
 # Cloud Sync — Product & Technical Spec (v3, server model)
 
-Product: **<AppName>**, NeverSink PoE2 filter updater with free cloud sync
+Product: **<AppName>**, base filters updater with free cloud sync
 Existing app: `C:\Projects\poe2-filter-updater` (Windows) · `/home/eldin/Projects/poe2-filter-updater` (Linux) · runs on Windows, macOS and Linux
 Cloud: one Cloudflare Worker (website + API + background sync) at `https://<DOMAIN>`
 
@@ -8,7 +8,7 @@ Cloud: one Cloudflare Worker (website + API + background sync) at `https://<DOMA
 
 ## 1. What we're building
 
-The desktop app already downloads the original NeverSink PoE2 filters (`NeverSinkDev/NeverSink-Filter-for-PoE2`) whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever NeverSink releases a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. This is the same model another tool uses, but free.
+The desktop app already downloads the base filters the earlier filter source whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever the rules change a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. This is the same model another tool uses, but free.
 
 Three parts:
 | Part | Who uses it | Talks to GGG? |
@@ -27,7 +27,7 @@ Why everything goes through the cloud:
 1. **Official OAuth only.** Never handle PoE passwords, never use `POESESSID`, and only use documented endpoints.
 2. **One account filter per selected filter, forever.** Store its ID and update that ID. Adopt a same-name filter before creating a new one. The API has **no delete**.
 3. **Never set `public: true`.** It can't be undone.
-4. **Call GGG only when there's work:** a new NeverSink version, a missing filter, a changed selection, or a user's "Sync now" (rate-limited). No periodic polling of GGG.
+4. **Call GGG only when there's work:** a new version of the rules, a missing filter, a changed selection, or a user's "Sync now" (rate-limited). No periodic polling of GGG.
 5. **Avoid 4xx responses.** GGG restricts apps that make too many invalid requests, and 401 and 429 count. Check token expiry *before* calling, never retry blindly, and honor `Retry-After`.
 6. **Tokens:** encrypted at rest (AES-GCM, key in a Worker secret), never logged, and never sent to the browser or desktop app.
 7. **Mandatory User-Agent** on every GGG request: `OAuth <clientId>/<version> (contact: <email>)`.
@@ -163,7 +163,7 @@ CREATE INDEX idx_users_expiry ON users(signin_expires_at);
 ## 6. Cloud service behavior
 
 ### 6.1 Release detection (cron, every 30 min)
-1. `GET https://api.github.com/repos/NeverSinkDev/NeverSink-Filter-for-PoE2/commits/main` with `If-None-Match: <github_etag>`, plus the `GITHUB_TOKEN` header for a higher limit. `304` → done.
+1. `GET (the earlier filter source) with `If-None-Match: <github_etag>`, plus the `GITHUB_TOKEN` header for a higher limit. `304` → done.
 2. New SHA → `GET /git/trees/<sha>?recursive=1`. Collect every `*.filter`: root files = style `NORMAL`; files under `(STYLE) <NAME>/` = style `<NAME>`. Parse strictness from the filename (`0-SOFT` … `6-UBER-PLUS-STRICT`). **The catalog is built dynamically. Never hard-code styles or strictness levels.**
 3. Download each file from `raw.githubusercontent.com/<repo>/<sha>/<path>` into R2. Write the `releases` row, then update `meta.latest_sha` **last** (only after every file is stored).
 4. Enqueue one queue message per user with `auto_update=1`, `status in (active, expiring)` and at least one selection where `uploaded_sha != latest_sha`. Enqueue in batches.
@@ -201,7 +201,7 @@ Not extendable. Make reconnecting effortless:
 ## 7. Website (served as Worker static assets)
 
 Pages:
-- `/` Landing: what it does, "Connect Path of Exile", how it works, FAQ (90-day reconnect; deleting filters on pathofexile.com), third-party notice, NeverSink credit + link.
+- `/` Landing: what it does, "Connect Path of Exile", how it works, FAQ (90-day reconnect; deleting filters on pathofexile.com), third-party notice, the base filter credit + link.
 - `/dashboard` (logged in): account name + sign-in expiry, **filter picker** (catalog grouped by strictness × style, checkbox per filter, rename field), cap counter, **"Keep my account updated automatically"** toggle, **Sync now** (rate-limited: once per 10 min per user), per-filter status (`Up to date abc1234`, `Pending`, `Error: …`), Reconnect, **Disconnect** (deletes tokens + selections, and explains that filters stay on the account, with a link to `https://www.pathofexile.com/item-filter`).
 - `/privacy`, `/terms`: plain-language. We store account uuid/name, encrypted tokens, selections and sync status; we never see the password; data is deleted on disconnect or after expiry + 30 days.
 - Simple, accessible, dark theme, mobile friendly (console players will use phones).
@@ -266,7 +266,7 @@ Keep the language, style and current local-copy logic. Add:
 8. **Real-GGG testing** (after approval): unknowns in §10, then tune throttle and cap.
 
 ## 13. Acceptance criteria (against mocks first)
-- No new NeverSink SHA → zero GGG calls across 24 h of crons.
+- No a new version of the rules → zero GGG calls across 24 h of crons.
 - New SHA → each subscribed user gets exactly one update per selected filter; **the account's filter count doesn't change**.
 - A filter deleted on the website → re-created once. A same-name filter → adopted, not duplicated.
 - `auto_update=0` → no uploads until Sync now.

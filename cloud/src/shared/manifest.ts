@@ -8,8 +8,8 @@ export const SCHEMA_VERSION = 1;
 
 export interface BasedOn {
   type: "template" | "community" | "scratch";
-  source?: string; // "NeverSink"
-  filterId?: string; // "tpl_neversink_3_normal" or a community filter id
+  source?: string; // "poe2filters.com"
+  filterId?: string; // "tpl_own_3-STRICT|NORMAL" or a community filter id
   version?: string;
 }
 

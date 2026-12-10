@@ -6,13 +6,13 @@
  *   node scripts/us-english.mjs --fix    rewrite them in place
  *
  * What it leaves alone, on purpose:
- * - Game and NeverSink terms spelled a fixed way: "Armour"/"Body Armours", BaseArmour,
+ * - Game and filter terms spelled a fixed way: "Armour"/"Body Armours", BaseArmour,
  *   BaseDefencePercentile, Sceptres, the game's colour keyword "Grey" (MinimapIcon 1 Grey).
  *   Capitalized Armour/Armours and Grey are never touched; lowercase prose is.
  * - Code: words inside identifiers (GAME_COLOURS, colourDist, aria-labelledby), ALL-CAPS
  *   constants, a lowercase word that is a whole quoted string ("jewellery" is a saved key),
- *   and words next to / | > (regexes and NeverSink tier keys such as rr->jewellery).
- * - Text we copy verbatim (font licenses, NeverSink's files) and generated or lock files.
+ *   and words next to / | > (regexes and tier keys such as rr->jewellery).
+ * - Text we copy verbatim (font licenses, the ruless) and generated or lock files.
  * - Any line with the marker  us-english-ok  (for a quote that must stay as written).
  */
 import { execFileSync } from "node:child_process";
@@ -58,7 +58,7 @@ const WORDS = {
   tickbox: "checkbox", untick: "uncheck", unticked: "unchecked", aluminium: "aluminum", programme: "program",
   cheque: "check", tyre: "tire", plough: "plow", mould: "mold", storey: "story",
 };
-// Capitalized forms that are game or NeverSink terms (item classes, stats, the colour keyword).
+// Capitalized forms that are game or filter terms (item classes, stats, the colour keyword).
 // Quoted ids that are user-visible (tags shown on filter cards) and safe to rename everywhere.
 const ID_OK = new Set(["colour-blind"]);
 const KEEP_EXACT = new Set(["Armour", "Armours", "Grey"]);

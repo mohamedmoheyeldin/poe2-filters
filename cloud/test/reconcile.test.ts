@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogEntry } from "../src/github/catalog";
+import type { CatalogEntry } from "../src/shared/catalog";
 import { plan, type SelectionRow } from "../src/sync/reconcile";
 
 const entry = (key: string, blob = "new"): CatalogEntry => ({
-  key, strictness: key.split("|")[0], level: 1, style: key.split("|")[1], path: key, blob, default_name: key, r2_key: key,
+  key, strictness: key.split("|")[0], level: 1, style: key.split("|")[1], blob, default_name: key,
 });
 const catalog = new Map(["1|N", "2|N", "3|N"].map((k) => [k, entry(k)]));
 const sel = (key: string, o: Partial<SelectionRow> = {}): SelectionRow => ({ filter_key: key, display_name: `NS ${key}`, ggg_filter_id: null, uploaded_sha: null, ...o });
@@ -52,7 +52,7 @@ describe("reconcile", () => {
     expect(plan([sel("1|N"), sel("2|N"), sel("3|N")], account, catalog, 3).map((a) => a.kind)).toEqual(["create", "create", "cap"]);
   });
 
-  it("reports filters that left NeverSink's repo", () => {
+  it("reports filters that are no longer offered", () => {
     expect(plan([sel("9|GONE")], [], catalog, 10)).toEqual([{ kind: "gone", key: "9|GONE" }]);
   });
 });

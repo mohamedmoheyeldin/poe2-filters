@@ -20,7 +20,7 @@ Every page is built the same way (wireframe: [flows.md](flows.md#page-anatomy)):
 3. **Sections** (`Section`): centered h2 with a gold rule, a one-line lead and any actions, then content. A line between sections.
 4. **Panels** (`Panel`, `Disclosure`, `LinkCards`): the only box. 12px corners, 1px `line` border,
    `surface` background, 20px padding.
-5. **Footer**: the same everywhere, with NeverSink's credit and the not-affiliated line.
+5. **Footer**: the same everywhere, with the base's credit and the not-affiliated line.
 
 ## The forged look
 
@@ -49,7 +49,7 @@ Use the shared pieces before making anything new:
 |---|---|---|
 | `SiteShell`, `PageHeader`, `Section`, `Panel`, `Disclosure`, `LinkCards` | `web/src/components/site-shell.tsx` | Every page |
 | `Button` (primary, secondary, tertiary, link) | Untitled UI, `components/base/buttons` | One primary per view |
-| `Badge`, `SourceBadge`, tag links | `components/base/badges`, `components/poe2/community.tsx` | Tags; NeverSink's own tag |
+| `Badge`, `SourceBadge`, tag links | `components/base/badges`, `components/poe2/community.tsx` | Tags; the base's own tag |
 | `FilterPreview`, `LootPreview`, `ItemLabel` | `components/poe2/` | Every loot preview looks the same |
 | `FilterCard`, `FilterCardSkeleton`, `RatingStars`, `DiffView` | `components/poe2/community.tsx` | Lists of filters |
 | `FilterPrintCard` | `components/poe2/filter-print-card.tsx` | A filter on one card ([print.md](print.md)) |

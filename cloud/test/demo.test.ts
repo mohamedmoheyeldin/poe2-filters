@@ -56,7 +56,7 @@ describe("demo mode: full flow against the simulated GGG", () => {
       body: JSON.stringify({
         selections: [
           { filter_key: "3-STRICT|NORMAL", display_name: "NS Strict" },
-          { filter_key: "2-SEMI-STRICT|DARKMODE", display_name: "NS Semi Dark" },
+          { filter_key: "2-SEMI-STRICT|NORMAL", display_name: "NS Semi" },
         ],
       }),
     });
@@ -66,18 +66,17 @@ describe("demo mode: full flow against the simulated GGG", () => {
     const filters = async () =>
       (await w.env.DB.prepare("SELECT id, filter_name, version FROM demo_filters ORDER BY filter_name").all<{ id: string; filter_name: string; version: string }>()).results;
     const first = await filters();
-    expect(first.map((f) => f.filter_name)).toEqual(["NS Semi Dark", "NS Strict"]);
+    expect(first.map((f) => f.filter_name)).toEqual(["NS Semi", "NS Strict"]);
 
     const account = await (await request(w, "/demo/account", { cookie: sid })).text();
     expect(account).toContain("NS Strict");
     expect(account).toContain("practice sign-in");
 
-    // NeverSink releases again: same two filters, updated in place (no duplicates).
+    // The rules change: same two filters, updated in place (no duplicates).
     await release(w, "b2b2b2", "1.1.0");
     await drain(w);
     const second = await filters();
     expect(second.map((f) => f.id)).toEqual(first.map((f) => f.id));
-    expect(second.every((f) => f.version !== first[0].version || f.version === "1.1.0")).toBe(true);
 
     const sel = (await (await request(w, "/api/selections", { cookie: sid })).json()) as { selections: { status: string }[] };
     expect(sel.selections.every((s) => s.status === "up_to_date")).toBe(true);

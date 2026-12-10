@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download01, Edit05, LinkExternal01 } from "@untitledui/icons";
 import { STRICTNESS, STRICTNESS_NAMES } from "@shared/lists";
 import type { Recipe } from "@filter/recipe";
-import { DEFAULT_TEMPLATE, FAMILIES, isOriginalLook, NEVERSINK_LOOK, TEMPLATES, templateById } from "@filter/template";
+import { DEFAULT_TEMPLATE, FAMILIES, TEMPLATES, templateById } from "@filter/template";
 import { Button } from "@/components/base/buttons/button";
 import type { FilterCardData } from "@/components/poe2/community";
 import type { PreviewItem } from "@/components/poe2/loot-preview";
@@ -21,14 +21,8 @@ const FAMILY_NAME = Object.fromEntries(FAMILIES.map((f) => [f.id, f.name]));
 /** Every look, grouped by family (read from template.ts, so new looks show up by themselves). */
 export const LOOK_OPTIONS: PickOption[] = [
   ...TEMPLATES.map((t) => ({ value: t.id, label: t.name, group: FAMILY_NAME[t.family] ?? t.family, hint: t.tags.slice(0, 2).join(", "), swatch: t.swatch })),
-  { value: NEVERSINK_LOOK, label: "NeverSink's own look", group: "NeverSink" },
 ];
 
-const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
-const baseName = (b: Recipe["base"]) => {
-  const k = STRICTNESS[b.level];
-  return `NeverSink ${k ? STRICTNESS_NAMES[k] : b.level}${b.style && b.style !== "NORMAL" ? ` (${STYLE_NAMES[b.style] ?? b.style})` : ""}`;
-};
 const when = (sec?: number | null) => (sec ? new Date(sec * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
 
 interface EditorDoc { id: string; name: string; recipe: Recipe; follows?: { id: string; version: string; name: string } }
@@ -75,7 +69,7 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     if (picked) detail(picked.id).then(setPickedRecipe).catch(() => setState("error"));
   }, [picked?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // What's drawn: the picked filter, else the editor's filter, else NeverSink's Regular in the site's default look.
+  // What's drawn: the picked filter, else the editor's filter, else the base's Regular in the site's default look.
   const shown = useMemo((): { recipe: Recipe; source?: string; name: string } | null => {
     if (picked) return pickedRecipe?.recipe ? { recipe: pickedRecipe.recipe, source: picked.source, name: picked.name } : null;
     if (doc) return { recipe: doc.recipe, name: doc.name };
@@ -106,18 +100,16 @@ export function FiltersPreview({ picked, onPick, skin, onSkin }: { picked: Filte
     } finally { setBusy(false); }
   };
 
-  const ownLook = shown ? lookName(shown.recipe.look?.id ?? (shown.source === "neversink" ? NEVERSINK_LOOK : DEFAULT_TEMPLATE)) : "";
+  const ownLook = shown ? lookName(shown.recipe.look?.id ?? DEFAULT_TEMPLATE) : "";
   const facts: [string, string][] = [];
-  const ours = isOriginalLook(pickedRecipe?.recipe?.look);
   if (picked) {
-    facts.push(["Made by", picked.source === "neversink" ? "NeverSink" : picked.author]);
-    if (pickedRecipe?.recipe && !ours) facts.push(["Based on", baseName(pickedRecipe.recipe.base)]);
-    if (pickedRecipe?.recipe && picked.source !== "neversink") facts.push(["Changes", `${changeCount(pickedRecipe.recipe as Recipe & Record<string, unknown>)} on top of ${ours ? "the site's own item tiers" : "NeverSink's tiers"}`]);
+    facts.push(["Made by", picked.author]);
+    if (pickedRecipe?.recipe) facts.push(["Changes", `${changeCount(pickedRecipe.recipe as Recipe & Record<string, unknown>)} on top of the site's own item tiers`]);
     facts.push(["Look", skin && picked.look ? `${ownLook}, shown here in ${lookName(skin)}` : ownLook || "Its own (uploaded as a file)"]);
     if (pickedRecipe?.updatedAt) facts.push(["Updated", `${when(pickedRecipe.updatedAt)}${pickedRecipe.version ? `, version ${pickedRecipe.version}` : ""}`]);
   } else if (doc) {
     const n = changeCount(doc.recipe as Recipe & Record<string, unknown>);
-    facts.push(["Based on", baseName(doc.recipe.base)]);
+    facts.push(["Strictness", STRICTNESS_NAMES[STRICTNESS[doc.recipe.base.level]] ?? String(doc.recipe.base.level)]);
     facts.push(["Your changes", n ? `${n} change${n === 1 ? "" : "s"}, saved in this browser${updated ? ` (last edit ${when(updated)})` : ""}` : "None yet"]);
     facts.push(["Look", skin ? `${ownLook}, shown here in ${lookName(skin)}` : ownLook]);
     if (doc.follows) facts.push(["Follows", follow && vNewer(follow.version, String(doc.follows.version)) ? `${doc.follows.name}: version ${follow.version} is out, open the editor to update` : `${doc.follows.name}, up to date`]);

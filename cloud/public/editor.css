@@ -170,7 +170,7 @@
 .ed button.wide { width: 100%; margin: 10px 0; }
 @media (max-width: 900px) { .ed .ct-main { grid-template-columns: 1fr 1fr; } }
 
-/* Rules tab (every NeverSink rule) */
+/* Rules tab (every rule) */
 .ed .chips-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .ed .chips-nav input { flex: 1 1 100%; margin-bottom: 6px; max-width: 520px; }
 .ed .side-item { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 10px; font-size: 14px; background: var(--p2-neutral-900); border: 1px solid var(--p2-neutral-800); color: var(--p2-neutral-200); }
@@ -747,12 +747,11 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .look-samples { display: flex; flex-wrap: wrap; gap: 4px; }
 .ed .look-opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-2); margin-top: var(--p2-space-3); }
 
-/* Filter style (Presets): our looks grouped by family, then NeverSink's styles as their own group. */
+/* Filter style (Presets): our looks grouped by family, then the base's styles as their own group. */
 .ed .style-family { display: flex; flex-direction: column; gap: var(--p2-space-3); margin-top: var(--p2-space-6); }
 .ed .style-family-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--p2-space-1) var(--p2-space-3); }
 .ed .style-family-head h3 { margin: 0; font-family: var(--p2-font-display); font-weight: var(--p2-fw-heading); color: var(--p2-text); }
 .ed .style-family-head .muted { font-size: var(--p2-fs-hint); }
-.ed .neversink-styles { margin-top: var(--p2-space-8); padding-top: var(--p2-space-6); border-top: 1px solid var(--p2-line); }
 .ed .style-name { display: flex; align-items: center; gap: var(--p2-space-2); }
 .ed .style-name .look-swatch i { width: 10px; height: 10px; border-radius: 50%; }
 .ed .look-current { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p2-space-3); }

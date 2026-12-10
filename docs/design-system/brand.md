@@ -11,7 +11,7 @@ That story shapes everything:
 - **Generous**: no paywalls, no ads, no "pro" tier, nothing locked.
 - **Honest**: no invented numbers, no fake urgency, no dark patterns. If something isn't ready, the
   page says so.
-- **Respectful of the craft**: NeverSink's work is the foundation, and his name is on it everywhere.
+- **Respectful of the craft**: the base's work is the foundation, and his name is on it everywhere.
   Players who share filters get their name on them, and so does whoever they forked from.
 - **Of the game, not about it**: the site feels like it belongs next to PoE2 (stone, gold, carved
   capitals) without using the game's art or pretending to be official.
@@ -22,7 +22,7 @@ That story shapes everything:
 |---|---|
 | "I", one person | "we", "our team" |
 | "Hides junk you'd never pick up" | "Optimizes loot visibility" |
-| "Your changes are kept when NeverSink updates" | "Seamless upstream synchronization" |
+| "Your changes are kept when the base filter updates" | "Seamless upstream synchronization" |
 | "Couldn't reach the server. Your filter is safe; try again in a minute." | "Error 502" |
 | Facts we can show | "Trusted by thousands", invented counts or dates |
 | Sentence case, short sentences | Title Case Everywhere, exclamation marks |
@@ -49,7 +49,6 @@ Words for game things follow the game: currency names, "strictness", "tier", "be
 
 ## Credit
 
-- NeverSink's filters always carry the **NEVERSINK** tag in its own blue, linking to his filters.
-- The footer credits NeverSink and says the site is fan-made and not affiliated with Grinding Gear Games.
+- The footer credits the base filter and says the site is fan-made and not affiliated with Grinding Gear Games.
 - A shared filter always shows its author and the filter it was forked from, on its page, its card,
   its link preview and its printed card.

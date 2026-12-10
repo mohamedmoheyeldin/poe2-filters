@@ -5,7 +5,7 @@
  */
 import type { DiffLine } from "../shared/manifest";
 import { listOf, parse, type Block, type Node } from "./parse";
-import { HIDDEN, itemTiers, tierLists, type Recipe } from "./recipe";
+import { fixedTiers, HIDDEN, itemTiers, tierLists, type Recipe } from "./recipe";
 import type { Style } from "./style";
 import { normalizeBlock } from "./fingerprint";
 import { ourSectionName, sectionOf } from "./layout";
@@ -13,7 +13,7 @@ import { isOriginalLook, soundPackById, templateById } from "./template";
 import { PRICE_KINDS, pricesLabel, type PriceSheet } from "./prices";
 
 
-/** NeverSink's section names for each rule type ("currency->omen" -> "Omens"). */
+/** the base's section names for each rule type ("currency->omen" -> "Omens"). */
 export function typeTitles(nodes: Node[]): Map<string, string> {
   const m = new Map<string, string>();
   let section = "";
@@ -93,7 +93,7 @@ export function summaryFromRecipe(baseText: string, r: Recipe, prices?: PriceShe
     });
     if (parts.length) out.unshift({ area: "Price rules", change: parts.join("; ") });
   }
-  if (prices && Object.keys(prices.items).length && isOriginalLook(r.look) && r.economy !== "neversink") {
+  if (prices && Object.keys(prices.items).length && isOriginalLook(r.look) && !fixedTiers(r)) {
     out.unshift({ area: "Currency tiers", change: `Sorted by live trade prices (${pricesLabel({ ...prices, source: undefined })}), refreshed daily` });
   }
   if (isOriginalLook(r.look)) {

@@ -25,7 +25,7 @@ roles when it next changes.
 `FilterPrintCard` (`web/src/components/poe2/filter-print-card.tsx`) puts one filter on one card:
 
 - Kicker "PoE2 Filters", the filter's name in Cinzel, "by" its author, and its credit line
-  ("Forked from NeverSink's Regular" or "From NeverSink"). **The credit is never optional.**
+  ("Forked from the base's Regular" or "From the base filter"). **The credit is never optional.**
 - Its tags (class, ascendancy, purpose, strictness).
 - Three item labels in the filter's own look, on the page color, so you can see its style.
 - The short address to get it, and "Free, and kept up to date."

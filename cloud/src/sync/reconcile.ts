@@ -8,7 +8,7 @@
  * - otherwise                         -> create
  * - a create that would pass the account's filter cap -> "cap" error instead of a call
  */
-import type { CatalogEntry } from "../github/catalog";
+import type { CatalogEntry } from "../shared/catalog";
 import type { AccountFilter } from "../ggg/filters";
 
 export interface SelectionRow {
@@ -24,7 +24,7 @@ export type Action =
   | { kind: "adopt"; key: string; id: string }
   | { kind: "create"; key: string; recreate: boolean }
   | { kind: "cap"; key: string }
-  | { kind: "gone"; key: string }; // filter no longer in NeverSink's repo
+  | { kind: "gone"; key: string }; // filter no longer in the catalog
 
 const isPoe2 = (f: AccountFilter) => (f.realm ?? "poe2") === "poe2";
 

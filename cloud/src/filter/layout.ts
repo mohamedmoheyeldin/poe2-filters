@@ -1,15 +1,14 @@
 /**
  * The file layout of filters drawn with a poe2filters.com look (template.ts): our own header,
- * section banners, contents list and credits, in place of NeverSink's header, table of contents,
- * banners, waypoints and notes. Rules (blocks) are not touched here.
+ * section banners, contents list and license notice. Rules (blocks) are not touched here.
  *
  *   #::::::::  header (name, version, look, strictness, where the item tiers come from)
  *   #:: 01 :: Gold                      <- section banners (sectionOf reads both formats)
  *   #   -- 01.1 -- Sub section
  *   ...rules...
- *   #:: CREDITS                          <- NeverSink's MIT notice for the tiering data
+ *   #:: LICENSE                          <- the site's own license notice
  */
-import { DEFAULT_FILTER_VERSION, neverSinkHeaderEnd, oneLine, OWN_LICENSE, SITE, type FilterMeta } from "./header";
+import { DEFAULT_FILTER_VERSION, oneLine, OWN_LICENSE, SITE, type FilterMeta } from "./header";
 import type { Node } from "./parse";
 import { STRICTNESS, STRICTNESS_NAMES } from "../shared/lists";
 import { ALERT_KEYS, ALERT_PICK, libraryOf, soundPackById, templateById, type LookOptions, type TemplateLook } from "./template";
@@ -18,7 +17,7 @@ import { pricesLabel, type PriceSheet } from "./prices";
 
 export const BAR = "#::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
 
-/** A section banner line, in NeverSink's format or ours: level 1 (section) or 2 (sub-section). */
+/** A section banner line, in the base's format or the finished file's: level 1 (section) or 2 (sub-section). */
 export function sectionOf(text: string): { level: 1 | 2; num: string; title: string } | null {
   let m = /^#:: (\d+) :: (.+)$/.exec(text);
   if (m) return { level: 1, num: m[1], title: m[2].trim() };
@@ -31,7 +30,7 @@ export function sectionOf(text: string): { level: 1 | 2; num: string; title: str
   return null;
 }
 
-/** Our names for NeverSink's sections (first match wins); anything else keeps a tidied name. */
+/** The names of the base's sections (first match wins); anything else keeps a tidied name. */
 const SECTION_NAMES: [RegExp, string][] = [
   [/override/i, "Player overrides"],
   [/^gold/i, "Gold"],
@@ -83,14 +82,13 @@ const raw = (text: string): Node => ({ kind: "raw", text });
 const isBar = (n: Node | undefined) => n?.kind === "raw" && /^#[=-]{10,}\s*$/.test(n.text);
 
 /**
- * Rewrites NeverSink's file layout into ours: drops his header, table of contents, banners,
- * waypoints, notes and commented-out rules, and writes our banners. Returns the body (no header)
+ * Rewrites the base's layout into the finished file's: drops its notes and commented-out
+ * rules, and writes the section banners. Returns the body (no header)
  * and the sections, for the contents list.
  */
 export function layoutBody(nodes: Node[]): { body: Node[]; sections: { num: string; title: string }[]; header: string } {
-  const end = neverSinkHeaderEnd(nodes);
-  const header = end > 0 ? nodes.slice(0, end).map((n) => (n as { text: string }).text).join("\n") : "";
-  const src = end > 0 ? nodes.slice(end) : nodes;
+  const header = "";
+  const src = nodes;
   const out: Node[] = [];
   const sections: { num: string; title: string }[] = [];
   let sec = 0;
@@ -137,7 +135,7 @@ export function layoutBody(nodes: Node[]): { body: Node[]; sections: { num: stri
       out.push(raw(`#   -- ${String(Math.max(sec, 1)).padStart(2, "0")}.${sub} -- ${tidy(s.title)}`), raw(""));
       continue;
     }
-    // Waypoints, notes and NeverSink's commented-out optional rules: not part of our file.
+    // Notes and commented-out optional rules: not part of the finished file.
   }
   // No blank line pairs left over, and none at the very start.
   const body = out.filter((n, i) => !(n.kind === "raw" && n.text === "" && (i === 0 || (out[i - 1].kind === "raw" && (out[i - 1] as { text: string }).text === ""))));

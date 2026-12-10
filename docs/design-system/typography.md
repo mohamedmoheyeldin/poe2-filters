@@ -37,7 +37,7 @@ In React pages: `text-md` (18), `text-sm` (16), `text-xs` (14), `text-display-*`
 - **Line length** 50 to 75 characters: wrap leads and paragraphs in `max-w-3xl`.
 - **Hierarchy by size and face, not by color or bold.** A heading is Cinzel and larger; body is Inter.
   Don't make body text bold to make it a heading.
-- **No all-caps paragraphs.** Caps only for kickers and short tags (NEVERSINK).
+- **No all-caps paragraphs.** Caps only for kickers and short tags .
 - **Numbers**: use tabular figures (`tabular-nums`) in tables, counters and prices so columns line up.
 - **Sentence case** for headings, buttons and labels ("Get a filter", not "Get A Filter"). Cinzel
   renders lowercase as small capitals, which keeps headings calm.

@@ -1,7 +1,7 @@
 //! Filters from poe2filters.com: the site's own looks and starters, filters players share there,
 //! and a player's own filter from the editor (share link or code). No sign-in: these are the
-//! site's public, read-only endpoints. Installed files are tracked apart from NeverSink's, kept
-//! up to date by the same schedule, and only files this app wrote are ever replaced or removed.
+//! site's public, read-only endpoints. Installed files are tracked, kept
+//! up to date on the schedule, and only files this app wrote are ever replaced or removed.
 
 use crate::cloud;
 use crate::filters::{git_blob_sha, write_atomic, Report, Settings, State};
@@ -117,8 +117,7 @@ fn pick_query(pick: &str) -> &'static str {
     }
 }
 
-/// One page of the site's filter list (the /filters page's API, NeverSink's own left out: the
-/// app installs those straight from his repository above).
+/// One page of the site's filter list (the /filters page's API).
 pub fn browse(q: &str, source: &str, sort: &str, page: u32, pick: &str) -> Result<Value, String> {
     let mut path = format!("/api/filters?page={page}&sort={}", enc(if sort.is_empty() { "top" } else { sort }));
     // "Our own sounds" is a search word on the site, so it joins whatever the player typed.
@@ -131,11 +130,7 @@ pub fn browse(q: &str, source: &str, sort: &str, page: u32, pick: &str) -> Resul
         path += &format!("&source={source}");
     }
     let (body, _, _) = get_ok(&path)?;
-    let mut v: Value = serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())?;
-    if let Some(items) = v["items"].as_array_mut() {
-        items.retain(|f| f["source"] != "neversink");
-    }
-    Ok(v)
+    serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())
 }
 
 /// The site's own sound files a filter asks for ("p2f-<pack>-<slot>.mp3"). The game plays them
@@ -213,10 +208,9 @@ pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
 pub const LEVEL_NAMES: [&str; 7] = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
 
 /// Any filter "Match my character" can use, at one strictness: (text, name, rev).
-/// `source` is a look id ("frost", "neversink"), "filter:<id>" for a listed filter (players',
-/// starters, NeverSink's), or "code:<share code>" for the player's own editor filter. A class
-/// ("" = every class) applies to looks only; `style` is NeverSink's color style.
-pub fn main_filter(source: &str, level: u8, class: &str, style: &str) -> Result<(String, String, String), String> {
+/// `source` is a look id ("frost"), "filter:<id>" for a listed filter (players' or a starter),
+/// or "code:<share code>" for the player's own editor filter. `class`: "" = every class.
+pub fn main_filter(source: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
     let mut path = format!("/api/main-filter?level={level}");
     let own_name = if let Some(id) = source.strip_prefix("filter:") {
         path += &format!("&filter={}", enc(id));
@@ -235,14 +229,11 @@ pub fn main_filter(source: &str, level: u8, class: &str, style: &str) -> Result<
         if !class.is_empty() {
             path += &format!("&cls={}", enc(class));
         }
-        if !style.is_empty() {
-            path += &format!("&style={}", enc(style));
-        }
         false
     };
     let (status, text, name, rev) = get(&path)?;
     if status == 409 {
-        return Err("this filter was uploaded as a file, so it has one strictness only. Pick a poe2filters.com look, NeverSink's filter or one made in the editor".into());
+        return Err("this filter was uploaded as a file, so it has one strictness only. Pick a poe2filters.com look or a filter made in the editor".into());
     }
     if !(200..300).contains(&status) {
         return Err(error_text(status, &text));
@@ -289,9 +280,6 @@ pub fn resolve(text: &str) -> Result<SiteChoice, String> {
     if let Some(id) = listed_link(text) {
         let (body, _, _) = get_ok(&format!("/api/filters/{}", enc(&id)))?;
         let v: Value = serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())?;
-        if v["source"] == "neversink" {
-            return Err("That's one of NeverSink's filters: pick its style and strictness above instead.".into());
-        }
         return Ok(SiteChoice {
             id: v["id"].as_str().unwrap_or(&id).to_string(),
             name: v["name"].as_str().unwrap_or("Filter").to_string(),
@@ -331,7 +319,7 @@ fn decode_uri(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// A file name the game shows nicely, kept to safe characters. Never one of NeverSink's names.
+/// A file name the game shows nicely, kept to safe characters.
 pub fn file_name_for(name: &str, taken: &BTreeSet<String>) -> String {
     let clean: String = name
         .chars()
@@ -342,7 +330,7 @@ pub fn file_name_for(name: &str, taken: &BTreeSet<String>) -> String {
         .join(" ");
     let clean = clean.trim_matches('.').trim();
     let clean: String = clean.chars().take(60).collect();
-    let stem = if clean.is_empty() || clean.to_lowercase().starts_with("neversink") { format!("poe2filters {clean}").trim().to_string() } else { clean };
+    let stem = if clean.is_empty() { "poe2filters".to_string() } else { clean };
     let mut name = format!("{stem}.filter");
     let mut n = 2;
     while taken.contains(&name.to_lowercase()) {
@@ -372,7 +360,7 @@ fn listed_revs(ids: &[&str]) -> Result<std::collections::HashMap<String, (String
 /// Bring the site filters in the game folder in line with the choices. Adds to `report`.
 pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut Report) -> Result<(), String> {
     let mut errors: Vec<String> = Vec::new();
-    // Files that aren't ours to take: NeverSink's and anything else already in the folder.
+    // Files that aren't ours to take: anything else already in the folder.
     let mut taken: BTreeSet<String> = state.installed.iter().map(|n| n.to_lowercase()).collect();
     if let Ok(rd) = fs::read_dir(dest) {
         for e in rd.flatten() {
@@ -465,7 +453,7 @@ pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut 
         let local = fs::read(&p).ok().map(|b| git_blob_sha(&b));
         if settings.keep_edits && local.as_deref().is_some_and(|l| l != h.sha) {
             report.kept.push(h.file.clone());
-            continue; // stays tracked, like NeverSink's edited files
+            continue; // stays tracked
         }
         if p.exists() && fs::remove_file(&p).is_ok() {
             report.removed.push(h.file.clone());
@@ -528,7 +516,6 @@ mod tests {
         taken.insert("emberforge strict.filter".into());
         assert_eq!(file_name_for("Emberforge Strict", &taken), "Emberforge Strict (2).filter");
         assert_eq!(file_name_for("a/b\\c:d*?", &taken), "a b c d.filter");
-        assert_eq!(file_name_for("NeverSink's copy", &taken), "poe2filters NeverSink's copy.filter");
         assert_eq!(file_name_for("..", &taken), "poe2filters.filter");
     }
 

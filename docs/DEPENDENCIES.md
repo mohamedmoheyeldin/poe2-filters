@@ -6,7 +6,7 @@ Every library, data source and asset in use, with its license and why. Versions 
 
 | What | License | Why |
 |---|---|---|
-| NeverSink's PoE2 filters (`NeverSinkDev/NeverSink-Filter-for-PoE2`) | See the repository's LICENSE | The base for every filter. Credited on every derived filter and in the footer. |
+| the base filter the earlier filter source | See the repository's LICENSE | The base for every filter. Credited on every derived filter and in the footer. |
 | Fonts: Inter, Cinzel, Alegreya SC (self-hosted, `cloud/public/fonts`) | SIL Open Font License 1.1 | UI text, headings, loot labels. |
 | Untitled UI free React components (copied into `web/src/components`) | MIT | Website UI. |
 | Logo and app icons | Mohamed's own | Branding. |

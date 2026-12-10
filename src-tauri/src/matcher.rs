@@ -83,13 +83,11 @@ pub enum Mode {
 #[serde(default)]
 pub struct MatchSettings {
     pub mode: Mode,
-    /// The filter to keep matched: a poe2filters.com look id ("frost"), "neversink" for NeverSink's
-    /// own filter, "filter:<id>" for a filter listed on the site, or "code:<share code>" for the
+    /// The filter to keep matched: a poe2filters.com look id ("frost"), "filter:<id>" for a
+    /// filter listed on the site, or "code:<share code>" for the
     /// player's own filter from the editor. Any of them works: only the strictness (and, for
     /// looks, the class) changes.
     pub look: String,
-    /// NeverSink's color style ("DARKMODE"); "" = normal. NeverSink's own filter only.
-    pub style: String,
     /// Strictness (0 Soft .. 6 Uber Plus Strict) in the campaign, and from `maps_from` on.
     pub campaign_level: u8,
     pub maps_level: u8,
@@ -109,7 +107,6 @@ impl Default for MatchSettings {
         MatchSettings {
             mode: Mode::Off,
             look: "ember".into(),
-            style: String::new(),
             campaign_level: 1,
             maps_level: 3,
             maps_from: 65,
@@ -369,7 +366,6 @@ impl Tail {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Target {
     pub look: String,
-    pub style: String,
     pub level: u8,
     pub class: String,
     pub in_maps: bool,
@@ -377,8 +373,15 @@ pub struct Target {
 
 impl Target {
     fn key(&self) -> String {
-        format!("{}|{}|{}|{}", self.look, self.style, self.level, self.class)
+        format!("{}|{}|{}", self.look, self.level, self.class)
     }
+}
+
+/// Older versions could keep another author's filter matched; that look is gone, so those
+/// settings follow the signature look until the player picks another.
+const RETIRED_LOOK: &str = "neversink"; // the stored value only
+pub fn own_look(look: &str) -> String {
+    if look == RETIRED_LOOK || look.trim().is_empty() { "ember".into() } else { look.to_string() }
 }
 
 pub fn target(ms: &MatchSettings, seen: &Seen) -> Option<Target> {
@@ -395,14 +398,13 @@ pub fn target(ms: &MatchSettings, seen: &Seen) -> Option<Target> {
         "" | "auto" => seen.class.clone(),
         fixed => base_class(fixed).unwrap_or_default().to_string(),
     };
-    let style = if ms.look == "neversink" { ms.style.clone() } else { String::new() };
     let level = if in_maps { ms.maps_level } else { ms.campaign_level }.min(6);
-    Some(Target { look: ms.look.clone(), style, level, class, in_maps })
+    Some(Target { look: own_look(&ms.look), level, class, in_maps })
 }
 
 /// The finished filter from the site: (text, name, rev).
 fn download(t: &Target) -> Result<(String, String, String), String> {
-    crate::site::main_filter(&t.look, t.level, &t.class, &t.style)
+    crate::site::main_filter(&t.look, t.level, &t.class)
 }
 
 /// What the player sees after a change, in plain words.
@@ -465,7 +467,7 @@ fn act(ms: &MatchSettings, t: &Target, seen: &Seen, announce_it: bool) -> Result
         Mode::Off => return Ok(false),
         _ => {
             // Its own name, so the player can pick it in game. Never over a file this feature
-            // didn't write (the player's own, NeverSink's, other site filters).
+            // didn't write (the player's own, other site filters).
             let taken: std::collections::BTreeSet<String> = fs::read_dir(&dest)
                 .map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).collect())
                 .unwrap_or_default();
@@ -625,7 +627,6 @@ mod tests {
     #[test]
     fn switch_file_is_named_auto() {
         assert_eq!(super::auto_name("Frostbound Strict (Monk)"), "Frostbound Auto");
-        assert_eq!(super::auto_name("NeverSink Uber Plus Strict"), "NeverSink Auto");
         assert_eq!(super::auto_name("My Filter - Very Strict"), "My Filter Auto");
         assert_eq!(super::auto_name("Frostbound Auto - Regular"), "Frostbound Auto");
         assert_eq!(super::auto_name("Strict Business"), "Strict Business Auto");
@@ -699,8 +700,10 @@ mod tests {
         assert_eq!(target(&MatchSettings { look: "code:abc".into(), class: "all".into(), ..ms.clone() }, &seen).unwrap().class, "");
         // Class Auto before the game has named the class: the filter for every class.
         assert_eq!(target(&MatchSettings { class: "auto".into(), ..ms.clone() }, &Seen::default()).unwrap().class, "");
-        let ns = target(&MatchSettings { look: "neversink".into(), style: "DARKMODE".into(), ..ms.clone() }, &seen).unwrap();
-        assert_eq!((ns.style.as_str(), ns.class.as_str()), ("DARKMODE", "Monk"));
+        // Settings of an older version that followed a look that is gone: the signature look.
+        let old: MatchSettings = serde_json::from_str(r#"{"mode":"switch","look":"neversink","style":"DARKMODE"}"#).unwrap();
+        let t = target(&old, &seen).unwrap();
+        assert_eq!((t.look.as_str(), t.class.as_str()), ("ember", "Monk"));
     }
 
     #[test]

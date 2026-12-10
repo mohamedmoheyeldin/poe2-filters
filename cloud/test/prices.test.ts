@@ -17,9 +17,9 @@ describe("live currency tiers", () => {
     // Orb of Transmutation is a visible tier in the site's own rules, so a price can raise it.
     const out = applyRecipe(MINI, { ...base, economy: "live" }, "x", { prices: p }).text;
     expect(currency(out).get("Exalted Orb")).toBe("s");
-    // Prices are on by default (Eldin, 2026-12-09); economy "neversink" keeps the tiers fixed.
+    // Prices are on by default (Eldin, 2026-12-09); economy "fixed" keeps the tiers fixed.
     expect(currency(applyRecipe(MINI, base, "x", { prices: p }).text).get("Exalted Orb")).toBe("s");
-    expect(currency(applyRecipe(MINI, { ...base, economy: "neversink" }, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
+    expect(currency(applyRecipe(MINI, { ...base, economy: "fixed" }, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
     expect(currency(out).get("Orb of Transmutation")).toBe("s");
     expect(out).toMatch(/^#  currency \.+ sorted by live trade prices \(Test League, 7 Dec 2026\)$/m);
     expect(out).toContain("re-sorted by trade prices");
@@ -28,12 +28,12 @@ describe("live currency tiers", () => {
   it("apply the player's price rules: hide below, highlight from, in Exalted Orbs, even with live sorting off", () => {
     // Exalted Orb = 0.01 div: Chaos 0.05 div = 5 ex, Alchemy 0.002 div = 0.2 ex, Transmutation 1 div = 100 ex.
     const p = sheet({ "Exalted Orb": 0.01, "Chaos Orb": 0.05, "Orb of Alchemy": 0.002, "Orb of Transmutation": 1, "Divine Orb": 2 });
-    const r: Recipe = { ...base, economy: "neversink", priceRules: { currency: { hide: 0.5, highlight: 50 } } };
+    const r: Recipe = { ...base, economy: "fixed", priceRules: { currency: { hide: 0.5, highlight: 50 } } };
     expect(recipeProblem(r)).toBeNull();
     const out = applyRecipe(MINI, r, "x", { prices: p }).text;
     const tiers = currency(out);
     expect(tiers.get("Orb of Alchemy")).toBe(USER_HIDDEN_TIER);
-    expect(tiers.get("Orb of Transmutation")).toBe("s"); // hidden by NeverSink, but worth 100 ex
+    expect(tiers.get("Orb of Transmutation")).toBe("s"); // hidden by default, but worth 100 ex
     expect(tiers.get("Chaos Orb")).toBe("b"); // between the lines: unchanged
     expect(tiers.get("Divine Orb")).toBe("s");
     expect(priceRuleCounts(parse(MINI), p, r.priceRules!, HIDDEN)).toEqual({ currency: { hidden: 1, highlighted: 1 } });
@@ -63,11 +63,9 @@ describe("live currency tiers", () => {
     expect(priceMoves(parse(MINI), sheet({ "Exalted Orb": 0.6 }, 0.5))).toEqual({});
     const p = sheet({ "Exalted Orb": 0.6 });
     expect(currency(applyRecipe(MINI, { ...base, tiers: { currency: { "Exalted Orb": "a" } } }, "x", { prices: p }).text).get("Exalted Orb")).toBe("a");
-    const off = applyRecipe(MINI, { ...base, economy: "neversink" }, "x", { prices: p }).text;
+    const off = applyRecipe(MINI, { ...base, economy: "fixed" }, "x", { prices: p }).text;
     expect(currency(off).get("Exalted Orb")).toBe("b");
     expect(off).not.toContain("trade prices (");
-    // NeverSink's own look keeps his tiers too.
-    expect(currency(applyRecipe(MINI, { ...base, look: { id: "neversink" } }, "x", { prices: p }).text).get("Exalted Orb")).toBe("c");
-    expect(recipeProblem({ ...base, economy: "guess" })).toMatch(/live, hardcore or neversink/);
+    expect(recipeProblem({ ...base, economy: "guess" })).toMatch(/live, hardcore or fixed/);
   });
 });

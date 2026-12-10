@@ -49,7 +49,7 @@ function restEls(rest: string): (string | HTMLElement)[] {
   return out;
 }
 
-/** A trailing comment. Rule tags (NeverSink's $type->x and $tier->y, our [kind rank]) get their own color. */
+/** A trailing comment. Rule tags (the rule $type->x and $tier->y, our [kind rank]) get their own color. */
 function commentEl(comment: string): HTMLElement {
   if (/^#\s*[=:-]{6,}/.test(comment)) return h("span", { class: "cm rule-line", text: comment });
   const el = h("span", { class: "cm" });
@@ -91,7 +91,7 @@ function lineEl(l: Line): HTMLElement {
   return row;
 }
 
-/** Where each section starts: a level-1 banner (ours, "#:: 01 :: Gold", or NeverSink's "[[0100]] Gold"),
+/** Where each section starts: a level-1 banner (ours, "#:: 01 :: Gold", or the base's "[[0100]] Gold"),
  *  keyed by the 1-based line of the bar above it when there is one. */
 function sectionStarts(all: string[]): Map<number, { num: string; title: string }> {
   const out = new Map<number, { num: string; title: string }>();
@@ -100,14 +100,14 @@ function sectionStarts(all: string[]): Map<number, { num: string; title: string 
     const s = sectionOf(all[i]);
     const credits = /^#::\s+CREDITS\b/.test(all[i]);
     if (!(s && s.level === 1) && !credits) continue;
-    // A NeverSink banner only counts between two bars; his contents list repeats the same lines.
+    // A plain banner only counts between two bars; his contents list repeats the same lines.
     if (!credits && !all[i].startsWith("#::") && !(bar(all[i - 1]) && bar(all[i + 1]))) continue;
     out.set(bar(all[i - 1]) ? i : i + 1, credits ? { num: "", title: "Credits" } : { num: s!.num, title: s!.title });
   }
   return out;
 }
 
-/** Blocks that differ from NeverSink's, by header. */
+/** Blocks that differ from the base's, by header. */
 function changedNodes(): Set<Node> {
   const base = new Map<string, string>();
   for (const n of S.baseNodes) if (n.kind === "block") base.set(`${n.action}${n.rest}`.replace(/^(Show|Hide)/, ""), blockText(n));

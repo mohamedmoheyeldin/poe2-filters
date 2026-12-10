@@ -1,5 +1,5 @@
 /**
- * Drop tiers S..F: NeverSink's tiers of every list mapped onto one scale, so Tier Lists and
+ * Drop tiers S..F: the base tiers of every list mapped onto one scale, so Tier Lists and
  * Cosmetic can show columns S (best) .. E (visible) and F (hidden) for whole pages of lists.
  */
 import { rankOf } from "../filter/template";
@@ -35,7 +35,7 @@ export const PAGES: Page[] = [
   { id: "gear", name: "Gear Bases", test: (t) => GEAR.test(t) && !/jewellery/.test(t), explain: "Crafting bases, flasks and charms. Higher tiers are better bases for crafting. Move bases to match your build." },
   { id: "jewellery", name: "Jewelry Bases", test: (t) => /jewellery/.test(t), explain: "Rings, amulets and belts by how good they are as crafting bases." },
   { id: "items", name: "Items", test: (t) => EQUIP.test(t) && !GEAR.test(t) && !/jewellery/.test(t), explain: "Equipment while leveling and in the endgame: which kinds of items are shown, and how strongly." },
-  { id: "currency", name: "Currency", test: () => true, explain: "Currency and everything that stacks or socketing: orbs, runes, soul cores, omens, catalysts, fragments, gems and more. They are tiered by how rare and useful they are. Drag an item to another tier to change how it looks and sounds, or to F to hide it. Your moves stay when NeverSink updates the filter." },
+  { id: "currency", name: "Currency", test: () => true, explain: "Currency and everything that stacks or socketing: orbs, runes, soul cores, omens, catalysts, fragments, gems and more. They are tiered by how rare and useful they are. Drag an item to another tier to change how it looks and sounds, or to F to hide it. Your moves stay when rule updates the filter." },
 ];
 
 /** The page a list belongs to (first match; Currency takes the rest). */
@@ -56,14 +56,14 @@ export function tierRanks(tiers: TierInfo[]): Map<string, Rank> {
 }
 
 /**
- * NeverSink marks how important each rule is in its header: "!apex_stier" for the very best,
+ * A tag marks how important each rule is in its header: "!apex_stier" for the very best,
  * and "%H8" / "%D7" (highlight level 1-9) for the rest. Letter tiers (s, a, b...) keep their letter.
  */
 export function rankOfTier(t: TierInfo): Rank {
   const b = t.blocks[0];
   if (t.tier === USER_HIDDEN_TIER || !b || b.action === "Hide") return "F";
   if (/^[sabcde]$/.test(t.tier)) return t.tier.toUpperCase() as Rank;
-  // Our own tag (filters drawn with a poe2filters.com look) or NeverSink's tags.
+  // Our own tag (filters drawn with a poe2filters.com look) or the rule tags.
   if (/\+rank:[A-F]\b/.test(b.rest) || HOUSE_HEADER.exec(b.rest)?.[2]) return rankOf(b) as Rank;
   if (/!apex_stier\b/.test(b.rest)) return "S";
   const m = /%[HD](\d)/.exec(b.rest);
@@ -113,7 +113,7 @@ export function pageItems(page: Page): { type: string; title: string; items: Ran
   }
   // The page's main lists first (Currency before Omens, Gold...), then by name.
   out.sort((a, b) => Number(b.type === page.id || b.type === "currency") - Number(a.type === page.id || a.type === "currency") || a.type.split("->").length - b.type.split("->").length || a.title.localeCompare(b.title));
-  // Same title twice: add NeverSink's list name.
+  // Same title twice: add the base's list name.
   for (const g of out) if (out.filter((x) => x.title === g.title).length > 1) g.title = `${g.title} · ${g.type.split("->").slice(-1)[0]}`;
   return out;
 }
@@ -128,7 +128,7 @@ export function keysAtRank(page: Page, rank: Rank): string[] {
   return keys;
 }
 
-/** NeverSink's pink "unknown item" safety rules: not a real tier. */
+/** the base's pink "unknown item" safety rules: not a real tier. */
 export function isCatchAll(t: TierInfo): boolean {
   return /!utility_unknownitem/.test(t.blocks[0]?.rest ?? "") || t.tier === "restex";
 }

@@ -4,12 +4,12 @@ Free loot filters for **Path of Exile 2**, at [poe2filters.com](https://poe2filt
 desktop app for Windows, macOS and Linux. Pick a filter, see how it looks in game before you use it, change any
 rule you like, and keep it up to date. No account, no ads, no paid features.
 
-> **Beta V1 is out:** the website is open to everyone, and the desktop app, **PoE2 Filter**
-> (version 0.3.0), is on [Releases](../../releases/latest).
+> **Beta V5 is out:** the website is open to everyone, and the desktop app, **PoE2 Filter**,
+> is on [Releases](../../releases/latest).
 
 ## What you can do
 
-- **Find a filter** ([/filters](https://poe2filters.com/filters)): all of NeverSink's filters, hundreds of
+- **Find a filter** ([/filters](https://poe2filters.com/filters)): hundreds of
   ready-made filters for every class, stage and strictness, and filters shared by players.
 - **Preview it** like in game: the loot labels, beams and map icons on a drawn PoE2-style scene, before you download.
 - **Customize it** in the [editor](https://poe2filters.com/editor): presets for your class and stage, tier lists,
@@ -36,9 +36,8 @@ Run the website locally: see [CONTRIBUTING.md](CONTRIBUTING.md#run-it).
 
 ## Credits
 
-- **NeverSink's filters** are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) and used
-  as-is under the MIT license. The site's own filters use his item tiers (which items show), and every file credits him.
-  Questions about what his filters show belong on his repository. PoE2 Filters isn't made or endorsed by NeverSink.
+- **Every filter** on the site is made by poe2filters.com (its own rules and item tiers, in `cloud/src/filter/own/`)
+  or shared by players.
 - **Item pictures** are Grinding Gear Games' art, shown on the website only (never in a `.filter` file), with thanks.
   Everything else (labels, map icons, backgrounds, logo) is our own.
 - Some looks use colors from open-source color themes; the full list is on [/about](https://poe2filters.com/about#credits).
@@ -53,21 +52,19 @@ and **About & updates**. What changed in each version: [/desktop/whats-new](http
 
 - **Any filter from poe2filters.com**: the site's own filters, community filters, and share links from the
   editor. Every filter you install is kept up to date for you.
-- **NeverSink's filters**, installed exactly as [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
-  makes them:
+- **LootSync**: the app keeps one filter at the strictness and class that fit your character.
 
-1. **Filter style**: Normal, Dark Mode, Aura, Cobalt, Custom Sounds, Mythic, Vaal, Zen (pick one or more)
-2. **Strictness**: 0 Soft … 6 Uber Plus Strict (pick the ones you switch between). The list is read
-   from NeverSink's files, so levels added or removed there appear or disappear by themselves.
-3. **Game filter folder**: found automatically
-4. **Updates**: only when you click, at login, every 3 hours, daily or weekly
+Settings:
+
+1. **Game filter folder**3. **Game filter folder**: found automatically
+2. **Updates**: only when you click, at login, every 3 hours, daily or weekly
    - **Notify me**: a system notification when a background update changed filters
    - **Keep my edits**: never overwrite or remove a filter file you changed in the game folder
 
 Then click **Install**. The app lists the exact names to pick in game
 (*Options → Game → Item Filter*). Click a name to copy it.
 
-It also shows **what's new** in the filters (from NeverSink's changelog). A **Remove everything**
+A **Remove everything**
 button deletes the installed filters, stops automatic updates and clears the app's settings.
 The app **updates itself**: it checks GitHub Releases when it starts and every 24 hours, and offers
 *Update & restart*. It only installs an update whose signature matches the key built into the app.
@@ -112,10 +109,10 @@ If it isn't found, start the game once, or use **Choose…**. The folder button 
 
 ### How updating works
 
-- The app asks GitHub for the latest commit of NeverSink's `main` branch (one tiny request).
-- It compares every chosen filter with the local file by its git hash, and **downloads only what changed**.
+- The app asks poe2filters.com for the newest version of each filter you added (one tiny request each)
+  and **downloads only what changed**.
   A filter that was deleted or edited in the game folder gets restored.
-- It only ever removes files **it installed itself** (for example after you drop a style).
+- It only ever removes files **it installed itself** (for example after you take a filter off your list).
   Your own filters are never touched.
 - With **Keep my edits** on, the app remembers the exact version of each file it wrote. If the
   file in the game folder is different, you edited it, so it's left alone (and listed as kept).
@@ -169,8 +166,8 @@ Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `pack
 a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
 
 ```sh
-git tag -a v0.6.0 -m "PoE2 Filter 0.6.0" && git push origin v0.6.0
-gh release create v0.6.0 --verify-tag --title "PoE2 Filter 0.6.0" --notes "..."
+git tag -a v0.7.0 -m "PoE2 Filter 0.7.0" && git push origin v0.7.0
+gh release create v0.7.0 --verify-tag --title "PoE2 Filter 0.7.0" --notes "..."
 ```
 
 GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches
@@ -189,6 +186,4 @@ Help is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) (setup, the rules that k
 ## License
 
 PoE2 Filters is open source under the [MIT License](LICENSE): free to use, copy, change and share.
-NeverSink's loot filters are made by [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2)
-under his own MIT license; PoE2 Filters downloads them from his repository. Filters made on the site keep his
-license notice in their credits.
+Filters made on the site carry that license notice in their credits.

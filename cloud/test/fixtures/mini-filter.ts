@@ -1,11 +1,11 @@
 /**
- * A small filter in NeverSink's format (tags, sections, tiers) for unit tests. Written for the
- * tests (not a copy of NeverSink's file); the real files were round-tripped by hand, see the
+ * A small filter in the base's format (tags, sections, tiers) for unit tests. Written for the
+ * tests (not a copy of the rules); the real files were round-tripped by hand, see the
  * progress log.
  */
 export const MINI = [
   "#===============================================================================================================",
-  "# NeverSink's Indepth Loot Filter - for Path of Exile 2",
+  "# the base filter - for Path of Exile 2",
   "# VERSION:  0.10.4a",
   "# TYPE:     3-STRICT",
   "# STYLE:    DEFAULT",

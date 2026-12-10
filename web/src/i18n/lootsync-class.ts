@@ -30,7 +30,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "The game writes your class in one place only: the line it adds when you level up. So the app knows a new character after its first level-up, a few minutes into the game. Until then your file holds the Any class version.",
       "When your class becomes known or changes, the app writes that class's version into the same file and tells you to press reload, the same way it does for strictness. If both change together, it's still one reload.",
       "Strictness has the same control: leave it on **LootSync (Auto)** or pick one strictness and it stays. Class from the game with a fixed strictness, a fixed class with Auto strictness, both Auto or both fixed all work.",
-      "NeverSink's filter has no class versions, so only its strictness changes.",
     ],
     logCaption: "What the game writes when you level up. The app reads the class and the level; the name stays on your PC.",
     faq: [
@@ -51,7 +50,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "O jogo escreve sua classe em um só lugar: a linha que ele adiciona quando você sobe de nível. Por isso o app conhece um personagem novo depois da primeira subida de nível, poucos minutos depois de começar. Até lá, seu arquivo fica com a versão Any class.",
       "Quando sua classe fica conhecida ou muda, o app grava a versão dessa classe no mesmo arquivo e avisa para você apertar recarregar, do mesmo jeito que faz com o rigor. Se os dois mudarem juntos, continua sendo um só recarregar.",
       "O rigor tem o mesmo controle: deixe em **LootSync (Auto)** ou escolha um rigor e ele fica. Classe do jogo com rigor fixo, classe fixa com rigor Auto, os dois em Auto ou os dois fixos: tudo funciona.",
-      "O filtro do NeverSink não tem versões por classe, então só o rigor dele muda.",
     ],
     logCaption: "O que o jogo escreve quando você sobe de nível. O app lê a classe e o nível; o nome fica no seu PC.",
     faq: [
@@ -72,7 +70,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "El juego escribe tu clase en un solo lugar: la línea que añade cuando subes de nivel. Por eso la app conoce un personaje nuevo después de su primera subida de nivel, a los pocos minutos de empezar. Hasta entonces tu archivo tiene la versión Any class.",
       "Cuando tu clase se conoce o cambia, la app escribe la versión de esa clase en el mismo archivo y te avisa para que pulses recargar, igual que con el rigor. Si cambian los dos a la vez, sigue siendo una sola recarga.",
       "El rigor tiene el mismo control: déjalo en **LootSync (Auto)** o elige un rigor y se queda. Clase desde el juego con rigor fijo, clase fija con rigor Auto, los dos en Auto o los dos fijos: todo funciona.",
-      "El filtro de NeverSink no tiene versiones por clase, así que solo cambia su rigor.",
     ],
     logCaption: "Lo que el juego escribe cuando subes de nivel. La app lee la clase y el nivel; el nombre se queda en tu PC.",
     faq: [
@@ -93,7 +90,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "Das Spiel schreibt deine Klasse nur an einer Stelle: in die Zeile, die es bei einem Levelaufstieg hinzufügt. Deshalb kennt die App einen neuen Charakter nach seinem ersten Levelaufstieg, wenige Minuten nach dem Start. Bis dahin enthält deine Datei die Version Any class.",
       "Wird deine Klasse bekannt oder ändert sie sich, schreibt die App die Version dieser Klasse in dieselbe Datei und sagt dir, dass du neu laden sollst, genau wie bei der Strenge. Ändert sich beides zusammen, bleibt es bei einem Neuladen.",
       "Für die Strenge gilt dasselbe: Lass sie auf **LootSync (Auto)** oder wähle eine Strenge, dann bleibt sie. Klasse aus dem Spiel mit fester Strenge, feste Klasse mit Auto-Strenge, beides Auto oder beides fest: Alles funktioniert.",
-      "NeverSinks Filter hat keine Klassenversionen, bei ihm ändert sich also nur die Strenge.",
     ],
     logCaption: "Was das Spiel bei einem Levelaufstieg schreibt. Die App liest Klasse und Level; der Name bleibt auf deinem PC.",
     faq: [
@@ -114,7 +110,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "Игра пишет ваш класс только в одном месте: в строке, которую она добавляет при повышении уровня. Поэтому приложение узнаёт нового персонажа после его первого повышения уровня, через несколько минут после начала. До этого в файле лежит версия Any class.",
       "Когда класс становится известен или меняется, приложение записывает версию для этого класса в тот же файл и просит нажать перезагрузку, так же как со строгостью. Если меняется и то и другое, перезагрузка всё равно одна.",
       "Строгостью вы управляете так же: оставьте **LootSync (Auto)** или выберите одну строгость, и она останется. Класс из игры с фиксированной строгостью, фиксированный класс с авто-строгостью, оба авто или оба фиксированные: работает любое сочетание.",
-      "У фильтра NeverSink нет версий по классам, поэтому у него меняется только строгость.",
     ],
     logCaption: "Что игра пишет при повышении уровня. Приложение читает класс и уровень; имя остаётся на вашем ПК.",
     faq: [
@@ -135,7 +130,6 @@ export const AUTO_CLASS: Record<Lang, AutoClassText> = {
       "게임은 클래스를 한 곳에만 기록합니다. 레벨이 오를 때 추가하는 줄입니다. 그래서 앱은 새 캐릭터를 첫 레벨 업 이후, 시작하고 몇 분 뒤에 알게 됩니다. 그때까지 파일에는 Any class 버전이 들어 있습니다.",
       "클래스를 알게 되거나 클래스가 바뀌면 앱이 그 클래스용 버전을 같은 파일에 쓰고, 엄격도 때와 똑같이 새로고침을 누르라고 알려 줍니다. 둘이 함께 바뀌어도 새로고침은 한 번입니다.",
       "엄격도도 똑같이 정할 수 있습니다. **LootSync (Auto)**로 두거나 엄격도 하나를 고르면 그대로 유지됩니다. 게임에서 읽은 클래스에 고정 엄격도, 고정 클래스에 자동 엄격도, 둘 다 자동, 둘 다 고정 모두 됩니다.",
-      "NeverSink 필터에는 클래스별 버전이 없어서 엄격도만 바뀝니다.",
     ],
     logCaption: "레벨이 오를 때 게임이 기록하는 내용입니다. 앱은 클래스와 레벨을 읽고, 이름은 PC 밖으로 나가지 않습니다.",
     faq: [

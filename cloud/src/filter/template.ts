@@ -1,17 +1,17 @@
 /**
  * poe2filters.com's own looks ("templates"). Every filter made on the site (editor filters, the
  * filters the site lists itself, community filters) is drawn with one of these unless the player
- * picks "NeverSink's original look".
+ * picks "the base's original look".
  *
  * What comes from where, honestly:
- *   - Which items exist, the rules that find them and the tier each item is in: NeverSink's filter
- *     (MIT license), re-read on every NeverSink release. Tiering data stays NeverSink's.
+ *   - Which items exist, the rules that find them and the tier each item is in: the base filter
+ *     (MIT license), re-read on every new version of the rules. Tiering data stays the base's.
  *   - How everything looks and sounds: ours. Every color, label size, beam, minimap icon and alert
  *     sound is replaced from the tables below, the rule tags are rewritten into our own vocabulary,
  *     and the file gets our own header, section layout, contents and credits (see finishFile).
  *
  * How a rule is restyled: each rule gets a *group* (currency, uniques, maps...) and a *rank*
- * (S best .. E least, F hidden) from NeverSink's tags, and the template decides the look for that
+ * (S best .. E least, F hidden) from the rule tags, and the template decides the look for that
  * pair. Properties are only replaced where the rule already sets them (so rules that add a border
  * on top of an earlier match, with Continue, keep working); beams, icons and sounds are added to
  * S and A ranks and trimmed from the lowest ranks by the template's own rules.
@@ -24,7 +24,8 @@ import { applyStyle, type RGBA, type Sound, type Style } from "./style";
 import { libraryById, libraryFile, slotFor, SOUND_SLOTS, type SoundSlot } from "./sound-library";
 import { ENDGAME_LEVEL } from "../shared/lists";
 
-export const NEVERSINK_LOOK = "neversink";
+/** A look id older recipes and links may still carry (a filter that is no longer offered): read as the default look. */
+export const RETIRED_LOOK = "neversink";
 export const DEFAULT_TEMPLATE = "ember";
 
 export type Group =
@@ -185,6 +186,7 @@ export interface TemplateLook {
 export const FAMILIES = [
   { id: "signature", name: "Signature looks", text: "The poe2filters.com house looks." },
   { id: "exclusive", name: "Exclusive looks", text: "Looks you'll only find here, each built around something the game can do that other filters leave unused: flaring beams, ghost labels, color that shows value, labels that grow, our own sounds." },
+  { id: "pro", name: "Pro: clean and simple", text: "Plain dark labels, neutral text and one accent color per kind of drop, in small, medium and large text. No decoration: beams, map icons and sounds only on the drops that matter." },
   { id: "accessible", name: "Easy to see", text: "Color-blind-safe palettes (red-green and blue-yellow), no-color Monochrome, high contrast and big text. Every kind of drop also has its own map icon shape." },
   { id: "quiet", name: "Calm and quiet", text: "Minimal labels, fewer beams and soft sounds, so only great drops interrupt you. Any look can also be made minimal or quiet in its options." },
   { id: "dark", name: "Dark and moody", text: "Deep, rich labels that glow against the ground." },
@@ -1030,6 +1032,31 @@ const FORMS: Record<string, string> = {
 // ---------------------------------------------------------------------------------------------
 // Exclusive looks: each built around something the game can do that other filters leave unused.
 
+// Pro: clean, simple looks. The same quiet build in different text sizes and three neutral bases.
+const PRO_HUES = { currency: [236, 196, 110], unique: [232, 128, 84], map: [226, 228, 232], gem: [112, 206, 196], fragment: [206, 150, 204], gear: [140, 170, 226], jewel: [176, 150, 226], gold: [222, 204, 140], flask: [150, 204, 150], quest: [150, 220, 160] } satisfies Palette["hues"];
+const PRO_SOUNDS: Sounds = { S: ["6", 260], A: ["2", 180], B: null, byGroup: { unique: "3", map: "12" } };
+const pro = (id: string, name: string, tagline: string, description: string, sizes: TemplateLook["sizes"], form: string, over: Partial<Palette> = {}): Palette => ({
+  id, name, family: "pro", tagline, description, ink: [14, 14, 16], paper: [234, 234, 238], dark: [8, 8, 10],
+  hues: PRO_HUES, sounds: PRO_SOUNDS, sizes, solidTop: false, tint: 0.08, form: F(form), tags: ["pro", "clean", "minimal", "dark"], ...over,
+});
+const PRO_LOOKS: TemplateLook[] = [
+  pro("procompact", "Pro Compact", "Clean dark labels with small text. More of the ground stays visible.",
+    "Small, plain labels that keep the screen open: neutral text, one accent color per kind of drop, frames only on the best drops.", [38, 36, 34, 32, 30, 28], "top ink plain top dot", { sounds: { S: ["6", 260], A: ["2", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("proclean", "Pro Clean", "Clean dark labels with medium text. Simple, even, easy to read.",
+    "The balanced Pro look: medium text in even steps, neutral labels, accent color in the text of each kind of drop, beams on the best only.", [42, 40, 38, 36, 34, 32], "top ink hue top dot", { solidTop: true, sounds: { S: ["3", 260], A: ["10", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("prolarge", "Pro Large", "Clean dark labels with large text, readable from across the room.",
+    "Large, plain labels for big screens and couch play: every drop that shows is easy to read, and the best drops get a frame, a beam and a sound.", [45, 45, 43, 41, 39, 37], "top ink hue top kind", { solidTop: true, sounds: { S: ["16", 260], A: ["9", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("promono", "Pro Mono", "White and gray only. Size alone says how good a drop is.",
+    "No color at all: white text on black, with text size falling steeply from the best drops to the least. Map icons keep their shapes so kinds stay apart.", [45, 40, 35, 31, 28, 26], "top ink plain top kind",
+    { ink: [0, 0, 0], paper: [246, 246, 246], hues: { currency: [255, 255, 255], unique: [255, 255, 255], map: [230, 230, 230], gem: [214, 214, 214], fragment: [226, 226, 226], gear: [200, 200, 200], jewel: [214, 214, 214], gold: [236, 236, 236], flask: [190, 190, 190], quest: [255, 255, 255], socket: [206, 206, 206], craft: [190, 190, 190], misc: [180, 180, 180] }, tint: 0, tags: ["pro", "clean", "minimal", "dark", "monochrome"] , sounds: { S: ["1", 260], A: ["12", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("proslate", "Pro Slate", "Cool slate labels, thin frames, medium text.",
+    "A cooler take on the Pro look: blue-gray labels with a thin frame on every drop that shows, medium text and soft sounds.", [43, 41, 38, 35, 33, 31], "full ink hue top dot",
+    { ink: [18, 22, 30], paper: [226, 232, 242], dark: [10, 14, 22], tint: 0.14 , sounds: { S: ["15", 260], A: ["5", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+  pro("propaper", "Pro Paper", "Light labels with dark text. Clean on dark ground.",
+    "The Pro look turned over: pale labels with dark, plain text and deep accent colors, in compact text. Stands out on dark ground without a single beam more than needed.", [41, 38, 36, 34, 32, 30], "top solid plain top dot",
+    { ink: [236, 236, 232], paper: [34, 34, 38], dark: [250, 250, 246], hues: { currency: [150, 104, 20], unique: [170, 70, 36], map: [60, 64, 74], gem: [20, 120, 112], fragment: [136, 66, 132], gear: [50, 84, 150], jewel: [98, 70, 160], gold: [130, 106, 30], flask: [50, 120, 60], quest: [40, 130, 70] }, tint: 0.1, tags: ["pro", "clean", "minimal", "light"] , sounds: { S: ["7", 260], A: ["4", 180], B: null, byGroup: { unique: "13", map: "12" } } }),
+].map(fromPalette);
+
 const EXCLUSIVE_LOOKS: TemplateLook[] = ([
   {
     id: "starfall", name: "Starfall", family: "exclusive",
@@ -1224,6 +1251,7 @@ export const TEMPLATES: TemplateLook[] = [
     family: "loud",
   },
   ...EXCLUSIVE_LOOKS,
+  ...PRO_LOOKS,
   ...MORE_LOOKS,
   ...THEME_LOOKS,
 ];
@@ -1233,7 +1261,7 @@ export const TEMPLATES: TemplateLook[] = [
 // in seven families, each with a build of its own.
 const hexRgb = (h: string): RGB => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 /** Ids of the generated looks: they are main filters on /filters but get no ready-made starter rows. */
-export const GENERATED_LOOKS = new Set(MORE_LOOK_ROWS.map((r) => r[0]));
+export const GENERATED_LOOKS = new Set([...MORE_LOOK_ROWS.map((r) => r[0]), ...PRO_LOOKS.map((t) => t.id)]);
 for (const [id, name, family, tagline, ink, paper, currency, unique, map, gem, gear, tags, spec, size, solidTop, tint, snd] of MORE_LOOK_ROWS) {
   const [frame, fill, text, beams, icons, ...flags] = spec.split(" ");
   const form = { frame, fill, text, beams, icons, ...(flags.includes("flare") ? { flare: true } : {}), ...(flags.includes("ghost") ? { ghost: true } : {}) } as Form;
@@ -1255,11 +1283,11 @@ for (const t of TEMPLATES) {
   if (SIZES[t.id]) t.sizes = SIZES[t.id];
 }
 
-export const templateById = (id: string | undefined) => TEMPLATES.find((t) => t.id === (id || DEFAULT_TEMPLATE));
+export const templateById = (id: string | undefined) => TEMPLATES.find((t) => t.id === (id && id !== RETIRED_LOOK ? id : DEFAULT_TEMPLATE));
 
 /** Options on top of a look (recipe.look). */
 export interface LookOptions {
-  /** Template id, or "neversink" for NeverSink's original look. Default: the signature look. */
+  /** Template id. Default: the signature look. */
   id?: string;
   /** quiet: sounds only on S. loud: sounds on S, A and B at full volume. */
   sounds?: "quiet" | "normal" | "loud";
@@ -1284,7 +1312,7 @@ export interface LookOptions {
 
 /** The library pack a look plays by default. */
 const FAMILY_LIBRARY: Record<string, string> = {
-  signature: "forge", exclusive: "starfall", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
+  signature: "forge", exclusive: "starfall", pro: "crystal", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
   natural: "tide", loud: "drums", apps: "crystal", games: "coin",
   elements: "tide", gems: "crystal", skies: "glacier", wilds: "tide", myth: "herald", craft: "resonance", realms: "forge",
 };
@@ -1301,13 +1329,15 @@ export function parseLibPick(v: string | undefined): { pack: string; slot: Sound
   return m && libraryById(m[1]) && (SOUND_SLOTS as readonly string[]).includes(m[2]) ? { pack: m[1], slot: m[2] as SoundSlot } : null;
 }
 
-export const lookId = (o: LookOptions | undefined) => (o?.id === NEVERSINK_LOOK ? NEVERSINK_LOOK : templateById(o?.id)?.id ?? DEFAULT_TEMPLATE);
-export const isOriginalLook = (o: LookOptions | undefined) => lookId(o) !== NEVERSINK_LOOK;
+// Every filter is one of the site's own looks. A recipe saved with a look that no longer exists
+// (older ones could name another author's filter) is drawn in the signature look.
+export const lookId = (o: LookOptions | undefined) => templateById(o?.id)?.id ?? DEFAULT_TEMPLATE;
+export const isOriginalLook = (_o: LookOptions | undefined) => true;
 
 // ---------------------------------------------------------------------------------------------
-// Groups and ranks, read from NeverSink's tags.
+// Groups and ranks, read from the rule tags.
 
-/** NeverSink's style tag ("!currency_a") and importance tags ("%D7"), if the rule still has them. */
+/** the rule style tag ("!currency_a") and importance tags ("%D7"), if the rule still has them. */
 const styleTag = (rest: string) => /!([a-z]+)_([a-z0-9]+)/.exec(rest);
 
 export function groupOf(b: Block): Group {
@@ -1334,7 +1364,7 @@ export function groupOf(b: Block): Group {
 }
 
 /**
- * How important a rule is: S (best) .. E, F for hidden. NeverSink's letter tiers keep their letter;
+ * How important a rule is: S (best) .. E, F for hidden. the base letter tiers keep their letter;
  * "!apex_stier" is S; otherwise his highlight level ("%D7", "%H8") gives the rank.
  */
 export function rankOf(b: Block): Rank {
@@ -1348,7 +1378,7 @@ export function rankOf(b: Block): Rank {
     const n = Number(m[1]);
     return n >= 8 ? "A" : n === 7 ? "B" : n === 6 ? "C" : n === 5 ? "D" : "E";
   }
-  // No tag: judge from the look NeverSink gave it.
+  // No tag: judge from the look the rule has.
   const has = (kw: string) => findLine(b, kw) >= 0;
   const effect = b.lines[findLine(b, "PlayEffect")] ?? "";
   if (has("PlayEffect") && !/Temp/.test(effect) && has("PlayAlertSound")) return "A";
@@ -1392,7 +1422,7 @@ const readable = (c: RGBA, t?: TemplateLook): RGBA => {
 
 /** What a rule of this kind and rank plays with these options, for previews (null: silent). */
 export function soundFor(opts: LookOptions | undefined, group: Group, rank: Rank): Sound | null {
-  const t = templateById(opts?.id === NEVERSINK_LOOK ? undefined : opts?.id)!;
+  const t = templateById(lookId(opts))!;
   return lookFor(t, group, rank, opts ?? {}).sound ?? null;
 }
 
@@ -1649,7 +1679,7 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
     }
   }
   applyStyle(b, change);
-  // Our own tags in place of NeverSink's style and highlight tags. $type/$tier stay: they are how
+  // Our own tags in place of the base's style and highlight tags. $type/$tier stay: they are how
   // the editor, imports and other tools find a rule again.
   const comment = b.rest.replace(HOUSE_HEADER, () => ` # $type->${b.type ?? ""} $tier->${b.tier ?? ""}`).replace(/\s*%[HD]\d\b/g, "").replace(/\s*![a-z]+_[a-z0-9]+\b/g, "").replace(/\s*\+(rank|group):\S+/g, "");
   b.rest = `${comment.trimEnd()} +rank:${rank} +group:${group}`;
@@ -1687,10 +1717,9 @@ function growCopies(nodes: Node[]): Node[] {
   return out;
 }
 
-/** Applies a look to every rule. NeverSink's look ("neversink") leaves the rules as they are. */
+/** Applies a look to every rule. */
 export function applyTemplate(nodes: Node[], opts: LookOptions | undefined): void {
-  if (!isOriginalLook(opts)) return;
-  const t = templateById(opts?.id)!;
+  const t = templateById(lookId(opts))!;
   if (t.form?.grow) {
     const grown = growCopies(nodes);
     nodes.splice(0, nodes.length, ...grown);

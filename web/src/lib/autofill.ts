@@ -4,7 +4,7 @@
  * version already published. Each suggestion says where it came from; the player can change all of it.
  */
 import type { Recipe } from "@filter/recipe";
-import { isOriginalLook, templateById } from "@filter/template";
+import { templateById } from "@filter/template";
 import { BUILD_TAG_RE, CLASS_WEAPONS, MAX_BUILD_TAGS, STRICTNESS, STRICTNESS_NAMES, type Strictness } from "@shared/lists";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, type DiffLine, type PublishFields } from "@shared/manifest";
 
@@ -13,7 +13,6 @@ const STAGES: [name: string, purpose: string][] = [
   ["the campaign", "leveling"], ["the interludes", "leveling"], ["early maps", "mapping"],
   ["early endgame", "endgame"], ["late endgame", "endgame"], ["very late endgame", "endgame"],
 ];
-const STYLE_NAMES: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
 
 /** A published filter, as /api/filters/<id> returns it (the parts used here). */
 export interface Published {
@@ -36,9 +35,7 @@ export interface Suggestion {
 const cap = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}…`);
 
 export function lookName(r: Recipe): string {
-  if (isOriginalLook(r.look)) return templateById(r.look?.id)?.name ?? "poe2filters.com";
-  const st = r.base.style;
-  return `NeverSink's ${STYLE_NAMES[st] ?? st.charAt(0) + st.slice(1).toLowerCase()}`;
+  return templateById(r.look?.id)?.name ?? "poe2filters.com";
 }
 
 /** The stage index chosen on Presets, else the one that matches the strictness. */
@@ -66,7 +63,7 @@ export function draftDescription(r: Recipe, summary: DiffLine[]): string {
   let text = `${lookName(r)} look, ${strict} strictness${who ? `, for ${who}` : ""}${r.prefs?.ssf ? ", Solo Self-Found" : ""}.`;
   const changes = summary.filter((l) => l.area !== "Look").slice(0, 3).map((l) => `${l.area}: ${l.change}`);
   if (changes.length) text += ` Changes: ${changes.join("; ")}.`;
-  if (text.length < DESCRIPTION_MIN) text += isOriginalLook(r.look) ? " Made with poe2filters.com." : " Built on NeverSink's filter.";
+  if (text.length < DESCRIPTION_MIN) text += " Made with poe2filters.com.";
   return cap(text, DESCRIPTION_MAX);
 }
 

@@ -204,9 +204,7 @@ function PublishOwn() {
         <Panel align="start">
           <Input label="Name" value={f.name} onChange={(v) => set({ name: v })} isInvalid={!!problem("name") && f.name.length > 0} hint={problem("name") ?? src("name") ?? "Unique among your filters, and not another author's name"} isRequired />
           <Input label="Co-author (optional)" value={coauthor} onChange={(v) => setCoauthor(v.slice(0, 40))} placeholder="Your player name"
-            hint={recipe && (!recipe.look || recipe.look.id === "neversink")
-              ? `The file will say: "Original filter by NeverSink, customized ${coauthor.trim() ? `by ${coauthor.trim()} ` : ""}with poe2filters.com".`
-              : "Shown in the file's header next to poe2filters.com."} />
+            hint="Shown in the file's header next to poe2filters.com." />
           <TextArea label="Description" value={f.description} onChange={(v) => set({ description: v })} rows={3} isRequired
             hint={problem("description") ?? `${f.description.trim().length} characters${src("description") ? ` · ${src("description")}` : ""}`} isInvalid={!!problem("description") && f.description.length > 0}
             placeholder={`What's it for and what's special? At least ${DESCRIPTION_MIN} characters.`} />

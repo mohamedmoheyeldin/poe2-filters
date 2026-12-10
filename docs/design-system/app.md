@@ -23,13 +23,13 @@ Since v0.3.0 the app uses the site's "Forged" look and layout (Eldin, 2026-12-07
   72px gold rule, a centered lead, then one gold-bordered plate with an even grid of picture cards
   and centered buttons. Rows that don't fill up sit in the middle.
 - Buttons are the site's: secondary (raised, line border) and the gilded primary for Install.
-- The footer is the site's: links, the credit ("NeverSink's filters, used as-is") and the
+- The footer is the site's: links, the credit ("the base filter, used as-is") and the
   not-affiliated line, then the version.
 - The stone background, worn gold and the drawn title bar stay the app's own.
 
 ## Rules that apply unchanged
 
-Principles, voice, credit (NeverSink's name, the not-affiliated line), contrast minimums,
+Principles, voice, credit (the base's name, the not-affiliated line), contrast minimums,
 never-color-alone, keyboard use and visible focus, reduced motion. Flows:
 [flows.md](flows.md#stay-up-to-date-with-the-desktop-app).
 

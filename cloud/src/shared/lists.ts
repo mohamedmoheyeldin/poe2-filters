@@ -7,7 +7,7 @@
  * PoE2 1.0 launches on 11 December 2026 (Pacific time; GGG hasn't given the hour). From midnight
  * Pacific that day the Duelist and the Shadow show in every class picker, on /filters and in the
  * ready-made filters, with no deploy needed. Their weapon classes are only written into a filter
- * once NeverSink's filter names them (recipe.ts fitClasses), so a filter never names an item class
+ * once the base filter names them (recipe.ts fitClasses), so a filter never names an item class
  * the game doesn't know yet. See docs/LAUNCH-1.0.md.
  */
 export const LAUNCH_1_0_AT = Date.UTC(2026, 11, 11, 8); // 00:00 PST, 11 Dec 2026
@@ -24,7 +24,7 @@ export const CLASSES_1_0: Record<string, string[]> = {
 };
 /**
  * 1.0 is reported to split shields into three item classes (bucklers stay shields). Rules only
- * ever write a class name NeverSink's filter already uses (recipe.ts fitClasses), so listing
+ * ever write a class name the base filter already uses (recipe.ts fitClasses), so listing
  * them is safe before his 1.0 release and they switch on by themselves after it.
  */
 export const SHIELDS_1_0 = ["Tower Shields", "Crest Shields", "Targes"];
@@ -97,7 +97,7 @@ export const PURPOSES: Record<string, string> = {
   racing: "Racing",
 };
 
-/** NeverSink's strictness levels, by number (0 = Soft). */
+/** the base's strictness levels, by number (0 = Soft). */
 export const STRICTNESS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"] as const;
 export type Strictness = (typeof STRICTNESS)[number];
 export const STRICTNESS_NAMES: Record<Strictness, string> = {

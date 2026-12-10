@@ -52,7 +52,7 @@ describe("pre-built pages", () => {
     expect(html).toContain('<link rel="canonical" href="https://poe2filters.com/f/flt_p2femberstrict">');
     expect(html).toContain('<meta property="og:type" content="article">');
     expect(html).toContain('<meta name="description" content="Warm charcoal');
-    // One rewrite rule and one Worker exception cover them; NeverSink's and players' filters still reach the Worker.
+    // One rewrite rule and one Worker exception cover them; players' filters still reach the Worker.
     expect(redirectsFile()).toContain("\n/f/:id /app/pages/f/:id 200\n");
     expect(workerFirst()).toContain("!/f/flt_p2f*");
     expect(headersFile(vars)).toMatch(/\n\/f\/\*\n  Content-Security-Policy: /);

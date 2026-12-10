@@ -1,7 +1,7 @@
 /**
  * Public data as files. A few API answers are the same for every visitor and change at most every
- * half hour: the top lists, the default /filters list, the item pictures, NeverSink's catalog and
- * his base filters. The scheduled job copies them into a public storage bucket (src/publicdata.ts)
+ * half hour: the top lists, the default /filters list, the item pictures, the catalog and
+ * the base files. The scheduled job copies them into a public storage bucket (src/publicdata.ts)
  * that Cloudflare serves from its cache on its own address (DATA_ORIGIN, e.g. data.poe2filters.com)
  * without running the Worker, so reading them doesn't count against the Workers Free plan's
  * 100,000 requests a day. The pages read the file first and ask the API only if that fails.
@@ -34,7 +34,7 @@ export function mirrorKey(pathAndQuery: string): string | null {
   return null;
 }
 
-/** The API paths copied on every scheduled run (NeverSink's base filters are added per release). */
+/** The API paths copied on every scheduled run (the base files are added when the rules change). */
 export const MIRRORED_PATHS = ["/api/charts", "/api/icons", "/api/catalog", "/api/filters?kind=filter", "/api/prices"];
 
 /** Where a file is read from, or null when there's no public data address or no file for the path. */
@@ -44,7 +44,7 @@ export function mirrorUrl(dataOrigin: string | null | undefined, pathAndQuery: s
 }
 
 /**
- * Every listed filter's file (site starters, NeverSink's, players'), copied into the bucket so a
+ * Every listed filter's file (site starters, players'), copied into the bucket so a
  * download still works when the Worker can't answer (the free plan's daily limit is used up).
  * Downloads ask the Worker first, which counts them; the file is only the fallback.
  */

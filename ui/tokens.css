@@ -215,13 +215,9 @@
   --p2-code-action: var(--p2-teal-300); /* Actions: SetTextColor, PlayAlertSound, MinimapIcon. */
   --p2-code-continue: var(--p2-ember-400); /* The Continue keyword. */
   --p2-code-section: var(--p2-text); /* Section headings such as [[0100]] Gold. */
-  --p2-code-tag: var(--p2-brand-500); /* NeverSink's $type->x and $tier->y tags in comments. */
+  --p2-code-tag: var(--p2-brand-500); /* The $type->x and $tier->y rule tags in comments. */
   --p2-code-mine: rgba(214, 170, 92, 0.1); /* Highlight for the player's own lines. */
   --p2-code-jump: rgba(240, 200, 100, 0.28); /* Highlight for a jumped-to line. */
-
-  /* neversink: The NEVERSINK tag on NeverSink's own filters: his name, in a color of its own. Never reuse it. */
-  --p2-neversink: var(--p2-sky-400); /* The tag text and border. */
-  --p2-neversink-bg: rgba(124, 196, 232, 0.12);
 
   /* effect */
   --p2-selected-glow: inset 0px 0px 0px 1px var(--p2-brand), 0px 0px 22px 0px rgba(201, 160, 88, 0.25); /* The chosen picture card. */

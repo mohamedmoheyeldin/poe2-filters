@@ -53,9 +53,7 @@ function SourceRow({ s, reload }: { s: Source; reload: () => void }) {
             {s.status === "paused" ? "Resume" : "Pause"}
           </Button>
           <Button size="sm" color="secondary" onClick={showHist}>{hist ? "Hide history" : "History"}</Button>
-          {s.id !== "neversink" && (
-            <Button size="sm" color="primary-destructive" isDisabled={busy} onClick={() => confirm(`Delete the source “${s.name}”?`) && act(() => api(`/api/admin/sources/${s.id}`, { method: "DELETE" }), "Deleted")}>Delete</Button>
-          )}
+          <Button size="sm" color="primary-destructive" isDisabled={busy} onClick={() => confirm(`Delete the source “${s.name}”?`) && act(() => api(`/api/admin/sources/${s.id}`, { method: "DELETE" }), "Deleted")}>Delete</Button>
         </div>
       </div>
       <dl className="grid gap-x-6 gap-y-1 text-sm md:grid-cols-[max-content_1fr]">
@@ -107,7 +105,7 @@ function AddSource({ reload }: { reload: () => void }) {
   );
 }
 
-/** Filters the background queue hasn't rebuilt for NeverSink's latest release (the cron retries them). */
+/** Filters the background queue hasn't rebuilt for the base's latest release (the cron retries them). */
 function Unbuilt({ list, reload }: { list: Unbuilt[]; reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -124,7 +122,7 @@ function Unbuilt({ list, reload }: { list: Unbuilt[]; reload: () => void }) {
   return (
     <section className={box}>
       <h3 className="font-display text-lg text-primary">Filters waiting to be rebuilt</h3>
-      <p className="text-sm text-tertiary">Not on NeverSink's latest release yet. Right after a release this is normal while the queue works; the site tries again every 30 minutes and gives up after 3 hours.</p>
+      <p className="text-sm text-tertiary">Not on the base's latest release yet. Right after a release this is normal while the queue works; the site tries again every 30 minutes and gives up after 3 hours.</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button size="sm" color="secondary" isDisabled={busy} onClick={retry}>Try all again now</Button>
         {msg && <span className="text-sm text-secondary">{msg}</span>}

@@ -1,8 +1,7 @@
-/** Start: pick the NeverSink base (strictness + style), manage my filters, import and export. */
+/** Start: pick the strictness, manage my filters, import and export. */
 import { ago, clear, h, modal, toast } from "../dom";
 import { exportBackup, exportFilterSettings, isBackup, pickBackup, restoreBackup } from "../backup";
 import { detectBase, diffToRecipe } from "../../filter/diff";
-import { isOriginalLook } from "../../filter/template";
 import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, followed, library, newId, removeLocal, S, setFollowed, type Doc } from "../state";
 
 const LEVEL_NOTES: Record<number, string> = {
@@ -15,7 +14,7 @@ const LEVEL_NOTES: Record<number, string> = {
   6: "Only the very best: for juiced maps and farming.",
 };
 const STYLE_NOTES: Record<string, string> = {
-  NORMAL: "NeverSink's classic look",
+  NORMAL: "The classic look",
   DARKMODE: "Dark labels, easy on the eyes",
   VAAL: "Blood red and gold",
   AURA: "Glowing, soft colors",
@@ -120,14 +119,7 @@ export function renderStart(root: HTMLElement): void {
       h("button", { text: "Back up everything", onclick: exportBackup }),
       h("button", { text: "Restore a backup", onclick: pickBackup })));
 
-  const rel = S.catalog?.release;
-  const notes = rel?.changes?.length && !isOriginalLook(S.doc.recipe.look)
-    ? h("section", { class: "panel" }, h("h2", { text: `What's new from NeverSink${rel.version ? ` (${rel.version})` : ""}` }),
-        h("p", { class: "muted small", text: rel.committed_at ? `Released ${ago(rel.committed_at)}. Your changes are already applied to it.` : "" }),
-        ...rel.changes.slice(0, 3).map((c) => h("div", {}, h("h3", { text: c.title }), h("ul", {}, ...c.lines.slice(0, 8).map((l) => h("li", { text: l }))))))
-    : null;
-
-  clear(root, h("div", { class: "start" }, h("div", { class: "col" }, myFilter, io), h("div", { class: "col" }, mine, follow, notes)));
+  clear(root, h("div", { class: "start" }, h("div", { class: "col" }, myFilter, io), h("div", { class: "col" }, mine, follow)));
 }
 
 export function importDialog(prefill = ""): void {
@@ -163,13 +155,13 @@ export function importDialog(prefill = ""): void {
     if (f) go(await f.text());
   });
   const box = h("div", { class: "stack" },
-    h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made here, files made from NeverSink's filter (also from another tool or another site), share links, and exports from this editor, including a full backup." }),
+    h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made here, share links, and exports from this editor, including a full backup." }),
     drop, file,
     h("label", { class: "field" }, h("span", { text: "Or paste it" }), input));
   modal("Import a filter", box, [h("button", { class: "primary", text: "Import", onclick: () => go((input as HTMLTextAreaElement).value) })]);
 }
 
-/** A .filter built on NeverSink -> a new editable filter (tier moves, looks, extra rules). */
+/** A .filter made here -> a new editable filter (tier moves, looks, extra rules). */
 async function importFilterText(text: string): Promise<void> {
   const base = detectBase(text);
   if (!base) throw new Error("This file's header doesn't say which filter it started from, so it can't be compared");

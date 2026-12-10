@@ -1,11 +1,11 @@
 # Contributing to PoE2 Filters
 
-Thanks for helping! PoE2 Filters is a free fan project: a desktop app that installs and updates
-[NeverSink's PoE2 loot filters](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), and
-a website (poe2filters.com) that keeps them updated on a player's Path of Exile account.
+Thanks for helping! PoE2 Filters is a free fan project: a website (poe2filters.com) with its own
+Path of Exile 2 loot filters and an editor, and a desktop app that installs those filters and
+keeps them up to date.
 
-**Questions about the filters themselves** (what they show, colors, tiers) belong on
-[NeverSink's repository](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), not here.
+**Questions about the filters themselves** (what they show, colors, tiers) are welcome here too:
+the item tiers and rules are in `cloud/src/filter/own/`.
 
 ## Ways to help
 

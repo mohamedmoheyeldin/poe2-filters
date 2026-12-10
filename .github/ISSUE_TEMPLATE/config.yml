@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Filter content (colors, tiers, what's shown)
-    url: https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/issues
-    about: The filters are made by NeverSink. Please ask there.
+  - name: Questions and ideas
+    url: https://poe2filters.com/contact
+    about: Ask about a filter or suggest an idea.
   - name: Security problem
     url: https://github.com/mohamedmoheyeldin/poe2-filters/security/advisories/new
     about: Report it privately, not as a public issue.

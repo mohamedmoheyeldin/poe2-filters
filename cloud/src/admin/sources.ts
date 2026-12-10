@@ -1,6 +1,5 @@
 /**
- * Filter sources (admin panel). NeverSink's GitHub repository is the built-in source, read by the
- * release check; "url" sources are single .filter files fetched on their own schedule, kept in R2
+ * Filter sources (admin panel): "url" sources are single .filter files fetched on their own schedule, kept in R2
  * as `sources/{id}/latest.filter` (plus one copy per version). Polite: one request per due source,
  * a clear user-agent, a size cap, and never more often than the source's interval.
  */
@@ -37,11 +36,6 @@ export async function logImport(env: Env, deps: Deps, id: string, result: "updat
       ? env.DB.prepare("UPDATE sources SET last_checked_at = ?, last_error = ?, status = CASE WHEN status = 'paused' THEN status ELSE 'failed' END WHERE id = ?").bind(now, detail, id)
       : env.DB.prepare("UPDATE sources SET last_checked_at = ?, last_error = NULL, last_version = COALESCE(?, last_version), status = CASE WHEN status = 'failed' THEN 'active' ELSE status END WHERE id = ?").bind(now, version, id),
   ]);
-}
-
-export async function sourcePaused(env: Env, id: string): Promise<boolean> {
-  const r = await env.DB.prepare("SELECT status FROM sources WHERE id = ?").bind(id).first<{ status: string }>().catch(() => null);
-  return r?.status === "paused";
 }
 
 async function sha256(text: string): Promise<string> {

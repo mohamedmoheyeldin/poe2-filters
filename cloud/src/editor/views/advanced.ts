@@ -2,8 +2,8 @@
  * Advanced: for experienced players and filter authors (most players won't need it).
  *  - My modules: save parts of your changes (tier moves, looks, rules, global edits) under a name,
  *    and add them to any other filter. Kept in this browser.
- *  - Filter structure: NeverSink's sections and sub-sections, with how many rules show and hide.
- *  - Test a .filter file: syntax check, which NeverSink filter it's built on and what it changes.
+ *  - Filter structure: the base's sections and sub-sections, with how many rules show and hide.
+ *  - Test a .filter file: syntax check, which strictness it's built on and what it changes.
  */
 import { sectionOf } from "../../filter/layout";
 import { parse, type Block } from "../../filter/parse";
@@ -95,7 +95,7 @@ function structurePanel(): HTMLElement {
   S.out.nodes.forEach((n, i) => {
     if (n.kind === "raw") {
       const m = sectionOf(n.text);
-      // NeverSink's table of contents lists the same titles: only count real section starts
+      // the base's table of contents lists the same titles: only count real section starts
       // (his sit between bars; ours have their own markers and appear once).
       const ours = /^#::|^#\s+-- /.test(n.text);
       if (m && (ours || (S.out.nodes[i + 1]?.kind === "raw" && /^#[=-]{5,}/.test((S.out.nodes[i + 1] as { text: string }).text)))) {

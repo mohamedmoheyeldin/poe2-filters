@@ -9,7 +9,7 @@ import { Button } from "@/components/base/buttons/button";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "@/components/application/modals/modal";
-import { DEFAULT_FORM, NEVERSINK_LOOK, formWords, lookFor, soundPackById, templateById, type Group, type Rank } from "@filter/template";
+import { DEFAULT_FORM, formWords, lookFor, soundPackById, templateById, type Group, type Rank } from "@filter/template";
 import { libraryById } from "@filter/sound-library";
 import { cx } from "@/utils/cx";
 import { ItemLabel } from "./item-label";
@@ -138,11 +138,11 @@ export interface FilterCardData {
   ratingCount: number;
   diffSummary: DiffLine[];
   kind?: string;
-  /** community: published by a player · neversink: NeverSink's own filter · poe2filters: a starter made by this site. */
-  source?: "community" | "neversink" | "poe2filters";
-  /** NeverSink rows: "3-STRICT|NORMAL" (strictness | color style). */
+  /** community: published by a player · poe2filters: a starter made by this site. */
+  source?: "community" | "poe2filters";
+  /** The base: "3-STRICT|NORMAL" (strictness). */
   baseKey?: string;
-  /** The look it's drawn with (a template id, or "neversink"), and how loud it is. */
+  /** The look it's drawn with (a template id), and how loud it is. */
   look?: string | null;
   loudness?: string | null;
   /** A few labels to preview (computed by the page from the filter's looks). */
@@ -174,12 +174,11 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
   const when = f.updatedAt ? new Date(f.updatedAt * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "";
   const v = f.version && f.version !== "0.0.0" ? `version ${f.version}` : "";
   if (when || v) {
-    const what = f.source === "neversink" ? "NeverSink's newest release, unchanged."
-      : f.source === "poe2filters" ? "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again."
+    const what = f.source === "poe2filters" ? "Rebuilt on the site's newest item tiers, with this filter's look, sounds and rules applied again."
       : "The creator's newest version.";
     out.push({ title: "Latest update", text: `${[when, v].filter(Boolean).join(", ")}. ${what}${f.gameVersion ? ` Made for PoE2 ${f.gameVersion}.` : ""}` });
   }
-  const t = f.look && f.look !== NEVERSINK_LOOK ? templateById(f.look) : null;
+  const t = f.look ? templateById(f.look) : null;
   if (t && t.id === f.look) {
     const words = formWords(t.form ?? DEFAULT_FORM);
     out.push({ title: `Look: ${t.name}`, text: `${t.description}${words.length ? ` (${words.join(" · ")}.)` : ""}` });
@@ -188,8 +187,6 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
     out.push({ title: "Sounds", text: f.loudness === "off" ? "Silent: no alert sounds."
       : `${lib ? `The site's own ${lib.name} sound pack when you have its files (the desktop app adds them); otherwise the game's alerts` : "The game's own alerts"}${pack ? `, in the ${pack.name} alert pack` : ""}. Alerts play from where the item dropped, and the game's drop clink stays off while one plays.` });
     out.push({ title: "In game", text: "Uses every filter tool the game offers: text, frame and background colors with see-through levels, 45 label sizes, standing and flaring beams, minimap icons in 12 shapes, alert and drop sounds." });
-  } else if (f.look === NEVERSINK_LOOK) {
-    out.push({ title: "Look", text: "NeverSink's own colors, sizes and sounds, exactly as he publishes them." });
   }
   if (f.build?.length) out.push({ title: "Build rules", text: `${f.build.join(". ")}.` });
   out.push({ title: "Make it yours", text: "Open it in the editor to change the look, sounds, class, ascendancy, armor and any single rule." });
@@ -198,23 +195,12 @@ export function aboutLines(f: FilterCardData): { title: string; text: string }[]
 
 /** Where a filter comes from, said plainly on every card and filter page. */
 export const SOURCE_LABEL: Record<string, string> = {
-  neversink: "NeverSink",
   poe2filters: "Custom filter by poe2filters.com",
   community: "Shared by a player",
 };
 
 export function SourceBadge({ source, size = "md" }: { source?: string; size?: "sm" | "md" }) {
   const s = source ?? "community";
-  // NeverSink's own filters carry his name as a tag of its own; clicking it lists only his filters.
-  if (s === "neversink") {
-    return (
-      <a href="/filters?source=neversink" title="Made by NeverSink. Show only NeverSink's filters"
-        className={cx("inline-flex items-center rounded-full border border-[var(--p2-neversink)] bg-[var(--p2-neversink-bg)] font-bold tracking-wider text-[var(--p2-neversink)] uppercase outline-focus-ring hover:bg-[var(--p2-neversink)] hover:text-[var(--p2-bg)] focus-visible:outline-2",
-          size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-sm")}>
-        NeverSink
-      </a>
-    );
-  }
   const src = s in SOURCE_LABEL ? s : "community";
   return (
     <a href={`/filters?source=${src}`} title={src === "poe2filters" ? "Every filter made by poe2filters.com" : "Every filter shared by players"}
@@ -233,21 +219,11 @@ function TagLink({ q, color = "gray", title, children }: { q: Record<string, str
   );
 }
 
-const STYLE_LABEL: Record<string, string> = { NORMAL: "Normal", DARKMODE: "Dark Mode", CUSTOMSOUNDS: "Custom Sounds" };
-const styleOf = (baseKey?: string) => /\|(\w+)$/.exec(baseKey ?? "")?.[1];
-const styleName = (s: string) => STYLE_LABEL[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
 
 /** A few drops (top currency, a unique, a waystone, a gem) drawn in a look, so a card shows how the filter looks. */
 const SAMPLE: [string, Group, Rank][] = [["Divine Orb", "currency", "S"], ["Unique Belt", "unique", "A"], ["Waystone (Tier 15)", "map", "B"], ["Uncut Skill Gem", "gem", "C"]];
-type RGBA = [number, number, number, number];
-const NS = (text: RGBA, border: RGBA, bg: RGBA, size: number): Style => ({ text, border, bg, size });
-const NS_SAMPLE: Style[] = [
-  NS([255, 0, 0, 255], [255, 0, 0, 255], [255, 255, 255, 255], 45), NS([255, 255, 255, 255], [255, 255, 255, 255], [175, 96, 37, 255], 45),
-  NS([0, 0, 0, 255], [0, 0, 0, 255], [235, 235, 235, 255], 40), NS([27, 162, 155, 255], [27, 162, 155, 255], [8, 20, 20, 235], 38),
-];
 export function lookSample(look: string | null | undefined): { text: string; look: Style }[] {
   if (!look) return [];
-  if (look === NEVERSINK_LOOK) return SAMPLE.map(([text], i) => ({ text, look: NS_SAMPLE[i] }));
   const t = templateById(look);
   return t ? SAMPLE.map(([text, g, r]) => ({ text, look: lookFor(t, g, r) })) : [];
 }
@@ -261,7 +237,7 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
   const ago = agoWords(f.updatedAt);
   const shown = f.look && skin ? skin : f.look;
   const sample = f.preview?.length && !skin ? f.preview.slice(0, 4) : lookSample(shown);
-  const skinT = skin && f.look ? (skin === NEVERSINK_LOOK ? { name: "NeverSink's look" } : templateById(skin)) : null;
+  const skinT = skin && f.look ? templateById(skin) : null;
   return (
     <article className={cx("p2-plate p2-plate-link flex w-full flex-col overflow-hidden rounded-xl border bg-secondary", previewing && "ring-2 ring-brand")}>
       {sample.length ? (
@@ -284,7 +260,7 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
             : f.classes.slice(0, 2).map((c) => <TagLink key={c} q={{ class: c }} color="brand" title={c === "Any" ? "Filters for every class" : `Filters for ${c}`}>{c === "Any" ? "All classes" : c}</TagLink>)}
           {f.purpose.slice(0, 2).map((p) => <TagLink key={p} q={{ purpose: p }} title={`Filters for ${PURPOSES[p] ?? p}`}>{PURPOSES[p] ?? p}</TagLink>)}
           {skinT && <Badge size="sm" color="brand">{`In ${skinT.name}`}</Badge>}
-          {!skinT && f.look && f.look !== "neversink" && templateById(f.look) && (
+          {!skinT && f.look && templateById(f.look) && (
             <TagLink q={{ look: f.look }} title="Every filter in this look">
               <span className="inline-flex items-center gap-1">
                 <span className="inline-flex overflow-hidden rounded-sm" aria-hidden>{templateById(f.look)!.swatch.slice(0, 3).map((c, i) => <i key={i} className="block size-2.5" style={{ background: c }} />)}</span>
@@ -293,11 +269,6 @@ export function FilterCard({ f, href, onDownload, onPreview, skin, previewing }:
             </TagLink>
           )}
           <TagLink q={{ strictness: f.strictness }} title="Filters with this strictness">{STRICTNESS_NAMES[f.strictness as Strictness] ?? f.strictness}</TagLink>
-          {f.source === "neversink" && styleOf(f.baseKey) && (
-            <TagLink q={{ source: "neversink", strictness: f.strictness }} title="NeverSink's other color styles at this strictness">
-              {styleName(styleOf(f.baseKey)!)} style · see all
-            </TagLink>
-          )}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <RatingStars value={f.rating} count={f.ratingCount} size={14} />

@@ -120,7 +120,7 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             <a className="hover:text-primary" href="/contact">{t(UI.footer.contact)}</a>
             <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
           </nav>
-          <p>{t(UI.footer.neverSinkBefore)} <a className="underline hover:text-secondary" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">NeverSink</a>{t(UI.footer.neverSinkAfter)} <a className="underline hover:text-secondary" href="/about#credits">{t(UI.footer.credits)}</a></p>
+          <p>{t(UI.footer.made)} <a className="underline hover:text-secondary" href="/about#credits">{t(UI.footer.credits)}</a></p>
           <p>{t(UI.footer.trademark)}</p>
           <LangPicker />
           <UpdatesLine />

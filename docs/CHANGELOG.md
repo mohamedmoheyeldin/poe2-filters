@@ -9,7 +9,7 @@ What changed for players. Newest first.
 - A sound library with ten original sound packs made by poe2filters.com, usable with any filter, and twelve alert packs with new names. Without the sound files, and on PlayStation and Xbox, the game's own alerts play instead.
 - 300 main filters, one per look. The Filters page shows each look once; you choose its strictness, your class and its sounds on the card, see it on real loot, and download it.
 - 210 new looks in seven groups: Elements and weather, Gems and metals, Seasons and skies, Wild places, Myth and legend, Art and craft, Ancient realms.
-- Every poe2filters.com filter is now fully the site's own: its own rules and its own item tiers, built from the game's item list. Nothing of NeverSink's is underneath, and these filters no longer mention him. NeverSink's own filters stay listed, unchanged and credited to him.
+- Every poe2filters.com filter is now fully the site's own: its own rules and its own item tiers, built from the game's item list. Nothing of the base's is underneath, and these filters no longer mention him. the base filter stay listed, unchanged and credited to him.
 - Every poe2filters.com filter file carries the site's own MIT license notice, which has to stay in the file.
 - Items the filter doesn't know yet (new after a patch) always show, with a clear label.
 - A new "Your armor" choice in the editor.
@@ -24,12 +24,12 @@ What changed for players. Newest first.
 ## 2026-12-07: desktop app 0.3.0 (not released yet)
 
 - The app has the website's look: the same fonts, centered sections with a gold rule, gold-bordered boxes and the gilded Install button.
-- It installs filters from poe2filters.com too: the site's own looks, filters players share there, and your own from the editor's share link. They update on the same schedule as NeverSink's, and "Keep my edits" works for them too.
+- It installs filters from poe2filters.com too: the site's own looks, filters players share there, and your own from the editor's share link. They update on the same schedule as the base's, and "Keep my edits" works for them too.
 - The app updates itself: a new version installs when you open the app, or quietly in the background once a day. Every update is signed and checked before it installs.
 
 ## 2026-12-07: nothing from third-party price sites
 
-- The site no longer uses the price source at all. Trade prices are gone: every filter uses NeverSink's tiers, and the editor has no price section. Saved filters still open and work.
+- The site no longer uses the price source at all. Trade prices are gone: every filter uses the base tiers, and the editor has no price section. Saved filters still open and work.
 - Item pictures in hover cards and the editor now come from Grinding Gear Games' own public trade data. Currency, runes, essences, omens, fragments and other stackable items have pictures; uniques and bases use our own drawn icons.
 - The trademark note moved from the About page to the footer.
 
@@ -39,18 +39,18 @@ What changed for players. Newest first.
 
 ## 2026-12-07: credits in one place
 
-- Look names and descriptions no longer name the color themes they're based on. Every outside source (NeverSink, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
+- Look names and descriptions no longer name the color themes they're based on. Every outside source (the base filter, Grinding Gear Games, the price source, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need.
 
 ## 2026-12-07: trade prices are optional
 
-- Filters use NeverSink's own tiers by default, and the site shows nothing about prices unless you ask for it: no prices on filter pages, publish, Find filters or the item preview.
+- Filters use the base tiers by default, and the site shows nothing about prices unless you ask for it: no prices on filter pages, publish, Find filters or the item preview.
 - Path of Exile 2 filters can't read prices in the game. If you want them, turn on Trade prices (optional) in the editor's Advanced mode: we sort your currency tiers, and apply your hide/highlight lines, when the filter is built, and filters that use prices are rebuilt once a day.
 
 ## 2026-12-07: a guide for every platform, and prices where they're used
 
 - The Guide's install steps now have a tab for each platform: Windows PC, Mac, Linux and Steam Deck, and PlayStation and Xbox, each with three numbered steps, the exact folder, and a Terminal command that finds it. The page opens on the tab for the device you're using.
 - The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.
-- The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses NeverSink's own tiers).
+- The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's the price source prices the filter's currency tiers use and when they were updated (or that it uses the base tiers).
 
 ## 2026-12-07: clearer look family names
 
@@ -70,15 +70,15 @@ What changed for players. Newest first.
 
 ## 2026-12-07: ready for PoE2 1.0, and prices you can trust
 
-- PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once NeverSink's 1.0 filter has them.
-- Prices follow the new league (Conquerors of Wraeclast) by themselves, with its Hardcore version. Last league's prices are dropped the moment the league changes, and filters keep NeverSink's tiers until the new league has enough trade.
+- PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once the base's 1.0 filter has them.
+- Prices follow the new league (Conquerors of Wraeclast) by themselves, with its Hardcore version. Last league's prices are dropped the moment the league changes, and filters keep the base tiers until the new league has enough trade.
 - More prices from the price source: uncut gems, lineage support gems, idols and every kind of unique.
 - Safer prices: the price source is retried when it hiccups, broken or half-empty answers are refused, a wild jump on thin trade keeps the last good price, and rarely traded items say their price is rough. Prices older than a day and a half aren't used at all.
 - Every place that shows prices now says how fresh they are ("updated 12 min ago"), and warns when the price source hasn't answered for a while.
 
-## 2026-12-07: "Original filter by NeverSink, customized with poe2filters.com"
+## 2026-12-07: "Filter header"
 
-- Filters built on NeverSink's own look now say so at the top of the file: "Original filter by NeverSink, customized with poe2filters.com". The header lists the ORIGINAL (NeverSink's filter and version, MIT) and who CUSTOMIZED it.
+- Filters built on the base's own look now say so at the top of the file: "Filter header". The header lists the ORIGINAL (the base filter and version, MIT) and who CUSTOMIZED it.
 - Add your name as co-author when you publish (or in the editor's Settings) and it reads "customized by <your name> with poe2filters.com". The filter's page shows the same credit line.
 
 ## 2026-12-07: install guide, prices page, and proper links in search and chat
@@ -93,13 +93,13 @@ What changed for players. Newest first.
 ## 2026-12-07: Divine Orb prices, Hardcore prices, and calmer color-blind looks
 
 - Price rules can use Divine Orbs as well as Exalted Orbs, for example "highlight anything worth 2 div or more".
-- Currency tiers per filter: this league's prices, Hardcore's prices, or NeverSink's own tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
+- Currency tiers per filter: this league's prices, Hardcore's prices, or the base tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from the price source alongside the league's.
 - Two new quiet looks: Whisper (almost silent, nearly colorless) and Clear Calm (Clear Sight's color-blind-safe palette, made minimal and quiet). "Easy to see" and "Calm and quiet" now come right after our signature looks in the editor.
 
 ## 2026-12-07: price rules and a shorter footer credit
 
 - Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's the price source prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.
-- Footer: "NeverSink's filters on this site are by NeverSink, used as-is. Everything else is made by poe2filters.com." The full credits stay on the Credits page and inside every filter file.
+- Footer: "the base filter on this site are by the base filter, used as-is. Everything else is made by poe2filters.com." The full credits stay on the Credits page and inside every filter file.
 
 ## 2026-12-07: 28 app-style looks and sound packs
 
@@ -110,25 +110,25 @@ What changed for players. Newest first.
 ## 2026-12-07: our own rule format in every filter file
 
 - Filters in a poe2filters.com look are now written in our own format, not only with our own header: every rule starts with `# [kind rank] type / tier` (for example `# [currency A] currency / a`), bodies use four-space indentation, and each rule lists what it matches first, then colors, size, map icon, beam and sound in a fixed order. The header explains how to read it.
-- Rules stay in the same order and match exactly the same items (conditions are only reordered inside a rule, where order makes no difference). The editor and imports read both our format and NeverSink's. Filters in NeverSink's own look keep his format.
+- Rules stay in the same order and match exactly the same items (conditions are only reordered inside a rule, where order makes no difference). The editor and imports read both our format and the base's. Filters in the base's own look keep his format.
 
 ## 2026-12-07: 25 poe2filters.com looks, first in the editor
 
-- The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. NeverSink's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.
+- The editor's Filter style section now shows poe2filters.com's own looks first, grouped by mood: Signature, Dark and moody, Bright and regal, Vivid and neon, Earth and nature, Easy to see, Calm and quiet, Loud and bold. the base's styles (Normal, Aura, Cobalt, Custom Sounds, Dark Mode, Mythic, Vaal, Zen) are still there, in their own group below.
 - 18 new looks: Obsidian Edge, Abyssal Tide, Gravelight, Royal Court, Solar Crown, Parchment (our only light look), Petalfall, Neon Rift, Toxic Bloom, Stormcall, Desert Saffron, Harvest Moon, Clear Sight Blue-Yellow (tritanopia), Monochrome, Big Print, Moonlit Hush, Warhorn and Broadcast.
 - Every label in every look passes the 4.5:1 text contrast check (WCAG AA) against its own background.
 - 140 ready-made filters: each new look at Regular, Strict and Very Strict.
 
 ## 2026-12-07: live currency prices
 
-- Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from the price source (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only NeverSink's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.
-- The site's own filters are rebuilt once a day with the day's prices (a patch version, only when something moved). Editor › Themes › Currency tiers: live prices or NeverSink's.
+- Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from the price source (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only the base's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.
+- The site's own filters are rebuilt once a day with the day's prices (a patch version, only when something moved). Editor › Themes › Currency tiers: live prices or the base's.
 
 ## 2026-12-07: poe2filters.com's own filter looks
 
-- Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for color-blind players, Ashen Minimal, Blood Moon), with our own colors, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. NeverSink's original look is still one click away.
+- Every filter made on the site now has its own look: seven original looks (Emberforge, Arcane Night, Frostbound, Wildwood, Clear Sight for color-blind players, Ashen Minimal, Blood Moon), with our own colors, label sizes, beams, map icons, sounds, header, section layout and credits. Quiet, loud and minimal options. the base's original look is still one click away.
 - 85 ready-made filters by poe2filters.com: every look at every common strictness, a campaign and a mapping filter for every class, an endgame filter for all 20 ascendancies, and filters for SSF, racing, crafting, bossing, quiet farming, loud mapping, minimal mapping, color-blind leveling, large labels and streaming.
-- Honest credits: NeverSink is credited on his own filters, and on ours for the item tiers we still take from his filter (MIT notice kept in every file). The site footer no longer says the base filters are NeverSink's.
+- Honest credits: the base filter is credited on his own filters, and on ours for the item tiers we still take from his filter (MIT notice kept in every file). The site footer no longer says the base filters are the base's.
 - Editor: pick the look in Themes. Home page preview: switch between looks.
 
 ## 2026-12-07 (every editor tab in the site's look)
@@ -144,7 +144,7 @@ What changed for players. Newest first.
 - Tiered label styles are lined up neatly.
 
 ## 2026-12-07 (editor, everything in one place)
-- **Rules tab** now groups NeverSink's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
+- **Rules tab** now groups the base's sections under Currency & Rewards, Endgame, Campaign and Miscellaneous, in a list that stays beside you while you scroll.
 - **Click any drop in the Preview** to edit the rule that shows it: show or hide, colors, size, beam, map icon, sound.
 - **New Advanced tab:** save parts of your changes as modules and add them to any other filter; test any .filter file from your computer (syntax, what it's built on, what it changes); see your filter's structure.
 - **Get started** cards at the top of Presets, and a Game mode switch (Trade league or Solo Self-Found).
@@ -159,7 +159,7 @@ What changed for players. Newest first.
 
 ## 2026-12-07 (look and story)
 - **The home page tells the story** of PoE2 Filters, chapter by chapter, from the first updater to sharing without accounts.
-- **The preview looks more like the game:** loot piles up in tight columns next to your character, with beams falling onto the labels. Switch to stacked rows with the button in the corner. New "Proximity label glow" option; bigger ground tiles under the scene. On the home page, switch NeverSink's strictness, style and game stage.
+- **The preview looks more like the game:** loot piles up in tight columns next to your character, with beams falling onto the labels. Switch to stacked rows with the button in the corner. New "Proximity label glow" option; bigger ground tiles under the scene. On the home page, switch the base's strictness, style and game stage.
 - **One look for text:** every heading uses the same Cinzel style as the home page title, and text is a comfortable 18px everywhere.
 - **Editor:** the Filter Output panel on the side no longer covers the editor or hides under the header, and long lines wrap so you can read the whole file. New look for the game stages, strictness, filter styles (with four sample labels and a description each) and customize styles.
 - **Desktop app:** bring your publisher key into the app (kept in your system keychain).
@@ -172,7 +172,7 @@ What changed for players. Newest first.
 - Privacy policy and terms updated for publisher profiles.
 
 ## 2026-12-07 (later)
-- **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. NeverSink is credited at the end of the header, with his MIT license notice, as his license requires. NeverSink's own links (another tool, Patreon, Discord) are no longer in filters made here.
+- **Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own links (another tool, Patreon, Discord) are no longer in filters made here.
 - **One look everywhere.** The editor now has the same header, fonts, colors, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own "Page not found".
 - **Class picker like the game's site:** the chosen class in large gold letters, and round bronze medallions to pick from (in the editor, the first-visit questions and the publish page).
 - **Same tab title everywhere:** "PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator", also on the desktop app's window.
@@ -181,7 +181,7 @@ What changed for players. Newest first.
 ## 2026-12-07
 - **A new loot preview everywhere.** Drops lie scattered on the ground the way they do in game, labels make room for each other, beams glow up from the drops, and a minimap shows the map icons. Names use the game's rarity colors. Hover a label to see which rule shows it, click to hear its alert, hold Alt (or tick "Show hidden items") to see what the filter hides. The editor's Preview tab now shows the same scene.
 - **Nicer grounds** to check your labels on: dark cave, woods, bright desert, snow, jungle and a busy fight, or your own screenshot.
-- **The home page** shows NeverSink's real filter on a map's worth of drops.
+- **The home page** shows the base filter on a map's worth of drops.
 - **No sign-in.** Nothing asks you to sign in with your Path of Exile account. Your filters stay in your browser; download them or save them straight into your game folder.
-- **Editor:** version history (restore an older version), three quick questions on your first visit, "What moved" in NeverSink's newest release, and "Undo all changes" now also resets mod lists and font size.
+- **Editor:** version history (restore an older version), three quick questions on your first visit, "What moved" in the base's newest release, and "Undo all changes" now also resets mod lists and font size.
 - About page wording.

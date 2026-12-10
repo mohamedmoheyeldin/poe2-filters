@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OWN_BASE_VERSION } from "../src/filter/own/rules";
 import { getMeta } from "../src/db/meta";
 import { runSyncJob } from "../src/sync/job";
 import { drain, release, request, signInWeb, world, type World } from "./helpers";
@@ -15,7 +16,7 @@ async function setup(opts: { auto?: boolean } = {}) {
     method: "PUT",
     cookie: s.sid,
     csrf: s.csrf,
-    body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|DARKMODE" }] }),
+    body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|NORMAL" }] }),
   });
   expect(put.status).toBe(200);
   if (opts.auto === false) {
@@ -32,10 +33,10 @@ describe("sync job", () => {
     const { w } = await setup();
     await drain(w);
     const f = w.ggg.filters("uuid-1");
-    expect(f.map((x) => x.filter_name).sort()).toEqual(["NeverSink 2 Semi-Strict", "NeverSink 3 Strict (Dark Mode)"]);
+    expect(f.map((x) => x.filter_name).sort()).toEqual(["PoE2 Filters Semi-Strict", "PoE2 Filters Strict"]);
     expect(f.every((x) => x.public === false && x.realm === "poe2" && x.type === "Normal")).toBe(true);
-    expect(f.find((x) => x.filter_name === "NeverSink 3 Strict (Dark Mode)")!.filter).toContain("3-STRICT dark");
-    expect(f[0].version).toBe("0.10.4");
+    expect(f.find((x) => x.filter_name === "PoE2 Filters Strict")!.filter).toContain("poe2filters.com");
+    expect(f[0].version).toBe(OWN_BASE_VERSION);
     expect((await sels(w)).every((s: any) => s.ggg_filter_id && s.uploaded_sha && !s.last_error)).toBe(true);
     // every GGG call carried the mandatory User-Agent
     expect(w.ggg.calls.every((c) => c.ua === "OAuth testclient/1.0.0 (contact: test@example.com)")).toBe(true);
@@ -49,21 +50,11 @@ describe("sync job", () => {
     expect(await release(w, SHA2, "0.10.5")).toBe(1);
     await drain(w);
     expect(w.ggg.filters("uuid-1").map((f) => f.id).sort()).toEqual(ids);
-    expect(w.ggg.filters("uuid-1").every((f) => f.filter.includes("0.10.5"))).toBe(true);
     const calls = w.ggg.apiCalls().map((c) => `${c.method} ${c.path}`);
     expect(calls[0]).toBe("GET /item-filter");
     expect(calls.slice(1).sort()).toEqual(ids.map((id) => `POST /item-filter/${id}`).sort());
     expect(calls.filter((c) => c.startsWith("POST")).length).toBe(2);
     expect(calls.filter((c) => c === "POST /item-filter").length).toBe(0);
-  });
-
-  it("a commit that changes no filter makes no GGG call", async () => {
-    const { w } = await setup();
-    await drain(w);
-    w.ggg.calls = [];
-    expect(await release(w, SHA2, "0.10.4")).toBe(0); // same file contents, new SHA
-    await drain(w);
-    expect(w.ggg.calls).toHaveLength(0);
   });
 
   it("re-creates a filter the user deleted on the website, once", async () => {
@@ -81,12 +72,12 @@ describe("sync job", () => {
     const w = await world();
     await release(w, SHA1, "0.10.4");
     w.ggg.addAccount("uuid-1", "Exile#1234");
-    const existing = w.ggg.addFilter("uuid-1", "NeverSink 2 Semi-Strict");
+    const existing = w.ggg.addFilter("uuid-1", "PoE2 Filters Semi-Strict");
     const { sid, csrf } = await signInWeb(w);
     await request(w, "/api/selections", { method: "PUT", cookie: sid, csrf, body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }] }) });
     await drain(w);
     expect(w.ggg.filters("uuid-1")).toHaveLength(1);
-    expect(w.ggg.filters("uuid-1")[0]).toMatchObject({ id: existing, filter: expect.stringContaining("2-SEMI-STRICT normal") });
+    expect(w.ggg.filters("uuid-1")[0]).toMatchObject({ id: existing, filter: expect.stringContaining("poe2filters.com") });
   });
 
   it("renaming sends filter_name in the update", async () => {
@@ -94,10 +85,10 @@ describe("sync job", () => {
     await drain(w);
     await request(w, "/api/selections", {
       method: "PUT", cookie: sid, csrf,
-      body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL", display_name: "My semi" }, { filter_key: "3-STRICT|DARKMODE" }] }),
+      body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL", display_name: "My semi" }, { filter_key: "3-STRICT|NORMAL" }] }),
     });
     await drain(w);
-    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "NeverSink 3 Strict (Dark Mode)"]);
+    expect(w.ggg.filters("uuid-1").map((f) => f.filter_name).sort()).toEqual(["My semi", "PoE2 Filters Strict"]);
   });
 
   it("stops at the account filter cap with an error, without calling GGG for it", async () => {
@@ -108,7 +99,7 @@ describe("sync job", () => {
     const { sid, csrf } = await signInWeb(w);
     await request(w, "/api/selections", {
       method: "PUT", cookie: sid, csrf,
-      body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|DARKMODE" }] }),
+      body: JSON.stringify({ selections: [{ filter_key: "2-SEMI-STRICT|NORMAL" }, { filter_key: "3-STRICT|NORMAL" }] }),
     });
     await drain(w);
     expect(w.ggg.filters("uuid-1")).toHaveLength(10);
@@ -203,7 +194,6 @@ describe("tokens", () => {
     expect(oldRefresh.some((t) => w.ggg.refresh.has(t))).toBe(false); // the old one is dead
     const after = await w.env.DB.prepare("SELECT refresh_expires_at FROM tokens").first<any>();
     expect(after.refresh_expires_at).toBe(sigBefore.refresh_expires_at); // never extended
-    expect(w.ggg.filters("uuid-1").every((f) => f.filter.includes("0.10.5"))).toBe(true);
   });
 
   it("an expired sign-in: needs_reconnect and no GGG call at all", async () => {

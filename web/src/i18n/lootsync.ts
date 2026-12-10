@@ -34,7 +34,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Changes strictness for you", "Looser while you level, stricter once you reach maps. No more loading a new file every few acts, and no more playing maps with a leveling filter."],
       ["Keeps the filter up to date", "New item tiers and fixes arrive in the same file. Your filter never goes stale after a patch."],
-      ["Works with any filter", "Every poe2filters.com look, NeverSink's filter, your own from the editor and filters players share. With a class picked or with Any class."],
+      ["Works with any filter", "Every poe2filters.com look, your own from the editor and filters players share. With a class picked or with Any class."],
     ],
     trackTitle: "One filter, the whole way",
     trackLead: "The same file in your game changes as your character moves on. These are the settings the app starts with; both strictnesses and the area level are yours to change.",
@@ -87,7 +87,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Troca o rigor por você", "Mais solto enquanto você sobe de nível, mais rigoroso quando chega aos mapas. Chega de carregar um arquivo novo a cada poucos atos ou de jogar mapas com filtro de campanha."],
       ["Mantém o filtro atualizado", "Novos tiers de itens e correções chegam no mesmo arquivo. Seu filtro não fica velho depois de um patch."],
-      ["Funciona com qualquer filtro", "Todos os visuais do poe2filters.com, o filtro do NeverSink, os seus do editor e os que os jogadores compartilham. Com uma classe escolhida ou com Any class."],
+      ["Funciona com qualquer filtro", "Todos os visuais do poe2filters.com, os seus do editor e os que os jogadores compartilham. Com uma classe escolhida ou com Any class."],
     ],
     trackTitle: "Um filtro, o caminho todo",
     trackLead: "O mesmo arquivo no jogo muda conforme seu personagem avança. Estes são os ajustes iniciais do app; os dois rigores e o nível da área podem ser alterados.",
@@ -140,7 +140,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Cambia el rigor por ti", "Más suave mientras subes de nivel, más estricto al llegar a los mapas. Se acabó cargar un archivo nuevo cada pocos actos o jugar mapas con un filtro de campaña."],
       ["Mantiene el filtro al día", "Los nuevos niveles de objetos y las correcciones llegan al mismo archivo. Tu filtro no se queda viejo tras un parche."],
-      ["Funciona con cualquier filtro", "Todos los estilos de poe2filters.com, el filtro de NeverSink, los tuyos del editor y los que comparten los jugadores. Con una clase elegida o con Any class."],
+      ["Funciona con cualquier filtro", "Todos los estilos de poe2filters.com, los tuyos del editor y los que comparten los jugadores. Con una clase elegida o con Any class."],
     ],
     trackTitle: "Un filtro, todo el camino",
     trackLead: "El mismo archivo en tu juego cambia a medida que tu personaje avanza. Estos son los ajustes iniciales de la app; puedes cambiar los dos rigores y el nivel de área.",
@@ -193,7 +193,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Ändert die Strenge für dich", "Lockerer beim Leveln, strenger in den Maps. Kein neues Laden einer Datei alle paar Akte mehr, und keine Maps mehr mit einem Level-Filter."],
       ["Hält den Filter aktuell", "Neue Item-Stufen und Korrekturen landen in derselben Datei. Dein Filter veraltet nach einem Patch nicht."],
-      ["Funktioniert mit jedem Filter", "Jeder Look von poe2filters.com, NeverSinks Filter, deine eigenen aus dem Editor und Filter anderer Spieler. Mit gewählter Klasse oder mit Any class."],
+      ["Funktioniert mit jedem Filter", "Jeder Look von poe2filters.com, deine eigenen aus dem Editor und Filter anderer Spieler. Mit gewählter Klasse oder mit Any class."],
     ],
     trackTitle: "Ein Filter für den ganzen Weg",
     trackLead: "Dieselbe Datei in deinem Spiel ändert sich mit deinem Charakter. Das sind die Starteinstellungen der App; beide Strengen und das Gebietslevel kannst du ändern.",
@@ -246,7 +246,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["Меняет строгость за вас", "Мягче во время прокачки, строже на картах. Больше не нужно загружать новый файл каждые несколько актов или играть на картах с фильтром для прокачки."],
       ["Обновляет фильтр", "Новые уровни предметов и исправления приходят в тот же файл. Фильтр не устаревает после патча."],
-      ["Работает с любым фильтром", "Все виды poe2filters.com, фильтр NeverSink, ваши фильтры из редактора и фильтры других игроков. С выбранным классом или с Any class."],
+      ["Работает с любым фильтром", "Все виды poe2filters.com, ваши фильтры из редактора и фильтры других игроков. С выбранным классом или с Any class."],
     ],
     trackTitle: "Один фильтр на весь путь",
     trackLead: "Один и тот же файл в игре меняется по мере продвижения персонажа. Это начальные настройки приложения; обе строгости и уровень области можно изменить.",
@@ -299,7 +299,7 @@ export const AUTO_PAGE: Record<Lang, AutoPageText> = {
     does: [
       ["엄격도를 대신 바꿔 줍니다", "레벨업 중에는 느슨하게, 지도에 도달하면 더 엄격하게. 몇 막마다 새 파일을 불러오거나 레벨업용 필터로 지도를 도는 일이 없어집니다."],
       ["필터를 최신으로 유지합니다", "새 아이템 등급과 수정 사항이 같은 파일에 반영됩니다. 패치 후에도 필터가 낡지 않습니다."],
-      ["어떤 필터에나 작동합니다", "poe2filters.com의 모든 룩, NeverSink의 필터, 편집기로 만든 내 필터, 다른 플레이어가 공유한 필터까지. 직업을 골랐든 Any class든 됩니다."],
+      ["어떤 필터에나 작동합니다", "poe2filters.com의 모든 룩, 편집기로 만든 내 필터, 다른 플레이어가 공유한 필터까지. 직업을 골랐든 Any class든 됩니다."],
     ],
     trackTitle: "필터 하나로 끝까지",
     trackLead: "게임 속 같은 파일이 캐릭터의 진행에 따라 바뀝니다. 아래는 앱의 기본 설정이며, 두 엄격도와 지역 레벨은 바꿀 수 있습니다.",

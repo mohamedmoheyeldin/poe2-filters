@@ -33,7 +33,7 @@ export async function rebuildCharts(env: Env, deps: Deps): Promise<number> {
   const top = async (where: string, args: unknown[], order = "score DESC") =>
     (await env.DB.prepare(
       `SELECT ${FILTER_SELECT} ${FILTER_FROM}
-       WHERE f.status = 'live' AND f.kind = 'filter' AND f.source != 'neversink' ${where} ORDER BY ${order} LIMIT 10`,
+       WHERE f.status = 'live' AND f.kind = 'filter' ${where} ORDER BY ${order} LIMIT 10`,
     ).bind(...args).all<Record<string, string | number | null>>()).results.map(card);
 
   const charts: Record<string, unknown> = {
