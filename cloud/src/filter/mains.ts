@@ -17,7 +17,7 @@ export interface MainChoice {
   level: number;
   /** A class name, or "" for every class. */
   cls?: string;
-  /** A sound library pack, "none" for the game's alerts only, or "" for the look's own. */
+  /** An extra sound pack that needs .mp3 files (sound-library.ts); "" or "none" is the game's own sounds, the default. */
   library?: string;
   /** An alert pack (SOUND_PACKS), or "" for the look's own alerts. */
   pack?: string;
@@ -50,7 +50,7 @@ export function classRules(r: Recipe, cls: string, hide = true): void {
 export function mainRecipe(c: MainChoice): Recipe {
   const level = Number.isInteger(c.level) && c.level >= 0 && c.level < STRICTNESS.length ? c.level : 3;
   const look: LookOptions = { id: templateById(c.look)?.id };
-  if (c.library === "none" || libraryById(c.library)) look.library = c.library;
+  if (libraryById(c.library)) look.library = c.library;
   if (soundPackById(c.pack)) look.pack = c.pack;
   const r: Recipe = { v: 1, base: { level, style: "NORMAL" }, look };
   const shift = TEXT_SIZES[textSizeOf(c.size)];

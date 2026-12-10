@@ -68,6 +68,28 @@ describe("desktop app: Adaptive Filtering", () => {
     }
   });
 
+  it("plays the game's built-in sounds unless the player picks an extra sound pack", async () => {
+    const w = await ready();
+    const lists = (await (await request(w, "/api/main-looks")).json()) as { gameSounds: { id: string }[]; soundPacks: { id: string }[] };
+    expect(lists.gameSounds.length).toBeGreaterThan(3);
+    expect(lists.soundPacks.map((p) => p.id)).toContain("drums");
+    const plain = await (await request(w, "/api/main-filter?look=ember&level=3")).text();
+    expect(plain).not.toMatch(/CustomAlertSound|\.mp3/);
+    expect(plain).toMatch(/PlayAlertSound/);
+    const drums = await (await request(w, "/api/main-filter?look=ember&level=3&lib=drums")).text();
+    expect(drums).toMatch(/CustomAlertSoundOptional "p2f-drums-/);
+    expect(await (await request(w, "/api/main-filter?look=ember&level=3&lib=none")).text()).toBe(plain);
+    const set = await (await request(w, `/api/main-filter?look=ember&level=3&pack=${lists.gameSounds[0].id}`)).text();
+    expect(set).not.toMatch(/CustomAlertSound/);
+    expect(set).not.toBe(plain);
+    expect((await request(w, "/api/main-filter?look=ember&level=3&lib=nope")).status).toBe(400);
+    expect((await request(w, "/api/main-filter?look=ember&level=3&pack=nope")).status).toBe(400);
+    // A player's own filter with an extra pack keeps it, and lib=none takes it out.
+    const code = await shareCode({ name: "Loud", recipe: { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "frost", library: "coin" } } });
+    expect(await (await request(w, `/api/main-filter?f=${code}&level=3`)).text()).toMatch(/p2f-coin-/);
+    expect(await (await request(w, `/api/main-filter?f=${code}&level=3&lib=none`)).text()).not.toMatch(/CustomAlertSound/);
+  });
+
   it("changes the strictness of any filter: the player's own and listed ones", async () => {
     const w = await ready();
     const mine: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "frost" }, tiers: { currency: { "Chaos Orb": "s" } } };

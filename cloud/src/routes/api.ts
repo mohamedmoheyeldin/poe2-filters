@@ -22,7 +22,8 @@ import { browse, changes, detail, filterText, filterVersions, listedRecipe } fro
 import { TEXT_SIZES, textSizeOf } from "../filter/counts";
 import { classRules, mainName, mainRecipe } from "../filter/mains";
 import { applyClassRule } from "../filter/presets";
-import { RETIRED_LOOK, TEMPLATES, templateById } from "../filter/template";
+import { RETIRED_LOOK, SOUND_PACKS, soundPackById, TEMPLATES, templateById } from "../filter/template";
+import { libraryById, SOUND_LIBRARY } from "../filter/sound-library";
 import { CLASS_WEAPONS } from "../shared/lists";
 
 const SYNC_NOW_GAP_S = 600;
@@ -364,10 +365,16 @@ async function recipeFilter(url: URL, env: Env): Promise<Response> {
   return recipeResponse(env, recipe, name);
 }
 
+interface SoundChoice { id: string; name: string; text: string }
 /** The looks the desktop app offers for Adaptive Filtering (id and name, in the site's order). */
-function mainLooks(): { looks: { id: string; name: string; description: string; swatch: string[] }[]; classes: string[] } {
+function mainLooks(): { looks: { id: string; name: string; description: string; swatch: string[] }[]; classes: string[]; gameSounds: SoundChoice[]; soundPacks: SoundChoice[] } {
   // The description and swatch let the desktop app show each look as a card to pick from.
-  return { looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name, description: t.description, swatch: t.swatch })), classes: Object.keys(CLASS_WEAPONS) };
+  return {
+    looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name, description: t.description, swatch: t.swatch })), classes: Object.keys(CLASS_WEAPONS),
+    // The two sound lists: sets of the game's built-in sounds (work everywhere), and extra packs that need .mp3 files (PC only).
+    gameSounds: SOUND_PACKS.map((p) => ({ id: p.id, name: p.name, text: p.text })),
+    soundPacks: SOUND_LIBRARY.map((p) => ({ id: p.id, name: p.name, text: p.text })),
+  };
 }
 
 /**
@@ -376,7 +383,7 @@ function mainLooks(): { looks: { id: string; name: string; description: string; 
  *   look=<id>&cls=<class>                           a main filter (any poe2filters.com look)
  *   filter=<id or slug>                              any listed filter with a recipe (players', starters)
  *   f=<share code>                                   the player's own filter from the editor
- * and level=<0-6> is the strictness. Listed and share-code filters keep their own rules and only
+ * and level=<0-6> is the strictness; pack=<id> and lib=<id|none> choose the sounds. Listed and share-code filters keep their own rules and only
  * change strictness; a class is applied to main filters only. Unknown choices are refused, not
  * guessed; an uploaded file with no recipe answers 409 "fixed" (it has one strictness only).
  */
@@ -393,8 +400,19 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   // size=<small|large|xlarge> sets the text size of every label (left out: the filter's own).
   const size = q.get("size") ?? "";
   if (size && !(size in TEXT_SIZES)) return apiError(400, "bad_size", "Text size must be small, default, large or xlarge");
+  // pack=<id> picks a set of the game's built-in sounds; lib=<id> adds an extra sound pack (.mp3 files, PC only)
+  // and lib=none takes one out. Left out: the filter's own (a main filter has game sounds only).
+  const pack = q.get("pack") ?? "";
+  if (pack && !soundPackById(pack)) return apiError(400, "bad_pack", "Unknown game sound set");
+  const lib = q.get("lib") ?? "";
+  if (lib && lib !== "none" && !libraryById(lib)) return apiError(400, "bad_lib", "Unknown sound pack");
   const at = (r: Recipe): Recipe => {
     const x: Recipe = { ...structuredClone(r), base: { ...r.base, level } };
+    if (pack) x.look = { ...(x.look ?? {}), pack };
+    if (lib) {
+      x.look = { ...(x.look ?? {}), library: lib };
+      if (lib === "none") delete x.look.library;
+    }
     if (size) {
       if (TEXT_SIZES[textSizeOf(size)]) x.fontShift = TEXT_SIZES[textSizeOf(size)];
       else delete x.fontShift;
@@ -434,7 +452,7 @@ async function mainFilter(url: URL, env: Env): Promise<Response> {
   const look = q.get("look") === RETIRED_LOOK ? templateById(RETIRED_LOOK)!.id : q.get("look") ?? "";
   const cls = q.get("cls") ?? "";
   if (!TEMPLATES.some((t) => t.id === look)) return apiError(400, "bad_look", "Unknown look");
-  const choice = { look, level, cls, size };
+  const choice = { look, level, cls, size, pack, library: lib === "none" ? "" : lib };
   return recipeResponse(env, mainRecipe(choice), mainName({ ...choice, look: templateById(look)!.id }));
 }
 

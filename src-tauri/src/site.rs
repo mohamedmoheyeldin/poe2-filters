@@ -250,8 +250,17 @@ pub const OLD_LEVEL_NAMES: [&str; 7] = ["Soft", "Regular", "Semi-Strict", "Stric
 /// Any filter Adaptive Filtering can use, at one strictness: (text, name, rev).
 /// `source` is a look id ("frost"), "filter:<id>" for a listed filter (players' or a starter),
 /// or "code:<share code>" for the player's own editor filter. `class`: "" = every class.
+/// A source may end in "?pack=<id>&lib=<id>" (adaptive.rs `source_key`): the player's sound choices.
 pub fn main_filter(source: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
+    let (source, sounds) = source.split_once('?').unwrap_or((source, ""));
     let mut path = format!("/api/main-filter?level={level}");
+    for part in sounds.split('&') {
+        if let Some((k, v)) = part.split_once('=') {
+            if (k == "pack" || k == "lib") && !v.is_empty() && v.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) {
+                path += &format!("&{k}={v}");
+            }
+        }
+    }
     let own_name = if let Some(id) = source.strip_prefix("filter:") {
         path += &format!("&filter={}", enc(id));
         if !class.is_empty() {

@@ -301,7 +301,7 @@ export function starters(): Starter[] {
       id: `flt_p2fsound${p.id}`,
       fields: {
         name: `${p.name} Sounds`,
-        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Torch strictness, with every alert played from where the item dropped. The sound files come with the desktop app or as a download; without them, and on consoles, the game's own alerts play.`,
+        description: `Hear your drops in the ${p.name} sound pack (${p.mood.toLowerCase()}): the ${lookName(look)} look at Torch strictness, with every alert played from where the item dropped. This is an extra sound pack for PC: its .mp3 files come with the desktop app or as a download. Without them, and on consoles, the game's built-in sounds play.`,
         purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags(look), "own sounds"],
       },
       recipe: recipeWith(3, { id: look, library: p.id }),
@@ -336,13 +336,13 @@ export function starters(): Starter[] {
     },
     {
       id: "flt_p2fnightowl",
-      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Torch strictness with the soft Hush sound pack and the Night Owl alerts at low volume.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
+      fields: { name: "Night Owl", description: "For late nights: the Resonance look at Torch strictness with the Night Owl game sounds at low volume and the soft Hush extra sound pack (.mp3 files, PC only).", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("resonance"), "quiet", "own sounds"] },
       recipe: recipeWith(3, { id: "resonance", pack: "soft", library: "hush" }),
     },
     {
       id: "flt_p2fgamealerts",
-      fields: { name: "Classic Alerts", description: "For players who want only the game's own alert sounds: the Emberforge look at Torch strictness with no sound files, alerts played at your character.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "game alerts"] },
-      recipe: recipeWith(3, { id: "ember", library: "none", positional: false }),
+      fields: { name: "Classic Alerts", description: "The game's built-in sounds, played at your character instead of from where the item dropped: the Emberforge look at Torch strictness.", purpose: ["mapping", "endgame"], classes: ["Any"], strictness: "strict", buildTags: [...lookTags("ember"), "game alerts"] },
+      recipe: recipeWith(3, { id: "ember", positional: false }),
     },
   );
   return out;

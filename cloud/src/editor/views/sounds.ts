@@ -94,17 +94,17 @@ export function renderSounds(root: HTMLElement): void {
 
   const body = ours
     ? [
-        sectionTitle("Sound library", "Original sounds, made by poe2filters.com. Pick a set for the whole filter and click ▶ to hear the real files."),
-        h("div", { class: "panel snd-how" },
-          h("p", {}, h("b", { text: "How they reach the game: " }), "the game plays a sound file when it sits next to your filter. The desktop app puts the files there for you; from the website, download the set and unzip it into the same folder as the filter (Documents/My Games/Path of Exile 2)."),
-          h("p", { class: "muted", text: "Without the files, and on PlayStation and Xbox, the game's own alerts from the pack below play instead, so nothing ever goes silent." })),
-        h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Sound library" },
-          libCard("", "Game alerts only", "No sound files: every alert is one of the game's 16 built-in sounds.", "", lib === null, "none"),
-          ...SOUND_LIBRARY.map((p) => libCard(p.id, p.name, p.text, p.id === defaultLibrary(tpl) ? `${p.mood} · this look's own` : p.mood, lib === p.id, p.id === defaultLibrary(tpl) ? undefined : p.id))),
-        sectionTitle("Alert pack", "Which of the game's built-in alerts each kind of drop plays, and how loud. These play when the sound files above aren't there. Works with any look."),
-        h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Sound pack" },
-          packCard("", "The look's own sounds", "Each look comes with its own set of alerts.", previewOf({ ...look, pack: undefined })),
+        sectionTitle("Game sounds", "The default. Which of the game's 16 built-in sounds each kind of drop plays, and how loud. Nothing to download, and it works everywhere: PC, PlayStation and Xbox. Works with any look."),
+        h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Game sounds" },
+          packCard("", "The look's own sounds", "Each look comes with its own set of the game's sounds.", previewOf({ ...look, pack: undefined })),
           ...SOUND_PACKS.map((p) => packCard(p.id, p.name, p.text, previewOf({ ...look, pack: p.id })))),
+        sectionTitle("Extra sound packs (need .mp3 files, PC only)", "Optional. Original sounds made by poe2filters.com, played on top of the game sounds above. Click ▶ to hear the real files."),
+        h("div", { class: "panel snd-how" },
+          h("p", {}, h("b", { text: "How they reach the game: " }), "the game plays a sound file only when it sits next to your filter on your PC. The desktop app puts the files there for you; from the website, download the set and unzip it into the same folder as the filter (Documents/My Games/Path of Exile 2)."),
+          h("p", { class: "muted" }, h("b", { text: "Not on PlayStation or Xbox: " }), "a console loads its filter from your pathofexile.com account, which holds the filter's text only, and a console has no folder to put sound files in. The console export always uses the game sounds above, so nothing goes silent.")),
+        h("div", { class: "snd-packs", role: "radiogroup", "aria-label": "Extra sound pack" },
+          libCard("", "None", "Game sounds only. This is the default.", "", lib === null, undefined),
+          ...[...SOUND_LIBRARY].sort((x, y) => Number(y.id === defaultLibrary(tpl)) - Number(x.id === defaultLibrary(tpl))).map((p) => libCard(p.id, p.name, p.text, p.id === defaultLibrary(tpl) ? `${p.mood} · suits this look` : p.mood, lib === p.id, p.id))),
         sectionTitle("Your own picks", "Change the sound for one rank or one kind of drop. A kind of drop wins over its rank."),
         h("div", { class: "snd-grid" },
           h("h3", { text: "By rank" }),
@@ -142,7 +142,7 @@ export function renderSounds(root: HTMLElement): void {
             h("button", { class: fromSpot ? "on" : "", title: "You hear which side of the screen the drop is on", "aria-pressed": String(fromSpot), onclick: () => setLook({ positional: undefined }) }, h("span", { text: "Where it dropped" })),
             h("button", { class: fromSpot ? "" : "on", title: "Every alert at the same spot and volume", "aria-pressed": String(!fromSpot), onclick: () => setLook({ positional: false }) }, h("span", { text: "Your character" })))
         : null,
-      h("p", { class: "muted small", text: off ? "Every drop is silent. Light beams and map icons stay." : [libNow ? `Sounds: ${libNow.name}.` : ours ? "Sounds: the game's alerts only." : "", pack ? `Alert pack: ${pack.name}.` : ours ? "Alert pack: the look's own." : "", ours ? "The game's own drop clink is off whenever an alert plays." : ""].filter(Boolean).join(" ") })),
+      h("p", { class: "muted small", text: off ? "Every drop is silent. Light beams and map icons stay." : [pack ? `Game sounds: ${pack.name}.` : ours ? "Game sounds: the look's own." : "", libNow ? `Extra sound pack: ${libNow.name} (.mp3 files, PC only).` : ours ? "No extra sound pack, so nothing to download and it sounds the same on console." : "", ours ? "The game's own drop clink is off whenever an alert plays." : ""].filter(Boolean).join(" ") })),
     ...(off ? [] : body),
     h("p", { class: "muted snd-foot" }, "One rule's own sound and volume: ", h("a", { href: "#cosmetic", text: "Cosmetic" }), " (by tier) or ", h("a", { href: "#custom", text: "Custom Rules" }), ". Those win over everything here.")));
 }

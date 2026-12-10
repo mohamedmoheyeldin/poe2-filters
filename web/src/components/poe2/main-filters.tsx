@@ -93,7 +93,10 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
     return () => { gone = true; };
   }, [recipe]);
   useEffect(() => { if (built) { setItems(built.toItems(built.text, stageArea(stage), drop.drop)); setState("ready"); } }, [built, stage, drop.drop]);
-  const lib = t ? (choice.library === "none" ? null : libraryById(choice.library) ?? libraryById(defaultLibrary(t))) : null;
+  // Game sounds are the default. An extra pack plays only when the player picks one (it needs .mp3 files, PC only).
+  const lib = libraryById(choice.library) ?? null;
+  const suited = t ? defaultLibrary(t) : "";
+  const extraPacks = [...SOUND_LIBRARY].sort((x, y) => Number(y.id === suited) - Number(x.id === suited));
   const pack = SOUND_PACKS.find((p) => p.id === choice.pack);
   const flash = (text: string) => { setNote(text); window.setTimeout(() => setNote(""), 4000); };
 
@@ -116,7 +119,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
 
   const facts: [string, string][] = [
     ["Look", formWords(t?.form ?? DEFAULT_FORM).slice(0, 3).map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join(", ") || "Classic framed labels"],
-    ["Sounds", lib ? `${lib.name}, a poe2filters.com sound pack. Without its files the game's alerts play.` : "The game's own alerts"],
+    ["Sounds", lib ? `${lib.name}, an extra sound pack for PC. It needs its .mp3 files next to the filter (the desktop app puts them there). Without them, and on console, the game's built-in sounds play.` : "The game's built-in sounds. Nothing extra to download; the same on PC and console."],
     ["Item tiers", auto ? "poe2filters.com's own, at the strictness that fits your character, kept up to date automatically" : "poe2filters.com's own, at the strictness you pick, kept up to date automatically"],
   ];
 
@@ -134,12 +137,12 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Your class</span>
             <Picker label="Your class" value={clsAuto ? "auto" : choice.cls ?? ""} placeholder="Any class" onChange={(v) => onChange({ cls: v === "auto" ? (auto ? "" : "auto") : v === "" ? (auto ? "all" : "") : v })}
               options={[{ value: "auto", label: "Adaptive (Auto)", hint: "Your class, read from the game" }, ...Object.keys(CLASS_WEAPONS).map((c) => ({ value: c, label: c, hint: CLASS_WEAPONS[c].slice(0, 3).join(", ") })), ...CLASSES_SOON.map((c) => ({ value: c, label: c, hint: SOON_TEXT, disabled: true }))]} /></label>
-          <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Sounds</span>
-            <Picker label="Sounds" value={choice.library ?? ""} placeholder={`This look's own${t ? ` (${libraryById(defaultLibrary(t))?.name ?? ""})` : ""}`} onChange={(v) => onChange({ lib: v })}
-              options={[{ value: "none", label: "The game's alerts only" }, ...SOUND_LIBRARY.map((p) => ({ value: p.id, label: p.name, hint: p.text }))]} /></label>
-          <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">What makes a sound</span>
-            <Picker label="What makes a sound" value={choice.pack ?? ""} placeholder="This look's own alerts" onChange={(v) => onChange({ pack: v })}
-              options={SOUND_PACKS.map((p) => ({ value: p.id, label: p.name, hint: p.text }))} /></label>
+          <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Game sounds</span>
+            <Picker label="Game sounds" value={choice.pack ?? ""} placeholder="This look's own game sounds" onChange={(v) => onChange({ pack: v })}
+              options={SOUND_PACKS.map((p) => ({ value: p.id, label: p.name, hint: `${p.text} Built into the game: PC and console.` }))} /></label>
+          <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Extra sound pack (.mp3, PC only)</span>
+            <Picker label="Extra sound pack (.mp3, PC only)" value={lib?.id ?? ""} placeholder="None: game sounds only" onChange={(v) => onChange({ lib: v })}
+              options={extraPacks.map((p) => ({ value: p.id, label: p.name, hint: `${p.id === suited ? "Suits this look. " : ""}${p.text} Needs .mp3 files, PC only.` }))} /></label>
           <label className="flex flex-col gap-1 text-start"><span className="sp-label-inline">Text size</span>
             <Picker label="Text size" value={choice.size ?? ""} placeholder="Standard (this look's own)" onChange={(v) => onChange({ size: v })}
               options={(Object.keys(TEXT_SIZES) as TextSize[]).filter((k) => k !== "default").map((k) => ({ value: k, label: TEXT_SIZE_NAMES[k], hint: k === "small" ? "Smaller labels, more of the ground stays visible" : k === "large" ? "Bigger labels, easier to read" : "The biggest labels, for big screens and couch play" }))} /></label>
@@ -153,7 +156,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
           {auto ? "Strictness: follows how far you are, looser while you level and tighter in the endgame. " : `Strictness stays ${levelName(level)}. `}
           {clsAuto ? "Class: read from the game the first time your character levels up; until then nothing is dimmed for your class. " : choice.cls ? `Class: stays ${choice.cls}. ` : "Class: stays Any class. "}
           Each time something changes, the app tells you and you press Reload in the game's options once.{" "}
-          Copy the link and paste it in the app. Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}.
+          Copy the link and paste it in the app. Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}. Not available on PlayStation or Xbox: there you change strictness by hand (<a className="underline hover:text-primary" href="/console#adaptive">why</a>).
         </p>
       )}
       <div className="flex flex-wrap items-center justify-center gap-2">

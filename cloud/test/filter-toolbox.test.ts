@@ -8,9 +8,10 @@ import { parse } from "../src/filter/parse";
 import { applyRecipe, recipeProblem, type Recipe } from "../src/filter/recipe";
 import { libraryFile, libraryFiles, SOUND_LIBRARY, SOUND_SLOTS } from "../src/filter/sound-library";
 import { applyStyle, readStyle, soundLines } from "../src/filter/style";
-import { lookFor, SOUND_PACKS, soundFor, templateById, TEMPLATES } from "../src/filter/template";
+import { defaultLibrary, lookFor, SOUND_PACKS, soundFor, templateById, TEMPLATES } from "../src/filter/template";
 import { validate } from "../src/filter/validate";
 import { CLASS_DEFENSES, CLASS_NAMES } from "../src/shared/lists";
+import { consoleFilter, usesSoundFiles } from "../src/filter/console";
 import { MINI } from "./fixtures/mini-filter";
 
 const base: Recipe = { v: 1, base: { level: 3, style: "NORMAL" } };
@@ -18,16 +19,20 @@ const build = (look: Recipe["look"]) => applyRecipe(MINI, { ...base, look }).tex
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
 describe("every filter tool the game offers is in use", () => {
-  it("every look writes every action: colors with alpha, sizes, beams (standing and short), map icons, positional alerts, our sound files, and drop-sound control", () => {
-    for (const t of TEMPLATES) {
+  it("every look writes every action: colors with alpha, sizes, beams (standing and short), map icons, positional alerts, and drop-sound control; our sound files only when a pack is picked", () => {
+    for (const [i, t] of TEMPLATES.entries()) {
       const out = build({ id: t.id });
       expect(validate(out).filter((p) => p.level === "error"), t.id).toEqual([]);
-      for (const kw of ["SetTextColor", "SetBackgroundColor", "SetFontSize", "MinimapIcon", "PlayEffect", "PlayAlertSoundPositional", "CustomAlertSoundOptional", "DisableDropSoundIfAlertSound"]) {
+      for (const kw of ["SetTextColor", "SetBackgroundColor", "SetFontSize", "MinimapIcon", "PlayEffect", "PlayAlertSoundPositional", "DisableDropSoundIfAlertSound"]) {
         expect(count(out, new RegExp(`^\\s*${kw}\\b`, "gm")), `${t.id} ${kw}`).toBeGreaterThan(0);
       }
+      // By default a filter plays the game's built-in sounds only: nothing to download, works on consoles.
+      expect(out, t.id).not.toMatch(/CustomAlertSound|\.mp3/);
+      if (i % 12) continue;
+      const withPack = build({ id: t.id, library: defaultLibrary(t) });
+      expect(count(withPack, /^\s*CustomAlertSoundOptional\b/gm), t.id).toBeGreaterThan(0);
       // No alert without its game-alert fallback right before the file (consoles have no files).
-      const lines = out.split("\n").map((l) => l.trim());
-      lines.forEach((l, i) => { if (l.startsWith("CustomAlertSoundOptional")) expect(lines[i - 1], t.id).toMatch(/^PlayAlertSound(Positional)? ([1-9]|1[0-6]) \d+$/); });
+      withPack.split("\n").map((l) => l.trim()).forEach((l, i, lines) => { if (l.startsWith("CustomAlertSoundOptional")) expect(lines[i - 1], t.id).toMatch(/^PlayAlertSound(Positional)? ([1-9]|1[0-6]) \d+$/); });
     }
   });
 
@@ -105,9 +110,32 @@ describe("the exclusive looks", () => {
 
   it("Resonance: our own pack with variations, and a white moon for the best drops", () => {
     const t = look("resonance");
-    const s = lookFor(t, "currency", "S");
+    expect(lookFor(t, "currency", "S").sound?.file).toBeUndefined();
+    const s = lookFor(t, "currency", "S", { library: "resonance" });
     expect(s.sound?.file).toBe("p2f-resonance-jackpot.mp3;p2f-resonance-jackpot-2.mp3;p2f-resonance-jackpot-3.mp3");
     expect(s.icon).toMatchObject({ color: "White", shape: "Moon" });
+  });
+});
+
+describe("the console copy", () => {
+  it("plays the game's built-in sounds only, and never leaves a rule silent", () => {
+    const plain = build({ id: "ember" });
+    expect(usesSoundFiles(plain)).toBe(false);
+    expect(consoleFilter(plain)).toBe(plain);
+    for (const p of SOUND_LIBRARY) {
+      const pc = build({ id: "frost", library: p.id, alerts: { S: "lib:coin:jackpot" } });
+      expect(usesSoundFiles(pc)).toBe(true);
+      const out = consoleFilter(pc);
+      expect(out).not.toMatch(/CustomAlertSound|\.mp3|lib=/);
+      expect(out).toMatch(/console copy/);
+      expect(validate(out).filter((x) => x.level === "error")).toEqual([]);
+      // Every alert is still there: the same count of built-in alerts as on PC.
+      expect(count(out, /^\s*PlayAlertSound/gm)).toBe(count(pc, /^\s*PlayAlertSound/gm));
+      expect(detectLook(out)?.library).toBeUndefined();
+    }
+    // A player's own file with no built-in alert under it becomes a built-in alert.
+    expect(consoleFilter('Show\n\tClass "Currency"\n\tCustomAlertSound "mine.mp3" 200\nShow\n\tPlayAlertSound 4 100\n\tCustomAlertSoundOptional "x.mp3"\n'))
+      .toBe('Show\n\tClass "Currency"\n\tPlayAlertSound 2 200\nShow\n\tPlayAlertSound 4 100\n');
   });
 });
 

@@ -1305,12 +1305,13 @@ export interface LookOptions {
   positional?: boolean;
   /**
    * Our sound library pack (sound-library.ts) to play when the player has its files: a pack id,
-   * or "none" for the game's alerts only. Default: the look's own pack.
+   * or "none"/left out for the game's alerts only (the default: built-in sounds work everywhere,
+   * consoles included).
    */
   library?: string;
 }
 
-/** The library pack a look plays by default. */
+/** The library pack that suits a look (the one suggested first; never on unless the player picks it). */
 const FAMILY_LIBRARY: Record<string, string> = {
   signature: "forge", exclusive: "starfall", pro: "crystal", accessible: "glacier", quiet: "hush", dark: "crystal", bright: "herald", vivid: "coin",
   natural: "tide", loud: "drums", apps: "crystal", games: "coin",
@@ -1318,9 +1319,9 @@ const FAMILY_LIBRARY: Record<string, string> = {
 };
 export const defaultLibrary = (t: TemplateLook) => t.library ?? FAMILY_LIBRARY[t.family] ?? "forge";
 /** The library pack a filter plays (null: the game's alerts only). */
-export function libraryOf(t: TemplateLook, opts: LookOptions): string | null {
-  if (opts.library === "none") return null;
-  return libraryById(opts.library)?.id ?? defaultLibrary(t);
+export function libraryOf(_t: TemplateLook, opts: LookOptions): string | null {
+  if (!opts.library || opts.library === "none") return null;
+  return libraryById(opts.library)?.id ?? null;
 }
 /** An alert pick (LookOptions.alerts value): "none", a game alert "1".."16", or a library sound "lib:<pack>:<slot>". */
 export const ALERT_PICK = /^(none|[1-9]|1[0-6]|lib:[a-z]+:[a-z]+)$/;

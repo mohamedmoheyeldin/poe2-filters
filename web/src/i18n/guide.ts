@@ -7,12 +7,12 @@ import type { Lang } from ".";
 
 type Platform = "pc" | "mac" | "linux" | "console";
 export interface GuideText {
-  stages: [string, string, string]; wealth: [string, string, string, string];
+  stages: [string, string, string];
   pickInGame: string;
   platforms: Record<Platform, { label: string; title: string; lead: string; steps: [string, string][]; help?: string; actions: string[] }>;
   kicker: string; title: string; lead: string; findFilter: string;
   installTitle: string; installLead: string; cantFind: string;
-  strictTitle: string; strictLead: string; where: string; worth: string; strictness: string; recommended: (s: string) => string;
+  strictTitle: string; strictLead: string; where: string; strictness: string; recommended: (s: string) => string;
   picked: (pick: string, suggested: string) => string; startWith: (pick: string) => string; busy: (s: string) => string; short: (s: string) => string;
   filtersAt: (s: string) => string; makeOwn: string;
   habitsTitle: string; habitsLead: string; habits: [string, string][];
@@ -22,7 +22,6 @@ export interface GuideText {
 export const GUIDE: Record<Lang, GuideText> = {
   en: {
     stages: ["Campaign (acts and interludes)", "Early maps (waystone tier 1 to 10)", "Endgame (tier 11 and up)"],
-    wealth: ["Less than 1 Divine Orb", "1 to 5 Divine Orbs", "5 to 100 Divine Orbs", "More than 100 Divine Orbs"],
     pickInGame: "In Path of Exile 2 open **Options**, then **Game**, then **Item Filter**. Choose the filter and press the reload button next to the list. Or type `/itemfilter` and the file name (without .filter) in chat.",
     platforms: {
       pc: {
@@ -55,7 +54,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Get the desktop app for Linux"],
       },
       console: {
-        label: "PlayStation and Xbox", title: "Use it on PlayStation or Xbox", lead: "Consoles can't load files, so the filter goes on your pathofexile.com account and the game picks it up from there. You need a computer or phone for a few minutes.",
+        label: "PlayStation and Xbox", title: "Use it on PlayStation or Xbox", lead: "Consoles can't load files, so the filter goes on your pathofexile.com account and the game picks it up from there. You need a computer or phone for a few minutes. Console filters play the game's built-in sounds only: custom sounds are files on a PC, and a console has nowhere to put them.",
         steps: [
           ["1. Copy the filter", "Open your filter in the [editor](/editor) (or press **Customize it** on any filter), then **Export** › **For Xbox or PlayStation** › **Copy the filter text**."],
           ["2. Paste it on pathofexile.com", "Sign in at [pathofexile.com](https://www.pathofexile.com) with the account linked to your console (link it once under **Manage Account** › **Secondary Login**). Open your profile's **Item Filters** tab, create a filter for Path of Exile 2, paste and save."],
@@ -68,23 +67,22 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Step-by-step for Windows, Mac, Linux, Steam Deck, PlayStation and Xbox. Then choose the right strictness and keep your filter current. Everything here is free.",
     findFilter: "Find a filter", installTitle: "Install it", installLead: "Pick what you play on. Every way is free.", cantFind: "Can't find the folder?",
     strictTitle: "Which strictness should I pick?",
-    strictLead: "Stricter filters hide more of the cheap stuff. Tell me where you are and how rich you are and I'll suggest one, or pick any of the seven yourself.",
-    where: "Where are you?", worth: "Roughly how much are your items worth?", strictness: "Strictness", recommended: (s) => `Recommended: ${s}`,
+    strictLead: "Stricter filters hide more of the cheap stuff. Tell me where you are in the game and I'll suggest one, or pick any of the seven by name.",
+    where: "Where are you?", strictness: "Strictness", recommended: (s) => `Recommended: ${s}`,
     picked: (p, s) => `You picked **${p}** (I'd suggest ${s} for this).`, startWith: (p) => `Start with **${p}**.`,
-    busy: (s) => ` If the screen feels busy, try ${s}.`, short: (s) => ` If you're short of currency, try ${s}.`,
+    busy: (s) => ` If the screen feels busy, try ${s}.`, short: (s) => ` If you feel you're missing drops, try ${s}.`,
     filtersAt: (s) => `Filters at ${s}`, makeOwn: "Make my own",
     habitsTitle: "Good habits", habitsLead: "What experienced players do with their filters.",
     habits: [
       ["Hold Alt to see hidden loot", "Hidden items are still on the ground. Hold Alt (L3 on a controller) to show them while you hold it."],
-      ["Go stricter as you get richer", "Start the campaign on II Brazier, then move up a strictness or two in maps. One click in the editor, and your own changes stay."],
-      ["Keep it up to date", "Update after patches and as you get richer. The desktop app does it in the background for free."],
+      ["Go stricter as you progress", "Start the campaign on Brazier, then move up a strictness or two in maps. One click in the editor, and your own changes stay."],
+      ["Keep it up to date", "Update after patches and as you move from the campaign into maps. The desktop app does it in the background for free."],
       ["Turn sounds down for cheap drops", "Keep loud sounds for drops that matter, so you notice them. The editor changes any sound in one click."],
     ],
     qTitle: "Questions", qLead: "What players ask most about loot filters.", openConsole: "Open the console guide",
   },
   pt: {
     stages: ["Campanha (atos e interlúdios)", "Primeiros mapas (waystone tier 1 a 10)", "Endgame (tier 11 em diante)"],
-    wealth: ["Menos de 1 Divine Orb", "1 a 5 Divine Orbs", "5 a 100 Divine Orbs", "Mais de 100 Divine Orbs"],
     pickInGame: "No Path of Exile 2, abra **Opções**, depois **Jogo**, depois **Filtro de itens**. Escolha o filtro e aperte o botão de recarregar ao lado da lista. Ou digite `/itemfilter` e o nome do arquivo (sem .filter) no chat.",
     platforms: {
       pc: {
@@ -117,7 +115,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Baixar o app para Linux"],
       },
       console: {
-        label: "PlayStation e Xbox", title: "Usar no PlayStation ou Xbox", lead: "Consoles não carregam arquivos, então o filtro vai para sua conta do pathofexile.com e o jogo pega de lá. Você precisa de um computador ou celular por alguns minutos.",
+        label: "PlayStation e Xbox", title: "Usar no PlayStation ou Xbox", lead: "Consoles não carregam arquivos, então o filtro vai para sua conta do pathofexile.com e o jogo pega de lá. Você precisa de um computador ou celular por alguns minutos. No console, o filtro toca só os sons que já vêm no jogo: sons personalizados são arquivos no PC, e o console não tem onde guardá-los.",
         steps: [
           ["1. Copie o filtro", "Abra seu filtro no [editor](/editor) (ou aperte **Customize it** em qualquer filtro), depois **Export** › **For Xbox or PlayStation** › **Copy the filter text**."],
           ["2. Cole no pathofexile.com", "Entre no [pathofexile.com](https://www.pathofexile.com) com a conta ligada ao seu console (ligue uma vez em **Manage Account** › **Secondary Login**). Abra a aba **Item Filters** do seu perfil, crie um filtro para Path of Exile 2, cole e salve."],
@@ -130,23 +128,22 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Passo a passo para Windows, Mac, Linux, Steam Deck, PlayStation e Xbox. Depois, escolha o rigor certo e mantenha seu filtro atualizado. Tudo aqui é grátis.",
     findFilter: "Encontrar um filtro", installTitle: "Instale", installLead: "Escolha onde você joga. Todo jeito é grátis.", cantFind: "Não acha a pasta?",
     strictTitle: "Qual rigor devo escolher?",
-    strictLead: "Filtros mais rigorosos escondem mais coisas baratas. Me diga onde você está e quanto tem, e eu sugiro um, ou escolha qualquer um dos sete.",
-    where: "Onde você está?", worth: "Quanto valem seus itens, mais ou menos?", strictness: "Rigor", recommended: (s) => `Recomendado: ${s}`,
+    strictLead: "Filtros mais rigorosos escondem mais coisas baratas. Me diga onde você está no jogo e eu sugiro um, ou escolha qualquer um dos sete pelo nome.",
+    where: "Onde você está?", strictness: "Rigor", recommended: (s) => `Recomendado: ${s}`,
     picked: (p, s) => `Você escolheu **${p}** (eu sugeriria ${s} para isso).`, startWith: (p) => `Comece com **${p}**.`,
-    busy: (s) => ` Se a tela estiver poluída, tente ${s}.`, short: (s) => ` Se faltar currency, tente ${s}.`,
+    busy: (s) => ` Se a tela estiver poluída, tente ${s}.`, short: (s) => ` Se sentir que está perdendo drops, tente ${s}.`,
     filtersAt: (s) => `Filtros em ${s}`, makeOwn: "Fazer o meu",
     habitsTitle: "Bons hábitos", habitsLead: "O que jogadores experientes fazem com seus filtros.",
     habits: [
       ["Segure Alt para ver o loot escondido", "Itens escondidos continuam no chão. Segure Alt (L3 no controle) para mostrá-los enquanto segura."],
-      ["Fique mais rigoroso conforme enriquece", "Comece a campanha no II Brazier e suba um ou dois níveis de rigor nos mapas. Um clique no editor, e suas mudanças continuam."],
-      ["Mantenha atualizado", "Atualize depois dos patches e conforme você enriquece. O app para PC faz isso em segundo plano, de graça."],
+      ["Fique mais rigoroso conforme avança", "Comece a campanha no Brazier e suba um ou dois níveis de rigor nos mapas. Um clique no editor, e suas mudanças continuam."],
+      ["Mantenha atualizado", "Atualize depois dos patches e quando passar da campanha para os mapas. O app para PC faz isso em segundo plano, de graça."],
       ["Abaixe o som dos drops baratos", "Deixe os sons altos para os drops que importam, para notá-los. O editor muda qualquer som com um clique."],
     ],
     qTitle: "Perguntas", qLead: "O que os jogadores mais perguntam sobre filtros de loot.", openConsole: "Abrir o guia de console (em inglês)",
   },
   es: {
     stages: ["Campaña (actos e interludios)", "Primeros mapas (waystone tier 1 a 10)", "Endgame (tier 11 o más)"],
-    wealth: ["Menos de 1 Divine Orb", "De 1 a 5 Divine Orbs", "De 5 a 100 Divine Orbs", "Más de 100 Divine Orbs"],
     pickInGame: "En Path of Exile 2 abre **Opciones**, luego **Juego**, luego **Filtro de objetos**. Elige el filtro y pulsa el botón de recargar junto a la lista. O escribe `/itemfilter` y el nombre del archivo (sin .filter) en el chat.",
     platforms: {
       pc: {
@@ -179,7 +176,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Descargar la app para Linux"],
       },
       console: {
-        label: "PlayStation y Xbox", title: "Usarlo en PlayStation o Xbox", lead: "Las consolas no cargan archivos, así que el filtro va a tu cuenta de pathofexile.com y el juego lo toma de ahí. Necesitas un ordenador o un móvil unos minutos.",
+        label: "PlayStation y Xbox", title: "Usarlo en PlayStation o Xbox", lead: "Las consolas no cargan archivos, así que el filtro va a tu cuenta de pathofexile.com y el juego lo toma de ahí. Necesitas un ordenador o un móvil unos minutos. En consola, el filtro usa solo los sonidos incluidos en el juego: los sonidos personalizados son archivos en un PC, y la consola no tiene dónde guardarlos.",
         steps: [
           ["1. Copia el filtro", "Abre tu filtro en el [editor](/editor) (o pulsa **Customize it** en cualquier filtro), luego **Export** › **For Xbox or PlayStation** › **Copy the filter text**."],
           ["2. Pégalo en pathofexile.com", "Inicia sesión en [pathofexile.com](https://www.pathofexile.com) con la cuenta vinculada a tu consola (vincúlala una vez en **Manage Account** › **Secondary Login**). Abre la pestaña **Item Filters** de tu perfil, crea un filtro para Path of Exile 2, pega y guarda."],
@@ -192,23 +189,22 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Paso a paso para Windows, Mac, Linux, Steam Deck, PlayStation y Xbox. Después elige el nivel de rigor adecuado y mantén tu filtro al día. Todo aquí es gratis.",
     findFilter: "Buscar un filtro", installTitle: "Instálalo", installLead: "Elige dónde juegas. Todas las formas son gratis.", cantFind: "¿No encuentras la carpeta?",
     strictTitle: "¿Qué nivel de rigor elijo?",
-    strictLead: "Los filtros más estrictos ocultan más cosas baratas. Dime dónde estás y cuánto tienes y te sugiero uno, o elige cualquiera de los siete.",
-    where: "¿Dónde estás?", worth: "¿Cuánto valen tus objetos, más o menos?", strictness: "Rigor", recommended: (s) => `Recomendado: ${s}`,
+    strictLead: "Los filtros más estrictos ocultan más cosas baratas. Dime dónde estás en el juego y te sugiero uno, o elige cualquiera de los siete por su nombre.",
+    where: "¿Dónde estás?", strictness: "Rigor", recommended: (s) => `Recomendado: ${s}`,
     picked: (p, s) => `Elegiste **${p}** (yo sugeriría ${s} para esto).`, startWith: (p) => `Empieza con **${p}**.`,
-    busy: (s) => ` Si la pantalla está saturada, prueba ${s}.`, short: (s) => ` Si te falta currency, prueba ${s}.`,
+    busy: (s) => ` Si la pantalla está saturada, prueba ${s}.`, short: (s) => ` Si sientes que te pierdes botín, prueba ${s}.`,
     filtersAt: (s) => `Filtros en ${s}`, makeOwn: "Hacer el mío",
     habitsTitle: "Buenos hábitos", habitsLead: "Lo que hacen los jugadores con experiencia con sus filtros.",
     habits: [
       ["Mantén Alt para ver el botín oculto", "Los objetos ocultos siguen en el suelo. Mantén Alt (L3 en el mando) para verlos mientras lo mantienes."],
-      ["Sube el rigor a medida que te enriqueces", "Empieza la campaña en II Brazier y sube uno o dos niveles en los mapas. Un clic en el editor, y tus cambios se mantienen."],
-      ["Mantenlo al día", "Actualízalo después de los parches y a medida que te enriqueces. La app de escritorio lo hace gratis en segundo plano."],
+      ["Sube el rigor a medida que avanzas", "Empieza la campaña en Brazier y sube uno o dos niveles en los mapas. Un clic en el editor, y tus cambios se mantienen."],
+      ["Mantenlo al día", "Actualízalo después de los parches y cuando pases de la campaña a los mapas. La app de escritorio lo hace gratis en segundo plano."],
       ["Baja el sonido de los drops baratos", "Guarda los sonidos fuertes para lo que importa, así lo notas. El editor cambia cualquier sonido en un clic."],
     ],
     qTitle: "Preguntas", qLead: "Lo que más preguntan los jugadores sobre los filtros de loot.", openConsole: "Abrir la guía de consola (en inglés)",
   },
   de: {
     stages: ["Kampagne (Akte und Interludien)", "Frühe Maps (Waystone-Tier 1 bis 10)", "Endgame (ab Tier 11)"],
-    wealth: ["Weniger als 1 Divine Orb", "1 bis 5 Divine Orbs", "5 bis 100 Divine Orbs", "Mehr als 100 Divine Orbs"],
     pickInGame: "Öffne in Path of Exile 2 **Optionen**, dann **Spiel**, dann **Gegenstandsfilter**. Wähl den Filter und klick auf den Neu-laden-Knopf neben der Liste. Oder tippe `/itemfilter` und den Dateinamen (ohne .filter) in den Chat.",
     platforms: {
       pc: {
@@ -241,7 +237,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Desktop-App für Linux holen"],
       },
       console: {
-        label: "PlayStation und Xbox", title: "Auf PlayStation oder Xbox nutzen", lead: "Konsolen können keine Dateien laden, also kommt der Filter in dein pathofexile.com-Konto, und das Spiel holt ihn von dort. Du brauchst ein paar Minuten einen Computer oder ein Handy.",
+        label: "PlayStation und Xbox", title: "Auf PlayStation oder Xbox nutzen", lead: "Konsolen können keine Dateien laden, also kommt der Filter in dein pathofexile.com-Konto, und das Spiel holt ihn von dort. Du brauchst ein paar Minuten einen Computer oder ein Handy. Auf Konsole spielt der Filter nur die im Spiel eingebauten Sounds: Eigene Sounds sind Dateien auf einem PC, und eine Konsole hat keinen Platz dafür.",
         steps: [
           ["1. Filter kopieren", "Öffne deinen Filter im [Editor](/editor) (oder klick bei einem beliebigen Filter auf **Customize it**), dann **Export** › **For Xbox or PlayStation** › **Copy the filter text**."],
           ["2. Auf pathofexile.com einfügen", "Melde dich auf [pathofexile.com](https://www.pathofexile.com) mit dem Konto an, das mit deiner Konsole verknüpft ist (einmal unter **Manage Account** › **Secondary Login** verknüpfen). Öffne in deinem Profil den Tab **Item Filters**, leg einen Filter für Path of Exile 2 an, füge ein und speichere."],
@@ -254,23 +250,22 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Schritt für Schritt für Windows, Mac, Linux, Steam Deck, PlayStation und Xbox. Dann die richtige Strenge wählen und den Filter aktuell halten. Alles hier ist kostenlos.",
     findFilter: "Filter finden", installTitle: "Installieren", installLead: "Wähl, worauf du spielst. Jeder Weg ist kostenlos.", cantFind: "Ordner nicht gefunden?",
     strictTitle: "Welche Strenge soll ich wählen?",
-    strictLead: "Strengere Filter verstecken mehr billigen Kram. Sag mir, wo du stehst und wie reich du bist, dann schlage ich dir eine vor, oder wähl selbst eine der sieben.",
-    where: "Wo stehst du?", worth: "Wie viel sind deine Gegenstände ungefähr wert?", strictness: "Strenge", recommended: (s) => `Empfohlen: ${s}`,
+    strictLead: "Strengere Filter verstecken mehr billigen Kram. Sag mir, wo du im Spiel stehst, dann schlage ich dir eine vor, oder wähl selbst eine der sieben nach Namen.",
+    where: "Wo stehst du?", strictness: "Strenge", recommended: (s) => `Empfohlen: ${s}`,
     picked: (p, s) => `Du hast **${p}** gewählt (ich würde dafür ${s} vorschlagen).`, startWith: (p) => `Fang mit **${p}** an.`,
-    busy: (s) => ` Wird der Bildschirm zu voll, probier ${s}.`, short: (s) => ` Fehlt dir Currency, probier ${s}.`,
+    busy: (s) => ` Wird der Bildschirm zu voll, probier ${s}.`, short: (s) => ` Hast du das Gefühl, Drops zu verpassen, probier ${s}.`,
     filtersAt: (s) => `Filter in ${s}`, makeOwn: "Eigenen bauen",
     habitsTitle: "Gute Gewohnheiten", habitsLead: "Was erfahrene Spieler mit ihren Filtern machen.",
     habits: [
       ["Alt halten für versteckten Loot", "Versteckte Gegenstände liegen weiter am Boden. Halte Alt (L3 am Controller), um sie zu sehen, solange du hältst."],
-      ["Strenger werden, je reicher du wirst", "Starte die Kampagne mit II Brazier und geh in Maps eine oder zwei Stufen hoch. Ein Klick im Editor, und deine Änderungen bleiben."],
-      ["Aktuell halten", "Aktualisiere nach Patches und wenn du reicher wirst. Die Desktop-App macht das kostenlos im Hintergrund."],
+      ["Strenger werden, je weiter du kommst", "Starte die Kampagne mit Brazier und geh in Maps eine oder zwei Stufen hoch. Ein Klick im Editor, und deine Änderungen bleiben."],
+      ["Aktuell halten", "Aktualisiere nach Patches und wenn du von der Kampagne in die Maps wechselst. Die Desktop-App macht das kostenlos im Hintergrund."],
       ["Leise Töne für billige Drops", "Heb laute Töne für Drops auf, die zählen, damit du sie bemerkst. Der Editor ändert jeden Ton mit einem Klick."],
     ],
     qTitle: "Fragen", qLead: "Was Spieler am häufigsten zu Lootfiltern fragen.", openConsole: "Konsolen-Anleitung öffnen (Englisch)",
   },
   ru: {
     stages: ["Кампания (акты и интерлюдии)", "Ранние карты (waystone тир 1–10)", "Эндгейм (тир 11 и выше)"],
-    wealth: ["Меньше 1 Divine Orb", "От 1 до 5 Divine Orb", "От 5 до 100 Divine Orb", "Больше 100 Divine Orb"],
     pickInGame: "В Path of Exile 2 откройте **Настройки**, затем **Игра**, затем **Фильтр предметов**. Выберите фильтр и нажмите кнопку перезагрузки рядом со списком. Или напишите в чат `/itemfilter` и имя файла (без .filter).",
     platforms: {
       pc: {
@@ -303,7 +298,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Скачать приложение для Linux"],
       },
       console: {
-        label: "PlayStation и Xbox", title: "На PlayStation или Xbox", lead: "Консоли не умеют загружать файлы, поэтому фильтр добавляется в аккаунт на pathofexile.com, и игра берёт его оттуда. Понадобится компьютер или телефон на пару минут.",
+        label: "PlayStation и Xbox", title: "На PlayStation или Xbox", lead: "Консоли не умеют загружать файлы, поэтому фильтр добавляется в аккаунт на pathofexile.com, и игра берёт его оттуда. Понадобится компьютер или телефон на пару минут. На консоли фильтр использует только встроенные звуки игры: свои звуки это файлы на ПК, а на консоли их некуда положить.",
         steps: [
           ["1. Скопируйте фильтр", "Откройте фильтр в [редакторе](/editor) (или нажмите **Customize it** у любого фильтра), затем **Export** › **For Xbox or PlayStation** › **Copy the filter text**."],
           ["2. Вставьте его на pathofexile.com", "Войдите на [pathofexile.com](https://www.pathofexile.com) с аккаунтом, привязанным к консоли (привяжите один раз в **Manage Account** › **Secondary Login**). Откройте вкладку **Item Filters** в профиле, создайте фильтр для Path of Exile 2, вставьте текст и сохраните."],
@@ -316,23 +311,22 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Пошагово для Windows, Mac, Linux, Steam Deck, PlayStation и Xbox. Затем выберите подходящую строгость и держите фильтр актуальным. Всё здесь бесплатно.",
     findFilter: "Найти фильтр", installTitle: "Установка", installLead: "Выберите, на чём играете. Любой способ бесплатен.", cantFind: "Не можете найти папку?",
     strictTitle: "Какую строгость выбрать?",
-    strictLead: "Строгие фильтры прячут больше дешёвого лута. Скажите, где вы и насколько богаты, и я предложу вариант, или выберите любой из семи сами.",
-    where: "Где вы сейчас?", worth: "Сколько примерно стоят ваши предметы?", strictness: "Строгость", recommended: (s) => `Рекомендую: ${s}`,
+    strictLead: "Строгие фильтры прячут больше дешёвого лута. Скажите, где вы сейчас в игре, и я предложу вариант, или выберите любой из семи по названию.",
+    where: "Где вы сейчас?", strictness: "Строгость", recommended: (s) => `Рекомендую: ${s}`,
     picked: (p, s) => `Вы выбрали **${p}** (я бы предложил ${s}).`, startWith: (p) => `Начните с **${p}**.`,
-    busy: (s) => ` Если на экране слишком много всего, попробуйте ${s}.`, short: (s) => ` Если не хватает валюты, попробуйте ${s}.`,
+    busy: (s) => ` Если на экране слишком много всего, попробуйте ${s}.`, short: (s) => ` Если кажется, что вы пропускаете добычу, попробуйте ${s}.`,
     filtersAt: (s) => `Фильтры уровня ${s}`, makeOwn: "Сделать свой",
     habitsTitle: "Полезные привычки", habitsLead: "Что опытные игроки делают со своими фильтрами.",
     habits: [
       ["Держите Alt, чтобы видеть скрытый лут", "Скрытые предметы остаются на земле. Удерживайте Alt (L3 на геймпаде), чтобы видеть их, пока держите."],
-      ["Строже по мере богатства", "Начните кампанию на II Brazier, а на картах поднимите строгость на один-два уровня. Один клик в редакторе, и ваши правки останутся."],
-      ["Держите фильтр актуальным", "Обновляйте после патчей и по мере роста богатства. Приложение для ПК делает это бесплатно в фоне."],
+      ["Строже по мере прохождения", "Начните кампанию на Brazier, а на картах поднимите строгость на один-два уровня. Один клик в редакторе, и ваши правки останутся."],
+      ["Держите фильтр актуальным", "Обновляйте после патчей и при переходе из кампании в карты. Приложение для ПК делает это бесплатно в фоне."],
       ["Тише для дешёвого лута", "Оставьте громкие звуки для важного лута, чтобы его замечать. Редактор меняет любой звук в один клик."],
     ],
     qTitle: "Вопросы", qLead: "Что игроки чаще всего спрашивают о фильтрах лута.", openConsole: "Открыть руководство для консолей (на английском)",
   },
   ko: {
     stages: ["캠페인(액트와 막간)", "초반 지도(웨이스톤 1~10티어)", "엔드게임(11티어 이상)"],
-    wealth: ["Divine Orb 1개 미만", "Divine Orb 1~5개", "Divine Orb 5~100개", "Divine Orb 100개 이상"],
     pickInGame: "패스 오브 엑자일 2에서 **옵션**, **게임**, **아이템 필터**를 차례로 여세요. 필터를 고르고 목록 옆의 새로고침 버튼을 누르세요. 또는 채팅에 `/itemfilter`와 파일 이름(.filter 제외)을 입력하세요.",
     platforms: {
       pc: {
@@ -365,7 +359,7 @@ export const GUIDE: Record<Lang, GuideText> = {
         actions: ["Linux용 데스크톱 앱 받기"],
       },
       console: {
-        label: "플레이스테이션과 Xbox", title: "플레이스테이션이나 Xbox에서 쓰기", lead: "콘솔은 파일을 불러올 수 없어서, 필터를 pathofexile.com 계정에 올리면 게임이 거기서 가져와요. 몇 분간 컴퓨터나 휴대폰이 필요해요.",
+        label: "플레이스테이션과 Xbox", title: "플레이스테이션이나 Xbox에서 쓰기", lead: "콘솔은 파일을 불러올 수 없어서, 필터를 pathofexile.com 계정에 올리면 게임이 거기서 가져와요. 몇 분간 컴퓨터나 휴대폰이 필요해요. 콘솔에서는 게임에 내장된 사운드만 나와요. 커스텀 사운드는 PC에 두는 파일이라 콘솔에는 둘 곳이 없어요.",
         steps: [
           ["1. 필터 복사하기", "[편집기](/editor)에서 필터를 열고(또는 아무 필터에서 **Customize it**을 누르고) **Export** › **For Xbox or PlayStation** › **Copy the filter text**를 누르세요."],
           ["2. pathofexile.com에 붙여 넣기", "콘솔과 연결된 계정으로 [pathofexile.com](https://www.pathofexile.com)에 로그인하세요(**Manage Account** › **Secondary Login**에서 한 번만 연결). 프로필의 **Item Filters** 탭을 열고, 패스 오브 엑자일 2용 필터를 만들어 붙여 넣고 저장하세요."],
@@ -378,16 +372,16 @@ export const GUIDE: Record<Lang, GuideText> = {
     lead: "Windows, Mac, Linux, 스팀 덱, 플레이스테이션, Xbox용 단계별 안내. 그다음 알맞은 엄격도를 고르고 필터를 최신으로 유지하세요. 모두 무료예요.",
     findFilter: "필터 찾기", installTitle: "설치하기", installLead: "플레이하는 기기를 고르세요. 어떤 방법이든 무료예요.", cantFind: "폴더를 못 찾겠나요?",
     strictTitle: "엄격도는 무엇을 골라야 하나요?",
-    strictLead: "엄격한 필터일수록 싼 아이템을 더 많이 숨겨요. 지금 어디쯤인지, 얼마나 부자인지 알려 주면 하나 추천해 드릴게요. 일곱 가지 중 직접 골라도 돼요.",
-    where: "지금 어디쯤인가요?", worth: "아이템 가치는 대략 얼마인가요?", strictness: "엄격도", recommended: (s) => `추천: ${s}`,
+    strictLead: "엄격한 필터일수록 싼 아이템을 더 많이 숨겨요. 게임에서 지금 어디쯤인지 알려 주면 하나 추천해 드릴게요. 일곱 가지 중 이름으로 직접 골라도 돼요.",
+    where: "지금 어디쯤인가요?", strictness: "엄격도", recommended: (s) => `추천: ${s}`,
     picked: (p, s) => `**${p}**를 골랐어요(이 경우엔 ${s}를 추천해요).`, startWith: (p) => `**${p}**로 시작하세요.`,
-    busy: (s) => ` 화면이 복잡하면 ${s}를 써 보세요.`, short: (s) => ` 화폐가 부족하면 ${s}를 써 보세요.`,
+    busy: (s) => ` 화면이 복잡하면 ${s}를 써 보세요.`, short: (s) => ` 놓치는 아이템이 있는 것 같으면 ${s}를 써 보세요.`,
     filtersAt: (s) => `${s} 필터 보기`, makeOwn: "직접 만들기",
     habitsTitle: "좋은 습관", habitsLead: "숙련된 플레이어들이 필터로 하는 일.",
     habits: [
       ["Alt를 눌러 숨긴 전리품 보기", "숨긴 아이템도 바닥에 그대로 있어요. Alt(컨트롤러는 L3)를 누르고 있으면 보여요."],
-      ["부자가 될수록 더 엄격하게", "캠페인은 II Brazier로 시작하고 지도에서 한두 단계 올리세요. 편집기에서 클릭 한 번이면 되고, 직접 바꾼 내용은 그대로 남아요."],
-      ["항상 최신으로", "패치 후와 부자가 될 때마다 업데이트하세요. 데스크톱 앱이 백그라운드에서 무료로 해 줘요."],
+      ["진행할수록 더 엄격하게", "캠페인은 Brazier로 시작하고 지도에서 한두 단계 올리세요. 편집기에서 클릭 한 번이면 되고, 직접 바꾼 내용은 그대로 남아요."],
+      ["항상 최신으로", "패치 후와 캠페인에서 지도로 넘어갈 때 업데이트하세요. 데스크톱 앱이 백그라운드에서 무료로 해 줘요."],
       ["싼 드롭은 소리를 작게", "중요한 드롭에만 큰 소리를 남겨 두면 놓치지 않아요. 편집기에서 어떤 소리든 클릭 한 번으로 바꿀 수 있어요."],
     ],
     qTitle: "자주 묻는 질문", qLead: "플레이어들이 아이템 필터에 대해 가장 많이 묻는 것.", openConsole: "콘솔 가이드 열기(영어)",

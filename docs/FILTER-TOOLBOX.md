@@ -10,7 +10,7 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 | Flare | `PlayEffect <color> Temp` | Shows only as the item lands. Forms with `flare` use it for the middle ranks; it is the main moment in Starfall. |
 | Minimap mark | `MinimapIcon <size> <color> <shape>` | Every look. A form's `mark` reserves one shape and color for the very best drops (Starfall: white cross). |
 | Alert sound | `PlayAlertSound`, `PlayAlertSoundPositional` | Every alert. "Heard from: where it dropped" (default) writes the positional line. |
-| Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | The sound library. Written after the game alert line, so without the files (and on consoles) the game alert plays. Several files separated by `;` make the game pick one at random (Resonance). |
+| Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | Extra sound packs, **off by default** (Eldin, 2026-12-10): a filter plays the game's built-in sounds unless the player picks a pack (`look.library`). Written after the game alert line, so without the files the game alert plays. Never in a console copy (see "Sounds: two lists" below). Several files separated by `;` make the game pick one at random (Resonance). |
 | Item clink | `DisableDropSound`, `DisableDropSoundIfAlertSound` | Rules with an alert silence the clink so the alert is clean; ghost and rank E rules are fully silent. |
 | Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Forms with `grow` copy rules one rank up for big stacks (5+, 10+), high waystones (tier 11+) and the campaign (Rising Tide). |
 | Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class filter. |
@@ -75,3 +75,21 @@ Until an item is tiered it still shows in game through the last rule, "New and u
 ## To verify once 1.0 is live
 
 - The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when the base filter names them, so a wrong name can't break a filter.
+
+## Sounds: two lists
+
+Every filter plays the game's built-in sounds by default. Sounds are offered as two separate lists on the website (filter cards, editor) and in the desktop app (Adaptive Filtering settings):
+
+1. **Game sounds** (`SOUND_PACKS` in `template.ts`, `look.pack`): which of the game's 16 built-in alerts each kind of drop plays, and how loud. Nothing to download. Works on PC, PlayStation and Xbox.
+2. **Extra sound packs** (`SOUND_LIBRARY` in `sound-library.ts`, `look.library`): poe2filters.com's own .mp3 files. Opt-in, PC only. The desktop app puts the files (`p2f-<pack>-<slot>.mp3`) next to the filter and removes them when no filter uses them; from the website the player downloads a zip.
+
+### Why console players can't use custom sounds
+
+The game plays a custom sound (`CustomAlertSound`, `CustomAlertSoundOptional`) only from a file in the filter folder on the player's own disk, and only the PC version has that folder. A console loads its filter from the player's pathofexile.com account, which stores the filter's text and nothing else. There is no way to put a sound file on a console, so a custom sound can never play there.
+
+What the code does about it:
+
+- `libraryOf()` returns no pack unless the recipe names one, so a default filter has no `CustomAlertSound` line at all.
+- `cloud/src/filter/console.ts` `consoleFilter()` removes every sound-file line (a rule left with no alert gets a built-in one). The editor's "For Xbox or PlayStation" export and every upload to a Path of Exile account (`cloud/src/ggg/filters.ts`) go through it.
+- `/api/main-filter` takes `pack=<id>` (game sounds) and `lib=<id|none>` (extra pack) for the desktop app.
+- The same explanation is on `/console`, in the `/guide` console tab and FAQ (six languages), and in the editor's Sounds page and console export window.
