@@ -22,6 +22,45 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V8",
+    "id": "beta-v8",
+    "date": "2026-12-10",
+    "build": "0.10.0",
+    "summary": "A filter for every character with all of them kept up to date, a tidy folder for sound files, and a text size choice for item labels.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Added",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Filtering: every character can have its own filter. Choose it under Characters; each one gets its own Auto file in the game folder, the app keeps all of them up to date, and when you switch characters it tells you which file to choose in the game."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Extra sound packs: the app now keeps their .mp3 files in one folder named poe2filters-sounds inside your filter folder, so only your filters show there. Loose sound files from older versions are moved in automatically."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Filtering: a Text size choice for item labels. Standard is the filter's own size; Small, Large and Extra large make every name tag smaller or bigger. The website's filter pages already offer the same choice."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "The Adaptive Filtering page answers how several characters and several Auto filters work, in every language."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V7",
     "id": "beta-v7",
     "date": "2026-12-10",

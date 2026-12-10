@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V8 - 2026-12-10
+<!-- build: 0.10.0 -->
+
+A filter for every character with all of them kept up to date, a tidy folder for sound files, and a text size choice for item labels.
+
 ### Added
 
 - [App] Adaptive Filtering: every character can have its own filter. Choose it under Characters; each one gets its own Auto file in the game folder, the app keeps all of them up to date, and when you switch characters it tells you which file to choose in the game.
