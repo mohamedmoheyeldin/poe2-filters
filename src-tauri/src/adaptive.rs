@@ -17,6 +17,7 @@ use poe2filters_adaptive as engine;
 use poe2filters_adaptive::{Decision, Pack, Tuning, WriteNow};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 #[cfg(windows)]
@@ -62,6 +63,9 @@ const START_TAIL: u64 = 1024 * 1024;
 /// Look for a newer version of the look, and of the data pack, this often while playing.
 const REFRESH_EVERY: u64 = 6 * 3600;
 const BACKUPS: usize = 5;
+/// Part of what a written file is remembered by: raising it writes every Adaptive file once
+/// more after an update of the app. 2 = sound files are read from their own folder.
+const FILE_FORMAT: u8 = 2;
 
 // ---------- settings ----------
 
@@ -111,6 +115,8 @@ pub struct AdaptiveSettings {
     pub game_sounds: String,
     /// An extra sound pack that needs .mp3 files next to the filter ("" = none: game sounds only).
     pub sound_pack: String,
+    /// The size of every item label: "small", "large" or "xlarge" ("" = the filter's standard size).
+    pub text_size: String,
 }
 
 impl AdaptiveSettings {
@@ -122,6 +128,11 @@ impl AdaptiveSettings {
     /// The filter to ask the site for: the look plus the player's sound choices (site.rs `main_filter`).
     /// With no sound choice it is the look alone, as before.
     pub fn source_key(&self) -> String {
+        self.source_for(&self.look)
+    }
+
+    /// The same for any look: a character can play with its own (the sound and text size choices are shared).
+    pub fn source_for(&self, look: &str) -> String {
         let clean = |v: &str| v.chars().filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).take(24).collect::<String>();
         let (pack, lib) = (clean(&self.game_sounds), clean(&self.sound_pack));
         let mut parts = Vec::new();
@@ -131,7 +142,10 @@ impl AdaptiveSettings {
         if !lib.is_empty() {
             parts.push(format!("lib={lib}"));
         }
-        if parts.is_empty() { self.look.clone() } else { format!("{}?{}", self.look, parts.join("&")) }
+        if matches!(self.text_size.as_str(), "small" | "large" | "xlarge") {
+            parts.push(format!("size={}", self.text_size));
+        }
+        if parts.is_empty() { look.to_string() } else { format!("{look}?{}", parts.join("&")) }
     }
 
     /// One line for the file's header and for reports: how Adaptive is set.
@@ -217,6 +231,72 @@ struct Memory {
     checked: u64,
     /// Files this feature wrote, so only those are ever replaced or removed.
     written: Vec<String>,
+    /// The look that file is made from ("" before the first write).
+    look: String,
+    /// The decision and tuning line that file was built with, to rebuild it when the look is updated.
+    decision: Option<Decision>,
+    tuning: String,
+    /// A character's own look (character name -> look). Characters not listed use the main one.
+    looks: BTreeMap<String, String>,
+    /// The files of the other looks in use (look -> its file), kept up to date beside the current one.
+    others: BTreeMap<String, FileRec>,
+}
+
+/// One Adaptive file that is not the current one: what it holds and how it was built.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+struct FileRec {
+    key: String,
+    name: String,
+    rev: String,
+    file: String,
+    at: u64,
+    checked: u64,
+    decision: Option<Decision>,
+    tuning: String,
+}
+
+impl Memory {
+    /// The look a character plays with: its own if one was chosen, else the main one. While
+    /// nobody is known, the look in use stays (as long as somebody still uses it).
+    fn look_for(&self, s: &AdaptiveSettings, character: &str) -> String {
+        if character.is_empty() {
+            return if !self.look.is_empty() && self.wanted(s).contains(&self.look) { self.look.clone() } else { s.look.clone() };
+        }
+        self.looks.get(character).filter(|l| !l.is_empty()).cloned().unwrap_or_else(|| s.look.clone())
+    }
+
+    /// Every look that has a file to keep: the main one and those of remembered characters.
+    fn wanted(&self, s: &AdaptiveSettings) -> BTreeSet<String> {
+        let mut out: BTreeSet<String> = self.looks.iter().filter(|(n, l)| !l.is_empty() && self.state.characters.contains_key(*n)).map(|(_, l)| l.clone()).collect();
+        out.insert(s.look.clone());
+        out
+    }
+
+    /// Make `look` the current one: its file's record comes forward, the one before is set
+    /// aside (its file stays in the game folder). Returns true when the look changed.
+    fn turn_to(&mut self, look: &str) -> bool {
+        if self.look == look {
+            return false;
+        }
+        let rec = FileRec {
+            key: std::mem::take(&mut self.key),
+            name: std::mem::take(&mut self.name),
+            rev: std::mem::take(&mut self.rev),
+            file: std::mem::take(&mut self.file),
+            at: std::mem::take(&mut self.at),
+            checked: std::mem::take(&mut self.checked),
+            decision: self.decision.take(),
+            tuning: std::mem::take(&mut self.tuning),
+        };
+        if !rec.file.is_empty() {
+            self.others.insert(std::mem::take(&mut self.look), rec);
+        }
+        let rec = self.others.remove(look).unwrap_or_default();
+        (self.key, self.name, self.rev, self.file, self.at, self.checked, self.decision, self.tuning) = (rec.key, rec.name, rec.rev, rec.file, rec.at, rec.checked, rec.decision, rec.tuning);
+        self.look = look.to_string();
+        true
+    }
 }
 
 fn memory() -> Memory {
@@ -532,15 +612,21 @@ enum Wrote {
     Yes { changed: bool },
 }
 
-fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Result<Wrote, String> {
+fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision, look: &str) -> Result<Wrote, String> {
     // RULE 4: nothing is written before the player finished setup and confirmed the popup.
     if !s.active() {
         return Ok(Wrote::Waiting("Preview only. Nothing is written until you confirm how Adaptive Filtering works.".into()));
     }
     let now = crate::filters::now();
     let dest = resolve_folder(&Settings::load())?;
+    let source = s.source_for(look);
+    if mem.turn_to(look) {
+        // Another character's look: store every strictness of it too, for offline use.
+        let src = source.clone();
+        std::thread::spawn(move || prefetch(&src));
+    }
     let file_ok = !mem.file.is_empty() && dest.join(&mem.file).exists();
-    let key = format!("{}|{}|{}|{}", s.source_key(), d.key, pack.version, s.tuning_line(pack));
+    let key = format!("{}|{}|{}|{}|{}", source, d.key, pack.version, s.tuning_line(pack), FILE_FORMAT);
     let same = mem.key == key && file_ok;
     let stale = now.saturating_sub(mem.checked) >= REFRESH_EVERY;
     if same && !stale {
@@ -554,7 +640,7 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
             WriteNow::HeldForTown => return Ok(Wrote::Waiting("A change is ready and waits for your next town or hideout.".into())),
         }
     }
-    let (base, name, rev) = look_at(&s.source_key(), d.strictness, stale || !same)?;
+    let (base, name, rev) = look_at(&source, d.strictness, stale || !same)?;
     mem.checked = now;
     if same && rev == mem.rev {
         return Ok(Wrote::Same);
@@ -565,6 +651,8 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
     if engine::check_layer(&text, pack, s.tuning.valuables).is_err() || engine::strip_layer(&text) != base {
         text = base;
     }
+    // The site's sound files are read from their own folder, so the filter folder stays tidy.
+    let text = crate::site::sounds_in_folder(&text);
     let wanted = crate::site::file_name_for(&auto_name(&name), &Default::default());
     let taken: std::collections::BTreeSet<String> =
         fs::read_dir(&dest).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).collect()).unwrap_or_default();
@@ -577,14 +665,12 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
     backup(&dest, &file);
     write_atomic(&dest.join(&file), text.as_bytes())?;
     crate::site::ensure_sounds(&text, &dest);
-    // One file at a time: an older one written by this feature (another look) goes.
-    for old in mem.written.drain(..).filter(|w| !w.eq_ignore_ascii_case(&file)) {
-        let _ = fs::remove_file(dest.join(old));
-    }
     let _ = fs::remove_file(dest.join(OLD_AUTO_FILE));
-    // Sounds of the filter before this one, if no filter in the folder uses them anymore.
-    crate::site::remove_unused_sounds(&dest);
-    mem.written.push(file.clone());
+    if !mem.written.iter().any(|w| w.eq_ignore_ascii_case(&file)) {
+        mem.written.push(file.clone());
+    }
+    mem.decision = Some(d.clone());
+    mem.tuning = s.tuning_line(pack);
     mem.state.switch_pending = false;
     mem.state.remember(now, d.summary.clone(), d.why.iter().map(|w| w.text.clone()).collect::<Vec<_>>().join(" | "));
     mem.key = key;
@@ -592,7 +678,61 @@ fn act(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, d: &Decision) -> Res
     mem.rev = rev;
     mem.file = file;
     mem.at = now;
+    prune(s, mem, &dest);
+    // Sounds the file asked for before this write, if no filter in the folder uses them anymore.
+    crate::site::remove_unused_sounds(&dest);
     Ok(Wrote::Yes { changed: !same })
+}
+
+/// One file per look in use: files of looks nobody uses anymore (the main filter was changed,
+/// a character got another look or was forgotten) go, with the sounds only they used. Called
+/// only while the current file is in place, so a filter is never taken away before its
+/// replacement is written.
+fn prune(s: &AdaptiveSettings, mem: &mut Memory, dest: &std::path::Path) {
+    let wanted = mem.wanted(s);
+    mem.others.retain(|look, _| wanted.contains(look));
+    let keep: Vec<String> = mem.others.values().map(|r| r.file.to_lowercase()).chain([mem.file.to_lowercase()]).collect();
+    let (stay, go): (Vec<String>, Vec<String>) = std::mem::take(&mut mem.written).into_iter().partition(|w| keep.contains(&w.to_lowercase()));
+    mem.written = stay;
+    for old in &go {
+        let _ = fs::remove_file(dest.join(old));
+    }
+    // Sounds of a filter that went, if no filter in the folder uses them anymore.
+    if !go.is_empty() {
+        crate::site::remove_unused_sounds(dest);
+    }
+}
+
+/// Keep the files of the other looks current: when poe2filters.com has a newer version of a
+/// look (checked every few hours), when the sound choices changed, or when the file was taken
+/// out of the folder, it is built again exactly as it was last decided for its character.
+/// Quiet: the player picks that file when they switch to that character.
+fn refresh_others(s: &AdaptiveSettings, pack: &Pack, mem: &mut Memory, dest: &std::path::Path, now: u64) {
+    for (look, rec) in mem.others.iter_mut() {
+        let source = s.source_for(look);
+        let Some(d) = rec.decision.clone() else { continue };
+        let key = format!("{}|{}|{}|{}|{}", source, d.key, pack.version, rec.tuning, FILE_FORMAT);
+        let gone = !dest.join(&rec.file).exists();
+        let stale = now.saturating_sub(rec.checked) >= REFRESH_EVERY;
+        if rec.file.is_empty() || !(stale || gone || rec.key != key) {
+            continue;
+        }
+        rec.checked = now;
+        let Ok((base, name, rev)) = look_at(&source, d.strictness, true) else { continue };
+        if rev == rec.rev && rec.key == key && !gone {
+            continue;
+        }
+        let mut text = engine::build_filter(&base, &d, pack, &rec.tuning);
+        if engine::check_layer(&text, pack, s.tuning.valuables).is_err() || engine::strip_layer(&text) != base {
+            text = base;
+        }
+        let text = crate::site::sounds_in_folder(&text);
+        backup(dest, &rec.file);
+        if write_atomic(&dest.join(&rec.file), text.as_bytes()).is_ok() {
+            crate::site::ensure_sounds(&text, dest);
+            (rec.key, rec.name, rec.rev, rec.at) = (key, name, rev, now);
+        }
+    }
 }
 
 /// Delete every file this feature wrote (turning it off, another filter, or "Remove everything").
@@ -617,7 +757,7 @@ pub fn remove_files(forget: bool) -> Vec<String> {
         let _ = fs::remove_dir_all(data_dir().join("adaptive-cache"));
         let _ = fs::remove_dir_all(data_dir().join("adaptive-backups"));
     } else {
-        mem = Memory { state: mem.state, ..Default::default() };
+        mem = Memory { state: mem.state, looks: mem.looks, ..Default::default() };
         save_memory(&mem);
     }
     removed
@@ -814,6 +954,8 @@ pub enum Ask {
     Forget(String),
     /// Per-character intensity and pin.
     Character { name: String, intensity: Option<u8>, pin: Option<u8> },
+    /// A character's own look ("" = the main one again).
+    Look { name: String, look: String },
 }
 
 pub fn ask(a: Ask) {
@@ -839,6 +981,17 @@ pub struct Status {
     /// When the file last changed (0 = not yet): the game needs Reload pressed to use it.
     pub reload_at: u64,
     pub history: Vec<engine::state::HistoryEntry>,
+    /// Every Adaptive file in the game folder, the one for the character playing now first.
+    pub files: Vec<FileRow>,
+}
+
+#[derive(Serialize, Clone, Debug, Default)]
+pub struct FileRow {
+    pub look: String,
+    /// As the game lists it (without ".filter").
+    pub file: String,
+    pub at: u64,
+    pub current: bool,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -849,6 +1002,8 @@ pub struct CharacterRow {
     pub mine: bool,
     pub intensity: Option<u8>,
     pub pin: Option<u8>,
+    /// This character's own look ("" = the main one).
+    pub look: String,
 }
 
 pub fn status() -> Option<Status> {
@@ -909,16 +1064,27 @@ pub fn run() {
     }
 }
 
-fn rows(state: &engine::State, pack: &Pack) -> Vec<CharacterRow> {
+fn rows(mem: &Memory, pack: &Pack) -> Vec<CharacterRow> {
+    let state = &mem.state;
     state
         .names()
         .into_iter()
         .take(12)
         .filter_map(|n| {
             let c = state.characters.get(&n)?;
-            Some(CharacterRow { class: pack.profile(&c.shown).map(|p| p.ascendancy.unwrap_or(p.class)).unwrap_or_else(|| c.shown.clone()), level: c.level, mine: c.mine, intensity: c.intensity, pin: c.pin, name: n })
+            Some(CharacterRow { class: pack.profile(&c.shown).map(|p| p.ascendancy.unwrap_or(p.class)).unwrap_or_else(|| c.shown.clone()), level: c.level, mine: c.mine, intensity: c.intensity, pin: c.pin, look: mem.looks.get(&n).cloned().unwrap_or_default(), name: n })
         })
         .collect()
+}
+
+fn file_rows(mem: &Memory) -> Vec<FileRow> {
+    let shown = |f: &str| f.trim_end_matches(".filter").to_string();
+    let mut out = Vec::new();
+    if !mem.file.is_empty() {
+        out.push(FileRow { look: mem.look.clone(), file: shown(&mem.file), at: mem.at, current: true });
+    }
+    out.extend(mem.others.iter().filter(|(_, r)| !r.file.is_empty()).map(|(l, r)| FileRow { look: l.clone(), file: shown(&r.file), at: r.at, current: false }));
+    out
 }
 
 /// Follow the log until the feature is turned off or its settings change.
@@ -938,6 +1104,10 @@ fn watch() {
     };
     let mut tail = Tail::open(path.clone());
     let mut mem = memory();
+    if mem.look.is_empty() {
+        // A file from before characters could have their own look: it is the main look's.
+        mem.look = s.look.clone();
+    }
     // What the log's end says happened before now is the past: a session boundary first, so
     // nobody is taken for the active character without proof.
     engine::on_event(&pk, &mut mem.state, &engine::Event::Session, &s.tuning.follow, crate::filters::now());
@@ -966,7 +1136,17 @@ fn watch() {
             changed = true;
             match a {
                 Ask::Pick(name) => engine::engine::pick_character(&mut mem.state, &name),
-                Ask::Forget(name) => mem.state.forget(&name),
+                Ask::Forget(name) => {
+                    mem.state.forget(&name);
+                    mem.looks.remove(&name);
+                }
+                Ask::Look { name, look } => {
+                    if look.is_empty() || look == s.look {
+                        mem.looks.remove(&name);
+                    } else if mem.state.characters.contains_key(&name) {
+                        mem.looks.insert(name, look);
+                    }
+                }
                 Ask::Character { name, intensity, pin } => {
                     if let Some(c) = mem.state.characters.get_mut(&name) {
                         c.intensity = intensity;
@@ -976,7 +1156,7 @@ fn watch() {
             }
         }
         // Also when a held change may now be written, and every few hours for a newer look.
-        let due = !status.waiting.is_empty() || now.saturating_sub(mem.checked) >= REFRESH_EVERY;
+        let due = !status.waiting.is_empty() || now.saturating_sub(mem.checked) >= REFRESH_EVERY || mem.others.values().any(|r| now.saturating_sub(r.checked) >= REFRESH_EVERY);
         if changed || due {
             let _gate = GATE.lock();
             // Switched off while this look at the log was running: write nothing more.
@@ -984,13 +1164,31 @@ fn watch() {
                 break;
             }
             let d = engine::decide(&pk, &s.tuning, &mem.state);
-            match act(&s, &pk, &mut mem, &d) {
-                Ok(Wrote::Same) => status.waiting.clear(),
+            let look = mem.look_for(&s, &d.character);
+            let before = mem.file.clone();
+            // "<Look> Auto" for the character now playing, when it is another file than before.
+            let pick = |mem: &Memory| (!first && !before.is_empty() && !mem.file.is_empty() && mem.file != before).then(|| pick_line(&d.character, &mem.file));
+            match act(&s, &pk, &mut mem, &d, &look) {
+                Ok(Wrote::Same) => {
+                    status.waiting.clear();
+                    if let Some(dest) = dest.as_deref() {
+                        prune(&s, &mut mem, dest);
+                    }
+                    if let Some(line) = pick(&mem) {
+                        status.last = line;
+                        status.last_at = now;
+                        status.reload_at = now;
+                        alert(&s.alert, &pk, &status.last);
+                    }
+                }
                 Ok(Wrote::Waiting(why)) => status.waiting = why,
                 Ok(Wrote::Yes { changed: new_content }) => {
                     status.waiting.clear();
                     status.file = mem.file.clone();
                     status.last = if new_content { d.summary.clone() } else { "Your look was updated on poe2filters.com.".into() };
+                    if let Some(line) = pick(&mem) {
+                        status.last = format!("{} {line}", status.last);
+                    }
                     status.last_at = now;
                     status.reload_at = now;
                     // The first look at the log is the past: set up quietly, announce what happens next.
@@ -1005,8 +1203,13 @@ fn watch() {
                     status.last_at = now;
                 }
             }
+            if let Some(dest) = dest.as_deref() {
+                refresh_others(&s, &pk, &mut mem, dest, now);
+            }
+            status.file = mem.file.clone();
+            status.files = file_rows(&mem);
             status.decision = Some(d);
-            status.characters = rows(&mem.state, &pk);
+            status.characters = rows(&mem, &pk);
             status.history = mem.state.history.iter().rev().take(50).cloned().collect();
             save_memory(&mem);
             first = false;
@@ -1020,6 +1223,13 @@ fn watch() {
         set_status(Some(status.clone()));
         std::thread::sleep(POLL);
     }
+}
+
+/// What the player is told when the character now playing uses another Adaptive file: the
+/// game only uses the filter picked in its list, and the app never picks it for them.
+fn pick_line(character: &str, file: &str) -> String {
+    let who = if character.is_empty() { "This character".to_string() } else { character.to_string() };
+    format!("{who} plays with \"{}\". Choose it in the game: Options, Game, Item Filter.", file.trim_end_matches(".filter"))
 }
 
 /// Was the file this feature wrote taken out of the game folder since?
@@ -1138,15 +1348,66 @@ mod tests {
     }
 
     #[test]
+    fn every_character_can_have_its_own_filter_file() {
+        let s = AdaptiveSettings { on: true, confirmed: true, look: "ember".into(), ..Default::default() };
+        let mut mem = Memory { look: "ember".into(), file: "Emberforge Auto.filter".into(), key: "k1".into(), written: vec!["Emberforge Auto.filter".into()], ..Default::default() };
+        for n in ["Witchy", "Monky", "Rangy"] {
+            mem.state.characters.insert(n.into(), Default::default());
+        }
+        mem.looks.insert("Monky".into(), "frost".into());
+        mem.looks.insert("Gone".into(), "neon".into()); // not remembered anymore
+        assert_eq!(mem.look_for(&s, "Witchy"), "ember");
+        assert_eq!(mem.look_for(&s, "Monky"), "frost");
+        // Nobody known yet: the look in use stays.
+        assert_eq!(mem.look_for(&s, ""), "ember");
+        assert_eq!(mem.wanted(&s).into_iter().collect::<Vec<_>>(), ["ember", "frost"]);
+
+        // The Monk logs in: the main look's file is set aside, not forgotten.
+        assert!(mem.turn_to("frost"));
+        assert!(mem.file.is_empty() && mem.key.is_empty());
+        assert_eq!(mem.others["ember"].file, "Emberforge Auto.filter");
+        (mem.file, mem.key) = ("Frostbite Auto.filter".into(), "k2".into());
+        mem.written.push(mem.file.clone());
+        assert_eq!(mem.look_for(&s, ""), "frost");
+        // Back to the Witch: her file comes forward as it was, the Monk's is kept.
+        assert!(mem.turn_to("ember") && !mem.turn_to("ember"));
+        assert_eq!((mem.file.as_str(), mem.key.as_str()), ("Emberforge Auto.filter", "k1"));
+        assert_eq!(mem.others["frost"].key, "k2");
+        assert_eq!(file_rows(&mem).iter().map(|f| (f.file.as_str(), f.current)).collect::<Vec<_>>(), [("Emberforge Auto", true), ("Frostbite Auto", false)]);
+
+        // Both files stay in the folder while both looks are in use.
+        let dir = std::env::temp_dir().join(format!("p2f-chars-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        for f in ["Emberforge Auto.filter", "Frostbite Auto.filter", "My own.filter"] {
+            fs::write(dir.join(f), "Show").unwrap();
+        }
+        prune(&s, &mut mem, &dir);
+        assert!(dir.join("Emberforge Auto.filter").exists() && dir.join("Frostbite Auto.filter").exists());
+        // The Monk is forgotten: only his file goes, never the player's own.
+        mem.state.forget("Monky");
+        mem.looks.remove("Monky");
+        prune(&s, &mut mem, &dir);
+        assert!(dir.join("Emberforge Auto.filter").exists() && !dir.join("Frostbite Auto.filter").exists() && dir.join("My own.filter").exists());
+        assert!(mem.others.is_empty());
+        assert_eq!(mem.written, ["Emberforge Auto.filter"]);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(pick_line("Monky", "Frostbite Auto.filter").starts_with("Monky plays with \"Frostbite Auto\". Choose it in the game"));
+        // The sound choices are shared by every look.
+        let loud = AdaptiveSettings { look: "ember".into(), sound_pack: "drums".into(), ..Default::default() };
+        assert_eq!(loud.source_for("frost"), "frost?lib=drums");
+    }
+
+    #[test]
     fn nothing_is_written_before_setup_is_confirmed() {
         let pk = Pack::bundled();
         let mut mem = Memory::default();
         let d = engine::decide(&pk, &Tuning::default(), &mem.state);
         let s = AdaptiveSettings { on: true, confirmed: false, look: "ember".into(), ..Default::default() };
-        assert!(matches!(act(&s, &pk, &mut mem, &d), Ok(Wrote::Waiting(_))));
+        assert!(matches!(act(&s, &pk, &mut mem, &d, &s.look), Ok(Wrote::Waiting(_))));
         assert!(mem.written.is_empty() && mem.file.is_empty());
         let s = AdaptiveSettings { on: false, confirmed: true, look: "ember".into(), ..Default::default() };
-        assert!(matches!(act(&s, &pk, &mut mem, &d), Ok(Wrote::Waiting(_))));
+        assert!(matches!(act(&s, &pk, &mut mem, &d, &s.look), Ok(Wrote::Waiting(_))));
     }
 
     #[test]
@@ -1200,6 +1461,11 @@ mod tests {
         // Nothing but a plain id ever reaches the address.
         s.sound_pack = "x&level=6 ".into();
         assert_eq!(s.source_key(), "code:AbC-_9?pack=quiet&lib=xlevel6");
+        // Text size: standard asks for nothing; only the three known sizes are ever sent.
+        let mut s = AdaptiveSettings { look: "frost".into(), text_size: "large".into(), ..Default::default() };
+        assert_eq!(s.source_key(), "frost?size=large");
+        s.text_size = "huge&x=1".into();
+        assert_eq!(s.source_key(), "frost");
     }
 }
 

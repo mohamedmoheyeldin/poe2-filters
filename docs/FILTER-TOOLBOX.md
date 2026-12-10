@@ -81,7 +81,7 @@ Until an item is tiered it still shows in game through the last rule, "New and u
 Every filter plays the game's built-in sounds by default. Sounds are offered as two separate lists on the website (filter cards, editor) and in the desktop app (Adaptive Filtering settings):
 
 1. **Game sounds** (`SOUND_PACKS` in `template.ts`, `look.pack`): which of the game's 16 built-in alerts each kind of drop plays, and how loud. Nothing to download. Works on PC, PlayStation and Xbox.
-2. **Extra sound packs** (`SOUND_LIBRARY` in `sound-library.ts`, `look.library`): poe2filters.com's own .mp3 files. Opt-in, PC only. The desktop app puts the files (`p2f-<pack>-<slot>.mp3`) next to the filter and removes them when no filter uses them; from the website the player downloads a zip.
+2. **Extra sound packs** (`SOUND_LIBRARY` in `sound-library.ts`, `look.library`): poe2filters.com's own .mp3 files. Opt-in, PC only. The desktop app keeps the files (`p2f-<pack>-<slot>.mp3`) in the subfolder `poe2filters-sounds` of the game's filter folder and rewrites the sound lines of every file it writes to `"poe2filters-sounds/p2f-...mp3"` (`site.rs` `sounds_in_folder`, `SOUND_DIR`; Eldin confirmed in the game on 2026-12-10 that subfolder paths play, with `/` and `\\`). Loose copies from older versions are copied in and then removed; sounds no filter uses are removed, and the folder too once empty. Filters downloaded from the website stay flat: the player unzips the sounds next to the filter.
 
 ### Why console players can't use custom sounds
 

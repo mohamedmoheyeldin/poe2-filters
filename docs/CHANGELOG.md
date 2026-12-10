@@ -15,6 +15,18 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V8 - 2026-12-10
+<!-- build: 0.10.0 -->
+
+A filter for every character with all of them kept up to date, a tidy folder for sound files, and a text size choice for item labels.
+
+### Added
+
+- [App] Adaptive Filtering: every character can have its own filter. Choose it under Characters; each one gets its own Auto file in the game folder, the app keeps all of them up to date, and when you switch characters it tells you which file to choose in the game.
+- [App] Extra sound packs: the app now keeps their .mp3 files in one folder named poe2filters-sounds inside your filter folder, so only your filters show there. Loose sound files from older versions are moved in automatically.
+- [App] Adaptive Filtering: a Text size choice for item labels. Standard is the filter's own size; Small, Large and Extra large make every name tag smaller or bigger. The website's filter pages already offer the same choice.
+- [Website] The Adaptive Filtering page answers how several characters and several Auto filters work, in every language.
+
 ## Beta V7 - 2026-12-10
 <!-- build: 0.9.0 -->
 

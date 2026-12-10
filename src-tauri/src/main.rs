@@ -610,7 +610,7 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-pub(crate) const RELEASE_NAME: &str = "Beta V7";
+pub(crate) const RELEASE_NAME: &str = "Beta V8";
 
 #[derive(Serialize)]
 struct View {
@@ -1025,11 +1025,13 @@ async fn adaptive_save(settings: adaptive::AdaptiveSettings) -> Result<AdaptiveV
 
 /// The character picker: "this is my character", "forget this one", or its own intensity / pin.
 #[tauri::command]
-fn adaptive_character(action: String, name: String, intensity: Option<u8>, pin: Option<u8>) -> Result<(), String> {
+fn adaptive_character(action: String, name: String, intensity: Option<u8>, pin: Option<u8>, look: Option<String>) -> Result<(), String> {
     let name: String = name.chars().take(64).collect();
     adaptive::ask(match action.as_str() {
         "pick" => adaptive::Ask::Pick(name),
         "forget" => adaptive::Ask::Forget(name),
+        // A character's own filter: a look id, "filter:<id>" or "code:<share code>"; "" = the main one.
+        "look" => adaptive::Ask::Look { name, look: look.unwrap_or_default().chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_')).take(80).collect() },
         "tune" => adaptive::Ask::Character { name, intensity: intensity.map(|i| i.min(4)), pin: pin.map(|p| p.min(6)) },
         _ => return Err("Unknown action".into()),
     });

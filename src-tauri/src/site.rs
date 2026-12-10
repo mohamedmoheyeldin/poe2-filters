@@ -138,22 +138,6 @@ pub fn browse(q: &str, source: &str, sort: &str, page: u32, pick: &str) -> Resul
     serde_json::from_str(&body).map_err(|_| "poe2filters.com sent an unexpected answer".to_string())
 }
 
-/// The site's own sound files a filter asks for ("p2f-<pack>-<slot>.mp3"). The game plays them
-/// when they sit next to the filter; without them it plays its built-in alert instead.
-pub fn sound_files(text: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let mut rest = text;
-    while let Some(i) = rest.find("p2f-") {
-        let tail = &rest[i..];
-        let n = tail.bytes().take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-').count();
-        if n > 4 && n <= 60 && tail[n..].starts_with(".mp3") {
-            out.insert(format!("{}.mp3", &tail[..n]));
-        }
-        rest = &tail[4..];
-    }
-    out
-}
-
 /// Download one sound file from the site (at most 2 MB).
 fn get_sound(name: &str) -> Result<Vec<u8>, String> {
     let url = format!("{}/sounds/{name}", base()?);
@@ -173,24 +157,75 @@ fn get_sound(name: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-/// Put the sound files the installed site filters use next to them. Files already there stay.
-/// A failure is only a note: the filter still works with the game's own alerts.
-fn fetch_sounds(state: &State, dest: &Path, report: &mut Report) -> Option<String> {
-    let mut want = BTreeSet::new();
-    for s in state.site.values() {
-        if let Ok(text) = fs::read_to_string(dest.join(&s.file)) {
-            want.extend(sound_files(&text));
+/// The folder inside the game's filter folder that holds the site's sound files, so the filter
+/// folder itself stays tidy. The game plays a custom sound from a subfolder when the filter
+/// names it with that folder in front (checked in the game on 2026-12-10, "/" and "\\" both work).
+pub const SOUND_DIR: &str = "poe2filters-sounds";
+
+/// The same filter with its site sounds read from `SOUND_DIR`: only the sound lines change
+/// ("p2f-x.mp3" becomes "poe2filters-sounds/p2f-x.mp3"). A player's own sound files and lines
+/// that already name the folder stay as they are.
+pub fn sounds_in_folder(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 256);
+    for line in text.split_inclusive('\n') {
+        if line.trim_start().starts_with("CustomAlertSound") && line.contains("p2f-") {
+            out.push_str(&line.replace("\"p2f-", &format!("\"{SOUND_DIR}/p2f-")).replace(";p2f-", &format!(";{SOUND_DIR}/p2f-")));
+        } else {
+            out.push_str(line);
         }
     }
-    let mut failed = 0;
-    for name in want {
-        let target = dest.join(&name);
-        if target.exists() {
-            continue;
+    out
+}
+
+/// The site sounds a filter asks for, by where it expects them: (next to the filter, in `SOUND_DIR`).
+pub fn sound_refs(text: &str) -> (BTreeSet<String>, BTreeSet<String>) {
+    let (mut flat, mut sub) = (BTreeSet::new(), BTreeSet::new());
+    let mut at = 0;
+    while let Some(i) = text[at..].find("p2f-") {
+        let start = at + i;
+        let tail = &text[start..];
+        let n = tail.bytes().take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-').count();
+        if n > 4 && n <= 60 && tail[n..].starts_with(".mp3") {
+            let before = &text[..start];
+            let in_dir = before.strip_suffix('/').or_else(|| before.strip_suffix('\\')).is_some_and(|b| b.ends_with(SOUND_DIR));
+            if in_dir { &mut sub } else { &mut flat }.insert(format!("{}.mp3", &tail[..n]));
         }
-        match get_sound(&name).and_then(|b| write_atomic(&target, &b)) {
-            Ok(()) => report.updated.push(name),
-            Err(_) => failed += 1,
+        at = start + 4;
+    }
+    (flat, sub)
+}
+
+/// Put one site sound where a filter expects it. A copy already in the other place (from
+/// before the folder existed) is used before anything is downloaded.
+fn place_sound(dest: &Path, name: &str, in_dir: bool) -> Result<(), String> {
+    let (here, there) = if in_dir { (dest.join(SOUND_DIR).join(name), dest.join(name)) } else { (dest.join(name), dest.join(SOUND_DIR).join(name)) };
+    if here.exists() {
+        return Ok(());
+    }
+    if let Some(dir) = here.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    if there.is_file() && fs::copy(&there, &here).is_ok() {
+        return Ok(());
+    }
+    get_sound(name).and_then(|b| write_atomic(&here, &b))
+}
+
+/// Put the sound files the installed site filters use where they expect them. Files already there stay.
+/// A failure is only a note: the filter still works with the game's own alerts.
+fn fetch_sounds(state: &State, dest: &Path, report: &mut Report) -> Option<String> {
+    let mut failed = 0;
+    for s in state.site.values() {
+        if let Ok(text) = fs::read_to_string(dest.join(&s.file)) {
+            let (flat, sub) = sound_refs(&text);
+            for (name, in_dir) in flat.iter().map(|n| (n, false)).chain(sub.iter().map(|n| (n, true))) {
+                let had = if in_dir { dest.join(SOUND_DIR).join(name) } else { dest.join(name) }.exists();
+                match place_sound(dest, name, in_dir) {
+                    Ok(()) if !had => report.updated.push(name.clone()),
+                    Ok(()) => {}
+                    Err(_) => failed += 1,
+                }
+            }
         }
     }
     (failed > 0).then(|| format!("{failed} sound file{} couldn't be downloaded; the game's own alerts play instead", if failed == 1 { "" } else { "s" }))
@@ -204,13 +239,14 @@ fn is_site_sound(name: &str) -> bool {
     })
 }
 
-/// Remove the site's sound files in `dest` that no filter file left in that folder asks for
-/// (after a filter was removed or swapped for another). Returns the names removed. A sound a
-/// remaining filter uses, the player's own filters included, always stays. If a filter file
+/// Remove the site's sound files that no filter file left in `dest` asks for (after a filter
+/// was removed or swapped for another): loose ones next to the filters and those in
+/// `SOUND_DIR`, each judged by where the filters expect it. Returns the names removed. A sound
+/// a remaining filter uses, the player's own filters included, always stays. If a filter file
 /// can't be read, nothing is removed: better a leftover than a missing sound.
 pub fn remove_unused_sounds(dest: &Path) -> Vec<String> {
     let Ok(rd) = fs::read_dir(dest) else { return Vec::new() };
-    let (mut sounds, mut used) = (Vec::new(), BTreeSet::new());
+    let (mut sounds, mut used_flat, mut used_sub) = (Vec::new(), BTreeSet::new(), BTreeSet::new());
     for e in rd.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
         if !e.file_type().is_ok_and(|t| t.is_file()) {
@@ -220,26 +256,33 @@ pub fn remove_unused_sounds(dest: &Path) -> Vec<String> {
             sounds.push(name);
         } else if name.to_lowercase().ends_with(".filter") {
             match fs::read(e.path()) {
-                Ok(b) => used.extend(sound_files(&String::from_utf8_lossy(&b))),
+                Ok(b) => {
+                    let (flat, sub) = sound_refs(&String::from_utf8_lossy(&b));
+                    used_flat.extend(flat);
+                    used_sub.extend(sub);
+                }
                 Err(_) => return Vec::new(),
             }
         }
     }
     sounds.sort();
-    sounds.into_iter().filter(|n| !used.contains(n) && fs::remove_file(dest.join(n)).is_ok()).collect()
+    let mut removed: Vec<String> = sounds.into_iter().filter(|n| !used_flat.contains(n) && fs::remove_file(dest.join(n)).is_ok()).collect();
+    let dir = dest.join(SOUND_DIR);
+    let mut inside: Vec<String> = fs::read_dir(&dir)
+        .map(|rd| rd.flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_file())).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| is_site_sound(n)).collect())
+        .unwrap_or_default();
+    inside.sort();
+    removed.extend(inside.into_iter().filter(|n| !used_sub.contains(n) && fs::remove_file(dir.join(n)).is_ok()).map(|n| format!("{SOUND_DIR}/{n}")));
+    // The folder goes once it is empty (this fails, as it should, while anything is in it).
+    let _ = fs::remove_dir(&dir);
+    removed
 }
 
-/// Put the site's sound files that `text` asks for next to it (files already there stay).
+/// Put the site's sound files that `text` asks for where it expects them (files already there stay).
 /// Returns how many couldn't be downloaded; the game plays its own alerts for those.
 pub fn ensure_sounds(text: &str, dest: &Path) -> usize {
-    let mut failed = 0;
-    for name in sound_files(text) {
-        let target = dest.join(&name);
-        if !target.exists() && get_sound(&name).and_then(|b| write_atomic(&target, &b)).is_err() {
-            failed += 1;
-        }
-    }
-    failed
+    let (flat, sub) = sound_refs(text);
+    flat.iter().map(|n| (n, false)).chain(sub.iter().map(|n| (n, true))).filter(|(n, in_dir)| place_sound(dest, n, *in_dir).is_err()).count()
 }
 
 /// Strictness names, 0..=6 (shows the most to shows the least), as the site writes them.
@@ -250,13 +293,13 @@ pub const OLD_LEVEL_NAMES: [&str; 7] = ["Soft", "Regular", "Semi-Strict", "Stric
 /// Any filter Adaptive Filtering can use, at one strictness: (text, name, rev).
 /// `source` is a look id ("frost"), "filter:<id>" for a listed filter (players' or a starter),
 /// or "code:<share code>" for the player's own editor filter. `class`: "" = every class.
-/// A source may end in "?pack=<id>&lib=<id>" (adaptive.rs `source_key`): the player's sound choices.
+/// A source may end in "?pack=<id>&lib=<id>&size=<name>" (adaptive.rs `source_for`): the player's sound and text size choices.
 pub fn main_filter(source: &str, level: u8, class: &str) -> Result<(String, String, String), String> {
     let (source, sounds) = source.split_once('?').unwrap_or((source, ""));
     let mut path = format!("/api/main-filter?level={level}");
     for part in sounds.split('&') {
         if let Some((k, v)) = part.split_once('=') {
-            if (k == "pack" || k == "lib") && !v.is_empty() && v.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) {
+            if (k == "pack" || k == "lib" || k == "size") && !v.is_empty() && v.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) {
                 path += &format!("&{k}={v}");
             }
         }
@@ -482,7 +525,7 @@ pub fn update(settings: &Settings, state: &mut State, dest: &Path, report: &mut 
             errors.push(format!("{}: poe2filters.com sent something that isn't a filter", c.name));
             continue;
         }
-        let bytes = text.into_bytes();
+        let bytes = sounds_in_folder(&text).into_bytes();
         let sha = git_blob_sha(&bytes);
         if local.as_deref() == Some(sha.as_str()) {
             report.unchanged += 1;
@@ -564,10 +607,58 @@ mod tests {
     #[test]
     fn finds_the_sites_sound_files_and_nothing_else() {
         let text = "PlayAlertSound 6 300\nCustomAlertSoundOptional \"p2f-forge-jackpot.mp3\" 300\nCustomAlertSoundOptional \"p2f-resonance-great-1.mp3;p2f-resonance-great-2.mp3\" 250\nCustomAlertSound \"mine.mp3\" 100\n# p2f-x.txt p2f-../../evil.mp3";
-        let got: Vec<String> = sound_files(text).into_iter().collect();
+        let got: Vec<String> = sound_refs(text).0.into_iter().collect();
         assert_eq!(got, ["p2f-forge-jackpot.mp3", "p2f-resonance-great-1.mp3", "p2f-resonance-great-2.mp3"]);
         assert_eq!(pick_query("exclusive"), "&mood=exclusive");
         assert_eq!(pick_query("&source=x"), "");
+    }
+
+    #[test]
+    fn site_sounds_live_in_their_own_folder() {
+        let text = "# Put the p2f-forge-*.mp3 files next to this filter\nShow\n    CustomAlertSoundOptional \"p2f-forge-jackpot.mp3\" 300\n    CustomAlertSoundOptional \"p2f-forge-a.mp3;p2f-forge-a-2.mp3\" 250\n    CustomAlertSound \"mine.mp3\" 100\n";
+        let moved = sounds_in_folder(text);
+        assert!(moved.contains("\"poe2filters-sounds/p2f-forge-jackpot.mp3\" 300"));
+        assert!(moved.contains("\"poe2filters-sounds/p2f-forge-a.mp3;poe2filters-sounds/p2f-forge-a-2.mp3\""));
+        assert!(moved.contains("\"mine.mp3\"") && moved.starts_with("# Put the p2f-forge-*.mp3 files next"));
+        // Doing it twice changes nothing more.
+        assert_eq!(sounds_in_folder(&moved), moved);
+        let (flat, sub) = sound_refs(&moved);
+        assert!(flat.is_empty());
+        assert_eq!(sub.into_iter().collect::<Vec<_>>(), ["p2f-forge-a-2.mp3", "p2f-forge-a.mp3", "p2f-forge-jackpot.mp3"]);
+        assert_eq!(sound_refs("\"poe2filters-sounds\\p2f-x-y.mp3\" \"p2f-x-z.mp3\"").0.into_iter().collect::<Vec<_>>(), ["p2f-x-z.mp3"]);
+
+        let dir = std::env::temp_dir().join(format!("p2f-sound-dir-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(SOUND_DIR)).unwrap();
+        // Loose files from before the folder existed are copied in, not downloaded again.
+        for f in ["p2f-forge-jackpot.mp3", "p2f-forge-a.mp3", "p2f-forge-a-2.mp3", "p2f-old-thing.mp3"] {
+            fs::write(dir.join(f), b"ID3").unwrap();
+        }
+        fs::write(dir.join(SOUND_DIR).join("p2f-gone-one.mp3"), b"ID3").unwrap();
+        fs::write(dir.join(SOUND_DIR).join("my-own.mp3"), b"ID3").unwrap();
+        fs::write(dir.join("Emberforge Auto.filter"), &moved).unwrap();
+        assert_eq!(ensure_sounds(&moved, &dir), 0);
+        assert!(dir.join(SOUND_DIR).join("p2f-forge-jackpot.mp3").exists());
+        // The loose copies and whatever no filter uses go; a player's own file in the folder stays.
+        assert_eq!(remove_unused_sounds(&dir), ["p2f-forge-a-2.mp3", "p2f-forge-a.mp3", "p2f-forge-jackpot.mp3", "p2f-old-thing.mp3", "poe2filters-sounds/p2f-gone-one.mp3"]);
+        assert!(dir.join(SOUND_DIR).join("p2f-forge-a.mp3").exists() && dir.join(SOUND_DIR).join("my-own.mp3").exists());
+        // A filter from an older version (or the installed app beside a test build) still reads
+        // its sounds from next to it: those stay while a newer file uses the folder.
+        let old = "#   Put the p2f-herald-*.mp3 files next to this filter\nShow\n    CustomAlertSoundOptional \"p2f-herald-great.mp3\" 240\n";
+        fs::write(dir.join("Other Auto.filter"), old).unwrap();
+        fs::write(dir.join("p2f-herald-great.mp3"), b"ID3").unwrap();
+        assert!(remove_unused_sounds(&dir).is_empty());
+        assert!(dir.join("p2f-herald-great.mp3").exists());
+        fs::remove_file(dir.join("Other Auto.filter")).unwrap();
+        assert_eq!(remove_unused_sounds(&dir), ["p2f-herald-great.mp3"]);
+        // No filter left: the site's sounds go, and the folder too once nothing else is in it.
+        fs::remove_file(dir.join("Emberforge Auto.filter")).unwrap();
+        assert_eq!(remove_unused_sounds(&dir).len(), 3);
+        assert!(dir.join(SOUND_DIR).exists());
+        fs::remove_file(dir.join(SOUND_DIR).join("my-own.mp3")).unwrap();
+        remove_unused_sounds(&dir);
+        assert!(!dir.join(SOUND_DIR).exists());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

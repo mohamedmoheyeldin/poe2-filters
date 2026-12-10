@@ -119,7 +119,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
 
   const facts: [string, string][] = [
     ["Look", formWords(t?.form ?? DEFAULT_FORM).slice(0, 3).map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join(", ") || "Classic framed labels"],
-    ["Sounds", lib ? `${lib.name}, an extra sound pack for PC. It needs its .mp3 files next to the filter (the desktop app puts them there). Without them, and on console, the game's built-in sounds play.` : "The game's built-in sounds. Nothing extra to download; the same on PC and console."],
+    ["Sounds", lib ? `${lib.name}, an extra sound pack for PC. It needs its .mp3 files in your filter folder (the desktop app takes care of that and keeps them in their own poe2filters-sounds folder). Without them, and on console, the game's built-in sounds play.` : "The game's built-in sounds. Nothing extra to download; the same on PC and console."],
     ["Item tiers", auto ? "poe2filters.com's own, at the strictness that fits your character, kept up to date automatically" : "poe2filters.com's own, at the strictness you pick, kept up to date automatically"],
   ];
 
@@ -167,7 +167,7 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
         <Button size="lg" color="tertiary" iconLeading={XClose} onClick={onClose}>Close</Button>
       </div>
       {note && <p className="text-center text-sm text-tertiary" role="status">{note}</p>}
-      {lib && <p className="text-center text-sm text-tertiary">The {lib.name} sounds play when their files sit next to the filter. The desktop app puts them there for you, or <a className="underline hover:text-secondary" href={`/sounds/p2f-${lib.id}-sounds.zip`}>download the sound files</a> and unzip them into the same folder.</p>}
+      {lib && <p className="text-center text-sm text-tertiary">The {lib.name} sounds play when their files sit next to the filter. The desktop app does that for you and keeps them tidy in their own poe2filters-sounds folder, or <a className="underline hover:text-secondary" href={`/sounds/p2f-${lib.id}-sounds.zip`}>download the sound files</a> and unzip them into the same folder.</p>}
       <dl className="fp-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <FilterPreview items={items} drop={drop} isLoading={state === "loading"} emptyText={state === "error" ? "The preview couldn't load. Try again in a moment." : undefined}
         controls={<StageChoice value={stage} onChange={setStage} />} />
