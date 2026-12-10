@@ -15,6 +15,21 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Fixed
+
+- [App] Reload Alert: "Test alert" did nothing on Windows. It now shows the corner alert, plays the sound and puts the dot on the tray icon.
+- [App] Adaptive Filtering: the red "Choose a filter first" line now goes away once you press Use on a filter.
+- [App] Adaptive Filtering: the first-time popup now says that it waits for your answer to "are you new?", and after "Remove everything" the Adaptive settings start clean without reopening the app.
+- [App] Adaptive Filtering: if its filter file is deleted from the game folder while it is on, the app writes it again within a few seconds.
+- [App] While Adaptive Filtering is on and no other filter is picked, the Install Filters button is replaced by a line saying Adaptive Filtering writes its file itself.
+- [App] Turning Adaptive Filtering off, or "Remove everything", can no longer be followed by a filter write that was already on its way.
+- [App] The Reload Alert said "Reload" twice. It now reads "In game: Options → Game → Item Filter → Reload".
+- [App] A button that can't be used yet, such as Install Filters with nothing picked, no longer shows the loading cursor as if the app were stuck. It now looks switched off and says what to do first.
+- [App] "Remove everything" and turning Adaptive Filtering off now also remove the poe2filters.com sound files, and changing filters removes the sounds of the old one. A sound that another filter in the folder still uses, and your own sound files, always stay.
+
+### Changed
+
+- [App] Reload Alert: after "Test alert" the app says what each layer did and what is blocked, such as Windows notifications being switched off.
 ### Changed
 
 - [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
