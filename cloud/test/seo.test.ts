@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { APP_RELEASES } from "../src/shared/app-releases";
 import { syncListed } from "../src/community/listed";
 import { buildListed, release, request, world } from "./helpers";
 
@@ -87,6 +88,6 @@ describe("the desktop app page", () => {
     expect(ld["@type"]).toBe("SoftwareApplication");
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
-    expect(ld.softwareVersion).toBe("Beta V5");
+    expect(ld.softwareVersion).toBe(APP_RELEASES[0]!.name); // the newest release in docs/CHANGELOG.md
   });
 });

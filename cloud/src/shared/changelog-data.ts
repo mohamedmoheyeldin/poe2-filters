@@ -22,6 +22,201 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V6",
+    "id": "beta-v6",
+    "date": "2026-12-10",
+    "build": "0.8.0",
+    "summary": "Adaptive Filtering (Beta) replaces LootSync: one filter that adapts to your level and your class as you play. For PC players, in the desktop app.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Added",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Filtering (Beta): pick a filter once and the app keeps it fitted to how far you are and what you play. It replaces LootSync and Match my character."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Level Awareness: strictness follows the area you are in and your character's level through the whole campaign and endgame, in finer steps than before, without flipping back and forth."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Class Awareness: the app sees your class, then your ascendancy, and dims or hides gear that doesn't fit the build you are likely playing. It dims before it hides."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Intensity: one slider from Gather Everything to Maximum. Custom gives you separate sliders for Level Awareness and Class Awareness, a class of your choice and a pinned strictness."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Always Show Valuables: on by default. Currency, uniques, rares, jewelry, gems and anything worth trading stay visible at every setting."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Why Hidden: a list of everything Adaptive Filtering dims or hides and why, with one click to show it again, a \"Would this show?\" lookup and a change history."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Reload Alert: a small corner alert over the game, a sound, a tray dot and a notification tell you when to press Reload. Each layer has its own switch, and there is a Test alert button."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "\"How Adaptive Filtering works\": shown before anything is written. Nothing changes in your filter folder until you confirm it, and later changes are previewed before you apply them."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Each character has its own state on your PC. Switching characters brings the right filter back, and when the app isn't sure who is playing it stays relaxed and lets you pick."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "\"Report a problem\" prepares the details for you to read and paste. Nothing is sent by the app."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "\"What's new\" shows once after each update."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "The game's log is also found in Proton, Wine, Lutris, Heroic, Flatpak and Snap installs."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "A new page, How Adaptive Filtering works, with examples, what is never hidden and what the app reads. In six languages."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "Report a bug and Feedback & suggestions, at /report. No account needed."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "This changelog as a page at /changelog, with a feed at /changelog.xml and a \"Latest update\" link on the home page."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "A console section: what works on PlayStation and Xbox today, and the static versions of every filter."
+          },
+          {
+            "tags": [
+              "Data"
+            ],
+            "text": "Adaptive data: what the app knows about classes, ascendancies and the game's stages now updates by itself after a game patch, signed and checked like app updates."
+          }
+        ]
+      },
+      {
+        "name": "Changed",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "If you used LootSync, your filter and choices are carried over. Look them over and press Apply once; until then your filter file stays exactly as it is."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "The \"Only tell me\" mode is gone. Adaptive Filtering always keeps one file, and the Reload Alert tells you when it changed."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "LootSync is now Adaptive Filtering everywhere. Old links to /lootsync and /auto-strictness lead to the new page."
+          },
+          {
+            "tags": [
+              "Website",
+              "App"
+            ],
+            "text": "New licenses from this release on: the code is Apache 2.0, the filters are CC BY 4.0 (credit \"poe2filters.com by Mohamed Moheyeldin\"), and the Adaptive Filtering engine and its data are all rights reserved. Versions already released under MIT stay MIT."
+          },
+          {
+            "tags": [
+              "Filters"
+            ],
+            "text": "The notice inside every poe2filters.com filter file now says CC BY 4.0 instead of MIT."
+          },
+          {
+            "tags": [
+              "Website",
+              "App",
+              "Filters"
+            ],
+            "text": "The seven strictness levels are now I Bonfire, II Brazier, III Lantern, IV Torch, V Candle, VI Ember and VII Spark. The less light, the less loot shows. They replace Soft, Regular, Semi-Strict, Strict, Very Strict, Uber Strict and Uber Plus Strict, in the same order. Links, saved filters and installed files keep working."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "poe2filters.com now offers one collection: the filters made by poe2filters.com, kept up to date, with new filters added over time. You can still customize any filter in the editor and pass it on with a share link."
+          }
+        ]
+      },
+      {
+        "name": "Fixed",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "The editor's live preview works like the one on the home page and shows hidden items."
+          }
+        ]
+      },
+      {
+        "name": "Removed",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "Publishing, publisher profiles, ratings, reports on filters and the Top lists page. Old links to them open the Filters page."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "The \"Publisher key\" setting and the \"Players\" group in the Filters list."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V5",
     "id": "beta-v5",
     "date": "2026-12-10",

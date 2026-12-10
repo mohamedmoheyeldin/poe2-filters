@@ -41,7 +41,7 @@ const count = unreleased.groups.reduce((n, g) => n + g.items.length, 0);
 if (!count) die('Nothing is under "## Unreleased": there is nothing to release.');
 if (!unreleased.summary) die('Write one summary line right under "## Unreleased" first: it becomes the release\'s headline.');
 if (before.releases.some((r) => r.name === name)) die(`A release named "${name}" already exists.`);
-const start = text.indexOf("## Unreleased");
+const start = text.search(/^## Unreleased$/m); // the heading itself, not a mention of it in the comment above
 const afterHead = start + "## Unreleased".length;
 const next = text.indexOf("\n## ", afterHead);
 const body = text.slice(afterHead, next).trim();

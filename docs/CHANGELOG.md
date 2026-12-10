@@ -15,6 +15,9 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V6 - 2026-12-10
+<!-- build: 0.8.0 -->
+
 Adaptive Filtering (Beta) replaces LootSync: one filter that adapts to your level and your class as you play. For PC players, in the desktop app.
 
 ### Added
