@@ -4,7 +4,7 @@ The app's Adaptive features read Path of Exile 2's `logs/Client.txt` to learn th
 and level and the area level. These samples keep that reading honest: when the game changes a
 log line, a test here fails before players notice.
 
-Tests: `src-tauri/src/log_fixture_tests.rs` (run `cargo test log_fixture` in `src-tauri/`).
+Tests: `src-tauri/src/log_fixture_tests.rs`, which feed the lines to the Adaptive Filtering engine (`src-tauri/adaptive/`) through its public interface (run `cargo test log_fixture` in `src-tauri/`).
 
 ## What is here
 
@@ -12,7 +12,7 @@ Tests: `src-tauri/src/log_fixture_tests.rs` (run `cargo test log_fixture` in `sr
 |---|---|
 | `sessions/real-*.txt` | Parts of a real Client.txt (Steam, Windows, December 2026), made anonymous with `scripts/anonymize-client-log.mjs`. Line shapes, order, times and CRLF endings are exactly the game's. |
 | `sessions/modeled-*.txt` | Sessions written by hand from the real line shapes, for cases the real log doesn't have yet (ascendancies, a party, chat that copies system lines, switching characters, LF endings, long gaps, other languages, a class the app doesn't know). |
-| `sessions/<name>.expected.json` | The golden result for that session: what was counted, what the reader knows at the end, and each line where the filter it would pick changed (strictness 0 to 6, class, in maps or not). `"follow"` is an input: the character the player chose to follow ("" = whoever leveled up last). |
+| `sessions/<name>.expected.json` | The golden result for that session: what was counted, what the reader knows at the end, and each line where the decision changed (strictness 0 to 6, class, ascendancy, stage of the game, how sure the reader is about who plays). `"follow"` is an input: the character the player chose to follow ("" = whoever leveled up last). |
 | `lines/must-ignore.txt` | One line per row that must be read as nothing: noise, NPC talk, every chat channel copying a system line, and system-looking lines with senseless values. |
 
 What the tests check: the golden results; that CRLF and LF give the same result; that following
@@ -52,12 +52,10 @@ changed value is a changed decision for players.
 ## Known gaps (the goldens record today's behavior)
 
 - `[SCENE] Set Source [Atlas]` and `[Interlude]` are read as place names (seen in
-  `real-hideout-chat-and-vendor` and `real-act-3-town-and-bog`). They change only the place shown
-  in the app, never the filter.
-- With no character chosen to follow, a party member's level-up changes the class
-  (`modeled-party-members-level-up`); with one chosen it doesn't (`modeled-party-following-one-character`).
+  `real-hideout-chat-and-vendor` and `real-act-3-town-and-bog`). The engine doesn't use place
+  names for any decision, so this changes nothing in the filter.
+- Party members who level up are remembered by name but don't take over from the player's own
+  character (`modeled-party-members-level-up`, `modeled-party-following-one-character`). Who the
+  engine treats as "mine" is its own logic; these samples only record the outcome.
 - Whether level-up lines are translated in the game's other languages isn't confirmed. If they
   are, they aren't read (`modeled-other-languages`); area lines are engine lines and stay English.
-- A class the app doesn't know (`modeled-new-class-and-mixed-endings`) keeps the level but gives no
-  class, so the filter for every class is used.
-- No real level-up of an ascendancy, a party, or a Linux/macOS log has been captured yet.

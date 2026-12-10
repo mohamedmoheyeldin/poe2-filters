@@ -18,12 +18,15 @@
 #
 # The Windows and macOS hand check before a release is in docs/RELEASE.md.
 set -euo pipefail
+shopt -s inherit_errexit
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 PORT="${PORT:-48731}"
 OLD_VERSION="0.0.1"
 NEW_VERSION="99.0.0"
+# Rust and npm keep their own files under the real home folder: tell them where before HOME changes.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" npm_config_cache="${npm_config_cache:-$HOME/.npm}"
 export HOME="$WORK/home"                      # the app's settings live under $HOME/.config
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
 mkdir -p "$HOME" "$WORK/feed" "$WORK/keys"
