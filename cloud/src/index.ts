@@ -28,6 +28,11 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     const gate = betaOn(env) || path === "/beta" || path === "/api/beta" ? await betaGate(req, env, path) : null;
     if (gate instanceof Response) res = gate;
     else if (!poeSyncOn(env) && (path.startsWith("/oauth/") || path.startsWith("/demo/"))) res = apiError(404, "not_found", "Not found");
+    // The account sync dashboard only exists while sign-in is on; otherwise it's an unknown page.
+    else if (!poeSyncOn(env) && /^\/dashboard(?:\.html|\.js)?\/?$/.test(path)) {
+      const app = await env.ASSETS.fetch(new Request(new URL("/app/", req.url), req));
+      res = new Response(app.ok ? app.body : "Not found", { status: 404, headers: app.ok ? app.headers : { "content-type": "text/plain; charset=utf-8" } });
+    }
     else if (path === "/api/updates" && req.method === "GET") res = await updatesInfo(env, deps);
     else if (path === "/api/features") res = json({ poeSync: poeSyncOn(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || null }, 200, { "cache-control": "public, max-age=300" });
     else if (path.startsWith("/demo/") && demoOn(env)) res = await handleDemo(req, env, deps);
