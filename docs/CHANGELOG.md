@@ -15,6 +15,21 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Changed
+
+- [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
+- [Website] Pages load faster, mostly on phones and on a second visit: fonts, pictures and page files are kept by the browser for longer, and pictures come in the size the screen needs.
+
+### Fixed
+
+- [Website] Screen readers and keyboards: the phone menu button says what it is and whether it is open, the editor's live preview can be scrolled with the keyboard, and dimmed text on the Adaptive Filtering page is easier to read.
+- [Website] Filter pages and the Desktop page no longer jump while they load.
+
+## Beta V6.1 - 2026-12-10
+<!-- build: 0.8.1 -->
+
+Fixes for Beta V6 on Windows: Test alert works and says what each layer did, leftover sound files are removed, and buttons that are switched off no longer look like the app is stuck.
+
 ### Fixed
 
 - [App] Reload Alert: "Test alert" did nothing on Windows. It now shows the corner alert, plays the sound and puts the dot on the tray icon.
@@ -30,15 +45,6 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 ### Changed
 
 - [App] Reload Alert: after "Test alert" the app says what each layer did and what is blocked, such as Windows notifications being switched off.
-### Changed
-
-- [App] Downloads are simpler: one installer for Windows (.exe), one for Mac (.dmg), and an AppImage or a .deb for Linux. The .rpm package is gone; the AppImage works on Fedora and every other Linux.
-- [Website] Pages load faster, mostly on phones and on a second visit: fonts, pictures and page files are kept by the browser for longer, and pictures come in the size the screen needs.
-
-### Fixed
-
-- [Website] Screen readers and keyboards: the phone menu button says what it is and whether it is open, the editor's live preview can be scrolled with the keyboard, and dimmed text on the Adaptive Filtering page is easier to read.
-- [Website] Filter pages and the Desktop page no longer jump while they load.
 
 ## Beta V6 - 2026-12-10
 <!-- build: 0.8.0 -->
