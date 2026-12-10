@@ -88,7 +88,7 @@ describe("the desktop app page", () => {
     expect(ld["@type"]).toBe("SoftwareApplication");
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
-    expect(ld.softwareVersion).toBe("Beta V3");
+    expect(ld.softwareVersion).toBe("Beta V4");
   });
 
   it("NeverSink's copies are kept out of search; the site's own filters aren't", async () => {

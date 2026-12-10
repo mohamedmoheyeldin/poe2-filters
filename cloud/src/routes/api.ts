@@ -408,8 +408,9 @@ async function recipeFilter(url: URL, env: Env): Promise<Response> {
 }
 
 /** The looks the desktop app offers for "Match my character" (id and name, in the site's order). */
-function mainLooks(): { looks: { id: string; name: string }[]; classes: string[] } {
-  return { looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name })), classes: Object.keys(CLASS_WEAPONS) };
+function mainLooks(): { looks: { id: string; name: string; description: string; swatch: string[] }[]; classes: string[] } {
+  // The description and swatch let the desktop app show each look as a card to pick from.
+  return { looks: TEMPLATES.map((t) => ({ id: t.id, name: t.name, description: t.description, swatch: t.swatch })), classes: Object.keys(CLASS_WEAPONS) };
 }
 
 /**

@@ -1,6 +1,6 @@
 [package]
 name = "poe2-filter-updater"
-version = "0.5.0"
+version = "0.6.0"
 license = "MIT"
 description = "Installs NeverSink's PoE2 loot filters and keeps them up to date"
 edition = "2021"
