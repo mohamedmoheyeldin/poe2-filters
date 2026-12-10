@@ -7,7 +7,7 @@ site. Nothing here deploys, needs a secret, or sends data anywhere.
 |---|---|---|
 | Accessibility | axe (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every page in `pages.json`, on a desktop and a phone screen. Also: the right `lang`, one `h1`, a title, alt text on every image, no errors in the console, hreflang for all six languages, no `keywords` meta tag. | `tests/a11y.spec.ts` |
 | Keyboard | The main flows with the keyboard only: skip link, pick a filter, preview it, download it, and the editor's Simple mode (look, strictness and class, save). Every stop must show where the focus is. | `tests/keyboard.spec.ts` |
-| Lighthouse | Performance, accessibility, best practices and SEO for the same pages, with phone and desktop settings. A score under its budget fails. | `lighthouse.mjs`, `budgets.json` |
+| Lighthouse | Performance, accessibility, best practices and SEO for the same pages, with phone and desktop settings. In CI it runs weekly and on demand and only reports (workflow "Lighthouse"); it never blocks a pull request. On your PC a score under its budget fails. | `lighthouse.mjs`, `budgets.json` |
 
 On GitHub this is the **Site quality** check (`.github/workflows/site-quality.yml`). It runs on
 every pull request that touches the website.
