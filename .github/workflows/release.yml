@@ -211,7 +211,7 @@ jobs:
 
       - name: Unsigned files (SignPath not used)
         if: env.SIGN != 'true'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: windows-installers
           path: windows-installers

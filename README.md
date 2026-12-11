@@ -76,8 +76,10 @@ and **About & updates**. What changed in each version: [/desktop/whats-new](http
 
 Settings:
 
-1. **Game filter folder**3. **Game filter folder**: found automatically
-2. **Updates**: only when you click, at login, every 3 hours, daily or weekly
+1. **Game filter folder**: found automatically
+2. **When you close the window**: keep running in the background (recommended) or quit completely
+3. **When your computer starts**: start by itself after a restart, in the background (on by default)
+4. **Updates**: only when you click, at login, every 3 hours, daily or weekly
    - **Notify me**: a system notification when a background update changed filters
    - **Keep my edits**: never overwrite or remove a filter file you changed in the game folder
 
@@ -137,10 +139,12 @@ If it isn't found, start the game once, or use **Choose…**. The folder button 
 - With **Keep my edits** on, the app remembers the exact version of each file it wrote. If the
   file in the game folder is different, you edited it, so it's left alone (and listed as kept).
   A deleted file is still restored.
-- Automatic updates run in a **windowless mode** started at login (~1–2 MB of memory). It wakes every
-  15 minutes, updates only when your schedule says it's due, and quits on *Only when I click* / *At login*.
+- The app **starts with your computer** (Settings › *When your computer starts*, on by default), straight
+  into the background with no window: an icon next to the clock, a few MB of memory. It wakes every
+  15 minutes and updates only when your schedule says it's due.
   On Windows this is a `Run` registry entry, on macOS a LaunchAgent, on Linux an autostart `.desktop` file.
-  Choosing *Only when I click* removes it.
+  The app checks the entry every time it starts and puts it back if it went missing. Turning off
+  *Start when my computer starts* or *Keep running in the background* removes it.
 - If an update lands while the game is open, re-select the filter in the options to load it.
 
 Settings and state are stored in the user's config folder under `poe2-filter-updater`

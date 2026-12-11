@@ -34,7 +34,7 @@ for (const page of pages) {
     const found = results.violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n${v.nodes.slice(0, 5).map((n) => `    ${n.target.join(' ')}  ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`).join('\n')}`);
     expect(found, found.join('\n')).toEqual([]);
     // The local copy has no Cloudflare Web Analytics script and no data mirror; ignore only those.
-    const real = errors.filter((e) => !/cloudflareinsights|data\.poe2filters\.com|Failed to load resource|\/api\/(icons|prices)/.test(e)); // those two need data from outside services that a local copy has not fetched
+    const real = errors.filter((e) => !/cloudflareinsights|data\.poe2filters\.com|Failed to load resource|\/api\/(icons|prices)|\/download\/info/.test(e)); // those need data from outside services that a local copy has not fetched (/download/info asks GitHub for the newest app release, which shared CI runners are often refused)
     expect(real, real.join('\n')).toEqual([]);
   });
 }

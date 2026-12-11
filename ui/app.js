@@ -14,7 +14,7 @@ const ago = (sec) => {
   const d = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 86400));
   return d === 0 ? "today" : d === 1 ? "yesterday" : d < 45 ? `${d} days ago` : new Date(sec * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
-const sel = { folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, site: [] };
+const sel = { folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, start_at_login: true, site: [] };
 
 function titleCase(s) {
   return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
@@ -187,6 +187,7 @@ function adopt(v) {
   sel.notify = s.notify;
   sel.keep_edits = s.keep_edits;
   sel.keep_running = s.keep_running !== false;
+  sel.start_at_login = s.start_at_login !== false;
   sel.site = (s.site || []).map((c) => ({ ...c }));
 }
 
@@ -198,26 +199,63 @@ function renderKeepRunning() {
     : sel.schedule === "manual"
       ? "Closing the window quits the app completely. Nothing runs in the background or starts when you sign in."
       : "Closing the window quits the app completely: nothing runs in the background or starts when you sign in, so your filters only update while the app is open.";
+  renderStartAtLogin();
 }
 
-/** Applied right away: the tray icon and the start-at-login entry follow the choice. */
-async function setKeepRunning(e) {
+/** Settings › "When your computer starts". Needs the background mode: it starts with no window. */
+function renderStartAtLogin() {
+  const box = $("start-at-login");
+  box.disabled = !sel.keep_running;
+  box.checked = sel.keep_running && sel.start_at_login;
+  $("start-at-login-label").classList.toggle("off", !sel.keep_running);
+  $("start-at-login-hint").textContent = !sel.keep_running
+    ? "Turn on Keep running in the background above to use this."
+    : sel.start_at_login
+      ? "After you sign in, the app starts quietly in the background with no window. Open it from its icon next to the clock (in the menu bar on a Mac)."
+      : "The app stays closed after a restart until you open it, so your filters only update once you do.";
+}
+
+/**
+ * A Settings switch that is applied right away: run `command`, then show under it what was saved,
+ * or the error. Returns whether it worked.
+ */
+async function saveSwitch(e, command, statusId, saved) {
   const on = e.target.checked;
+  const st = $(statusId);
   e.target.disabled = true;
   try {
-    await invoke("set_keep_running", { on });
-    sel.keep_running = on;
-    renderKeepRunning();
-    const st = $("keep-running-status");
-    st.textContent = on ? "Saved. The app will stay in the background when you close it." : "Saved. Closing the window now quits the app and stops everything it runs.";
+    await invoke(command, { on });
+    st.textContent = saved(on);
     st.className = "status ok";
+    return true;
   } catch (err) {
     e.target.checked = !on;
-    $("keep-running-status").textContent = String(err);
-    $("keep-running-status").className = "status bad";
+    st.textContent = String(err);
+    st.className = "status bad";
+    return false;
   } finally {
     e.target.disabled = false;
   }
+}
+
+/** The start-at-login entry is added or removed. */
+async function setStartAtLogin(e) {
+  const on = e.target.checked;
+  const ok = await saveSwitch(e, "set_start_at_login", "start-at-login-status", (v) =>
+    v ? "Saved. The app will start with your computer." : "Saved. The app will no longer start with your computer.");
+  if (ok) sel.start_at_login = on;
+  renderStartAtLogin();
+}
+
+/** The tray icon and the start-at-login entry follow the choice. */
+async function setKeepRunning(e) {
+  const on = e.target.checked;
+  const ok = await saveSwitch(e, "set_keep_running", "keep-running-status", (v) =>
+    v ? "Saved. The app will stay in the background when you close it." : "Saved. Closing the window now quits the app and stops everything it runs.");
+  if (!ok) return;
+  sel.keep_running = on;
+  $("start-at-login-status").textContent = "";
+  renderKeepRunning();
 }
 
 async function install() {
@@ -260,6 +298,7 @@ async function init() {
   $("notify").addEventListener("change", (e) => { sel.notify = e.target.checked; });
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
   $("keep-running").addEventListener("change", setKeepRunning);
+  $("start-at-login").addEventListener("change", setStartAtLogin);
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   setupAbout();

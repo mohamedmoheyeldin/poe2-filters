@@ -26,7 +26,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "What it does", doesLead: "Everything your filters need on your PC, and nothing else.",
     features: [
       ["Finds your game folder", "Documents › My Games › Path of Exile 2 on Windows (OneDrive too), every Steam library on Linux, Proton included, and Documents or Application Support on a Mac. Or pick it yourself."],
-      ["Updates in the background", "Only when you click, at login, every 3 hours, daily or weekly. Close the window and it waits next to the clock (in the menu bar on a Mac), or turn that off and closing quits it completely. The app updates itself too."],
+      ["Updates in the background", "Only when you click, at login, every 3 hours, daily or weekly. Close the window and it waits next to the clock (in the menu bar on a Mac), or turn that off and closing quits it completely. It starts with your computer, so it's back after a restart (a switch in Settings). The app updates itself too."],
       ["Never overwrites your edits", "Turn on **Keep my edits** and any filter file you changed by hand is left alone. It only ever removes files it put there itself."],
       ["Tells you what changed", "A notification when a background update lands, with a reminder to press reload in the game."],
       ["The exact names to pick in game", "Before you save, the app lists exactly which filters go in your game folder and the name to choose in Options › Game › Item Filter. Copy it with one click."],
@@ -89,7 +89,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "O que ele faz", doesLead: "Tudo o que seus filtros precisam no seu PC, e nada mais.",
     features: [
       ["Encontra a pasta do jogo", "Documentos › My Games › Path of Exile 2 no Windows (OneDrive também), todas as bibliotecas Steam no Linux, incluindo Proton, e Documentos ou Application Support no Mac. Ou escolha você mesmo."],
-      ["Atualiza em segundo plano", "Só quando você clicar, ao iniciar o computador, a cada 3 horas, diariamente ou semanalmente. Feche a janela e ele espera ao lado do relógio (na barra de menus no Mac), ou desligue isso e fechar encerra tudo. O app também se atualiza sozinho."],
+      ["Atualiza em segundo plano", "Só quando você clicar, ao iniciar o computador, a cada 3 horas, diariamente ou semanalmente. Feche a janela e ele espera ao lado do relógio (na barra de menus no Mac), ou desligue isso e fechar encerra tudo. Ele inicia junto com o computador, então volta depois de reiniciar (dá para desligar nas configurações). O app também se atualiza sozinho."],
       ["Nunca sobrescreve suas edições", "Ative **Keep my edits** e qualquer arquivo de filtro que você mudou na mão fica intacto. Ele só remove arquivos que ele mesmo colocou lá."],
       ["Conta o que mudou", "Uma notificação quando uma atualização em segundo plano chega, com o lembrete de apertar recarregar no jogo."],
       ["Os nomes exatos para escolher no jogo", "Antes de salvar, o app mostra exatamente quais filtros vão para a pasta do jogo e o nome a escolher em Opções › Jogo › Filtro de itens. Copie com um clique."],
@@ -152,7 +152,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "Qué hace", doesLead: "Todo lo que tus filtros necesitan en tu PC, y nada más.",
     features: [
       ["Encuentra la carpeta del juego", "Documentos › My Games › Path of Exile 2 en Windows (también OneDrive), todas las bibliotecas de Steam en Linux, Proton incluido, y Documentos o Application Support en Mac. O elígela tú."],
-      ["Actualiza en segundo plano", "Solo cuando haces clic, al iniciar sesión, cada 3 horas, a diario o cada semana. Cierra la ventana y espera junto al reloj (en la barra de menús en Mac), o desactívalo y cerrar la ventana la cierra del todo. La app también se actualiza sola."],
+      ["Actualiza en segundo plano", "Solo cuando haces clic, al iniciar sesión, cada 3 horas, a diario o cada semana. Cierra la ventana y espera junto al reloj (en la barra de menús en Mac), o desactívalo y cerrar la ventana la cierra del todo. Se inicia con tu ordenador, así que vuelve tras reiniciar (se puede desactivar en los ajustes). La app también se actualiza sola."],
       ["Nunca sobrescribe tus cambios", "Activa **Keep my edits** y cualquier archivo de filtro que cambiaste a mano se queda como está. Solo borra archivos que puso ella misma."],
       ["Te cuenta qué cambió", "Un aviso cuando llega una actualización en segundo plano, con el recordatorio de pulsar recargar en el juego."],
       ["Los nombres exactos que elegir en el juego", "Antes de guardar, la app te dice exactamente qué filtros van a la carpeta del juego y qué nombre elegir en Opciones › Juego › Filtro de objetos. Cópialo con un clic."],
@@ -215,7 +215,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "Was sie macht", doesLead: "Alles, was deine Filter auf deinem PC brauchen, und sonst nichts.",
     features: [
       ["Findet deinen Spielordner", "Dokumente › My Games › Path of Exile 2 unter Windows (auch OneDrive), jede Steam-Bibliothek unter Linux, Proton inklusive, und Dokumente oder Application Support auf dem Mac. Oder wähl ihn selbst."],
-      ["Aktualisiert im Hintergrund", "Nur auf Klick, beim Anmelden, alle 3 Stunden, täglich oder wöchentlich. Schließ das Fenster und sie wartet neben der Uhr (in der Menüleiste auf dem Mac), oder schalte das ab und Schließen beendet sie ganz. Die App aktualisiert sich auch selbst."],
+      ["Aktualisiert im Hintergrund", "Nur auf Klick, beim Anmelden, alle 3 Stunden, täglich oder wöchentlich. Schließ das Fenster und sie wartet neben der Uhr (in der Menüleiste auf dem Mac), oder schalte das ab und Schließen beendet sie ganz. Sie startet mit deinem Computer und ist nach einem Neustart wieder da (in den Einstellungen abschaltbar). Die App aktualisiert sich auch selbst."],
       ["Überschreibt nie deine Änderungen", "Schalte **Keep my edits** ein, und jede Filterdatei, die du von Hand geändert hast, bleibt unangetastet. Sie entfernt nur Dateien, die sie selbst angelegt hat."],
       ["Sagt dir, was sich geändert hat", "Eine Benachrichtigung, wenn ein Update im Hintergrund ankommt, mit dem Hinweis, im Spiel auf Neu laden zu drücken."],
       ["Die genauen Namen für das Spiel", "Vor dem Speichern zeigt die App genau, welche Filter in deinen Spielordner kommen und welchen Namen du unter Optionen › Spiel › Gegenstandsfilter wählst. Mit einem Klick kopiert."],
@@ -278,7 +278,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "Что оно делает", doesLead: "Всё, что нужно вашим фильтрам на ПК, и ничего лишнего.",
     features: [
       ["Находит папку игры", "Документы › My Games › Path of Exile 2 в Windows (и в OneDrive), все библиотеки Steam в Linux, включая Proton, и Documents или Application Support на Mac. Или укажите папку сами."],
-      ["Обновляет в фоне", "Только по нажатию, при входе в систему, каждые 3 часа, раз в день или раз в неделю. Закройте окно, и оно будет ждать возле часов (в строке меню на Mac), или отключите это, и закрытие окна завершит его полностью. Приложение обновляет и само себя."],
+      ["Обновляет в фоне", "Только по нажатию, при входе в систему, каждые 3 часа, раз в день или раз в неделю. Закройте окно, и оно будет ждать возле часов (в строке меню на Mac), или отключите это, и закрытие окна завершит его полностью. Оно запускается вместе с компьютером, поэтому после перезагрузки снова работает (можно отключить в настройках). Приложение обновляет и само себя."],
       ["Не затирает ваши правки", "Включите **Keep my edits**, и любой файл фильтра, который вы правили вручную, останется нетронутым. Удаляет оно только файлы, которые положило само."],
       ["Говорит, что изменилось", "Уведомление, когда приходит фоновое обновление, с напоминанием нажать кнопку перезагрузки в игре."],
       ["Точные названия для выбора в игре", "Перед сохранением приложение показывает, какие именно фильтры попадут в папку игры и какое название выбрать в Настройки › Игра › Фильтр предметов. Копируется одним нажатием."],
@@ -341,7 +341,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
     doesTitle: "하는 일", doesLead: "PC에서 필터에 필요한 모든 것을, 그리고 그것만 해요.",
     features: [
       ["게임 폴더를 찾아요", "Windows는 문서 › My Games › Path of Exile 2(OneDrive 포함), Linux는 Proton을 포함한 모든 Steam 라이브러리, Mac은 문서나 Application Support. 직접 골라도 돼요."],
-      ["백그라운드에서 업데이트", "클릭할 때만, 로그인할 때, 3시간마다, 매일, 매주 중에서 골라요. 창을 닫으면 시계 옆(Mac은 메뉴 막대)에서 기다리고, 이 기능을 끄면 창을 닫을 때 완전히 종료돼요. 앱도 스스로 업데이트해요."],
+      ["백그라운드에서 업데이트", "클릭할 때만, 로그인할 때, 3시간마다, 매일, 매주 중에서 골라요. 창을 닫으면 시계 옆(Mac은 메뉴 막대)에서 기다리고, 이 기능을 끄면 창을 닫을 때 완전히 종료돼요. 컴퓨터를 켜면 함께 시작되어 재시작 후에도 다시 실행돼요(설정에서 끌 수 있어요). 앱도 스스로 업데이트해요."],
       ["내가 고친 내용은 덮어쓰지 않아요", "**Keep my edits**를 켜면 직접 고친 필터 파일은 건드리지 않아요. 앱이 직접 넣은 파일만 지워요."],
       ["무엇이 바뀌었는지 알려 줘요", "백그라운드 업데이트가 끝나면 알림을 보내고, 게임에서 새로 고침을 누르라고 알려 줘요."],
       ["게임에서 고를 정확한 이름", "저장하기 전에 어떤 필터가 게임 폴더에 들어가는지, 옵션 › 게임 › 아이템 필터에서 어떤 이름을 고르면 되는지 정확히 보여 줘요. 클릭 한 번으로 복사돼요."],
