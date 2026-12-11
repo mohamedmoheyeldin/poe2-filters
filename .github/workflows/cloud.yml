@@ -3,6 +3,9 @@ name: Cloud
 # Tests the website (cloud Worker, React pages in web/, design tokens) only when it changed,
 # then deploys it to https://poe2filters.com (push to main, or a cloud-v* tag). Nothing deploys
 # if a test fails. App-only changes don't run it (see app.yml).
+# The same test runs measure coverage, and the "SonarQube Cloud scan" job sends it with the code
+# analysis to sonarcloud.io (settings: sonar-project.properties, secret SONAR_TOKEN). The scan
+# never holds back a deploy.
 # Deploys are skipped until the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 # exist (see docs/SECRETS.md) and the resource IDs are filled in cloud/wrangler.jsonc.
 on:
@@ -34,6 +37,7 @@ jobs:
   changes:
     name: Did the website change?
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       website: ${{ steps.check.outputs.website }}
     steps:
@@ -76,8 +80,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Typecheck
         run: npx tsc -b
-      - name: Tests
-        run: npx vitest run
+      # Run straight from node_modules (nothing is fetched). The coverage report goes to the scan.
+      - name: Tests (with coverage)
+        run: node node_modules/vitest/vitest.mjs run --coverage --coverage.provider=v8 --coverage.reporter=lcov
+      - name: Keep the coverage report for the scan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-web
+          path: web/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: ignore
 
   test:
     name: Website tests
@@ -112,8 +124,16 @@ jobs:
       - name: Build the website pages
         working-directory: web
         run: npm ci --no-audit --no-fund && npx vite build --logLevel warn
-      - name: Tests (Workers runtime, mock GGG + GitHub)
-        run: npx vitest run
+      # Run straight from node_modules (nothing is fetched). The coverage report goes to the scan.
+      - name: Tests (Workers runtime, mock GGG + GitHub, with coverage)
+        run: node node_modules/vitest/vitest.mjs run --coverage --coverage.provider=istanbul --coverage.reporter=lcov --coverage.include='src/**/*.ts' --coverage.include='src/**/*.tsx'
+      - name: Keep the coverage report for the scan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-cloud
+          path: cloud/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: ignore
 
   # The required check on main. Runs on every pull request, even app-only ones: it checks the
   # spelling of everything in the repo (app included), then passes when the website tests
@@ -145,6 +165,68 @@ jobs:
           if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
           case "${{ needs.test.result }}" in success|skipped) ;; *) exit 1 ;; esac
           case "${{ needs.web.result }}" in success|skipped) ;; *) exit 1 ;; esac
+
+  # Code quality on sonarcloud.io: bugs, code smells, duplication and test coverage, on every pull
+  # request and on main. It reuses the coverage the two test jobs just measured (no second test
+  # run); when they were skipped, the pull request has no website code to cover.
+  # Without the secret SONAR_TOKEN (Dependabot and fork pull requests get no secrets) the scan
+  # is skipped, not failed. Automatic Analysis must stay off on sonarcloud.io.
+  sonar:
+    name: SonarQube Cloud scan
+    needs: [changes, test, web]
+    if: ${{ !cancelled() && github.ref_type != 'tag' }} # GitHub's own spelling: us-english-ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      # Only this step and the scan itself can read the token.
+      - name: Is the token there?
+        id: token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::SONAR_TOKEN is not available to this run; skipping the scan."; fi
+      # Full history, so new code and who changed each line are worked out correctly.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.token.outputs.present == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Coverage from the Worker tests
+        if: steps.token.outputs.present == 'true' && needs.test.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-cloud
+          path: cloud/coverage
+      - name: Coverage from the web page tests
+        if: steps.token.outputs.present == 'true' && needs.web.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-web
+          path: web/coverage
+      # The reports name files from inside cloud/ and web/; the scan reads from the repo root.
+      - name: Point the coverage reports at the repo root
+        if: steps.token.outputs.present == 'true'
+        run: |
+          for dir in cloud web; do
+            if [ -f "$dir/coverage/lcov.info" ]; then sed -i "s|^SF:|SF:$dir/|" "$dir/coverage/lcov.info"; fi
+          done
+      - name: App version (for "new code since the previous version")
+        if: steps.token.outputs.present == 'true'
+        id: version
+        run: echo "version=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Scan
+        if: steps.token.outputs.present == 'true'
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.projectVersion=${{ steps.version.outputs.version }}
 
   deploy:
     needs: [test, gate]

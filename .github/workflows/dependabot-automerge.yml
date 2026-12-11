@@ -12,7 +12,7 @@ name: Dependabot auto-merge
 # This file only runs from the default branch (main), like every workflow_run workflow.
 on:
   workflow_run:
-    workflows: [App, Cloud, Secret scan, Site quality, Dependency audit]
+    workflows: [App, Cloud, Secret scan, Site quality, Dependency audit, CodeQL, Playwright]
     types: [completed]
 
 permissions: {}

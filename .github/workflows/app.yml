@@ -3,9 +3,11 @@ name: App
 # Tests the desktop app on Windows, macOS and Linux, only when the app changed: src-tauri/, ui/, the root
 # package files (the Tauri CLI) or this file. Website-only changes don't run it (see cloud.yml).
 # No secrets are used, so this is safe for pull requests from forks.
+# Pushes run on main only. Everything reaches dev through a pull request that already ran these
+# tests, and a second run on dev would show twice on the release pull request (dev into main).
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
     paths: ['src-tauri/**', 'ui/**', 'scripts/check-versions.mjs', 'cloud/src/shared/app-releases.ts', 'package.json', 'package-lock.json', '.github/workflows/app.yml']
   # Every pull request starts this workflow, because "App tests" is a required check on main.
   # The "changes" job then skips the real tests when the pull request doesn't touch the app,
@@ -47,7 +49,9 @@ jobs:
           fi
 
   test:
-    name: App tests (${{ matrix.os }})
+    # GitHub adds the system to the name. (A name written with the matrix value shows up
+    # unfilled in the checks list when the job is skipped.)
+    name: App tests on
     needs: changes
     if: needs.changes.outputs.app == 'true'
     strategy:
@@ -70,7 +74,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
-          # Pull requests read the cache that main and dev keep; they don't write their own
+          # Pull requests read the cache that main keeps; they don't write their own
           # (saving took about 40 seconds per system and no other pull request could use it).
           save-if: ${{ github.event_name != 'pull_request' }}
       - name: Tests

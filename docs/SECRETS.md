@@ -15,6 +15,7 @@ Each one is set by you with a command that reads the value from a file or prompt
 | `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | GitHub repo secrets | Mac notarization | **To do** |
 | `TAURI_SIGNING_PRIVATE_KEY` (+ password) in the **deploy** job | Same two GitHub repo secrets, read by `cloud.yml` | Signing the Adaptive Filtering data pack during the site build. Without them the pack is published unsigned and apps keep their built-in pack. | Uses the secrets above |
 | `REPORTS_GITHUB_TOKEN` | Worker secret (optional) | Filing /report messages as GitHub issues (fine-grained token: this repository, Issues read and write). Without it reports are stored and, if alert email is set, emailed. | **To do (optional)** |
+| `SONAR_TOKEN` | GitHub repo secret | SonarQube Cloud code quality scan (the scan job in `cloud.yml`). Made on sonarcloud.io under My Account > Security. Without it the scan is skipped. | **To do** |
 | `CLOUDFLARE_API_TOKEN` | GitHub repo secret | CI deploys of the cloud Worker | Set (2026-12-07) |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub repo secret | Same, and the Cloudflare usage report | Set (2026-12-07) |
 | `CF_ANALYTICS_TOKEN` | GitHub repo secret **and** Worker secret | Cloudflare usage report and usage alert emails (read-only: Account Analytics Read) | **To do** ([USAGE-ALERTS.md](USAGE-ALERTS.md)) |
