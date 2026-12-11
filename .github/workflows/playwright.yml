@@ -1,0 +1,70 @@
+name: Playwright
+
+# End-to-end tests on a local copy of the website (nothing is deployed, no secrets):
+# - UI: home, Filters (search, Look picker, pick and download), a filter page, the editor
+#   (first visit, preview, Simple mode download), the Desktop app page, German, page not found,
+#   each on a desktop and a phone screen
+# - API: the Worker's public routes asked directly (filters, main filters, catalog, downloads,
+#   closed routes, rate limit, sitemap, redirects, security headers)
+# Runs on every pull request, whatever it changes. The run's summary page (the check's "Details"
+# link) shows a short table of the results; the full HTML report is kept with the run for 14 days.
+# How to run it on your PC: quality/README.md.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: End-to-end tests (UI and API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            cloud/package-lock.json
+            web/package-lock.json
+            quality/package-lock.json
+      - name: Install
+        run: |
+          (cd cloud && npm ci --no-audit --no-fund) &
+          (cd web && npm ci --no-audit --no-fund) &
+          (cd quality && npm ci --no-audit --no-fund) &
+          wait
+      - name: Build the site
+        working-directory: cloud
+        run: node scripts/build-editor.mjs
+      - name: Browser for the tests
+        working-directory: quality
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Start the local site
+        working-directory: quality
+        run: |
+          nohup node local-site.mjs > "$RUNNER_TEMP/site.log" 2>&1 &
+          for i in $(seq 1 90); do grep -q "Local site ready" "$RUNNER_TEMP/site.log" && exit 0; sleep 2; done
+          tail -50 "$RUNNER_TEMP/site.log"; echo "::error::The local site did not start"; exit 1
+      - name: Playwright tests (UI and API)
+        working-directory: quality
+        run: npm run test:e2e -- --trace off
+      - name: Keep the full report
+        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report
+          path: quality/playwright-report
+          retention-days: 14
+          if-no-files-found: ignore

@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Speed, accessibility and keyboard checks for the website (run against a local wrangler dev).",
+  "description": "Speed, accessibility, keyboard and end-to-end checks for the website (run against a local wrangler dev).",
   "scripts": {
     "test": "playwright test",
+    "test:quality": "playwright test tests/a11y.spec.ts tests/keyboard.spec.ts",
+    "test:e2e": "playwright test tests/e2e",
+    "test:ui": "playwright test tests/e2e/ui.spec.ts",
+    "test:api": "playwright test tests/e2e/api.spec.ts",
     "lighthouse": "node lighthouse.mjs"
   },
   "devDependencies": {

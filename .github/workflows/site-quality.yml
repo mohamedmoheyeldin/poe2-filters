@@ -3,6 +3,7 @@ name: Site quality
 # Speed and accessibility checks on a local copy of the website (nothing is deployed, no secrets):
 # - axe (WCAG A and AA) on the key pages in English, German and Korean, desktop and phone screens
 # - the main flows with the keyboard only (pick a filter, preview, download, editor Simple mode)
+# The end-to-end tests (UI and API) are their own check: playwright.yml, on every pull request.
 # Lighthouse (speed scores) is not part of this check: its scores move too much on shared
 # runners to block a pull request. It runs weekly and on demand in lighthouse.yml.
 # Every pull request starts it, so "Site quality" can be a required check; it does the real work
@@ -10,7 +11,7 @@ name: Site quality
 on:
   pull_request:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths: ['cloud/**', 'web/**', 'design/**', 'quality/**', '.github/workflows/site-quality.yml']
   workflow_dispatch:
 
@@ -24,7 +25,7 @@ concurrency:
 
 jobs:
   changes:
-    name: Did the website change?
+    name: Did the site quality files change?
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -45,17 +46,11 @@ jobs:
           fi
 
   check:
-    name: ${{ matrix.name }}
+    name: Accessibility and keyboard
     needs: changes
     if: needs.changes.outputs.website == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Accessibility and keyboard
-            run: npx playwright test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -79,16 +74,24 @@ jobs:
         run: node scripts/build-editor.mjs
       - name: Browser for the checks
         working-directory: quality
-        run: npx playwright install --with-deps chromium
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Start the local site
         working-directory: quality
         run: |
           nohup node local-site.mjs > "$RUNNER_TEMP/site.log" 2>&1 &
           for i in $(seq 1 90); do grep -q "Local site ready" "$RUNNER_TEMP/site.log" && exit 0; sleep 2; done
           tail -50 "$RUNNER_TEMP/site.log"; echo "::error::The local site did not start"; exit 1
-      - name: ${{ matrix.name }}
+      - name: Accessibility and keyboard
         working-directory: quality
-        run: ${{ matrix.run }}
+        run: npm run test:quality -- --trace off
+      - name: Keep the full report
+        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site-quality-report
+          path: quality/playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
 
   # The one check to require. Passes when the checks passed or were skipped (no website changes).
   gate:

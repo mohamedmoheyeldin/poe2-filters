@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Accessibility and keyboard checks, run against a local copy of the site (wrangler dev).
+// Accessibility, keyboard and end-to-end (UI and API) tests, run against a local copy of the site (wrangler dev).
 // Locally: build the site first (cloud: `node scripts/build-editor.mjs`), then `npm test` here.
 const SITE = process.env.SITE ?? 'http://localhost:8788';
 
@@ -9,7 +9,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  // On GitHub: notes on the changed lines, the log, a short table on the run's summary page
+  // (summary-reporter.ts) and the full HTML report, kept as a file of the run.
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['./summary-reporter.ts'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    : 'list',
   timeout: 60_000,
   use: {
     baseURL: SITE,
@@ -20,7 +24,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: /keyboard/ },
+    // The API tests use no screen: once is enough.
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: /keyboard|api\.spec/ },
   ],
   webServer: {
     command: 'npm --prefix ../cloud run dev:local',
