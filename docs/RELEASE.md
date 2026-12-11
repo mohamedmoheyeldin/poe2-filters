@@ -4,7 +4,7 @@
 
 How poe2filters.com, the desktop app and this repository go from private beta to public.
 Work happens on `dev`. **Only Eldin merges `dev` into `main`, and pushing to `main`
-deploys the website** (`.github/workflows/cloud.yml`).
+deploys the website** (the last stage of `.github/workflows/ci.yml`, see [CI.md](CI.md)).
 
 Last audit: December 7, 2026.
 

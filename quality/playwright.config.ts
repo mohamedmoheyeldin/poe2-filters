@@ -12,7 +12,7 @@ export default defineConfig({
   // On GitHub: notes on the changed lines, the log, a short table on the run's summary page
   // (summary-reporter.ts) and the full HTML report, kept as a file of the run.
   reporter: process.env.CI
-    ? [['github'], ['list'], ['./summary-reporter.ts'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    ? [['github'], ['list'], ['./summary-reporter.ts'], ['html', { open: 'never', outputFolder: 'playwright-report' }], ['json', { outputFile: 'totals.json' }]]
     : 'list',
   timeout: 60_000,
   use: {

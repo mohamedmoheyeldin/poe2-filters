@@ -41,16 +41,16 @@ jobs:
             quality/package-lock.json
       - name: Install
         run: |
-          (cd cloud && npm ci --no-audit --no-fund) &
-          (cd web && npm ci --no-audit --no-fund) &
-          (cd quality && npm ci --no-audit --no-fund) &
+          (cd cloud && npm ci --ignore-scripts --no-audit --no-fund) &
+          (cd web && npm ci --ignore-scripts --no-audit --no-fund) &
+          (cd quality && npm ci --ignore-scripts --no-audit --no-fund) &
           wait
       - name: Build the site
         working-directory: cloud
         run: node scripts/build-editor.mjs
       - name: Browser for the checks
         working-directory: quality
-        run: npx playwright install --with-deps chromium
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Start the local site
         working-directory: quality
         run: |

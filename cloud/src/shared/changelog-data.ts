@@ -41,17 +41,6 @@ export const CHANGELOG: ChangelogRelease[] = [
         ]
       },
       {
-        "name": "Changed",
-        "items": [
-          {
-            "tags": [
-              "Website"
-            ],
-            "text": "The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning."
-          }
-        ]
-      },
-      {
         "name": "Fixed",
         "items": [
           {

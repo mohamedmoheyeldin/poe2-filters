@@ -9,8 +9,7 @@ Pick a filter, see it on real loot before you use it, change any rule, and keep 
 No account, no ads, no paid features.
 
 [![Latest release](https://img.shields.io/github/release-date/mohamedmoheyeldin/poe2-filters?label=latest%20release&color=c8a24a)](../../releases/latest)
-[![App tests](https://img.shields.io/github/actions/workflow/status/mohamedmoheyeldin/poe2-filters/app.yml?branch=main&label=app%20tests)](../../actions/workflows/app.yml)
-[![Website tests](https://img.shields.io/github/actions/workflow/status/mohamedmoheyeldin/poe2-filters/cloud.yml?branch=main&label=website%20tests)](../../actions/workflows/cloud.yml)
+[![Checks](https://img.shields.io/github/actions/workflow/status/mohamedmoheyeldin/poe2-filters/ci.yml?branch=main&label=checks)](../../actions/workflows/ci.yml)
 [![Quality gate](https://img.shields.io/sonar/quality_gate/mohamedmoheyeldin_poe2-filters?server=https%3A%2F%2Fsonarcloud.io&label=quality%20gate)](https://sonarcloud.io/summary/new_code?id=mohamedmoheyeldin_poe2-filters)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](#license-and-credit)
 

@@ -1,19 +1,21 @@
 # CI Pipeline
 
-Every pull request runs a set of GitHub Actions checks. They are split by area, so a website change doesn't wait for three desktop builds and an app change doesn't run the site tests. The workflow files are in [`.github/workflows/`](https://github.com/mohamedmoheyeldin/poe2-filters/tree/dev/.github/workflows).
+Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/.github/workflows/ci.yml). It first looks at what the pull request changes, so a website change doesn't wait for three desktop builds and an app change doesn't run the site tests. Cheap checks run first and the slow ones start only when those pass. The full description, with a diagram, is in [`docs/CI.md`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/CI.md).
 
 ## On every pull request
 
 | Check | Workflow | What it protects |
 |---|---|---|
-| **App tests** | `app.yml` | Builds and tests the desktop app on Windows, macOS and Linux. Does the real work only when the app changed, and reports a pass otherwise. |
-| **Cloud tests** | `cloud.yml` | Worker tests, web page tests and type checks when the website changed. Always runs the US English spelling check. |
-| **Playwright** | `playwright.yml` | End-to-end tests in a real browser on a desktop and a phone screen, plus the Worker's public API routes. Runs whatever the pull request changes. |
-| **Site quality** | `site-quality.yml` | axe accessibility checks (WCAG A and AA) and the main flows with the keyboard only, when the website changed. |
+| **Quick checks** | `ci.yml` | US English spelling, the changelog, matching version numbers and the design tokens. Done in about a minute. |
+| **Cloud tests** | `ci.yml` | Worker tests, web page tests and type checks when the website changed. |
+| **App tests** | `ci.yml` | Builds and tests the desktop app on Windows, macOS and Linux. Does the real work only when the app changed, and reports a pass otherwise. |
+| **End-to-end tests (UI and API)** | `ci.yml` | Playwright in a real browser on a desktop and a phone screen, plus the Worker's public API routes. |
+| **Site quality** | `ci.yml` | axe accessibility checks (WCAG A and AA) and the main flows with the keyboard only, when the website changed. |
+| **SonarQube Cloud scan** | `ci.yml` | Code quality and test coverage of the changed code, with a quality gate. |
+| **Quality report** | `ci.yml` | One comment on the pull request that sums up the quality gate, ratings, coverage and test totals, and updates itself with every push. |
+| **CodeQL** | `codeql.yml` | GitHub's security scan of the JavaScript, TypeScript, Rust, Python and workflow code. |
 | **Secret scan** | `secret-scan.yml` | Looks through every commit for passwords, tokens and keys, because the repository is public. |
 | **Dependency audit** | `dependency-audit.yml` | `npm audit` and `cargo audit` against the public advisory lists. A known vulnerability fails the check. |
-
-Code scanning (CodeQL and SonarQube Cloud) watches the repository as well.
 
 **App tests** and **Cloud tests** are the required checks on `main`. A newer push to the same pull request stops the older run.
 
@@ -31,7 +33,7 @@ Code scanning (CodeQL and SonarQube Cloud) watches the repository as well.
 
 | Workflow | Trigger | Result |
 |---|---|---|
-| `cloud.yml` (deploy job) | A push to `main` that touches the website | Tests, then database migrations, then the deploy to poe2filters.com. Nothing deploys if a test fails. |
+| `ci.yml` (deploy job) | A push to `main` that touches the website | Tests, then database migrations, then the deploy to poe2filters.com. Nothing deploys if a test fails. |
 | `release.yml` | A version tag | Tests, builds the app for Windows, macOS and Linux, and attaches the installers to the GitHub release. |
 
 See [Release Process](Release-Process).

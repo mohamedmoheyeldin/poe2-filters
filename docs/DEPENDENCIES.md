@@ -63,8 +63,9 @@ Everything is automatic except new major versions.
    - a separate pull request for **each new major version**;
    - security fixes as soon as an advisory is published (the repository setting *Dependabot
      security updates*, see `YOUR_STEPS.md`).
-2. Every such pull request runs the full checks: App tests (Windows, macOS, Linux), Cloud tests,
-   Web page tests, Site quality (accessibility, keyboard, Lighthouse), Dependency audit and Secret scan.
+2. Every such pull request runs the full pipeline ([CI.md](CI.md)): quick checks, App tests
+   (Windows, macOS, Linux), Cloud tests, Site quality, end-to-end tests, and beside it the
+   Dependency audit, Secret scan and CodeQL.
 3. **Auto-merge** (`.github/workflows/dependabot-automerge.yml`): a minor/patch group whose checks
    all passed is squash-merged into `dev` by itself. It never merges a major update, anything
    that isn't Dependabot's own commit, or anything aimed at another branch. It starts working
