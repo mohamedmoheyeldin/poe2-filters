@@ -64,8 +64,8 @@ Everything is automatic except new major versions.
    - security fixes as soon as an advisory is published (the repository setting *Dependabot
      security updates*, see `YOUR_STEPS.md`).
 2. Every such pull request runs the full pipeline ([CI.md](CI.md)): quick checks, App tests
-   (Windows, macOS, Linux), Cloud tests, Site quality, end-to-end tests, and beside it the
-   Dependency audit, Secret scan and CodeQL.
+   (Windows, macOS, Linux), Cloud tests, Site quality (with the end-to-end tests), and beside
+   it the Dependency audit. CodeQL scans `dev` after the merge.
 3. **Auto-merge** (`.github/workflows/dependabot-automerge.yml`): a minor/patch group whose checks
    all passed is squash-merged into `dev` by itself. It never merges a major update, anything
    that isn't Dependabot's own commit, or anything aimed at another branch. It starts working
@@ -73,8 +73,8 @@ Everything is automatic except new major versions.
 4. **Majors wait for the maintainer.** Read the release notes, let the checks run, try the site
    or app locally, then merge by hand.
 5. **Dependency audit** (`.github/workflows/dependency-audit.yml`): `npm audit` on the four lock
-   files and `cargo audit` on `Cargo.lock`, on every pull request, on pushes to `dev` and `main`
-   and every Monday. A known vulnerability fails it. "Unmaintained" notices are listed in the
+   files and `cargo audit` on `Cargo.lock`, on every pull request that changes a package or lock file, on
+   pushes to `main` and every Monday. A known vulnerability fails it. "Unmaintained" notices are listed in the
    run's summary and don't fail it.
 6. Nothing reaches players until `dev` is released to `main` (website) or a version tag is
    pushed (app), as in `RELEASE.md`.

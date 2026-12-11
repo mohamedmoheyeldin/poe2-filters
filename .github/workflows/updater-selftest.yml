@@ -5,11 +5,12 @@ name: Updater self-test
 # settings and files, and refuses an update that is unsigned, signed with another key, or changed
 # after signing. Nothing is published and no secret is used.
 # "Release on main" runs it before every app release (and the release waits for it); it also runs
-# when the updater's own files change, and by hand ("Run workflow"). Steps: docs/RELEASE.md.
+# on a pull request into dev that changes the updater's own files, and by hand ("Run workflow"). Steps: docs/RELEASE.md.
 on:
   workflow_call:
   workflow_dispatch:
   pull_request:
+    branches: [dev]
     paths: ['scripts/updater-selftest.sh', '.github/workflows/updater-selftest.yml', 'src-tauri/tauri.conf.json', 'src-tauri/Cargo.lock']
 
 permissions:

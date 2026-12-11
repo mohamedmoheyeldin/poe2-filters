@@ -17,6 +17,7 @@ on:
     branches: [main]
     paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
   pull_request:
+    branches: [dev]
     paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
   workflow_dispatch:
 

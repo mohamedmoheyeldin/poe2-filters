@@ -1,27 +1,31 @@
 name: CI
 
-# The one pipeline for pull requests and for main. The whole picture, with a diagram: docs/CI.md.
+# The one pipeline for pull requests, dev and main. The whole picture, with a diagram: docs/CI.md.
 #
-#   1. What changed?        decides which parts of the pipeline have work to do
-#   2. Quick checks         spelling, changelog, release names, design tokens (about 20 seconds)
-#   3. Tests                web pages, Worker, and the app on Windows, macOS and Linux
-#   4. Browser checks       accessibility and keyboard, end-to-end tests, and the SonarQube Cloud scan
-#   5. Results              "App tests", "Cloud tests" and "Site quality" (the checks main requires),
-#                           and the quality report comment on the pull request
-#   6. Deploy               the website, on main only, after everything above passed
+#   1. Quick checks         what changed, spelling, changelog, release names, design tokens, secrets
+#   2. Cloud tests          the web pages and the Worker        } side by side
+#      App tests            Windows, macOS and Linux            }
+#   3. Site quality         accessibility and keyboard, then the end-to-end tests, in one browser setup
+#      SonarQube Cloud scan with the coverage the tests just measured
+#   4. Quality report       one comment on the pull request
+#   5. Deploy the website   on main only, after everything above passed
 #
 # Each stage starts only when the stage before it passed, so a typo stops the run in seconds
-# instead of after fifteen minutes of tests. A part with nothing to do is skipped: an app-only
+# instead of after fifteen minutes of tests. A part with nothing to do passes at once: an app-only
 # pull request doesn't run the website tests, and the other way around.
+#
+# One row per thing checked. "App tests", "Cloud tests" and "Site quality" are the checks main
+# requires; each of them does its own work (no separate result rows). Every commit is checked
+# once: a pull request into dev by its own run, dev and main by their push runs. The release pull
+# request (dev into main) starts no run of its own. It shows the rows of dev's newest push, which
+# checked the same commit, so nothing appears twice.
 #
 # Secrets: only the scan (SONAR_TOKEN) and the deploy (Cloudflare, signing key) read any, each in
 # its own step. Pull requests from forks and from Dependabot get none, and still pass.
-# Secret scan, Dependency audit and CodeQL are their own workflows and run beside this one.
 on:
   pull_request:
+    branches: [dev]
   push:
-    # dev: only the website tests and the scan run (see "What changed?"), so SonarQube Cloud
-    # shows dev's overall state between releases. Everything else was checked in the pull request.
     branches: [main, dev]
     tags: ['cloud-v*']
   workflow_dispatch:
@@ -29,21 +33,27 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request (or to dev) stops the older run. Runs on main and on
-# tags (which deploy) are never stopped halfway.
+# A newer push to the same pull request stops the older run. Runs on dev, on main and on tags
+# (which deploy) are never stopped halfway: every dev commit keeps its own finished result, and
+# main's runs wait for each other.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' }}
+  group: ci-${{ github.event.pull_request.number || (github.ref == 'refs/heads/dev' && github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ── Stage 1 ─────────────────────────────────────────────────────────────────────────────────
-  changes:
-    name: What changed?
+  # Decides which parts have work to do, then the checks that take seconds: Node scripts from
+  # this repository and the secret scan (one small, checksum-verified download).
+  quick:
+    name: Quick checks
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: read # the changed files, and the description for the changelog step
+    env:
+      GITLEAKS_VERSION: 8.21.2
+      GITLEAKS_SHA256: 5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba
     outputs:
       # Files of that part changed (or it's a tag or "Run workflow", which check everything).
       app: ${{ steps.check.outputs.app }}
@@ -51,16 +61,18 @@ jobs:
       quality: ${{ steps.check.outputs.quality }}
       # The website tests also run on every push to main and dev, so their coverage is always measured.
       web_tests: ${{ steps.check.outputs.website == 'true' || github.event_name == 'push' }}
-      # The same for the app tests, so main's Rust coverage is always measured too.
+      # The same for the app tests, so the Rust coverage is always measured too.
       app_tests: ${{ steps.check.outputs.app == 'true' || github.event_name == 'push' }}
+      # The end-to-end tests run on every pull request, and on a push that changed the site.
+      e2e: ${{ github.event_name == 'pull_request' || steps.check.outputs.website == 'true' || steps.check.outputs.quality == 'true' }}
     steps:
-      - id: check
+      - name: What changed?
+        id: check
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
-          REF: ${{ github.ref }}
           PR: ${{ github.event.pull_request.number }}
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
@@ -70,11 +82,6 @@ jobs:
             echo "::notice::Checking everything ($1)."
             exit 0
           }
-          if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/dev" ]; then
-            for part in app website quality; do echo "$part=false" >> "$GITHUB_OUTPUT"; done
-            echo "::notice::A push to dev: only the website tests (for coverage) and the SonarQube Cloud scan run."
-            exit 0
-          fi
           case "$EVENT" in
             pull_request)
               files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)') ;;
@@ -96,20 +103,10 @@ jobs:
           changed website '^(cloud/|web/|design/|scripts/|data/|docs/CHANGELOG\.md$|\.github/workflows/ci\.yml$)'
           changed quality '^(cloud/|web/|design/|quality/|\.github/workflows/ci\.yml$)'
           cat "$GITHUB_OUTPUT"
-
-  # ── Stage 2 ─────────────────────────────────────────────────────────────────────────────────
-  # Seconds, not minutes, and nothing is installed: only Node scripts from this repository.
-  quick:
-    name: Quick checks
-    needs: changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read # the changelog step reads the pull request's description
-    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # The whole history, for the secret scan.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -134,36 +131,101 @@ jobs:
         run: node scripts/check-versions.mjs
       - name: Design tokens are built and pass contrast
         run: node design/build-tokens.mjs --check
+      # gitleaks, on every commit ever made and on the files as they are now. Settings: .gitleaks.toml.
+      - name: Secret scan tool (checksum verified)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks" && tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+      - name: No secrets in the history
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" git --log-opts="--all" --redact --no-banner .'
+      - name: No secrets in the current files
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" dir --redact --no-banner .'
 
-  # ── Stage 3: tests ──────────────────────────────────────────────────────────────────────────
-  # The React pages' own type check and unit tests.
-  web:
-    name: Web page tests
-    needs: [changes, quick]
-    if: needs.changes.outputs.web_tests == 'true'
+  # ── Stage 2: tests ──────────────────────────────────────────────────────────────────────────
+  # A check main requires. The React pages' own type check and unit tests, then the Worker in the
+  # Workers runtime with a mock GGG and a mock GitHub. With no website change on a pull request
+  # there is nothing to do and it passes at once. It always reports: failed when the quick checks
+  # failed, never "skipped" (a skipped required check would count as passed).
+  cloud:
+    name: Cloud tests
+    needs: quick
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 20
+    env:
+      RUN: ${{ needs.quick.outputs.web_tests }}
+    outputs:
+      web: ${{ steps.web.outcome }}
+      worker: ${{ steps.worker.outcome }}
     steps:
+      - name: The quick checks passed
+        env:
+          QUICK: ${{ needs.quick.result }}
+        run: |
+          echo "quick checks: $QUICK, website tests wanted: $RUN"
+          [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.RUN == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: env.RUN == 'true'
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Typecheck
+          cache-dependency-path: |
+            cloud/package-lock.json
+            web/package-lock.json
+      - name: Install
+        if: env.RUN == 'true'
+        run: |
+          (cd cloud && npm ci --ignore-scripts --no-audit --no-fund) &
+          (cd web && npm ci --ignore-scripts --no-audit --no-fund) &
+          wait
+          test -d cloud/node_modules/vitest && test -d web/node_modules/vitest
+      - name: Typecheck (web pages)
+        if: env.RUN == 'true'
+        working-directory: web
         run: node node_modules/typescript/bin/tsc -b
-      # Run straight from node_modules (nothing is fetched). Coverage and totals go to the scan
-      # and to the quality report.
-      - name: Tests (with coverage)
+      - name: Typecheck (Worker and editor)
+        if: env.RUN == 'true'
+        working-directory: cloud
+        run: npm run typecheck
+      # Pre-built pages: wrangler.jsonc, public/_redirects and public/_headers match src/prerender.ts.
+      - name: Pre-built page settings are up to date
+        if: env.RUN == 'true'
+        working-directory: cloud
+        run: node scripts/prerender.mjs --check
+      - name: Sound library files are all present
+        if: env.RUN == 'true'
+        working-directory: cloud
+        run: node scripts/check-sounds.mjs
+      # The preview's ground pictures are painted from src/filter/ground.ts ahead of time.
+      - name: Ground pictures match ground.ts
+        if: env.RUN == 'true'
+        working-directory: cloud
+        run: node scripts/ground-textures.mjs --check
+      # The Worker tests read the built React pages (/privacy, /terms, /contact) from public/app.
+      - name: Build the website pages
+        id: build
+        if: env.RUN == 'true'
+        working-directory: web
+        run: node node_modules/vite/bin/vite.js build --logLevel warn
+      # Both test runs go straight from node_modules (nothing is fetched). Coverage and totals go
+      # to the scan and to the quality report. The Worker tests still run when a web page test failed.
+      - name: Web page tests (with coverage)
+        id: web
+        if: env.RUN == 'true'
+        working-directory: web
         run: node node_modules/vitest/vitest.mjs run --coverage --coverage.provider=v8 --coverage.reporter=lcov --reporter=default --reporter=json --outputFile.json=coverage/results.json
-      - name: Keep the coverage report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+      - name: Worker tests (with coverage)
+        id: worker
+        if: ${{ !cancelled() && env.RUN == 'true' && steps.build.outcome == 'success' }} # GitHub's own spelling: us-english-ok
+        working-directory: cloud
+        run: node node_modules/vitest/vitest.mjs run --coverage --coverage.provider=istanbul --coverage.reporter=lcov --coverage.include='src/**/*.ts' --coverage.include='src/**/*.tsx' --reporter=default --reporter=json --outputFile.json=coverage/results.json
+      - name: Keep the web page coverage
+        if: ${{ !cancelled() && env.RUN == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-web
@@ -172,49 +234,8 @@ jobs:
             web/coverage/results.json
           retention-days: 1
           if-no-files-found: ignore
-
-  # The Worker, in the Workers runtime, with a mock GGG and a mock GitHub.
-  worker:
-    name: Website tests
-    needs: [changes, quick]
-    if: needs.changes.outputs.web_tests == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: cloud
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: |
-            cloud/package-lock.json
-            web/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Typecheck (Worker and editor)
-        run: npm run typecheck
-      # Pre-built pages: wrangler.jsonc, public/_redirects and public/_headers match src/prerender.ts.
-      - name: Pre-built page settings are up to date
-        run: node scripts/prerender.mjs --check
-      - name: Sound library files are all present
-        run: node scripts/check-sounds.mjs
-      # The preview's ground pictures are painted from src/filter/ground.ts ahead of time.
-      - name: Ground pictures match ground.ts
-        run: node scripts/ground-textures.mjs --check
-      # The website tests read the built React pages (/privacy, /terms, /contact) from public/app.
-      - name: Build the website pages
-        working-directory: web
-        run: npm ci --ignore-scripts --no-audit --no-fund && node node_modules/vite/bin/vite.js build --logLevel warn
-      # Run straight from node_modules (nothing is fetched). Coverage and totals go to the scan
-      # and to the quality report.
-      - name: Tests (with coverage)
-        run: node node_modules/vitest/vitest.mjs run --coverage --coverage.provider=istanbul --coverage.reporter=lcov --coverage.include='src/**/*.ts' --coverage.include='src/**/*.tsx' --reporter=default --reporter=json --outputFile.json=coverage/results.json
-      - name: Keep the coverage report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+      - name: Keep the Worker coverage
+        if: ${{ !cancelled() && env.RUN == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-cloud
@@ -229,13 +250,13 @@ jobs:
   # SonarQube Cloud scan (the proprietary Adaptive Filtering engine in src-tauri/adaptive/ is left out).
   app:
     name: App tests on
-    needs: [changes, quick]
-    if: needs.changes.outputs.app_tests == 'true'
+    needs: quick
+    if: needs.quick.outputs.app_tests == 'true'
     strategy:
       fail-fast: false
       matrix:
-        # A push to dev only feeds the SonarQube Cloud branch analysis, which needs the Linux leg's
-        # coverage alone; pull requests and main test all three systems.
+        # A push to dev measures the Rust coverage for the SonarQube Cloud scan, which needs the Linux
+        # leg alone (the pull request already tested all three); pull requests and main test all three.
         os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/dev' && '["ubuntu-22.04"]' || '["windows-latest","ubuntu-22.04","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -291,22 +312,62 @@ jobs:
         working-directory: src-tauri
         run: cargo build --release --locked
 
-  # ── Stage 4: browser checks and the scan, after the website tests ───────────────────────────
-  # axe (WCAG A and AA) on the key pages in English, German and Korean, desktop and phone
-  # screens, and the main flows with the keyboard only. On a local copy of the site.
-  a11y:
-    name: Accessibility and keyboard
-    needs: [changes, quick, web, worker]
-    if: ${{ !cancelled() && needs.quick.result == 'success' && needs.changes.outputs.quality == 'true' && needs.web.result != 'failure' && needs.worker.result != 'failure' }} # GitHub's own spelling: us-english-ok
+  # A check main requires: one row that stands for the three systems above. It passes when they
+  # all passed, or when the app didn't change, and fails when anything it stands for failed, was
+  # canceled, or never got to run.
+  app_gate:
+    name: App tests
+    needs: [quick, app]
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    steps:
+      - env:
+          QUICK: ${{ needs.quick.result }}
+          WANTED: ${{ needs.quick.outputs.app_tests }}
+          APP: ${{ needs.app.result }}
+        run: |
+          echo "quick checks: $QUICK, app tests wanted: $WANTED, app tests: $APP"
+          [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
+          if [ "$WANTED" = "true" ]; then [ "$APP" = "success" ]; else [ "$APP" = "success" ] || [ "$APP" = "skipped" ]; fi
+
+  # ── Stage 3: the site in a browser, and the scan ────────────────────────────────────────────
+  # A check main requires. One local copy of the site, one browser, two rounds:
+  #   - axe (WCAG A and AA) on the key pages in English, German and Korean, desktop and phone
+  #     screens, and the main flows with the keyboard only (when the site or the checks changed);
+  #   - the end-to-end tests of the main flows (UI) and the Worker's public routes (API), on every
+  #     pull request whatever it changes, and on a push that changed the site.
+  # The run's summary page shows a short table of the results; both full HTML reports are kept
+  # with the run for 14 days. Like "Cloud tests" it always reports, and never as "skipped".
+  site:
+    name: Site quality
+    needs: [quick, cloud]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       CI: 'true'
+      A11Y: ${{ needs.quick.outputs.quality }}
+      E2E: ${{ needs.quick.outputs.e2e }}
+      RUN: ${{ needs.quick.outputs.quality == 'true' || needs.quick.outputs.e2e == 'true' }}
+    outputs:
+      a11y: ${{ steps.a11y.outcome }}
+      e2e: ${{ steps.e2e.outcome }}
     steps:
+      - name: The quick checks and the cloud tests passed
+        env:
+          QUICK: ${{ needs.quick.result }}
+          CLOUD: ${{ needs.cloud.result }}
+        run: |
+          echo "quick checks: $QUICK, cloud tests: $CLOUD, accessibility wanted: $A11Y, end-to-end wanted: $E2E"
+          [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
+          [ "$CLOUD" = "success" ] || { echo "::error::The cloud tests did not pass."; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.RUN == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: env.RUN == 'true'
         with:
           node-version: lts/*
           cache: npm
@@ -315,97 +376,68 @@ jobs:
             web/package-lock.json
             quality/package-lock.json
       - name: Install
+        if: env.RUN == 'true'
         run: |
           (cd cloud && npm ci --ignore-scripts --no-audit --no-fund) &
           (cd web && npm ci --ignore-scripts --no-audit --no-fund) &
           (cd quality && npm ci --ignore-scripts --no-audit --no-fund) &
           wait
+          test -d cloud/node_modules/wrangler && test -d web/node_modules/vite && test -d quality/node_modules/@playwright/test
       - name: Build the site
+        if: env.RUN == 'true'
         working-directory: cloud
         run: node scripts/build-editor.mjs
       - name: Browser for the checks
+        if: env.RUN == 'true'
         working-directory: quality
         run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Start the local site
+        id: local
+        if: env.RUN == 'true'
         working-directory: quality
         run: |
           nohup node local-site.mjs > "$RUNNER_TEMP/site.log" 2>&1 &
           for i in $(seq 1 90); do grep -q "Local site ready" "$RUNNER_TEMP/site.log" && exit 0; sleep 2; done
           tail -50 "$RUNNER_TEMP/site.log"; echo "::error::The local site did not start"; exit 1
       - name: Accessibility and keyboard
+        id: a11y
+        if: env.A11Y == 'true'
         working-directory: quality
         run: npm run test:quality -- --trace off
-      - name: Keep the full report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+      - name: Keep the full accessibility report
+        if: ${{ !cancelled() && env.A11Y == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: site-quality-report
           path: quality/playwright-report
           retention-days: 14
           if-no-files-found: ignore
-      - name: Keep the totals for the quality report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+      - name: Keep the accessibility totals for the quality report
+        if: ${{ !cancelled() && env.A11Y == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: totals-a11y
           path: quality/totals.json
           retention-days: 1
           if-no-files-found: ignore
-
-  # The site's main flows (UI) and the Worker's public routes (API), on a local copy of the
-  # site. On every pull request, whatever it changes. The run's summary page shows a short table
-  # of the results; the full HTML report is kept with the run for 14 days.
-  e2e:
-    name: End-to-end tests (UI and API)
-    needs: [quick, web, worker]
-    if: ${{ !cancelled() && github.ref != 'refs/heads/dev' && needs.quick.result == 'success' && needs.web.result != 'failure' && needs.worker.result != 'failure' }} # GitHub's own spelling: us-english-ok
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      CI: 'true'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: |
-            cloud/package-lock.json
-            web/package-lock.json
-            quality/package-lock.json
-      - name: Install
-        run: |
-          (cd cloud && npm ci --ignore-scripts --no-audit --no-fund) &
-          (cd web && npm ci --ignore-scripts --no-audit --no-fund) &
-          (cd quality && npm ci --ignore-scripts --no-audit --no-fund) &
-          wait
-      - name: Build the site
-        working-directory: cloud
-        run: node scripts/build-editor.mjs
-      - name: Browser for the tests
-        working-directory: quality
-        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
-      - name: Start the local site
+      # Still runs when an accessibility check failed, so one run shows everything that is wrong.
+      - name: End-to-end tests (UI and API)
+        id: e2e
+        if: ${{ !cancelled() && env.E2E == 'true' && steps.local.outcome == 'success' }} # GitHub's own spelling: us-english-ok
         working-directory: quality
         run: |
-          nohup node local-site.mjs > "$RUNNER_TEMP/site.log" 2>&1 &
-          for i in $(seq 1 90); do grep -q "Local site ready" "$RUNNER_TEMP/site.log" && exit 0; sleep 2; done
-          tail -50 "$RUNNER_TEMP/site.log"; echo "::error::The local site did not start"; exit 1
-      - name: Playwright tests (UI and API)
-        working-directory: quality
-        run: npm run test:e2e -- --trace off
-      - name: Keep the full report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+          rm -rf playwright-report totals.json
+          npm run test:e2e -- --trace off
+      - name: Keep the full end-to-end report
+        if: ${{ !cancelled() && env.E2E == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-report
           path: quality/playwright-report
           retention-days: 14
           if-no-files-found: ignore
-      - name: Keep the totals for the quality report
-        if: ${{ !cancelled() }} # GitHub's own spelling: us-english-ok
+      - name: Keep the end-to-end totals for the quality report
+        if: ${{ !cancelled() && env.E2E == 'true' }} # GitHub's own spelling: us-english-ok
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: totals-e2e
@@ -414,13 +446,12 @@ jobs:
           if-no-files-found: ignore
 
   # Code quality on sonarcloud.io: bugs, code smells, duplication and test coverage. It reuses
-  # the coverage the two website test jobs just measured (no second test run); when they were
-  # skipped, the pull request has no website code to cover. Settings: sonar-project.properties.
+  # the coverage the test jobs just measured (no second test run); when they had nothing to do, the pull request has no website code to cover. Settings: sonar-project.properties.
   # Without the secret SONAR_TOKEN (Dependabot and fork pull requests get no secrets) the scan
   # is skipped, not failed. Automatic Analysis must stay off on sonarcloud.io.
   sonar:
     name: SonarQube Cloud scan
-    needs: [quick, web, worker, app]
+    needs: [quick, cloud, app]
     if: ${{ !cancelled() && needs.quick.result == 'success' && github.ref_type != 'tag' }} # GitHub's own spelling: us-english-ok
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -443,14 +474,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Coverage from the Worker tests
-        if: steps.token.outputs.present == 'true' && needs.worker.result != 'skipped'
+        if: steps.token.outputs.present == 'true' && needs.quick.outputs.web_tests == 'true'
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: coverage-cloud
           path: cloud/coverage
       - name: Coverage from the web page tests
-        if: steps.token.outputs.present == 'true' && needs.web.result != 'skipped'
+        if: steps.token.outputs.present == 'true' && needs.quick.outputs.web_tests == 'true'
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -491,70 +522,14 @@ jobs:
           id=$(sed -n 's/^ceTaskId=//p' .scannerwork/report-task.txt 2>/dev/null || true)
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
-  # ── Stage 5: results ────────────────────────────────────────────────────────────────────────
-  # The three checks main requires. Each passes when its part passed, or had nothing to do,
-  # and fails when anything it stands for failed, was canceled, or never got to run.
-  app_gate:
-    name: App tests
-    needs: [changes, quick, app]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          CHANGES: ${{ needs.changes.result }}
-          QUICK: ${{ needs.quick.result }}
-          WANTED: ${{ needs.changes.outputs.app_tests }}
-          APP: ${{ needs.app.result }}
-        run: |
-          echo "what changed: $CHANGES, quick checks: $QUICK, app changed: $WANTED, app tests: $APP"
-          [ "$CHANGES" = "success" ] && [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
-          if [ "$WANTED" = "true" ]; then [ "$APP" = "success" ]; else [ "$APP" = "success" ] || [ "$APP" = "skipped" ]; fi
-
-  cloud_gate:
-    name: Cloud tests
-    needs: [changes, quick, web, worker]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          CHANGES: ${{ needs.changes.result }}
-          QUICK: ${{ needs.quick.result }}
-          WANTED: ${{ needs.changes.outputs.web_tests }}
-          WEB: ${{ needs.web.result }}
-          WORKER: ${{ needs.worker.result }}
-        run: |
-          echo "what changed: $CHANGES, quick checks: $QUICK, website tests wanted: $WANTED, web pages: $WEB, Worker: $WORKER"
-          [ "$CHANGES" = "success" ] && [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
-          for result in "$WEB" "$WORKER"; do
-            if [ "$WANTED" = "true" ]; then [ "$result" = "success" ]; else [ "$result" = "success" ] || [ "$result" = "skipped" ]; fi
-          done
-
-  site_gate:
-    name: Site quality
-    needs: [changes, quick, a11y]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          CHANGES: ${{ needs.changes.result }}
-          QUICK: ${{ needs.quick.result }}
-          WANTED: ${{ needs.changes.outputs.quality }}
-          A11Y: ${{ needs.a11y.result }}
-        run: |
-          echo "what changed: $CHANGES, quick checks: $QUICK, site changed: $WANTED, accessibility and keyboard: $A11Y"
-          [ "$CHANGES" = "success" ] && [ "$QUICK" = "success" ] || { echo "::error::The quick checks did not pass."; exit 1; }
-          if [ "$WANTED" = "true" ]; then [ "$A11Y" = "success" ]; else [ "$A11Y" = "success" ] || [ "$A11Y" = "skipped" ]; fi
-
+  # ── Stage 4: the report ─────────────────────────────────────────────────────────────────────
   # One comment on the pull request, updated in place: the SonarQube Cloud quality gate, ratings,
   # new issues, coverage and duplication, and the totals of every test stage. The same report is
   # on the run's summary page. Fork and Dependabot pull requests get the summary page only (their
   # runs may not write comments).
   report:
     name: Quality report
-    needs: [changes, quick, web, worker, app, a11y, e2e, sonar]
+    needs: [quick, cloud, app, site, sonar]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }} # GitHub's own spelling: us-english-ok
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -612,14 +587,14 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: node scripts/quality-report.mjs report-input
 
-  # ── Stage 6: deploy ─────────────────────────────────────────────────────────────────────────
+  # ── Stage 5: deploy ─────────────────────────────────────────────────────────────────────────
   # The website goes to https://poe2filters.com on a push to main that changed it, or a cloud-v*
   # tag, and only after the website tests, the accessibility checks and the end-to-end tests all
   # passed. Skipped until the Cloudflare secrets exist (docs/SECRETS.md).
   deploy:
     name: Deploy the website
-    needs: [changes, cloud_gate, site_gate, e2e]
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref != 'refs/heads/dev' && needs.changes.outputs.website == 'true' && needs.cloud_gate.result == 'success' && needs.site_gate.result == 'success' && needs.e2e.result == 'success' }} # GitHub's own spelling: us-english-ok
+    needs: [quick, cloud, site]
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref != 'refs/heads/dev' && needs.quick.outputs.website == 'true' && needs.cloud.result == 'success' && needs.site.result == 'success' && needs.site.outputs.e2e == 'success' }} # GitHub's own spelling: us-english-ok
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production

@@ -4,23 +4,24 @@ Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/moham
 
 | Check | Workflow | What it protects |
 |---|---|---|
-| **Quick checks** | `ci.yml` | US English spelling, the changelog, matching version numbers and the design tokens. Done in about a minute. |
+| **Quick checks** | `ci.yml` | What changed, US English spelling, the changelog, matching version numbers, the design tokens, and a scan of every commit for passwords, tokens and keys. Done in about a minute. |
 | **Cloud tests** | `ci.yml` | Worker tests, web page tests and type checks when the website changed. |
 | **App tests** | `ci.yml` | Builds and tests the desktop app on Windows, macOS and Linux. Does the real work only when the app changed, and reports a pass otherwise. |
-| **End-to-end tests (UI and API)** | `ci.yml` | Playwright in a real browser on a desktop and a phone screen, plus the Worker's public API routes. |
-| **Site quality** | `ci.yml` | axe accessibility checks (WCAG A and AA) and the main flows with the keyboard only, when the website changed. |
+| **Site quality** | `ci.yml` | axe accessibility checks (WCAG A and AA) and the main flows with the keyboard only, when the website changed. Then Playwright end-to-end tests in a real browser on a desktop and a phone screen, plus the Worker's public API routes. |
 | **SonarQube Cloud scan** | `ci.yml` | Code quality and test coverage of the changed code, with a quality gate. |
 | **Quality report** | `ci.yml` | One comment on the pull request that sums up the quality gate, ratings, coverage and test totals, and updates itself with every push. |
-| **CodeQL** | `codeql.yml` | GitHub's security scan of the JavaScript, TypeScript, Rust, Python and workflow code. |
-| **Secret scan** | `secret-scan.yml` | Looks through every commit for passwords, tokens and keys, because the repository is public. |
-| **Dependency audit** | `dependency-audit.yml` | `npm audit` and `cargo audit` against the public advisory lists. A known vulnerability fails the check. |
+| **Dependency audit** | `dependency-audit.yml` | `npm audit` and `cargo audit` against the public advisory lists. A known vulnerability fails the check. Only on pull requests that change a dependency. |
 
 **App tests** and **Cloud tests** are the required checks on `main`. A newer push to the same pull request stops the older run.
+
+After a merge, the push to `dev` checks the merged result once more and **CodeQL** (`codeql.yml`, GitHub's security scan of the JavaScript, TypeScript, Rust, Python and workflow code) scans it. The release pull request from `dev` into `main` starts no run of its own. It shows the results of `dev`'s newest push, so no check appears twice.
 
 ## On a schedule or on demand
 
 | Workflow | When | What it does |
 |---|---|---|
+| `codeql.yml` | After each merge into `dev`, on `main`, weekly | GitHub's security scan. Results are under Security > Code scanning. |
+| `secret-scan.yml` | Weekly and on demand | The same secret scan as in Quick checks, over the full history, in case the tool learned a new kind of secret. |
 | `lighthouse.yml` | Weekly and on demand | Speed, accessibility, best-practice and SEO scores for the key pages. It only reports and never blocks a pull request. |
 | `updater-selftest.yml` | Before each app release (run by itself), and when the updater changes | Proves the self-updater end to end with throwaway keys: an older build finds, verifies and installs a newer one, and refuses an update that is unsigned or changed after signing. |
 | `cloudflare-usage.yml` | Every 6 hours | A read-only report of the site's Cloudflare usage, and a failed run when a free-plan limit gets close. |
