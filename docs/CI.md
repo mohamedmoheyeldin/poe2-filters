@@ -41,10 +41,10 @@ flowchart LR
 | 2 | Quick checks | US English spelling, changelog, release names match, design tokens built and pass contrast | always | 20 s |
 | 3 | Web page tests | Type check and unit tests of the React pages, with coverage | website changed, and every push to main | 1 min |
 | 3 | Website tests | Type check, generated files are current, Worker tests in the Workers runtime, with coverage | website changed, and every push to main | 2 min |
-| 3 | App tests on (system) | `cargo test` on Windows, macOS and Linux. On main also the optimized build | app changed | 3 to 8 min |
+| 3 | App tests on (system) | `cargo test` on Windows, macOS and Linux; on Linux through `cargo llvm-cov`, which also measures the Rust coverage for the scan. On main also the optimized build | app changed, and every push to main | 3 to 8 min |
 | 4 | Accessibility and keyboard | axe (WCAG A and AA) and keyboard-only flows on a local copy of the site | website or `quality/` changed | 3 min |
 | 4 | End-to-end tests (UI and API) | Playwright: the main flows in a browser and the Worker's public routes | always | 3 min |
-| 4 | SonarQube Cloud scan | Sends the code and the coverage from stage 3 to sonarcloud.io | always (skipped without the token) | 1 min |
+| 4 | SonarQube Cloud scan | Sends the code and the coverage from stage 3 (Worker, web pages and the app's Rust code) to sonarcloud.io | always (skipped without the token) | 1 min |
 | 5 | **App tests**, **Cloud tests**, **Site quality** | The results main requires. Each passes when its part passed or had nothing to do | always | 5 s |
 | 5 | Quality report | One comment on the pull request, updated in place: quality gate, ratings, new issues, coverage, test totals | pull requests | 30 s |
 | 6 | Deploy the website | D1 migrations, then `wrangler deploy` to poe2filters.com | push to main that changed the website, or a `cloud-v*` tag | 2 min |
@@ -65,8 +65,9 @@ runs everything.
 | Dependency audit | `dependency-audit.yml` | `npm audit` for the four package folders, `cargo audit` for the app | pull requests, pushes to main, Mondays |
 | CodeQL | `codeql.yml` | GitHub's code scanning for JavaScript/TypeScript, Rust, Python and the workflows | pull requests into dev, pushes to dev and main, Tuesdays |
 | Dependabot auto-merge | `dependabot-automerge.yml` | Merges Dependabot's minor/patch groups into dev once every check passed | after CI and the security checks finish |
-| Release | `release.yml` | Builds, signs and publishes the desktop app | a `v*` tag, or by hand as a test |
-| Updater self-test | `updater-selftest.yml` | Proves the app's self-updater end to end with a local feed | by hand before a release, and when the updater's files change |
+| Release on main | `release-on-main.yml` | Tags `v<build>` when a merge into main carries a new app build, runs the updater self-test and **Release**, then merges main back into dev ([RELEASE.md](RELEASE.md)) | every push to main |
+| Release | `release.yml` | Builds, signs and publishes the desktop app | called by *Release on main*; a `v*` tag pushed by hand; or by hand as a test |
+| Updater self-test | `updater-selftest.yml` | Proves the app's self-updater end to end with a local feed | before every app release (called by *Release on main*), when the updater's files change, by hand |
 | Lighthouse | `lighthouse.yml` | Speed, accessibility and SEO scores; reports only | Mondays, or by hand |
 | Cloudflare usage | `cloudflare-usage.yml` | Free-plan usage report; fails at 80% of a limit | every 6 hours |
 | Labels | `labels.yml` | Keeps GitHub's labels the same as `.github/labels.json` and labels each pull request ([LABELS.md](LABELS.md)) | every pull request, and when the label file changes on dev |

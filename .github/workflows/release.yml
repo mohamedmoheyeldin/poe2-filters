@@ -1,8 +1,11 @@
 name: Release
 
-# Push a version tag (v0.1.0, v0.2.0, ...) to build the app for Windows, macOS and Linux
-# and publish a GitHub release with the installers attached.
-# "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
+# Builds the app for Windows, macOS and Linux and publishes a GitHub release with the installers
+# and latest.json attached. Three ways in:
+# - Normally nobody starts it: "Release on main" (release-on-main.yml) calls it when a merge into
+#   main carries a new app version, after tagging that commit v<version>. Nothing to do on a PC.
+# - Pushing a version tag (v0.1.0, v0.2.0, ...) by hand still works, as a fallback.
+# - "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
 #
 # Code signing (docs/CODE_SIGNING.md):
 # - Windows installers are signed by SignPath (free for open source, certificate by SignPath
@@ -14,6 +17,12 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_call:
+    inputs:
+      tag:
+        description: 'The version tag to publish (v0.12.0). It must already point at the commit being built.'
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       sign:
@@ -24,6 +33,11 @@ on:
 # Each job asks for what it needs: only the two jobs that publish may write to the release.
 permissions:
   contents: read
+
+# The tag being published: the input when "Release on main" calls this workflow, the pushed tag
+# otherwise. Empty on "Run workflow" (a test build that publishes nothing).
+env:
+  RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 
 jobs:
   test:
@@ -121,6 +135,13 @@ jobs:
             echo "::warning::Signing with the Developer ID but NOT notarizing: set APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID."
           fi
 
+      # Players only see release names ("Beta V10"), so the GitHub release is named that way too.
+      - name: Release name
+        shell: bash
+        run: |
+          name=$(sed -n 's/^const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
+          echo "APP_RELEASE_NAME=PoE2 Filters ${name:-__VERSION__}" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -131,8 +152,8 @@ jobs:
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           # Windows files are published by the windows-publish job below, after code signing.
-          tagName: ${{ github.ref_type == 'tag' && matrix.platform != 'windows-latest' && github.ref_name || '' }}
-          releaseName: 'PoE2 Filter __VERSION__'
+          tagName: ${{ matrix.platform != 'windows-latest' && env.RELEASE_TAG || '' }}
+          releaseName: ${{ env.APP_RELEASE_NAME }}
           releaseBody: |
             Download the file for your system:
             - **Windows**: the `-setup.exe`
@@ -145,7 +166,7 @@ jobs:
           releaseDraft: false
           generateReleaseNotes: true
           updaterJsonPreferNsis: true
-          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' && matrix.platform != 'windows-latest' }}
+          uploadWorkflowArtifacts: ${{ env.RELEASE_TAG == '' && matrix.platform != 'windows-latest' }}
           args: ${{ matrix.args }}
 
       # The two Windows installers, side by side, as one workflow artifact: what SignPath signs.
@@ -180,8 +201,8 @@ jobs:
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
-      IS_TAG: ${{ github.ref_type == 'tag' }}
-      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && (github.ref_type == 'tag' || inputs.sign) }}
+      IS_TAG: ${{ (inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '') != '' }}
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && ((inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '') != '' || inputs.sign) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -211,7 +232,7 @@ jobs:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'poe2-filters' }}
-          signing-policy-slug: ${{ github.ref_type == 'tag' && (vars.SIGNPATH_RELEASE_POLICY || 'release-signing') || (vars.SIGNPATH_TEST_POLICY || 'test-signing') }}
+          signing-policy-slug: ${{ env.IS_TAG == 'true' && (vars.SIGNPATH_RELEASE_POLICY || 'release-signing') || (vars.SIGNPATH_TEST_POLICY || 'test-signing') }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows-installers' }}
           github-artifact-id: ${{ steps.info.outputs.artifact-id }}
           wait-for-completion: true
@@ -250,7 +271,7 @@ jobs:
       - name: Attach to the release and add to latest.json
         if: env.IS_TAG == 'true'
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ env.RELEASE_TAG }}
         run: |
           gh release upload "$TAG" windows-installers/* --clobber --repo "${{ github.repository }}"
           gh release download "$TAG" --pattern latest.json --dir . --clobber --repo "${{ github.repository }}"

@@ -310,7 +310,7 @@ function testSection(results) {
     ['Quick checks', results.quick?.result, null, null, 'spelling, changelog, release names, design tokens'],
     ['Web page tests', results.web?.result, vitestTotals('coverage-web'), lcovLines(inputDir, 'coverage-web', 'lcov.info'), 'no website changes'],
     ['Website tests (Worker)', results.worker?.result, vitestTotals('coverage-cloud'), lcovLines(inputDir, 'coverage-cloud', 'lcov.info'), 'no website changes'],
-    ['App tests (Windows, macOS, Linux)', results.app?.result, null, null, 'no app changes'],
+    ['App tests (Windows, macOS, Linux)', results.app?.result, null, lcovLines(inputDir, 'coverage-app', 'lcov.info'), 'no app changes'],
     ['Accessibility and keyboard', results.a11y?.result, playwrightTotals('totals-a11y'), null, 'no website changes'],
     ['End-to-end tests (UI and API)', results.e2e?.result, playwrightTotals('totals-e2e'), null, ''],
   ];

@@ -52,16 +52,11 @@ key in `src-tauri/tauri.conf.json`. The private key and its password live outsid
 the release workflow reads them from repo secrets. **Every secret, where it lives and how to set
 it: [docs/SECRETS.md](SECRETS.md).**
 
-Set the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, then push
-a tag and create the release (the workflow's token can't create releases on this repo, only upload to them):
-
-```sh
-git tag -a v<build> -m "PoE2 Filter <build>" && git push origin v<build>
-gh release create v<build> --verify-tag --title "PoE2 Filter <build>" --notes "..."
-```
-
-GitHub Actions tests and builds Windows, macOS (one universal app) and Linux, and attaches
-the installers to the release. Installer files are named `PoE2-Filter_<version>_…` (no spaces).
+Cut the release with `node scripts/release.mjs "<release name>" <build>` on a branch from `dev`,
+merge it into `dev`, then merge `dev` into `main`. The **Release on main** workflow tags `v<build>`,
+runs the updater self-test, tests and builds Windows, macOS (one universal app) and Linux, publishes
+the GitHub release with the installers and `latest.json`, and merges `main` back into `dev`. Nobody
+pushes a tag by hand ([RELEASE.md](RELEASE.md#app-releases-the-short-path)). Installer files are named `PoE2-Filter_<version>_…` (no spaces).
 A release is cut with `node scripts/release.mjs "<release name>" <build>`: it turns the changelog's Unreleased section (`docs/CHANGELOG.md`) into the release, and the website's /changelog, its feed, /desktop/whats-new and the app's "What's new" are all built from that one file.
 
 The website deploys to poe2filters.com on every push to `main` that touches `cloud/` (after the tests pass).
