@@ -22,6 +22,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 ### Changed
 
 - [Website] Faster, lighter pages: each page asks for its own code right away instead of after the main script, the site icons and logos are about three times smaller, the Adaptive Filtering page and the printable filter card use small WebP logos, and phones get a smaller home page picture.
+- [Website] The editor opens faster and no longer jumps while it loads: the tabs and your filter card are there from the start, and the loot preview loads after the editor is ready.
+
+### Fixed
+
+- [Website] The editor's loot preview no longer keeps resizing itself on Windows, where the browser draws scroll bars.
 
 ## Beta V10 - 2026-12-11
 <!-- build: 0.12.0 -->

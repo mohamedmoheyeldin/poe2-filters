@@ -10,7 +10,7 @@
  *   frame -> host: { type: "poe2f-ready" } · { type: "poe2f-rule", key } (Ctrl+click) · { type: "poe2f-pick", key } (click)
  *                  · { type: "poe2f-height", height } · { type: "poe2f-stage", stage } · { type: "poe2f-random" }
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RANDOM } from "@filter/loot";
 import type { PreviewItem } from "@/components/poe2/loot-preview";
 import { DropChoice, FilterPreview, StageChoice } from "@/components/poe2/preview-panel";
@@ -24,13 +24,21 @@ export default function EmbedPreview() {
   const [stage, setStage] = useState<string | undefined>();
   const [note, setNote] = useState<string | undefined>();
   const [seed, setSeed] = useState<number | undefined>();
+  // Nothing is drawn (and no height is sent) before the host's first message: drawing a loading
+  // scene first, then the Stage row and the real pile, moved everything in the frame as it loaded.
+  const started = useRef(false);
   useEffect(() => {
     document.documentElement.style.background = "transparent";
     document.body.style.background = "transparent";
+    // The host sizes the frame to the content, so the frame never needs a scroll bar. With one
+    // (Windows draws real ones), a frame a few pixels short got narrower, its labels wrapped
+    // differently, its height changed, and the two kept resizing each other.
+    document.documentElement.style.overflow = "hidden";
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== location.origin || e.source !== window.parent) return;
       const d = e.data as { type?: string; items?: PreviewItem[]; alt?: boolean; empty?: string; stage?: string; note?: string; seed?: number };
       if (d?.type !== "poe2f-preview") return;
+      started.current = true;
       if (d.items) setItems(d.items);
       if (d.alt !== undefined) setAlt(d.alt);
       if (d.empty !== undefined) setEmpty(d.empty);
@@ -43,7 +51,7 @@ export default function EmbedPreview() {
     // Tell the host how tall the content is, so the frame never scrolls. Measure <main>, not the
     // document: the document is at least as tall as the frame, so it could never shrink again.
     const main = document.querySelector("main");
-    const ro = new ResizeObserver(() => toHost({ type: "poe2f-height", height: Math.ceil((main ?? document.body).getBoundingClientRect().height) }));
+    const ro = new ResizeObserver(() => started.current && toHost({ type: "poe2f-height", height: Math.ceil((main ?? document.body).getBoundingClientRect().height) }));
     ro.observe(main ?? document.body);
     return () => { window.removeEventListener("message", onMsg); ro.disconnect(); };
   }, []);
@@ -54,12 +62,12 @@ export default function EmbedPreview() {
     {note && <p className="w-full text-center text-sm text-tertiary">{note}</p>}
     {drop && <DropChoice control={drop} />}
   </> : undefined;
+  if (items === null) return <main className="p-1" aria-busy="true" />;
   return (
     <main className="p-1">
       <FilterPreview
         controls={controls}
-        items={items ?? []}
-        isLoading={items === null}
+        items={items}
         forceHidden={alt}
         emptyText={empty}
         // The frame sits beside the editor's controls: keep the pile, minimap and Alt chip down to this width.

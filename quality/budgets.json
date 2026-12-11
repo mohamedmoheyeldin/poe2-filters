@@ -43,13 +43,13 @@
       "seo": 100
     },
     "editor | mobile": {
-      "performance": 64,
+      "performance": 80,
       "accessibility": 99,
       "best-practices": 96,
       "seo": 100
     },
     "editor | desktop": {
-      "performance": 69,
+      "performance": 92,
       "accessibility": 99,
       "best-practices": 96,
       "seo": 100

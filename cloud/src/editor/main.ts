@@ -30,23 +30,8 @@ import { accountFilters, importDialog, loadAccountFilters } from "./views/start"
 import { recipeProblem } from "../filter/recipe";
 import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
+import { LEFT, RIGHT, SIMPLE, drawNav, leavesTab, type Mode } from "./shell-html";
 
-const LEFT: [string, string, string, string][] = [
-  ["presets", "Setup", "presets", "p"],
-  ["rules", "Rules", "rules", "r"],
-  ["tiers", "Tier Lists", "tiers", "t"],
-  ["custom", "Custom Rules", "custom", "c"],
-  ["cosmetic", "Cosmetic", "cosmetic", "o"],
-  ["themes", "Themes", "themes", "h"],
-  ["sounds", "Sounds", "sounds", "s"],
-  ["preview", "Preview", "preview", "v"],
-];
-const RIGHT: [string, string, string][] = [
-  ["advanced", "Advanced", "advanced"],
-  ["changelog", "Changelog", "changelog"],
-  ["settings", "Settings", "settings"],
-];
-/** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
 /** "Could not load..." -> "Could not load": the sentence around it adds its own full stop. */
 function withoutEndDots(s: string): string {
   let end = s.length;
@@ -54,8 +39,6 @@ function withoutEndDots(s: string): string {
   return s.slice(0, end);
 }
 
-const SIMPLE = new Set(["presets", "sounds", "preview", "settings"]);
-type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
 function setMode(m: Mode): void {
@@ -363,21 +346,10 @@ function toggleDock(): void {
 
 /** The tab bar. Drawn before the filters load (boot), so the page doesn't jump when they arrive. */
 function shellNav(): void {
-  const modeBtn = (m: Mode, label: string, hint: string) =>
-    h("button", { data: { mode: m }, title: hint, onclick: () => {
-      setMode(m);
-      if (m === "simple" && !SIMPLE.has(route().tab)) location.hash = "#presets";
-      else render(); // the Setup steps differ between the modes
-    } }, h("span", { text: label }));
-  clear($("#ed-nav"),
-    h("div", { class: "mode-seg", role: "group", "aria-label": "Editor mode" },
-      modeBtn("simple", "Simple", "Three steps: pick a look, set strictness and class, save"),
-      modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
-    h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
-    h("div", { class: "nav-r" },
-      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: () => booted && openFind() }, icon("search"), h("span", { text: "Find" })),
-      ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
-      h("a", { href: "/contact", title: "Help" }, icon("help"))));
+  // Same markup as the page already has (written into editor.html when the site is built); drawn
+  // again here so the handlers are fresh and a page served without it still gets the bar.
+  const pickMode = (m: Mode) => { setMode(m); if (leavesTab(m, route().tab)) location.hash = "#presets"; else render(); }; // the Setup steps differ between the modes
+  drawNav($("#ed-nav"), mode, { mode: pickMode, find: openFind, ready: () => booted });
   applyMode();
 }
 
@@ -477,6 +449,9 @@ async function boot(): Promise<void> {
     void bottomBar();
     onChange(() => { topBar(); void bottomBar(); render(); });
     window.addEventListener("hashchange", render);
+    // Building the filter above and drawing the tab below are each a lot of work: let the browser
+    // answer taps in between (one long task made the page feel stuck on phones).
+    await new Promise((r) => setTimeout(r, 0));
     render();
     trackTierChanges();
     topBar();
