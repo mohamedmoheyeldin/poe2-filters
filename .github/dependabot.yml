@@ -5,6 +5,7 @@
 #   updates"); minor/patch ones are grouped the same way.
 # - Everything targets dev. .github/workflows/dependabot-automerge.yml merges the minor/patch
 #   groups by itself once every check has passed.
+# - The label names come from .github/labels.json (docs/LABELS.md); keep them the same here.
 version: 2
 
 updates:
@@ -13,7 +14,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 5
-    labels: [dependencies, website]
+    labels: ['type: dependencies', 'area: website']
     commit-message: { prefix: deps(cloud) }
     groups:
       cloud-minor-patch: { update-types: [minor, patch] }
@@ -24,7 +25,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 5
-    labels: [dependencies, website]
+    labels: ['type: dependencies', 'area: website']
     commit-message: { prefix: deps(web) }
     groups:
       web-minor-patch: { update-types: [minor, patch] }
@@ -35,7 +36,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 3
-    labels: [dependencies, website]
+    labels: ['type: dependencies', 'area: website']
     commit-message: { prefix: deps(quality) }
     groups:
       quality-minor-patch: { update-types: [minor, patch] }
@@ -47,7 +48,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 3
-    labels: [dependencies, desktop-app]
+    labels: ['type: dependencies', 'area: app']
     commit-message: { prefix: deps(app) }
     groups:
       app-cli-minor-patch: { update-types: [minor, patch] }
@@ -58,7 +59,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 5
-    labels: [dependencies, desktop-app, rust]
+    labels: ['type: dependencies', 'area: app']
     commit-message: { prefix: deps(app) }
     groups:
       rust-minor-patch: { update-types: [minor, patch] }
@@ -70,7 +71,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: '06:00', timezone: America/New_York }
     target-branch: dev
     open-pull-requests-limit: 5
-    labels: [dependencies, github_actions]
+    labels: ['type: dependencies', 'area: ci']
     commit-message: { prefix: deps(ci) }
     groups:
       actions-minor-patch: { update-types: [minor, patch] }

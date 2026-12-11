@@ -1,0 +1,141 @@
+{
+  "about": [
+    "Every label of this repository. GitHub is kept the same as this file by scripts/labels.mjs",
+    "(workflow: .github/workflows/labels.yml). How the labels are used: docs/LABELS.md.",
+    "aliases = old names, renamed to the new one. paths / branch / base / title = when the label is",
+    "put on a pull request by itself (a path starting with ! is a file that doesn't count).",
+    "Of the 'type:' labels only the first that fits is used."
+  ],
+  "labels": [
+    {
+      "name": "type: release",
+      "color": "5319e7",
+      "description": "A release: dev into main, or a release branch",
+      "branch": "^release/",
+      "base": "^main$",
+      "title": "^release\\b"
+    },
+    {
+      "name": "type: dependencies",
+      "color": "0366d6",
+      "description": "Updates a library, tool or action the project depends on",
+      "aliases": ["dependencies"],
+      "branch": "^dependabot/",
+      "title": "^(deps|bump)\\b"
+    },
+    {
+      "name": "type: security",
+      "color": "b60205",
+      "description": "Fixes or prevents a security problem",
+      "title": "\\b(security|vulnerab\\w*|CVE-\\d+)"
+    },
+    {
+      "name": "type: bug",
+      "color": "d73a4a",
+      "description": "Something isn't working",
+      "aliases": ["bug"],
+      "title": "^(fix|fixes|fixed|repair|correct|stop|restore|revert)\\b"
+    },
+    {
+      "name": "type: feature",
+      "color": "0e8a16",
+      "description": "Something new, or an improvement players can notice",
+      "aliases": ["enhancement"],
+      "title": "^(add|adds|let|allow|support|show|new|make|improve|polish|redesign)\\b"
+    },
+    {
+      "name": "type: accessibility",
+      "color": "f143ab",
+      "description": "A barrier affecting people with disabilities",
+      "aliases": ["accessibility"],
+      "title": "\\b(accessib\\w*|a11y|screen reader|contrast)\\b"
+    },
+    {
+      "name": "type: performance",
+      "color": "fbca04",
+      "description": "Makes the site or the app faster or lighter",
+      "title": "\\b(faster|speed up|performance|cache|caching)\\b"
+    },
+    {
+      "name": "type: chore",
+      "color": "c5def5",
+      "description": "Upkeep with nothing new for players: cleanup, refactoring, tooling",
+      "title": "^(update|upgrade|tidy|clean|refactor|rename|remove|move|organize|simplify|split|hook|set up|document|keep|sync|merge)\\b"
+    },
+    {
+      "name": "type: question",
+      "color": "d876e3",
+      "description": "A question, or more information is needed",
+      "aliases": ["question"]
+    },
+
+    {
+      "name": "area: website",
+      "color": "1d76db",
+      "description": "The website, the Worker or the editor",
+      "aliases": ["website"],
+      "paths": ["web/**", "cloud/**"]
+    },
+    {
+      "name": "area: app",
+      "color": "1d76db",
+      "description": "The PoE2 Filters desktop app",
+      "aliases": ["desktop-app", "rust"],
+      "paths": ["src-tauri/**", "ui/**", "package.json", "package-lock.json"]
+    },
+    {
+      "name": "area: filters",
+      "color": "1d76db",
+      "description": "Filter rules, tiers, looks and sounds",
+      "aliases": ["filter"],
+      "paths": ["filters/**", "cloud/src/filter/**", "design/looks/**", "design/sounds/**"]
+    },
+    {
+      "name": "area: adaptive filtering",
+      "color": "1d76db",
+      "description": "Adaptive Filtering: filters that follow your character",
+      "paths": ["src-tauri/adaptive/**", "data/adaptive/**", "ui/adaptive.js", "docs/adaptive-filtering/**", "docs/ADAPTIVE-FILTERING.md"]
+    },
+    {
+      "name": "area: translations",
+      "color": "1d76db",
+      "description": "The website in other languages"
+    },
+    {
+      "name": "area: ci",
+      "color": "1d76db",
+      "description": "GitHub Actions, checks and repository automation",
+      "aliases": ["github_actions"],
+      "paths": [".github/**"]
+    },
+    {
+      "name": "area: quality",
+      "color": "1d76db",
+      "description": "Tests, code scanning and site quality checks",
+      "paths": ["quality/**", "sonar-project.properties"]
+    },
+    {
+      "name": "area: docs",
+      "color": "1d76db",
+      "description": "Documentation and the README",
+      "aliases": ["documentation"],
+      "paths": ["docs/**", "*.md", "**/README.md", "!docs/CHANGELOG.md"]
+    },
+
+    { "name": "priority: critical", "color": "b60205", "description": "Broken for players right now: drop everything" },
+    { "name": "priority: high", "color": "d93f0b", "description": "Needed for the next release" },
+    { "name": "priority: medium", "color": "fbca04", "description": "Worth doing soon" },
+    { "name": "priority: low", "color": "c2e0c6", "description": "Nice to have, no hurry" },
+
+    { "name": "status: needs triage", "color": "d4c5f9", "description": "New, not looked at yet" },
+    { "name": "status: needs info", "color": "d4c5f9", "description": "Waiting for more details from the reporter" },
+    { "name": "status: blocked", "color": "d4c5f9", "description": "Can't move until something else is done" },
+    { "name": "status: on hold", "color": "d4c5f9", "description": "Paused on purpose, for example until the maintainer has seen it" },
+    { "name": "status: duplicate", "color": "d4c5f9", "description": "This issue or pull request already exists", "aliases": ["duplicate"] },
+    { "name": "status: invalid", "color": "d4c5f9", "description": "Not a problem in this project, or can't be reproduced", "aliases": ["invalid"] },
+    { "name": "status: wontfix", "color": "d4c5f9", "description": "This will not be worked on", "aliases": ["wontfix"] },
+
+    { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers" },
+    { "name": "help wanted", "color": "008672", "description": "Extra attention is needed" }
+  ]
+}
