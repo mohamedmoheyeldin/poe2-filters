@@ -3,6 +3,7 @@
 
 mod adaptive;
 mod cloud;
+mod deeplink;
 mod filters;
 mod paths;
 mod site;
@@ -12,7 +13,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
 use tauri::Manager as _;
+use tauri::Emitter as _;
 use tauri_plugin_autostart::ManagerExt as _;
+use tauri_plugin_deep_link::DeepLinkExt as _;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::UpdaterExt;
 
@@ -46,6 +49,8 @@ fn main() {
     if !self_update && !filters::TEST_BUILD {
         // One copy only. Opening the app again (Start menu, desktop icon) while it sits in the tray
         // shows the window of the running copy instead of starting a second one.
+        // A poe2filters:// link opened on the site starts a second copy with the link: the
+        // deep-link feature passes it on to on_open_url below, in this copy.
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             if !argv.iter().any(|a| a == "--background") {
                 show_window(app);
@@ -53,6 +58,7 @@ fn main() {
         }));
     }
     let app = builder
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_autostart::Builder::new().args(["--background"]).app_name(LOGIN_ENTRY).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -91,7 +97,8 @@ fn main() {
             adaptive_looks,
             adaptive_pick_log,
             adaptive_pack_reset,
-            adaptive_report
+            adaptive_report,
+            take_install_link
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -131,6 +138,7 @@ fn main() {
                 return Ok(());
             }
             migrate_login_entry(app.handle());
+            setup_install_links(app.handle(), background);
             // First start: save the defaults.
             if !filters::data_dir().join("settings.json").exists() {
                 let _ = Settings::default().save();
@@ -176,6 +184,36 @@ fn main() {
             let _ = app;
         }
     });
+}
+
+// ---------- "Install with the app" links from poe2filters.com ----------
+
+/// Listen for poe2filters:// links. Each one is checked (deeplink::parse) and waits for the window,
+/// which asks the player before anything is installed.
+fn setup_install_links(app: &tauri::AppHandle, background: bool) {
+    // Windows and Linux: point the link at this copy of the app on every start. The installers
+    // register it too, but an AppImage or a moved app would otherwise keep a stale path.
+    #[cfg(any(windows, target_os = "linux"))]
+    {
+        let _ = app.deep_link().register_all();
+    }
+    let handle = app.clone();
+    app.deep_link().on_open_url(move |event| {
+        if deeplink::receive(event.urls()) {
+            show_window(&handle);
+            let _ = handle.emit("install-link", ());
+        }
+    });
+    // Started by the link itself (the app wasn't running): the window reads it once it is ready.
+    if deeplink::receive(app.deep_link().get_current().ok().flatten().unwrap_or_default()) && background {
+        show_window(app);
+    }
+}
+
+/// The link waiting for the window, if any (see deeplink.rs). Taken once.
+#[tauri::command]
+fn take_install_link() -> Option<deeplink::Pending> {
+    deeplink::take()
 }
 
 // ---------- window, tray and the close choice ----------

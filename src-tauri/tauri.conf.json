@@ -62,6 +62,11 @@
     }
   },
   "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["poe2filters"]
+      }
+    },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwOEFDNUIzN0Q3MUE0NzgKUldSNHBIRjlzOFdLMEM0ZTdMV0hGeEROdXdXQng5ZGQwTVFHUzIvcHRBRUYvZzQ2OENHclNzSjgK",
       "endpoints": [

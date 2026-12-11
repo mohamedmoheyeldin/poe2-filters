@@ -6,6 +6,14 @@ and **About & updates**. What changed in each version: [/desktop/whats-new](http
 
 - **Any filter from poe2filters.com**: the site's own filters and share links from the
   editor. Every filter you install is kept up to date for you.
+- **Install with the app**: the site's button opens a `poe2filters://install` link. The app
+  registers that link (installers, plus `register_all` on every start on Windows and Linux so an
+  AppImage or a moved app still works), the running copy receives it (single-instance with the
+  `deep-link` feature), checks every part strictly (`src-tauri/src/deeplink.rs`: two forms only,
+  `filter=<id>` or `f=<share code>[&auto=1&cls=<class>[&level=0-6]]`, max 30,000 characters,
+  unknown parts ignored, anything else refused) and asks in the window before installing. The
+  site's side is `cloud/src/shared/app-link.ts` (button hidden on phones, tablets, consoles and
+  Chromebooks). Keep the two in step.
 - **Adaptive Filtering (Beta)**: pick a filter once and the app keeps it fitted to your level and your class as you play (Level Awareness, Class Awareness, Adaptive Intensity, Always Show Valuables, Why Hidden, Reload Alert). It only reads the game's log and writes its own filter file; you press Reload in the game. [How it works](https://poe2filters.com/adaptive).
 
 Settings:

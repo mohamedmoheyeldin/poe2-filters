@@ -29,6 +29,7 @@ const P: Record<string, string> = {
   up: "M10 16V4M5 9l5-5 5 5",
   reset: "M3 10a7 7 0 1 0 2-5M3 3v4h4",
   folder: "M2 5h6l2 2h8v9H2z",
+  monitor: "M2 3h16v11H2zM7 18h6M10 14v4",
   output: "M5 2h7l4 4v12H5zM12 2v4h4M8 10h6M8 13h6",
   catMisc: "M5 10h.01M10 10h.01M15 10h.01M2 3h16v14H2z",
 };

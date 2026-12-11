@@ -15,6 +15,10 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Added
+
+- [Website] [App] Install with the app: a new button on every filter's page, in each filter's options on the Filters page and in the editor's bottom bar opens the desktop app with that filter. The app shows the filter's name, asks before it installs anything, then puts it in your game folder and keeps it up to date. Links set up for Adaptive Filtering open straight into its setup. Only shown on Windows, Mac and Linux computers. Needs the newest app; without it, the button points to the download.
+
 ## Beta V10 - 2026-12-11
 <!-- build: 0.12.0 -->
 

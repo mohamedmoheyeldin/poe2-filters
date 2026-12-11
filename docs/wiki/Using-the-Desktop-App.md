@@ -2,6 +2,7 @@ The app has three pages: **Filters**, **Settings** and **About & updates**. What
 
 ## Installing filters
 
+- **Install with the app**: on [poe2filters.com](https://poe2filters.com/filters), press **Install with the app** on a filter (its own page, its options on the Filters page, or the editor's bottom bar). Your browser may ask to open PoE2 Filter: choose Open. The app comes to the front, shows the filter's name and asks before it installs anything. Links set up for [Adaptive Filtering](Adaptive-Filtering) open its setup instead. Nothing happens? Install the app first, open it once, then press the button again.
 - **Filters from poe2filters.com**: search or browse every look on the site and add it in one click.
 - **Your own filter**: press **Share link** in the [editor](The-Filter-Editor) and paste the link into **Your own filter**. When the filter it started from is updated, your changes are put on top of the new version.
 - **Adaptive Filtering (Beta)**: pick a filter once and the app keeps it fitted to your level and class. See [Adaptive Filtering](Adaptive-Filtering).

@@ -30,7 +30,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["Never overwrites your edits", "Turn on **Keep my edits** and any filter file you changed by hand is left alone. It only ever removes files it put there itself."],
       ["Tells you what changed", "A notification when a background update lands, with a reminder to press reload in the game."],
       ["The exact names to pick in game", "Before you save, the app lists exactly which filters go in your game folder and the name to choose in Options › Game › Item Filter. Copy it with one click."],
-      ["Every filter on this site", "Browse every look on the site, or paste a share link from the editor. They install in one click and update by themselves."],
+      ["Every filter on this site", "Press **Install with the app** on any filter here and the app opens with it, ready to install. Or browse every look in the app, or paste a share link from the editor. They update by themselves."],
     ],
     setupTitle: "Set up in a minute", setupLead: "Four steps, once.",
     steps: [
@@ -93,7 +93,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["Nunca sobrescreve suas edições", "Ative **Keep my edits** e qualquer arquivo de filtro que você mudou na mão fica intacto. Ele só remove arquivos que ele mesmo colocou lá."],
       ["Conta o que mudou", "Uma notificação quando uma atualização em segundo plano chega, com o lembrete de apertar recarregar no jogo."],
       ["Os nomes exatos para escolher no jogo", "Antes de salvar, o app mostra exatamente quais filtros vão para a pasta do jogo e o nome a escolher em Opções › Jogo › Filtro de itens. Copie com um clique."],
-      ["Todos os filtros deste site", "Veja todos os visuais do site, ou cole um link de compartilhamento do editor. Eles instalam com um clique e se atualizam sozinhos."],
+      ["Todos os filtros deste site", "Clique em **Install with the app** em qualquer filtro daqui e o app abre com ele, pronto para instalar. Ou veja todos os visuais no app, ou cole um link de compartilhamento do editor. Eles se atualizam sozinhos."],
     ],
     setupTitle: "Pronto em um minuto", setupLead: "Quatro passos, uma vez só.",
     steps: [
@@ -156,7 +156,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["Nunca sobrescribe tus cambios", "Activa **Keep my edits** y cualquier archivo de filtro que cambiaste a mano se queda como está. Solo borra archivos que puso ella misma."],
       ["Te cuenta qué cambió", "Un aviso cuando llega una actualización en segundo plano, con el recordatorio de pulsar recargar en el juego."],
       ["Los nombres exactos que elegir en el juego", "Antes de guardar, la app te dice exactamente qué filtros van a la carpeta del juego y qué nombre elegir en Opciones › Juego › Filtro de objetos. Cópialo con un clic."],
-      ["Todos los filtros de este sitio", "Explora todos los estilos del sitio, o pega un enlace del editor. Se instalan con un clic y se actualizan solos."],
+      ["Todos los filtros de este sitio", "Pulsa **Install with the app** en cualquier filtro de aquí y la app se abre con él, listo para instalar. O explora todos los estilos en la app, o pega un enlace del editor. Se actualizan solos."],
     ],
     setupTitle: "Listo en un minuto", setupLead: "Cuatro pasos, una sola vez.",
     steps: [
@@ -219,7 +219,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["Überschreibt nie deine Änderungen", "Schalte **Keep my edits** ein, und jede Filterdatei, die du von Hand geändert hast, bleibt unangetastet. Sie entfernt nur Dateien, die sie selbst angelegt hat."],
       ["Sagt dir, was sich geändert hat", "Eine Benachrichtigung, wenn ein Update im Hintergrund ankommt, mit dem Hinweis, im Spiel auf Neu laden zu drücken."],
       ["Die genauen Namen für das Spiel", "Vor dem Speichern zeigt die App genau, welche Filter in deinen Spielordner kommen und welchen Namen du unter Optionen › Spiel › Gegenstandsfilter wählst. Mit einem Klick kopiert."],
-      ["Jeder Filter dieser Seite", "Stöbere in allen Looks der Seite, oder füge einen Teilen-Link aus dem Editor ein. Sie werden mit einem Klick installiert und aktualisieren sich von selbst."],
+      ["Jeder Filter dieser Seite", "Klicke bei einem Filter hier auf **Install with the app**, und die App öffnet sich mit ihm, bereit zur Installation. Oder stöbere in der App in allen Looks, oder füge einen Teilen-Link aus dem Editor ein. Sie aktualisieren sich von selbst."],
     ],
     setupTitle: "In einer Minute eingerichtet", setupLead: "Vier Schritte, einmalig.",
     steps: [
@@ -282,7 +282,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["Не затирает ваши правки", "Включите **Keep my edits**, и любой файл фильтра, который вы правили вручную, останется нетронутым. Удаляет оно только файлы, которые положило само."],
       ["Говорит, что изменилось", "Уведомление, когда приходит фоновое обновление, с напоминанием нажать кнопку перезагрузки в игре."],
       ["Точные названия для выбора в игре", "Перед сохранением приложение показывает, какие именно фильтры попадут в папку игры и какое название выбрать в Настройки › Игра › Фильтр предметов. Копируется одним нажатием."],
-      ["Все фильтры этого сайта", "Смотрите все стили сайта или вставьте ссылку из редактора. Они ставятся в один клик и обновляются сами."],
+      ["Все фильтры этого сайта", "Нажмите **Install with the app** у любого фильтра здесь, и приложение откроется с ним, готовое к установке. Или смотрите все стили в приложении, или вставьте ссылку из редактора. Они обновляются сами."],
     ],
     setupTitle: "Настройка за минуту", setupLead: "Четыре шага, один раз.",
     steps: [
@@ -345,7 +345,7 @@ export const DESKTOP: Record<Lang, DesktopText> = {
       ["내가 고친 내용은 덮어쓰지 않아요", "**Keep my edits**를 켜면 직접 고친 필터 파일은 건드리지 않아요. 앱이 직접 넣은 파일만 지워요."],
       ["무엇이 바뀌었는지 알려 줘요", "백그라운드 업데이트가 끝나면 알림을 보내고, 게임에서 새로 고침을 누르라고 알려 줘요."],
       ["게임에서 고를 정확한 이름", "저장하기 전에 어떤 필터가 게임 폴더에 들어가는지, 옵션 › 게임 › 아이템 필터에서 어떤 이름을 고르면 되는지 정확히 보여 줘요. 클릭 한 번으로 복사돼요."],
-      ["이 사이트의 모든 필터", "사이트의 모든 스타일을 둘러보거나, 편집기의 공유 링크를 붙여 넣으세요. 클릭 한 번으로 설치되고 알아서 업데이트돼요."],
+      ["이 사이트의 모든 필터", "여기 있는 필터에서 **Install with the app**을 누르면 앱이 그 필터와 함께 열려 바로 설치할 수 있어요. 앱에서 모든 스타일을 둘러보거나, 편집기의 공유 링크를 붙여 넣어도 돼요. 알아서 업데이트돼요."],
     ],
     setupTitle: "1분이면 설정 끝", setupLead: "네 단계, 한 번만.",
     steps: [

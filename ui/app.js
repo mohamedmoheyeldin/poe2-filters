@@ -283,8 +283,10 @@ async function install() {
       ? `Done: ${r.updated.length} installed or updated, ${r.removed.length} removed, ${r.unchanged} already current.`
       : `Everything is already up to date (${r.unchanged} files).`;
     setStatus(summary + (r.kept.length ? ` Kept ${r.kept.length} edited file(s).` : ""), "ok");
+    return r;
   } catch (e) {
     setStatus(String(e), "bad");
+    throw e;
   } finally {
     busy(false);
   }
@@ -293,8 +295,10 @@ async function install() {
 async function init() {
   adopt(await invoke("load_view"));
   render();
+  // "Install with the app" links from poe2filters.com (link.js), as early as the view is ready.
+  void setupInstallLinks();
 
-  $("install").addEventListener("click", install);
+  $("install").addEventListener("click", () => install().catch(() => {}));
   $("notify").addEventListener("change", (e) => { sel.notify = e.target.checked; });
   $("keep-edits").addEventListener("change", (e) => { sel.keep_edits = e.target.checked; });
   $("keep-running").addEventListener("change", setKeepRunning);
