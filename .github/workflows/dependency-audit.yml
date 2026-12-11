@@ -1,14 +1,15 @@
 name: Dependency audit
 
 # Checks every dependency against the public security advisory lists: npm audit for the four
-# package folders and cargo audit for the app. Runs on each pull request, on pushes to dev and
-# main, and every Monday (a new advisory can appear without any change here).
+# package folders and cargo audit for the app. Runs on each pull request, on pushes to main, and
+# every Monday (a new advisory can appear without any change here). Not on pushes to dev: the
+# pull request already ran it, and a second run would show twice on the release pull request.
 # A known vulnerability fails the check. "Unmaintained" notices are listed but don't fail it.
 # Process: docs/DEPENDENCIES.md.
 on:
   pull_request:
   push:
-    branches: [dev, main]
+    branches: [main]
   schedule:
     - cron: '23 7 * * 1'
   workflow_dispatch:
@@ -17,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dependency-audit-${{ github.ref }}
+  group: dependency-audit-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

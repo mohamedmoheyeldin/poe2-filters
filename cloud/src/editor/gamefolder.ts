@@ -44,7 +44,7 @@ export function chooseGameFolder(): Promise<Dir | null> {
       const warn = modal("Is this the game's folder?", h("div", { class: "gf" },
         h("p", {}, "You picked a folder called ", path(picked.name), `. The game only reads filters from a folder called “${GAME_FOLDER}”, and there isn't one inside it.`),
         h("p", { class: "muted", text: "If you moved your Documents folder or play on another drive, the folder can be somewhere else. You can still use this one if you are sure." })),
-        [h("button", { class: "primary", text: "Pick again", onclick: () => { settled = true; warn.close(); chooseGameFolder().then(done); } }),
+        [h("button", { class: "primary", text: "Pick again", onclick: () => { settled = true; warn.close(); void chooseGameFolder().then(done); } }),
          h("button", { text: `Use “${picked.name}” anyway`, onclick: async () => { settled = true; warn.close(); done(await useFolder(picked)); } })]);
       // Closing the warning any other way is a cancel.
       new MutationObserver((_, obs) => { if (!warn.el.isConnected) { obs.disconnect(); setTimeout(() => { if (!settled) finish(null); }, 0); } }).observe(document.body, { childList: true });

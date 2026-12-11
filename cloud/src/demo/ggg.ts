@@ -213,7 +213,7 @@ async function mockGgg(req: Request, env: Env, deps: Deps): Promise<Response> {
 
 // ---------------------------------------------------------------- pages
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
 
 function htmlPage(title: string, body: string, status = 200): Response {
   return new Response(

@@ -148,13 +148,16 @@ function unreleasedChanged(base, now) {
 
 /** A pull request may say it changes nothing for players (the template's checkbox, or the words). */
 function saysNoUserFacingChange() {
-  let said = process.env.NO_CHANGELOG === "1";
-  try {
-    const ev = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-    const body = ev.pull_request?.body ?? "";
-    said ||= /\[x\]\s*no user-facing change/i.test(body);
-  } catch { /* not in a pull request run */ }
-  return said;
+  if (process.env.NO_CHANGELOG === "1") return true;
+  // PR_BODY is the description as it is now (the pipeline reads it from GitHub); the event file
+  // has it as it was when the run started, so it is only the fallback.
+  let body = process.env.PR_BODY ?? "";
+  if (!body) {
+    try {
+      body = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")).pull_request?.body ?? "";
+    } catch { /* not in a pull request run */ }
+  }
+  return /\[x\]\s*no user-facing change/i.test(body);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

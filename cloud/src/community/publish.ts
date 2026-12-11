@@ -24,7 +24,7 @@ export function baseEntry(catalog: Catalog, base: { level: number; style: string
 }
 
 /** The site's own rules at the entry's strictness (generated, nothing is stored). */
-async function baseText(_env: Env, entry: CatalogEntry | undefined): Promise<string | null> {
+function baseText(entry: CatalogEntry | undefined): string | null {
   return entry ? ownBase(entry.level) : null;
 }
 
@@ -40,7 +40,7 @@ export const stagedKey = (id: string) => `staging/rebase/${id}.filter`;
 /** Short non-cryptographic hash (FNV-1a): ties a staged build to the recipe it was made from. */
 export function quickHash(s: string): string {
   let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ (s.codePointAt(i) ?? 0), 0x01000193);
   return (h >>> 0).toString(36);
 }
 
@@ -54,11 +54,11 @@ type FilterDbRow = Record<string, string | number | null>;
 export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { split?: boolean } = {}): Promise<string> {
   const row = await env.DB.prepare("SELECT * FROM filters WHERE id = ? AND status != 'removed'").bind(id).first<FilterDbRow>();
   if (!row || !row.recipe_json) return "skipped: no recipe";
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   if (row.base_version === buildStamp(catalog.sha)) return "skipped: already on this release";
   const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
   const entry = baseEntry(catalog, recipe.base);
-  const bt = await baseText(env, entry);
+  const bt = baseText(entry);
   if (!entry || bt === null) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its strictness is no longer available. Pick another one.", id).run();
     return "attention: base gone";
@@ -87,7 +87,7 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
 export async function finishRebase(env: Env, deps: Deps, id: string): Promise<string> {
   const row = await env.DB.prepare("SELECT * FROM filters WHERE id = ? AND status != 'removed'").bind(id).first<FilterDbRow>();
   if (!row || !row.recipe_json) return "skipped: no recipe";
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   if (row.base_version === buildStamp(catalog.sha)) {
     await env.FILTERS.delete(stagedKey(id));
     return "skipped: already on this release";
@@ -101,7 +101,7 @@ export async function finishRebase(env: Env, deps: Deps, id: string): Promise<st
   const text = await staged.text();
   const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
   const entry = baseEntry(catalog, recipe.base);
-  const bt = await baseText(env, entry);
+  const bt = baseText(entry);
   if (!entry || bt === null) return rebaseFilter(env, deps, id, { split: true });
   const result = await publishRebuilt(env, deps, row, recipe, catalog, entry, bt, text);
   await env.FILTERS.delete(stagedKey(id));

@@ -17,7 +17,7 @@ const ago = (sec) => {
 const sel = { folder: null, schedule: "daily", notify: true, keep_edits: false, keep_running: true, start_at_login: true, site: [] };
 
 function titleCase(s) {
-  return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+  return s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replaceAll("-", " ");
 }
 
 function tile(cls, on, onClick, children) {
@@ -66,7 +66,7 @@ function render() {
   $("keep-edits").checked = sel.keep_edits;
   renderKeepRunning();
 
-  renderPlan();
+  void renderPlan();
 
   const st = view.state;
   // After a Save this session the status shows its result; otherwise only when the filters were
@@ -176,7 +176,7 @@ function setStatus(text, cls = "") {
 function busy(on) {
   document.body.classList.toggle("busy", on);
   for (const b of document.querySelectorAll("button:not(.nav-btn):not(.tb-btn)")) b.disabled = on;
-  if (!on) { renderPlan(); renderAction(); }
+  if (!on) { void renderPlan(); renderAction(); }
 }
 
 function adopt(v) {
@@ -302,17 +302,17 @@ async function init() {
   $("remove-all").addEventListener("click", removeEverything);
   $("appupdate-btn").addEventListener("click", installAppUpdate);
   setupAbout();
-  setupAdaptive();
-  checkAppUpdate(true);
+  void setupAdaptive();
+  void checkAppUpdate(true);
   // Keep looking while the app stays open: once a day, and when it comes back to the front
   // after a day or more.
   let lastAppCheck = Date.now();
   const DAY = 24 * 3600 * 1000;
-  setInterval(() => { lastAppCheck = Date.now(); checkAppUpdate(); }, DAY);
+  setInterval(() => { lastAppCheck = Date.now(); void checkAppUpdate(); }, DAY);
   window.addEventListener("focus", () => {
-    if (Date.now() - lastAppCheck >= DAY) { lastAppCheck = Date.now(); checkAppUpdate(); }
+    if (Date.now() - lastAppCheck >= DAY) { lastAppCheck = Date.now(); void checkAppUpdate(); }
   });
-  setupCloud();
+  void setupCloud();
   setupSite();
   $("choose").addEventListener("click", async () => {
     const p = await invoke("pick_folder");
@@ -498,7 +498,7 @@ const LEVEL_LABELS = LEVEL_NAMES.map((n, i) => `${["I", "II", "III", "IV", "V", 
 const LEVEL_IDS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"];
 // "3-STRICT" (catalog key), "strict" (id) -> "IV Torch".
 const LEVEL_LABEL = (x) => { const m = /^(\d+)-/.exec(String(x)); const i = m ? Number(m[1]) : LEVEL_IDS.indexOf(String(x).toLowerCase()); return LEVEL_LABELS[i] || NICE(String(x)); };
-const NICE = (x) => x.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+const NICE = (x) => x.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replaceAll("-", " ");
 
 function cloudMsg(text, cls = "") {
   $("cloud-status").textContent = text;
@@ -631,7 +631,7 @@ async function setupCloud() {
   $("cloud-auto").addEventListener("change", (e) => {
     const box = e.currentTarget;
     const on = box.checked;
-    cloudAction(box, () => invoke("cloud_set_auto", { on }));
+    void cloudAction(box, () => invoke("cloud_set_auto", { on }));
   });
   $("cloud-sync").addEventListener("click", (e) =>
     cloudAction(e.currentTarget, async () => { await invoke("cloud_sync_now"); return null; },
@@ -645,7 +645,7 @@ async function setupCloud() {
   $("cloud-disconnect-confirm").addEventListener("click", (e) => {
     $("cloud-disconnect").hidden = false;
     $("cloud-disconnect-confirm").hidden = true;
-    cloudAction(e.currentTarget, () => invoke("cloud_disconnect"), "Disconnected.");
+    void cloudAction(e.currentTarget, () => invoke("cloud_disconnect"), "Disconnected.");
   });
 }
 
@@ -666,7 +666,7 @@ function setupTitlebar() {
     $("tb-max").setAttribute("aria-label", $("tb-max").title);
   };
   win.onResized(syncMaximized);
-  syncMaximized();
+  void syncMaximized();
 }
 
 setupTitlebar();
@@ -816,11 +816,11 @@ function toast(text, cls = "ok") {
 }
 
 /** Choose Adaptive Filtering's filter from the list: the page stays where it is and the card shows "In use". */
-async function useLook(value, name) {
+function useLook(value, name) {
   if (adaptiveLook() === value) return;
   const scroller = $("scroll");
   const top = scroller.scrollTop;
-  const ok = await adaptiveUse(value, name);
+  const ok = adaptiveUse(value, name);
   scroller.scrollTop = top;
   if (ok === false) toast($("ad-status").textContent || "That didn't work. Try again.", "bad");
 }
@@ -875,7 +875,7 @@ function renderSite() {
   const more = (key) => {
     const b = el("button", "btn small look-more", "Show more");
     b.type = "button";
-    b.addEventListener("click", () => { if (site.loading) return; site.groups[key].page += 1; loadSite(false, key); });
+    b.addEventListener("click", () => { if (site.loading) return; site.groups[key].page += 1; void loadSite(false, key); });
     return b;
   };
   const group = (title, g, make, key) => g.items.length
@@ -908,7 +908,7 @@ function setupSite() {
   let t = null;
   $("site-q").addEventListener("input", (e) => {
     clearTimeout(t);
-    t = setTimeout(() => { site.q = e.target.value; loadSite(true); }, 300);
+    t = setTimeout(() => { site.q = e.target.value; void loadSite(true); }, 300);
   });
   for (const b of document.querySelectorAll("#site-picks .pick-btn")) {
     b.setAttribute("aria-pressed", "false");
@@ -919,7 +919,7 @@ function setupSite() {
         o.classList.toggle("on", on);
         o.setAttribute("aria-pressed", String(on));
       }
-      loadSite(true);
+      void loadSite(true);
     });
   }
   const addOwn = async () => {
@@ -951,10 +951,10 @@ function setupSite() {
     }
   };
   $("own-add").addEventListener("click", addOwn);
-  $("own-input").addEventListener("keydown", (e) => { if (e.key === "Enter") addOwn(); });
-  loadSite(true);
+  $("own-input").addEventListener("keydown", (e) => { if (e.key === "Enter") void addOwn(); });
+  void loadSite(true);
 }
-init();
+void init();
 
 function options(select, list, value) {
   select.replaceChildren(...list.map(([v, label]) => {

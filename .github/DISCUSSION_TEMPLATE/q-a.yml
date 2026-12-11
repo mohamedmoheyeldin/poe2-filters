@@ -1,0 +1,28 @@
+title: "[Question] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking! The [FAQ](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/FAQ) and
+        [Troubleshooting](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/Troubleshooting) pages answer the most common questions.
+        Something is clearly broken? Please [open a bug report](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose) instead.
+  - type: dropdown
+    id: about
+    attributes:
+      label: What is it about?
+      options: [A filter, The filter editor, The desktop app, Adaptive Filtering, Sounds, Console, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what have you tried? A screenshot helps.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Filter, app release and system (if it matters)
+      description: e.g. "Emberforge IV Torch, Beta V9, Windows 11"
+  - type: markdown
+    attributes:
+      value: Please don't post account details, tokens or character names.

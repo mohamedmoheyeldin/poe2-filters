@@ -79,6 +79,6 @@ export async function shareCode(name: string, recipe: Recipe): Promise<string> {
   const stream = new Blob([new TextEncoder().encode(JSON.stringify({ name, recipe }))]).stream().pipeThrough(new CompressionStream("deflate-raw"));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   let s = "";
-  bytes.forEach((b) => (s += String.fromCharCode(b)));
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  bytes.forEach((b) => (s += String.fromCodePoint(b)));
+  return btoa(s).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }

@@ -146,7 +146,7 @@ export function parseCopiedItem(text: string, bases: Iterable<string>, areaLevel
   }
   const num = (k: string) => {
     const v = get(k);
-    const m = v && /-?\d+/.exec(v.replace(/,/g, ""));
+    const m = v && /-?\d+/.exec(v.replaceAll(",", ""));
     return m ? Number(m[0]) : undefined;
   };
   const stack = get("Stack Size");

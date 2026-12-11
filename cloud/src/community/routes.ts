@@ -96,7 +96,7 @@ export async function browse(req: Request, url: URL, env: Env, deps: Deps): Prom
     if (q) {
       // Name, description, build tags, or an item the filter's changes mention.
       where.push("(f.name LIKE ? OR f.description LIKE ? OR f.build_tags LIKE ? OR f.diff_json LIKE ?)");
-      args.push(...Array(4).fill(`%${q}%`));
+      args.push(...new Array<string>(4).fill(`%${q}%`));
     }
     // The count of everything that matches, so the page can say "Page 2 of 9".
     const countArgs = [...args];

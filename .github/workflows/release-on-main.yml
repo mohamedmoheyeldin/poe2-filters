@@ -1,0 +1,151 @@
+name: Release on main
+
+# App releases without anyone's PC. On every merge into main:
+#
+#   1. New app version?   reads the build in src-tauri/tauri.conf.json. When no tag v<build> exists
+#                         yet, it checks the release name matches everywhere and the build is newer
+#                         than every earlier tag, then tags this commit v<build>. A merge that didn't
+#                         bump the build (website, filters or docs only) stops here: no app release.
+#   2. Updater self-test  the end-to-end updater check (about 12 minutes), app releases only.
+#   3. Release            release.yml: tests, builds Windows, macOS and Linux, signs the update files
+#                         and publishes the release with latest.json, named after the release name.
+#   4. Sync dev           merges main back into dev (every merge, app release or not), rebuilding the
+#                         files made from the changelog, so the next release starts from main.
+#
+# Why release.yml is called here instead of being started by the tag: a tag pushed with the
+# workflow's own token never starts another workflow. A tag pushed by hand still starts release.yml
+# by itself (the fallback), and this workflow then sees the tag exists and does nothing.
+# The bump itself is `node scripts/release.mjs "<name>" <build>` (or --site-only): docs/RELEASE.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and never stopped halfway: a release that was cut off would leave a tag without
+# its installers.
+concurrency:
+  group: release-on-main
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: New app version?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the tag
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      tag: ${{ steps.plan.outputs.tag }}
+      name: ${{ steps.plan.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: lts/*
+      - name: Release name matches everywhere
+        run: node scripts/check-versions.mjs
+      - name: Is this build already released?
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          build=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          name=$(sed -n 's/^.*const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
+          tag="v$build"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$REPO/git/ref/tags/$tag" --silent 2>/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag ($name) is already tagged: no new app build in this merge, nothing to release."
+            exit 0
+          fi
+          # Only forward: an older or equal build would be refused by every installed app's updater.
+          newest=$(gh api "repos/$REPO/git/matching-refs/tags/v?per_page=100" --jq '.[].ref | sub("^refs/tags/v"; "")' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$build" | sort -V | tail -1)" != "$build" ]; then
+            echo "::error::Build $build is older than the newest tag v$newest. Bump the build with scripts/release.mjs."
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::New app release: $name (build $build, tag $tag)."
+      - name: Tag this commit
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: gh api "repos/$REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" --silent
+
+  selftest:
+    name: Updater self-test
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/updater-selftest.yml
+
+  release:
+    name: Release
+    needs: [plan, selftest]
+    if: needs.plan.outputs.release == 'true'
+    permissions:
+      contents: write # creates the GitHub release and uploads the files
+      actions: read # the Windows job reads its own run's artifacts
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+    secrets: inherit
+
+  # Runs after the release (or right away when there is none), on every merge into main.
+  sync:
+    name: Merge main back into dev
+    needs: [plan, release]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }} # GitHub's own spelling: us-english-ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the merge to dev (dev only blocks deletion and force pushes)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: lts/*
+      - name: Merge
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags origin "$GITHUB_SHA"
+          if git merge-base --is-ancestor "$GITHUB_SHA" HEAD; then
+            echo "::notice::dev already has everything on main."
+            exit 0
+          fi
+          # The two files made from the changelog are rebuilt below, so a clash there doesn't matter.
+          generated="cloud/src/shared/changelog-data.ts ui/whats-new.js"
+          if ! git merge --no-ff --no-edit -m "Merge main ($NAME) into dev" "$GITHUB_SHA"; then
+            for f in $generated; do git checkout --theirs -- "$f" 2>/dev/null && git add -- "$f" || true; done
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "::error::main and dev change the same lines in: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              echo "::error::Merge main into dev by hand (a pull request from a branch off dev)."
+              exit 1
+            fi
+            git commit --no-edit
+          fi
+          node scripts/changelog.mjs build
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "Changelog data rebuilt after merging main into dev"
+          fi
+          node scripts/changelog.mjs check
+          git push origin HEAD:dev

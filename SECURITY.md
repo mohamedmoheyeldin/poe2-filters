@@ -15,7 +15,7 @@ within a few days. Please allow reasonable time to fix it before telling anyone 
 
 ## In scope
 
-- poe2filters.com (website, editor, API, publisher keys)
+- poe2filters.com (website, editor and API)
 - the PoE2 Filters desktop app and its update mechanism
 
 ## Out of scope

@@ -14,6 +14,7 @@ import { withCard } from "../hovercard";
 import { showRuleOf } from "./output";
 import { dismissTierChanges, tierChanges, when } from "../tierchanges";
 import { itemLinks } from "../find";
+import { byText } from "../../filter/order";
 
 let pageId = "currency";
 let category = "";
@@ -54,7 +55,7 @@ function renderMods(root: HTMLElement, tabs: HTMLElement): void {
     const changed = !!S.doc.recipe.mods?.[key];
     const setMods = (list: string[]) => change((r) => { (r.mods ??= {})[key] = list; });
     const input = h("input", { placeholder: "Add a mod (e.g. Merciless)", attrs: { list: "dl-mods" } }) as HTMLInputElement;
-    const add = () => { const v = input.value.trim().replace(/"/g, ""); if (v && !mods.includes(v)) setMods([...mods, v]); };
+    const add = () => { const v = input.value.trim().replaceAll('"', ""); if (v && !mods.includes(v)) setMods([...mods, v]); };
     input.addEventListener("keydown", (e) => e.key === "Enter" && add());
     return h("section", { class: `mod-card${changed ? " changed" : ""}` },
       h("div", { class: "mod-head" },
@@ -68,7 +69,7 @@ function renderMods(root: HTMLElement, tabs: HTMLElement): void {
     h("div", { class: "page-intro" }, h("p", { text: "Identified items with certain mods are highlighted. Add or remove mods to match your build. Your lists stay when the filter updates." })),
     tabs,
     explainer("tiers-mods", "Mods", "Each card is one kind of item. An identified item of that kind is highlighted when it has at least one of these mods (prefix or suffix names, as shown in game). Hover the label to see the rule; Ctrl+click it to see it in the Filter Output."),
-    h("datalist", { id: "dl-mods" }, ...[...all].sort().map((m) => h("option", { value: m }))),
+    h("datalist", { id: "dl-mods" }, ...[...all].sort(byText).map((m) => h("option", { value: m }))),
     cards.length ? h("div", { class: "mod-grid" }, ...cards) : h("p", { class: "muted", text: "This filter has no mod-based rules." })));
 }
 

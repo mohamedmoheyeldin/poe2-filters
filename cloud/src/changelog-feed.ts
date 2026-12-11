@@ -6,7 +6,7 @@
 import { CHANGELOG } from "./shared/changelog-data";
 import type { Env } from "./types";
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 /** How many releases the feed carries. */
 export const FEED_RELEASES = 20;

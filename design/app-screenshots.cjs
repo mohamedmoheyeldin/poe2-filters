@@ -5,11 +5,12 @@
  */
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
-const OUT = '/tmp/app-shots';
+// A fresh private folder each run, not a fixed name under /tmp that another program could plant files in.
+const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'app-shots-'));
 const DEST = path.join(__dirname, '..', 'cloud', 'public', 'img', 'app');
-fs.mkdirSync(OUT, { recursive: true });
 const now = Math.floor(Date.now()/1000);
 const view = {
   version: "0.8.0", release: "Beta V6",
@@ -48,7 +49,7 @@ const adaptive = {
   classes: ["Warrior", "Mercenary", "Ranger", "Huntress", "Monk", "Witch", "Sorceress", "Druid", "Duelist", "Shadow"],
   item_classes: ["Body Armours", "Helmets", "Gloves", "Boots"], reload_path: "Options → Game → Item Filter",
 };
-(async () => {
+void (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1000, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(([view, site, adaptive]) => {

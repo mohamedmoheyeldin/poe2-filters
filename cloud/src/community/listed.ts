@@ -57,7 +57,7 @@ const ARMOUR = ["Body Armours", "Helmets", "Gloves", "Boots"];
 const JEWELLERY = ["Rings", "Amulets", "Belts"];
 const q = (xs: string[]) => xs.map((x) => `"${x}"`).join(" ");
 const lookName = (id: string) => TEMPLATES.find((t) => t.id === id)!.name;
-const lookTag = (id: string) => slugPart(lookName(id)).replace(/-/g, " ");
+const lookTag = (id: string) => slugPart(lookName(id)).replaceAll("-", " ");
 const levelName = (level: number) => STRICTNESS_NAMES[STRICTNESS[level]];
 /** Extra build tags per look, so lists can filter by kind of look. */
 const lookTags = (id: string) => [lookTag(id), ...TEMPLATES.find((t) => t.id === id)!.tags.filter((t) => ["minimal", "quiet", "loud", "color-blind", "high-contrast", "monochrome", "large labels", "streaming", "light"].includes(t))];
@@ -351,7 +351,7 @@ export function starters(): Starter[] {
 /** Short non-cryptographic hash (FNV-1a), to notice that the starter list changed. */
 function hashOf(s: string): string {
   let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ (s.codePointAt(i) ?? 0), 0x01000193);
   return (h >>> 0).toString(36);
 }
 
@@ -361,7 +361,7 @@ const startersHash = () => (startersHashMemo ??= hashOf(JSON.stringify(starters(
 
 /** Brings the listed filters in line with the list of starters. Returns how many rows changed. */
 export async function syncListed(env: Env, deps: Deps, force = false): Promise<number> {
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   if (!catalog) return 0;
   const listed = await getMeta(env, "listed_sha");
   // The list of the site's own filters is part of the marker, so a code change re-syncs them.

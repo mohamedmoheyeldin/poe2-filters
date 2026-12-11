@@ -32,7 +32,7 @@ describe("public data as files", () => {
   it("copies each answer into the bucket exactly as the API gives it", async () => {
     const w = await world();
     await release(w, "a".repeat(40), "0.10.4");
-    const c = (await latestCatalog(w.env))!;
+    const c = latestCatalog(w.env);
     await syncListed(w.env, w.deps);
     const bucket = w.env.PUBLIC_DATA!;
 

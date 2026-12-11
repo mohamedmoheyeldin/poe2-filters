@@ -10,11 +10,11 @@ name: Cloudflare usage
 on:
   schedule:
     - cron: '20 */6 * * *'
-  # Also runs when the report itself changes (a pull request, or a merge into dev or main), so every
+  # Also runs when the report itself changes (a pull request, or a merge into main), so every
   # change is checked against real data before and after it lands. "Run workflow" only appears once
   # this file is on main.
   push:
-    branches: [dev, main]
+    branches: [main]
     paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
   pull_request:
     paths: ['cloud/src/ops/usage.ts', 'cloud/src/ops/usage-report.ts', 'cloud/scripts/usage-report.mjs', '.github/workflows/cloudflare-usage.yml']
@@ -44,7 +44,7 @@ jobs:
           node-version: lts/*
           cache: npm
           cache-dependency-path: cloud/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Read usage and write the report
         env:
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}

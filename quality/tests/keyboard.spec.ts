@@ -20,7 +20,7 @@ async function focusedOnce(page: Page) {
     let ring = false;
     for (let n: HTMLElement | null = e, i = 0; n && i < 3 && !ring; n = n.parentElement, i++) {
       const s = getComputedStyle(n);
-      ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none';
+      ring = (s.outlineStyle !== 'none' && Number.parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none';
     }
     const name = (e.getAttribute('aria-label') || e.textContent || (e as HTMLInputElement).placeholder || '').replace(/\s+/g, ' ').trim();
     return { name, tag: e.tagName, ring };

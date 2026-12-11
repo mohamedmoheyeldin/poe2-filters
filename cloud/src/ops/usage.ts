@@ -323,7 +323,12 @@ export function accountId(value: string | undefined): string | null {
 
 /** The one email address inside a secret, without quotes, spaces or a display name around it. */
 export function recipient(value: string | undefined): string | null {
-  return value?.match(/[^\s<>"',;]+@[^\s<>"',;]+\.[^\s<>"',;]+/)?.[0] ?? null;
+  // Word by word, without one big pattern: an "@" after the first letter, then a "." with text on both sides.
+  const isEmail = (word: string) => {
+    const at = word.indexOf("@", 1);
+    return at > 0 && word.lastIndexOf(".", word.length - 2) >= at + 2;
+  };
+  return value?.split(/[\s<>"',;]+/).find(isEmail) ?? null;
 }
 
 async function sendEmail(env: Env, subject: string, text: string): Promise<boolean> {
@@ -442,7 +447,7 @@ export async function checkUsage(env: Env, deps: Deps): Promise<{ usage: Usage; 
   }
 
   if (alerts.length) {
-    const worst = alerts.reduce((a, b) => (RANK[b.level] > RANK[a.level] ? b : a));
+    const worst = alerts.reduce((a, b) => (RANK[b.level] > RANK[a.level] ? b : a), alerts[0]);
     const subject =
       worst.level === "limit"
         ? `poe2filters.com hit a Cloudflare limit: ${worst.limit.label}`

@@ -43,7 +43,7 @@ Everything lives on one site, **https://poe2filters.com** (Cloudflare account "G
 D1 `poe2fu-db`, R2 `poe2fu-filters`, queues `poe2fu-sync` + `poe2fu-sync-dlq`.
 
 - **Automatic:** every push to `main` that touches `cloud/` runs the tests and, if they pass,
-  applies the D1 migrations and deploys (`.github/workflows/cloud.yml`).
+  applies the D1 migrations and deploys (the last stage of `.github/workflows/ci.yml`).
 - **By hand:** `npm run deploy` (migrations, then deploy). Needs `npx wrangler login`.
 - Check `https://poe2filters.com/api/health` → `{ ok, latest_sha }`.
 
@@ -62,7 +62,7 @@ The desktop app has `https://poe2filters.com` built in.
 
 ## CI
 
-`.github/workflows/cloud.yml`: tests on every push that touches `cloud/`; on `main` (or a
+`.github/workflows/ci.yml` (see `docs/CI.md`): tests on every pull request that touches `cloud/`; on `main` (or a
 `cloud-v*` tag) it then deploys to poe2filters.com. Deploys need the repo secrets
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 

@@ -4,7 +4,7 @@
 //   - the pre-built pages (scripts/prerender.mjs): plain HTML served without the Worker
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 
 await build({
   entryPoints: ["src/editor/main.ts"],
@@ -24,6 +24,7 @@ if (existsSync("../web/node_modules/.bin") && !process.env.SKIP_WEB_BUILD) {
 }
 
 // The Adaptive Filtering data pack the desktop app downloads (signed in the deploy job).
-execSync("node ../scripts/adaptive-pack.mjs build", { stdio: "inherit" });
+// Sub-scripts run with the same Node that runs this one, not whichever "node" is first on PATH.
+execFileSync(process.execPath, ["../scripts/adaptive-pack.mjs", "build"], { stdio: "inherit" });
 
-execSync("node scripts/prerender.mjs", { stdio: "inherit" });
+execFileSync(process.execPath, ["scripts/prerender.mjs"], { stdio: "inherit" });

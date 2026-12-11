@@ -11,7 +11,7 @@ describe("website", () => {
       const res = await request(w, path);
       expect(res.status).toBe(200);
       const html = await res.text();
-      expect(html.replace(/&#39;/g, "'")).toContain(NOTICE);
+      expect(html.replaceAll("&#39;", "'")).toContain(NOTICE);
       expect(html).not.toMatch(/<script(?![^>]*\bsrc=")(?![^>]*type="application\/ld\+json")[^>]*>/); // only external same-origin scripts (JSON-LD data is not a script)
       expect(html).not.toMatch(/\sstyle="/);
       expect(html).not.toMatch(/<(script|link)(?![^>]*rel="(?:canonical|alternate)")[^>]+(src|href)="https?:\/\//); // no third-party scripts/styles/fonts (canonical and hreflang links are the site's own addresses)

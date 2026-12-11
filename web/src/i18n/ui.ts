@@ -140,6 +140,17 @@ export const UI = {
       ["/editor", { en: "Make your own", pt: "Faça o seu", es: "Haz el tuyo", de: "Eigenen bauen", ru: "Сделать свой", ko: "직접 만들기" }, { en: "Start from any filter and change what you want.", pt: "Comece de qualquer filtro e mude o que quiser.", es: "Empieza desde cualquier filtro y cambia lo que quieras.", de: "Starte mit einem beliebigen Filter und ändere, was du willst.", ru: "Начните с любого фильтра и меняйте что хотите.", ko: "아무 필터에서나 시작해 원하는 대로 바꾸세요." }],
     ] as [string, Tr, Tr][],
   },
+  busy: {
+    title: { en: "poe2filters.com is very busy right now.", pt: "O poe2filters.com está muito movimentado agora.", es: "poe2filters.com está muy ocupado ahora mismo.", de: "poe2filters.com ist gerade sehr ausgelastet.", ru: "poe2filters.com сейчас сильно загружен.", ko: "지금 poe2filters.com에 사람이 아주 많아요." },
+    text: {
+      en: "Filter downloads, filter pages and the desktop app still work. Search and a few extras are back in a little while.",
+      pt: "Os downloads de filtros, as páginas dos filtros e o app para computador continuam funcionando. A busca e alguns extras voltam daqui a pouco.",
+      es: "Las descargas de filtros, las páginas de filtros y la app de escritorio siguen funcionando. La búsqueda y algunos extras vuelven en un rato.",
+      de: "Filter-Downloads, Filterseiten und die Desktop-App funktionieren weiter. Die Suche und ein paar Extras sind bald wieder da.",
+      ru: "Скачивание фильтров, страницы фильтров и приложение для ПК работают. Поиск и некоторые дополнительные функции скоро вернутся.",
+      ko: "필터 다운로드, 필터 페이지, 데스크톱 앱은 계속 작동해요. 검색과 몇 가지 추가 기능은 잠시 후 돌아와요.",
+    },
+  },
   launch: {
     before: { en: "Path of Exile 2 1.0 arrives December 11.", pt: "Path of Exile 2 1.0 chega em 11 de dezembro.", es: "Path of Exile 2 1.0 llega el 11 de diciembre.", de: "Path of Exile 2 1.0 erscheint am 11. Dezember.", ru: "Path of Exile 2 1.0 выходит 11 декабря.", ko: "패스 오브 엑자일 2 1.0이 12월 11일에 나옵니다." },
     after: { en: "Path of Exile 2 1.0 is here.", pt: "Path of Exile 2 1.0 chegou.", es: "Path of Exile 2 1.0 ya está aquí.", de: "Path of Exile 2 1.0 ist da.", ru: "Path of Exile 2 1.0 вышла.", ko: "패스 오브 엑자일 2 1.0이 나왔어요." },

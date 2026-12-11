@@ -2,6 +2,7 @@
 import { ago, clear, h, modal, toast } from "../dom";
 import { exportBackup, exportFilterSettings, isBackup, pickBackup, restoreBackup } from "../backup";
 import { detectBase, diffToRecipe } from "../../filter/diff";
+import { recipeProblem } from "../../filter/recipe";
 import { api, baseLabel, blankRecipe, change, changeCount, commit, decodeRecipe, library, newId, removeLocal, S, type Doc } from "../state";
 
 const LEVEL_NOTES: Record<number, string> = {
@@ -31,13 +32,15 @@ export interface AccountFilter {
   updated_at: number;
   synced: boolean;
 }
-export let accountFilters: AccountFilter[] | null = null;
+let accountList: AccountFilter[] | null = null;
+/** The signed-in player's saved filters, or null before they load (or when signed out). */
+export const accountFilters = (): AccountFilter[] | null => accountList;
 export async function loadAccountFilters(): Promise<void> {
   if (!S.me) return;
   try {
-    accountFilters = (await api<{ filters: AccountFilter[] }>("/api/custom-filters")).filters;
+    accountList = (await api<{ filters: AccountFilter[] }>("/api/custom-filters")).filters;
   } catch {
-    accountFilters = null;
+    accountList = null;
   }
 }
 
@@ -45,7 +48,7 @@ export function openDoc(doc: Doc): void {
   S.doc = JSON.parse(JSON.stringify(doc));
   S.history = [];
   S.future = [];
-  commit(true).then(() => (location.hash = "#tiers"));
+  void commit(true).then(() => (location.hash = "#tiers"));
 }
 
 export function renderStart(root: HTMLElement): void {
@@ -59,7 +62,7 @@ export function renderStart(root: HTMLElement): void {
   const myFilter = h("section", { class: "panel" },
     h("h2", { text: "Your filter" }),
     h("label", { class: "field" }, h("span", { text: "Name (as it appears in game)" }),
-      h("input", { value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "My filter"; commit(); } })),
+      h("input", { value: S.doc.name, maxLength: 64, onchange: (e: Event) => { S.doc.name = (e.target as HTMLInputElement).value.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "My filter"; void commit(); } })),
     h("p", { class: "muted small", text: `Based on ${baseLabel(r)} · ${changeCount(r)} change(s) of yours` }),
     h("h3", { text: "1. How strict?" }),
     h("div", { class: "levels" }, ...levels.map(([lv, name]) =>
@@ -84,15 +87,15 @@ export function renderStart(root: HTMLElement): void {
         h("td", {}, h("b", { text: d.name }), h("div", { class: "muted small", text: `${baseLabel(d.recipe)} · ${changeCount(d.recipe)} changes · ${ago(d.updated)}` })),
         h("td", {}, d.id === S.doc.id ? h("span", { class: "muted", text: "open" }) : h("button", { text: "Open", onclick: () => openDoc(d) })),
         h("td", {}, h("button", { class: "danger", text: "Delete", disabled: d.id === S.doc.id, onclick: () => { if (confirm(`Delete “${d.name}” from this browser?`)) { removeLocal(d.id); renderStart(root); } } }))))),
-    accountFilters?.length
+    accountList?.length
       ? h("div", {}, h("h3", { text: "On your account" }),
-          h("table", { class: "list" }, ...accountFilters.map((f) =>
+          h("table", { class: "list" }, ...accountList.map((f) =>
             h("tr", {},
               h("td", {}, h("b", { text: f.name }), h("div", { class: "muted small", text: `${baseLabel(f.recipe)} · saved ${ago(f.updated_at)}${f.synced ? " · kept on your PoE account" : ""}` })),
               h("td", {}, h("button", { text: "Open", onclick: () => openDoc({ id: f.id, name: f.name, recipe: f.recipe, account: { synced: f.synced } }) })),
               h("td", {}, h("button", { class: "danger", text: "Delete", onclick: async () => {
                 if (!confirm(`Delete “${f.name}” from your account? A copy already on your Path of Exile account stays there.`)) return;
-                accountFilters = (await api<{ filters: AccountFilter[] }>(`/api/custom-filters/${f.id}`, { method: "DELETE" })).filters;
+                accountList = (await api<{ filters: AccountFilter[] }>(`/api/custom-filters/${f.id}`, { method: "DELETE" })).filters;
                 renderStart(root);
               } }))))))
       : null,
@@ -121,7 +124,7 @@ export function importDialog(prefill = ""): void {
         document.querySelector(".modal-wrap")?.remove();
         return restoreBackup(data);
       }
-      if (!data?.recipe?.base) throw new Error("bad");
+      if (!data?.recipe?.base || recipeProblem(data.recipe)) throw new Error("bad");
       openDoc({ id: newId(), name: String(data.name || "Imported filter").slice(0, 64), recipe: data.recipe });
       document.querySelector(".modal-wrap")?.remove();
       toast("Imported as a new filter");
@@ -139,7 +142,7 @@ export function importDialog(prefill = ""): void {
     e.preventDefault();
     drop.classList.remove("over");
     const f = (e as DragEvent).dataTransfer?.files?.[0];
-    if (f) go(await f.text());
+    if (f) void go(await f.text());
   });
   const box = h("div", { class: "stack" },
     h("p", { class: "muted", text: "It opens as a new filter, so the one you have open stays as it is. Works with .filter files made here, share links, and exports from this editor, including a full backup." }),

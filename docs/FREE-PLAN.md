@@ -64,9 +64,29 @@ Until step 5 the pages use the API exactly as before, so the order is safe.
 
 ## If the limit is ever reached
 
-Requests that need the Worker get an error from Cloudflare until midnight UTC. Pre-built pages,
-files and the public data keep working, so visitors can still read the site, browse the default
-list and use the editor. The Workers Paid plan ($5 a month, 10 million requests included) removes
-the daily limit within minutes of switching, with no code change.
+Requests that need the Worker get an error from Cloudflare (429, or its page "error 1027") until
+midnight UTC. Everything below keeps working, because none of it runs the Worker:
 
+| What | Why it still works |
+|---|---|
+| Home page, /filters, /editor, /guide, /desktop, the translated pages | pre-built pages (`run_worker_first` "!" list) |
+| The site's own filter pages (`/f/flt_p2f...`) | pre-built too |
+| The default filter list, item pictures, catalog, base files | public data files on `data.poe2filters.com` |
+| Filter downloads | `web/src/lib/downloads.ts` asks the Worker first (that counts the download) and falls back to the copy on the data address (`v1/text/<id>.filter`, written by the scheduled job) |
+| Building your own filter on the home page or in the editor | done in the browser from the base files on the data address |
+| Desktop app downloads and app updates | straight from GitHub releases |
+| Filters already installed by the desktop app | the app keeps them as they are and tries again on its next check |
+
+What stops until midnight UTC: search and narrowing on /filters, other filter pages, share links,
+the desktop app's filter updates and Adaptive Filtering's new strictness files, and the scheduled
+jobs (Cloudflare counts those too).
+
+**What players see.** The first API answer that says "busy" (429, 502 to 504, 520 to 530, or a
+Cloudflare HTML error page on an API address) shows one calm note at the top of every page
+(`web/src/lib/busy.ts`, `BusyNote` in `web/src/components/site-shell.tsx`): the site is very busy,
+downloads and filter pages still work, search is back in a little while. The desktop app says the
+same in its status line and changes nothing on disk (`site_busy` in `src-tauri/src/site.rs`).
+
+The Workers Paid plan ($5 a month, 10 million requests included) removes the daily limit within
+minutes of switching, with no code change. Not switched on: Eldin decides that.
 Watch the count: Cloudflare dashboard > Workers & Pages > poe2-filter-updater-cloud > Metrics > Requests.

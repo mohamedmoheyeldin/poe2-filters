@@ -10,13 +10,14 @@ import { filterTextUrl } from "@shared/mirror";
 import { siteJson } from "@shared/public-fetch";
 import { fileName, saveFile } from "./filter-build";
 import type { DownloadInfo } from "./site-info";
+import { noteAnswer } from "./busy";
 
 const FAILED = "The filter file didn't load. Try again in a minute.";
 
 /** A listed filter's text: from the Worker (counted), else from the public data bucket. */
 export async function filterText(id: string): Promise<string> {
   try {
-    const res = await fetch(`/download/filter/${encodeURIComponent(id)}`, { credentials: "same-origin" });
+    const res = noteAnswer(await fetch(`/download/filter/${encodeURIComponent(id)}`, { credentials: "same-origin" }));
     // Cloudflare's own error pages are HTML; a filter file never is.
     if (res.ok && !(res.headers.get("content-type") ?? "").includes("text/html")) return await res.text();
   } catch {

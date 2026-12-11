@@ -18,7 +18,7 @@ const STATE_TTL_S = 600;
 const NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
 function page(title: string, message: string, status = 200): Response {
-  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
       `<title>${esc(title)}</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/site.css"></head><body><main class="narrow">` +

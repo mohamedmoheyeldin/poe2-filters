@@ -5,6 +5,7 @@
  */
 import { tokens } from "./parse";
 import { COLORS, SHAPES } from "./style";
+import { byText } from "./order";
 
 export interface Problem {
   line: number; // 1-based
@@ -30,7 +31,7 @@ const NUM_OPS = new Set(["<", "<=", ">", ">=", "=", "==", "!=", "!"]);
 const LIST_OPS = new Set(["=", "==", "!", "!="]);
 const FLAGS = new Set(["Continue", "DisableDropSound", "EnableDropSound", "DisableDropSoundIfAlertSound", "EnableDropSoundIfAlertSound"]);
 
-export const CONDITIONS = [...LISTS, ...NUMERIC, ...BOOLS].sort();
+export const CONDITIONS = [...LISTS, ...NUMERIC, ...BOOLS].sort(byText);
 export const ACTIONS = [
   "SetTextColor", "SetBorderColor", "SetBackgroundColor", "SetFontSize", "PlayAlertSound", "PlayAlertSoundPositional",
   "CustomAlertSound", "CustomAlertSoundOptional", "MinimapIcon", "PlayEffect", ...FLAGS,

@@ -37,7 +37,7 @@ export async function clientError(req: Request, env: Env, deps: Deps): Promise<R
   const message = text(b.message, 500);
   if (!message) return new Response(null, { status: 204 });
   const source = text(b.source, 200);
-  const page = text(b.page, 200).replace(/[?#].*$/, "");
+  const page = text(b.page, 200).split(/[?#]/, 1)[0];
   const stack = text(b.stack, 2000);
   const now = nowSec(deps);
   const hash = await sha(`${app}|${message}|${source}`);

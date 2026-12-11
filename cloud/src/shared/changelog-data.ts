@@ -22,6 +22,67 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V10",
+    "id": "beta-v10",
+    "date": "2026-12-11",
+    "build": "0.12.0",
+    "summary": "Small reliability fixes in the app, a place on GitHub to ask questions and share filters, and clearer words about the Windows installer.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Added",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "There's now a place to ask questions, suggest ideas and show off your own filters: [Discussions on GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/discussions), linked from the About page."
+          }
+        ]
+      },
+      {
+        "name": "Changed",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "On a very busy day, when parts of poe2filters.com have to pause, a short note at the top of the page says so. Filter downloads, filter pages and the desktop app keep working."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "When poe2filters.com is very busy, the app says so plainly, keeps your filters as they are and tries again on its next check."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning."
+          }
+        ]
+      },
+      {
+        "name": "Fixed",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Turning Keep running in the background on or off, and Remove everything, no longer make the window wait while files are written."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "The Adaptive Filtering list of items to show again keeps a steady order, whatever language your computer uses."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V9",
     "id": "beta-v9",
     "date": "2026-12-11",

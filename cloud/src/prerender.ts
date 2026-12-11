@@ -48,7 +48,7 @@ const EXTRA = ["/design", "/design-system", "/embed/preview"];
 export function prebuiltPages(): PrebuiltPage[] {
   return [...Object.keys(STATIC_PAGES), ...EXTRA].map((route) => ({
     route,
-    name: route === "/" ? "home" : route.slice(1).replace(/\//g, "-"),
+    name: route === "/" ? "home" : route.slice(1).replaceAll("/", "-"),
     shell: route === "/editor" ? "editor" : "app",
     meta: staticPageMeta(route, { PUBLIC_ORIGIN: "" }),
     frameable: route.startsWith("/embed/"),
@@ -93,7 +93,18 @@ export function filterIndex(): FilterPageLink[] {
   }));
 }
 
-const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escHtml = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+/** The shell without its first tag that starts with `open`, and without that tag's indent and line break. */
+function dropTag(html: string, open: string): string {
+  const at = html.indexOf(open);
+  const close = at < 0 ? -1 : html.indexOf(">", at);
+  if (close < 0) return html;
+  let start = at;
+  while (start > 0 && (html[start - 1] === " " || html[start - 1] === "\t")) start--;
+  const end = html[close + 1] === "\n" ? close + 2 : close + 1;
+  return html.slice(0, start) + html.slice(end);
+}
 
 /** The shell with this page's title and tags (the same ones the Worker writes: seo.ts withPageMeta). */
 export function renderPage(shell: string, page: PrebuiltPage, vars: BuildVars): string {
@@ -101,10 +112,8 @@ export function renderPage(shell: string, page: PrebuiltPage, vars: BuildVars): 
   const own = page.route.startsWith("/f/") ? starters().find((s) => `/f/${s.id}` === page.route) : undefined;
   const meta = own ? filterMeta(own, env) : staticPageMeta(page.route, env);
   if (!meta) return shell;
-  const out = shell
+  const out = dropTag(dropTag(shell, '<meta name="description"'), '<link rel="canonical"')
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtml(meta.title)}</title>`)
-    .replace(/[ \t]*<meta name="description"[^>]*>\n?/, "")
-    .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/, "")
     .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${noscriptHtml(meta, vars.BETA_GATE === "on")}</noscript>`);
   if (!out.includes("</head>")) throw new Error(`No </head> in the ${page.shell} shell`);
   return out.replace(/<html lang="[^"]*"/, `<html lang="${HTML_LANG[meta.lang ?? "en"]}"`).replace("</head>", `${headTags(env, meta)}</head>`);

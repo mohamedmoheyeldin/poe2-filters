@@ -1,8 +1,11 @@
 name: Release
 
-# Push a version tag (v0.1.0, v0.2.0, ...) to build the app for Windows, macOS and Linux
-# and publish a GitHub release with the installers attached.
-# "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
+# Builds the app for Windows, macOS and Linux and publishes a GitHub release with the installers
+# and latest.json attached. Three ways in:
+# - Normally nobody starts it: "Release on main" (release-on-main.yml) calls it when a merge into
+#   main carries a new app version, after tagging that commit v<version>. Nothing to do on a PC.
+# - Pushing a version tag (v0.1.0, v0.2.0, ...) by hand still works, as a fallback.
+# - "Run workflow" builds everything as a test and keeps the files as workflow artifacts.
 #
 # Code signing (docs/CODE_SIGNING.md):
 # - Windows installers are signed by SignPath (free for open source, certificate by SignPath
@@ -14,6 +17,12 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_call:
+    inputs:
+      tag:
+        description: 'The version tag to publish (v0.12.0). It must already point at the commit being built.'
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       sign:
@@ -21,14 +30,24 @@ on:
         type: boolean
         default: false
 
+# Each job asks for what it needs: only the two jobs that publish may write to the release.
 permissions:
-  contents: write
+  contents: read
+
+# The tag being published: the input when "Release on main" calls this workflow, the pushed tag
+# otherwise. Empty on "Run workflow" (a test build that publishes nothing).
+env:
+  RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 
 jobs:
   test:
+    name: Tests before the release
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Linux libraries for Tauri
         run: |
           sudo apt-get update
@@ -36,19 +55,24 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - name: Tests
         working-directory: src-tauri
-        run: cargo test --release -- --include-ignored
+        run: cargo test --release --locked -- --include-ignored
 
       # Spec §13: the desktop app never calls GGG and ships no GGG credentials.
       - name: No GGG credentials or endpoints in the app binary
         working-directory: src-tauri
         run: |
-          cargo build --release
+          cargo build --release --locked
           if grep -a -E -l "client_secret|api\.pathofexile\.com|oauth/token" target/release/poe2-filter-updater; then
             echo "::error::The desktop binary contains GGG credentials or endpoints"; exit 1
           fi
 
   build:
+    name: Build the app
     needs: test
+    timeout-minutes: 90
+    # tauri-action creates the release and attaches the files.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -78,7 +102,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Tauri CLI
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       # Only when the secrets exist: an empty APPLE_* variable would still switch signing on and fail.
       - name: Apple Developer ID signing and notarization (once the secrets are set)
@@ -111,6 +135,13 @@ jobs:
             echo "::warning::Signing with the Developer ID but NOT notarizing: set APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID."
           fi
 
+      # Players only see release names ("Beta V10"), so the GitHub release is named that way too.
+      - name: Release name
+        shell: bash
+        run: |
+          name=$(sed -n 's/^.*const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
+          echo "APP_RELEASE_NAME=PoE2 Filters ${name:-__VERSION__}" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -121,8 +152,8 @@ jobs:
           POE2FU_CLOUD_ORIGIN: ${{ vars.POE2FU_CLOUD_ORIGIN }}
         with:
           # Windows files are published by the windows-publish job below, after code signing.
-          tagName: ${{ github.ref_type == 'tag' && matrix.platform != 'windows-latest' && github.ref_name || '' }}
-          releaseName: 'PoE2 Filter __VERSION__'
+          tagName: ${{ matrix.platform != 'windows-latest' && env.RELEASE_TAG || '' }}
+          releaseName: ${{ env.APP_RELEASE_NAME }}
           releaseBody: |
             Download the file for your system:
             - **Windows**: the `-setup.exe`
@@ -135,7 +166,7 @@ jobs:
           releaseDraft: false
           generateReleaseNotes: true
           updaterJsonPreferNsis: true
-          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' && matrix.platform != 'windows-latest' }}
+          uploadWorkflowArtifacts: ${{ env.RELEASE_TAG == '' && matrix.platform != 'windows-latest' }}
           args: ${{ matrix.args }}
 
       # The two Windows installers, side by side, as one workflow artifact: what SignPath signs.
@@ -149,7 +180,7 @@ jobs:
 
       - name: Keep the unsigned Windows installers
         if: matrix.platform == 'windows-latest'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-installers
           path: windows-installers/*
@@ -160,6 +191,7 @@ jobs:
   # then attaches them to the release and adds them to latest.json.
   # Runs after every build so it is the only job that touches latest.json at that point.
   windows-publish:
+    name: Sign and publish the Windows files
     needs: build
     runs-on: ubuntu-22.04
     # Waiting for the manual approval on signpath.io can take a while.
@@ -169,8 +201,8 @@ jobs:
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
-      IS_TAG: ${{ github.ref_type == 'tag' }}
-      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && (github.ref_type == 'tag' || inputs.sign) }}
+      IS_TAG: ${{ (inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '') != '' }}
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && ((inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '') != '' || inputs.sign) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -179,7 +211,7 @@ jobs:
           node-version: lts/*
 
       - name: Tauri CLI
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Version and the unsigned files
         id: info
@@ -195,12 +227,12 @@ jobs:
 
       - name: Code-sign with SignPath (needs approval on signpath.io)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'poe2-filters' }}
-          signing-policy-slug: ${{ github.ref_type == 'tag' && (vars.SIGNPATH_RELEASE_POLICY || 'release-signing') || (vars.SIGNPATH_TEST_POLICY || 'test-signing') }}
+          signing-policy-slug: ${{ env.IS_TAG == 'true' && (vars.SIGNPATH_RELEASE_POLICY || 'release-signing') || (vars.SIGNPATH_TEST_POLICY || 'test-signing') }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows-installers' }}
           github-artifact-id: ${{ steps.info.outputs.artifact-id }}
           wait-for-completion: true
@@ -211,7 +243,7 @@ jobs:
 
       - name: Unsigned files (SignPath not used)
         if: env.SIGN != 'true'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-installers
           path: windows-installers
@@ -225,13 +257,13 @@ jobs:
           for f in windows-installers/*-setup.exe windows-installers/*.msi; do
             [ -f "$f" ] || { echo "::error::Missing Windows installer: $f"; exit 1; }
             rm -f "$f.sig"
-            npx tauri signer sign --app-version "${{ steps.info.outputs.version }}" "$f"
+            node node_modules/@tauri-apps/cli/tauri.js signer sign --app-version "${{ steps.info.outputs.version }}" "$f"
           done
           ls -l windows-installers
 
       - name: Keep the Windows files (test run)
         if: env.IS_TAG != 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-${{ env.SIGN == 'true' && 'signed' || 'unsigned' }}
           path: windows-installers/*
@@ -239,7 +271,7 @@ jobs:
       - name: Attach to the release and add to latest.json
         if: env.IS_TAG == 'true'
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ env.RELEASE_TAG }}
         run: |
           gh release upload "$TAG" windows-installers/* --clobber --repo "${{ github.repository }}"
           gh release download "$TAG" --pattern latest.json --dir . --clobber --repo "${{ github.repository }}"

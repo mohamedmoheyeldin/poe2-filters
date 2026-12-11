@@ -61,9 +61,10 @@ export const RARITIES = ["Normal", "Magic", "Rare", "Unique"];
 export function splitCond(line: string): [kw: string, op: string, value: string] {
   const kw = line.trim().split(/\s+/)[0] ?? "";
   const rest = line.trim().slice(kw.length).trim();
-  const m = /^(==|!=|<=|>=|<|>|=|!)?\s*(.*)$/.exec(rest)!;
+  const op = /^(?:==|!=|<=|>=|<|>|=|!)/.exec(rest)?.[0] ?? "";
+  const value = rest.slice(op.length).trimStart();
   const kind = condKind(kw);
-  return [kw, kind === "bool" ? "" : (m[1] === "=" ? "==" : m[1] === "!" ? "!=" : m[1]) || "==", m[2]];
+  return [kw, kind === "bool" ? "" : (op === "=" ? "==" : op === "!" ? "!=" : op) || "==", value];
 }
 export const joinCond = (kw: string, op: string, value: string) => [kw, op, value].filter(Boolean).join(" ");
 

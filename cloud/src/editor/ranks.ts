@@ -130,5 +130,5 @@ export function keysAtRank(page: Page, rank: Rank): string[] {
 
 /** the base's pink "unknown item" safety rules: not a real tier. */
 export function isCatchAll(t: TierInfo): boolean {
-  return /!utility_unknownitem/.test(t.blocks[0]?.rest ?? "") || t.tier === "restex";
+  return /!utility_unknownitem\b/.test(t.blocks[0]?.rest ?? "") || t.tier === "restex";
 }

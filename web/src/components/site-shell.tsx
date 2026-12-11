@@ -6,6 +6,7 @@ import { SITE_VERSION } from "@shared/version";
 import { getFeatures, getMe, type Me } from "@/lib/api";
 import { cx } from "@/utils/cx";
 import { getUpdates, type Updates } from "@/lib/site-info";
+import { onBusy } from "@/lib/busy";
 import { basePath, href, isTranslated, lang, LANG_NAMES, LANGS, locale, SAVED_LANG, t, type Lang } from "@/i18n";
 import { UI } from "@/i18n/ui";
 import { localPath } from "@shared/i18n";
@@ -57,17 +58,30 @@ function EnglishOnlyNote() {
   return <p lang={l} role="note" className="border-b border-secondary bg-secondary px-4 py-2 text-center text-sm text-tertiary">{UI.englishOnly[l]} <a className="underline hover:text-secondary" href={localPath("/", l)}>{LANG_NAMES[l]}</a></p>;
 }
 
+/** Shown when the Worker stops answering (lib/busy.ts): what still works, and that the rest is back soon. */
+export function BusyNote() {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => onBusy(setBusy), []);
+  if (!busy) return null;
+  return (
+    <output className="block border-b border-secondary bg-secondary px-4 py-2 text-center text-sm text-secondary">
+      <span className="font-semibold text-primary">{t(UI.busy.title)}</span> {t(UI.busy.text)}
+    </output>
+  );
+}
+
 export function SiteShell({ children, active }: { children: ReactNode; active?: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [poeSync, setPoeSync] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    getMe().then(setMe);
-    getFeatures().then((f) => setPoeSync(f.poeSync));
+    void getMe().then(setMe);
+    void getFeatures().then((f) => setPoeSync(f.poeSync));
   }, []);
   return (
     <div className="p2-page flex min-h-dvh flex-col bg-primary">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2">{t(UI.skip)}</a>
+      <BusyNote />
       <LangSuggest />
       <EnglishOnlyNote />
       <header className="p2-header sticky top-0 z-30 backdrop-blur">

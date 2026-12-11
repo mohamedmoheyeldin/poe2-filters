@@ -23,9 +23,9 @@ export function sectionOf(text: string): { level: 1 | 2; num: string; title: str
   if (m) return { level: 1, num: m[1], title: m[2].trim() };
   m = /^#\s+-- (\d+\.\d+) -- (.+)$/.exec(text);
   if (m) return { level: 2, num: m[1], title: m[2].trim() };
-  m = /^#\s*\[\[(\d+)\]\]\s*(.+)$/.exec(text);
+  m = /^#\s*\[\[(\d+)\]\]\s*(\S.*)$/.exec(text);
   if (m) return { level: 1, num: m[1], title: m[2].trim() };
-  m = /^#\s*\[(\d+)\]\s*(.+)$/.exec(text);
+  m = /^#\s*\[(\d+)\]\s*(\S.*)$/.exec(text);
   if (m) return { level: 2, num: m[1], title: m[2].trim() };
   return null;
 }
@@ -243,7 +243,7 @@ function lookMarker(o: LookOptions | undefined): string {
   if (o?.minimal) parts.push("minimal");
   if (o?.sounds && o.sounds !== "normal") parts.push(o.sounds);
   if (o?.pack) parts.push(`pack=${o.pack}`);
-  for (const [k, v] of Object.entries(o?.alerts ?? {})) if (v) parts.push(`${k}=${v.replace(/:/g, ".")}`);
+  for (const [k, v] of Object.entries(o?.alerts ?? {})) if (v) parts.push(`${k}=${v.replaceAll(":", ".")}`);
   if (o?.positional === false) parts.push("atplayer");
   if (o?.library) parts.push(`lib=${o.library}`);
   return parts.join("+");
@@ -264,7 +264,7 @@ export function detectLook(text: string): LookOptions | null {
     if (v === undefined) continue;
     if (k === "pack") { if (soundPackById(v)) o.pack = v; }
     else if (k === "lib") { if (v === "none" || libraryById(v)) o.library = v; }
-    else if ((ALERT_KEYS as readonly string[]).includes(k) && ALERT_PICK.test(v.replace(/\./g, ":"))) (o.alerts ??= {})[k as (typeof ALERT_KEYS)[number]] = v.replace(/\./g, ":");
+    else if ((ALERT_KEYS as readonly string[]).includes(k) && ALERT_PICK.test(v.replaceAll(".", ":"))) (o.alerts ??= {})[k as (typeof ALERT_KEYS)[number]] = v.replaceAll(".", ":");
   }
   return o;
 }

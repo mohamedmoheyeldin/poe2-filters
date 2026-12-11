@@ -3,8 +3,8 @@
 > **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
 
 How poe2filters.com, the desktop app and this repository go from private beta to public.
-Work happens on `dev`. **Only Eldin merges `dev` into `main`, and pushing to `main`
-deploys the website** (`.github/workflows/cloud.yml`).
+Work happens on `dev`. **Only Eldin (or Claude with his go-ahead) merges `dev` into `main`; a merge into
+`main` deploys the website and, when the app's build changed, releases the app** (the last stage of `.github/workflows/ci.yml`, see [CI.md](CI.md)).
 
 Last audit: December 7, 2026.
 
@@ -73,7 +73,7 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 
 - [ ] Add the site to Google Search Console and Bing Webmaster Tools and submit `https://poe2filters.com/sitemap.xml`.
 - [x] The /design page's GitHub links point at `main`.
-- [ ] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1), then tag and release v0.3.0 (Beta V1). Without the secrets the release job fails on purpose.
+- [x] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1). Releases now tag and publish themselves on a merge into `main` (see below).
 - [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
 - [ ] PoE2 1.0 (December 11): follow [LAUNCH-1.0.md](LAUNCH-1.0.md).
 - [ ] Watch the Worker's logs for a day (Cloudflare › Workers › Logs) and `/api/health`.
@@ -85,21 +85,40 @@ application ([FUTURE-GGG.md](FUTURE-GGG.md)).
 
 ## App releases: the short path
 
-An app release is one tag. Nothing else has to be clicked, except the SignPath approval once
-Windows code signing is on.
+An app release is one merge into `main`. No PC, no tag to push: the **Release on main** workflow
+(`.github/workflows/release-on-main.yml`) does the rest. The only click left is the SignPath
+approval, once Windows code signing is on.
 
-1. On `dev`: bump the version in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, the release
-   name in `src-tauri/src/main.rs`, a new entry at the top of `cloud/src/shared/app-releases.ts`,
-   and the changelog. `node scripts/check-versions.mjs` says if one of them was missed.
-2. Release `dev` to `main` (a `release/<name>` branch into `main`, merge commit).
-3. Run the **Updater self-test** workflow on that branch ("Run workflow", about 15 minutes) and wait for green.
-4. Push the tag from `main`: `git tag v0.8.0 && git push origin v0.8.0`.
-   The **Release** workflow tests, builds Windows, macOS (universal) and Linux, signs the update
-   files, and publishes the release with `latest.json`. Installed apps find it within a day, or at
-   once with "Check for updates".
-5. Check: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json`
+1. On a `feature/release-<name>` branch from `dev`, run
+   `node scripts/release.mjs "Beta V10" 0.12.0`. It turns the changelog's Unreleased section into the
+   release and sets the name and build everywhere (`src-tauri/tauri.conf.json`, `Cargo.toml`,
+   `Cargo.lock`, `main.rs`, the website's version, the files made from the changelog).
+   A release with no app change uses `--site-only`: the build stays, so no app release happens.
+   Pull request into `dev`, merge when green.
+2. Pull request from `dev` into `main`, merge it with a **merge commit** when **App tests** and
+   **Cloud tests** pass.
+3. That merge starts, by itself:
+   - the **CI** workflow, which deploys the website;
+   - **Release on main**: *New app version?* sees that no tag `v0.12.0` exists, checks the release
+     name matches everywhere and that the build is newer than every earlier tag, and tags the
+     commit. Then the **Updater self-test** (about 12 minutes), then **Release** (tests, Windows,
+     macOS universal and Linux builds, update signatures, the GitHub release named
+     "PoE2 Filters Beta V10" with `latest.json`). About 35 minutes in all;
+   - finally *Merge main back into dev*, which merges `main` into `dev` and rebuilds the files made
+     from the changelog, so the next release starts clean. This runs after every merge into
+     `main`, app release or not.
+4. Check: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json`
    shows the new version and has `windows-x86_64`, `darwin-aarch64`, `darwin-x86_64` and
    `linux-x86_64` entries.
+
+If something fails: open **Release on main** on the Actions tab and press **Re-run failed jobs**
+(the tag stays, the failed builds run again). A fresh run of the whole workflow would see the tag
+and skip the release. If a release must start over completely, delete the GitHub release and the
+tag, then run **Release on main** by hand ("Run workflow" on `main`). If *Merge main back into dev*
+reports a clash, merge `main` into a branch off `dev` and open a pull request.
+
+Why a workflow calls **Release** instead of the tag starting it: a tag pushed with the workflow's
+own token never starts another workflow. A tag pushed by hand still starts **Release** by itself.
 
 What a release attaches: `-setup.exe` (Windows), `.dmg` (macOS), `.AppImage` and `.deb` (Linux) to
 download, plus the updater's own files (`latest.json`, the `.sig` files, `.app.tar.gz`, and the
@@ -107,12 +126,11 @@ download, plus the updater's own files (`latest.json`, the `.sig` files, `.app.t
 
 ### Hotfix on a patch day (about 30 minutes, most of it waiting for builds)
 
-1. Branch `hotfix/<what>` from `main`, fix, bump the patch version (0.8.0 to 0.8.1) in the places
-   of step 1 above. Pull request into `main`; **App tests** and **Cloud tests** must pass.
-2. Merge, tag `v0.8.1` from `main`, push the tag. The Release workflow takes about 16 minutes.
-3. Merge `main` back into `dev` (merge commit).
-4. The updater self-test can be skipped for a hotfix that doesn't touch `tauri.conf.json`,
-   `Cargo.lock` or the update code; run it afterwards anyway.
+1. Branch `hotfix/<what>` from `main`, fix, and cut the patch build with
+   `node scripts/release.mjs "<next name>" 0.12.1`. Pull request into `main`;
+   **App tests** and **Cloud tests** must pass.
+2. Merge. **Release on main** tags `v0.12.1`, runs the updater self-test and publishes the
+   release (about 35 minutes), then merges `main` back into `dev` by itself.
 
 ### What never needs an app release
 
@@ -144,7 +162,7 @@ update signed with another key, changed after signing, or not signed at all is r
 3. Download the new installer from that run and install it over the old version. The app must
    start, and still show the changed setting and the installed filter. This is the same installer
    the updater would run, so it proves the install and the kept data on that system.
-4. Tag the release. Then, on a second PC (or after putting the previous version back), open the
+4. Merge the release into `main` (it tags and publishes by itself). Then, on a second PC (or after putting the previous version back), open the
    app and press "Check for updates": it must find the new version, install it and restart.
 5. If step 4 fails: delete the release. Players on the old version are untouched, because their
    app only moves forward on a valid, signed `latest.json`. Fix, and tag the next patch version.
@@ -165,3 +183,6 @@ refuse every later update. If the private key is ever lost or leaked, see `SECRE
   into `main` when every check passed, then synced back into `dev`. The app tag `v0.8.0` is pushed
   from Eldin's PC after his OK. The rule for everything else stays: nothing goes to `main` without
   Eldin's go-ahead.
+- **2026-12-11, Beta V10 (app build 0.12.0), the quality fixes.** The first release cut without a
+  PC: merged into `main` and tagged, built and published by **Release on main**. Eldin gave full
+  control to merge and release on 2026-12-11.

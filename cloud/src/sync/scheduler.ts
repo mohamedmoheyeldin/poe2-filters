@@ -41,7 +41,7 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
   // A new version of the site's own rules (a deploy): every stored filter is rebuilt on it, and
   // accounts with automatic updates get the new files.
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   const changed = force || (await getMeta(env, "base_sha")) !== catalog.sha;
   if (changed) await setMeta(env, "base_sha", catalog.sha);
   // The filters the site lists itself (the starters): a no-op unless their list changed.
@@ -55,7 +55,7 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
 
 /** Queue every user with automatic updates on and at least one out-of-date selection. */
 export async function enqueueOutdated(env: Env, reason: SyncReason): Promise<number> {
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   if (!catalog) return 0;
   const blobs = new Map(catalog.entries.map((e) => [e.key, e.blob]));
   const custom = await customEntries(env, catalog);

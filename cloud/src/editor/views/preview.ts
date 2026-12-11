@@ -25,6 +25,7 @@ import { styleControls } from "./looks";
 import { isCatchAll } from "../ranks";
 import { explainer, sectionTitle } from "../ui";
 import { showLine } from "./output";
+import { byText } from "../../filter/order";
 
 const LS_LIB = "poe2f.editor.items";
 const LS_OPTS = "poe2f.editor.preview";
@@ -239,8 +240,9 @@ window.addEventListener("message", (e) => {
   if (d.type === "poe2f-ready") {
     em.ready = true;
     if (em.pending) { const m = em.pending; em.pending = null; em.post(m); }
-  } else if (d.type === "poe2f-height" && d.height) {
-    const px = Math.min(2000, d.height);
+  } else if (d.type === "poe2f-height" && Number.isFinite(d.height) && Number(d.height) > 0) {
+    // Only a plain pixel count is used and remembered, whatever the frame sent.
+    const px = Math.min(2000, Math.round(Number(d.height)));
     em.frame.style.height = `${px}px`;
     try { localStorage.setItem(em.heightKey, String(px)); } catch { /* private mode */ }
   }
@@ -374,7 +376,7 @@ function designItem(root: HTMLElement): void {
   const num = (k: keyof Item, max = 100) => h("input", { type: "number", min: "0", max: String(max), value: it[k] === undefined ? "" : String(it[k]), oninput: (e: Event) => { const v = (e.target as HTMLInputElement).value; it = { ...it, [k]: v === "" ? undefined : Number(v) }; show(); } });
   const bool = (k: keyof Item, label: string) => h("label", { class: "chk" }, h("input", { type: "checkbox", checked: !!it[k], onchange: (e: Event) => { it = { ...it, [k]: (e.target as HTMLInputElement).checked }; show(); } }), h("span", { text: label }));
   const body = h("div", {},
-    h("datalist", { id: "dl-design-bases" }, ...[...allBases()].sort().map((b) => h("option", { value: b }))),
+    h("datalist", { id: "dl-design-bases" }, ...[...allBases()].sort(byText).map((b) => h("option", { value: b }))),
     h("div", { class: "fields" },
       field("Base type", h("input", { value: it.baseType, attrs: { list: "dl-design-bases" }, oninput: (e: Event) => { it = { ...it, baseType: (e.target as HTMLInputElement).value }; show(); } })),
       field("Item class", h("input", { value: it.class, oninput: (e: Event) => { it = { ...it, class: (e.target as HTMLInputElement).value }; show(); } })),

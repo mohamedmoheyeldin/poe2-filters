@@ -113,9 +113,9 @@ export function keyword(line: string): string {
   // Hot path (every line of every rule, many times per build): a plain scan, no regex or trim copy.
   let i = 0;
   const n = line.length;
-  while (i < n && line.charCodeAt(i) <= 32) i++;
+  while (i < n && (line.codePointAt(i) ?? 0) <= 32) i++;
   let j = i;
-  while (j < n && line.charCodeAt(j) > 32) j++;
+  while (j < n && (line.codePointAt(j) ?? 0) > 32) j++;
   return line.slice(i, j);
 }
 

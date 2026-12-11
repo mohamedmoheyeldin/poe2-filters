@@ -11,8 +11,8 @@ import { S } from "./state";
 import { showLine } from "./views/output";
 
 /** Wiki and database pages for an item (opened in a new tab). */
-export const wikiUrl = (item: string) => ` /g, "_"))}`;
-export const guideUrl = (item: string) => ` /g, "_"))}`;
+export const wikiUrl = (item: string) => `" ", "_"))}`;
+export const guideUrl = (item: string) => `" ", "_"))}`;
 
 export function itemLinks(item: string): HTMLElement {
   const a = (href: string, text: string, title: string) => h("a", { href, target: "_blank", rel: "noopener", text, title });

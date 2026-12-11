@@ -344,8 +344,12 @@ fn sync_login_entry(app: &tauri::AppHandle, settings: &Settings) -> Result<bool,
 /// Settings › "Keep running in the background".
 #[tauri::command]
 async fn set_keep_running(app: tauri::AppHandle, on: bool) -> Result<View, String> {
-    let _ = std::fs::create_dir_all(filters::data_dir());
-    let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+    // File work stays off the async threads.
+    let _ = blocking(|| {
+        let _ = std::fs::create_dir_all(filters::data_dir());
+        let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+    })
+    .await;
     apply_keep_running(&app, on)?;
     Ok(view(&app))
 }
@@ -624,7 +628,7 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-pub(crate) const RELEASE_NAME: &str = "Beta V9";
+pub(crate) const RELEASE_NAME: &str = "Beta V10";
 
 #[derive(Serialize)]
 struct View {
@@ -741,7 +745,10 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     // and the filters on the Path of Exile account are left as they are).
     cloud::clear_token();
     cloud::clear_beta();
-    let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+    let _ = blocking(|| {
+        let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+    })
+    .await;
     adaptive::sync(&Default::default());
     let adaptive_removed = blocking(|| adaptive::remove_files(true)).await?;
     let mut report = blocking(filters::remove_everything).await?;

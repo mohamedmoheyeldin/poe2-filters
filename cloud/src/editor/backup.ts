@@ -84,7 +84,7 @@ export function restoreBackup(b: Backup): void {
   const newer = list.filter((d) => mine[d.id] && (d.updated ?? 0) > (mine[d.id].updated ?? 0)).length;
   const when = new Date(b.exported_at);
   const m = modal("Restore a backup", h("div", { class: "stack" },
-    h("p", { text: `Backup from ${isNaN(+when) ? "an earlier visit" : when.toLocaleString()}: ${list.length} filter${list.length === 1 ? "" : "s"}.` }),
+    h("p", { text: `Backup from ${Number.isNaN(+when) ? "an earlier visit" : when.toLocaleString()}: ${list.length} filter${list.length === 1 ? "" : "s"}.` }),
     h("ul", { class: "io-facts" },
       h("li", { text: `${fresh} new filter${fresh === 1 ? "" : "s"} will be added.` }),
       h("li", { text: `${newer} filter${newer === 1 ? "" : "s"} you already have will be updated to the newer copy in the backup.` }),

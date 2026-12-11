@@ -13,6 +13,11 @@
 - [ ] I added what changed for players under `## Unreleased` in `docs/CHANGELOG.md`, and ran `node scripts/changelog.mjs build`
 - [ ] No user-facing change (nothing a player would notice)
 
+## Wiki
+
+- [ ] I updated the matching pages in `docs/wiki/` (anything a player does differently, or a change to setup, CI or releases)
+- [ ] Nothing in the wiki needs to change
+
 ## Checklist
 
 - [ ] This pull request targets `dev` (only release pull requests go from `dev` to `main`)

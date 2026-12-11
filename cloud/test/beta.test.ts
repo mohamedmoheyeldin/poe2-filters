@@ -63,7 +63,7 @@ describe("private beta gate", () => {
     for (const p of ["/privacy", "/terms", "/contact"]) {
       const res = await request(w, p);
       expect(res.status, p).toBe(200);
-      expect((await res.text()).replace(/&#39;/g, "'")).toContain("fan-made and not affiliated with Grinding Gear Games");
+      expect((await res.text()).replaceAll("&#39;", "'")).toContain("fan-made and not affiliated with Grinding Gear Games");
     }
   });
 

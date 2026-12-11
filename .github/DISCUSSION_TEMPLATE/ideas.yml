@@ -1,0 +1,17 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome! Others can upvote and add to yours here. Once an idea is clear, it may become an issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options: [Filters and looks, Filter editor, Loot preview, Desktop app, Adaptive Filtering, Sounds, Website, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like, and what problem would it solve for you while playing?
+    validations: { required: true }

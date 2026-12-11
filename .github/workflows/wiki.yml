@@ -1,0 +1,44 @@
+name: Wiki
+# Publishes docs/wiki/ to the project wiki (https://github.com/mohamedmoheyeldin/poe2-filters/wiki).
+# The wiki's pages are edited in docs/wiki/ like any other file; this copies them over on every
+# push to dev that changes them, so the wiki always matches the repository. A page changed on the
+# wiki itself is overwritten by the next run, and a file removed from docs/wiki/ is removed there.
+# docs/wiki/README.md explains the folder and is not published.
+# Uses only the workflow's own token. Never runs for pull requests.
+on:
+  push:
+    branches: [dev]
+    paths: ['docs/wiki/**', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Copy docs/wiki to the wiki
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          rsync -a --delete --exclude '.git' --exclude 'README.md' docs/wiki/ "$RUNNER_TEMP/wiki/"
+          cd "$RUNNER_TEMP/wiki"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki already matches docs/wiki." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Update the wiki from docs/wiki (${GITHUB_SHA::7})"
+          git push origin HEAD
+          echo "Wiki updated from ${GITHUB_SHA::7}." >> "$GITHUB_STEP_SUMMARY"

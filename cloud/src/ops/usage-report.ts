@@ -10,6 +10,7 @@
  * Plain functions, no Worker bindings: scripts/usage-report.mjs runs it in Node on GitHub's runners.
  */
 import { BAD_TOKEN, LIMITS, fmt, levelFor, queries, readUsage, windowAt, type Level, type Usage } from "./usage";
+import { byText } from "../filter/order";
 
 const GRAPHQL = "https://api.cloudflare.com/client/v4/graphql";
 
@@ -171,7 +172,7 @@ export function buildReport(data: Awaited<ReturnType<typeof collect>>): Report {
     const list = rows(name);
     if (!list.length) return;
     out.push(`**${title}** (last 24 hours)`, "", `| | Visits | Page views |`, `| --- | ---: | ---: |`);
-    for (const r of list) out.push(`| ${(r.dimensions?.[dim] || blank).replace(/\|/g, "\\|")} | ${n(r.sum?.visits)} | ${n(r.count)} |`);
+    for (const r of list) out.push(`| ${(r.dimensions?.[dim] || blank).replaceAll("|", "\\|")} | ${n(r.sum?.visits)} | ${n(r.count)} |`);
     out.push("");
   };
   top("topPages", "Top pages", "requestPath", "(unknown)");
@@ -213,7 +214,7 @@ export function buildReport(data: Awaited<ReturnType<typeof collect>>): Report {
     usage.worker_requests !== undefined ? `Worker requests today: ${n(usage.worker_requests)} of 100,000` : "Worker requests: not readable",
     usage.d1_rows_read !== undefined ? `D1 rows read today: ${n(usage.d1_rows_read)}` : "",
     visits ? `visits ${visits.dimensions?.date}: ${n(visits.sum?.visits)} (${n(visits.count)} page views)` : extra.ok.visitorsByDay ? "no visits recorded" : "",
-    unreadable.length ? `not readable: ${unreadable.sort().join(", ")}` : "every section read",
+    unreadable.length ? `not readable: ${unreadable.sort(byText).join(", ")}` : "every section read",
   ]
     .filter(Boolean)
     .join("; ");

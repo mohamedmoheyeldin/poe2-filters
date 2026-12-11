@@ -1,6 +1,6 @@
 name: Filter issue
 description: A filter shows, hides, colors or sounds something wrong (also for Adaptive Filtering)
-labels: [filter]
+labels: ['type: bug', 'area: filters', 'status: needs triage']
 body:
   - type: input
     id: filter

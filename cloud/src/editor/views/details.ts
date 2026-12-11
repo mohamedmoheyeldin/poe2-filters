@@ -11,7 +11,7 @@ const clean = (raw: string, max: number) => raw.replace(/[^\x20-\x7E]/g, "").tri
 
 function setName(raw: string): string {
   const v = clean(raw, 64) || "My filter";
-  if (v !== S.doc.name) { S.doc.name = v; commit(); }
+  if (v !== S.doc.name) { S.doc.name = v; void commit(); }
   return v;
 }
 

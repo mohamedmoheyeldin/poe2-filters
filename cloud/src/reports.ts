@@ -32,10 +32,10 @@ const TEXTS: [key: string, label: string, max: number][] = [
   ["expected", "What I expected", 2000], ["happened", "What happened", 4000], ["steps", "Steps", 3000], ["details", "Details from the app", 6000],
 ];
 
-const clean = (v: unknown, max: number): string => (typeof v === "string" ? v.replace(/\r/g, "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max) : "");
+const clean = (v: unknown, max: number): string => (typeof v === "string" ? v.replaceAll("\r", "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max) : "");
 /** One line, with nothing that could ping people or open a link preview in the issue. */
-const oneLine = (v: unknown, max: number) => clean(v, max).replace(/\s+/g, " ").replace(/@/g, "@​");
-const block = (v: string) => v.replace(/@/g, "@​").replace(/```/g, "'''");
+const oneLine = (v: unknown, max: number) => clean(v, max).replace(/\s+/g, " ").replaceAll("@", "@​");
+const block = (v: string) => v.replaceAll("@", "@​").replaceAll("```", "'''");
 
 async function turnstileOk(env: Env, deps: Deps, req: Request, token: unknown): Promise<boolean> {
   if (!env.TURNSTILE_SECRET) return true;
@@ -73,7 +73,7 @@ export async function submitReport(req: Request, env: Env, deps: Deps): Promise<
   if (title.length < 8) return apiError(400, "short_title", "Write a short summary (at least 8 characters).");
   const texts = TEXTS.map(([k, label, max]) => [label, clean(input[k], max)] as const).filter(([, v]) => v);
   if (!texts.some(([label]) => label !== "Details from the app")) return apiError(400, "empty", "Say what happened, or what you'd like changed.");
-  const contact = oneLine(input.contact, 120).replace(/​/g, "");
+  const contact = oneLine(input.contact, 120).replaceAll("​", "");
   if (!(await turnstileOk(env, deps, req, input.turnstile))) return apiError(403, "turnstile", "The robot check didn't pass. Try it again.");
 
   const now = nowSec(deps);

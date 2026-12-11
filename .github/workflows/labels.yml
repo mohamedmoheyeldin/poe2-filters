@@ -1,0 +1,76 @@
+name: Labels
+
+# Keeps the repository's labels tidy and in use. The labels live in .github/labels.json; how they
+# are used is in docs/LABELS.md.
+# - "Sync labels": when the file changes on dev (or on demand), GitHub's labels are made the same
+#   as the file: created, renamed, recolored, re-described. Labels missing from the file are only
+#   reported, never deleted here.
+# - "Label pull request": every pull request gets the labels that fit its changed files, branch
+#   and title. It only ever adds labels, so one picked by hand always stays.
+#
+# pull_request_target is used so pull requests from Dependabot and from forks can be labeled too.
+# That is safe here because the job never checks out or runs the pull request's code: it takes
+# these two files from the base branch and reads the list of changed files through the API.
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/labels.json', 'scripts/labels.mjs', '.github/workflows/labels.yml']
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Sync labels
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: labels-sync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/labels.json
+            scripts/labels.mjs
+          sparse-checkout-cone-mode: false
+      - name: Make GitHub's labels the same as .github/labels.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/labels.mjs sync
+
+  label:
+    name: Label pull request
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: labels-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      # The base branch's copy of the two files, never the pull request's: with no "ref", a
+      # pull_request_target run checks out the base branch, which only merged work can change.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/labels.json
+            scripts/labels.mjs
+          sparse-checkout-cone-mode: false
+      - name: Add the labels that fit the changed files, branch and title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/labels.mjs label-pr "$PR_NUMBER"

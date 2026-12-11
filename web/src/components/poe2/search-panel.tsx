@@ -89,7 +89,9 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
               <li key={o.value || "any"} role="presentation">
                 {o.group && o.group !== shown[i - 1]?.group && <span className={cx("p2-dropdown-heading block", i > 0 && "is-split")}>{o.group}</span>}
                 <div id={`${list}-${i}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled || undefined} className={cx("p2-dropdown-option", i === active && "is-active", o.disabled && "is-disabled")}
-                  onMouseEnter={() => setActive(i)} onClick={() => choose(o)}>
+                  tabIndex={-1}
+                  onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault() /* typing stays in the search box */} onClick={() => choose(o)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(o); } }}>
                   <span className="p2-dropdown-check" aria-hidden />
                   {o.swatch && <Swatch colors={o.swatch} />}
                   <span className="p2-dropdown-label">{o.label}</span>

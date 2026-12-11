@@ -97,7 +97,7 @@ function cells(seed: number, N: number) {
 
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (a: number, b: number, t: number) => { const k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); };
-const hex = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const hex = (h: string): [number, number, number] => [Number.parseInt(h.slice(1, 3), 16), Number.parseInt(h.slice(3, 5), 16), Number.parseInt(h.slice(5, 7), 16)];
 const mix = (a: number[], b: number[], t: number, o: number[]) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; return o; };
 const hashId = (id: number) => { let h = Math.imul(id ^ 0x5bd1e995, 0x27d4eb2d); h ^= h >>> 15; return ((h >>> 0) % 1000) / 1000; };
 
@@ -382,7 +382,7 @@ export function groundTexture(key: string, size = 512): string {
   const x = c.getContext("2d");
   if (!x) return ""; // no canvas (old or locked-down browsers): plain color background
   const g = BACKGROUNDS[key] ? key : "cave";
-  const seed = g.length * 977 + g.charCodeAt(0) * 31 + 13;
+  const seed = g.length * 977 + (g.codePointAt(0) ?? 0) * 31 + 13;
   const surf = surfaceFor(g, seed);
   const H = new Float32Array(S * S), R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S), E = new Float32Array(S * S * 3);
   const o: Px = { h: 0, c: [0, 0, 0], e: [0, 0, 0] };
@@ -463,7 +463,7 @@ export function minimapTexture(key: string, W = 200, H = 120): string {
   const x = c.getContext("2d");
   if (!x) return "";
   x.scale(dpr, dpr);
-  const seed = (BACKGROUNDS[key] ? key : "cave").split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 100000;
+  const seed = (BACKGROUNDS[key] ? key : "cave").split("").reduce((a, ch) => a * 31 + (ch.codePointAt(0) ?? 0), 7) % 100000;
   const n = noiseField(seed + 5), m = noiseField(seed + 9);
   const G = 4, cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1;
   const cx = W / 2, cy = H * 0.55;
