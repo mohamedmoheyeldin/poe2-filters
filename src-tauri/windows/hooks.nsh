@@ -10,7 +10,12 @@
 ; Uninstall: remove the "start at login" entry the app created, so nothing points at
 ; the deleted program. Filters in the game folder are left as they are; use
 ; "Remove everything" in the app first to delete them too.
+; Not while a newer version is being installed over this one ($UpdateMode): the entry must
+; survive an update, or the app would no longer start with the computer.
 !macro NSIS_HOOK_POSTUNINSTALL
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "PoE2 Filter"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "PoE2 Filter Updater"
+  ${If} $UpdateMode <> 1
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "PoE2 Filter"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "PoE2 Filter Updater"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "PoE2 Filter"
+  ${EndIf}
 !macroend

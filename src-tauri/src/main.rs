@@ -60,6 +60,7 @@ fn main() {
             load_view,
             apply,
             set_keep_running,
+            set_start_at_login,
             install_plan,
             pick_folder,
             open_folder,
@@ -130,11 +131,14 @@ fn main() {
                 return Ok(());
             }
             migrate_login_entry(app.handle());
-            // First start: save the defaults (nothing runs automatically until the
-            // user clicks Install, which also sets up the chosen schedule).
+            // First start: save the defaults.
             if !filters::data_dir().join("settings.json").exists() {
                 let _ = Settings::default().save();
             }
+            // Make the login entry match the settings on every start. It can go missing (an
+            // uninstall or reinstall removes it, a cleanup tool, a moved AppImage) and before this
+            // nothing put it back until the next Save, so the app stayed closed after a restart.
+            let _ = sync_login_entry(app.handle(), &Settings::load());
             if Settings::load().keep_running {
                 // No tray on some Linux desktops (no AppIndicator support): the app still works,
                 // it just can't be reopened from a tray icon.
@@ -320,14 +324,14 @@ fn apply_keep_running(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Start at login only when the player keeps the app running and there's something to do then
-/// (a filter schedule, or cloud sync to watch).
+/// Start at login when the player keeps the app running and left "Start when my computer starts"
+/// on. Writing it again also repairs an entry that points at an old place.
 fn sync_login_entry(app: &tauri::AppHandle, settings: &Settings) -> Result<bool, String> {
     // A test build never touches the login entry: that one belongs to the installed app.
     if filters::TEST_BUILD {
         return Ok(false);
     }
-    let auto = settings.keep_running && (settings.schedule.runs_at_login() || cloud::connected());
+    let auto = settings.keep_running && settings.start_at_login;
     let autostart = app.autolaunch();
     if auto {
         autostart.enable().map_err(|e| format!("Could not set up start at login: {e}"))?;
@@ -343,6 +347,16 @@ async fn set_keep_running(app: tauri::AppHandle, on: bool) -> Result<View, Strin
     let _ = std::fs::create_dir_all(filters::data_dir());
     let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
     apply_keep_running(&app, on)?;
+    Ok(view(&app))
+}
+
+/// Settings › "Start when my computer starts".
+#[tauri::command]
+async fn set_start_at_login(app: tauri::AppHandle, on: bool) -> Result<View, String> {
+    let mut settings = Settings::load();
+    settings.start_at_login = on;
+    settings.save()?;
+    sync_login_entry(&app, &settings)?;
     Ok(view(&app))
 }
 
@@ -657,10 +671,12 @@ struct ApplyResult {
 async fn apply(app: tauri::AppHandle, settings: Settings) -> Result<ApplyResult, String> {
     // Adaptive Filtering has its own Apply (adaptive_save); this one leaves it as it is.
     let mut settings = settings;
-    settings.adaptive = Settings::load().adaptive;
+    let saved = Settings::load();
+    settings.adaptive = saved.adaptive;
+    // "Start when my computer starts" is saved by its own switch (set_start_at_login).
+    settings.start_at_login = saved.start_at_login;
     settings.auto_match = None;
     settings.save()?;
-    // Also kept while cloud sync is connected: the checker warns before the sign-in ends.
     sync_login_entry(&app, &settings)?;
     blocking(move || {
         let mut state = State::load();

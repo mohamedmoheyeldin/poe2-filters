@@ -15,6 +15,14 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Added
+
+- [App] Start when my computer starts: a new switch in Settings, on by default. After a restart or shutdown the app comes back by itself, quietly in the background with its icon next to the clock (in the menu bar on a Mac). Works on Windows, Mac and Linux.
+
+### Fixed
+
+- [App] The app could stay closed after a computer restart even with Keep running in the background on. It now checks its start entry every time it opens and puts it back if it is missing, and installing a newer version over an old one no longer removes it.
+
 ## Beta V8 - 2026-12-10
 <!-- build: 0.10.0 -->
 

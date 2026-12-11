@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rebaseFilter } from "../src/community/publish";
 import { featuredIds, starters, syncListed } from "../src/community/listed";
 import { latestCatalog } from "../src/shared/catalog";
+import { LAUNCH_1_0 } from "../src/shared/lists";
 import { isRebase } from "../src/types";
 import { release, request, world } from "./helpers";
 
@@ -78,7 +79,8 @@ describe("filters the site lists itself", () => {
     expect(new Set(all.map((s) => s.fields.name)).size).toBe(all.length);
     expect(new Set(all.map((s) => JSON.stringify(s.recipe))).size).toBe(all.length);
     const asc = new Set(all.flatMap((s) => s.fields.ascendancies ?? []));
-    expect(asc.size).toBe(20);
+    // PoE2 1.0 adds the Duelist's and the Shadow's two ascendancies each (on by itself from launch day).
+    expect(asc.size).toBe(LAUNCH_1_0 ? 24 : 20);
     const looks = new Set(all.map((s) => s.recipe.look?.id));
     expect(looks.size).toBeGreaterThanOrEqual(7);
     for (const tag of ["color-blind", "minimal", "quiet", "loud", "large labels"]) expect(all.some((s) => s.fields.buildTags?.includes(tag)), tag).toBe(true);

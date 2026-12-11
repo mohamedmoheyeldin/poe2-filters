@@ -294,6 +294,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .check input:checked + .box { border-color: var(--p2-brand); background: var(--p2-brand-solid); }
 .check input:checked + .box::after { content: ""; width: 9px; height: 5px; border: solid var(--p2-on-brand); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
 .check small { color: var(--p2-text-3); }
+.check.off { opacity: 0.5; cursor: not-allowed; }
 
 /* "How Keep my edits works" (the site's Disclosure) */
 .explain { margin: 0 auto; max-width: 720px; text-align: start; color: var(--p2-text-3); font-size: var(--p2-fs-hint); line-height: 1.5; }

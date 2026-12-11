@@ -27,6 +27,9 @@ pub struct Settings {
     /// Closing the window keeps the app in the system tray (menu bar on macOS), where it keeps the
     /// filters updated. Off: closing quits completely, nothing starts at login and no checker runs.
     pub keep_running: bool,
+    /// Start with the computer (at sign-in), straight into the tray with no window. Only applies
+    /// while `keep_running` is on. On by default, so the app comes back after a restart.
+    pub start_at_login: bool,
     /// Adaptive Filtering (off by default): follow the game's log and keep one filter file fitted
     /// to the character's level and class.
     pub adaptive: crate::adaptive::AdaptiveSettings,
@@ -45,6 +48,7 @@ impl Default for Settings {
             keep_edits: false,
             site: Vec::new(),
             keep_running: true,
+            start_at_login: true,
             adaptive: Default::default(),
             auto_match: None,
         }
