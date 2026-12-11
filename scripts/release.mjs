@@ -7,7 +7,8 @@
 //   3. rebuilds the files made from the changelog,
 //   4. lists every pull request merged since the last release tag and flags the ones that neither
 //      touched the changelog nor said "no user-facing change",
-//   5. prints the tag to push. It never commits, tags or pushes by itself.
+//   5. says what happens next. It never commits, tags or pushes by itself (a merge into main
+//      tags and publishes the app: .github/workflows/release-on-main.yml).
 // --site-only: a website/filters/data release with no new app build (the app's version stays).
 // --dry-run: change nothing, show what would happen.
 import { execFileSync } from "node:child_process";
@@ -96,6 +97,6 @@ if (!dry) {
   writeFileSync(path(FILE), newText);
   for (const [file, s] of edits) writeFileSync(path(file), s);
   for (const [p, t] of Object.entries(outputs(after))) writeFileSync(path(p), t);
-  console.log("\nNext: run `node scripts/check-versions.mjs` and `node scripts/changelog.mjs check`, commit, and merge to main.");
+  console.log("\nNext: run `node scripts/check-versions.mjs` and `node scripts/changelog.mjs check`, commit, merge into dev, then merge dev into main.");
 }
-if (!siteOnly) console.log(`Then tag the commit on main: git tag v${build} && git push origin v${build}   (the Release workflow builds and publishes the app)`);
+if (!siteOnly) console.log(`No tag to push: the merge into main makes "Release on main" tag v${build}, build and publish the app, and merge main back into dev.`);

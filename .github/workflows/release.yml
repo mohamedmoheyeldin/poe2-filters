@@ -139,7 +139,7 @@ jobs:
       - name: Release name
         shell: bash
         run: |
-          name=$(sed -n 's/^const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
+          name=$(sed -n 's/^.*const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
           echo "APP_RELEASE_NAME=PoE2 Filters ${name:-__VERSION__}" >> "$GITHUB_ENV"
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1

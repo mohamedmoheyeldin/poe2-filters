@@ -57,7 +57,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           build=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          name=$(sed -n 's/^const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
+          name=$(sed -n 's/^.*const RELEASE_NAME: &str = "\(.*\)";/\1/p' src-tauri/src/main.rs)
           tag="v$build"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"

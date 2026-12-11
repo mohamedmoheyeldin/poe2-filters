@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V10 - 2026-12-11
+<!-- build: 0.12.0 -->
+
+Small reliability fixes in the app, a place on GitHub to ask questions and share filters, and clearer words about the Windows installer.
+
 ### Added
 
 - [Website] There's now a place to ask questions, suggest ideas and show off your own filters: [Discussions on GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/discussions), linked from the About page.
@@ -22,6 +27,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 ### Changed
 
 - [Website] The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning.
+
+### Fixed
+
+- [App] Turning Keep running in the background on or off, and Remove everything, no longer make the window wait while files are written.
+- [App] The Adaptive Filtering list of items to show again keeps a steady order, whatever language your computer uses.
 
 ## Beta V9 - 2026-12-11
 <!-- build: 0.11.0 -->
