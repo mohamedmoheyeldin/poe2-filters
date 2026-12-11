@@ -234,7 +234,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04, macos-latest]
+        # A push to dev only feeds the SonarQube Cloud branch analysis, which needs the Linux leg's
+        # coverage alone; pull requests and main test all three systems.
+        os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/dev' && '["ubuntu-22.04"]' || '["windows-latest","ubuntu-22.04","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -592,6 +594,12 @@ jobs:
         with:
           name: totals-e2e
           path: report-input/totals-e2e
+      - name: App test coverage
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-app
+          path: report-input/coverage-app
       - name: Write the report
         env:
           GH_TOKEN: ${{ github.token }}

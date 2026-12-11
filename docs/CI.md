@@ -43,7 +43,7 @@ flowchart LR
 | 2 | Quick checks | US English spelling, changelog, release names match, design tokens built and pass contrast | always | 20 s |
 | 3 | Web page tests | Type check and unit tests of the React pages, with coverage | website changed, and every push to main | 1 min |
 | 3 | Website tests | Type check, generated files are current, Worker tests in the Workers runtime, with coverage | website changed, and every push to main | 2 min |
-| 3 | App tests on (system) | `cargo test` on Windows, macOS and Linux; on Linux through `cargo llvm-cov`, which also measures the Rust coverage for the scan. On main also the optimized build | app changed, and every push to main | 3 to 8 min |
+| 3 | App tests on (system) | `cargo test` on Windows, macOS and Linux; on Linux through `cargo llvm-cov`, which also measures the Rust coverage for the scan. On main also the optimized build. A push to dev runs the Linux leg only (coverage for the dev analysis) | app changed, and every push to main or dev | 3 to 8 min |
 | 4 | Accessibility and keyboard | axe (WCAG A and AA) and keyboard-only flows on a local copy of the site | website or `quality/` changed | 3 min |
 | 4 | End-to-end tests (UI and API) | Playwright: the main flows in a browser and the Worker's public routes | always | 3 min |
 | 4 | SonarQube Cloud scan | Sends the code and the coverage from stage 3 (Worker, web pages and the app's Rust code) to sonarcloud.io | always (skipped without the token) | 1 min |
