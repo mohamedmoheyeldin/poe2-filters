@@ -93,7 +93,7 @@ export async function submitReport(req: Request, env: Env, deps: Deps): Promise<
   ].filter(Boolean).join("\n\n");
   // The hash is only for the daily limit: older reports lose it (the privacy page says 8 days).
   await env.DB.prepare("UPDATE site_reports SET ip = '' WHERE ip != '' AND created_at < ?").bind(now - 8 * 86400).run();
-  const id = `rpt_${[...crypto.getRandomValues(new Uint8Array(12))].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("")}`;
+  const id = `rpt_${randomId(12)}`;
   await env.DB.prepare("INSERT INTO site_reports (id, created_at, ip, kind, title, body, contact) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, now, ip, kind, title, body, contact).run();
 
   let delivered = "stored";
@@ -121,4 +121,16 @@ export async function submitReport(req: Request, env: Env, deps: Deps): Promise<
   }
   if (delivered !== "stored") await env.DB.prepare("UPDATE site_reports SET delivered = ?, issue_url = ? WHERE id = ?").bind(delivered, issueUrl, id).run();
   return json({ ok: true, id, issue: issueUrl || null });
+}
+
+/** n random characters from a-z0-9, without modulo bias: bytes of 252 and up (7 × 36) are skipped. */
+function randomId(n: number): string {
+  const abc = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let out = "";
+  while (out.length < n) {
+    for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) {
+      if (b < 252 && out.length < n) out += abc[b % 36];
+    }
+  }
+  return out;
 }

@@ -14,7 +14,7 @@ interface Detail { id: string; name: string; recipe: Recipe | null }
 /** Editor opened with #fork=<id> (from a filter page): a copy of that filter to customize. */
 export async function openFork(id: string): Promise<boolean> {
   try {
-    const s = await api<Detail>(`/api/filters/${id}`);
+    const s = await api<Detail>(`/api/filters/${encodeURIComponent(id)}`);
     document.querySelectorAll(".modal-wrap").forEach((m) => m.remove());
     if (!s.recipe) throw new Error("This filter can be downloaded but not customized here.");
     openDoc({ id: newId(), name: `${s.name}`.replace(/[^\x20-\x7E]/g, "").slice(0, 64) || "My filter", recipe: s.recipe, forkOf: s.id });

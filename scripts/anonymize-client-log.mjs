@@ -52,9 +52,13 @@ function scrub(line) {
     .replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/g, '192.0.2.1$1')
     .replace(/([A-Za-z]:[\\/]Users[\\/])[^\\/]+/g, '$1Player')
     .replace(/\/(home|Users)\/[^/\s]+/g, '/$1/player')
-    .replace(/OneDrive[\\/]/g, '')
     .replace(/Instance ID = \d+/, 'Instance ID = 1000000000')
     .replace(/SecurityCode = \d+/, 'SecurityCode = 0');
+  // OneDrive folder names, repeated until none are left.
+  for (let prev = ''; prev !== msg; ) {
+    prev = msg;
+    msg = msg.replace(/OneDrive[\\/]/g, '');
+  }
   return head + msg;
 }
 

@@ -50,7 +50,7 @@ export function demoDeps(env: Env, deps: Deps): Deps {
     ...deps,
     fetch: (input, init) => {
       const req = new Request(input, init);
-      if (req.url.startsWith(DEMO_BASE)) return mockGgg(req, env, deps);
+      if (new URL(req.url).origin === DEMO_BASE) return mockGgg(req, env, deps);
       return deps.fetch(req);
     },
   };

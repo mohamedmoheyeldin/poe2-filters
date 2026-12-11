@@ -81,7 +81,7 @@ export async function world(overrides: Partial<Env> = {}): Promise<World> {
       const host = new URL(req.url).hostname;
       // GGG's public trade data (item pictures, art/icons.ts): not the account API the tests count.
       if (new URL(req.url).pathname.startsWith("/api/trade2/")) return new Response("not found", { status: 404 });
-      if (host.endsWith("pathofexile.com")) return ggg.handle(req);
+      if (host === "pathofexile.com" || host.endsWith(".pathofexile.com")) return ggg.handle(req);
       if (host === "api.github.com" || host === "raw.githubusercontent.com") return gh.handle(req);
       if (host === "the price source") return ninja(req);
       throw new Error(`unexpected outbound request to ${host}`);

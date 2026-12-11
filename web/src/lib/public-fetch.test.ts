@@ -56,6 +56,6 @@ describe("public data as files", () => {
     });
     expect(await (await publicFetch("/api/catalog")).json()).toEqual({ from: "api" });
     expect(await (await publicFetch("/api/icons")).json()).toEqual({ from: "api" });
-    expect(calls.filter((c) => c.startsWith("https://data.example.com"))).toHaveLength(1);
+    expect(calls.filter((c) => c.startsWith("https://data.example.com/"))).toHaveLength(1);
   });
 });

@@ -85,7 +85,7 @@ if (update) {
 }
 writeFileSync(new URL('reports/scores.json', here), JSON.stringify(rows, null, 2));
 const md = ['| Page | Device | Performance | Accessibility | Best practices | SEO | LCP | CLS |', '|---|---|---|---|---|---|---|---|',
-  ...rows.map((r) => `| ${r.key.replace(' | ', ' | ')} | ${CATEGORIES.map((c) => r.scores[c]).join(' | ')} | ${r.metrics.lcp} | ${r.metrics.cls} |`)].join('\n');
+  ...rows.map((r) => `| ${r.key} | ${CATEGORIES.map((c) => r.scores[c]).join(' | ')} | ${r.metrics.lcp} | ${r.metrics.cls} |`)].join('\n');
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse\n\n${md}\n\n${failures.length ? '**Under budget:**\n' + failures.map((f) => `- ${f}`).join('\n') : 'Every page is inside its budget.'}\n`);
 if (failures.length) {
   console.error('\nUnder budget:\n' + failures.map((f) => '  ' + f).join('\n'));

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isOffline } from './offline';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
@@ -13,8 +14,8 @@ for (const page of pages) {
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     p.on('pageerror', (e) => errors.push(String(e)));
     // The local copy can't reach the public data mirror or the analytics script: answer "not there".
-    await p.route(/data\.poe2filters\.com|cloudflareinsights\.com/, (r) => r.fulfill({ status: 404, body: '' }));
-    p.on('response', (r) => { if (r.status() >= 400 && !/data\.poe2filters|cloudflareinsights/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); });
+    await p.route(isOffline, (r) => r.fulfill({ status: 404, body: '' }));
+    p.on('response', (r) => { if (r.status() >= 400 && !isOffline(new URL(r.url()))) errors.push(`${r.status()} ${r.url()}`); });
     await p.goto(page.path, { waitUntil: 'load' });
     await p.locator('h1').first().waitFor();
     await p.waitForTimeout(1500); // late content (lists, the preview) has arrived
