@@ -87,6 +87,10 @@ These come from Grinding Gear Games' developer rules and the project spec (`docs
   without a `type:` label, pick one (bug, feature, chore…). How labels work: [docs/LABELS.md](docs/LABELS.md).
 - Every pull request adds its entries to `docs/CHANGELOG.md` under "Unreleased" (or ticks "No
   user-facing change" in the template). `node scripts/changelog.mjs check` verifies the format.
+- **Keep the wiki current.** The [wiki](../../wiki)'s pages are the files in `docs/wiki/`. When a change alters what a
+  player sees or does (install steps, settings, filters, Adaptive Filtering, sounds, console), or how the project is
+  set up, tested or released, update the matching page in the same pull request. Merging into `dev` publishes it.
+  See [docs/wiki/README.md](docs/wiki/README.md).
 - By contributing you agree your work is published under the [Apache License 2.0](LICENSE): what
   comes in goes out under the same license.
 - **The Adaptive Filtering engine is not open to contributions.** `src-tauri/adaptive/` and
