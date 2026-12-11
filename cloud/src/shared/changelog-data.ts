@@ -47,6 +47,18 @@ export const CHANGELOG: ChangelogRelease[] = [
             "tags": [
               "Website"
             ],
+            "text": "On a very busy day, when parts of poe2filters.com have to pause, a short note at the top of the page says so. Filter downloads, filter pages and the desktop app keep working."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "When poe2filters.com is very busy, the app says so plainly, keeps your filters as they are and tries again on its next check."
+          },
+          {
+            "tags": [
+              "Website"
+            ],
             "text": "The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning."
           }
         ]

@@ -25,9 +25,12 @@ export function expectFilterText(text: string) {
   expect(text).toMatch(/^\s+SetTextColor \d+ \d+ \d+/m);
 }
 
+/** The public data mirror and the analytics script: a local copy of the site can't reach them. */
+export const OFFLINE_HOSTS = /^https:\/\/(data\.poe2filters\.com|([a-z0-9-]+\.)*cloudflareinsights\.com)\//;
+
 /** Opens a page. A local copy can't reach the public data mirror or the analytics script. */
 export async function open(page: Page, path: string) {
-  await page.route(/data\.poe2filters\.com|cloudflareinsights\.com/, (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route(OFFLINE_HOSTS, (r) => r.fulfill({ status: 404, body: '' }));
   const res = await page.goto(path, { waitUntil: 'load' });
   await page.locator('h1').first().waitFor();
   return res;

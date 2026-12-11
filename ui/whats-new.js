@@ -2,6 +2,7 @@
 // What the app's "What's new" panel shows once after an update, by release name.
 const NEWS = {
   "Beta V10": [
+    "When poe2filters.com is very busy, the app says so plainly, keeps your filters as they are and tries again on its next check.",
     "Turning Keep running in the background on or off, and Remove everything, no longer make the window wait while files are written.",
     "The Adaptive Filtering list of items to show again keeps a steady order, whatever language your computer uses."
   ],

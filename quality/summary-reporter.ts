@@ -8,7 +8,7 @@ import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/tes
 type Row = { passed: number; failed: number; flaky: number; skipped: number; ms: number };
 const row = (): Row => ({ passed: 0, failed: 0, flaky: 0, skipped: 0, ms: 0 });
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
-const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+const cell = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const plain = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '');
 
 export default class SummaryReporter implements Reporter {

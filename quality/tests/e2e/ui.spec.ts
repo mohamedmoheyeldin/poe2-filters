@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Download, Page } from '@playwright/test';
-import { test, expect, expectFilterText, open, watchErrors, FILTER_ID } from './fixtures';
+import { test, expect, expectFilterText, open, watchErrors, FILTER_ID, OFFLINE_HOSTS } from './fixtures';
 
 // The front end: what a player does on the website, in a real browser, on a desktop and a phone
 // screen. The tests check that things work (a page opens, a choice changes what is shown, a
@@ -123,7 +123,7 @@ test.describe('Filter page', () => {
   });
 
   test('a filter that does not exist says so', async ({ page }) => {
-    await page.route(/data\.poe2filters\.com|cloudflareinsights\.com/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.route(OFFLINE_HOSTS, (r) => r.fulfill({ status: 404, body: '' }));
     const res = await page.goto('/f/no-such-filter');
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('link', { name: /all filters/i }).first()).toBeVisible();
@@ -232,7 +232,7 @@ test.describe('Other languages', () => {
 
 test.describe('Page not found', () => {
   test('an unknown address shows the site\'s own page with a way home', async ({ page }) => {
-    await page.route(/data\.poe2filters\.com|cloudflareinsights\.com/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.route(OFFLINE_HOSTS, (r) => r.fulfill({ status: 404, body: '' }));
     const res = await page.goto('/no-such-page');
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
