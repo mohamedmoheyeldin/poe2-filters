@@ -5,6 +5,7 @@
  * the same title on every page. The Worker writes the right tags into the shell as it serves it.
  */
 import { APP_RELEASES } from "./shared/app-releases";
+import { CHANGELOG } from "./shared/changelog-data";
 import type { Env } from "./types";
 import { starters } from "./community/listed";
 import { betaOn } from "./util/beta";
@@ -221,6 +222,9 @@ function orgLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
   };
 }
 
+/** The newest app release's date as YYYY-MM-DD (docs/CHANGELOG.md). */
+const NEWEST_APP_DATE = CHANGELOG.find((r) => r.build)?.date;
+
 /** /desktop: the app as a free download for Windows, Mac and Linux. Version is the release name players see. */
 function desktopLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
   return {
@@ -234,6 +238,14 @@ function desktopLd(env: Pick<Env, "PUBLIC_ORIGIN">, lang: Lang = "en") {
     applicationSubCategory: "Path of Exile 2 loot filter manager",
     operatingSystem: "Windows 10, Windows 11, macOS, Linux",
     softwareVersion: APP_RELEASES[0]?.name,
+    // The newest release's date (CHANGELOG.md) and its notes, so search results can show how fresh it is.
+    dateModified: NEWEST_APP_DATE, // left out of the JSON when there is no app release yet
+    releaseNotes: abs(env, "/desktop/whats-new"),
+    featureList: [
+      "Installs poe2filters.com loot filters in your Path of Exile 2 folder",
+      "Keeps them up to date by itself, in the background",
+      "Adaptive Filtering: strictness and class rules that follow your character",
+    ],
     downloadUrl: abs(env, "/desktop"),
     image: abs(env, "/img/app/app-top.webp"),
     screenshot: ["app-top", "app-site", "app-updates"].map((n) => abs(env, `/img/app/${n}.webp`)),
@@ -255,7 +267,7 @@ function faqLd(lang: Lang = "en") {
 
 const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 /** JSON inside <script>: "<" can't close the tag. */
-const ldJson = (o: unknown) => JSON.stringify(o).replaceAll("<", "\\u003c");
+const ldJson = (o: unknown) => JSON.stringify(o).replaceAll("<", String.raw`\u003c`);
 
 /** The tags to add to <head>. */
 export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOrigin?: string): string {

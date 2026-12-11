@@ -1,6 +1,6 @@
 [package]
 name = "poe2-filter-updater"
-version = "0.12.0"
+version = "0.13.0"
 license = "Apache-2.0"
 description = "Installs poe2filters.com loot filters for Path of Exile 2 and keeps them up to date"
 edition = "2021"
@@ -11,7 +11,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-autostart = "2"
-tauri-plugin-single-instance = "2"
+# "deep-link": a poe2filters:// link opened while the app runs goes to the running copy.
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+# poe2filters://install links from the site's "Install with the app" button (deeplink.rs).
+tauri-plugin-deep-link = "2"
 # Only to remove the login entry under its old name (see migrate_login_entry).
 auto-launch = "0.6"
 tauri-plugin-dialog = "2"

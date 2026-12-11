@@ -79,7 +79,7 @@ const DEMO: PreviewItem[] = ([
 const CHAPTER_IDS = ["ch-updater", "ch-mine", "ch-web", "ch-ggg", "ch-editor", "ch-preview", "ch-collection"];
 const CHAPTER_MEDIA: Record<string, { image?: string; small?: string; width?: number; height?: number; href?: string }> = {
   "ch-updater": { image: "/img/app/app-top.webp", small: "/img/app/app-top-800.webp", width: 1600, height: 1152, href: href("/desktop") },
-  "ch-ggg": { image: "/img/dashboard.webp", width: 1400, height: 1000 },
+  "ch-ggg": { image: "/img/dashboard.webp", small: "/img/dashboard-800.webp", width: 1400, height: 1000 },
   "ch-editor": { href: "/editor" },
   "ch-preview": { href: "#preview" },
   "ch-collection": { href: "/filters" },

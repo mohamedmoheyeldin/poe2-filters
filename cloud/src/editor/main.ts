@@ -8,6 +8,7 @@ import { openSelector } from "./selector";
 import { maybeOnboard } from "./onboarding";
 import { installForgedSelects } from "../shared/forged-select";
 import { installErrorReporting, reportError } from "../shared/client-errors";
+import { canInstallWithApp, installWithApp, shareAppLink } from "../shared/app-link";
 
 import { api, blankRecipe, change, changeCount, commit, currentLocal, decodeRecipe, encodeRecipe, newId, onChange, redo, S, snapshot, undo, type Catalog, type Me } from "./state";
 import { renderChangelog } from "./views/changelog";
@@ -29,23 +30,8 @@ import { accountFilters, importDialog, loadAccountFilters } from "./views/start"
 import { recipeProblem } from "../filter/recipe";
 import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
+import { LEFT, RIGHT, SIMPLE, drawNav, leavesTab, type Mode } from "./shell-html";
 
-const LEFT: [string, string, string, string][] = [
-  ["presets", "Setup", "presets", "p"],
-  ["rules", "Rules", "rules", "r"],
-  ["tiers", "Tier Lists", "tiers", "t"],
-  ["custom", "Custom Rules", "custom", "c"],
-  ["cosmetic", "Cosmetic", "cosmetic", "o"],
-  ["themes", "Themes", "themes", "h"],
-  ["sounds", "Sounds", "sounds", "s"],
-  ["preview", "Preview", "preview", "v"],
-];
-const RIGHT: [string, string, string][] = [
-  ["advanced", "Advanced", "advanced"],
-  ["changelog", "Changelog", "changelog"],
-  ["settings", "Settings", "settings"],
-];
-/** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
 /** "Could not load..." -> "Could not load": the sentence around it adds its own full stop. */
 function withoutEndDots(s: string): string {
   let end = s.length;
@@ -53,8 +39,6 @@ function withoutEndDots(s: string): string {
   return s.slice(0, end);
 }
 
-const SIMPLE = new Set(["presets", "sounds", "preview", "settings"]);
-type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
 let mode: Mode = (localStorage.getItem(LS_MODE) as Mode | null) ?? (localStorage.getItem("poe2f.editor.current") ? "advanced" : "simple");
 function setMode(m: Mode): void {
@@ -205,7 +189,8 @@ async function saveFile(explain = false): Promise<void> {
   }
 }
 
-async function shareLink(): Promise<void> {
+/** The share code and the Adaptive Filtering parts of this filter's links (Share link, Install with the app). */
+async function linkParts() {
   const code = await encodeRecipe({ name: S.doc.name, recipe: S.doc.recipe });
   // Auto strictness: "&auto=1" tells the desktop app to keep the strictness matched to the character.
   const auto = S.doc.recipe.prefs?.auto === true;
@@ -215,6 +200,22 @@ async function shareLink(): Promise<void> {
   const cls = game ? "" : typeof prefs.cls === "string" && prefs.cls ? prefs.cls : "all";
   // A fixed strictness with the class from the game is still a Adaptive Filtering link: "&level=N" holds it.
   const sync = auto || game;
+  return { code, auto, game, cls, sync, level: auto ? undefined : S.doc.recipe.base.level };
+}
+
+/** Opens the desktop app with this filter (poe2filters://install), where the player confirms. */
+async function installInApp(): Promise<void> {
+  const p = await linkParts();
+  installWithApp(shareAppLink(p.code, p.sync, p.cls, p.level), toast, () => {
+    const m = modal("Didn't the app open?", h("div", {},
+      h("p", { text: "Install with the app needs the free PoE2 Filter desktop app for Windows, Mac or Linux. Get it, open it once, then press Install with the app again." }),
+      h("p", { class: "muted small", text: "Already have it? Your browser may have blocked the link: look for a prompt near the address bar." })),
+      [h("button", { class: "primary", text: "Get the desktop app", onclick: () => { m.close(); window.open("/desktop", "_blank", "noopener"); } })]);
+  });
+}
+
+async function shareLink(): Promise<void> {
+  const { code, auto, game, cls, sync } = await linkParts();
   const url = `${location.origin}/editor#f=${code}${sync ? `&auto=1&cls=${encodeURIComponent(cls)}${auto ? "" : `&level=${S.doc.recipe.base.level}`}` : ""}`;
   modal("Share link", h("div", {},
     h("p", { text: "Anyone with this link opens a copy of your filter: your look, choices and changes." }),
@@ -306,6 +307,7 @@ async function bottomBar(): Promise<void> {
             icon(folder ? "download" : "folder"), h("span", { text: folder ? "Save to game folder" : "Select game folder" }))
         : h("button", { class: "primary", title: "Download the .filter file, then put it in Documents › My Games › Path of Exile 2", onclick: () => saveFile() }, icon("download"), h("span", { text: "Download .filter" })),
       S.poeSync ? h("button", { text: S.me ? "Sync to account" : "Log in to sync", onclick: syncDialog }) : null,
+      canInstallWithApp() ? h("button", { title: "Opens the free desktop app with this filter. It asks before it installs anything, then keeps it up to date.", onclick: () => void installInApp() }, icon("monitor"), h("span", { text: "Install with the app" })) : null,
       h("button", { title: "A link that opens a copy of your filter, for friends", onclick: () => shareLink() }, icon("share"), h("span", { text: "Share link" }))),
     h("div", { class: "grp" },
       h("button", { class: "icon-btn", title: "Back to top", "aria-label": "Back to top", onclick: () => window.scrollTo({ top: 0, behavior: "smooth" }) }, icon("up", 18)),
@@ -344,21 +346,10 @@ function toggleDock(): void {
 
 /** The tab bar. Drawn before the filters load (boot), so the page doesn't jump when they arrive. */
 function shellNav(): void {
-  const modeBtn = (m: Mode, label: string, hint: string) =>
-    h("button", { data: { mode: m }, title: hint, onclick: () => {
-      setMode(m);
-      if (m === "simple" && !SIMPLE.has(route().tab)) location.hash = "#presets";
-      else render(); // the Setup steps differ between the modes
-    } }, h("span", { text: label }));
-  clear($("#ed-nav"),
-    h("div", { class: "mode-seg", role: "group", "aria-label": "Editor mode" },
-      modeBtn("simple", "Simple", "Three steps: pick a look, set strictness and class, save"),
-      modeBtn("advanced", "Advanced", "Every tool: rules, tier lists, custom rules, cosmetics and more")),
-    h("div", { class: "nav-l" }, ...LEFT.map(([t, label, ic, key]) => h("a", { href: `#${t}`, data: { tab: t }, title: `${label} (${key.toUpperCase()})` }, icon(ic), h("span", { text: label })))),
-    h("div", { class: "nav-r" },
-      h("button", { type: "button", class: "nav-find", title: "Find an item or rule in the whole filter (Ctrl+K)", onclick: () => booted && openFind() }, icon("search"), h("span", { text: "Find" })),
-      ...RIGHT.map(([t, label, ic]) => h("a", { href: `#${t}`, data: { tab: t } }, icon(ic), h("span", { text: label }))),
-      h("a", { href: "/contact", title: "Help" }, icon("help"))));
+  // Same markup as the page already has (written into editor.html when the site is built); drawn
+  // again here so the handlers are fresh and a page served without it still gets the bar.
+  const pickMode = (m: Mode) => { setMode(m); if (leavesTab(m, route().tab)) location.hash = "#presets"; else render(); }; // the Setup steps differ between the modes
+  drawNav($("#ed-nav"), mode, { mode: pickMode, find: openFind, ready: () => booted });
   applyMode();
 }
 
@@ -458,6 +449,9 @@ async function boot(): Promise<void> {
     void bottomBar();
     onChange(() => { topBar(); void bottomBar(); render(); });
     window.addEventListener("hashchange", render);
+    // Building the filter above and drawing the tab below are each a lot of work: let the browser
+    // answer taps in between (one long task made the page feel stuck on phones).
+    await new Promise((r) => setTimeout(r, 0));
     render();
     trackTierChanges();
     topBar();

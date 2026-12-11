@@ -89,5 +89,9 @@ describe("the desktop app page", () => {
     expect(ld.operatingSystem).toContain("macOS");
     expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
     expect(ld.softwareVersion).toBe(APP_RELEASES[0]!.name); // the newest release in docs/CHANGELOG.md
+    expect(ld.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(ld.releaseNotes).toBe("https://poe2filters.com/desktop/whats-new");
+    expect(ld).not.toHaveProperty("aggregateRating"); // no made-up ratings
+    expect((ld.featureList as string[]).length).toBeGreaterThan(1);
   });
 });

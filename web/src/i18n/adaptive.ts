@@ -13,8 +13,6 @@
  */
 import type { Lang } from ".";
 
-export const RELOAD_PATH = "Options → Game → Item Filter → Reload";
-
 /** The app's status line for each example on /adaptive, as the app writes it (English in every language). */
 export const EXAMPLE_STATUS = [
   "Early campaign · Lv 4 · Witch · Level: Balanced (Bonfire) · Class: Light",

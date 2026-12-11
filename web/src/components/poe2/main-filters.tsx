@@ -18,6 +18,8 @@ import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe
 import { Picker } from "@/components/poe2/search-panel";
 import { buildFilter, fileName, saveFile, shareCode } from "@/lib/filter-build";
 import { cx } from "@/utils/cx";
+import { InstallWithApp } from "@/components/poe2/install-with-app";
+import { canInstallWithApp, shareAppLink } from "@shared/app-link";
 
 export interface Main { id: string; name: string; tagline: string; family: string; familyName: string; tags: string[] }
 
@@ -112,6 +114,14 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
   const syncPart = () => `&auto=1&cls=${clsAuto ? "" : choice.cls && CLASS_WEAPONS[choice.cls] ? encodeURIComponent(choice.cls) : "all"}${auto ? "" : `&level=${choice.level}`}`;
   const editorLink = async () => `${location.origin}/editor#f=${await shareCode(name, mainRecipe({ ...choice, level: auto ? AUTO_LEVELS.maps : choice.level }))}${sync ? syncPart() : ""}`;
   const customize = async () => { location.href = await editorLink(); };
+  // The same choice as the link, for the desktop app (poe2filters://install, see @shared/app-link).
+  // The class Adaptive Filtering uses: "" = read from the game, "all" = Any class.
+  let appCls = "all";
+  if (clsAuto) appCls = "";
+  else if (choice.cls && CLASS_WEAPONS[choice.cls]) appCls = choice.cls;
+  const appLink = async () => shareAppLink(await shareCode(name, mainRecipe({ ...choice, level: auto ? AUTO_LEVELS.maps : choice.level })),
+    sync, appCls, auto ? undefined : choice.level);
+  const withApp = canInstallWithApp();
   const copy = async () => {
     const url = await editorLink();
     try { await navigator.clipboard.writeText(url); flash(sync ? "Link copied. Paste it in the desktop app: Adaptive Filtering keeps this filter fitted to your character." : "Link copied. Paste it in the desktop app to install this filter and keep it updated, or open it to change it in the editor."); } catch { flash(url); }
@@ -156,14 +166,15 @@ export function MainOptions({ m, choice, onChange, onClose }: { m: Main; choice:
           {auto ? "Strictness: follows how far you are, looser while you level and tighter in the endgame. " : `Strictness stays ${levelName(level)}. `}
           {clsAuto ? "Class: read from the game the first time your character levels up; until then nothing is dimmed for your class. " : choice.cls ? `Class: stays ${choice.cls}. ` : "Class: stays Any class. "}
           Each time something changes, the app tells you and you press Reload in the game's options once.{" "}
-          Copy the link and paste it in the app. Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}. Not available on PlayStation or Xbox: there you change strictness by hand (<a className="underline hover:text-primary" href="/console#adaptive">why</a>).
+          Press Install with the app, or copy the link and paste it in the app. Without the app, Download gives you the {levelName(level)} file{clsAuto ? " for any class" : ""}. Not available on PlayStation or Xbox: there you change strictness by hand (<a className="underline hover:text-primary" href="/console#adaptive">why</a>).
         </p>
       )}
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {sync && <Button size="lg" iconLeading={Link01} onClick={() => void copy()}>Copy link for the app</Button>}
-        <Button size="lg" color={sync ? "secondary" : "primary"} iconLeading={Download01} isDisabled={busy} onClick={() => void download()}>{auto ? `Download ${levelName(level)}` : "Download"}</Button>
+        <InstallWithApp link={appLink} />
+        {sync && !withApp && <Button size="lg" iconLeading={Link01} onClick={() => void copy()}>Copy link for the app</Button>}
+        <Button size="lg" color={sync || withApp ? "secondary" : "primary"} iconLeading={Download01} isDisabled={busy} onClick={() => void download()}>{auto ? `Download ${levelName(level)}` : "Download"}</Button>
         <Button size="lg" color="secondary" iconLeading={Edit05} onClick={() => void customize()}>Change more in the editor</Button>
-        {!sync && <Button size="lg" color="secondary" iconLeading={Link01} onClick={() => void copy()}>Copy link for the app</Button>}
+        {(!sync || withApp) && <Button size="lg" color="secondary" iconLeading={Link01} onClick={() => void copy()}>Copy link for the app</Button>}
         <Button size="lg" color="tertiary" iconLeading={XClose} onClick={onClose}>Close</Button>
       </div>
       {note && <p className="text-center text-sm text-tertiary" role="status">{note}</p>}

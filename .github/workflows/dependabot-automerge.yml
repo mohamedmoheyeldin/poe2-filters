@@ -12,7 +12,7 @@ name: Dependabot auto-merge
 # This file only runs from the default branch (main), like every workflow_run workflow.
 on:
   workflow_run:
-    workflows: [CI, Secret scan, Dependency audit, CodeQL]
+    workflows: [CI, Dependency audit]
     types: [completed]
 
 permissions: {}
@@ -68,7 +68,7 @@ jobs:
           bad=$(echo "$checks" | jq '[.[] | select(.status == "completed" and (.conclusion | IN("success", "skipped", "neutral") | not))] | length')
           if [ "$pending" != "0" ]; then echo "::notice::#$number still has checks running; the next finished workflow tries again."; exit 0; fi
           if [ "$bad" != "0" ]; then echo "::notice::#$number has a failed check: not merged."; exit 0; fi
-          for need in "App tests" "Cloud tests" "Secret scan" "Site quality" "Dependency audit"; do
+          for need in "Quick checks" "App tests" "Cloud tests" "Site quality"; do
             if ! echo "$checks" | jq -e --arg n "$need" 'any(.[]; .name == $n and .conclusion == "success")' > /dev/null; then
               echo "::notice::#$number: the check \"$need\" hasn't passed yet."; exit 0
             fi

@@ -159,7 +159,7 @@ function renderAction() {
 
 function runAction() {
   if (actionKind === "apply") return adApply();
-  if (actionKind === "install") return install();
+  if (actionKind === "install") return install().catch(() => null);
   if (actionKind === "pick") $("site-section").scrollIntoView({ behavior: "smooth", block: "start" });
   return null;
 }

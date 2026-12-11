@@ -10,13 +10,14 @@ import { onBusy } from "@/lib/busy";
 import { basePath, href, isTranslated, lang, LANG_NAMES, LANGS, locale, SAVED_LANG, t, type Lang } from "@/i18n";
 import { UI } from "@/i18n/ui";
 import { localPath } from "@shared/i18n";
+import { langSwitchUrl } from "@/lib/lang-switch";
 
 const NAV = ["/filters", "/adaptive", "/editor", "/guide", "/desktop", "/about"].map((p) => ({ href: href(p), base: p, label: t(UI.nav[p]) }));
 
 const savedLang = (): Lang | null => { try { return localStorage.getItem(SAVED_LANG) as Lang | null; } catch { return null; } };
 const saveLang = (l: Lang) => { try { localStorage.setItem(SAVED_LANG, l); } catch { /* private mode */ } };
 /** The same page in another language, or that language's home page when this page isn't translated. */
-const switchTo = (l: Lang) => { saveLang(l); location.href = localPath(isTranslated(basePath) ? basePath : "/", l) + location.hash; };
+const switchTo = (l: Lang) => { const url = langSwitchUrl(l, basePath, location); if (url) { saveLang(l); location.assign(url); } };
 
 /** The language picker: a plain select (the site's own dropdown look), in the header and the footer. */
 export function LangPicker({ className }: { className?: string }) {

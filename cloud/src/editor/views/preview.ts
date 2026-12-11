@@ -8,6 +8,7 @@
  *          then the options row and the background thumbnails.
  * Every label is run through the filter as it is now (shared matcher).
  */
+import { messageWhen } from "../frame-message";
 import { blockText, listOf, parse, type Block, type Node } from "../../filter/parse";
 import { evaluate, parseCopiedItem, type Item } from "../../filter/match";
 import { USER_HIDDEN_TIER, applyRecipe, itemTiers } from "../../filter/recipe";
@@ -193,7 +194,10 @@ class Embed {
   nodes: Node[] = [];
   constructor(readonly cls: string) {}
   get heightKey(): string { return `poe2f.editor.frameH.${this.cls.replace(/\s+/g, ".")}`; }
+  /** A message, or a function that makes it: until the frame has loaded only the last one is kept,
+   * and a function only runs once the frame can take it (no work while the page is still loading). */
   post(msg: unknown) {
+    msg = messageWhen(this.ready, msg);
     if (this.frame?.isConnected && this.ready && this.frame.contentWindow) this.frame.contentWindow.postMessage(msg, location.origin);
     else this.pending = msg;
   }
@@ -208,7 +212,7 @@ class Embed {
       this.ready = false;
     }
     this.nodes = nodes;
-    this.post({ type: "poe2f-preview", items: this.items(items), alt, empty, ...extra });
+    this.post(() => ({ type: "poe2f-preview", items: this.items(items), alt, empty, ...extra }));
     return this.frame;
   }
   private items(list: Item[]) {
@@ -250,7 +254,8 @@ window.addEventListener("message", (e) => {
     const i = outIndex(em, em.ruleOf.get(d.key));
     if (i !== undefined) showLine(S.out.lineOf[i]);
   } else if (d.type === "poe2f-stage" && d.stage && em === lookEmbed) {
-    liveStage = STAGE_AREAS[d.stage] ? d.stage : "endgame";
+    // Only one of the known stage names is kept, never the text the frame sent.
+    liveStage = Object.keys(STAGE_AREAS).find((k) => k === d.stage) ?? "endgame";
     try { localStorage.setItem(LS_STAGE, liveStage); } catch { /* private mode */ }
     lookScene();
   } else if (d.type === "poe2f-random" && em === lookEmbed) {

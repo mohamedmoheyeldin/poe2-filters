@@ -5,7 +5,7 @@
  */
 import type { Recipe } from "@filter/recipe";
 import type { PriceSheet } from "@filter/prices";
-import { TEMPLATES, templateById } from "@filter/template";
+import { templateById } from "@filter/template";
 import { publicFetch } from "@/lib/site-info";
 
 const bases = new Map<string, Promise<string>>();
@@ -53,7 +53,6 @@ function todaysPrices(): Promise<PriceSheet | null> {
 }
 
 export const lookName = (id: string | undefined) => templateById(id)?.name ?? "";
-export const hasLook = (id: string) => TEMPLATES.some((t) => t.id === id);
 
 /** How many changes a recipe makes on top of the site's own filter (the editor's count). */
 export function changeCount(r: Partial<Recipe> & Record<string, unknown>): number {

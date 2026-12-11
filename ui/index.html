@@ -9,6 +9,7 @@
   <!-- adaptive.js only declares things; app.js starts the page and uses them. -->
   <script src="whats-new.js" defer></script>
   <script src="adaptive.js" defer></script>
+  <script src="link.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -494,6 +495,18 @@
     <div class="row center">
       <button class="btn primary" id="news-ok" type="button">Got it</button>
       <button class="btn" id="news-all" type="button">Full changelog</button>
+    </div>
+  </dialog>
+  <!-- "Install with the app" on poe2filters.com: asks before anything is installed (link.js). -->
+  <dialog id="link-dialog" class="modal" aria-labelledby="link-title">
+    <h2 id="link-title">Install this filter?</h2>
+    <p id="link-what" class="link-what"></p>
+    <p id="link-detail"></p>
+    <ul id="link-log" class="log" hidden></ul>
+    <output class="hint" id="link-status"></output>
+    <div class="row center">
+      <button class="btn primary" id="link-ok" type="button">Install</button>
+      <button class="btn" id="link-cancel" type="button">Not now</button>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

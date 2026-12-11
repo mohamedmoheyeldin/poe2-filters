@@ -22,7 +22,7 @@ const DAY = 86400;
 /** A GGG CDN image path, from a relative "/gen/image/..." or a full web.poecdn.com URL. */
 export function iconPath(x: unknown): string | null {
   if (typeof x !== "string") return null;
-  const p = x.startsWith(ICON_HOST) ? x.slice(ICON_HOST.length) : x;
+  const p = x.startsWith(`${ICON_HOST}/`) ? x.slice(ICON_HOST.length) : x;
   return /^\/gen\/image\/[\w\-=/.,%]+$/.test(p) && p.length < 600 ? p : null;
 }
 

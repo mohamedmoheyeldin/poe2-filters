@@ -87,7 +87,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
 }
 
 /** Browser caching for static files that rarely change. Everything else keeps the assets default
- *  (revalidate each time), so a deploy shows up at once for pages, site.css, home.js and editor.js. */
+ *  (revalidate each time), so a deploy shows up at once for pages, site.css and editor.js. */
 export function staticCache(path: string): string | null {
   // The React build's files carry a content hash in their name (vite, e.g. index-B1x2_yZ9.js): a new
   // build means a new name, so they can be kept for a year. (Local watch builds use plain names; local
@@ -124,7 +124,7 @@ const RETIRED_PAGES = /^\/(publish|publisher|charts|p\/[^/]+)\/?$/;
 /** The public home page's pictures and the app downloads. */
 const OPEN_PREFIXES = ["/img/", "/download/app", "/download/info", "/download/windows", "/download/mac", "/download/linux", "/fonts/", "/app/assets/"];
 const OPEN = new Set([
-  "/", "/index.html", "/home.js",
+  "/", "/index.html",
   "/api/health", "/api/features", "/api/updates", "/footer-updates.js", "/api/filter-changes", "/site.css", "/tokens.css", "/robots.txt",
   "/desktop", "/desktop/whats-new", "/console", "/privacy", "/privacy.html", "/terms", "/terms.html", "/contact", "/contact.html", "/about", "/app/",
 ]);

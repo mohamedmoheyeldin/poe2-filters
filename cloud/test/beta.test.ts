@@ -53,7 +53,7 @@ describe("private beta gate", () => {
     const html = await home.text();
     expect(html).toContain("/download/windows");
     expect(html).toContain('action="/beta"');
-    expect((await request(w, "/img/app.png")).status).toBe(200);
+    expect((await request(w, "/img/logo-emblem.webp")).status).toBe(200);
     expect((await request(w, "/download/info")).status).not.toBe(401);
     expect((await request(w, "/api/me")).status).toBe(401);
   });

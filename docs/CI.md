@@ -4,52 +4,49 @@ Everything GitHub runs for this repository, in one place. The files are in `.git
 
 ## The short version
 
-- **One pipeline, `CI`** (`ci.yml`), checks every pull request and every push to `main`, in
-  stages. A stage starts only when the one before it passed, so a spelling mistake stops the run
-  in seconds, not after fifteen minutes of tests.
-- **Three security checks run beside it**, because they don't depend on anything else:
-  Secret scan, Dependency audit and CodeQL.
+- **One pipeline, `CI`** (`ci.yml`), checks every pull request into `dev` and every push to `dev`
+  and `main`, in stages. A stage starts only when the one before it passed, so a spelling mistake
+  stops the run in seconds, not after fifteen minutes of tests.
+- **One row per thing checked.** A pull request shows about ten rows. `App tests`, `Cloud tests`
+  and `Site quality` do their own work; there are no extra "result" rows beside them. The secret
+  scan is part of `Quick checks`.
+- **Every commit is checked once.** A pull request into `dev` is checked by its own run. After
+  the merge, the push to `dev` checks the merged result (only the parts that changed, plus what the
+  coverage numbers need) and CodeQL scans it. The release pull request (`dev` into `main`) starts
+  no run of its own: it shows the rows of `dev`'s newest push, which is the same commit, so no
+  row appears twice.
 - **The website deploys last**, on `main` only, after the tests, the accessibility checks and the
   end-to-end tests passed.
-- A part with nothing to do is skipped: an app-only pull request doesn't run the website tests,
-  and the other way around. The end-to-end tests run on every pull request.
-- Every check runs **once** per commit. Everything reaches `dev` through a pull request that was
-  already checked, so a push to `dev` runs only what keeps the dashboards current: CodeQL (it needs
-  `dev`'s results to compare pull requests with), and the website tests plus the SonarQube Cloud
-  scan, so SonarQube Cloud shows `dev`'s overall ratings and coverage between releases. The app
-  tests, browser checks and the deploy never run for a push to `dev`.
+- A part with nothing to do passes at once: an app-only pull request doesn't run the website
+  tests, and the other way around. The end-to-end tests run on every pull request.
 
 ## The CI pipeline
 
 ```mermaid
 flowchart LR
-  A[What changed?] --> B[Quick checks]
-  B --> C1[Web page tests]
-  B --> C2[Website tests]
-  B --> C3[App tests on<br>Windows, macOS, Linux]
-  C1 & C2 --> D1[Accessibility and keyboard]
-  C1 & C2 --> D2[End-to-end tests<br>UI and API]
-  C1 & C2 --> D3[SonarQube Cloud scan]
-  C3 --> G1([App tests])
-  C1 & C2 --> G2([Cloud tests])
-  D1 --> G3([Site quality])
-  D1 & D2 & D3 & C3 --> R[Quality report<br>comment on the pull request]
-  G2 & G3 & D2 --> P[[Deploy the website<br>main only]]
+  A[Quick checks<br>what changed, spelling, changelog,<br>release names, tokens, secrets] --> B([Cloud tests<br>web pages, then the Worker])
+  A --> C[App tests on<br>Windows, macOS, Linux]
+  C --> G([App tests])
+  B --> D([Site quality<br>accessibility and keyboard,<br>then end-to-end])
+  B & C --> S[SonarQube Cloud scan]
+  D & S --> R[Quality report<br>comment on the pull request]
+  B & D --> P[[Deploy the website<br>main only]]
 ```
 
-| Stage | Check | What it does | Runs when | About |
+| Stage | Check | What it does | Does its work when | About |
 |---|---|---|---|---|
-| 1 | What changed? | Lists the changed files and decides which parts have work to do | always | 5 s |
-| 2 | Quick checks | US English spelling, changelog, release names match, design tokens built and pass contrast | always | 20 s |
-| 3 | Web page tests | Type check and unit tests of the React pages, with coverage | website changed, and every push to main | 1 min |
-| 3 | Website tests | Type check, generated files are current, Worker tests in the Workers runtime, with coverage | website changed, and every push to main | 2 min |
-| 3 | App tests on (system) | `cargo test` on Windows, macOS and Linux; on Linux through `cargo llvm-cov`, which also measures the Rust coverage for the scan. On main also the optimized build. A push to dev runs the Linux leg only (coverage for the dev analysis) | app changed, and every push to main or dev | 3 to 8 min |
-| 4 | Accessibility and keyboard | axe (WCAG A and AA) and keyboard-only flows on a local copy of the site | website or `quality/` changed | 3 min |
-| 4 | End-to-end tests (UI and API) | Playwright: the main flows in a browser and the Worker's public routes | always | 3 min |
-| 4 | SonarQube Cloud scan | Sends the code and the coverage from stage 3 (Worker, web pages and the app's Rust code) to sonarcloud.io | always (skipped without the token) | 1 min |
-| 5 | **App tests**, **Cloud tests**, **Site quality** | The results main requires. Each passes when its part passed or had nothing to do | always | 5 s |
-| 5 | Quality report | One comment on the pull request, updated in place: quality gate, ratings, new issues, coverage, test totals | pull requests | 30 s |
-| 6 | Deploy the website | D1 migrations, `wrangler deploy` to poe2filters.com, then the after-deploy check, which rolls back on failure | push to main that changed the website, or a `cloud-v*` tag | 3 to 5 min |
+| 1 | Quick checks | Lists the changed files and decides which parts have work to do. Then US English spelling, changelog, release names match, design tokens built and pass contrast, and the secret scan (gitleaks over the full history and the current files) | always | 40 s |
+| 2 | **Cloud tests** | Type checks, generated files are current, unit tests of the React pages, then the Worker tests in the Workers runtime, both with coverage | website changed, and every push to main or dev | 3 min |
+| 2 | App tests on (system) | `cargo test` on Windows, macOS and Linux; on Linux through `cargo llvm-cov`, which also measures the Rust coverage for the scan. On main also the optimized build. A push to dev runs the Linux leg only (the pull request tested all three) | app changed, and every push to main or dev | 3 to 8 min |
+| 2 | **App tests** | One row that stands for the three systems: passes when all of them passed or the app didn't change | always | 5 s |
+| 3 | **Site quality** | One local copy of the site and one browser, two rounds: axe (WCAG A and AA) with keyboard-only flows, then the Playwright end-to-end tests of the main flows and the Worker's public routes | accessibility: website or `quality/` changed. End-to-end: every pull request, and a push that changed the site | 5 min |
+| 3 | SonarQube Cloud scan | Sends the code and the coverage from stage 2 (Worker, web pages and the app's Rust code) to sonarcloud.io | always (skipped without the token) | 1 min |
+| 4 | Quality report | One comment on the pull request, updated in place: quality gate, ratings, new issues, coverage, test totals | pull requests | 30 s |
+| 5 | Deploy the website | D1 migrations, `wrangler deploy` to poe2filters.com, then the after-deploy check, which rolls back on failure | push to main that changed the website, or a `cloud-v*` tag | 3 to 5 min |
+
+GitHub lists a job that had nothing to do as "skipped", so a pull request that doesn't touch the
+app shows `App tests on` once as skipped, and every pull request shows `Deploy the website` as
+skipped. Those two rows can't be hidden; everything else in the list did real work.
 
 **After-deploy check and automatic rollback.** Before the deploy, the job notes the Worker
 version that is live (`wrangler deployments status`). After it, `scripts/deploy-check.mjs check`
@@ -68,9 +65,16 @@ Cloudflare location. Results go in the run's summary as a table.
 
 Run it by hand against any copy of the site: `node scripts/deploy-check.mjs check --base http://localhost:8787`.
 
-**Required checks on `main`:** `App tests` and `Cloud tests` (branch protection). `Site quality`
-is built to be required too. They are the stage 5 results, so they are present on every pull
-request, also when their tests had nothing to do.
+**Required checks on `main`:** `App tests` and `Cloud tests` (ruleset *Main Branch*). `Site
+quality` is built to be required too. All three always report, also when their tests had nothing
+to do, and they report "failed" (never "skipped", which GitHub would count as passed) when the
+quick checks didn't pass. On the release pull request they are the rows of `dev`'s newest push.
+One case leaves the release pull request without them: when `dev`'s newest commit is the
+"Merge main into dev" that *Release on main* pushes after a release (GitHub starts no run for a
+push made by a workflow). The next merge into `dev` brings them back; to get them without one,
+start CI by hand on `dev` (Actions > CI > Run workflow > branch `dev`), which checks everything.
+Don't require `Secret scan` or `Dependency audit` by name: the first is part of `Quick checks`
+now, and the second only runs when a dependency changes.
 
 **What each part is:** the *app* is `src-tauri/`, `ui/` and the root package files. The *website*
 is `cloud/`, `web/`, `design/`, `scripts/`, `data/` and the changelog. A change to `ci.yml` itself
@@ -80,15 +84,15 @@ runs everything.
 
 | Workflow | File | What it does | Runs |
 |---|---|---|---|
-| Secret scan | `secret-scan.yml` | gitleaks over the full history and the current files | pull requests, pushes to main, Mondays |
-| Dependency audit | `dependency-audit.yml` | `npm audit` for the four package folders, `cargo audit` for the app | pull requests, pushes to main, Mondays |
-| CodeQL | `codeql.yml` | GitHub's code scanning for JavaScript/TypeScript, Rust, Python and the workflows | pull requests into dev, pushes to dev and main, Tuesdays |
-| Dependabot auto-merge | `dependabot-automerge.yml` | Merges Dependabot's minor/patch groups into dev once every check passed | after CI and the security checks finish |
+| Secret scan | `secret-scan.yml` | gitleaks over the full history and the current files. The same two steps run inside CI's `Quick checks` for every pull request and push | Mondays, or by hand |
+| Dependency audit | `dependency-audit.yml` | `npm audit` for the four package folders, `cargo audit` for the app | pull requests into dev that change a package or lock file, pushes to main, Mondays |
+| CodeQL | `codeql.yml` | GitHub's code scanning for JavaScript/TypeScript, Rust, Python and the workflows. Not on pull requests: the SonarQube Cloud scan covers security there | after each merge into dev, pushes to main, Tuesdays |
+| Dependabot auto-merge | `dependabot-automerge.yml` | Merges Dependabot's minor/patch groups into dev once every check passed | after CI (and the Dependency audit, when it ran) finishes |
 | Release on main | `release-on-main.yml` | Tags `v<build>` when a merge into main carries a new app build, runs the updater self-test and **Release**, then merges main back into dev ([RELEASE.md](RELEASE.md)) | every push to main |
 | Release | `release.yml` | Builds, signs and publishes the desktop app | called by *Release on main*; a `v*` tag pushed by hand; or by hand as a test |
-| Updater self-test | `updater-selftest.yml` | Proves the app's self-updater end to end with a local feed | before every app release (called by *Release on main*), when the updater's files change, by hand |
+| Updater self-test | `updater-selftest.yml` | Proves the app's self-updater end to end with a local feed | before every app release (called by *Release on main*), pull requests into dev that change the updater's files, by hand |
 | Lighthouse | `lighthouse.yml` | Speed, accessibility and SEO scores; reports only | Mondays, or by hand |
-| Cloudflare usage | `cloudflare-usage.yml` | Free-plan usage report; fails at 80% of a limit | every 6 hours |
+| Cloudflare usage | `cloudflare-usage.yml` | Free-plan usage report; fails at 80% of a limit | every 6 hours (and pull requests into dev that change its own files) |
 | Labels | `labels.yml` | Keeps GitHub's labels the same as `.github/labels.json` and labels each pull request ([LABELS.md](LABELS.md)) | every pull request, and when the label file changes on dev |
 | Wiki | `wiki.yml` | Copies `docs/wiki/` to the project wiki | pushes to dev that change `docs/wiki/` |
 | Website | `website.yml` | Builds the site from any branch and keeps it as a download; deploys nothing | by hand |
@@ -117,14 +121,18 @@ runs everything.
   install scripts** (`--ignore-scripts`). Tools run straight from `node_modules`, never through
   `npx`, so nothing is fetched at run time.
 - **Every job has a time limit**, and a newer push to a pull request stops the older run. Runs on
-  main that deploy are never stopped halfway.
+  dev and main are never stopped halfway.
 - **Names are plain and stable.** A check's name is what branch protection and the auto-merge
   look for, so renaming one means updating `dependabot-automerge.yml` and the branch rules.
 
 ## Changing the pipeline
 
-- A new check that depends on the tests goes into `ci.yml`, in the stage it belongs to, with
-  `needs:` on the stage before it. A check that depends on nothing can be its own workflow.
+- A new check goes into `ci.yml` as a **step** of the job it belongs to, not as a new job: every
+  job is one more row on every pull request. A new job needs a reason a step can't meet (another
+  system, another permission, or minutes of work that should run side by side).
+- A workflow of its own is for things that don't belong on every pull request: a schedule, a
+  release, or a `paths:` filter so the row only appears when it has something to say. Give its
+  `pull_request` trigger `branches: [dev]`, or it runs a second time on the release pull request.
 - Add it to the Quality report (`scripts/quality-report.mjs`) if its result belongs there, and to
   the tables above.
 - A new secret gets a row in [SECRETS.md](SECRETS.md).

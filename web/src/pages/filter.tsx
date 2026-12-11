@@ -11,6 +11,8 @@ import { type PreviewItem } from "@/components/poe2/loot-preview";
 import { FilterPreview, StageChoice, stageArea, useDrop } from "@/components/poe2/preview-panel";
 import { PageHeader, Panel, Section, SiteShell } from "@/components/site-shell";
 import { RelatedFilterLinks } from "@/components/poe2/filter-directory";
+import { InstallWithApp } from "@/components/poe2/install-with-app";
+import { appInstallLink, canInstallWithApp } from "@shared/app-link";
 import { api, apiText } from "@/lib/api";
 import { downloadFilter, filterText } from "@/lib/downloads";
 import { previewFromText } from "@/lib/preview";
@@ -122,12 +124,13 @@ export default function FilterPage() {
         actions={
           <>
             <div className="flex flex-wrap justify-center gap-2">
-              <Button size="lg" iconLeading={Download01} isDisabled={saving} color={folderSupported() ? "secondary" : "primary"} onClick={async () => {
+              <InstallWithApp link={() => appInstallLink({ filter: f.id })} disabled={saving} />
+              <Button size="lg" iconLeading={Download01} isDisabled={saving} color={folderSupported() || canInstallWithApp() ? "secondary" : "primary"} onClick={async () => {
                 setSaveMsg(null);
                 try { await downloadFilter(f.id, f.name); } catch (e) { setSaveMsg({ ok: false, text: (e as Error).message }); }
               }}>Download</Button>
               {folderSupported() && (
-                <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} onClick={async () => {
+                <Button size="lg" iconLeading={FolderCheck} isDisabled={saving} color={canInstallWithApp() ? "secondary" : "primary"} onClick={async () => {
                   setSaving(true);
                   setSaveMsg(null);
                   try {

@@ -1,14 +1,12 @@
 name: CodeQL
 
 # GitHub's own code scanning: looks for security problems in the website, the Worker, the
-# app and the workflows. Results show under Security > Code scanning, and on each pull request.
-# Runs on each pull request into dev, on pushes to dev and main, and once a week.
-# Pushes to dev stay on, because pull request results are compared with dev's latest results.
-# The release pull request (dev into main) doesn't start its own run: it shows the results of
-# the run for the push to dev, which is the same commit.
+# app and the workflows. Results show under Security > Code scanning.
+# Runs after each merge into dev, on pushes to main, and once a week. Not on pull requests: there
+# the SonarQube Cloud scan in CI already checks security, and five more rows said the same thing.
+# A finding in something just merged shows on dev within minutes, well before a release, and the
+# release pull request (dev into main) shows the results of dev's newest push.
 on:
-  pull_request:
-    branches: [dev]
   push:
     branches: [dev, main]
   schedule:
@@ -18,9 +16,10 @@ on:
 permissions:
   contents: read
 
+# Never stopped halfway: a stopped run leaves a language without results for that commit.
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   analyze:

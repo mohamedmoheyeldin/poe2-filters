@@ -4,38 +4,8 @@
  * same panel, headings, check mark and rows as every <select> on the site (cloud/public/forged-select.css). Laid out like a trade search
  * panel, drawn in the site's Forged tokens (search-panel CSS in poe2-theme.css).
  */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/utils/cx";
-
-/** A section with a checkbox-like header that folds its rows away. Remembers whether it's open. */
-export function SearchSection({ id, title, count = 0, defaultOpen = false, children }: { id: string; title: string; count?: number; defaultOpen?: boolean; children: ReactNode }) {
-  const key = `poe2f.search.open.${id}`;
-  const [open, setOpen] = useState(() => {
-    try { const v = localStorage.getItem(key); return v === null ? defaultOpen : v === "1"; } catch { return defaultOpen; }
-  });
-  const body = useId();
-  const toggle = () => { const n = !open; setOpen(n); try { localStorage.setItem(key, n ? "1" : "0"); } catch { /* private mode */ } };
-  return (
-    <section className="sp-section">
-      <button type="button" className="sp-head" aria-expanded={open} aria-controls={body} onClick={toggle}>
-        <span className={cx("sp-box", open && "sp-box-on")} aria-hidden />
-        <span className="sp-title">{title}</span>
-        {count > 0 && <span className="sp-count">{count} set</span>}
-      </button>
-      <div id={body} hidden={!open} className="sp-rows">{children}</div>
-    </section>
-  );
-}
-
-/** One row: a label cell and its control. `wide` spans both columns of the grid. */
-export function SearchRow({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <div className={cx("sp-row", wide && "sp-row-wide")}>
-      <span className="sp-label">{label}</span>
-      <div className="sp-control">{children}</div>
-    </div>
-  );
-}
 
 export interface PickOption { value: string; label: string; group?: string; hint?: string; swatch?: string[]; /** Shown but not choosable (e.g. a class that is coming soon). */ disabled?: boolean }
 
@@ -109,17 +79,6 @@ export function Picker({ label, value, options, onChange, placeholder = "Any", d
 
 function Swatch({ colors }: { colors: string[] }) {
   return <span className="sp-swatch" aria-hidden>{colors.slice(0, 4).map((c, i) => <i key={i} style={{ background: c }} />)}</span>;
-}
-
-/** Two number fields side by side. */
-export function MinMax({ label, min, max, onChange }: { label: string; min: string; max: string; onChange: (min: string, max: string) => void }) {
-  const clean = (v: string) => v.replace(/[^0-9]/g, "").slice(0, 7);
-  return (
-    <div className="sp-minmax">
-      <input inputMode="numeric" className="sp-num" placeholder="min" aria-label={`${label}, at least`} value={min} onChange={(e) => onChange(clean(e.target.value), max)} />
-      <input inputMode="numeric" className="sp-num" placeholder="max" aria-label={`${label}, at most`} value={max} onChange={(e) => onChange(min, clean(e.target.value))} />
-    </div>
-  );
 }
 
 /** A row of small toggle chips (one choice, click again to clear). */

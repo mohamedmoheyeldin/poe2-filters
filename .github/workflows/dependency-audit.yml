@@ -1,13 +1,17 @@
 name: Dependency audit
 
 # Checks every dependency against the public security advisory lists: npm audit for the four
-# package folders and cargo audit for the app. Runs on each pull request, on pushes to main, and
-# every Monday (a new advisory can appear without any change here). Not on pushes to dev: the
-# pull request already ran it, and a second run would show twice on the release pull request.
+# package folders and cargo audit for the app. Runs on a pull request into dev that changes a
+# dependency (a package or lock file, or this file), on pushes to main, and every Monday (a new
+# advisory can appear without any change here). Other pull requests can't change the answer, so
+# they don't get the row. Not on pushes to dev or on the release pull request: the pull request
+# that changed the dependency already ran it.
 # A known vulnerability fails the check. "Unmaintained" notices are listed but don't fail it.
 # Process: docs/DEPENDENCIES.md.
 on:
   pull_request:
+    branches: [dev]
+    paths: ['**/package.json', '**/package-lock.json', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', '.github/workflows/dependency-audit.yml']
   push:
     branches: [main]
   schedule:

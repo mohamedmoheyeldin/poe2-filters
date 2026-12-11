@@ -1,6 +1,6 @@
 /** Editor state: the open filter (a recipe), the base, the computed output, history. */
 import { parse, type Block, type Node } from "../filter/parse";
-import { applyRecipe, HIDDEN, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
+import { applyRecipe, HIDDEN, setItemTier, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
 import { freshSheet, isPriceSheet, type PriceSheet } from "../filter/prices";
@@ -290,10 +290,7 @@ export function moveItem(type: string, item: string, tier: string): void {
   change((r) => {
     const base = S.baseItemTiers.get(type)?.get(item);
     const target = tier === USER_HIDDEN_TIER ? HIDDEN : tier;
-    r.tiers ??= {};
-    r.tiers[type] ??= {};
-    if (base === target) delete r.tiers[type][item];
-    else r.tiers[type][item] = target;
+    setItemTier(r, type, item, target, base);
   });
 }
 

@@ -12,12 +12,12 @@ a local copy of the site. Nothing here deploys, needs a secret, or sends data an
 | Lighthouse | Performance, accessibility, best practices and SEO for the same pages, with phone and desktop settings. In CI it runs weekly and on demand and only reports (workflow "Lighthouse"); it never blocks a pull request. On your PC a score under its budget fails. | `lighthouse.mjs`, `budgets.json` |
 
 On GitHub both are part of the one pipeline (`.github/workflows/ci.yml`, described in
-[docs/CI.md](../docs/CI.md)), after the website tests:
+[docs/CI.md](../docs/CI.md)). After the website tests, the check **Site quality** starts one
+local site and one browser and runs two rounds:
 
-- **End-to-end tests (UI and API)** runs the two end-to-end files on every pull request,
-  whatever it changes.
-- **Accessibility and keyboard** runs on every pull request that touches the website. Its result
-  is the check **Site quality**.
+- **Accessibility and keyboard**, on every pull request that touches the website.
+- **End-to-end tests (UI and API)**, the two end-to-end files, on every pull request, whatever
+  it changes.
 
 Both show a short table of the results on the run's summary page (the check's "Details" link, then
 "Summary"; written by `summary-reporter.ts`): totals, one row per group of tests, and the error of

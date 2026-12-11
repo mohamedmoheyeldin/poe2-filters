@@ -29,6 +29,7 @@ The preview on the right shows the result on a Path of Exile 2 style scene as th
 |---|---|
 | **Download** | Saves the `.filter` file. Then follow [Install a Filter by Hand](Install-a-Filter-by-Hand). |
 | **Save to game folder** | In Chrome or Edge, writes the file straight into the game's filter folder. |
+| **Install with the app** | Opens the [desktop app](Using-the-Desktop-App) with this filter. It asks before it installs anything, then keeps it updated. Windows, Mac and Linux only. |
 | **Share link** | A link to your filter. Send it to a friend, or paste it into the [desktop app](Using-the-Desktop-App) under **Your own filter** so the app installs it and keeps it updated. |
 | **Export › For Xbox or PlayStation** | Copies the filter text for your pathofexile.com account. See [Console Players](Console-Players). |
 

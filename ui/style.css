@@ -514,6 +514,11 @@ dialog.modal ul, dialog.modal ol { padding-left: 20px; display: grid; gap: 8px; 
 .how-steps li { line-height: 1.45; }
 .how-path { font-weight: 700; color: var(--p2-brand-300, #dab773); white-space: nowrap; }
 dialog.modal .hint { margin: 8px 0; }
+.link-what { font: 500 18px var(--display); color: var(--p2-brand-text); margin: 0 0 6px; }
+.link-what small { display: block; margin-top: 2px; font: 13px var(--body, inherit); color: var(--p2-text-2, #b9b0a0); letter-spacing: 0; }
+#link-status { display: block; }
+#link-status.bad { color: var(--red-text); }
+#link-status.ok { color: var(--green); }
 
 /* Under "Test alert": what each layer did. */
 .al-result { list-style: none; margin: 8px auto 0; padding: 0; max-width: 560px; font-size: 13px; line-height: 1.5; }

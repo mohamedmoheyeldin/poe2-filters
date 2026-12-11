@@ -30,7 +30,12 @@ export function parse(text) {
   const problems = [];
   const releases = [];
   const history = [];
-  const body = text.replace(/<!--(?! build:)[\s\S]*?-->/g, "");
+  // Drop HTML comments (not the <!-- build: --> markers), repeated until none are left.
+  let body = text;
+  for (let prev = ""; prev !== body; ) {
+    prev = body;
+    body = body.replace(/<!--(?! build:)[\s\S]*?-->/g, "");
+  }
   const parts = body.split(/^## /m).slice(1);
   for (const part of parts) {
     const [head, ...rest] = part.split("\n");

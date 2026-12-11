@@ -310,14 +310,22 @@ function stageRow(name, result, totals, coverage, whySkipped) {
   return `| ${name} | ${text} | ${passed} | ${failed} | ${skipped} | ${lines} |`;
 }
 
+// "Cloud tests" and "Site quality" each run two rounds in one job; the job reports how each
+// round ended (success, failure or skipped). Without that, the job's own result stands for both.
+function part(job, key) {
+  const own = job?.outputs?.[key];
+  if (own) return own;
+  return job?.result === 'success' ? 'skipped' : job?.result;
+}
+
 function testSection(results) {
   const stages = [
     ['Quick checks', results.quick?.result, null, null, 'spelling, changelog, release names, design tokens'],
-    ['Web page tests', results.web?.result, vitestTotals('coverage-web'), lcovLines(inputDir, 'coverage-web', 'lcov.info'), 'no website changes'],
-    ['Website tests (Worker)', results.worker?.result, vitestTotals('coverage-cloud'), lcovLines(inputDir, 'coverage-cloud', 'lcov.info'), 'no website changes'],
+    ['Web page tests', part(results.cloud, 'web'), vitestTotals('coverage-web'), lcovLines(inputDir, 'coverage-web', 'lcov.info'), 'no website changes'],
+    ['Worker tests', part(results.cloud, 'worker'), vitestTotals('coverage-cloud'), lcovLines(inputDir, 'coverage-cloud', 'lcov.info'), 'no website changes'],
     ['App tests (Windows, macOS, Linux)', results.app?.result, null, lcovLines(inputDir, 'coverage-app', 'lcov.info'), 'no app changes'],
-    ['Accessibility and keyboard', results.a11y?.result, playwrightTotals('totals-a11y'), null, 'no website changes'],
-    ['End-to-end tests (UI and API)', results.e2e?.result, playwrightTotals('totals-e2e'), null, ''],
+    ['Accessibility and keyboard', part(results.site, 'a11y'), playwrightTotals('totals-a11y'), null, 'no website changes'],
+    ['End-to-end tests (UI and API)', part(results.site, 'e2e'), playwrightTotals('totals-e2e'), null, 'no website changes'],
   ];
   const lines = ['### Tests', '', '| Stage | Result | Passed | Failed | Skipped | Line coverage |', '|---|---|--:|--:|--:|---|'];
   for (const stage of stages) lines.push(stageRow(...stage));
@@ -376,7 +384,7 @@ async function postComment(repo, pr, body) {
 
 function demoData() {
   return {
-    results: { quick: { result: 'success' }, web: { result: 'success' }, worker: { result: 'success' }, app: { result: 'skipped' }, a11y: { result: 'success' }, e2e: { result: 'success' } },
+    results: { quick: { result: 'success' }, cloud: { result: 'success', outputs: { web: 'success', worker: 'success' } }, app: { result: 'skipped' }, site: { result: 'success', outputs: { a11y: 'success', e2e: 'success' } } },
     sonarState: 'ready',
     sonar: {
       gate: {

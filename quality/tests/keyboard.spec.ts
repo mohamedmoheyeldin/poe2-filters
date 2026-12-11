@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { isOffline } from './offline';
 
 // The main flows with the keyboard only (Tab, Shift+Tab, Enter, Space, arrows): no mouse, no
 // element.click(). Each stop must show where the focus is.
@@ -44,7 +45,7 @@ async function tabTo(page: Page, name: RegExp, max = 150) {
 }
 
 async function open(page: Page, path: string) {
-  await page.route(/data\.poe2filters\.com|cloudflareinsights\.com/, (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route(isOffline, (r) => r.fulfill({ status: 404, body: '' }));
   await page.goto(path, { waitUntil: 'load' });
   await page.locator('h1').first().waitFor();
   await page.waitForTimeout(2500); // late parts (update line, lists, preview) are in

@@ -153,6 +153,19 @@ export const hasGlobal = (g: GlobalEdits | undefined) =>
 export const HIDDEN = "hidden";
 export const USER_HIDDEN_TIER = "poe2filters_hidden";
 
+/**
+ * Moves one item to a tier in the recipe (its base tier = no change). Refuses keys like
+ * "__proto__" that a crafted recipe or link could carry, so nothing reaches Object.prototype.
+ */
+export function setItemTier(r: Pick<Recipe, "tiers">, type: string, item: string, target: string, base: string | undefined): void {
+  if (type === "__proto__" || type === "constructor" || type === "prototype") return;
+  if (item === "__proto__" || item === "constructor" || item === "prototype") return;
+  r.tiers ??= {};
+  const list = (r.tiers[type] ??= {});
+  if (base === target) delete list[item];
+  else list[item] = target;
+}
+
 export const tierKey = (type: string, tier: string) => `${type}|${tier}`;
 
 export interface TierInfo {

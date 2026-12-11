@@ -278,7 +278,12 @@ for (const c of contrast.filter((x) => !x.pass && !x.known)) errors.push(`contra
 let stale = 0;
 for (const [rel, content] of Object.entries(outputs)) {
   const file = path.join(ROOT, rel);
-  const now = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  let now = null;
+  try {
+    now = fs.readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
   if (now === content) continue;
   if (check) {
     errors.push(`${rel} is out of date: run node design/build-tokens.mjs`);
