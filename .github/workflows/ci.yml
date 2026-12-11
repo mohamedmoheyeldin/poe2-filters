@@ -94,6 +94,9 @@ jobs:
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # the changelog step reads the pull request's description
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -109,8 +112,13 @@ jobs:
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         env:
           BASE: ${{ github.base_ref }}
+          # The description as it is now: a tick added after the run started still counts on a re-run.
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
+          PR_BODY="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' || true)"
+          export PR_BODY
           node scripts/changelog.mjs check --base FETCH_HEAD
       - name: Release name matches everywhere (players only see "Beta V1", never the build number)
         run: node scripts/check-versions.mjs
