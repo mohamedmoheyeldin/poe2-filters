@@ -26,6 +26,6 @@
       o.start(ctx.currentTime + at);
       o.stop(ctx.currentTime + at + 0.5);
     });
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().catch(() => { /* stays silent: the other layers still tell the player */ });
   } catch { /* no sound on this system: the other layers still tell the player */ }
 })();

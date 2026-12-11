@@ -328,8 +328,7 @@ fn ask_keep_running(app: &tauri::AppHandle) {
         .kind(MessageDialogKind::Info)
         .buttons(MessageDialogButtons::OkCancelCustom("Keep running in the background".into(), "Quit completely".into()))
         .blocking_show();
-    let _ = std::fs::create_dir_all(filters::data_dir());
-    let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+    mark_close_asked();
     let _ = apply_keep_running(app, keep);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.destroy();
@@ -379,15 +378,23 @@ fn sync_login_entry(app: &tauri::AppHandle, settings: &Settings) -> Result<bool,
     Ok(auto)
 }
 
+/// Remember that the player has answered the first-close question (or set the switch).
+/// Plain file work, so async commands run it through `blocking`.
+fn mark_close_asked() {
+    let _ = std::fs::create_dir_all(filters::data_dir());
+    let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
+}
+
+/// Forget the last cloud sync status. Plain file work, so async commands run it through `blocking`.
+fn remove_cloud_status() {
+    let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+}
+
 /// Settings › "Keep running in the background".
 #[tauri::command]
 async fn set_keep_running(app: tauri::AppHandle, on: bool) -> Result<View, String> {
     // File work stays off the async threads.
-    let _ = blocking(|| {
-        let _ = std::fs::create_dir_all(filters::data_dir());
-        let _ = std::fs::write(filters::data_dir().join("close-asked"), b"1");
-    })
-    .await;
+    let _ = blocking(mark_close_asked).await;
     apply_keep_running(&app, on)?;
     Ok(view(&app))
 }
@@ -783,10 +790,7 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     // and the filters on the Path of Exile account are left as they are).
     cloud::clear_token();
     cloud::clear_beta();
-    let _ = blocking(|| {
-        let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
-    })
-    .await;
+    let _ = blocking(remove_cloud_status).await;
     adaptive::sync(&Default::default());
     let adaptive_removed = blocking(|| adaptive::remove_files(true)).await?;
     let mut report = blocking(filters::remove_everything).await?;
