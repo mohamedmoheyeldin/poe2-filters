@@ -79,7 +79,7 @@ No account, no ads, no paid features.
 ## Get help or give feedback
 
 - **Found a bug?** [Report it on the website](https://poe2filters.com/report) or [open an issue](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose).
-- **Have an idea?** Suggestions are very welcome in the same two places.
+- **Have a question or an idea, or a filter to show off?** Join [Discussions](https://github.com/mohamedmoheyeldin/poe2-filters/discussions).
 - **Security problem?** Please report it privately, as described in [SECURITY.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/SECURITY.md).
 
 PoE2 Filters is built and run by one developer, [Mohamed Moheyeldin](https://github.com/mohamedmoheyeldin). Everything is free and stays free.

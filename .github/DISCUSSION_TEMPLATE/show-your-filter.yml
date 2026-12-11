@@ -1,0 +1,22 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show off a filter you built or tuned in the [editor](https://poe2filters.com/editor). Screenshots from the game are great!
+  - type: input
+    id: link
+    attributes:
+      label: Share link
+      description: The editor's Share link, so others can open and copy your filter.
+    validations: { required: true }
+  - type: input
+    id: build
+    attributes:
+      label: Made for
+      description: Class, ascendancy, strictness or play style, e.g. "Monk Invoker, endgame, strict"
+  - type: textarea
+    id: about
+    attributes:
+      label: What's special about it?
+      description: What you changed and why. Add screenshots by pasting or dragging them here.
+    validations: { required: true }

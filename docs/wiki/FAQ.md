@@ -63,4 +63,4 @@ Yes. The filters are free to use, share and build on under CC BY 4.0: keep the c
 English, Portuguese, Spanish, German, Russian and Korean.
 
 **Something is broken. Where do I report it?**
-On [poe2filters.com/report](https://poe2filters.com/report) or as a [GitHub issue](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose). Try [Troubleshooting](Troubleshooting) first.
+On [poe2filters.com/report](https://poe2filters.com/report) or as a [GitHub issue](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose). Try [Troubleshooting](Troubleshooting) first. Questions and ideas are welcome in [Discussions](https://github.com/mohamedmoheyeldin/poe2-filters/discussions).

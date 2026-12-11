@@ -99,12 +99,13 @@ How builds are signed: [code signing policy](docs/CODE_SIGNING.md).
 
 | For | Read |
 |---|---|
-| Players | [Wiki](../../wiki) · [Install guide](https://poe2filters.com/guide) · [Adaptive Filtering](https://poe2filters.com/adaptive) · [How the desktop app works](docs/DESKTOP-APP.md) |
+| Players | [Wiki](../../wiki) · [Discussions](../../discussions) · [Install guide](https://poe2filters.com/guide) · [Adaptive Filtering](https://poe2filters.com/adaptive) · [How the desktop app works](docs/DESKTOP-APP.md) |
 | Developers | [Building, project layout and releasing](docs/DEVELOPMENT.md) · [Changelog](docs/CHANGELOG.md) |
-| Contributors | [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) |
+| Contributors | [Contributing](CONTRIBUTING.md) · [Getting help](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) |
 
-Found a bug or have an idea? [Open an issue](../../issues/new/choose). Security problems are reported privately, as
-described in [SECURITY.md](SECURITY.md).
+Questions, ideas and filters to show off go to [Discussions](../../discussions). Found a bug?
+[Open an issue](../../issues/new/choose). Security problems are reported privately, as described in
+[SECURITY.md](SECURITY.md). More in [SUPPORT.md](SUPPORT.md).
 
 ## Credits
 

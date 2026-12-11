@@ -80,12 +80,13 @@ export default function About() {
         </Panel>
         <Panel title="Community help is always welcome">
           <p className="text-md text-secondary">
-            I'm always happy when players pitch in. Report a bug, suggest an idea, or send code on
-            GitHub. Every bit of help makes PoE2 Filters better for everyone who plays.
+            I'm always happy when players pitch in. Report a bug, ask a question, suggest an idea, show off your filter, or
+            send code on GitHub. Every bit of help makes PoE2 Filters better for everyone who plays.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Button color="secondary" href="/contact">Send feedback</Button>
             <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/issues">Report a bug on GitHub</Button>
+            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/discussions">Ask or share on GitHub Discussions</Button>
           </div>
         </Panel>
         <Panel title="About me">

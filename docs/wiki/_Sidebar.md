@@ -30,3 +30,4 @@
 - [Download the app](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest)
 - [What's new](https://poe2filters.com/changelog)
 - [Report a bug](https://poe2filters.com/report)
+- [Ask in Discussions](https://github.com/mohamedmoheyeldin/poe2-filters/discussions)

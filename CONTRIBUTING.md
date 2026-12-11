@@ -9,7 +9,8 @@ the item tiers and rules are in `cloud/src/filter/own/`.
 
 ## Ways to help
 
-- **Report a bug** or **suggest an idea**: open an [issue](../../issues/new/choose).
+- **Ask a question**, **talk through an idea** or **show a filter you made**: use [Discussions](../../discussions).
+- **Report a bug** or **request a feature**: open an [issue](../../issues/new/choose).
 - **Fix something**: pick an issue (comment that you're on it), then open a pull request.
 - **Test**: try the app on Windows, Linux or macOS and tell us what breaks.
 

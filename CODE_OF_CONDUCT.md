@@ -1,6 +1,7 @@
 # Code of conduct
 
 PoE2 Filters is a friendly place for players and developers of any background and experience level.
+These rules apply everywhere in the project: issues, pull requests, Discussions, the wiki and email.
 
 - **Be kind and respectful.** Disagree about ideas, never attack people.
 - **Assume good intent**, and help newcomers.

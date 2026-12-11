@@ -1,8 +1,17 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions and ideas
-    url: https://poe2filters.com/report?type=feedback
-    about: Ask about a filter or suggest an idea.
+  - name: Ask a question
+    url: https://github.com/mohamedmoheyeldin/poe2-filters/discussions/categories/q-a
+    about: How do I…? Questions about a filter, the app or the website go to Discussions.
+  - name: Share or discuss an idea
+    url: https://github.com/mohamedmoheyeldin/poe2-filters/discussions/categories/ideas
+    about: Not sure it's a feature request yet? Talk it through in Discussions first.
+  - name: Read the wiki
+    url: https://github.com/mohamedmoheyeldin/poe2-filters/wiki
+    about: Install guides, FAQ and troubleshooting.
+  - name: Report without a GitHub account
+    url: https://poe2filters.com/report
+    about: Send a bug report or feedback from the website.
   - name: Security problem
     url: https://github.com/mohamedmoheyeldin/poe2-filters/security/advisories/new
     about: Report it privately, not as a public issue.
