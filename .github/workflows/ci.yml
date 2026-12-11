@@ -655,6 +655,14 @@ jobs:
         if: steps.creds.outputs.ok == 'true'
         working-directory: web
         run: npm ci --ignore-scripts --no-audit --no-fund && node node_modules/vite/bin/vite.js build --logLevel warn
+      # Remembered before anything changes, so a broken deploy can go back to it (step "Roll back").
+      - name: Note the version that's live now
+        id: before
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          prev=$(node node_modules/wrangler/bin/wrangler.js deployments status --json 2>/dev/null | node ../scripts/deploy-check.mjs live-version || true)
+          echo "version=$prev" >> "$GITHUB_OUTPUT"
+          echo "::notice::Live before this deploy: ${prev:-none}"
       - name: Apply D1 migrations
         if: steps.creds.outputs.ok == 'true'
         run: node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote
@@ -669,3 +677,27 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: node node_modules/wrangler/bin/wrangler.js deploy
+      # Opens the pages and API answers players need most (scripts/deploy-check.mjs). Exit 2 means the
+      # free plan's daily requests are used up: not this version's fault, so it only warns.
+      - name: Check the live site
+        id: check
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          now=$(node node_modules/wrangler/bin/wrangler.js deployments status --json 2>/dev/null | node ../scripts/deploy-check.mjs live-version || true)
+          set +e
+          node ../scripts/deploy-check.mjs check --expect-version "$now"
+          code=$?
+          set -e
+          if [ "$code" = "2" ]; then exit 0; fi
+          exit "$code"
+      # Puts the version from before this deploy back when the check failed. D1 migrations stay
+      # applied, which is why every migration must keep working with the version before it (docs/CI.md).
+      - name: Roll back
+        if: failure() && steps.check.outcome == 'failure' && steps.before.outputs.version != ''
+        env:
+          PREV: ${{ steps.before.outputs.version }}
+        run: |
+          node node_modules/wrangler/bin/wrangler.js rollback "$PREV" --message "After-deploy check failed (run $GITHUB_RUN_ID)" --yes
+          echo "### Rolled back to \`$PREV\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::The after-deploy check failed, so poe2filters.com was rolled back to version $PREV."
+          node ../scripts/deploy-check.mjs check --expect-version "$PREV" || true

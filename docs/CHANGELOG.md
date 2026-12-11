@@ -26,6 +26,8 @@ Small reliability fixes in the app, a place on GitHub to ask questions and share
 
 ### Changed
 
+- [Website] On a very busy day, when parts of poe2filters.com have to pause, a short note at the top of the page says so. Filter downloads, filter pages and the desktop app keep working.
+- [App] When poe2filters.com is very busy, the app says so plainly, keeps your filters as they are and tries again on its next check.
 - [Website] The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning.
 
 ### Fixed

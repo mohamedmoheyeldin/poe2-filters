@@ -31,7 +31,7 @@ Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/moham
 
 | Workflow | Trigger | Result |
 |---|---|---|
-| `ci.yml` (deploy job) | A push to `main` that touches the website | Tests, then database migrations, then the deploy to poe2filters.com. Nothing deploys if a test fails. |
+| `ci.yml` (deploy job) | A push to `main` that touches the website | Tests, then database migrations, then the deploy to poe2filters.com, then an after-deploy check of the live site. Nothing deploys if a test fails, and a failed after-deploy check rolls the site back to the version before by itself. |
 | `release-on-main.yml` | Every merge into `main` | When the app's build number is new: tags it, runs the updater self-test and `release.yml`. Then merges `main` back into `dev`. |
 | `release.yml` | Called by `release-on-main.yml`, or a version tag pushed by hand | Tests, builds the app for Windows, macOS and Linux, and publishes the GitHub release with the installers. |
 

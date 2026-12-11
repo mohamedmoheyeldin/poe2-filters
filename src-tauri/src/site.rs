@@ -73,8 +73,19 @@ fn get(path: &str) -> Result<(u16, String, Option<String>, Option<String>), Stri
     Ok((status, body, name, rev))
 }
 
+/// Cloudflare answers these when the site can't run right now: the free plan's daily requests are
+/// used up (429, or its error page 1027) or the Worker can't be reached (502 to 504, 520 to 530).
+fn site_busy(status: u16, body: &str) -> bool {
+    matches!(status, 429 | 502..=504 | 520..=530) || (status >= 400 && body.contains("1027"))
+}
+
+const BUSY: &str = "poe2filters.com is very busy right now. Your filters stay as they are, and the app tries again on its next check.";
+
 fn error_text(status: u16, body: &str) -> String {
     let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    if site_busy(status, body) && v["error"]["message"].is_null() {
+        return BUSY.into();
+    }
     if status == 401 && v["error"]["code"] == "beta" {
         return "poe2filters.com is in a private beta. Its filters show up here as soon as it opens to everyone.".into();
     }
@@ -582,6 +593,15 @@ pub fn remove_all(settings: &Settings, state: &State, dest: &Path, report: &mut 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn busy_site_gets_a_calm_message() {
+        assert_eq!(error_text(429, "error code: 1027"), BUSY);
+        assert_eq!(error_text(503, "<html>"), BUSY);
+        assert_eq!(error_text(500, "<html>error code: 1027</html>"), BUSY);
+        assert_eq!(error_text(404, r#"{"error":{"message":"Filter not found"}}"#), "Filter not found");
+        assert_eq!(error_text(500, "oops"), "poe2filters.com answered 500");
+    }
 
     #[test]
     fn unused_site_sounds_are_removed_and_everything_else_stays() {

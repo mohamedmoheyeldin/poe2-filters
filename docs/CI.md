@@ -49,7 +49,24 @@ flowchart LR
 | 4 | SonarQube Cloud scan | Sends the code and the coverage from stage 3 (Worker, web pages and the app's Rust code) to sonarcloud.io | always (skipped without the token) | 1 min |
 | 5 | **App tests**, **Cloud tests**, **Site quality** | The results main requires. Each passes when its part passed or had nothing to do | always | 5 s |
 | 5 | Quality report | One comment on the pull request, updated in place: quality gate, ratings, new issues, coverage, test totals | pull requests | 30 s |
-| 6 | Deploy the website | D1 migrations, then `wrangler deploy` to poe2filters.com | push to main that changed the website, or a `cloud-v*` tag | 2 min |
+| 6 | Deploy the website | D1 migrations, `wrangler deploy` to poe2filters.com, then the after-deploy check, which rolls back on failure | push to main that changed the website, or a `cloud-v*` tag | 3 to 5 min |
+
+**After-deploy check and automatic rollback.** Before the deploy, the job notes the Worker
+version that is live (`wrangler deployments status`). After it, `scripts/deploy-check.mjs check`
+opens the pages and API answers players need most: the pre-built pages (served without the
+Worker, so they show the new files arrived), `/app/data/site.json`, and the Worker's `/api/health`,
+`/api/catalog`, `/api/filters`, `/api/main-looks` and `/robots.txt`. It waits up to about two
+minutes for `/api/health` to name the new version, since a deploy takes a moment to reach every
+Cloudflare location. Results go in the run's summary as a table.
+
+- Something broken: the job runs `wrangler rollback <version before>`, checks the old version
+  answers, and fails, so the run shows red and says which addresses failed.
+- Cloudflare says the free plan's daily requests are used up (429 or error 1027): that isn't the
+  new version's fault and rolling back wouldn't help, so the job only warns.
+- D1 migrations are not rolled back. Every migration must keep working with the version before
+  it (add columns and tables; never rename or drop in the same release that stops using them).
+
+Run it by hand against any copy of the site: `node scripts/deploy-check.mjs check --base http://localhost:8787`.
 
 **Required checks on `main`:** `App tests` and `Cloud tests` (branch protection). `Site quality`
 is built to be required too. They are the stage 5 results, so they are present on every pull
