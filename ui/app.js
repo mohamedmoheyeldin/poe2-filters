@@ -215,43 +215,47 @@ function renderStartAtLogin() {
       : "The app stays closed after a restart until you open it, so your filters only update once you do.";
 }
 
-/** Applied right away: the start-at-login entry is added or removed. */
-async function setStartAtLogin(e) {
+/**
+ * A Settings switch that is applied right away: run `command`, then show under it what was saved,
+ * or the error. Returns whether it worked.
+ */
+async function saveSwitch(e, command, statusId, saved) {
   const on = e.target.checked;
-  const st = $("start-at-login-status");
+  const st = $(statusId);
   e.target.disabled = true;
   try {
-    await invoke("set_start_at_login", { on });
-    sel.start_at_login = on;
-    st.textContent = on ? "Saved. The app will start with your computer." : "Saved. The app will no longer start with your computer.";
+    await invoke(command, { on });
+    st.textContent = saved(on);
     st.className = "status ok";
-  } catch (err) {
-    st.textContent = String(err);
-    st.className = "status bad";
-  } finally {
-    renderStartAtLogin();
-  }
-}
-
-/** Applied right away: the tray icon and the start-at-login entry follow the choice. */
-async function setKeepRunning(e) {
-  const on = e.target.checked;
-  e.target.disabled = true;
-  try {
-    await invoke("set_keep_running", { on });
-    sel.keep_running = on;
-    $("start-at-login-status").textContent = "";
-    renderKeepRunning();
-    const st = $("keep-running-status");
-    st.textContent = on ? "Saved. The app will stay in the background when you close it." : "Saved. Closing the window now quits the app and stops everything it runs.";
-    st.className = "status ok";
+    return true;
   } catch (err) {
     e.target.checked = !on;
-    $("keep-running-status").textContent = String(err);
-    $("keep-running-status").className = "status bad";
+    st.textContent = String(err);
+    st.className = "status bad";
+    return false;
   } finally {
     e.target.disabled = false;
   }
+}
+
+/** The start-at-login entry is added or removed. */
+async function setStartAtLogin(e) {
+  const on = e.target.checked;
+  const ok = await saveSwitch(e, "set_start_at_login", "start-at-login-status", (v) =>
+    v ? "Saved. The app will start with your computer." : "Saved. The app will no longer start with your computer.");
+  if (ok) sel.start_at_login = on;
+  renderStartAtLogin();
+}
+
+/** The tray icon and the start-at-login entry follow the choice. */
+async function setKeepRunning(e) {
+  const on = e.target.checked;
+  const ok = await saveSwitch(e, "set_keep_running", "keep-running-status", (v) =>
+    v ? "Saved. The app will stay in the background when you close it." : "Saved. Closing the window now quits the app and stops everything it runs.");
+  if (!ok) return;
+  sel.keep_running = on;
+  $("start-at-login-status").textContent = "";
+  renderKeepRunning();
 }
 
 async function install() {

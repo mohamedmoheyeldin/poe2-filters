@@ -22,6 +22,49 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V9",
+    "id": "beta-v9",
+    "date": "2026-12-11",
+    "build": "0.11.0",
+    "summary": "The app starts with your computer, so it is back after every restart.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Added",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Start when my computer starts: a new switch in Settings, on by default. After a restart or shutdown the app comes back by itself, quietly in the background with its icon next to the clock (in the menu bar on a Mac). Works on Windows, Mac and Linux."
+          }
+        ]
+      },
+      {
+        "name": "Changed",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "The Desktop app page and the code signing policy now say plainly that the Windows installer isn't code signed yet, and how to get past the Windows warning."
+          }
+        ]
+      },
+      {
+        "name": "Fixed",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "The app could stay closed after a computer restart even with Keep running in the background on. It now checks its start entry every time it opens and puts it back if it is missing, and installing a newer version over an old one no longer removes it."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V8",
     "id": "beta-v8",
     "date": "2026-12-10",
