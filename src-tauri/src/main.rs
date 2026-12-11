@@ -745,7 +745,10 @@ async fn remove_everything(app: tauri::AppHandle) -> Result<Option<filters::Repo
     // and the filters on the Path of Exile account are left as they are).
     cloud::clear_token();
     cloud::clear_beta();
-    let _ = blocking(|| std::fs::remove_file(filters::data_dir().join("cloud-status.json"))).await;
+    let _ = blocking(|| {
+        let _ = std::fs::remove_file(filters::data_dir().join("cloud-status.json"));
+    })
+    .await;
     adaptive::sync(&Default::default());
     let adaptive_removed = blocking(|| adaptive::remove_files(true)).await?;
     let mut report = blocking(filters::remove_everything).await?;
