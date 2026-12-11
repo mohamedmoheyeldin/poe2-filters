@@ -22,6 +22,50 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V12",
+    "id": "beta-v12",
+    "date": "2026-12-11",
+    "build": "0.14.0",
+    "summary": "Calmer update checks in the app, a tidier Adaptive Filtering screen, and safer loading of your saved filters in the editor.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Changed",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Filtering no longer shows an \"Assuming you're on…\" line in its settings. If the app ever follows the wrong character, press \"This is my character\" in the Characters list, or just level up once."
+          }
+        ]
+      },
+      {
+        "name": "Fixed",
+        "items": [
+          {
+            "tags": [
+              "Website"
+            ],
+            "text": "The editor checks the filters it keeps in your browser when loading them, and skips any entry that is broken or wasn't made by the editor."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Checking for updates no longer fails for a while right after a new version comes out: a new version only appears once the files for every system are ready."
+          },
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "\"Check for updates\" says you have the newest version whenever nothing newer is ready for your system, and only shows an error, in plain words, when it really couldn't check (for example with no internet). It no longer shows \"Up to date\" next to an error."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V11",
     "id": "beta-v11",
     "date": "2026-12-11",

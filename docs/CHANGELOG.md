@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V12 - 2026-12-11
+<!-- build: 0.14.0 -->
+
+Calmer update checks in the app, a tidier Adaptive Filtering screen, and safer loading of your saved filters in the editor.
+
 ### Changed
 
 - [App] Adaptive Filtering no longer shows an "Assuming you're on…" line in its settings. If the app ever follows the wrong character, press "This is my character" in the Characters list, or just level up once.
