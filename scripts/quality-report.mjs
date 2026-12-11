@@ -205,6 +205,11 @@ function coverageCell(fresh) {
   return `${bar(fresh.new_coverage)} **${pct(fresh.new_coverage)}** of ${count(toCover)} new lines that tests can reach`;
 }
 
+function duplicationCell(fresh) {
+  if (!num(fresh.new_lines)) return 'no new code to measure';
+  return `**${pct(fresh.new_duplicated_lines_density)}** of ${count(fresh.new_lines)} new lines`;
+}
+
 function conditionLines(gate) {
   if (!gate?.conditions?.length) return [];
   return [
@@ -261,7 +266,7 @@ function sonarSection(sonar, state, pr) {
     '|---|---|',
     `| New issues | ${issuesCell(sonar)} |`,
     `| Coverage | ${coverageCell(f)} |`,
-    `| Duplication | **${pct(f.new_duplicated_lines_density)}** of ${count(f.new_lines)} new lines |`,
+    `| Duplication | ${duplicationCell(f)} |`,
     `| Security hotspots to review | **${count(f.new_security_hotspots)}** |`,
     '',
     ...conditionLines(sonar.gate),

@@ -13,9 +13,11 @@ Everything GitHub runs for this repository, in one place. The files are in `.git
   end-to-end tests passed.
 - A part with nothing to do is skipped: an app-only pull request doesn't run the website tests,
   and the other way around. The end-to-end tests run on every pull request.
-- Every check runs **once** per commit. Pushes to `dev` start nothing (everything reaches `dev`
-  through a pull request that was already checked), except CodeQL, which needs `dev`'s results to
-  compare pull requests with.
+- Every check runs **once** per commit. Everything reaches `dev` through a pull request that was
+  already checked, so a push to `dev` runs only what keeps the dashboards current: CodeQL (it needs
+  `dev`'s results to compare pull requests with), and the website tests plus the SonarQube Cloud
+  scan, so SonarQube Cloud shows `dev`'s overall ratings and coverage between releases. The app
+  tests, browser checks and the deploy never run for a push to `dev`.
 
 ## The CI pipeline
 
