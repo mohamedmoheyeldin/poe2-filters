@@ -1,7 +1,7 @@
 # Cloud Sync — Product & Technical Spec (v3, server model)
 
 Product: **<AppName>**, base filters updater with free cloud sync
-Existing app: `C:\Projects\poe2-filter-updater` (Windows) · `/home/eldin/Projects/poe2-filter-updater` (Linux) · runs on Windows, macOS and Linux
+Existing app: `C:\Projects\poe2-filter` (Windows) · `/home/eldin/Projects/poe2-filter` (Linux) · runs on Windows, macOS and Linux
 Cloud: one Cloudflare Worker (website + API + background sync) at `https://<DOMAIN>`
 
 ---
@@ -65,7 +65,7 @@ Docs: https://www.pathofexile.com/developer/docs · API base `https://api.pathof
 
 Keep the existing app where it is. Add:
 ```
-poe2-filter-updater/
+poe2-filter/
 ├─ <existing desktop app files>
 ├─ cloud/                       # Cloudflare Worker: website + API + sync
 │  ├─ wrangler.jsonc
