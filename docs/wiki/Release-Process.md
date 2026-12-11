@@ -44,7 +44,7 @@ An app release needs nothing but a merge. No one has to push a tag from their ow
 
 1. The release is cut with the release script on a branch from `dev`: it writes the changelog entry and sets the release name and build number in the app's files. That pull request is merged into `dev`.
 2. A pull request from `dev` into `main` is merged.
-3. The **Release on main** workflow sees a build number that has no tag yet. It checks the release name matches everywhere, tags the commit, runs the **Updater self-test** to prove the self-updater still works end to end, then runs **Release**: it tests the app, builds Windows, macOS (one universal app) and Linux installers, and publishes the GitHub release, named after the release name, with the installers and the updater's `latest.json`.
+3. The **Release on main** workflow sees a build number that has no tag yet. It checks the release name matches everywhere, tags the commit, runs the **Updater self-test** to prove the self-updater still works end to end, then runs **Release**: it tests the app, builds Windows, macOS (one universal app) and Linux installers, and publishes the GitHub release, named after the release name, with the installers and the updater's `latest.json`. The release stays a draft until every installer is attached and `latest.json` lists Windows, macOS and Linux, so players' apps never see a half-finished release.
 4. The same workflow merges `main` back into `dev`, so the next release starts from what shipped.
 5. Installed apps find the new version on their next check and offer **Update & restart**.
 

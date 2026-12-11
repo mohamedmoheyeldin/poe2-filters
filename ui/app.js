@@ -435,7 +435,10 @@ async function checkNow() {
       return installAppUpdate();
     }
   } catch (e) {
-    aboutStatus(`Couldn't check right now (${e}). Check your internet connection and try again.`, "bad");
+    // The check failed, so don't keep saying "Up to date". The raw error only goes to the log.
+    $("about-state").textContent = "";
+    console.warn("update check failed:", e);
+    aboutStatus("Couldn't check for updates. Check your internet connection and try again.", "bad");
   } finally {
     b.disabled = false;
   }

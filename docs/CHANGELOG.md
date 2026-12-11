@@ -19,6 +19,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 - [App] Adaptive Filtering no longer shows an "Assuming you're on…" line in its settings. If the app ever follows the wrong character, press "This is my character" in the Characters list, or just level up once.
 
+### Fixed
+
+- [App] Checking for updates no longer fails for a while right after a new version comes out: a new version only appears once the files for every system are ready.
+- [App] "Check for updates" says you have the newest version whenever nothing newer is ready for your system, and only shows an error, in plain words, when it really couldn't check (for example with no internet). It no longer shows "Up to date" next to an error.
+
 ## Beta V11 - 2026-12-11
 <!-- build: 0.13.0 -->
 

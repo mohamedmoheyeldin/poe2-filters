@@ -163,7 +163,9 @@ jobs:
             The other files (`latest.json`, `.sig`, `.app.tar.gz`, `.msi`) are what the app's own updater uses; you don't need them.
 
             [Code signing policy](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)
-          releaseDraft: false
+          # Stays a draft (invisible to players and the app's updater) until the last job below has
+          # attached every installer and a complete latest.json, then publishes it as the latest.
+          releaseDraft: true
           generateReleaseNotes: true
           updaterJsonPreferNsis: true
           uploadWorkflowArtifacts: ${{ env.RELEASE_TAG == '' && matrix.platform != 'windows-latest' }}
@@ -275,6 +277,24 @@ jobs:
         run: |
           gh release upload "$TAG" windows-installers/* --clobber --repo "${{ github.repository }}"
           gh release download "$TAG" --pattern latest.json --dir . --clobber --repo "${{ github.repository }}"
-          gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '[.assets[] | {key: .name, value: .browser_download_url}] | from_entries' > assets.json
+          # The release is still a draft here, and a draft's own download links change once it is
+          # published, so the links point at the tag's download address, which works from then on.
+          gh api "repos/${{ github.repository }}/releases?per_page=30" \
+            --jq "[.[] | select(.tag_name == \"$TAG\") | .assets[] | {key: .name, value: (\"https://github.com/${{ github.repository }}/releases/download/$TAG/\" + .name)}] | from_entries" > assets.json
           node scripts/windows-latest-json.mjs latest.json assets.json windows-installers
           gh release upload "$TAG" latest.json --clobber --repo "${{ github.repository }}"
+
+      - name: Publish the release (only with every system in latest.json)
+        if: env.IS_TAG == 'true'
+        env:
+          TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          gh release download "$TAG" --pattern latest.json --dir check --clobber --repo "${{ github.repository }}"
+          node -e '
+            const p = JSON.parse(require("fs").readFileSync("check/latest.json", "utf8")).platforms ?? {};
+            const need = ["windows-x86_64", "windows-x86_64-nsis", "darwin-aarch64", "darwin-x86_64", "linux-x86_64"];
+            const missing = need.filter((k) => !p[k]?.url || !p[k]?.signature);
+            if (missing.length) { console.error("::error::latest.json is missing " + missing.join(", ") + ": the release stays a draft."); process.exit(1); }
+            console.log("latest.json has every system: " + Object.keys(p).join(", "));
+          '
+          gh release edit "$TAG" --draft=false --latest --repo "${{ github.repository }}"
