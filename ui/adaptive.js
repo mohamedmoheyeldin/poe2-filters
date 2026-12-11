@@ -32,7 +32,7 @@ function adEdit(change) {
   change(draft);
   if (adSame(draft, ad.settings)) { draft = null; draftDecision = null; }
   renderAdaptive();
-  adPreview();
+  void adPreview();
 }
 
 async function adPreview() {
@@ -70,7 +70,7 @@ function adNow(change) {
   change(next);
   const keep = draft ? adCopy(draft) : null;
   return adSave(next).then((ok) => {
-    if (ok && keep) { change(keep); draft = adSame(keep, ad.settings) ? null : keep; renderAdaptive(); adPreview(); }
+    if (ok && keep) { change(keep); draft = adSame(keep, ad.settings) ? null : keep; renderAdaptive(); void adPreview(); }
     return ok;
   });
 }
@@ -165,7 +165,7 @@ function runAction() {
 }
 
 /** Use on a card in the list below. */
-async function adaptiveUse(value, name) {
+function adaptiveUse(value, name) {
   adEdit((s) => { s.look = value; });
   adMsg(""); // "Choose a filter first" is answered now
   renderSite();
@@ -290,7 +290,7 @@ function renderAdaptive() {
       if (s.on === o.on) return;
       if (!o.on) {
         // Off is immediate and clean: the log is no longer read and the file it wrote is removed.
-        adSave({ ...adCopy(ad.settings), on: false }, "Off. The game's log isn't read, and the filter file this wrote was removed. Your other filters weren't touched.").then(() => renderSite());
+        void adSave({ ...adCopy(ad.settings), on: false }, "Off. The game's log isn't read, and the filter file this wrote was removed. Your other filters weren't touched.").then(() => renderSite());
       } else {
         adEdit((x) => { x.on = true; });
         renderSite();
@@ -399,7 +399,7 @@ function renderAdaptive() {
       b.addEventListener("click", () => adEdit((x) => {
         const list = new Set(x.tuning.show_again || []);
         if (list.has(w.id)) list.delete(w.id); else list.add(w.id);
-        x.tuning.show_again = [...list].sort();
+        x.tuning.show_again = [...list].sort((a, b) => a.localeCompare(b));
       }));
       li.append(b);
     }
@@ -407,7 +407,7 @@ function renderAdaptive() {
   }
   if (!why.children.length) why.append(el("li", null, "Nothing is dimmed or hidden by Adaptive Filtering right now."));
   if (!$("ad-q-class").options.length) options($("ad-q-class"), ad.item_classes.map((c) => [c, c]), ad.item_classes[0]);
-  adLookup();
+  void adLookup();
   const hist = $("ad-history");
   const rows = (st && st.history) || [];
   hist.replaceChildren(...rows.slice(0, 20).map((h) => {
@@ -523,7 +523,7 @@ async function adRefresh() {
 function adPoll() {
   clearInterval(adTimer);
   if (!ad || !ad.settings.on) return;
-  adTimer = setInterval(() => { if (!document.hidden) adRefresh(); }, 3000);
+  adTimer = setInterval(() => { if (!document.hidden) void adRefresh(); }, 3000);
 }
 
 // ---------- Report a problem ----------
@@ -630,14 +630,14 @@ async function setupAdaptive() {
 
   $("ad-choose-log").addEventListener("click", async () => {
     const p = await invoke("adaptive_pick_log").catch(() => null);
-    if (p) adNow((s) => { s.log_file = p; });
+    if (p) void adNow((s) => { s.log_file = p; });
   });
   $("ad-find-log").addEventListener("click", () => adNow((s) => { s.log_file = null; }));
   $("ad-data-reset").addEventListener("click", async () => {
     try {
       const v = await invoke("adaptive_pack_reset");
       adMsg(`Using the data built into the app (${v}). A newer version is picked up by itself when one is published.`, "ok");
-      adRefresh();
+      void adRefresh();
     } catch (e) { adMsg(String(e), "bad"); }
   });
 

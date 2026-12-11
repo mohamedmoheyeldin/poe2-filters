@@ -12,6 +12,7 @@ import { OWN_BASE_VERSION, ownBase } from "./own/rules";
 import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, RETIRED_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
 import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
+import { byText } from "./order";
 
 export interface CustomRule {
   id: string;
@@ -276,7 +277,7 @@ function applyMods(nodes: Node[], mods: Recipe["mods"], report: ApplyReport): vo
       if (i < 0) continue;
       hit = true;
       const { kw, op } = listOf(n.lines[i]);
-      const clean = list.map((m) => m.replace(/"/g, "").trim()).filter(Boolean);
+      const clean = list.map((m) => m.replaceAll('"', "").trim()).filter(Boolean);
       if (!clean.length) n.disabled = true;
       else n.lines[i] = listLine(kw, op, clean);
     }
@@ -313,7 +314,7 @@ export function fitClasses(rules: CustomRule[] | undefined, base: string): Custo
   for (const r of rules ?? []) {
     let empty = false;
     const conds = r.conds.map((c) => {
-      const m = /^\s*Class\s*==\s*(.+)$/.exec(c);
+      const m = /^\s*Class\s*==\s*(\S.*)$/.exec(c);
       if (!m) return c;
       const names = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
       if (!names.length) return c;
@@ -393,11 +394,13 @@ export function applyRecipe(base: string, recipe: Recipe, name?: string, ctx: Ap
   return applyOriginal(parse(own), recipe, name, report, ctx.prices ?? null, own);
 }
 
+const newReport = (): ApplyReport => ({ skipped: [] });
+
 /**
  * The player's changes on a set of tagged rules: one-click edits, prices, tier moves, mod lists,
  * styles and sizes, in that order (later ones win). No look, header or layout: applyRecipe adds those.
  */
-export function applyChanges(nodes: Node[], recipe: Recipe, report: ApplyReport = { skipped: [] }, prices: PriceSheet | null = null, sheet: PriceSheet | null = prices): Node[] {
+export function applyChanges(nodes: Node[], recipe: Recipe, report: ApplyReport = newReport(), prices: PriceSheet | null = null, sheet: PriceSheet | null = prices): Node[] {
   applyGlobal(nodes, recipe.global);
   // Today's prices first, then the player's own moves on top (theirs win).
   const moved = prices ? priceMoves(nodes, prices) : {};
@@ -448,7 +451,7 @@ function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (v && typeof v === "object") {
     return `{${Object.keys(v)
-      .sort()
+      .sort(byText)
       .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
       .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
       .join(",")}}`;

@@ -39,7 +39,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
 
   // Public routes
-  if (route === "GET /api/health") return json({ ok: true, latest_sha: (await latestCatalog(env)).sha, prices: await priceStatus(env, deps) });
+  if (route === "GET /api/health") return json({ ok: true, latest_sha: latestCatalog(env).sha, prices: await priceStatus(env, deps) });
   if (route === "GET /api/prices") {
     // Today's trade prices (stored hourly, prices/ninja.ts): the editor and the website sort currency with them.
     const p = await latestPrices(env);
@@ -56,7 +56,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     const h = await priceHistory(env);
     return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
   }
-  if (route === "GET /api/catalog") return catalogRoute(env, deps);
+  if (route === "GET /api/catalog") return catalogRoute(env);
   if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "POST /api/report") return submitReport(req, env, deps);
   if (route === "GET /api/filter-changes") {
@@ -65,7 +65,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);
   if (route === "GET /api/editor/base") return editorBase(url, env);
-  if (route === "GET /api/editor/moved") return editorMoved(url, env);
+  if (route === "GET /api/editor/moved") return editorMoved();
   if (route === "GET /api/icons") {
     // Item art for the website only (hover cards, lists, editor): paths on GGG's CDN, hotlinked from
     // there. Display only; a .filter can't carry images. Item art (c) Grinding Gear Games.
@@ -125,8 +125,8 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   return apiError(404, "not_found", "Not found");
 }
 
-async function catalogRoute(env: Env, _deps: Deps): Promise<Response> {
-  const c = await latestCatalog(env);
+function catalogRoute(env: Env): Response {
+  const c = latestCatalog(env);
   return json({
     sha: c.sha,
     // The site's own rules: their version is the release, and there is no changelog to fetch.
@@ -175,7 +175,7 @@ async function accountFilters(env: Env, auth: Auth): Promise<Response> {
 }
 
 async function getSelections(env: Env, auth: Auth): Promise<Response> {
-  const c = await latestCatalog(env);
+  const c = latestCatalog(env);
   const all = c ? await entriesFor(env, c, auth.accountUuid) : new Map<string, CatalogEntry>();
   const blobs = new Map([...all.values()].map((e) => [e.key, e.blob]));
   const rows = await env.DB.prepare(
@@ -209,7 +209,7 @@ async function putSelections(req: Request, env: Env, _deps: Deps, auth: Auth): P
   }
   const list = Array.isArray(body.selections) ? body.selections : null;
   if (!list) return apiError(400, "bad_request", "selections must be a list");
-  const c = await latestCatalog(env);
+  const c = latestCatalog(env);
   const entries = await entriesFor(env, c, auth.accountUuid);
   const cap = await filterCap(env);
   if (list.length > cap) return apiError(400, "cap", `You can pick at most ${cap} filters.`);
@@ -330,8 +330,8 @@ async function deviceExchange(req: Request, env: Env, deps: Deps): Promise<Respo
  * recipe is applied (filter/own), so the base text itself is empty; the headers say which base
  * and which version of the rules it is.
  */
-async function editorBase(url: URL, env: Env): Promise<Response> {
-  const c = await latestCatalog(env);
+function editorBase(url: URL, env: Env): Response {
+  const c = latestCatalog(env);
   const entry = entryFor(c, Number(url.searchParams.get("level")));
   if (!entry) return apiError(404, "unknown_filter", "Unknown filter");
   return new Response("# poe2filters.com\n", {
@@ -470,8 +470,8 @@ async function recipeResponse(_env: Env, recipe: Recipe, name: string): Promise<
 
 /** The editor's share code: base64url of the deflate-raw JSON { name, recipe } (editor/state.ts encodeRecipe). */
 async function decodeShareCode(code: string): Promise<{ name?: unknown; recipe?: unknown }> {
-  const b = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = Uint8Array.from(b, (ch) => ch.charCodeAt(0));
+  const b = atob(code.replaceAll("-", "+").replaceAll("_", "/"));
+  const bytes = Uint8Array.from(b, (ch) => ch.codePointAt(0) ?? 0);
   const out = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   const buf = await new Response(out).arrayBuffer();
   if (buf.byteLength > 400_000) throw new Error("too big");
@@ -479,7 +479,7 @@ async function decodeShareCode(code: string): Promise<{ name?: unknown; recipe?:
 }
 
 /** Older editors ask which items changed tier in the newest release of a base: nothing to list. */
-async function editorMoved(_url: URL, _env: Env): Promise<Response> {
+function editorMoved(): Response {
   return json({ from: null, moves: [] }, 200, { "cache-control": "public, max-age=3600" });
 }
 
@@ -509,7 +509,7 @@ async function putCustom(req: Request, env: Env, deps: Deps, auth: Auth, id: str
   const problem = recipeProblem(body.recipe);
   if (problem) return apiError(400, "bad_recipe", problem);
   const recipe = body.recipe as Recipe;
-  const c = await latestCatalog(env);
+  const c = latestCatalog(env);
   if (!baseOf(c, recipe)) return apiError(400, "unknown_filter", "That strictness doesn't exist");
 
   const uuid = auth.accountUuid;

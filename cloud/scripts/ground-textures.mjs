@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src/filter/ground.ts");
 const OUT = join(ROOT, "public/img/ground-tex");
 const GEN = join(ROOT, "src/filter/ground-tex.ts");
-const version = createHash("sha256").update(readFileSync(SRC, "utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 10);
+const version = createHash("sha256").update(readFileSync(SRC, "utf8").replaceAll("\r\n", "\n")).digest("hex").slice(0, 10);
 const KEYS = ["cave", "woods", "desert", "snow", "jungle", "fight"];
 const files = [...KEYS.flatMap((k) => [`${k}-768.webp`, `${k}-160.webp`, `map-${k}.webp`]), "fog-512.webp"];
 

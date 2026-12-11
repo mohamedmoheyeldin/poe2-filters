@@ -8,6 +8,7 @@ import { labelEl } from "../label";
 import { change, newId, S } from "../state";
 import { styleControls } from "./looks";
 import { sectionTitle } from "../ui";
+import { byText } from "../../filter/order";
 
 const HINTS: Record<string, string> = {
   BaseType: '== "Divine Orb" "Mirror of Kalandra"',
@@ -35,7 +36,7 @@ function lists(): { bases: string[]; classes: string[] } {
       else if (l.startsWith("Class")) listOf(l).values.forEach((v) => classes.add(v));
     }
   }
-  return { bases: [...bases].sort(), classes: [...classes].sort() };
+  return { bases: [...bases].sort(byText), classes: [...classes].sort(byText) };
 }
 
 function editRule(id: string, fn: (r: CustomRule) => void) {

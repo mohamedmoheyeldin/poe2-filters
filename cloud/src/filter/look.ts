@@ -19,7 +19,7 @@ export const rgbaCss = (c: RGBA | null | undefined, fallback: RGBA | null = null
 export const toHex = (c: RGBA | null | undefined) =>
   c ? `#${c.slice(0, 3).map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("")}` : "#000000";
 
-export const fromHex = (s: string, a = 255): RGBA => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16), a];
+export const fromHex = (s: string, a = 255): RGBA => [Number.parseInt(s.slice(1, 3), 16), Number.parseInt(s.slice(3, 5), 16), Number.parseInt(s.slice(5, 7), 16), a];
 
 /** Game font size (1-45) -> CSS pixels at scale 1. */
 export const labelPx = (size: number | null | undefined, scale = 1) => Math.round((8 + Math.max(1, Math.min(45, size ?? DEFAULT_SIZE)) * 0.32) * scale);

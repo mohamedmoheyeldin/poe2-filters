@@ -16,7 +16,7 @@ async function ready() {
 
 /** A starter whose base the test release has. */
 async function buildable(w: World): Promise<string> {
-  const c = (await latestCatalog(w.env))!;
+  const c = latestCatalog(w.env);
   const levels = new Set(c.entries.filter((e) => e.style === "NORMAL").map((e) => e.level));
   return starters().find((s) => levels.has(s.recipe.base.level))!.id;
 }

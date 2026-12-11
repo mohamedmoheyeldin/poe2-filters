@@ -5,8 +5,8 @@ import { request, world } from "./helpers";
 
 const TEAM = "https://poe2team.cloudflareaccess.com";
 const AUD = "aud-tag-123";
-const enc = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-const b64u = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+const enc = (o: unknown) => btoa(JSON.stringify(o)).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
+const b64u = (b: ArrayBuffer) => btoa(String.fromCodePoint(...new Uint8Array(b))).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 
 async function keyPair() {
   const k = (await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"])) as CryptoKeyPair;

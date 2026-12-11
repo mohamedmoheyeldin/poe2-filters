@@ -24,7 +24,7 @@ export interface UnbuiltRow {
 
 /** Filters with a recipe that aren't on the latest release yet (and aren't waiting on their owner). */
 export async function unbuiltFilters(env: Env, limit = 500): Promise<{ sha7: string | null; rows: UnbuiltRow[] }> {
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   if (!catalog) return { sha7: null, rows: [] };
   const sha7 = buildStamp(catalog.sha);
   const rows = await env.DB.prepare(

@@ -92,7 +92,7 @@ function textWidth(text: string, px: number): number {
 
 function hashSeed(s: string): number {
   let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ (s.codePointAt(i) ?? 0), 16777619);
   return (h >>> 0) % 2147483646 || 7;
 }
 
@@ -295,7 +295,7 @@ function Motes({ kind, color, W, H, origin }: { kind: string; color: string; W: 
     io?.observe(c);
     return () => { cancelAnimationFrame(raf); io?.disconnect(); };
   }, [kind, color, W, H, origin.x, origin.y]);
-  return <canvas ref={ref} aria-hidden className="lp2-motes pointer-events-none absolute inset-0" style={{ width: W, height: H }} />;
+  return <canvas ref={ref} aria-hidden tabIndex={-1} className="lp2-motes pointer-events-none absolute inset-0" style={{ width: W, height: H }} />;
 }
 
 /** Big, soft patches of light and shade, different for every scene, so the ground never looks tiled. */
@@ -337,7 +337,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     setMode(next);
     try { localStorage.setItem(OPTS, JSON.stringify({ ...opt, bg: bgLocal, layout: next })); } catch { /* private mode */ }
   };
-  useEffect(() => { if (!compact) loadExtraGrounds().then(setExtra); }, [compact]);
+  useEffect(() => { if (!compact) void loadExtraGrounds().then(setExtra); }, [compact]);
   useEffect(() => {
     const down = (e: KeyboardEvent) => e.key === "Alt" && (e.preventDefault(), setAltHeld(true));
     const up = (e: KeyboardEvent) => e.key === "Alt" && setAltHeld(false);
@@ -360,7 +360,7 @@ export function LootPreview({ items, background, onBackgroundChange, showHidden 
     measure();
     // The label font loads when first used, so lay out again whenever a font finishes loading.
     const bump = () => setFontsReady((n) => n + 1);
-    document.fonts?.ready.then(bump);
+    void document.fonts?.ready.then(bump);
     document.fonts?.addEventListener?.("loadingdone", bump);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     ro?.observe(el);

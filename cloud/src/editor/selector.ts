@@ -34,7 +34,7 @@ function whereSaved(inBrowser: boolean, acct?: AccountFilter): string {
 
 function mine(root: HTMLElement, again: () => void) {
   const lib = Object.values(library()).sort((a, b) => b.updated - a.updated);
-  const onAccount = new Map((accountFilters ?? []).map((f) => [f.id, f]));
+  const onAccount = new Map((accountFilters() ?? []).map((f) => [f.id, f]));
   const row = (d: { id: string; name: string; recipe: typeof S.doc.recipe; updated: number }, inBrowser: boolean, acct?: AccountFilter) => {
     const active = d.id === S.doc.id;
     const n = changeCount(d.recipe);
@@ -59,7 +59,7 @@ function mine(root: HTMLElement, again: () => void) {
           } })));
   };
   const local = lib.map((d) => row(d, true, onAccount.get(d.id)));
-  const remoteOnly = (accountFilters ?? []).filter((f) => !lib.some((d) => d.id === f.id)).map((f) => row({ id: f.id, name: f.name, recipe: f.recipe, updated: f.updated_at }, false, f));
+  const remoteOnly = (accountFilters() ?? []).filter((f) => !lib.some((d) => d.id === f.id)).map((f) => row({ id: f.id, name: f.name, recipe: f.recipe, updated: f.updated_at }, false, f));
   clear(root,
     h("p", { class: "sel-intro", text: "Every filter you make is kept here, in this browser. The one marked “Open now” is the one you're editing and the one that gets saved to your game. Open another to switch, or duplicate one to try ideas safely." }),
     ...local,

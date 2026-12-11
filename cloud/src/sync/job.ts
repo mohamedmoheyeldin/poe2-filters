@@ -46,7 +46,7 @@ export async function runSyncJob(env: Env, deps: Deps, msg: SyncMessage, attempt
   const backoff = await backoffRemaining(env, deps);
   if (backoff > 0) return { kind: "retry", delaySeconds: backoff + jitter(), summary: "waiting for GGG backoff" };
 
-  const catalog = await latestCatalog(env);
+  const catalog = latestCatalog(env);
   const entries = await entriesFor(env, catalog, uuid);
 
   const selections = (

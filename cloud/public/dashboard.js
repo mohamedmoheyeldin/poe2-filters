@@ -8,7 +8,7 @@ let catalog = { sha: null, filters: [] };
 let chosen = new Map();
 let status = new Map();
 
-const NICE = (s) => s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, " ");
+const NICE = (s) => s.toLowerCase().replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replaceAll("-", " ");
 const when = (sec) => new Date(sec * 1000).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const date = (sec) => new Date(sec * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
@@ -365,7 +365,7 @@ async function init() {
   await loadSelections();
   try { changes = await api("/api/filter-changes"); } catch { /* tags are a nice extra */ }
   renderRelease();
-  loadAccountFilters();
+  void loadAccountFilters();
   $("loading").hidden = true;
   $("signed-in").hidden = false;
   render();
@@ -380,4 +380,4 @@ async function init() {
   $("disconnect-confirm").addEventListener("click", disconnect);
 }
 
-init();
+void init();

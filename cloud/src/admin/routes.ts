@@ -103,7 +103,7 @@ export async function handleAdmin(req: Request, url: URL, env: Env, deps: Deps):
     case "POST /sources": {
       const { fields, error } = sourceFields({ ...body, status: "active" }, false);
       if (error) return apiError(400, "invalid", error);
-      const sid = `src_${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
+      const sid = `src_${crypto.randomUUID().replaceAll("-", "").slice(0, 10)}`;
       await env.DB.prepare(
         `INSERT INTO sources (id, name, author, type, location, variants, interval_hours, license, credit, permission, allow_forks, status, created_at)
          VALUES (?, ?, ?, 'url', ?, ?, ?, ?, ?, ?, ?, 'active', ?)`,

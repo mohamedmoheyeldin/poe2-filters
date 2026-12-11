@@ -5,6 +5,7 @@
 import { ARMOR_CLASSES, CLASS_WEAPONS, DEFENSES, DEFENSE_NAMES, ENDGAME_LEVEL, type Defense } from "../shared/lists";
 import type { CustomRule, Recipe } from "./recipe";
 import type { RGBA } from "./style";
+import { byText } from "./order";
 
 const WEAPONS = [...new Set(Object.values(CLASS_WEAPONS).flat())];
 const quoted = (list: string[]) => list.map((w) => `"${w}"`).join(" ");
@@ -18,7 +19,7 @@ export function applyClassRule(x: Recipe, c: string): void {
 }
 
 /** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */
-export const ENDGAME_GEAR = [...new Set([...WEAPONS, "Shields", "Bucklers", "Foci", "Quivers"])].sort();
+export const ENDGAME_GEAR = [...new Set([...WEAPONS, "Shields", "Bucklers", "Foci", "Quivers"])].sort(byText);
 
 /**
  * Endgame build preset (areas ENDGAME_LEVEL and up), independent from the campaign class preset: rares of the

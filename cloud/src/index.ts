@@ -116,7 +116,7 @@ function aliasRedirect(url: URL, env: Env): Response | null {
  * of cloud sync itself is open.
  */
 /** Pages rendered by the React app (web/, built into public/app). */
-const REACT_ROUTES = /^\/(|index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|adaptive|report))?|guide|adaptive|report|changelog|design|design-system|desktop|desktop\/whats-new|console|filters|about|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)\/?$/;
+const REACT_ROUTES = /^\/(?:index\.html|(?:pt|es|de|ru|ko)(?:\/(?:guide|desktop|adaptive|report))?|guide|adaptive|report|changelog|design|design-system|desktop|desktop\/whats-new|console|filters|about|admin|embed\/preview|contact|privacy|terms|contact\.html|privacy\.html|terms\.html|f\/[^/]+)?\/?$/;
 
 /** Addresses of the retired publishing feature and top lists (docs/RETIRED-PUBLISHING.md). */
 const RETIRED_PAGES = /^\/(publish|publisher|charts|p\/[^/]+)\/?$/;

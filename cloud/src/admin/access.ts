@@ -14,8 +14,8 @@ let certCache: { url: string; at: number; keys: Jwk[] } | null = null;
 const CERT_TTL_MS = 60 * 60 * 1000;
 
 function b64url(s: string): Uint8Array {
-  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "="));
-  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+  const b = atob(s.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(s.length / 4) * 4, "="));
+  return Uint8Array.from(b, (c) => c.codePointAt(0) ?? 0);
 }
 const jsonPart = (s: string) => JSON.parse(new TextDecoder().decode(b64url(s)));
 

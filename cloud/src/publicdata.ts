@@ -47,7 +47,7 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
       if (await copy(env, deps, handle, path).catch((e) => (log("mirror_failed", { path, error: String(e) }), false))) done++;
     }
   } else {
-    const catalog = await latestCatalog(env);
+    const catalog = latestCatalog(env);
     const mark = await getMeta(env, "mirror_bases");
     const [sha, n] = (mark ?? "").split("|");
     let at = sha === catalog.sha ? Number(n) || 0 : 0;
@@ -56,7 +56,8 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
       // A new version of the bases: delete copies of bases that no longer exist (older versions
       // kept one per color style of another author's filter).
       const keep = new Set(entries.map((e) => mirrorKey(`/api/editor/base?level=${e.level}&style=${e.style}`)));
-      const prefix = (mirrorKey("/api/editor/base?level=0&style=NORMAL") ?? "").replace(/[^/]+$/, "");
+      const baseKey = mirrorKey("/api/editor/base?level=0&style=NORMAL") ?? "";
+      const prefix = baseKey.slice(0, baseKey.lastIndexOf("/") + 1);
       if (prefix) {
         const list = await env.PUBLIC_DATA.list({ prefix });
         const gone = list.objects.map((o) => o.key).filter((k) => !keep.has(k));

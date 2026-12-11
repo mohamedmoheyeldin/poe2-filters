@@ -17,7 +17,7 @@ function db(): Promise<IDBDatabase> {
     const r = indexedDB.open("poe2f-editor", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("kv");
     r.onsuccess = () => ok(r.result);
-    r.onerror = () => bad(r.error);
+    r.onerror = () => bad(r.error ?? new Error("The browser could not open its storage"));
   });
 }
 
@@ -28,7 +28,7 @@ async function kv(mode: "get" | "put", value?: DirHandle): Promise<DirHandle | u
     const store = tx.objectStore("kv");
     const req = mode === "get" ? store.get("folder") : store.put(value, "folder");
     req.onsuccess = () => ok(mode === "get" ? (req.result as DirHandle | undefined) : value);
-    req.onerror = () => bad(req.error);
+    req.onerror = () => bad(req.error ?? new Error("The browser could not read its storage"));
   });
 }
 

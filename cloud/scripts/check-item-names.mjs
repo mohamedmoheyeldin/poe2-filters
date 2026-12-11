@@ -71,7 +71,7 @@ const gameList = [...game];
 const text = own.ownBase(0);
 const missing = new Set();
 for (const line of text.split("\n")) {
-  const m = /^\s*BaseType\s*(==)?\s*(.+)$/.exec(line);
+  const m = /^\s*BaseType(?:\s*(==))?\s*(\S.*)$/.exec(line);
   if (!m) continue;
   for (const name of quoted(m[2])) {
     const ok = m[1] ? game.has(name) : gameList.some((g) => g.includes(name));
@@ -85,7 +85,7 @@ const untiered = new Map();
 for (const [name, label] of stackable) {
   // "Uncut Skill Gem (Level 5)", "Waystone (Tier 3)": one item of ours, ruled by its level or tier.
   const plain = name.replace(/ \((Level|Tier) \d+\)$/, "");
-  if (known.has(plain) || text.includes(`"${plain}"`) || (plain === "Waystone" && /Class\s*(==)?\s*"Waystones"/.test(text))) continue;
+  if (known.has(plain) || text.includes(`"${plain}"`) || (plain === "Waystone" && /Class(?:\s*==)?\s*"Waystones"/.test(text))) continue;
   untiered.set(label, [...(untiered.get(label) ?? []), name]);
 }
 

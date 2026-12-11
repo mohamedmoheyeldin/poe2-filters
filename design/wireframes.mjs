@@ -53,7 +53,7 @@ const FLOWS = {
 
 const C = { bg: "#110f0d", screen: "#1c1916", line: "#403a33", box: "#2a2622", text: "#beb29e", strong: "#f4eee3", gold: "#c9a058", goldFill: "#987136", img: "#241f1a" };
 const SW = 300, SH = 400, GAP = 56, PAD = 32, CELL = SW / 12, ROW = (SH - 0) / 16;
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
 function box([c, r, w, h, label, kind]) {
   const x = c * CELL, y = r * ROW, bw = w * CELL, bh = h * ROW;

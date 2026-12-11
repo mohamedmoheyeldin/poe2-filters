@@ -156,7 +156,7 @@ function position(select: HTMLSelectElement, pop: HTMLElement) {
   const w = pop.offsetWidth;
   pop.style.left = `${Math.round(Math.max(EDGE, Math.min(r.left, vw - EDGE - w)))}px`;
   // A transformed ancestor (an animating dialog) moves "fixed" boxes: correct by what we measure.
-  const want = { top: parseFloat(pop.style.top), left: parseFloat(pop.style.left) };
+  const want = { top: Number.parseFloat(pop.style.top), left: Number.parseFloat(pop.style.left) };
   const got = pop.getBoundingClientRect();
   if (Math.abs(got.top - want.top) > 0.5 || Math.abs(got.left - want.left) > 0.5) {
     pop.style.top = `${Math.round(2 * want.top - got.top)}px`;

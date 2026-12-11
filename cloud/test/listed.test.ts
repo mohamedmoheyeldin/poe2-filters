@@ -11,7 +11,7 @@ const j = async (r: Response) => (await r.json()) as any;
 async function ready() {
   const w = await world();
   await release(w, "a".repeat(40), "0.10.4");
-  const c = (await latestCatalog(w.env))!;
+  const c = latestCatalog(w.env);
   // Like the queue consumer once the release is stored (or the next cron run).
   await syncListed(w.env, w.deps);
   return { w, c };

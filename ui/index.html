@@ -20,14 +20,14 @@
     <button class="tb-version" id="tb-version" type="button" title="About this app and its updates"></button>
     <div class="tb-controls">
       <button class="tb-btn" id="tb-min" title="Minimize" aria-label="Minimize">
-        <svg viewBox="0 0 10 10"><path d="M1 5.5h8"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 10 10"><path d="M1 5.5h8"/></svg>
       </button>
       <button class="tb-btn" id="tb-max" title="Maximize" aria-label="Maximize">
-        <svg class="ic-max" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg>
-        <svg class="ic-restore" viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5h5.5V7H7"/></svg>
+        <svg class="ic-max" aria-hidden="true" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg>
+        <svg class="ic-restore" aria-hidden="true" viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5h5.5V7H7"/></svg>
       </button>
       <button class="tb-btn tb-close" id="tb-close" title="Close" aria-label="Close">
-        <svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>
       </button>
     </div>
   </div>
@@ -76,8 +76,8 @@
           </div>
 
           <div class="seg ad-mode" role="radiogroup" aria-label="Adaptive Intensity mode" id="ad-mode">
-            <button type="button" class="seg-btn" data-mode="auto" role="radio">Auto</button>
-            <button type="button" class="seg-btn" data-mode="custom" role="radio">Custom</button>
+            <button type="button" class="seg-btn" data-mode="auto" role="radio" aria-checked="false">Auto</button>
+            <button type="button" class="seg-btn" data-mode="custom" role="radio" aria-checked="false">Custom</button>
           </div>
 
           <div id="ad-auto">
@@ -463,8 +463,8 @@
     <div id="how-first" hidden>
       <p><b>One question first:</b> are you new to Path of Exile 2?</p>
       <div class="seg" role="radiogroup" aria-label="New or returning player" id="how-exp">
-        <button type="button" class="seg-btn" data-exp="new" role="radio">I'm new</button>
-        <button type="button" class="seg-btn" data-exp="returning" role="radio">I've played before</button>
+        <button type="button" class="seg-btn" data-exp="new" role="radio" aria-checked="false">I'm new</button>
+        <button type="button" class="seg-btn" data-exp="returning" role="radio" aria-checked="false">I've played before</button>
       </div>
       <p class="hint" id="how-exp-hint"></p>
     </div>

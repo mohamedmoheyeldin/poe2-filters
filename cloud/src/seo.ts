@@ -253,9 +253,9 @@ function faqLd(lang: Lang = "en") {
   };
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 /** JSON inside <script>: "<" can't close the tag. */
-const ldJson = (o: unknown) => JSON.stringify(o).replace(/</g, "\\u003c");
+const ldJson = (o: unknown) => JSON.stringify(o).replaceAll("<", "\\u003c");
 
 /** The tags to add to <head>. */
 export function headTags(env: Pick<Env, "PUBLIC_ORIGIN">, meta: PageMeta, reqOrigin?: string): string {

@@ -15,6 +15,7 @@
 import type { Node } from "./parse";
 import { itemTiers, tierLists, type Recipe } from "./recipe";
 import { FAMILIES } from "./own/dictionary";
+import { byText } from "./order";
 
 /** One item's price. */
 export interface ItemPrice {
@@ -242,5 +243,5 @@ export function priceRuleCounts(nodes: Node[], prices: PriceSheet, rules: PriceR
 export function tierSignature(nodes: Node[], prices: PriceSheet | null): string {
   if (!prices) return "fixed";
   const moves = priceMoves(nodes, prices);
-  return Object.keys(moves).sort().map((t) => `${t}:${Object.entries(moves[t]).sort(([a], [b]) => a.localeCompare(b)).map(([i, to]) => `${i}=${to}`).join(",")}`).join(";") || "none";
+  return Object.keys(moves).sort(byText).map((t) => `${t}:${Object.entries(moves[t]).sort(([a], [b]) => a.localeCompare(b)).map(([i, to]) => `${i}=${to}`).join(",")}`).join(";") || "none";
 }

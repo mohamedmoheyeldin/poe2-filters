@@ -26,6 +26,7 @@ import { renderRules } from "./views/rules";
 import { renderSettings } from "./views/settings";
 import { detailsDialog } from "./views/details";
 import { accountFilters, importDialog, loadAccountFilters } from "./views/start";
+import { recipeProblem } from "../filter/recipe";
 import { openTier, renderTiers } from "./views/tiers";
 import { publicFetch, siteJson } from "../shared/public-fetch";
 
@@ -45,6 +46,13 @@ const RIGHT: [string, string, string][] = [
   ["settings", "Settings", "settings"],
 ];
 /** Simple mode: the tabs a player needs for a good filter fast. Advanced shows every tab. */
+/** "Could not load..." -> "Could not load": the sentence around it adds its own full stop. */
+function withoutEndDots(s: string): string {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === ".") end--;
+  return s.slice(0, end);
+}
+
 const SIMPLE = new Set(["presets", "sounds", "preview", "settings"]);
 type Mode = "simple" | "advanced";
 const LS_MODE = "poe2f.editor.mode";
@@ -154,7 +162,7 @@ function studio(tab: string): HTMLElement {
 
 function topBar(): void {
   const n = changeCount(S.doc.recipe);
-  const acct = accountFilters?.find((f) => f.id === S.doc.id);
+  const acct = accountFilters()?.find((f) => f.id === S.doc.id);
   clear($("#ed-left"),
     S.me
       ? h("div", { class: "who" }, h("span", { text: `Logged in as ${S.me.account_name}` }), S.me.demo ? h("span", { class: "muted", text: " (practice account)" }) : null)
@@ -191,7 +199,7 @@ async function saveFile(explain = false): Promise<void> {
     const where = await saveToFolder(filterFileName(), S.out.text);
     if (explain) savedDialog(filterFileName(), where);
     else toast(`Saved ${filterFileName()} in ${where}. In game: Options › Game › Item Filter, then Refresh.`);
-    bottomBar();
+    void bottomBar();
   } catch (e) {
     if ((e as Error).name !== "AbortError") toast((e as Error).message, true);
   }
@@ -224,7 +232,7 @@ function syncDialog(): void {
     location.href = "/oauth/start?flow=web";
     return;
   }
-  const acct = accountFilters?.find((f) => f.id === S.doc.id);
+  const acct = accountFilters()?.find((f) => f.id === S.doc.id);
   const sync = h("input", { type: "checkbox", checked: acct?.synced ?? true });
   const m = modal("Sync to your account", h("div", {},
     h("p", { text: `Save “${S.doc.name}” to your account.` }),
@@ -279,7 +287,7 @@ function exportMenu(dir: "up" | "down"): HTMLElement {
     ["Export this filter's settings", "Your choices and changes (.json), to import anywhere", "output", exportFilterSettings],
     ["Back up everything", "Every filter and editor setting in this browser (.json)", "folder", exportBackup],
     ["For Xbox or PlayStation", "Put it on your pathofexile.com account, step by step", "share", openConsole],
-    ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
+    ["Copy the filter text", "The whole .filter file, to paste somewhere else", "copy", () => { void navigator.clipboard?.writeText(S.out.text).then(() => toast("Filter text copied")); }],
   ], dir);
 }
 
@@ -394,7 +402,7 @@ function shell(): void {
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
-      else if (k === "s") { e.preventDefault(); folderSupported() ? saveToGame() : saveFile(); }
+      else if (k === "s") { e.preventDefault(); void (folderSupported() ? saveToGame() : saveFile()); }
       else if (k === "k") { e.preventDefault(); openFind(); }
       return;
     }
@@ -431,6 +439,8 @@ async function boot(): Promise<void> {
     const f = /[#&]f=([\w-]+)/.exec(location.hash)?.[1];
     if (f) {
       const shared = await decodeRecipe(f);
+      // A link can come from anyone: only a well-formed recipe becomes a filter saved in this browser.
+      if (recipeProblem(shared?.recipe)) throw new Error("That shared link doesn't hold a filter this editor can open");
       S.doc = { id: newId(), name: String(shared.name || "Shared filter").slice(0, 64), recipe: shared.recipe };
       history.replaceState(null, "", "#presets");
       toast("Opened the shared filter as your own copy");
@@ -445,8 +455,8 @@ async function boot(): Promise<void> {
     await commit(true);
     await loadAccountFilters();
     topBar();
-    bottomBar();
-    onChange(() => { topBar(); bottomBar(); render(); });
+    void bottomBar();
+    onChange(() => { topBar(); void bottomBar(); render(); });
     window.addEventListener("hashchange", render);
     render();
     trackTierChanges();
@@ -460,11 +470,11 @@ async function boot(): Promise<void> {
     reportError(e, "editor", "boot");
     clear($("#view"), h("div", { class: "panel" },
       h("h2", { text: "The editor couldn't start" }),
-      h("p", { text: `${(e as Error).message.replace(/\.+$/, "")}. Your filters are safe in this browser.` }),
+      h("p", { text: `${withoutEndDots((e as Error).message)}. Your filters are safe in this browser.` }),
       h("button", { class: "primary", text: "Try again", onclick: () => location.reload() })));
   }
 }
 
 installForgedSelects(); // every <select> opens the site's own dark gold list
 installErrorReporting("editor"); // uncaught errors go to the site's own log (admin page)
-boot();
+void boot();

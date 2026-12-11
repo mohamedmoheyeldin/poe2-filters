@@ -115,7 +115,7 @@ export default function Home() {
   useEffect(() => {
     let gone = false;
     publicFetch(`/api/editor/base?level=${level}&style=NORMAL`)
-      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(async (base) => {
         const [{ previewFromText }, { applyRecipe }] = await Promise.all([import("@/lib/preview"), import("@filter/recipe")]);
         const text = applyRecipe(base, { v: 1, base: { level, style: "NORMAL" }, look: { id: style } }).text;

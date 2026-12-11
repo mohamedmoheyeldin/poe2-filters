@@ -114,7 +114,7 @@ function resolve(v, from, depth = 0) {
 const GENERIC_FONTS = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-monospace", "ui-serif", "ui-sans-serif", "-apple-system"]);
 
 function hexToRgb(hex) {
-  const n = parseInt(hex.slice(1, 7), 16);
+  const n = Number.parseInt(hex.slice(1, 7), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
@@ -229,7 +229,7 @@ function cssFile(what, include) {
         out += `\n  /* ${group}${g?.description ? `: ${g.description}` : ""} */\n`;
         lastGroup = group;
       }
-      const note = t.description ? ` /* ${t.description.replace(/\*\//g, "")} */` : "";
+      const note = t.description ? ` /* ${t.description.replaceAll("*/", "")} */` : "";
       out += `  ${t.css}: ${t.cssValue};${note}\n`;
     }
   }

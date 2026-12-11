@@ -19,7 +19,15 @@ rmSync(out, { force: true });
 
 // wrangler.jsonc is JSON with comments: strip them (no string in it holds "//" except URLs, which follow a quote and colon).
 const wranglerText = readFileSync("wrangler.jsonc", "utf8");
-const wrangler = JSON.parse(wranglerText.replace(/^\s*\/\/.*$/gm, "").replace(/([,{[\s])\/\/[^\n"]*$/gm, "$1").replace(/,(\s*[}\]])/g, "$1"));
+const withoutComment = (line) => {
+  if (line.trimStart().startsWith("//")) return "";
+  // A comment at the end of a line: "//" after a comma, bracket or space, with no quote after it.
+  for (let at = line.indexOf("//", 1); at > 0; at = line.indexOf("//", at + 1)) {
+    if (/[,{[\s]/.test(line[at - 1]) && !line.includes('"', at)) return line.slice(0, at);
+  }
+  return line;
+};
+const wrangler = JSON.parse(wranglerText.split("\n").map(withoutComment).join("\n").replace(/,(\s*[}\]])/g, "$1"));
 const vars = wrangler.vars ?? {};
 
 const problems = [];

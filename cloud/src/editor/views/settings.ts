@@ -11,7 +11,7 @@ import { importDialog } from "./start";
 
 export function renderSettings(root: HTMLElement): void {
   const folderLine = h("span", { class: "muted", text: "…" });
-  savedFolder().then((d) => (folderLine.textContent = d ? `Saving into: ${d.name}` : "No folder selected yet"));
+  void savedFolder().then((d) => (folderLine.textContent = d ? `Saving into: ${d.name}` : "No folder selected yet"));
   clear(root, h("div", { class: "settings" },
     sectionTitle("Settings", "Your filter's name, export and import, where it's saved, and data kept in this browser."),
     ioPanel(),

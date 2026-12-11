@@ -34,10 +34,10 @@ export function ownCatalog(rev?: string): Catalog {
 }
 
 /**
- * Async (and with `env`) for its many callers. OWN_BASE_REV is for tests only: it stands in for
+ * Takes `env` for its many callers. OWN_BASE_REV is for tests only: it stands in for
  * a new version of the rules, which is otherwise a constant in the code.
  */
-export async function latestCatalog(env?: { OWN_BASE_REV?: string }): Promise<Catalog> {
+export function latestCatalog(env?: { OWN_BASE_REV?: string }): Catalog {
   return ownCatalog(env?.OWN_BASE_REV);
 }
 

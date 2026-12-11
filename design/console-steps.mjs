@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "cloud/public/img/console");
 const W = 640, H = 400;
 const C = { bg: "#110f0d", frame: "#1c1916", bar: "#2a2622", line: "#403a33", text: "#beb29e", dim: "#8a7f70", strong: "#f4eee3", gold: "#c9a058", goldHi: "#e8c27a", ink: "#14110d", field: "#0d0b09", tv: "#0a0908", ok: "#7fbf7f" };
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const FONT = `font-family="Inter, system-ui, sans-serif"`;
 
 const text = (x, y, s, { size = 14, fill = C.text, weight = 400, anchor = "start", mono = false } = {}) =>

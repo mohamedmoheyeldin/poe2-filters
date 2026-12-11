@@ -197,6 +197,7 @@ export const Button: {
 
             {loading && (
                 <svg
+                    aria-hidden="true"
                     fill="none"
                     data-icon="loading"
                     viewBox="0 0 20 20"

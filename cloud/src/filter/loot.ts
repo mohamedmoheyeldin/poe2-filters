@@ -110,7 +110,7 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
   const rand = rng(seed * 7919 + areaLevel);
   const int = (a: number, b: number) => a + Math.floor(rand() * (b - a + 1));
   const pickW = <T,>(xs: T[], w: (x: T, i: number) => number): T => {
-    const ws = xs.map(w);
+    const ws = xs.map((x, i) => w(x, i));
     let r = rand() * ws.reduce((a, b) => a + b, 0);
     for (let i = 0; i < xs.length; i++) if ((r -= ws[i]) <= 0) return xs[i];
     return xs[xs.length - 1];
@@ -176,7 +176,7 @@ export function rollLoot(nodes: Node[], { seed, areaLevel, scenario }: { seed: n
       const t = pickW(b.tiers, (_, i) => Math.pow(i + 1, steep));
       const name = t.items[int(0, t.items.length - 1)];
       const cls = t.cls ?? (kind === "uniques" ? classOf(name) : null) ?? (kind.startsWith("currency") ? "Stackable Currency" : kind === "sockets->general" ? "Augment" : kind === "jewels->generic" ? "Jewels" : "Stackable Currency");
-      const stack = /^currency($|->leveling)|splinter/.test(kind) ? (t === b.tiers[b.tiers.length - 1] || /splinter/.test(kind) ? int(1, kind.includes("splinter") ? (isRandom ? 40 : 12) : isRandom ? 20 : 4) : 1) : 1;
+      const stack = kind === "currency" || kind.startsWith("currency->leveling") || kind.includes("splinter") ? (t === b.tiers[b.tiers.length - 1] || kind.includes("splinter") ? int(1, kind.includes("splinter") ? (isRandom ? 40 : 12) : isRandom ? 20 : 4) : 1) : 1;
       const rarity = kind === "jewels->generic" ? pickW(["Magic", "Rare"] as const, (_, i) => [60, 40][i]) : t.rarity;
       out.push({ baseType: name, class: cls, rarity, areaLevel, itemLevel: lvl(), stackSize: stack, identified: rarity === "Unique" ? false : undefined });
     }

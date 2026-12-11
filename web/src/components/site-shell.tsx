@@ -62,8 +62,8 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
   const [poeSync, setPoeSync] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    getMe().then(setMe);
-    getFeatures().then((f) => setPoeSync(f.poeSync));
+    void getMe().then(setMe);
+    void getFeatures().then((f) => setPoeSync(f.poeSync));
   }, []);
   return (
     <div className="p2-page flex min-h-dvh flex-col bg-primary">

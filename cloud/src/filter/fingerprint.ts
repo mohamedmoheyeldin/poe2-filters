@@ -4,6 +4,7 @@
  * Rule ORDER is kept: the game uses the first matching rule, so moving a rule is a real change.
  */
 import { commentStart, parse, type Block } from "./parse";
+import { byText } from "./order";
 
 /** One rule, normalized: action + sorted, comment-free, single-spaced lines. */
 export function normalizeBlock(b: Block): string {
@@ -13,7 +14,7 @@ export function normalizeBlock(b: Block): string {
       return (c >= 0 ? l.slice(0, c) : l).trim().replace(/\s+/g, " ");
     })
     .filter(Boolean)
-    .sort();
+    .sort(byText);
   return [b.action, ...lines].join("\n");
 }
 

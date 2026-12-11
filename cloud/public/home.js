@@ -1,6 +1,6 @@
 // Home page: download details, and the right file highlighted for this computer.
 "use strict";
-(async () => {
+void (async () => {
   const ua = navigator.userAgent;
   const os = /Windows/i.test(ua) ? "windows" : /Linux/i.test(ua) && !/Android/i.test(ua) ? "linux" : /Mac OS X|Macintosh/i.test(ua) ? "mac" : "other";
   let info = null;

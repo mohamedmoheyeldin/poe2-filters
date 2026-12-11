@@ -1259,7 +1259,22 @@ export const TEMPLATES: TemplateLook[] = [
 // ---------------------------------------------------------------------------------------------
 // The 210 looks of looks-more.ts (generated from design/looks/palettes-*.txt): original palettes
 // in seven families, each with a build of its own.
-const hexRgb = (h: string): RGB => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+const STYLE_TAG = /%[HD]\d\b/g;
+const HIGHLIGHT_TAG = /![a-z]+_[a-z0-9]+\b/g;
+const RANK_TAG = /\+(?:rank|group):\S+/g;
+
+/** Takes every `tag` out of a rule's comment, together with the spaces in front of it. */
+function dropTags(s: string, tag: RegExp): string {
+  let out = "";
+  let last = 0;
+  for (const m of s.matchAll(tag)) {
+    out += s.slice(last, m.index).trimEnd();
+    last = m.index + m[0].length;
+  }
+  return out + s.slice(last);
+}
+
+const hexRgb = (h: string): RGB => [Number.parseInt(h.slice(0, 2), 16), Number.parseInt(h.slice(2, 4), 16), Number.parseInt(h.slice(4, 6), 16)];
 /** Ids of the generated looks: they are main filters on /filters but get no ready-made starter rows. */
 export const GENERATED_LOOKS = new Set([...MORE_LOOK_ROWS.map((r) => r[0]), ...PRO_LOOKS.map((t) => t.id)]);
 for (const [id, name, family, tagline, ink, paper, currency, unique, map, gem, gear, tags, spec, size, solidTop, tint, snd] of MORE_LOOK_ROWS) {
@@ -1349,7 +1364,7 @@ export function groupOf(b: Block): Group {
   if (st?.[1] === "utility" && st[2] === "unknownitem") return "unknown";
   if (b.tier === "restex") return "unknown";
   if (/^gold/.test(type) || st?.[1] === "gold") return "gold";
-  if (/^uniques|lineage/.test(type) || st?.[1] === "uniques") return "unique";
+  if (type.startsWith("uniques") || type.includes("lineage") || st?.[1] === "uniques") return "unique";
   if (/waystone|^maps?\b|maplike/.test(type) || st?.[1] === "maps") return "map";
   if (/splinter|fragment|xeno|verisium|legacytemp|miscmapitems/.test(type) || st?.[1] === "fragments" || st?.[1] === "xeno") return "fragment";
   if (/^gems/.test(type) || /^typebased$/.test(st?.[1] ?? "") && /gems/.test(st?.[2] ?? "")) return "gem";
@@ -1682,7 +1697,8 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
   applyStyle(b, change);
   // Our own tags in place of the base's style and highlight tags. $type/$tier stay: they are how
   // the editor, imports and other tools find a rule again.
-  const comment = b.rest.replace(HOUSE_HEADER, () => ` # $type->${b.type ?? ""} $tier->${b.tier ?? ""}`).replace(/\s*%[HD]\d\b/g, "").replace(/\s*![a-z]+_[a-z0-9]+\b/g, "").replace(/\s*\+(rank|group):\S+/g, "");
+  const header = b.rest.replace(HOUSE_HEADER, () => ` # $type->${b.type ?? ""} $tier->${b.tier ?? ""}`);
+  const comment = dropTags(dropTags(dropTags(header, STYLE_TAG), HIGHLIGHT_TAG), RANK_TAG);
   b.rest = `${comment.trimEnd()} +rank:${rank} +group:${group}`;
   if (!/#/.test(b.rest)) b.rest = ` #${b.rest}`;
 }
@@ -1708,7 +1724,7 @@ function growCopies(nodes: Node[]): Node[] {
     const up = RANK_UP[rank];
     const has = (kw: string) => findLine(n, kw) >= 0;
     const copy = (cond: string, why: string): Block => ({
-      ...n, lines: [cond, ...n.lines], rest: `${n.rest.replace(/\s*\+(rank|group):\S+/g, "")} +rank:${up} +group:${group} grows: ${why}`,
+      ...n, lines: [cond, ...n.lines], rest: `${dropTags(n.rest, RANK_TAG)} +rank:${up} +group:${group} grows: ${why}`,
     });
     if (up && group === "currency" && has("BaseType") && !has("StackSize")) out.push(copy(`StackSize >= ${rank === "B" || rank === "C" ? 5 : 10}`, "bigger stack"));
     if (up && group === "map" && !has("WaystoneTier") && /waystone/i.test(n.lines.join(" "))) out.push(copy("WaystoneTier >= 11", "high waystone"));

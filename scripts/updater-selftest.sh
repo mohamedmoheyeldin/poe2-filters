@@ -30,14 +30,14 @@ export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOM
 export HOME="$WORK/home"                      # the app's settings live under $HOME/.config
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
 mkdir -p "$HOME" "$WORK/feed" "$WORK/keys"
-cleanup() { [ -n "${SERVER_PID:-}" ] && kill "$SERVER_PID" 2>/dev/null || true; }
+cleanup() { [[ -n "${SERVER_PID:-}" ]] && kill "$SERVER_PID" 2>/dev/null || true; }
 trap cleanup EXIT
 say() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nFAILED: %s\n' "$*" >&2; exit 1; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 cd "$ROOT"
-[ -d node_modules ] || npm ci --no-audit --no-fund
+[[ -d node_modules ]] || npm ci --no-audit --no-fund --ignore-scripts
 
 say "Throwaway signing keys (the real key is not involved)"
 npx tauri signer generate --ci -p "" -w "$WORK/keys/good.key" > /dev/null
@@ -65,7 +65,7 @@ OLD="$(build "$OLD_VERSION")"
 say "Building the new version ($NEW_VERSION)"
 NEW="$(build "$NEW_VERSION")"
 NEW_SHA="$(sha "$NEW")"
-[ "$(sha "$OLD")" != "$NEW_SHA" ] || fail "the two builds are the same file"
+[[ "$(sha "$OLD")" != "$NEW_SHA" ]] || fail "the two builds are the same file"
 
 say "Local update feed on http://127.0.0.1:$PORT"
 (cd "$WORK/feed" && python3 -m http.server "$PORT" --bind 127.0.0.1 > "$WORK/server.log" 2>&1) &
@@ -90,7 +90,7 @@ seed_data() {
 }
 # The app may rewrite settings.json in its own layout, so check what it says, not its bytes.
 data_kept() {
-  [ "$(sha "$CONFIG/My Test.filter")" = "$DATA_BEFORE" ] && grep -Eq '"keep_running": ?false' "$CONFIG/settings.json"
+  [[ "$(sha "$CONFIG/My Test.filter")" = "$DATA_BEFORE" ]] && grep -Eq '"keep_running": ?false' "$CONFIG/settings.json"
 }
 
 run_update() { # runs a fresh copy of the old build with --self-update; prints the sha of the app file afterwards
@@ -105,7 +105,7 @@ say "1+2. A properly signed update is found, verified and installed; data is kep
 seed_data
 feed "$NEW" "$(cat "$NEW.sig")"
 got="$(run_update)"
-[ "$got" = "$NEW_SHA" ] || { tail -20 "$WORK/run.log" >&2; fail "the signed update was not installed"; }
+[[ "$got" = "$NEW_SHA" ]] || { tail -20 "$WORK/run.log" >&2; fail "the signed update was not installed"; }
 data_kept || fail "settings or filters changed during the update"
 grep -q '"GET /latest.json' "$WORK/server.log" || fail "the app never asked the feed"
 echo "ok: installed file is the new version, settings.json and the filter are untouched"
@@ -115,7 +115,7 @@ say "3. Signed with another key: refused"
 npx tauri signer sign -f "$WORK/keys/other.key" -p "" "$NEW" > /dev/null   # overwrites $NEW.sig
 WRONG_SIG="$(cat "$NEW.sig")"
 seed_data; feed "$NEW" "$WRONG_SIG"
-[ "$(run_update)" = "$OLD_SHA" ] || fail "an update signed with the wrong key was installed"
+[[ "$(run_update)" = "$OLD_SHA" ]] || fail "an update signed with the wrong key was installed"
 data_kept || fail "data changed"; echo "ok: not installed"
 
 say "4. File changed after signing (tampered): refused"
@@ -123,12 +123,12 @@ npx tauri signer sign -f "$WORK/keys/good.key" -p "" "$NEW" > /dev/null
 GOOD_SIG="$(cat "$NEW.sig")"
 cp "$NEW" "$WORK/tampered.AppImage"; printf 'X' >> "$WORK/tampered.AppImage"
 seed_data; feed "$WORK/tampered.AppImage" "$GOOD_SIG"
-[ "$(run_update)" = "$OLD_SHA" ] || fail "a tampered update was installed"
+[[ "$(run_update)" = "$OLD_SHA" ]] || fail "a tampered update was installed"
 data_kept || fail "data changed"; echo "ok: not installed"
 
 say "5. No signature: refused"
 seed_data; feed "$NEW" ""
-[ "$(run_update)" = "$OLD_SHA" ] || fail "an unsigned update was installed"
+[[ "$(run_update)" = "$OLD_SHA" ]] || fail "an unsigned update was installed"
 data_kept || fail "data changed"; echo "ok: not installed"
 
 say "Updater self-test passed: 5 of 5"

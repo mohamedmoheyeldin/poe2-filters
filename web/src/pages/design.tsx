@@ -41,7 +41,7 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
       className="inline-flex items-center gap-1 self-start rounded-md px-1 py-0.5 text-left font-mono break-all text-xs text-tertiary outline-focus-ring transition hover:bg-tertiary hover:text-secondary focus-visible:outline-2"
       aria-label={`Copy ${text}`}
       onClick={() => {
-        navigator.clipboard?.writeText(text);
+        void navigator.clipboard?.writeText(text);
         setDone(true);
         setTimeout(() => setDone(false), 1200);
       }}
@@ -72,7 +72,7 @@ function Ramp({ name }: { name: string }) {
       <p className="text-sm font-semibold text-secondary capitalize">{name}</p>
       <div className="grid grid-cols-6 overflow-hidden rounded-lg border border-secondary sm:grid-cols-12">
         {steps.map((t) => {
-          const light = parseInt(t.path.split(".").pop()!) <= 300;
+          const light = Number.parseInt(t.path.split(".").pop()!, 10) <= 300;
           return (
             <div key={t.path} className="flex h-20 flex-col justify-end p-1.5 font-mono text-[11px] leading-tight" style={{ background: `var(${t.css})`, color: light ? "var(--p2-neutral-950)" : "var(--p2-neutral-50)" }} title={`${t.css}: ${t.value}`}>
               <b>{t.path.split(".").pop()}</b>
@@ -229,7 +229,7 @@ export default function Design() {
         lead="Warm near-black layers, parchment text and one muted gold. Game colors only where they mean something."
         actions={
           <label className="flex items-center gap-2 text-sm text-secondary">
-            See it as
+            <span>See it as</span>
             <select value={cvd} onChange={(e) => setCvd(e.target.value as Cvd)} className="rounded-md border border-primary bg-primary px-2 py-1.5 text-sm text-primary outline-focus-ring focus-visible:outline-2">
               {Object.entries(CVD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>

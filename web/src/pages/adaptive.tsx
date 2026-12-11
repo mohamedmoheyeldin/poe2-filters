@@ -8,7 +8,8 @@
  *
  * Demo video: put the file at cloud/public/img/adaptive-demo.mp4 (and a poster image at
  * /img/adaptive-demo.webp), then set DEMO_VIDEO below to true. Until then the section is
- * not rendered at all.
+ * not rendered at all. The video starts muted (a screen recording, no speech). If it ever gets
+ * narration, add a <track kind="captions"> with the words.
  */
 import { useState } from "react";
 import { Bell01, Download01, Eye, File06, RefreshCcw01, Shield01, Sliders01, Stars02, TrendUp01, User01 } from "@untitledui/icons";
@@ -110,7 +111,7 @@ export default function AdaptivePage() {
 
       {DEMO_VIDEO && (
         <Section id="demo" title={T.demoTitle}>
-          <video className="mx-auto w-full max-w-3xl rounded-xl border" controls preload="none" poster="/img/adaptive-demo.webp" src="/img/adaptive-demo.mp4" />
+          <video className="mx-auto w-full max-w-3xl rounded-xl border" controls muted preload="none" poster="/img/adaptive-demo.webp" src="/img/adaptive-demo.mp4" />
         </Section>
       )}
 

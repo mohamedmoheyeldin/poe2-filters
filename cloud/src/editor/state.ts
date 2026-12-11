@@ -223,7 +223,7 @@ export function change(fn: (r: Recipe) => void): void {
   fn(S.doc.recipe);
   tidy(S.doc.recipe);
   followName(before);
-  commit();
+  void commit();
 }
 
 /** The name a filter gets from its look, strictness and class: "Emberforge Auto", "Emberforge Torch (Monk)". */
@@ -273,7 +273,7 @@ export function undo(): void {
   const before = [autoName(S.doc.recipe), autoName(S.doc.recipe, true)];
   S.doc.recipe = JSON.parse(prev);
   followName(before);
-  commit();
+  void commit();
 }
 export function redo(): void {
   const next = S.future.pop();
@@ -282,7 +282,7 @@ export function redo(): void {
   const before = [autoName(S.doc.recipe), autoName(S.doc.recipe, true)];
   S.doc.recipe = JSON.parse(next);
   followName(before);
-  commit();
+  void commit();
 }
 
 /** Move an item in a tier list (back to its base tier = no change). */
@@ -380,13 +380,13 @@ async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionS
 export async function encodeRecipe(doc: { name: string; recipe: Recipe }): Promise<string> {
   const z = await pipe(new TextEncoder().encode(JSON.stringify(doc)), new CompressionStream("deflate-raw"));
   let s = "";
-  z.forEach((b) => (s += String.fromCharCode(b)));
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  z.forEach((b) => (s += String.fromCodePoint(b)));
+  return btoa(s).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 export async function decodeRecipe(code: string): Promise<{ name: string; recipe: Recipe }> {
-  const b = atob(code.trim().replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
+  const b = atob(code.trim().replaceAll("-", "+").replaceAll("_", "/"));
+  const bytes = Uint8Array.from(b, (c) => c.codePointAt(0) ?? 0);
   const json = new TextDecoder().decode(await pipe(bytes, new DecompressionStream("deflate-raw")));
   return JSON.parse(json);
 }
