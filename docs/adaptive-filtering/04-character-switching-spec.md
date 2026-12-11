@@ -20,7 +20,8 @@ time, optional per-character intensity and pin. Plus: active character, how sure
    and hysteresis counters reset.
 3. **First counted area after a boundary**
    - Fits the assumed character (area level no more than 6 above their level, and not more than 20 below
-     min(level, 65)) → keep them, `assumed`. Status: "Assuming <name>. Not you? Pick".
+     min(level, 65)) → keep them, `assumed`. The app shows no "Assuming…" prompt; a wrong guess is fixed with
+     "This is my character" in the Characters list, or by the next level-up.
    - Doesn't fit, and exactly one remembered character fits → switch to that one, `assumed`.
    - Otherwise → `unknown`: Class Awareness off, no level offset, phase from the area level alone, status
      "Character not detected yet", quick picker of remembered characters. The next level-up settles it.
