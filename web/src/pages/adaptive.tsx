@@ -139,7 +139,7 @@ export default function AdaptivePage() {
       <Section id="alert" title={T.alertTitle}>
         <div className="grid items-center gap-4 lg:grid-cols-2">
           <div className="ad-alert" role="img" aria-label="Your filter was updated. Options → Game → Item Filter → reload it in game.">
-            <img src="/img/logo.png" width={40} height={40} alt="" />
+            <img src="/img/logo-80.webp" width={40} height={40} alt="" />
             <div>
               <b>Your filter was updated</b>
               <span>Options → Game → Item Filter → Reload</span>

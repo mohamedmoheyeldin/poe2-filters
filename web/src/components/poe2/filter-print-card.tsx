@@ -29,7 +29,7 @@ export function FilterPrintCard({ f }: { f: FilterPrintCardData }) {
             {f.credit && <> · {f.credit}</>}
           </p>
         </div>
-        <img src="/img/logo-emblem.png" alt="" width={48} height={48} className="size-12 shrink-0" />
+        <img src="/img/logo-emblem.webp" alt="" width={48} height={48} className="size-12 shrink-0" />
       </header>
       <ul className="flex flex-wrap gap-2" aria-label="Tags">
         {f.tags.map((t) => (

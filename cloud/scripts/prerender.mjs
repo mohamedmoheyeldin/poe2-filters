@@ -52,8 +52,46 @@ rmSync("public/app/pages", { recursive: true, force: true });
 mkdirSync("public/app/pages/f", { recursive: true });
 mkdirSync("public/app/data", { recursive: true });
 const pages = [...plan.prebuiltPages(), ...plan.filterPages()];
+const preloads = pagePreloads();
 for (const page of pages) {
-  writeFileSync(`public/app/pages/${page.name}.html`, plan.renderPage(readFileSync(shells[page.shell], "utf8"), page, vars));
+  let html = plan.renderPage(readFileSync(shells[page.shell], "utf8"), page, vars);
+  const links = page.shell === "app" ? preloads(page.route) : "";
+  if (links) html = html.replace("</head>", `${links}\n  </head>`);
+  writeFileSync(`public/app/pages/${page.name}.html`, html);
+}
+
+/**
+ * The React app loads each page's code only after its main script has run (lazy routes in
+ * web/src/main.tsx), so the page's text waited on two downloads in a row. A pre-built page knows
+ * which page it is: it names that page's own files up front, and the browser fetches them in
+ * parallel with the main script. Reads Vite's manifest; without one, pages get no extra links.
+ */
+function pagePreloads() {
+  const file = "public/app/.vite/manifest.json";
+  if (!existsSync(file)) return () => "";
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  const entry = Object.values(manifest).find((c) => c.isEntry);
+  // Already loaded or preloaded by the shell itself.
+  const have = new Set();
+  const walk = (key, into) => {
+    const c = manifest[key];
+    if (!c || into.has(c.file)) return;
+    into.add(c.file);
+    for (const k of c.imports ?? []) walk(k, into);
+  };
+  if (entry) walk(Object.keys(manifest).find((k) => manifest[k] === entry), have);
+  return (route) => {
+    // "/de/desktop" -> desktop, "/f/<id>" -> filter, "/" -> home (the router in web/src/main.tsx).
+    const base = route.replace(/^\/(?:pt|es|de|ru|ko)(?=\/|$)/, "") || "/";
+    let name = base.slice(1).replaceAll("/", "-");
+    if (base === "/") name = "home";
+    else if (base.startsWith("/f/")) name = "filter";
+    const key = `src/pages/${name}.tsx`;
+    if (!manifest[key]) return "";
+    const need = new Set();
+    walk(key, need);
+    return [...need].filter((f) => !have.has(f)).map((f) => `  <link rel="modulepreload" crossorigin href="/app/${f}">`).join("\n");
+  };
 }
 
 // The newest desktop app release, for the download buttons and the footer. If GitHub can't be

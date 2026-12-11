@@ -32,14 +32,6 @@ async function kv(mode: "get" | "put", value?: DirHandle): Promise<DirHandle | u
   });
 }
 
-export async function savedFolderName(): Promise<string | null> {
-  try {
-    return (await kv("get"))?.name ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /** Walks from Documents or My Games down to "Path of Exile 2" when the player picked a parent. */
 async function findGameFolder(dir: DirHandle): Promise<DirHandle> {
   const child = async (d: DirHandle, name: string) => { try { return (await d.getDirectoryHandle(name)) as DirHandle; } catch { return null; } };

@@ -22,6 +22,9 @@ export default defineConfig({
   build: {
     outDir: "../cloud/public/app",
     emptyOutDir: !process.argv.includes("--watch"),
+    // Which files each page needs: cloud/scripts/prerender.mjs reads it to tell the browser about a
+    // pre-built page's own code at once (modulepreload), instead of after the main script has run.
+    manifest: true,
     rollupOptions: process.argv.includes("--watch")
       ? { output: { entryFileNames: "dev/[name].js", chunkFileNames: "dev/[name].js", assetFileNames: "dev/[name][extname]" } }
       : {},

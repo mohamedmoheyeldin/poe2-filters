@@ -7,13 +7,13 @@
   },
   "pages": {
     "home | mobile": {
-      "performance": 72,
+      "performance": 73,
       "accessibility": 97,
       "best-practices": 96,
       "seo": 100
     },
     "home | desktop": {
-      "performance": 89,
+      "performance": 91,
       "accessibility": 97,
       "best-practices": 96,
       "seo": 100
@@ -32,13 +32,13 @@
     },
     "filter page | mobile": {
       "performance": 74,
-      "accessibility": 95,
+      "accessibility": 97,
       "best-practices": 96,
       "seo": 100
     },
     "filter page | desktop": {
-      "performance": 89,
-      "accessibility": 95,
+      "performance": 90,
+      "accessibility": 97,
       "best-practices": 96,
       "seo": 100
     },
@@ -55,19 +55,19 @@
       "seo": 100
     },
     "desktop app | mobile": {
-      "performance": 83,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100
-    },
-    "desktop app | desktop": {
       "performance": 89,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
     },
+    "desktop app | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
     "what's new (changelog) | mobile": {
-      "performance": 87,
+      "performance": 88,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
@@ -79,7 +79,7 @@
       "seo": 100
     },
     "guide | mobile": {
-      "performance": 81,
+      "performance": 85,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
@@ -91,7 +91,7 @@
       "seo": 100
     },
     "adaptive | mobile": {
-      "performance": 82,
+      "performance": 87,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
@@ -103,7 +103,7 @@
       "seo": 100
     },
     "about | mobile": {
-      "performance": 83,
+      "performance": 88,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
@@ -121,37 +121,37 @@
       "seo": 100
     },
     "home (German) | desktop": {
-      "performance": 90,
+      "performance": 91,
       "accessibility": 97,
       "best-practices": 96,
       "seo": 100
     },
     "desktop app (German) | mobile": {
-      "performance": 87,
+      "performance": 89,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
     },
     "desktop app (German) | desktop": {
-      "performance": 90,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100
-    },
-    "guide (German) | mobile": {
-      "performance": 81,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100
-    },
-    "guide (German) | desktop": {
       "performance": 91,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
     },
-    "adaptive (German) | mobile": {
+    "guide (German) | mobile": {
       "performance": 85,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "guide (German) | desktop": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "adaptive (German) | mobile": {
+      "performance": 86,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
@@ -163,14 +163,14 @@
       "seo": 100
     },
     "home (Korean) | mobile": {
-      "performance": 70,
-      "accessibility": 97,
+      "performance": 71,
+      "accessibility": 100,
       "best-practices": 96,
       "seo": 100
     },
     "home (Korean) | desktop": {
-      "performance": 90,
-      "accessibility": 97,
+      "performance": 91,
+      "accessibility": 100,
       "best-practices": 96,
       "seo": 100
     }

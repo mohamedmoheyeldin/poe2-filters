@@ -214,9 +214,9 @@ export default function Design() {
           </Panel>
           <Panel title="Logo">
             <div className="flex items-end gap-6 rounded-lg bg-primary p-4">
-              <img src="/img/logo-emblem.png" alt="PoE2 Filters emblem" width={64} height={64} className="size-16" />
-              <img src="/img/logo-emblem.png" alt="" width={36} height={36} className="size-9" />
-              <img src="/img/logo-emblem.png" alt="" width={24} height={24} className="size-6" />
+              <img src="/img/logo-emblem.webp" alt="PoE2 Filters emblem" width={64} height={64} className="size-16" />
+              <img src="/img/logo-emblem.webp" alt="" width={36} height={36} className="size-9" />
+              <img src="/img/logo-emblem.webp" alt="" width={24} height={24} className="size-6" />
             </div>
             <p className="text-md text-tertiary">Emblem on dark only, at 24, 36 or 64px, with clear space of half its width. Never recolored, stretched, outlined or placed on a busy picture. The name beside it is Cinzel.</p>
           </Panel>
