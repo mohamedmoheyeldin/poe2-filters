@@ -1,5 +1,3 @@
-# Install the Desktop App
-
 **PoE2 Filter** is a small free app for Windows, macOS and Linux. It installs any filter from poe2filters.com into your game folder and keeps it up to date in the background.
 
 <div align="center">

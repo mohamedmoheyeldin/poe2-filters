@@ -1,5 +1,3 @@
-# Architecture
-
 PoE2 Filters has two products that share one repository: the **website** at poe2filters.com and the **desktop app**, PoE2 Filter. This page is the map. The details live in [`docs/`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs) and are linked from each section.
 
 ## The big picture

@@ -1,5 +1,3 @@
-# CI Pipeline
-
 Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/.github/workflows/ci.yml). It first looks at what the pull request changes, so a website change doesn't wait for three desktop builds and an app change doesn't run the site tests. Cheap checks run first and the slow ones start only when those pass. The full description, with a diagram, is in [`docs/CI.md`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/CI.md).
 
 ## On every pull request

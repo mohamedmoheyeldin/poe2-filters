@@ -1,5 +1,3 @@
-# Troubleshooting
-
 Find your problem below. If nothing here fixes it, [report it](https://poe2filters.com/report) and I'll take a look.
 
 ## The filter doesn't show up in the game
@@ -64,6 +62,10 @@ No. Adaptive Filtering needs the game's local log, which consoles don't have. Se
 - Check the schedule in **Settings › Updates**. *Only when I click* runs nothing in the background.
 - With **Keep running in the background** off, the app does nothing while it's closed.
 - With **Keep my edits** on, a file you changed by hand is left alone on purpose.
+
+## The app isn't running after I restart my computer
+
+Check that **Keep running in the background** and **Start when my computer starts** are both on in Settings. The app puts its start entry back every time it opens, so opening it once repairs a missing entry.
 
 ## Still stuck?
 

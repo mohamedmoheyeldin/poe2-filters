@@ -12,3 +12,4 @@ by the next publish.
 - Rules: US English, never "we", release names only (never build numbers), nothing about how the
   Adaptive Filtering engine decides. Link to `docs/` for developer detail in place of copying it.
 - This README is not published.
+- Don't start a page with a `# Title` line: the wiki already shows the page's name as its title.

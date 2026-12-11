@@ -1,5 +1,3 @@
-# Getting Started
-
 A loot filter decides which items the game shows on the ground, how their labels look, and which drops get a sound, a beam or a map icon. Getting one into Path of Exile 2 takes about two minutes, and everything here is free.
 
 > **Shortest path on a PC:** install the [desktop app](Install-the-Desktop-App). It finds your game folder, installs any filter in one click and keeps it up to date.

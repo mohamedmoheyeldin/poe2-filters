@@ -1,5 +1,3 @@
-# Sounds
-
 A filter can play a sound when something worth picking up drops. There are two kinds of sound, kept in two separate lists on the website and in the app.
 
 ## Game sounds (the default)

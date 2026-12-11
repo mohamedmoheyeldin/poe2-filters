@@ -1,5 +1,3 @@
-# Privacy and Safety
-
 PoE2 Filters is private by design: no account, no ads, no trackers. This page lists exactly what the website and the app do, so you don't have to take that on trust.
 
 ## The desktop app

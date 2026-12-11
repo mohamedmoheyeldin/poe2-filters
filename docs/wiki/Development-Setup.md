@@ -1,5 +1,3 @@
-# Development Setup
-
 How to run the website and the desktop app on your own machine. This page is the quick version; the source of truth is [CONTRIBUTING.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/CONTRIBUTING.md) and [docs/DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DEVELOPMENT.md).
 
 ## What you need

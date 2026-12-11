@@ -1,5 +1,3 @@
-# The Filter Editor
-
 The [editor](https://poe2filters.com/editor) changes any part of a filter in the browser, with a live preview of real loot next to your changes. No account is needed.
 
 <div align="center">

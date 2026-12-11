@@ -1,5 +1,3 @@
-# Adaptive Filtering
-
 > **Beta · For PC players, in the desktop app.** Off until you turn it on.
 
 Most filter sites give you a file and leave the switching to you. With Adaptive Filtering you pick any filter once, and the free desktop app keeps it fitted to how far you are and what you play: looser while you level, tighter in the endgame, with gear for other builds dimmed. You click Reload in the game when it tells you, and that's all.

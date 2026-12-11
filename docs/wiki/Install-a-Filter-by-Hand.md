@@ -1,5 +1,3 @@
-# Install a Filter by Hand
-
 You don't need the desktop app to use a filter. Download the `.filter` file from [poe2filters.com/filters](https://poe2filters.com/filters) or the [editor](https://poe2filters.com/editor), put it in the game's filter folder, and pick it in the game.
 
 > In Chrome or Edge, **Save to game folder** on a filter page or in the editor does the copy in one click.

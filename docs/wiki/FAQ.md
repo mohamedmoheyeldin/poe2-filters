@@ -1,5 +1,3 @@
-# FAQ
-
 ## The basics
 
 **Is it free?**

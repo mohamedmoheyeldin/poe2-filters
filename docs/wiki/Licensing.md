@@ -1,5 +1,3 @@
-# Licensing
-
 PoE2 Filters is created by Mohamed Moheyeldin ([poe2filters.com](https://poe2filters.com)). It has three parts, each with its own license. The authoritative text is [LICENSING.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/LICENSING.md).
 
 | Part | License | In plain English |

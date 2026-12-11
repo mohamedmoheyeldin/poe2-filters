@@ -1,5 +1,3 @@
-# Choosing a Filter
-
 Every filter on [poe2filters.com/filters](https://poe2filters.com/filters) is built from four choices: a **look**, a **strictness**, your **class**, and a few options such as label text size and sounds. You can change any of them later without starting over.
 
 <div align="center">

@@ -1,5 +1,3 @@
-# Using the Desktop App
-
 The app has three pages: **Filters**, **Settings** and **About & updates**. What changed in each version is on [poe2filters.com/desktop/whats-new](https://poe2filters.com/desktop/whats-new).
 
 ## Installing filters
@@ -20,6 +18,7 @@ Before anything is written, the app lists exactly which files go in your game fo
 |---|---|
 | **Game filter folder** | Found automatically. Use **Choose…** if you keep the game somewhere unusual. |
 | **When you close the window** | *Keep running in the background* (recommended) leaves a small icon next to the clock, or in the menu bar on a Mac, so filters keep updating. Turn it off and closing the window quits the app completely. |
+| **When your computer starts** | *Start when my computer starts* is on by default: after a restart the app comes back by itself, quietly in the background. Turn it off if you'd rather open it yourself. |
 | **Updates** | Only when you click, at login, every 3 hours, daily or weekly. |
 | **Notify me** | A system notification when a background update changed your filters. |
 | **Keep my edits** | Never overwrite or remove a filter file you changed by hand in the game folder. |

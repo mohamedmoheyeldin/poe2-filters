@@ -1,5 +1,3 @@
-# Console Players
-
 Every poe2filters.com filter works on **PlayStation** and **Xbox**. Consoles can't load files, so the filter goes on your pathofexile.com account and the game picks it up from there. You need a computer or a phone for a few minutes.
 
 The website has the same steps with pictures in every language: [poe2filters.com/console](https://poe2filters.com/console).
