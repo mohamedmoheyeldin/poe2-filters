@@ -673,7 +673,7 @@ fn spawn_self(args: &[&str]) -> bool {
 /// The release name players see in the app ("Beta V1"). Never show the build number (Cargo.toml /
 /// tauri.conf.json), which only the updater compares. Change this with each named release and add
 /// it at the top of cloud/src/shared/app-releases.ts (scripts/check-versions.mjs checks they match).
-pub(crate) const RELEASE_NAME: &str = "Beta V11";
+pub(crate) const RELEASE_NAME: &str = "Beta V12";
 
 #[derive(Serialize)]
 struct View {
@@ -816,10 +816,18 @@ async fn check_app_update(app: tauri::AppHandle) -> Result<Option<AppUpdate>, St
         Ok(update) => update,
         // The update file isn't there (404): no signed release has been published yet, so there
         // is nothing newer than this copy. Only a real network error is shown as an error.
-        Err(tauri_plugin_updater::Error::ReleaseNotFound) => None,
+        Err(e) if nothing_ready_for_this_system(&e) => None,
         Err(e) => return Err(e.to_string()),
     };
     Ok(update.map(|u| AppUpdate { version: u.version.clone(), notes: u.body.clone(), can_install: self_updates() }))
+}
+
+/// Update check answers that mean "nothing newer for this copy" rather than a failure:
+/// no update file yet (404), or a file with no entry for this system yet (a new version is still
+/// being published). Only real failures, such as no network, are shown as errors.
+fn nothing_ready_for_this_system(e: &tauri_plugin_updater::Error) -> bool {
+    use tauri_plugin_updater::Error;
+    matches!(e, Error::ReleaseNotFound | Error::TargetNotFound(_) | Error::TargetsNotFound(_))
 }
 
 /// Download, verify (signature) and install the new version, then restart.
@@ -998,6 +1006,15 @@ fn open_site_filter(id: String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn update_check_treats_missing_entries_as_up_to_date() {
+        use tauri_plugin_updater::Error;
+        assert!(super::nothing_ready_for_this_system(&Error::ReleaseNotFound));
+        assert!(super::nothing_ready_for_this_system(&Error::TargetNotFound("windows-x86_64".into())));
+        assert!(super::nothing_ready_for_this_system(&Error::TargetsNotFound(vec!["windows-x86_64-nsis".into()])));
+        assert!(!super::nothing_ready_for_this_system(&Error::Network("offline".into())));
+    }
+
     use super::newer;
 
     #[test]

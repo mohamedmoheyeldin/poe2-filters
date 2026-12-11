@@ -315,15 +315,15 @@ function renderAdaptive() {
   line.textContent = d.status || "";
   const picker = $("ad-picker");
   const chars = (ad.status && ad.status.characters) || [];
-  const unsure = live && !draft && d.sure !== "confirmed";
+  // Only shown when no character is known yet. A guessed character isn't announced here; a wrong guess
+  // is fixed with "This is my character" in the Characters list, or by the next level-up.
+  const unsure = live && !draft && d.sure === "unknown";
   picker.hidden = !unsure;
   if (unsure) {
-    $("ad-picker-text").textContent = d.sure === "unknown"
-      ? "Character not detected yet. Your filter stays relaxed until your character levels up once, or you pick it here."
-      : `Assuming you're on ${d.character}. Someone else?`;
+    $("ad-picker-text").textContent = "Character not detected yet. Your filter stays relaxed until your character levels up once, or you pick it here.";
     const box = $("ad-picker-names");
     box.replaceChildren();
-    for (const c of chars.filter((c) => c.name !== d.character || d.sure === "unknown").slice(0, 6)) {
+    for (const c of chars.slice(0, 6)) {
       const b = el("button", "btn small", `${c.name} (${c.class}, level ${c.level})`);
       b.type = "button";
       b.addEventListener("click", () => adCharacter("pick", c.name));

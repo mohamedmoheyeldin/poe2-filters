@@ -8,14 +8,17 @@ name: Labels
 # - "Label pull request": every pull request gets the labels that fit its changed files, branch
 #   and title. It only ever adds labels, so one picked by hand always stays.
 #
-# pull_request_target is used so pull requests from Dependabot and from forks can be labeled too.
-# That is safe here because the job never checks out or runs the pull request's code: it takes
-# these two files from the base branch and reads the list of changed files through the API.
+# Runs on pull_request, not pull_request_target: GitHub blocks pull_request_target on public
+# repositories unless an Actions policy allows it, and every such run ended in "Startup failure".
+# The job takes the two files from the base branch and reads the changed files through the API,
+# so it never runs the pull request's code. Pull requests from forks and from Dependabot get a
+# read-only token and are skipped (Dependabot adds its own labels, .github/dependabot.yml).
 on:
   push:
     branches: [dev]
     paths: ['.github/labels.json', 'scripts/labels.mjs', '.github/workflows/labels.yml']
-  pull_request_target:
+  pull_request:
+    branches: [dev]
     types: [opened, reopened, synchronize, edited]
   workflow_dispatch:
 
@@ -24,7 +27,7 @@ permissions: {}
 jobs:
   sync:
     name: Sync labels
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -49,7 +52,10 @@ jobs:
 
   label:
     name: Label pull request
-    if: github.event_name == 'pull_request_target'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -60,10 +66,10 @@ jobs:
       group: labels-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     steps:
-      # The base branch's copy of the two files, never the pull request's: with no "ref", a
-      # pull_request_target run checks out the base branch, which only merged work can change.
+      # The base branch's copy of the two files, never the pull request's.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.base_ref }}
           persist-credentials: false
           sparse-checkout: |
             .github/labels.json

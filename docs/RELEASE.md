@@ -103,7 +103,10 @@ approval, once Windows code signing is on.
      name matches everywhere and that the build is newer than every earlier tag, and tags the
      commit. Then the **Updater self-test** (about 12 minutes), then **Release** (tests, Windows,
      macOS universal and Linux builds, update signatures, the GitHub release named
-     "PoE2 Filters Beta V10" with `latest.json`). About 35 minutes in all;
+     "PoE2 Filters Beta V10" with `latest.json`). About 35 minutes in all. The release stays a
+     **draft** until the last job has attached the Windows files and checked that `latest.json`
+     lists Windows, macOS and Linux; only then is it published as the latest release. Before that,
+     players' apps and the site keep seeing the previous release;
    - finally *Merge main back into dev*, which merges `main` into `dev` and rebuilds the files made
      from the changelog, so the next release starts clean. This runs after every merge into
      `main`, app release or not.
@@ -112,7 +115,7 @@ approval, once Windows code signing is on.
    `linux-x86_64` entries.
 
 If something fails: open **Release on main** on the Actions tab and press **Re-run failed jobs**
-(the tag stays, the failed builds run again). A fresh run of the whole workflow would see the tag
+(the tag stays, the failed builds run again, and the draft is published at the end). A fresh run of the whole workflow would see the tag
 and skip the release. If a release must start over completely, delete the GitHub release and the
 tag, then run **Release on main** by hand ("Run workflow" on `main`). If *Merge main back into dev*
 reports a clash, merge `main` into a branch off `dev` and open a pull request.
