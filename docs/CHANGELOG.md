@@ -23,6 +23,8 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 ### Fixed
 
 - [Website] [App] Duelist and Shadow filters can be picked and downloaded on the site and in the app. Since 1.0 came out they were refused as an unknown class.
+- [Filters] Class filters now show your class's rare weapons and armor in the colors of the look you picked. Before, those labels kept the game's plain gray text on black in every look.
+- [Filters] Rising Tide: labels that grow for bigger stacks and the campaign now also get their beam and alert sound.
 
 ## Beta V13 - 2026-12-12
 

@@ -1674,7 +1674,9 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
         continue;
       }
       (change as Record<string, unknown>)[k] = want;
-    } else if (!cont && b.action === "Show" && (rank === "S" || rank === "A") && want && (k === "effect" || k === "icon" || k === "sound")) {
+    } else if (!cont && b.action === "Show" && want && (k === "effect" || k === "icon" || k === "sound")) {
+      // The look wants a beam, map icon or alert the base rule doesn't have (top drops, a "wide
+      // beams" look's lesser drops, or a label grown one rank up): add it, so the look shows in full.
       (change as Record<string, unknown>)[k] = want;
     } else if (!cont && b.action === "Show" && k === "dropSound" && want === false) {
       // Ghost labels: lesser drops land without the game's clink.
@@ -1701,6 +1703,26 @@ function restyle(b: Block, t: TemplateLook, opts: LookOptions, looks: Map<string
   const comment = dropTags(dropTags(dropTags(header, STYLE_TAG), HIGHLIGHT_TAG), RANK_TAG);
   b.rest = `${comment.trimEnd()} +rank:${rank} +group:${group}`;
   if (!/#/.test(b.rest)) b.rest = ` #${b.rest}`;
+}
+
+/**
+ * The site's own extra rules (class presets, starter rules) set only what they are about, such as
+ * a gold border. Everything else comes from the look, as for rare gear (rank B), so these labels
+ * never fall back to the game's plain gray-on-black: text in the rarity's color, the look's label
+ * fill and size. What the rule sets itself wins.
+ */
+export function fillRuleLook(b: Block, opts: LookOptions | undefined): void {
+  if (b.action !== "Show" || findLine(b, "Continue") >= 0) return;
+  const t = templateById(lookId(opts))!;
+  const look = lookFor(t, "gear", "B", opts ?? {});
+  const has = (kw: string) => findLine(b, kw) >= 0;
+  const r = singleRarity(b);
+  const change: Style = {};
+  if (!has("SetTextColor")) change.text = r ? readable(RARITY_TEXT[r], t) : look.text;
+  if (!has("SetBackgroundColor")) change.bg = look.bg;
+  if (!has("SetBorderColor") && look.border) change.border = look.border;
+  if (!has("SetFontSize")) change.size = look.size;
+  applyStyle(b, change);
 }
 
 /** Kinds of drop whose labels grow in the campaign (Form.grow). Gear stays as it is: there's too much of it. */
