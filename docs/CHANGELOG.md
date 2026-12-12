@@ -15,6 +15,24 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V14 - 2026-12-12
+<!-- build: 0.15.0 -->
+
+The app finds your new 1.0 characters again and never guesses who you play, with one simpler Sounds list.
+
+### Changed
+
+- [Website] The Path of Exile 2 1.0 note on the home page now says every filter supports 1.0 and the new Duelist and Shadow classes, with a link to report any problem.
+- [App] Adaptive Filtering has one Sounds list instead of two. The game's built-in sounds come first (they work on PC and console), and the custom .mp3 sound packs (PC only) are in their own group at the bottom of the same list.
+- [App] While Adaptive Filtering is on, the filter it uses is shown first in the filter list, under "In use now", and the button at the bottom names any other filter it updates.
+
+### Fixed
+
+- [App] Adaptive Filtering notices new characters again. Since PoE2 1.0, a character made after another one could be taken for a party member, so "Follow a character" didn't list it and the filter kept the old character's class. Every character the game log mentions can now be picked there, and the app no longer guesses who plays after you log in: it waits for a level-up, or for you to pick or follow a character. The status line under the filter now reads in plain words: your character, class, level, stage of the game and strictness, or "No character yet".
+- [Website] [App] Duelist and Shadow filters can be picked and downloaded on the site and in the app. Since 1.0 came out they were refused as an unknown class.
+- [Filters] Class filters now show your class's rare weapons and armor in the colors of the look you picked. Before, those labels kept the game's plain gray text on black in every look.
+- [Filters] Rising Tide: labels that grow for bigger stacks and the campaign now also get their beam and alert sound.
+
 ## Beta V13 - 2026-12-12
 
 Every filter works in Path of Exile 2 1.0, with the new swords, daggers, traps and shield types.

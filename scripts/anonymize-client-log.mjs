@@ -47,19 +47,35 @@ function scrub(line) {
   if (c) return `${head}: ${alias('Character', c[1])} (${c[2]}) is now level ${c[3]}`;
   c = msg.match(/^: (\S+) has (joined|left) the (area|party)\.?$/);
   if (c) return `${head}: ${alias('Character', c[1])} has ${c[2]} the ${c[3]}.`;
+  c = msg.match(/^: (\S+) has been slain\.?$/);
+  if (c) return `${head}: ${alias('Character', c[1])} has been slain.`;
   msg = msg
     .replace(/Joined guild named .* with (\d+) members/, 'Joined guild named Guild1 with $1 members')
     .replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?/g, '192.0.2.1$1')
     .replace(/([A-Za-z]:[\\/]Users[\\/])[^\\/]+/g, '$1Player')
     .replace(/\/(home|Users)\/[^/\s]+/g, '/$1/player')
+    // Signed download links (shop videos): the access key goes.
+    .replace(/([?&](?:key|token|sig|signature)=)[^&\s'"]+/gi, '$1redacted')
     .replace(/Instance ID = \d+/, 'Instance ID = 1000000000')
     .replace(/SecurityCode = \d+/, 'SecurityCode = 0');
+  // Any other line that names one of the characters (a line shape added in a later patch).
+  for (const [key, a] of names) {
+    if (key.startsWith('Character:')) msg = msg.split(key.slice('Character:'.length)).join(a);
+  }
   // OneDrive folder names, repeated until none are left.
   for (let prev = ''; prev !== msg; ) {
     prev = msg;
     msg = msg.replace(/OneDrive[\\/]/g, '');
   }
   return head + msg;
+}
+
+// Character names first, in order of their first level-up, so a line that names one before its
+// level-up (or in a shape this script doesn't know) is replaced too.
+for (let i = 0, k = 1; i < parts.length; i += 2, k += 1) {
+  if (k < from || k > to) continue;
+  const c = parts[i].match(/\] : (\S+) \([^)]+\) is now level \d+$/);
+  if (c) alias('Character', c[1]);
 }
 
 let n = 0;

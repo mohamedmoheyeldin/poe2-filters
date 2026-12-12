@@ -54,7 +54,7 @@ changed value is a changed decision for players.
 - `[SCENE] Set Source [Atlas]` and `[Interlude]` are read as place names (seen in
   `real-hideout-chat-and-vendor` and `real-act-3-town-and-bog`). The engine doesn't use place
   names for any decision, so this changes nothing in the filter.
-- Party members who level up are remembered by name but don't take over from the player's own
+- Party members who level up (or joined the area) are remembered by name but don't take over from the player's own
   character (`modeled-party-members-level-up`, `modeled-party-following-one-character`). Who the
   engine treats as "mine" is its own logic; these samples only record the outcome.
 - Whether level-up lines are translated in the game's other languages isn't confirmed. If they

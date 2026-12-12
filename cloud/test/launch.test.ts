@@ -8,7 +8,8 @@ const rule = (conds: string[]): CustomRule => ({ id: "r", on: true, name: "Test 
 
 describe("PoE2 1.0 launch prep", () => {
   it("keeps the Duelist and Shadow behind the launch flag, with emblems ready", () => {
-    expect(LAUNCH_1_0).toBe(Date.now() >= Date.UTC(2026, 11, 11, 8));
+    // On for good: a Worker's clock reads 1970 while modules load, so it must not depend on the time.
+    expect(LAUNCH_1_0).toBe(true);
     for (const c of Object.keys(CLASSES_1_0)) {
       expect(Object.keys(CLASSES).includes(c)).toBe(LAUNCH_1_0);
       expect(CLASS_GLYPH[c]).toBeTruthy();

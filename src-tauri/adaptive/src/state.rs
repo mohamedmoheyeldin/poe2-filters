@@ -63,6 +63,8 @@ pub struct State {
     pub new_character: bool,
     /// The character changed and the filter hasn't been rewritten for it yet.
     pub switch_pending: bool,
+    /// Players who joined the area this session: party members.
+    pub joined: Vec<String>,
     pub history: Vec<HistoryEntry>,
 }
 

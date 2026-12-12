@@ -9,7 +9,7 @@ import { applyStyle, styleLines, type Style } from "./style";
 import { BAR, credits, layoutBody, originalHeader } from "./layout";
 import { houseFormat } from "./house";
 import { OWN_BASE_VERSION, ownBase } from "./own/rules";
-import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, RETIRED_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
+import { ALERT_KEYS, ALERT_PICK, applyTemplate, fillRuleLook, parseLibPick, RETIRED_LOOK, soundPackById, TEMPLATES, type LookOptions } from "./template";
 import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 import { byText } from "./order";
@@ -444,6 +444,11 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   nodes = applyChanges(nodes, recipe, report, prices, sheet);
   const info = { name, meta: recipe.meta, look: recipe.look, level: recipe.base.level, baseVersion: OWN_BASE_VERSION, sections, prices: prices ?? (recipe.priceRules ? sheet : null) };
   const rules = ruleNodes(fitClasses(recipe.rules, base), true);
+  // The site's own extra rules (class presets, starters) take the rest of their look from the
+  // chosen look and follow the text size; the player's own rules stay exactly as they wrote them.
+  const builtIn = rules.filter((n): n is Block => n.kind === "block" && /^(preset|p2f)-/.test(n.tier ?? ""));
+  for (const b of builtIn) fillRuleLook(b, recipe.look);
+  if (recipe.fontShift) shiftFonts(builtIn, recipe.fontShift);
   // Our own way of writing rules (house.ts); the player's free text stays as they wrote it.
   houseFormat(nodes);
   houseFormat(rules);

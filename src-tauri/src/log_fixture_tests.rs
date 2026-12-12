@@ -52,6 +52,7 @@ fn replay(lines: &[String], follow: &str) -> Value {
             Event::AreaName(_) => area_names += 1,
             Event::LevelUp { .. } => level_ups += 1,
             Event::Quit => quits += 1,
+            Event::Joined(_) => {}
         }
         // The line number stands in for the clock, so a result never depends on the real time.
         on_event(&pack, &mut state, &e, follow, i as u64 + 1);
@@ -114,6 +115,39 @@ fn log_fixture_sessions_match_their_expected_results() {
         }
     }
     assert!(wrong.is_empty(), "the log reader no longer gives the expected result for:\n{}", wrong.join("\n"));
+}
+
+/// Eldin's report (Beta V12, PoE2 1.0): a character from days ago is remembered as the player's;
+/// on login the area level fits it, so the engine assumes it still plays. Then a brand-new Shadow
+/// and a brand-new Duelist level up, and both were taken for party members, so "Follow a
+/// character" listed only the old one and the filter kept its class. Real 1.0 log, made anonymous.
+#[test]
+fn log_fixture_new_characters_are_never_taken_for_party_members() {
+    let pack = Pack::bundled();
+    let mut state = State::default();
+    state.characters.insert("OldSorc".into(), engine::Character { shown: "Sorceress".into(), level: 2, area_level: 8, mine: true, ..Default::default() });
+    state.active = "OldSorc".into();
+    state.sure = engine::Sure::Confirmed;
+    // What the app does when it starts: whatever the log's end says is a new session.
+    on_event(&pack, &mut state, &Event::Session, "", 0);
+    let s = fixtures().join("sessions/real-1-0-new-duelist-after-shadow.txt");
+    let mut shadow_seen = false;
+    for (i, l) in lines_of(&fs::read(s).unwrap()).iter().enumerate() {
+        if let Some(e) = parse(l) {
+            on_event(&pack, &mut state, &e, "", i as u64 + 1);
+            if matches!(&e, Event::LevelUp { name, .. } if name == "Character1") {
+                assert_eq!((state.active.as_str(), state.sure), ("Character1", engine::Sure::Confirmed), "line {}", i + 1);
+                shadow_seen = true;
+            }
+        }
+    }
+    assert!(shadow_seen);
+    assert_eq!(state.active, "Character2");
+    assert_eq!(state.sure, engine::Sure::Confirmed);
+    assert_eq!(decide(&pack, &Tuning::default(), &state).class, "Duelist");
+    for n in ["Character1", "Character2", "OldSorc"] {
+        assert!(state.characters[n].mine, "{n} should be one of the player's characters");
+    }
 }
 
 /// Windows (CRLF), Linux/macOS (LF) and old-Mac (lone CR never happens, but must not break it)
@@ -239,6 +273,7 @@ fn check_event(e: &Event, line: &str) {
         Event::LevelUp { name, class, level } => {
             assert!((1..=100).contains(level) && !name.is_empty() && !name.contains(' ') && !class.is_empty(), "{line}");
         }
+        Event::Joined(name) => assert!(!name.is_empty() && !name.contains(' '), "{line}"),
         Event::Session | Event::NewCharacter | Event::Quit => {}
     }
 }

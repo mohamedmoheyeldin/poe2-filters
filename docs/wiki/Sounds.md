@@ -1,4 +1,4 @@
-A filter can play a sound when something worth picking up drops. There are two kinds of sound, kept in two separate lists on the website and in the app.
+A filter can play a sound when something worth picking up drops. There are two kinds of sound. On the website they are two lists; in the desktop app's Adaptive Filtering settings they are one **Sounds** list with two groups: "Built into the game" first, then "Custom sound packs (.mp3 files, PC only)". Picking one replaces the other.
 
 ## Game sounds (the default)
 

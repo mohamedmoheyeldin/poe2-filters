@@ -26,11 +26,11 @@
     },
     {
       "ascendancy": "",
-      "class": "Warrior",
+      "class": "",
       "line": 9,
       "phase": 2,
-      "strictness": 0,
-      "sure": "assumed"
+      "strictness": 1,
+      "sure": "unknown"
     },
     {
       "ascendancy": "",
@@ -50,11 +50,11 @@
     },
     {
       "ascendancy": "",
-      "class": "Huntress",
+      "class": "",
       "line": 17,
       "phase": 0,
       "strictness": 0,
-      "sure": "assumed"
+      "sure": "unknown"
     },
     {
       "ascendancy": "Amazon",
