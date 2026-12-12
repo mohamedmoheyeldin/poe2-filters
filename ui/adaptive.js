@@ -136,6 +136,11 @@ function renderAction() {
     actionKind = "install";
     title = inst.textContent;
     note = "Writes the filters you picked to your game folder.";
+    // With Adaptive Filtering on, say that this button is about the OTHER filters, by name.
+    const names = typeof planNames !== "undefined" ? planNames : [];
+    if (adBar && adBar.look && names.length) {
+      note = `Updates your other filter${names.length === 1 ? "" : "s"}: ${names.join(", ")}. ${adBar.look} Auto (Adaptive Filtering) is already applied.`;
+    }
     text = inst.textContent;
   } else if (adBar) {
     actionKind = "none";
@@ -271,6 +276,35 @@ function adDecision() {
   return (ad.status && ad.status.decision) || ad.decision;
 }
 
+/**
+ * The one Sounds list: the game's built-in sets first, then the custom .mp3 packs, each in its own group.
+ * A value is "game:<id>" or "pack:<id>"; "" is the filter's own game sounds.
+ */
+function soundOptions(select, s) {
+  const opt = (v, label) => { const o = el("option", null, label); o.value = v; return o; };
+  const group = (label, list) => { const g = document.createElement("optgroup"); g.label = label; g.append(...list); return g; };
+  const known = (list, id) => list.some((p) => p.id === id);
+  const game = [opt("", "The filter's own"), ...adaptiveSounds.game.map((p) => opt(`game:${p.id}`, p.name))];
+  if (s.game_sounds && !known(adaptiveSounds.game, s.game_sounds)) game.push(opt(`game:${s.game_sounds}`, s.game_sounds));
+  const packs = adaptiveSounds.extra.map((p) => opt(`pack:${p.id}`, p.name));
+  if (s.sound_pack && !known(adaptiveSounds.extra, s.sound_pack)) packs.push(opt(`pack:${s.sound_pack}`, s.sound_pack));
+  select.replaceChildren(group("Built into the game (PC and console)", game), ...(packs.length ? [group("Custom sound packs (.mp3 files, PC only)", packs)] : []));
+  select.value = soundValue(s);
+  if (select.value !== soundValue(s)) select.value = "";
+}
+
+/** The list's value for the settings: a custom pack wins, since it is what the player hears. */
+function soundValue(s) {
+  if (s.sound_pack) return `pack:${s.sound_pack}`;
+  return s.game_sounds ? `game:${s.game_sounds}` : "";
+}
+
+/** What one pick in the Sounds list sets: one of the two, never both. */
+function soundChoice(value) {
+  if (value.startsWith("pack:")) return { game_sounds: "", sound_pack: value.slice(5) };
+  return { game_sounds: value.startsWith("game:") ? value.slice(5) : "", sound_pack: "" };
+}
+
 function renderAdaptive() {
   if (!ad) return;
   const s = adSettings();
@@ -358,15 +392,15 @@ function renderAdaptive() {
   const followNames = [...new Set([t.follow, ...chars.filter((c) => c.mine).map((c) => c.name)].filter(Boolean))];
   options($("ad-follow"), [["", "Whoever levels up"], ...followNames.map((n) => [n, n])], t.follow);
   $("ad-hold").value = t.hold_until_town ? "1" : "0";
-  // Sounds: the game's own by default. An extra pack is a choice, because it puts .mp3 files in the game folder.
-  const kept = (list, v) => (v && !list.some((p) => p.id === v) ? [[v, v]] : []);
-  options($("ad-game-sounds"), [["", "The filter's own (built into the game)"], ...adaptiveSounds.game.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.game, s.game_sounds)], s.game_sounds || "");
-  options($("ad-sound-pack"), [["", "None: game sounds only"], ...adaptiveSounds.extra.map((p) => [p.id, p.name]), ...kept(adaptiveSounds.extra, s.sound_pack)], s.sound_pack || "");
+  // Sounds: ONE choice, in two groups. The game's own sounds are the default; a custom pack is a
+  // choice, because it puts .mp3 files in the game folder (PC only).
+  soundOptions($("ad-sounds"), s);
   $("ad-text-size").value = s.text_size || "";
-  const extraNow = adaptiveSounds.extra.find((p) => p.id === s.sound_pack);
+  const packNow = adaptiveSounds.extra.find((p) => p.id === s.sound_pack);
+  const gameNow = adaptiveSounds.game.find((p) => p.id === s.game_sounds);
   $("ad-sounds-hint").textContent = s.sound_pack
-    ? `Sounds: the ${extraNow ? extraNow.name : s.sound_pack} pack. The app keeps its .mp3 files in one folder named poe2filters-sounds inside your filter folder, so the filter list stays clean, and removes them when you stop using the pack. PC only: consoles can't use sound files.`
-    : "Sounds: built into the game, so no extra files go in your game folder. Extra sound packs are optional; their .mp3 files go in one folder named poe2filters-sounds.";
+    ? `Sounds: the ${packNow ? packNow.name : s.sound_pack} custom pack. The app keeps its .mp3 files in one folder named poe2filters-sounds inside your filter folder and removes them when you pick other sounds. PC only: consoles can't play sound files.`
+    : `Sounds: ${gameNow ? `${gameNow.name}, built into the game` : "the filter's own, built into the game"}. Nothing extra goes in your game folder. Custom sound packs (.mp3 files, PC only) are at the bottom of the same list.`;
 
   // Warnings come from the engine: allowed, but marked.
   const warn = $("ad-warnings");
@@ -590,8 +624,7 @@ async function setupAdaptive() {
   $("ad-pin").addEventListener("change", (e) => adEdit((s) => { s.tuning.pin = e.target.value === "" ? null : Number(e.target.value); }));
   $("ad-follow").addEventListener("change", (e) => adEdit((s) => { s.tuning.follow = e.target.value; }));
   $("ad-hold").addEventListener("change", (e) => adEdit((s) => { s.tuning.hold_until_town = e.target.value === "1"; }));
-  $("ad-game-sounds").addEventListener("change", (e) => adEdit((s) => { s.game_sounds = e.target.value; }));
-  $("ad-sound-pack").addEventListener("change", (e) => adEdit((s) => { s.sound_pack = e.target.value; }));
+  $("ad-sounds").addEventListener("change", (e) => adEdit((s) => { Object.assign(s, soundChoice(e.target.value)); }));
   $("ad-text-size").addEventListener("change", (e) => adEdit((s) => { s.text_size = e.target.value; }));
   $("ad-back-auto").addEventListener("click", () => adEdit((s) => {
     // One click back to the recommended setup: Auto, everything on, nothing forced.

@@ -96,6 +96,8 @@ function currentSettings() {
 let planAsk = 0;
 let planEmpty = true;
 let planNone = true;
+// The names of the filters the install button writes, so the bar at the bottom can say which they are.
+let planNames = [];
 /** While Adaptive Filtering is on and nothing else is picked, the Install button has no job: say so and hide it. */
 function showInstallBox() {
   const idle = syncOn() && planEmpty;
@@ -156,6 +158,7 @@ async function renderPlan() {
   btn.title = btn.disabled ? "Pick a filter above first" : "";
   planEmpty = btn.disabled;
   planNone = n === 0;
+  planNames = plan.filters.map((f) => f.site_name || f.file);
   showInstallBox();
   btn.textContent = n === 0
     ? (plan.remove.length ? `Remove ${plural(plan.remove.length)}` : "Install Filters")
@@ -848,15 +851,27 @@ function renderSyncList() {
   const shown = (k) => !site.source || site.source === k;
   const hit = (...words) => !q || words.join(" ").toLowerCase().includes(q);
   const out = [];
-  const mine = (view && view.settings.site || []).filter((c) => hit(c.name));
+  // The filter in use comes first, under its own heading, so it is never confused with the others.
+  const using = adaptiveLook();
+  const mineCard = (c) => ({ value: c.code ? `code:${c.code}` : `filter:${c.id}`, name: c.name, by: el("span", "by", c.code ? "Your filter, from a share link" : `By ${c.by || "a player"}`), desc: "Keeps its own rules. Adaptive Filtering changes its strictness and adds its layer." });
+  const lookCard = (l) => ({ value: l.id, name: l.name, by: el("span", "by", "Made by poe2filters.com"), desc: l.description, swatch: l.swatch });
+  const allMine = (view && view.settings.site || []).map(mineCard);
+  const allLooks = (adaptiveLooks || []).map(lookCard);
+  const current = using ? [...allMine, ...allLooks].find((c) => c.value === using) : null;
+  if (current && !q) {
+    out.push(el("h3", "look-group", "In use now"));
+    out.push(syncCard(current));
+  }
+  const notCurrent = (c) => !current || q || c.value !== current.value;
+  const mine = allMine.filter((c) => notCurrent(c) && hit(c.name));
   if (!site.source && mine.length) {
-    out.push(el("h3", "look-group", "Your filters in this app"));
-    for (const c of mine) out.push(syncCard({ value: c.code ? `code:${c.code}` : `filter:${c.id}`, name: c.name, by: el("span", "by", c.code ? "Your filter, from a share link" : `By ${c.by || "a player"}`), desc: "Keeps its own rules. Adaptive Filtering changes its strictness and adds its layer." }));
+    out.push(el("h3", "look-group", current ? "Your other filters in this app" : "Your filters in this app"));
+    for (const c of mine) out.push(syncCard(c));
   }
   if (shown("poe2filters")) {
-    const looks = (adaptiveLooks || []).filter((l) => hit(l.name, l.description || ""));
+    const looks = allLooks.filter((c) => notCurrent(c) && hit(c.name, c.desc || ""));
     if (looks.length) out.push(el("h3", "look-group", "Made by poe2filters.com"));
-    for (const l of looks.slice(0, syncShown)) out.push(syncCard({ value: l.id, name: l.name, by: el("span", "by", "Made by poe2filters.com"), desc: l.description, swatch: l.swatch }));
+    for (const c of looks.slice(0, syncShown)) out.push(syncCard(c));
     if (looks.length > syncShown) {
       const b = el("button", "btn small look-more", "Show more");
       b.type = "button";

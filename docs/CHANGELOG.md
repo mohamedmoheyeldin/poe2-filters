@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Changed
+
+- [App] Adaptive Filtering has one Sounds list instead of two. The game's built-in sounds come first (they work on PC and console), and the custom .mp3 sound packs (PC only) are in their own group at the bottom of the same list.
+- [App] While Adaptive Filtering is on, the filter it uses is shown first in the filter list, under "In use now", and the button at the bottom names any other filter it updates.
+
 ### Fixed
 
 - [Website] [App] Duelist and Shadow filters can be picked and downloaded on the site and in the app. Since 1.0 came out they were refused as an unknown class.
