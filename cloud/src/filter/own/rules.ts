@@ -19,9 +19,9 @@
  * and tier, and a look styles them by kind and rank.
  */
 import { ENDGAME_LEVEL } from "../../shared/lists";
-import { FAMILIES, type Family, type Group, type Rank } from "./dictionary";
+import { FAMILIES, LEGACY_PREFIX, type Family, type Group, type Rank } from "./dictionary";
 
-export const OWN_BASE_VERSION = "1.2.0";
+export const OWN_BASE_VERSION = "1.2.1";
 export const STRICTNESS_COUNT = 7;
 
 type Action = "Show" | "Hide";
@@ -49,11 +49,9 @@ const ALL_GEAR = `Class == ${q([...ARMOUR_CLASSES, ...WEAPON_CLASSES, ...JEWELRY
 
 /** Unique items on these bases include the rarest in the game: they get the top alert. */
 const CHASE_UNIQUE_BASES = [
-  "Heavy Belt", "Runemastered Heavy Belt", "Utility Belt", "Ring", "Stellar Amulet", "Silk Robe", "Runemastered Silk Robe",
-  "Grand Regalia", "Runemastered Grand Regalia", "Sacrificial Regalia", "Runemastered Sacrificial Regalia",
-  "Spiral Wraps", "Runemastered Spiral Wraps", "Furtive Wraps", "Runemastered Furtive Wraps", "Armoured Cap", "Runemastered Armoured Cap",
-  "Moulded Mitts", "Runemastered Moulded Mitts", "Conqueror Plate", "Runeforged Conqueror Plate", "Desolate Crossbow", "Shrine Sceptre",
-  "Tethering Bands", "Golden Visage", "Timeless Jewel", "Time-Lost Diamond", "Diamond", "Sapphire",
+  "Heavy Belt", "Utility Belt", "Ring", "Stellar Amulet", "Silk Robe", "Grand Regalia", "Sacrificial Regalia",
+  "Spiral Wraps", "Furtive Wraps", "Plumed Cap",
+  "Moulded Mitts", "Conqueror Plate", "Desolate Crossbow", "Shrine Sceptre", "Timeless Jewel", "Time-Lost Diamond", "Diamond", "Sapphire",
 ];
 const RELICS = ["Urn Relic", "Amphora Relic", "Vase Relic", "Seal Relic", "Coffer Relic", "Tapestry Relic", "Incense Relic"];
 const TRIALS = ["Djinn Barya", "Test of Strength Barya", "Test of Will Barya", "Test of Cunning Barya", "Test of Time Barya", "Inscribed Ultimatum"];
@@ -131,9 +129,13 @@ export function ownRules(level: number): Item[] {
 
   out.push({ section: "Runes, soul cores and idols" });
   for (const f of FAMILIES.filter((x) => x.group === "socket")) out.push(...familyRules(f, L));
+  out.push({ sub: "Legacy runes" });
+  show("socket", "A", "sockets->legacy", "a", `BaseType "${LEGACY_PREFIX}"`);
 
   out.push({ section: "Fragments, keys and tablets" });
   for (const f of FAMILIES.filter((x) => x.group === "fragment")) out.push(...familyRules(f, L));
+  show("fragment", "S", "fragments->pinnacle", "keys", 'Class == "Pinnacle Keys"');
+  show("fragment", "A", "fragments->logbook", "any", 'Class == "Expedition Logbook"');
   show("fragment", "B", "fragments->tablet", "rare", 'Class == "Tablet"', "Rarity Rare");
   show("fragment", "B", "fragments->tablet", "any", 'Class == "Tablet"');
   show("fragment", "C", "relics", "any", `BaseType == ${q(RELICS)}`);

@@ -25,6 +25,12 @@ describe("PoE2 1.0 launch prep", () => {
     expect(out[1].conds).toEqual(["Rarity == Rare"]);
   });
 
+  it("turns a saved rule's old \"Shields\" class into the three 1.0 shield classes", () => {
+    const base = `Show\n\tClass == "Tower Shields" "Crest Shields" "Targes" "Bows"\n`;
+    const out = fitClasses([rule([`Class == "Shields" "Bows"`]), rule([`Class == "Shields"`])], base);
+    expect(out.map((r) => r.conds[0])).toEqual([`Class == "Tower Shields" "Crest Shields" "Targes" "Bows"`, `Class == "Tower Shields" "Crest Shields" "Targes"`]);
+  });
+
   it("applies to whole filters in both layouts", () => {
     // An item class the game doesn't have is never written, whatever the look.
     const r: Recipe = { v: 1, base: { level: 3, style: "NORMAL" }, rules: [rule(["Rarity <= Magic", `Class == "Future Glaives" "Laser Swords"`])] };

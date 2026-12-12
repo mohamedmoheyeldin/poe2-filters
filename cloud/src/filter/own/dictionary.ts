@@ -25,7 +25,7 @@ export interface Family {
 
 const each = (prefix: string, names: string[], suffix = "") => names.map((n) => `${prefix}${n}${suffix}`);
 
-const RUNES = ["Desert", "Glacial", "Storm", "Iron", "Body", "Mind", "Rebirth", "Inspiration", "Stone", "Vision", "Robust", "Adept", "Resolve", "Ward", "Charging"];
+const RUNES = ["Desert", "Glacial", "Storm", "Iron", "Body", "Mind", "Rebirth", "Inspiration", "Stone", "Robust", "Adept", "Resolve", "Ward", "Charging"];
 const ESSENCES = ["the Body", "the Mind", "Enhancement", "Abrasion", "Flames", "Insulation", "Ice", "Thawing", "Electricity", "Grounding", "Ruin", "Command", "Battle", "Sorcery", "Haste", "Alacrity", "the Infinite", "Seeking", "Opulence"];
 const CATALYSTS = ["Flesh", "Neural", "Carapace", "Uul-Netol's", "Xoph's", "Tul's", "Esh's", "Chayula's", "Reaver", "Sibilant", "Skittering", "Adaptive", "Necrotic"];
 
@@ -34,7 +34,7 @@ export const CURRENCY: Family = {
   tiers: {
     S: ["Mirror of Kalandra", "Hinekora's Lock", "Perfect Jeweller's Orb", "Fracturing Orb", "Perfect Exalted Orb", "Perfect Chaos Orb"],
     A: ["Divine Orb", "Orb of Annulment", "Greater Jeweller's Orb", "Perfect Regal Orb", "Greater Chaos Orb", "Orb of Chance"],
-    B: ["Chaos Orb", "Exalted Orb", "Greater Exalted Orb", "Greater Regal Orb", "Vaal Orb", "Gemcutter's Prism", "Lesser Jeweller's Orb", "Orb of Alchemy", "Perfect Orb of Augmentation", "Perfect Orb of Transmutation", "Cryptic Key", "Exotic Coinage"],
+    B: ["Chaos Orb", "Exalted Orb", "Greater Exalted Orb", "Greater Regal Orb", "Vaal Orb", "Gemcutter's Prism", "Lesser Jeweller's Orb", "Orb of Alchemy", "Perfect Orb of Augmentation", "Perfect Orb of Transmutation", "Cryptic Key"],
     C: ["Regal Orb", "Artificer's Orb", "Glassblower's Bauble", "Arcanist's Etcher", "Greater Orb of Augmentation", "Greater Orb of Transmutation"],
     D: ["Armourer's Scrap", "Blacksmith's Whetstone", "Orb of Augmentation", "Orb of Transmutation", "Regal Shard", "Chance Shard"],
     E: ["Scroll of Wisdom", "Transmutation Shard", "Artificer's Shard"],
@@ -65,8 +65,8 @@ export const OMEN: Family = {
   type: "currency->omen", title: "Omens", group: "currency",
   tiers: {
     S: ["Omen of Whittling", "Omen of Sinistral Erasure", "Omen of Dextral Erasure", "Omen of Sinistral Annulment", "Omen of Dextral Annulment", "Omen of Light"],
-    A: ["Omen of Sanctification", "Omen of Corruption", "Omen of Greater Exaltation", "Omen of Sinistral Exaltation", "Omen of Dextral Exaltation", "Omen of Homogenising Exaltation", "Omen of Homogenising Coronation", "Omen of Catalysing Exaltation", "Omen of Dextral Crystallisation", "Omen of Sinistral Crystallisation", "Omen of Sinistral Necromancy", "Omen of Dextral Necromancy", "Omen of Abyssal Echoes", "Omen of the Sovereign", "Omen of the Liege", "Omen of the Blackblooded", "Omen of Putrefaction", "Omen of Chance", "Omen of the Ancients", "Omen of Greater Annulment", "Omen of Sinistral Alchemy", "Omen of Dextral Alchemy", "Omen of Sinistral Coronation", "Omen of Dextral Coronation", "Omen of Recombination"],
-    B: ["Omen of Refreshment", "Omen of Resurgence", "Omen of Amelioration", "Omen of Answered Prayers", "Omen of the Hunt", "Omen of Reinforcements", "Omen of Secret Compartments", "Omen of Gambling", "Omen of Bartering", "Omen of the Blessed", "Omen of Chaotic Rarity", "Omen of Chaotic Quantity", "Omen of Chaotic Monsters", "Omen of Chaotic Effectiveness"],
+    A: ["Omen of Sanctification", "Omen of Corruption", "Omen of Greater Exaltation", "Omen of Sinistral Exaltation", "Omen of Dextral Exaltation", "Omen of Catalysing Exaltation", "Omen of Dextral Crystallisation", "Omen of Sinistral Crystallisation", "Omen of Sinistral Necromancy", "Omen of Dextral Necromancy", "Omen of Abyssal Echoes", "Omen of the Sovereign", "Omen of the Liege", "Omen of the Blackblooded", "Omen of Putrefaction", "Omen of Chance", "Omen of the Ancients"],
+    B: ["Omen of Refreshment", "Omen of Resurgence", "Omen of Amelioration", "Omen of Answered Prayers", "Omen of the Hunt", "Omen of Reinforcements", "Omen of Secret Compartments", "Omen of Gambling", "Omen of Bartering", "Omen of the Blessed"],
   },
 };
 
@@ -92,7 +92,7 @@ export const ABYSS: Family = {
   type: "currency->abyss", title: "Abyssal bones", group: "currency", hideFrom: "D",
   tiers: {
     A: ["Amanamu's Gaze", "Tecrod's Gaze", "Kurgal's Gaze", "Ulaman's Gaze"],
-    B: ["Ancient Jawbone", "Ancient Rib", "Ancient Collarbone", "Altered Collarbone", "Preserved Cranium", "Preserved Vertebrae"],
+    B: ["Ancient Jawbone", "Ancient Rib", "Ancient Collarbone", "Altered Collarbone", "Preserved Cranium"],
     C: ["Preserved Jawbone", "Preserved Rib", "Preserved Collarbone"],
     D: ["Gnawed Jawbone", "Gnawed Rib", "Gnawed Collarbone"],
   },
@@ -103,7 +103,17 @@ export const EXPEDITION: Family = {
   tiers: {
     A: ["Aldur's Saga", "Medved's Saga", "Vorana's Saga", "Uhtred's Saga", "Olroth's Saga", "Medved's Crest of the Circle", "Vorana's Crest of the Scythe", "Uhtred's Crest of the Chalice", "Olroth's Crest of the Sun", "The Runebinder's Alloy", "The Runefather's Alloy", "Perfect Flux"],
     B: ["Exceptional Verisium", "Liquid Verisium", "Sovereign Alloy", "Celestial Alloy", "Transcendent Alloy", "Mystic Alloy", "Prismatic Alloy", "Venerable Starlit Ore", "Revered Starlit Ore", "Veridical Starlit Ore", "Warding Starlit Ore", "Void Flux"],
-    C: ["Verisium", "Runic Alloy", "Adaptive Alloy", "Protective Alloy", "Expansive Alloy", "Swift Alloy", "Cyclonic Alloy", "Blazing Flux", "Chilling Flux", "Crackling Flux", "Broken Circle Artifact", "Black Scythe Artifact", "Order Artifact", "Sun Artifact"],
+    C: ["Verisium", "Runic Alloy", "Adaptive Alloy", "Protective Alloy", "Expansive Alloy", "Swift Alloy", "Cyclonic Alloy", "Blazing Flux", "Chilling Flux", "Crackling Flux"],
+  },
+};
+
+/** Crafting materials of the PoE2 1.0 league (castle treasury rooms). New: every piece shows clearly. */
+export const LEAGUE_1_0: Family = {
+  type: "currency->league", title: "Castle treasury materials", group: "currency",
+  tiers: {
+    A: ["Sovereign Iron", "Eternal Gold", "Undying Hide", "Raw Bloodstone", "Mark of Silas", "Bloodvial of Komaki", "Bloodvial of Eldra", "Bloodvial of Rithva", "Bloodvial of Sevira"],
+    B: ["Sanguine Iron", "Auric Gold", "Incurable Hide"],
+    C: ["Crimson Iron", "Crimson Copper", "Crimson Silver", "Crimson Leather", "Vermilion Gold", "Scarlet Hide"],
   },
 };
 
@@ -119,7 +129,7 @@ export const RUNE: Family = {
     ],
     C: [
       ...each("Greater ", RUNES, " Rune"),
-      ...each("Rune of ", ["Vitality", "the Hunt", "Acrobatics", "Culmination", "Renown", "Accumulation", "Foundations", "the Prism", "the Blossom", "Consistency", "Reach", "Vital Flame", "Confrontation"]),
+      ...each("Rune of ", ["Vitality", "the Hunt", "Liberation", "Culmination", "Renown", "Accumulation", "Foundations", "the Prism", "the Blossom", "Consistency", "Reach", "Vital Flame", "Confrontation"]),
       ...each("Warding Rune of ", ["Reinforcement", "Protection", "Disintegration", "Desperation", "Symbiosis", "Courage", "Stability", "Glancing", "Heart", "Nourishment", "Annihilation", "Armature", "Obsession", "Equinox", "Salvaging", "Bodyguards", "Hollowing"]),
     ],
     D: each("", RUNES, " Rune"),
@@ -127,13 +137,11 @@ export const RUNE: Family = {
   },
 };
 
-/** Runes that carry a unique item's power. */
-export const LEGACY: Family = {
-  type: "sockets->legacy", title: "Legacy runes", group: "socket",
-  tiers: {
-    A: each("Legacy of ", ["Bramblejack", "Blackbraid", "Edyrn's Tusks", "Kingsguard", "Bristleboar", "Foxshade", "Ashrend", "Briskwrap", "The Unleashed", "Horns of Bynden", "Wings of Caelyn", "Ezomyte Peak", "Deidbell", "Elevore", "Starkonja's Head", "Crown of Thorns", "Greymake", "Erian's Cobble", "The Smiling Knight", "The Vile Knight", "Northpaw", "Candlemaker", "Deathblow", "Legionstride", "Trampletoe", "Briarpatch", "Bushwhack", "Wanderlust", "The Knight-errant", "Obern's Bastion", "Dionadair", "Wulfsbane", "Chernobog's Pillar", "Alkem Eira", "Oaksworn", "Dunkelhalt", "Rondel de Ezo", "Brynhand's Mark", "Trenchtimbre", "Mjölner", "Twisted Empyrean", "Hoghunt", "Hrimnor's Hymn", "Brain Rattler", "Lifesprig", "Duality", "Tyranny's Grip", "The Sentry", "Adonia's Ego", "Cursecarver", "Dusk Vigil", "The Blood Thorn", "Quill Rain", "Ironbound", "Amor Mandragora", "Spiteful Floret", "Svalinn", "Keeper of the Arc", "Olrovasara", "A Worthy Foe", "Serle's Grit", "Runeseeker's Call", "Facebreaker"]),
-  },
-};
+/**
+ * Runes that carry a unique item's power ("Legacy of ..."). Matched by the shared start of their
+ * names (rules.ts), so new ones each league are covered without a list.
+ */
+export const LEGACY_PREFIX = "Legacy of";
 
 export const SOUL_CORE: Family = {
   type: "sockets->soulcore", title: "Soul cores", group: "socket", hideFrom: "D",
@@ -160,10 +168,10 @@ export const IDOL: Family = {
 export const FRAGMENT: Family = {
   type: "fragments", title: "Fragments, keys and boss items", group: "fragment",
   tiers: {
-    S: ["Primary Calamity Fragment", "Secondary Calamity Fragment", "Tertiary Calamity Fragment", "The Arbiter's Reliquary Key", "Zarokh's Reliquary Key: Temporalis", "Olroth's Reliquary Key", "Xesht's Reliquary Key", "The Trialmaster's Reliquary Key"],
-    A: ["Ancient Crisis Fragment", "Faded Crisis Fragment", "Weathered Crisis Fragment", "Simulacrum", "Breachstone", "An Audience with the King", "Kulemak's Invitation", "Cowardly Fate", "Deadly Fate", "Victorious Fate", "Origin Spark", "Origin Cradle", "Origin Core", "Idol of Estazunti", "Call of the Shadows", "Head of the King", "Expedition Logbook", "Twilight Reliquary Key", "Ritualistic Reliquary Key", "Tangmazu's Reliquary Key", "Azmeri Reliquary Key", "Zarokh's Reliquary Key: Against the Darkness", "Raven's Reflection", "The Triskelion Reforged"],
+    S: ["The Arbiter's Reliquary Key", "Zarokh's Reliquary Key", "Olroth's Reliquary Key", "Xesht's Reliquary Key", "The Trialmaster's Reliquary Key"],
+    A: ["Simulacrum", "Breachstone", "An Audience with the King", "Kulemak's Invitation", "Cowardly Fate", "Deadly Fate", "Victorious Fate", "Origin Spark", "Origin Cradle", "Idol of Estazunti", "Call of the Shadows", "Head of the King", "Twilight Reliquary Key", "Ritualistic Reliquary Key", "Tangmazu's Reliquary Key", "Raven's Reflection", "The Triskelion Reforged"],
     B: ["Sacred Bloom", "Lavish Wombgift", "Ornate Wombgift", "Banded Wombgift", "Signet Wombgift", "Revelatory Wombgift"],
-    C: ["Simulacrum Splinter", "Breach Splinter", "Petition Splinter", "Runic Splinter"],
+    C: ["Simulacrum Splinter", "Breach Splinter"],
   },
 };
 
@@ -171,12 +179,12 @@ export const FRAGMENT: Family = {
 export const LINEAGE: Family = {
   type: "gems->lineage", title: "Lineage support gems", group: "gem",
   tiers: {
-    S: ["Atalui's Bloodletting", "Einhar's Beastrite", "Brutus' Brain", "Uruk's Smelting", "Paquate's Pact", "Vilenta's Propulsion", "Ailith's Chimes", "Tecrod's Revenge", "Doedre's Undoing", "Ratha's Assault", "Arjun's Medal", "Kaom's Madness", "Sione's Temper", "Ixchel's Torment", "Romira's Requital", "Tawhoa's Tending", "Dominus' Grasp", "Dialla's Desire", "Kalisa's Crescendo", "Kulemak's Dominion", "Amanamu's Tithe", "Xoph's Pyre", "Esh's Radiance", "Tul's Stillness", "Uul-Netol's Embrace", "Rakiata's Flow", "Garukhan's Resolve", "Tasalio's Rhythm", "Tacati's Ire", "Rigwald's Ferocity", "Khatal's Rejuvenation", "Bhatair's Vengeance", "Uhtred's Exodus", "Uhtred's Omen", "Uhtred's Augury", "Daresso's Passion", "Ahn's Citadel", "Atziri's Allure", "Hayoxi's Fulmination", "Zarokh's Refrain", "Kurgal's Leash", "Varashta's Blessing", "Arbiter's Ignition", "Arakaali's Lust", "Xibaqua's Rending", "Guatelitzi's Ablation", "Atziri's Communion", "Atziri's Impatience", "Zerphi's Infamy", "Zarokh's Revolt", "Oisín's Oath", "Cirel's Cultivation", "Morgana's Tempest", "Her Declaration", "Prototype Seventeen", "Seraph's Heart", "Uhtred's Rite", "Trickster's Shard", "Arbiter's Reach", "Tangmazu's Thurible", "Esh's Prowess", "Breachlord's Rift", "Breachlord's Amalgam", "Vruun's Aftermath", "Vruun's Inevitability", "Uhtred's Constellation", "Medved's Felling", "Vorana's Siege", "Styrn's Mountain", "Styrn's Ferocity", "Styrn's Anthem", "Catha's Brilliance", "Mórrigan's Insight", "Tul's Avalanche", "Olroth's Hubris", "Olroth's Conviction"],
+    S: ["Atalui's Bloodletting", "Einhar's Beastrite", "Uruk's Smelting", "Paquate's Pact", "Vilenta's Propulsion", "Ailith's Chimes", "Tecrod's Revenge", "Doedre's Undoing", "Ratha's Assault", "Arjun's Medal", "Kaom's Madness", "Sione's Temper", "Ixchel's Torment", "Romira's Requital", "Tawhoa's Tending", "Dominus' Grasp", "Dialla's Desire", "Kalisa's Crescendo", "Kulemak's Dominion", "Amanamu's Tithe", "Xoph's Pyre", "Esh's Radiance", "Tul's Stillness", "Uul-Netol's Embrace", "Rakiata's Flow", "Garukhan's Resolve", "Tasalio's Rhythm", "Tacati's Ire", "Rigwald's Ferocity", "Khatal's Rejuvenation", "Bhatair's Vengeance", "Uhtred's Exodus", "Uhtred's Omen", "Uhtred's Augury", "Daresso's Passion", "Ahn's Citadel", "Atziri's Allure", "Hayoxi's Fulmination", "Zarokh's Refrain", "Kurgal's Leash", "Varashta's Blessing", "Arbiter's Ignition", "Arakaali's Lust", "Xibaqua's Rending", "Guatelitzi's Ablation", "Atziri's Communion", "Atziri's Impatience", "Zerphi's Infamy", "Zarokh's Revolt", "Oisín's Oath", "Cirel's Cultivation", "Morgana's Tempest", "Her Declaration", "Prototype Seventeen", "Seraph's Heart", "Uhtred's Rite", "Trickster's Shard", "Arbiter's Reach", "Tangmazu's Thurible", "Esh's Prowess", "Breachlord's Rift", "Breachlord's Amalgam", "Vruun's Aftermath", "Vruun's Inevitability", "Uhtred's Constellation", "Medved's Felling", "Vorana's Siege", "Styrn's Mountain", "Styrn's Ferocity", "Mórrigan's Insight", "Tul's Avalanche", "Olroth's Hubris", "Olroth's Conviction"],
   },
 };
 
 /** Every family with name lists, in file order (the first rule that lists an item wins). */
-export const FAMILIES: Family[] = [CURRENCY, VAAL, OMEN, ESSENCE, CATALYST, EMOTION, ABYSS, EXPEDITION, RUNE, LEGACY, SOUL_CORE, IDOL, FRAGMENT, LINEAGE];
+export const FAMILIES: Family[] = [CURRENCY, VAAL, LEAGUE_1_0, OMEN, ESSENCE, CATALYST, EMOTION, ABYSS, EXPEDITION, RUNE, SOUL_CORE, IDOL, FRAGMENT, LINEAGE];
 
 /** Every name the dictionary tiers (for the "new item" check against the game's item list). */
 export function knownNames(): Set<string> {
