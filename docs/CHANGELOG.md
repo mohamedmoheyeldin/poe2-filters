@@ -15,6 +15,10 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Fixed
+
+- [Website] [App] Duelist and Shadow filters can be picked and downloaded on the site and in the app. Since 1.0 came out they were refused as an unknown class.
+
 ## Beta V13 - 2026-12-12
 
 Every filter works in Path of Exile 2 1.0, with the new swords, daggers, traps and shield types.
