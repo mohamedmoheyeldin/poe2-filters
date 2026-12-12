@@ -344,26 +344,9 @@ function renderAdaptive() {
 
   $("ad-look-name").textContent = adLookName(s.look) || "Choose one below";
 
-  // Status line and the character picker.
-  const line = $("ad-statusline");
-  line.textContent = d.status || "";
-  const picker = $("ad-picker");
-  const chars = (ad.status && ad.status.characters) || [];
-  // Only shown when no character is known yet. A guessed character isn't announced here; a wrong guess
-  // is fixed with "This is my character" in the Characters list, or by the next level-up.
-  const unsure = live && !draft && d.sure === "unknown";
-  picker.hidden = !unsure;
-  if (unsure) {
-    $("ad-picker-text").textContent = "Character not detected yet. Your filter stays relaxed until your character levels up once, or you pick it here.";
-    const box = $("ad-picker-names");
-    box.replaceChildren();
-    for (const c of chars.slice(0, 6)) {
-      const b = el("button", "btn small", `${c.name} (${c.class}, level ${c.level})`);
-      b.type = "button";
-      b.addEventListener("click", () => adCharacter("pick", c.name));
-      box.append(b);
-    }
-  }
+  // Status line. The app follows whoever plays, in the background: no character is listed or
+  // picked here (Eldin, 2026-12-12).
+  $("ad-statusline").textContent = d.status || "";
 
   // Auto / Custom.
   for (const b of document.querySelectorAll("#ad-mode .seg-btn")) {
@@ -389,9 +372,6 @@ function renderAdaptive() {
   $("ad-valuables").checked = t.valuables;
   options($("ad-class-choice"), [["auto", "From the game (Auto)"], ...ad.classes.map((c) => [c, `Always ${c}`])], t.class_choice || "auto");
   options($("ad-pin"), [["", "Not pinned: follows your progress"], ...ad.strictness_names.map((n, i) => [i, `Always ${ROMAN[i] || ""} ${n}`])], t.pin === null || t.pin === undefined ? "" : t.pin);
-  // Every character seen in the log (own ones first, as sent), so a missed one can still be picked.
-  const followNames = [...new Set([t.follow, ...chars.map((c) => c.name)].filter(Boolean))];
-  options($("ad-follow"), [["", "Whoever levels up"], ...followNames.map((n) => [n, n])], t.follow);
   $("ad-hold").value = t.hold_until_town ? "1" : "0";
   // Sounds: ONE choice, in two groups. The game's own sounds are the default; a custom pack is a
   // choice, because it puts .mp3 files in the game folder (PC only).
@@ -465,42 +445,13 @@ function renderAdaptive() {
   $("al-volume").disabled = !a.sound_on;
   $("al-volume-name").textContent = a.sound_on ? `${a.volume}%` : "Off";
 
-  // Characters.
-  const cl = $("ad-chars-list");
-  cl.replaceChildren();
-  for (const c of chars) {
-    const li = el("li");
-    li.append(el("b", null, c.name), document.createTextNode(` ${c.class}, level ${c.level}${c.mine ? "" : " (seen in a party)"} `));
-    const own = el("select");
-    own.setAttribute("aria-label", `Adaptive Intensity for ${c.name}`);
-    options(own, [["", "Same intensity as above"], ...names.map((n, i) => [i, n])], c.intensity === null || c.intensity === undefined ? "" : c.intensity);
-    own.addEventListener("change", () => adCharacter("tune", c.name, own.value === "" ? null : Number(own.value), c.pin));
-    // This character's own filter: its own "<Filter> Auto" file, kept up to date beside the others.
-    const lookSel = el("select");
-    lookSel.setAttribute("aria-label", `Filter for ${c.name}`);
-    const mainName = adLookName(view.settings.adaptive.look);
-    const lookRows = (adaptiveLooks || []).map((l) => [l.id, l.name]);
-    if (c.look && !lookRows.some(([id]) => id === c.look)) lookRows.unshift([c.look, adLookName(c.look)]);
-    options(lookSel, [["", mainName ? `Main filter (${mainName})` : "Main filter"], ...lookRows], c.look || "");
-    lookSel.addEventListener("change", () => adCharacter("look", c.name, c.intensity, c.pin, lookSel.value));
-    const mine = el("button", "btn small", "This is my character");
-    mine.type = "button";
-    mine.addEventListener("click", () => adCharacter("pick", c.name));
-    const forget = el("button", "btn link", "Forget");
-    forget.type = "button";
-    forget.addEventListener("click", () => adCharacter("forget", c.name));
-    li.append(lookSel, own, mine, forget);
-    cl.append(li);
-  }
-  if (!chars.length) cl.append(el("li", null, live ? "None yet. Level up once in the game and your character appears here." : "Shown once Adaptive Filtering is on."));
-
   // Every Adaptive file in the game folder (more than one when characters have their own filter).
   const files = (st && st.files) || [];
   const fl = $("ad-files-list");
   fl.replaceChildren();
   for (const f of files) {
     const li = el("li");
-    li.append(el("b", null, f.file), document.createTextNode(f.current ? " (for the character you are playing now)" : " (kept up to date for your other character)"));
+    li.append(el("b", null, f.file), document.createTextNode(f.current ? " (for the character you are playing now)" : " (kept up to date)"));
     fl.append(li);
   }
   $("ad-files").hidden = files.length < 2;
@@ -535,14 +486,6 @@ async function adLookup() {
     $("ad-verdict").textContent = `${word} ${v.why}`;
     $("ad-verdict").className = `ad-verdict ${v.result}`;
   } catch { $("ad-verdict").textContent = ""; }
-}
-
-async function adCharacter(action, name, intensity = null, pin = null, look = null) {
-  try {
-    await invoke("adaptive_character", { action, name, intensity, pin, look });
-    adMsg(action === "forget" ? `Forgot ${name}.` : action === "pick" ? `Now following ${name}.` : `Saved for ${name}.`, "ok");
-    setTimeout(adRefresh, 3500); // the watcher picks it up on its next look
-  } catch (e) { adMsg(String(e), "bad"); }
 }
 
 async function adRefresh() {
@@ -623,7 +566,6 @@ async function setupAdaptive() {
   $("ad-valuables").addEventListener("change", (e) => adEdit((s) => { s.tuning.valuables = e.target.checked; }));
   $("ad-class-choice").addEventListener("change", (e) => adEdit((s) => { s.tuning.class_choice = e.target.value; }));
   $("ad-pin").addEventListener("change", (e) => adEdit((s) => { s.tuning.pin = e.target.value === "" ? null : Number(e.target.value); }));
-  $("ad-follow").addEventListener("change", (e) => adEdit((s) => { s.tuning.follow = e.target.value; }));
   $("ad-hold").addEventListener("change", (e) => adEdit((s) => { s.tuning.hold_until_town = e.target.value === "1"; }));
   $("ad-sounds").addEventListener("change", (e) => adEdit((s) => { Object.assign(s, soundChoice(e.target.value)); }));
   $("ad-text-size").addEventListener("change", (e) => adEdit((s) => { s.text_size = e.target.value; }));

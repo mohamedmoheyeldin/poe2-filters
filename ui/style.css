@@ -469,7 +469,6 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box, summary:focus
 .ad-filter b { font-family: var(--p2-font-display); font-size: 19px; letter-spacing: .03em; color: var(--p2-brand-300, #dab773); }
 .ad-statusline { margin: 10px 0 4px; color: var(--p2-text); font-size: 14.5px; }
 .ad-statusline:empty { display: none; }
-.ad-picker { display: grid; gap: 8px; justify-items: center; margin: 8px 0; padding: 10px; border: 1px dashed var(--p2-line-strong); border-radius: var(--radius-sm); font-size: 14px; color: var(--p2-text-2); }
 .ad-mode { margin: 12px auto 6px; }
 .ad-slider { display: grid; gap: 6px; text-align: start; font-size: 13.5px; color: var(--p2-text-3); margin: 10px 0; }
 .ad-slider-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }

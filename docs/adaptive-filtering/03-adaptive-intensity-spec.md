@@ -33,7 +33,7 @@ hides nothing the look itself doesn't hide at its softest step.
 
 - Pin a strictness (global or per character): Level Awareness stops moving; Class Awareness continues.
 - Per-character intensity (optional; default = the global one).
-- Follow a character (exists): whoever levels up, or one name (parties).
+- Follow a character: removed (Eldin, 2026-12-12). The app follows whoever levels up, in the background.
 - Status line: `Act-phase · Lv N · Class → Ascendancy · Level: <step name> (<strictness name>) · Class: <strength> · showing <defenses> armor`.
   Example: `Mid campaign · Lv 38 · Witch → Blood Mage · Level: Balanced (Regular) · Class: Medium · showing Energy Shield armor`.
   (The log has no act number; the phase name is shown instead of "Act 4".)

@@ -15,6 +15,10 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Changed
+
+- [App] Adaptive Filtering no longer lists your characters or asks you to pick one. It follows whoever you play by itself, in the background, from the game's log: after logging in, your character is recognized at its next level-up. The status line shows class, level, stage and strictness, never a character's name. Any per-character settings made before are cleared, so every character uses the main settings.
+
 ## Beta V14 - 2026-12-12
 <!-- build: 0.15.0 -->
 
