@@ -17,6 +17,7 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ### Changed
 
+- [Website] The Path of Exile 2 1.0 note on the home page now says every filter supports 1.0 and the new Duelist and Shadow classes, with a link to report any problem.
 - [App] Adaptive Filtering has one Sounds list instead of two. The game's built-in sounds come first (they work on PC and console), and the custom .mp3 sound packs (PC only) are in their own group at the bottom of the same list.
 - [App] While Adaptive Filtering is on, the filter it uses is shown first in the filter list, under "In use now", and the button at the bottom names any other filter it updates.
 
