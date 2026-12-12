@@ -393,13 +393,13 @@ pub fn decide(pack: &Pack, t: &Tuning, state: &State) -> Decision {
     }
     rules.retain(|r| !t.show_again.contains(&r.id));
 
-    // ----- Status line, in plain words: who plays (only when known), where, how strict, and
-    // what happens to gear for other classes. Never a guess (Eldin, 2026-12-12).
+    // ----- Status line, in plain words: the class and level (only when known), where, how strict,
+    // and what happens to gear for other classes. Never a guess, and never a character's name: the
+    // app follows whoever plays without showing anyone (Eldin, 2026-12-12).
     let mut parts: Vec<String> = Vec::new();
     match (state.sure, ch) {
-        (Sure::Unknown, _) | (_, None) => parts.push("No character yet: level up once, or pick one under Follow a character".into()),
+        (Sure::Unknown, _) | (_, None) => parts.push("Character not detected yet: it shows after your next level-up".into()),
         (_, Some(c)) => {
-            parts.push(state.active.clone());
             parts.push(match pack.profile(&c.shown) {
                 Some(Profile { class, ascendancy: Some(a), .. }) => format!("{class} ({a})"),
                 Some(pr) => pr.class,

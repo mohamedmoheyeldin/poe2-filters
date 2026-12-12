@@ -71,10 +71,6 @@
             <button class="btn small" id="ad-look-change" type="button">Change filter</button>
           </div>
           <p class="ad-statusline" id="ad-statusline" role="status"></p>
-          <div class="ad-picker" id="ad-picker" hidden>
-            <span id="ad-picker-text">Character not detected yet. Your filter stays relaxed until it is.</span>
-            <span id="ad-picker-names" class="row center"></span>
-          </div>
 
           <div class="seg ad-mode" role="radiogroup" aria-label="Adaptive Intensity mode" id="ad-mode">
             <button type="button" class="seg-btn" data-mode="auto" role="radio" aria-checked="false">Auto</button>
@@ -112,7 +108,6 @@
           <div class="match-grid" id="ad-extras">
             <label id="ad-class-choice-box">Class<select id="ad-class-choice"></select></label>
             <label>Pin a strictness<select id="ad-pin"></select></label>
-            <label>Follow a character<select id="ad-follow"></select></label>
             <label>When a change is ready<select id="ad-hold"><option value="0">Write it right away</option><option value="1">Wait for my next town or hideout</option></select></label>
             <label>Sounds<select id="ad-sounds" aria-describedby="ad-sounds-hint"></select></label>
             <label>Text size of item labels<select id="ad-text-size" aria-describedby="ad-size-hint"><option value="">Standard (the filter's own)</option><option value="small">Small</option><option value="large">Large</option><option value="xlarge">Extra large</option></select></label>
@@ -208,18 +203,6 @@
             <p class="hint">Play in Borderless (Windowed Fullscreen) so the corner alert can show over the game. In exclusive Fullscreen the game covers every other window, so only the sound, the tray dot and the notification reach you there. Do Not Disturb and Focus modes can hold the system notification back.</p>
           </details>
 
-          <details class="explain ad-box" id="ad-chars">
-            <summary>Characters</summary>
-            <p>Characters the game's log named on this computer. This list never leaves your PC. A new character shows up after its first level-up.</p>
-            <p class="hint">Playing several characters? By default they share the main filter you chose above: the app follows the character you are playing and refits the one file to its class and level. Each character can also have its own filter, intensity and pinned strictness here.</p>
-            <p class="hint">A character with its own filter gets its own file in the game folder (for example "Frostbite Auto" beside "Emberforge Auto"). The app keeps every one of those files up to date. When you switch to that character, the app tells you which file is theirs and you choose it once in the game under Options, Game, Item Filter. The app never does that for you: it sends nothing to the game.</p>
-            <ul class="ad-chars-list" id="ad-chars-list"></ul>
-            <div id="ad-files" hidden>
-              <p><b>Adaptive files in your game folder</b></p>
-              <ul class="ad-chars-list" id="ad-files-list"></ul>
-            </div>
-          </details>
-
           <details class="explain ad-box" id="ad-more">
             <summary>Game log and data</summary>
             <div class="folder">
@@ -229,6 +212,11 @@
             <div class="row center">
               <button class="btn small" id="ad-choose-log" type="button">Choose the game's log&hellip;</button>
               <button class="btn small" id="ad-find-log" type="button">Find it for me</button>
+            </div>
+            <p class="hint">The app reads your character's class and level from this log, by itself: no list to keep and nothing to pick. A character shows after its next level-up. Nothing from the log leaves your PC.</p>
+            <div id="ad-files" hidden>
+              <p><b>Adaptive files in your game folder</b></p>
+              <ul class="ad-chars-list" id="ad-files-list"></ul>
             </div>
             <p class="hint">Adaptive data: version <b id="ad-data"></b>. It holds what the app knows about classes, ascendancies and the game's stages, and updates by itself after a game patch. <button class="btn link" id="ad-data-reset" type="button">Use the data built into the app</button></p>
           </details>

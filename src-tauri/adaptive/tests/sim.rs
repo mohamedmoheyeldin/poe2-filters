@@ -80,7 +80,7 @@ fn fresh_campaign_new_player_is_safe() {
     s.area(1);
     let d = s.d();
     assert_eq!((d.strictness, d.class_strength, d.rules.len()), (0, 0, 0));
-    assert!(d.status.contains("No character yet"));
+    assert!(d.status.contains("Character not detected yet"));
     s.up("Newbie", "Witch", 2);
     for (area, lvl) in [(3, 4), (8, 9), (15, 14), (20, 21), (30, 30), (42, 41)] {
         s.area(area);
@@ -434,4 +434,71 @@ fn layer_on_a_real_look_reads_right() {
     assert!(check_layer(&bad, &pack, true).is_err());
     let bad = text.replacen("\tMirrored False\n", "", 1);
     assert!(check_layer(&bad, &pack, true).is_err());
+}
+
+/// What the app does now that it shows no characters (Eldin, 2026-12-12): it follows whoever plays,
+/// in the background, and only a level-up says who that is. One evening the way it really goes:
+/// an old character, a brand-new one, back to the old one, a party, and a character whose level-ups
+/// are all older than the log. No status line ever names anyone.
+#[test]
+fn follows_whoever_plays_in_the_background_without_naming_anyone() {
+    let mut s = Sim::new(2);
+    let names = ["Shade", "Steel", "Pal", "Oracle"];
+    let check = |s: &Sim, what: &str| {
+        let d = s.d();
+        for n in names {
+            assert!(!d.status.contains(n), "{what}: status names {n}: {}", d.status);
+        }
+        d
+    };
+
+    // Playing a Shadow: known from its level-up.
+    s.session();
+    s.area(30);
+    s.up("Shade", "Shadow", 11);
+    let d = check(&s, "shadow");
+    assert_eq!((d.sure, d.class.as_str()), (Sure::Confirmed, "Shadow"));
+    assert!(d.status.contains("Shadow") && d.status.contains("Level 11"), "{}", d.status);
+
+    // Log out, make a Duelist. Before its first level-up nobody is known: area level only, no class.
+    s.session();
+    s.ev(Event::NewCharacter);
+    s.area(1);
+    let d = check(&s, "new, not leveled");
+    assert_eq!((d.sure, d.class_strength, d.rules.len(), d.strictness), (Sure::Unknown, 0, 0, 0));
+    assert!(d.status.starts_with("Character not detected yet"), "{}", d.status);
+    // Its first level-up: the new character is the player's, never taken for a party member.
+    s.up("Steel", "Duelist", 2);
+    let d = check(&s, "duelist");
+    assert_eq!((d.sure, d.class.as_str()), (Sure::Confirmed, "Duelist"));
+    assert!(s.state.characters["Steel"].mine);
+
+    // Back to the Shadow: unknown until it levels up, then the Shadow again (not the Duelist).
+    s.session();
+    s.area(30);
+    let d = check(&s, "back, not leveled");
+    assert_eq!((d.sure, d.rules.len()), (Sure::Unknown, 0));
+    s.up("Shade", "Shadow", 12);
+    let d = check(&s, "back to shadow");
+    assert_eq!((d.sure, d.class.as_str()), (Sure::Confirmed, "Shadow"));
+    assert!(d.status.contains("Level 12"), "{}", d.status);
+
+    // A friend joins and levels up: still the Shadow.
+    s.ev(Event::Joined("Pal".into()));
+    s.up("Pal", "Monk", 40);
+    let d = check(&s, "party");
+    assert_eq!(d.class.as_str(), "Shadow");
+    assert!(!s.state.characters["Pal"].mine);
+
+    // A level 90 character whose level-ups are older than the log: unknown, strictness from the
+    // area level alone, nothing hidden for any class, until its next level-up.
+    s.session();
+    s.area(79);
+    let d = check(&s, "old high level");
+    assert_eq!((d.sure, d.rules.len()), (Sure::Unknown, 0));
+    assert!(d.strictness > 0, "maps are stricter than the campaign");
+    s.up("Oracle", "Druid", 91);
+    let d = check(&s, "oracle");
+    assert_eq!((d.sure, d.class.as_str()), (Sure::Confirmed, "Druid"));
+    assert!(s.state.characters["Oracle"].mine);
 }

@@ -271,6 +271,17 @@ fn heal(m: &mut Memory) {
         }
         m.healed = 1;
     }
+    // Beta V15: the app no longer shows characters (Eldin, 2026-12-12), so nothing it can't show
+    // may still steer the filter: a character's own intensity, pinned strictness or look goes, and
+    // every character plays with the main settings.
+    if m.healed < 2 {
+        for c in m.state.characters.values_mut() {
+            c.intensity = None;
+            c.pin = None;
+        }
+        m.looks.clear();
+        m.healed = 2;
+    }
 }
 
 /// One Adaptive file that is not the current one: what it holds and how it was built.
@@ -337,7 +348,7 @@ fn memory() -> Memory {
     // LootSync's memory: keep the file it wrote, so it is still ours to replace or remove.
     let old: Value = fs::read(data_dir().join("match.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     let list = |k: &str| old.get(k).and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
-    Memory { file: old.get("file").and_then(Value::as_str).unwrap_or("").to_string(), written: list("written"), healed: 1, ..Default::default() }
+    Memory { file: old.get("file").and_then(Value::as_str).unwrap_or("").to_string(), written: list("written"), healed: 2, ..Default::default() }
 }
 
 fn save_memory(m: &Memory) {
@@ -1141,7 +1152,7 @@ fn watch() {
     }
     // What the log's end says happened before now is the past: a session boundary first, so
     // nobody is taken for the active character without proof.
-    engine::on_event(&pk, &mut mem.state, &engine::Event::Session, &s.tuning.follow, crate::filters::now());
+    engine::on_event(&pk, &mut mem.state, &engine::Event::Session, FOLLOW_ANYONE, crate::filters::now());
     let mut first = true;
     let mut status = Status { log: path.display().to_string(), file: mem.file.clone(), ..Default::default() };
     let mut pack_checked = 0u64;
@@ -1160,7 +1171,7 @@ fn watch() {
         let mut changed = first || file_is_gone(dest.as_deref(), &mem.file);
         for l in &lines {
             if let Some(e) = engine::parse_line(l) {
-                changed |= engine::on_event(&pk, &mut mem.state, &e, &s.tuning.follow, now);
+                changed |= engine::on_event(&pk, &mut mem.state, &e, FOLLOW_ANYONE, now);
             }
         }
         for a in ASKED.lock().map(|mut q| std::mem::take(&mut *q)).unwrap_or_default() {
@@ -1198,7 +1209,7 @@ fn watch() {
             let look = mem.look_for(&s, &d.character);
             let before = mem.file.clone();
             // "<Look> Auto" for the character now playing, when it is another file than before.
-            let pick = |mem: &Memory| (!first && !before.is_empty() && !mem.file.is_empty() && mem.file != before).then(|| pick_line(&d.character, &mem.file));
+            let pick = |mem: &Memory| (!first && !before.is_empty() && !mem.file.is_empty() && mem.file != before).then(|| pick_line(&mem.file));
             match act(&s, &pk, &mut mem, &d, &look) {
                 Ok(Wrote::Same) => {
                     status.waiting.clear();
@@ -1258,9 +1269,13 @@ fn watch() {
 
 /// What the player is told when the character now playing uses another Adaptive file: the
 /// game only uses the filter picked in its list, and the app never picks it for them.
-fn pick_line(character: &str, file: &str) -> String {
-    let who = if character.is_empty() { "This character".to_string() } else { character.to_string() };
-    format!("{who} plays with \"{}\". Choose it in the game: Options, Game, Item Filter.", file.trim_end_matches(".filter"))
+/// The app follows whoever is playing, as the log confirms it; a character picked in an older
+/// version (Settings tuning.follow) no longer narrows that, since the app shows no characters.
+const FOLLOW_ANYONE: &str = "";
+
+/// Never names the character: the app shows no characters.
+fn pick_line(file: &str) -> String {
+    format!("Your character plays with \"{}\". Choose it in the game: Options, Game, Item Filter.", file.trim_end_matches(".filter"))
 }
 
 /// Was the file this feature wrote taken out of the game folder since?
@@ -1346,11 +1361,19 @@ mod tests {
     }
 
     #[test]
+    fn settings_for_one_character_are_dropped_once_characters_are_no_longer_shown() {
+        let m = read_memory(br#"{"healed": 1, "looks": {"Steelgrudge": "frost"}, "state": {"characters": {"Steelgrudge": {"shown": "Duelist", "level": 10, "mine": true, "intensity": 4, "pin": 2}}}}"#).unwrap();
+        let c = &m.state.characters["Steelgrudge"];
+        assert_eq!((c.intensity, c.pin, c.level, m.looks.len(), m.healed), (None, None, 10, 0, 2));
+        assert_eq!(m.look_for(&AdaptiveSettings { look: "ember".into(), ..Default::default() }, "Steelgrudge"), "ember");
+    }
+
+    #[test]
     fn characters_once_taken_for_party_members_are_repaired_once() {
         let mut m = read_memory(br#"{"state": {"characters": {"Steelgrudge": {"shown": "Duelist", "level": 10, "mine": false}}}}"#).unwrap();
         assert!(read_memory(b"not json").is_none());
         assert!(m.state.characters["Steelgrudge"].mine);
-        assert_eq!(m.healed, 1);
+        assert_eq!(m.healed, 2);
         // Later party members stay party members: the repair runs only once.
         m.state.characters.insert("Friend".into(), engine::Character { shown: "Monk".into(), level: 30, ..Default::default() });
         heal(&mut m);
@@ -1443,7 +1466,7 @@ mod tests {
         assert!(mem.others.is_empty());
         assert_eq!(mem.written, ["Emberforge Auto.filter"]);
         let _ = fs::remove_dir_all(&dir);
-        assert!(pick_line("Monky", "Frostbite Auto.filter").starts_with("Monky plays with \"Frostbite Auto\". Choose it in the game"));
+        assert!(pick_line("Frostbite Auto.filter").starts_with("Your character plays with \"Frostbite Auto\". Choose it in the game"));
         // The sound choices are shared by every look.
         let loud = AdaptiveSettings { look: "ember".into(), sound_pack: "drums".into(), ..Default::default() };
         assert_eq!(loud.source_for("frost"), "frost?lib=drums");
