@@ -14,6 +14,8 @@ pub enum Event {
     Area { level: u32, id: String },
     AreaName(String),
     LevelUp { name: String, class: String, level: u32 },
+    /// Another player came into the area: a party member, never the player.
+    Joined(String),
     Quit,
 }
 
@@ -43,8 +45,14 @@ pub fn parse_line(line: &str) -> Option<Event> {
     if msg == "Closing game gracefully" {
         return Some(Event::Quit);
     }
-    if msg.starts_with("Core::OpenVirtualKeyboard called") && msg.ends_with("title 'Name'") {
-        return Some(Event::NewCharacter);
+    // Before 1.0: "... default text '' and title 'Name'". Since 1.0 (2026-12-11): "... default text '',
+    // title 'Name' and description 'Type your character name here...'". Other boxes have other titles.
+    if msg.starts_with("Core::OpenVirtualKeyboard called") {
+        if let Some((_, after)) = msg.split_once("title 'Name'") {
+            if after.is_empty() || after.starts_with(" and description ") {
+                return Some(Event::NewCharacter);
+            }
+        }
     }
     if let Some(rest) = msg.strip_prefix("[SCENE] Set Source [") {
         let name = rest.strip_suffix(']')?;
@@ -57,6 +65,9 @@ pub fn parse_line(line: &str) -> Option<Event> {
     // A system line starts with ": ". Chat starts with "#", "$", "%", "&", "@From" or a name and
     // a colon, never ": ", so nobody can fake a level-up by typing it in chat.
     if let Some(rest) = msg.strip_prefix(": ") {
+        if let Some(name) = rest.strip_suffix(" has joined the area.") {
+            return (!name.is_empty() && !name.contains(' ')).then(|| Event::Joined(name.to_string()));
+        }
         let (who, lvl) = rest.rsplit_once(") is now level ")?;
         let (name, class) = who.split_once(" (")?;
         let level: u32 = lvl.trim().parse().ok()?;
@@ -75,7 +86,7 @@ pub fn redact(lines: &[String], max: usize) -> Vec<String> {
     for l in lines.iter().rev() {
         let kept = match parse_line(l) {
             Some(Event::LevelUp { name, .. }) => Some(l.replace(&format!(": {name} ("), ": <name> (")),
-            Some(Event::AreaName(_)) | None => None,
+            Some(Event::AreaName(_) | Event::Joined(_)) | None => None,
             Some(_) => Some(l.clone()),
         };
         if let Some(k) = kept {
@@ -112,6 +123,13 @@ mod tests {
             parse_line("2026/12/09 19:49:44 1 2 [DEBUG Client 31484] Core::OpenVirtualKeyboard called with mode '0', default text '' and title 'Name'"),
             Some(Event::NewCharacter)
         );
+        // Since PoE2 1.0 (seen 2026-12-11): a description follows the title.
+        assert_eq!(
+            parse_line("2026/12/12 00:55:04 9899218 fb9ab983 [DEBUG Client 20228] Core::OpenVirtualKeyboard called with mode '0', default text '', title 'Name' and description 'Type your character name here...'"),
+            Some(Event::NewCharacter)
+        );
+        assert_eq!(parse_line("2026/12/12 00:55:04 1 2 [DEBUG Client 1] Core::OpenVirtualKeyboard called with mode '0', default text '', title 'Quick Search Stats' and description 'x'"), None);
+        assert_eq!(parse_line("2026/12/12 00:55:04 1 2 [DEBUG Client 1] Core::OpenVirtualKeyboard called with mode '0', default text '', title 'Name of the thing'"), None);
         assert_eq!(parse_line("2026/12/09 19:50:46 42622484 7fbd1225 [INFO Client 31484] [SCENE] Set Source [Act 1]"), None);
         assert_eq!(parse_line("2026/12/09 19:50:21 1 2 [INFO Client 31484] [SCENE] Set Source [The Riverbank]"), Some(Event::AreaName("The Riverbank".into())));
     }

@@ -1,0 +1,66 @@
+{
+  "decisions": [
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1,
+      "phase": null,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 203,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "Shadow",
+      "line": 258,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
+    },
+    {
+      "ascendancy": "",
+      "class": "",
+      "line": 1065,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "unknown"
+    },
+    {
+      "ascendancy": "",
+      "class": "Duelist",
+      "line": 1148,
+      "phase": 0,
+      "strictness": 0,
+      "sure": "confirmed"
+    }
+  ],
+  "events": {
+    "area_names": 160,
+    "areas": 70,
+    "level_ups": 14,
+    "new_characters": 7,
+    "quits": 0,
+    "sessions": 3
+  },
+  "follow": "",
+  "seen": {
+    "area_id": "G1_town",
+    "area_level": 10,
+    "character": "Character2",
+    "in_town": true,
+    "level": 10,
+    "names": [
+      "Character2",
+      "Character1"
+    ],
+    "shown_class": "Duelist",
+    "sure": "confirmed"
+  }
+}

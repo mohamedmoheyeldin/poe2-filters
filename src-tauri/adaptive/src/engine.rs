@@ -141,25 +141,26 @@ pub struct Decision {
 
 // ---------- events ----------
 
-fn fits(c: &Character, area_level: u32) -> bool {
-    // You can't be far below the monsters, and nobody farms areas far under them for long.
-    area_level <= c.level + 6 && area_level + 20 >= c.level.min(65)
-}
-
 /// Take in one log event. Returns true when anything the decision depends on changed.
 pub fn on_event(pack: &Pack, state: &mut State, ev: &Event, follow: &str, now: u64) -> bool {
     let before = (state.active.clone(), state.sure, state.phase, state.area_level, state.in_town, state.active_character().cloned());
     match ev {
         Event::Session => {
-            if state.sure == Sure::Confirmed {
-                state.sure = Sure::Assumed;
-            }
+            // The game is back at login or character select: who plays next is open. Never a
+            // guess (Eldin, 2026-12-12): only a level-up line or the player's own choice says it.
+            start_session(state, follow);
             state.fresh_session = true;
             state.new_character = false;
+            state.joined.clear();
             state.down_count = 0;
         }
         Event::NewCharacter => state.new_character = true,
         Event::Quit | Event::AreaName(_) => {}
+        Event::Joined(name) => {
+            if !state.joined.contains(name) && state.joined.len() < 64 {
+                state.joined.push(name.clone());
+            }
+        }
         Event::Area { level, id } => {
             state.area_id = id.clone();
             if !pack.counts(id) {
@@ -167,10 +168,7 @@ pub fn on_event(pack: &Pack, state: &mut State, ev: &Event, follow: &str, now: u
             } else {
                 state.in_town = false;
                 let first = state.fresh_session || state.phase.is_none();
-                if state.fresh_session {
-                    state.fresh_session = false;
-                    settle_character(state, *level, follow);
-                }
+                state.fresh_session = false;
                 state.new_character = false;
                 let target = pack.phase_of(*level);
                 let current = state.phase.unwrap_or(target);
@@ -208,10 +206,9 @@ pub fn on_event(pack: &Pack, state: &mut State, ev: &Event, follow: &str, now: u
             c.level = *level;
             c.last_seen = now;
             let other = name != &state.active;
-            // Someone else leveling up in the same session is a party member, unless it is a
-            // character of this player's that the engine only assumed wasn't playing.
-            let mine = c.mine;
-            let party_member = other && !state.fresh_session && (state.sure == Sure::Confirmed || (state.sure == Sure::Assumed && !mine));
+            // Someone else leveling up is a party member once a level-up this session confirmed
+            // who plays, or when that player joined the area this session.
+            let party_member = other && ((state.sure == Sure::Confirmed && !state.fresh_session) || state.joined.contains(name));
             let followed = follow.is_empty() || follow.eq_ignore_ascii_case(name);
             if followed && !party_member {
                 if state.area_level > 0 && !state.in_town {
@@ -231,38 +228,22 @@ pub fn on_event(pack: &Pack, state: &mut State, ev: &Event, follow: &str, now: u
     before != after
 }
 
-/// After a new session, the first real area says whether the last character is still the one playing.
-fn settle_character(state: &mut State, area_level: u32, follow: &str) {
-    if !follow.is_empty() {
-        if let Some((name, _)) = state.characters.iter().find(|(n, _)| n.eq_ignore_ascii_case(follow)) {
-            let name = name.clone();
-            if state.active != name {
-                state.switch_pending = true;
-            }
+/// A new session: nobody is known to play until a level-up names them, unless the player chose
+/// one character to follow (their own word, so it counts as known).
+fn start_session(state: &mut State, follow: &str) {
+    let had = (state.active.clone(), state.sure);
+    let followed = (!follow.is_empty()).then(|| state.characters.keys().find(|n| n.eq_ignore_ascii_case(follow)).cloned()).flatten();
+    match followed {
+        Some(name) => {
             state.active = name;
-            state.sure = Sure::Assumed;
-            return;
+            state.sure = Sure::Confirmed;
+        }
+        None => {
+            state.active.clear();
+            state.sure = Sure::Unknown;
         }
     }
-    if state.new_character {
-        state.switch_pending |= state.sure != Sure::Unknown;
-        state.sure = Sure::Unknown;
-        state.active.clear();
-        return;
-    }
-    if state.sure != Sure::Unknown && state.characters.get(&state.active).is_some_and(|c| fits(c, area_level)) {
-        return;
-    }
-    let fitting: Vec<String> = state.characters.iter().filter(|(_, c)| c.mine && fits(c, area_level)).map(|(n, _)| n.clone()).collect();
-    let had = (state.active.clone(), state.sure);
-    if fitting.len() == 1 {
-        state.active = fitting[0].clone();
-        state.sure = Sure::Assumed;
-    } else {
-        state.active.clear();
-        state.sure = Sure::Unknown;
-    }
-    if had != (state.active.clone(), state.sure) {
+    if had != (state.active.clone(), state.sure) && had.1 != Sure::Unknown {
         state.switch_pending = true;
     }
 }
@@ -335,14 +316,13 @@ pub fn decide(pack: &Pack, t: &Tuning, state: &State) -> Decision {
     let strength_name = pack.strength_names[strength as usize].clone();
 
     let mut rules: Vec<Rule> = Vec::new();
-    let mut keeps = String::new();
     if let (Some(pr), true) = (&profile, strength > 0) {
         let who = match &pr.ascendancy {
             Some(a) => format!("{} → {a}", pr.class),
             None => pr.class.clone(),
         };
         let mine: Vec<String> = ["str", "dex", "int"].iter().filter(|a| pr.attrs.iter().any(|x| x == *a)).map(|a| pack.defenses[*a].name.clone()).collect();
-        keeps = join(&mine);
+        let keeps = join(&mine);
         let mk = |id: &str, action: Action, title: String, classes: Vec<String>, rarities: &[&str], zero: Vec<String>, why: String| Rule {
             id: id.to_string(),
             action,
@@ -413,28 +393,27 @@ pub fn decide(pack: &Pack, t: &Tuning, state: &State) -> Decision {
     }
     rules.retain(|r| !t.show_again.contains(&r.id));
 
-    // ----- Status line
-    let mut parts: Vec<String> = vec![phase_name.clone().unwrap_or_else(|| "No area yet".into())];
+    // ----- Status line, in plain words: who plays (only when known), where, how strict, and
+    // what happens to gear for other classes. Never a guess (Eldin, 2026-12-12).
+    let mut parts: Vec<String> = Vec::new();
     match (state.sure, ch) {
-        (Sure::Unknown, _) | (_, None) => parts.push("Character not detected yet".into()),
-        (sure, Some(c)) => {
-            parts.push(format!("Lv {}", c.level));
-            let class = match pack.profile(&c.shown) {
-                Some(Profile { class, ascendancy: Some(a), .. }) => format!("{class} → {a}"),
+        (Sure::Unknown, _) | (_, None) => parts.push("No character yet: level up once, or pick one under Follow a character".into()),
+        (_, Some(c)) => {
+            parts.push(state.active.clone());
+            parts.push(match pack.profile(&c.shown) {
+                Some(Profile { class, ascendancy: Some(a), .. }) => format!("{class} ({a})"),
                 Some(pr) => pr.class,
                 None => c.shown.clone(),
-            };
-            parts.push(if sure == Sure::Assumed { format!("{class} (assumed)") } else { class });
+            });
+            parts.push(format!("Level {}", c.level));
         }
     }
-    parts.push(match (pin, level_step) {
-        (Some(_), _) => format!("Level: pinned ({strict_name})"),
-        (None, Some(s)) => format!("Level: {} ({strict_name})", names[s as usize]),
-        (None, None) => "Level: off".into(),
-    });
-    parts.push(format!("Class: {}", if class_step.is_none() { "off".to_string() } else { strength_name.clone() }));
-    if !rules.is_empty() && !keeps.is_empty() {
-        parts.push(format!("showing {keeps} armor"));
+    parts.push(phase_name.clone().unwrap_or_else(|| "No area yet".into()));
+    parts.push(if pin.is_some() { format!("Strictness: {strict_name} (pinned)") } else { format!("Strictness: {strict_name}") });
+    if rules.iter().any(|r| r.action == Action::Hide) {
+        parts.push("Hiding some gear for other classes".into());
+    } else if !rules.is_empty() {
+        parts.push("Dimming some gear for other classes".into());
     }
     let status = parts.join(" · ");
 
