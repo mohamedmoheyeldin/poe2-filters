@@ -15,6 +15,10 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V13 - 2026-12-12
+
+Every filter works in Path of Exile 2 1.0, with the new swords, daggers, traps and shield types.
+
 ### Fixed
 
 - [Filters] [App] Every filter loads in Path of Exile 2 1.0 again. The game refuses a whole filter that names one item it no longer has, and 1.0 removed or renamed some items (such as Vision runes and some omens). Those names are gone from every filter, editor rules you saved with the old "Shields" type now use the three new shield types, and an automatic check stops any filter with a name the game doesn't know from going out.
