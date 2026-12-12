@@ -22,6 +22,27 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V15",
+    "id": "beta-v15",
+    "date": "2026-12-12",
+    "build": "0.16.0",
+    "summary": "The app follows your characters by itself, in the background, and no longer shows or names any of them.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Changed",
+        "items": [
+          {
+            "tags": [
+              "App"
+            ],
+            "text": "Adaptive Filtering no longer lists your characters or asks you to pick one. It follows whoever you play by itself, in the background, from the game's log: after logging in, your character is recognized at its next level-up. The status line shows class, level, stage and strictness, never a character's name. Any per-character settings made before are cleared, so every character uses the main settings."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V14",
     "id": "beta-v14",
     "date": "2026-12-12",
