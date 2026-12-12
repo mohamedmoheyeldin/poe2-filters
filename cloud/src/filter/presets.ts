@@ -19,7 +19,7 @@ export function applyClassRule(x: Recipe, c: string): void {
 }
 
 /** Weapons and off-hands for "Your endgame build" (every class's weapons, plus off-hands). */
-export const ENDGAME_GEAR = [...new Set([...WEAPONS, "Shields", "Bucklers", "Foci", "Quivers"])].sort(byText);
+export const ENDGAME_GEAR = [...new Set([...WEAPONS, "Tower Shields", "Crest Shields", "Targes", "Bucklers", "Foci", "Quivers"])].sort(byText);
 
 /**
  * Endgame build preset (areas ENDGAME_LEVEL and up), independent from the campaign class preset: rares of the

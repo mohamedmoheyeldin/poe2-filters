@@ -22,14 +22,10 @@ export const CLASSES_1_0: Record<string, string[]> = {
   Duelist: ["Knight", "Master-at-Arms"],
   Shadow: ["Assassin", "Infiltrator"],
 };
-/**
- * 1.0 is reported to split shields into three item classes (bucklers stay shields). Rules only
- * ever write a class name the base filter already uses (recipe.ts fitClasses), so listing
- * them is safe before his 1.0 release and they switch on by themselves after it.
- */
+/** 1.0 split shields into three item classes (bucklers stay their own class); checked against the game's 1.0 class names on launch day. */
 export const SHIELDS_1_0 = ["Tower Shields", "Crest Shields", "Targes"];
 export const CLASS_WEAPONS_1_0: Record<string, string[]> = {
-  Duelist: ["One Hand Swords", "Two Hand Swords", "Shields", ...SHIELDS_1_0],
+  Duelist: ["One Hand Swords", "Two Hand Swords", ...SHIELDS_1_0],
   Shadow: ["Daggers", "Traps"],
 };
 
@@ -59,8 +55,8 @@ export const ASCENDANCIES = Object.values(CLASSES).flat();
 
 /** Weapon item classes each class levels with (used by the class preset). */
 export const CLASS_WEAPONS: Record<string, string[]> = {
-  Warrior: ["One Hand Maces", "Two Hand Maces", "Shields"],
-  Mercenary: ["Crossbows", "Shields"],
+  Warrior: ["One Hand Maces", "Two Hand Maces", "Tower Shields"],
+  Mercenary: ["Crossbows", "Tower Shields"],
   Ranger: ["Bows", "Quivers"],
   Huntress: ["Spears", "Bucklers"],
   Monk: ["Quarterstaves"],

@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+### Filters & data packs
+
+- [Filters] Ready for Path of Exile 2 1.0: filters now know the new item classes (one- and two-handed swords, daggers and traps, and the three kinds of shields: tower shields, crest shields and targes), so the Duelist's and Shadow's gear is sorted and highlighted like every other weapon. Every filter updates by itself.
+- [Data] Adaptive Filtering knows the 1.0 item classes too: the Duelist's swords and the Shadow's daggers and traps count as their weapons, and the three new kinds of shields are treated like other armor.
+
 ## Beta V12 - 2026-12-11
 <!-- build: 0.14.0 -->
 

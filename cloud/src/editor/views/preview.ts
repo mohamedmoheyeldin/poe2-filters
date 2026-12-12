@@ -105,7 +105,7 @@ function tierExamples(type: string): Item[] {
 function levelingExamples(): Item[] {
   const cls = S.doc.recipe.prefs?.cls as string | undefined;
   const weapons = cls && CLASS_WEAPONS[cls] ? CLASS_WEAPONS[cls] : ["Bows", "One Hand Maces", "Wands"];
-  const base: Record<string, string> = { Bows: "Crude Bow", Crossbows: "Makeshift Crossbow", Quivers: "Broadhead Quiver", Spears: "Hardwood Spear", Bucklers: "Wooden Buckler", Quarterstaves: "Wrapped Quarterstaff", Wands: "Withered Wand", Sceptres: "Rattling Sceptre", Foci: "Twig Focus", "One Hand Maces": "Wooden Club", "Two Hand Maces": "Felled Greatclub", Shields: "Splintered Tower Shield", Talismans: "Wooden Talisman", Staves: "Ashen Staff" };
+  const base: Record<string, string> = { Bows: "Crude Bow", Crossbows: "Makeshift Crossbow", Quivers: "Broadhead Quiver", Spears: "Hardwood Spear", Bucklers: "Wooden Buckler", Quarterstaves: "Wrapped Quarterstaff", Wands: "Withered Wand", Sceptres: "Rattling Sceptre", Foci: "Twig Focus", "One Hand Maces": "Wooden Club", "Two Hand Maces": "Felled Greatclub", "Tower Shields": "Splintered Tower Shield", "Crest Shields": "Jingling Crest Shield", Targes: "Hardwood Targe", "One Hand Swords": "Gothic Sword", "Two Hand Swords": "Greatsword", Daggers: "Crescent Dagger", Traps: "Jaw Trap", Talismans: "Wooden Talisman", Staves: "Ashen Staff" };
   const lvl = Math.min(area(), 20);
   const out: Item[] = [];
   for (const w of weapons.slice(0, 3)) {

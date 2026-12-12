@@ -1,7 +1,7 @@
 {
   "_license": "Proprietary. Copyright (c) 2026 Mohamed Moheyeldin. All rights reserved. See data/adaptive/LICENSE.",
   "format": 1,
-  "version": "2026.12.10-1",
+  "version": "2026.12.11-1",
   "game": "1.0.0",
   "kill_switch": false,
   "texts": { "reload_path": "Options → Game → Item Filter → Reload" },
@@ -39,8 +39,8 @@
     "dex": { "condition": "BaseEvasion", "name": "Evasion" },
     "int": { "condition": "BaseEnergyShield", "name": "Energy Shield" }
   },
-  "defence_classes": ["Body Armours", "Helmets", "Gloves", "Boots", "Shields", "Bucklers", "Foci"],
-  "weapon_classes": ["Bows", "Quivers", "Crossbows", "One Hand Maces", "Two Hand Maces", "Quarterstaves", "Spears", "Sceptres", "Staves", "Wands", "Talismans"],
+  "defence_classes": ["Body Armours", "Helmets", "Gloves", "Boots", "Tower Shields", "Crest Shields", "Targes", "Bucklers", "Foci"],
+  "weapon_classes": ["Bows", "Quivers", "Crossbows", "One Hand Maces", "Two Hand Maces", "Quarterstaves", "Spears", "Sceptres", "Staves", "Wands", "Talismans", "One Hand Swords", "Two Hand Swords", "Daggers", "Traps"],
   "never_touch": [
     "Stackable Currency", "Currency", "Jewels", "Rings", "Amulets", "Belts", "Life Flasks", "Mana Flasks", "Charms",
     "Skill Gems", "Support Gems", "Uncut Skill Gems", "Uncut Support Gems", "Uncut Spirit Gems", "Waystones", "Tablet",
@@ -57,8 +57,8 @@
     "Witch": { "attrs": ["int"], "weapons": ["Wands", "Staves", "Sceptres"], "confidence": "high" },
     "Sorceress": { "attrs": ["int"], "weapons": ["Wands", "Staves", "Sceptres"], "confidence": "high" },
     "Druid": { "attrs": ["str", "int"], "weapons": ["Talismans", "Staves", "Sceptres", "Two Hand Maces"], "confidence": "medium" },
-    "Duelist": { "attrs": ["str", "dex"], "weapons": null, "confidence": "medium" },
-    "Shadow": { "attrs": ["dex", "int"], "weapons": null, "confidence": "medium" }
+    "Duelist": { "attrs": ["str", "dex"], "weapons": ["One Hand Swords", "Two Hand Swords"], "confidence": "medium" },
+    "Shadow": { "attrs": ["dex", "int"], "weapons": ["Daggers", "Traps"], "confidence": "medium" }
   },
   "ascendancies": {
     "Titan": { "class": "Warrior" },

@@ -21,7 +21,7 @@
 import { ENDGAME_LEVEL } from "../../shared/lists";
 import { FAMILIES, type Family, type Group, type Rank } from "./dictionary";
 
-export const OWN_BASE_VERSION = "1.1.0";
+export const OWN_BASE_VERSION = "1.2.0";
 export const STRICTNESS_COUNT = 7;
 
 type Action = "Show" | "Hide";
@@ -39,9 +39,9 @@ const RANKS: Rank[] = ["S", "A", "B", "C", "D", "E"];
 const q = (names: string[]) => names.map((n) => `"${n}"`).join(" ");
 const CAMPAIGN = `AreaLevel < ${ENDGAME_LEVEL}`;
 
-/** Equipment item classes the game knows today. New ones are caught by size (see "Other gear"). */
-export const ARMOUR_CLASSES = ["Body Armours", "Helmets", "Gloves", "Boots", "Shields", "Bucklers", "Foci", "Quivers"]; // us-english-ok (game keyword)
-export const WEAPON_CLASSES = ["Bows", "Crossbows", "One Hand Maces", "Two Hand Maces", "Quarterstaves", "Spears", "Sceptres", "Staves", "Wands", "Talismans"];
+/** Equipment item classes in PoE2 1.0 (shields split into Tower Shields, Crest Shields and Targes; swords, daggers and traps added). New ones are caught by size (see "Other gear"). */
+export const ARMOUR_CLASSES = ["Body Armours", "Helmets", "Gloves", "Boots", "Tower Shields", "Crest Shields", "Targes", "Bucklers", "Foci", "Quivers"]; // us-english-ok (game keyword)
+export const WEAPON_CLASSES = ["Bows", "Crossbows", "One Hand Maces", "Two Hand Maces", "Quarterstaves", "Spears", "Sceptres", "Staves", "Wands", "Talismans", "One Hand Swords", "Two Hand Swords", "Daggers", "Traps"];
 export const JEWELRY_CLASSES = ["Rings", "Amulets", "Belts"];
 const GEAR = `Class == ${q([...ARMOUR_CLASSES, ...WEAPON_CLASSES])}`;
 const JEWELRY = `Class == ${q(JEWELRY_CLASSES)}`;
