@@ -15,6 +15,11 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V14 - 2026-12-12
+<!-- build: 0.15.0 -->
+
+The app finds your new 1.0 characters again and never guesses who you play, with one simpler Sounds list.
+
 ### Changed
 
 - [Website] The Path of Exile 2 1.0 note on the home page now says every filter supports 1.0 and the new Duelist and Shadow classes, with a link to report any problem.
