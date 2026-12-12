@@ -43,3 +43,10 @@ for launch day. Research: 7 December 2026, from GGG's Steam post and press cover
 - 
 - 
 - 
+
+## Launch-day result (11 Dec 2026)
+
+- The game's 1.0 item classes (checked against a 1.0.0 filter's class names): One Hand Swords, Two Hand Swords, Daggers, Traps, and shields split into Tower Shields, Crest Shields and Targes (Bucklers stay). Early Access's "Shields" class is gone. Our own rules, presets, class weapons, the preview and the Adaptive data pack now use these names; OWN_BASE_VERSION 1.2.0 rebuilds every stored filter.
+- Master-at-Arms is part of 1.0 (revealed the day before launch), so CLASSES_1_0 stays as it is.
+- The 1.0 campaign ends with Act 6 at area level 64, so maps still start at 65: ENDGAME_LEVEL is unchanged.
+

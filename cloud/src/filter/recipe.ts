@@ -13,6 +13,7 @@ import { ALERT_KEYS, ALERT_PICK, applyTemplate, parseLibPick, RETIRED_LOOK, soun
 import { libraryById } from "./sound-library";
 import { PRICE_KINDS, priceMoves, priceRuleMoves, sheetFor, type PriceRules, type PriceSheet } from "./prices";
 import { byText } from "./order";
+import { SHIELDS_1_0 as SHIELD_CLASSES } from "../shared/lists";
 
 export interface CustomRule {
   id: string;
@@ -329,10 +330,11 @@ export function fitClasses(rules: CustomRule[] | undefined, base: string): Custo
     const conds = r.conds.map((c) => {
       const m = /^\s*Class\s*==\s*(\S.*)$/.exec(c);
       if (!m) return c;
-      const names = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+      // Rules saved before PoE2 1.0 may name "Shields", which 1.0 split into three classes.
+      const names = [...new Set([...m[1].matchAll(/"([^"]+)"/g)].flatMap((x) => (x[1] === "Shields" ? SHIELD_CLASSES : [x[1]])))];
       if (!names.length) return c;
       const known = names.filter((n) => base.includes(`"${n}"`));
-      if (known.length === names.length) return c;
+      if (known.length === names.length && !/"Shields"/.test(c)) return c;
       if (!known.length) empty = true;
       return `Class == ${known.map((n) => `"${n}"`).join(" ")}`;
     });

@@ -245,7 +245,7 @@ mod tests {
         let mut v: serde_json::Value = serde_json::from_str(crate::BUNDLED_PACK).unwrap();
         v["guards"][0] = "Mirrored False\nShow".into();
         assert!(Pack::from_json(&v.to_string()).is_err());
-        let newer: Pack = { let mut v: serde_json::Value = serde_json::from_str(crate::BUNDLED_PACK).unwrap(); v["version"] = "2026.12.11-1".into(); Pack::from_json(&v.to_string()).unwrap() };
+        let newer: Pack = { let mut v: serde_json::Value = serde_json::from_str(crate::BUNDLED_PACK).unwrap(); v["version"] = "2099.01.01-1".into(); Pack::from_json(&v.to_string()).unwrap() };
         assert!(newer.newer_than(&Pack::bundled()) && !Pack::bundled().newer_than(&newer));
     }
 }
