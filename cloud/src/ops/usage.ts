@@ -42,6 +42,12 @@ export interface Limit {
   /** What happens to the site when it's used up, in plain words. */
   effect: string;
   unit?: "bytes";
+  /**
+   * Used in bursts (a release or the daily price update rebuilds every filter in one go), not
+   * evenly through the day: the pace check waits for half the day, so one morning burst isn't
+   * multiplied by four.
+   */
+  bursty?: boolean;
 }
 
 export const LIMITS: Limit[] = [
@@ -65,6 +71,7 @@ export const LIMITS: Limit[] = [
     max: 100_000,
     period: "day",
     effect: "Database writes fail until midnight UTC: filter rebuilds and download counts stop saving.",
+    bursty: true,
   },
   {
     id: "queue_operations",
@@ -72,6 +79,7 @@ export const LIMITS: Limit[] = [
     max: 10_000,
     period: "day",
     effect: "Background jobs (filter rebuilds, sync) can't be queued until midnight UTC.",
+    bursty: true,
   },
   {
     id: "r2_class_a",
@@ -248,12 +256,15 @@ export function readUsage(parts: Partial<Record<string, Account>>): Usage {
 
 /** Projection to the end of the day or month needs enough of it behind us to mean anything. */
 const MIN_DONE: Record<Period, number> = { day: 0.25, month: 0.2, storage: 2 };
+/** The same for limits used in bursts (Limit.bursty). */
+const MIN_DONE_BURSTY = 0.5;
 
 export function levelFor(limit: Limit, used: number, w: Window): Level | null {
   if (used >= limit.max) return "limit";
   if (used >= limit.max * WARN_AT) return "warning";
   const done = limit.period === "day" ? w.dayDone : limit.period === "month" ? w.monthDone : 0;
-  if (limit.id !== "cpu_exceeded" && done >= MIN_DONE[limit.period] && used / done >= limit.max) return "pace";
+  const minDone = limit.bursty && limit.period === "day" ? MIN_DONE_BURSTY : MIN_DONE[limit.period];
+  if (limit.id !== "cpu_exceeded" && done >= minDone && used / done >= limit.max) return "pace";
   return null;
 }
 
@@ -298,7 +309,7 @@ export function describe(a: Alert): string {
       ? `LIMIT REACHED: ${limit.label}: ${fmt(limit, used)} of ${fmt(limit, limit.max)}.`
       : a.level === "warning"
         ? `${pct(used, limit.max)} used: ${limit.label}: ${fmt(limit, used)} of ${fmt(limit, limit.max)}.`
-        : `On pace to run out: ${limit.label}: ${fmt(limit, used)} so far, about ${fmt(limit, a.projected ?? 0)} by the ${limit.period === "day" ? "end of the day (midnight UTC)" : "end of the month"}, limit ${fmt(limit, limit.max)}.`;
+        : `On pace to run out: ${limit.label}: ${fmt(limit, used)} so far, about ${fmt(limit, a.projected ?? 0)} by the ${limit.period === "day" ? "end of the day (midnight UTC)" : "end of the month"} if the rest goes the same way, limit ${fmt(limit, limit.max)}.${limit.bursty ? " This one comes in bursts (a release or the daily price update rebuilds the filters at once), so the guess can run high." : ""}`;
   return `${head}\n  If it runs out: ${limit.effect}`;
 }
 

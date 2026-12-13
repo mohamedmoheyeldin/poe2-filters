@@ -56,6 +56,12 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
   if (!row || !row.recipe_json) return "skipped: no recipe";
   const catalog = latestCatalog(env);
   if (row.base_version === buildStamp(catalog.sha)) return "skipped: already on this release";
+  // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
+  const prices = freshSheet(await latestPrices(env), nowSec(deps));
+  // Queued twice (a release and the half-hourly check overlapping): a fresh build of the same
+  // recipe on the same rules and prices is already staged and its "finish" step is queued, so
+  // this copy does nothing. Each queue message costs 3 of the free plan's 10,000 operations a day.
+  if (opts.split && (await freshStage(env, id, catalog.sha, String(row.recipe_json), prices?.at, nowSec(deps)))) return "skipped: already built, finishing";
   const recipe = JSON.parse(String(row.recipe_json)) as Recipe;
   const entry = baseEntry(catalog, recipe.base);
   const bt = baseText(entry);
@@ -63,8 +69,6 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?").bind("Its strictness is no longer available. Pick another one.", id).run();
     return "attention: base gone";
   }
-  // Today's trade prices (older than a day and a half aren't trusted: the tiers stay fixed).
-  const prices = freshSheet(await latestPrices(env), nowSec(deps));
   const applied = applyRecipe(bt, recipe, String(row.name), { prices });
   if (applied.report.skipped.length) {
     await env.DB.prepare("UPDATE filters SET status = 'attention', attention = ? WHERE id = ?")
@@ -75,12 +79,22 @@ export async function rebaseFilter(env: Env, deps: Deps, id: string, opts: { spl
   if (opts.split) {
     await env.FILTERS.put(stagedKey(id), applied.text, {
       httpMetadata: { contentType: "text/plain; charset=utf-8" },
-      customMetadata: { sha: catalog.sha, recipe: quickHash(String(row.recipe_json)) },
+      customMetadata: { sha: catalog.sha, recipe: quickHash(String(row.recipe_json)), prices: String(prices?.at ?? ""), at: String(nowSec(deps)) },
     });
     await env.SYNC_QUEUE.send({ kind: "rebase", filter_id: id, step: "finish" });
     return "built: finishing";
   }
   return publishRebuilt(env, deps, row, recipe, catalog, entry, bt, applied.text);
+}
+
+/** A staged build younger than this is trusted to have its "finish" message still on the way. */
+const STAGE_FRESH_S = 30 * 60;
+
+async function freshStage(env: Env, id: string, sha: string, recipeJson: string, pricesAt: number | undefined, now: number): Promise<boolean> {
+  const head = await env.FILTERS.head(stagedKey(id));
+  if (!head) return false;
+  const m = head.customMetadata ?? {};
+  return m.sha === sha && m.recipe === quickHash(recipeJson) && m.prices === String(pricesAt ?? "") && now - Number(m.at) < STAGE_FRESH_S;
 }
 
 /** The queue's second step: fingerprint the staged build and publish it (see rebaseFilter). */
@@ -165,11 +179,15 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
 }
 
 
-/** Queue a rebase for every one of the site's own filters that keeps a recipe (one message each, to stay within limits). */
-export async function enqueueRebases(env: Env): Promise<number> {
+/**
+ * Queue a rebase for every one of the site's own filters that keeps a recipe (one message each, to
+ * stay within limits). `skip`: ids already queued in this run (syncListed), so none is queued twice.
+ */
+export async function enqueueRebases(env: Env, skip: ReadonlySet<string> = new Set()): Promise<number> {
   const rows = await env.DB.prepare("SELECT id FROM filters WHERE status != 'removed' AND source = 'poe2filters' AND recipe_json IS NOT NULL").all<{ id: string }>();
-  for (let i = 0; i < rows.results.length; i += 100) {
-    await env.SYNC_QUEUE.sendBatch(rows.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
+  const ids = rows.results.map((r) => r.id).filter((id) => !skip.has(id));
+  for (let i = 0; i < ids.length; i += 100) {
+    await env.SYNC_QUEUE.sendBatch(ids.slice(i, i + 100).map((filter_id) => ({ body: { kind: "rebase" as const, filter_id } })));
   }
-  return rows.results.length;
+  return ids.length;
 }
