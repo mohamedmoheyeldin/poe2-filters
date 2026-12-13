@@ -360,7 +360,7 @@ let startersHashMemo: string | null = null;
 const startersHash = () => (startersHashMemo ??= hashOf(JSON.stringify(starters())));
 
 /** Brings the listed filters in line with the list of starters. Returns how many rows changed. */
-export async function syncListed(env: Env, deps: Deps, force = false): Promise<number> {
+export async function syncListed(env: Env, deps: Deps, force = false, queued?: Set<string>): Promise<number> {
   const catalog = latestCatalog(env);
   if (!catalog) return 0;
   const listed = await getMeta(env, "listed_sha");
@@ -414,6 +414,7 @@ export async function syncListed(env: Env, deps: Deps, force = false): Promise<n
   for (let i = 0; i < pending.results.length; i += 100) {
     await env.SYNC_QUEUE.sendBatch(pending.results.slice(i, i + 100).map((r) => ({ body: { kind: "rebase" as const, filter_id: r.id } })));
   }
+  for (const r of pending.results) queued?.add(r.id);
   await setMeta(env, "listed_sha", done);
   log("listed_synced", { sha: sha7, pending: pending.results.length });
   return changed;

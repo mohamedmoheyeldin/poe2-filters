@@ -4,6 +4,7 @@ import { starters, syncListed } from "../src/community/listed";
 import { checkUnbuilt, GAVE_UP_NOTE, GIVE_UP_AFTER, retryUnbuilt, unbuiltFilters } from "../src/community/unbuilt";
 import { latestCatalog } from "../src/shared/catalog";
 import { runQueueBatch } from "../src/sync/job";
+import { releaseCheck } from "../src/sync/scheduler";
 import { isRebase, type QueueMessage } from "../src/types";
 import { release, world, type World } from "./helpers";
 
@@ -59,6 +60,31 @@ describe("rebuilding filters on the queue", () => {
     expect(await finishRebase(w.env, w.deps, id)).toBe("built: finishing");
     expect(await finishRebase(w.env, w.deps, id)).toBe("rebased to 1.0.0");
     expect(await finishRebase(w.env, w.deps, id)).toBe("skipped: already on this release");
+  });
+
+  it("does nothing for a second copy of a build whose finish step is already queued", async () => {
+    const w = await ready();
+    const id = await buildable(w);
+    w.queue.sent = [];
+    expect(await consume(w, { kind: "rebase", filter_id: id })).toEqual(["ack"]);
+    expect(w.queue.sent.filter(isRebase)).toHaveLength(1);
+    // The same build queued again (release and the half-hourly check overlapping): no work, no new message.
+    expect(await rebaseFilter(w.env, w.deps, id, { split: true })).toBe("skipped: already built, finishing");
+    expect(w.queue.sent.filter(isRebase)).toHaveLength(1);
+    // A staged build older than half an hour may have lost its finish message: build it again.
+    w.clock.now += 31 * 60_000;
+    expect(await rebaseFilter(w.env, w.deps, id, { split: true })).toBe("built: finishing");
+    expect(w.queue.sent.filter(isRebase)).toHaveLength(2);
+  });
+
+  it("queues each of the site's filters once when the rules change", async () => {
+    const w = await ready();
+    w.queue.sent = [];
+    w.env.OWN_BASE_REV = "b".repeat(40);
+    await releaseCheck(w.env, w.deps);
+    const ids = w.queue.sent.filter(isRebase).map((m) => m.filter_id);
+    expect(ids.length).toBe(starters().length);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

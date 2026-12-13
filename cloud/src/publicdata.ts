@@ -9,6 +9,8 @@ import { filterKey } from "./community/store";
 import { filterTextKey, MIRRORED_PATHS, mirrorKey } from "./shared/mirror";
 import type { Deps, Env } from "./types";
 import { log } from "./util/log";
+import { USAGE_CRON } from "./ops/usage";
+import { DAILY_CRON } from "./sync/scheduler";
 
 /** Browsers and Cloudflare's cache keep a file this long; the job rewrites them every half hour. */
 const CACHE = "public, max-age=300";
@@ -123,12 +125,30 @@ export async function mirrorFilterTexts(env: Env): Promise<number> {
   return changed;
 }
 
-/** Called by the scheduled job: queue every part. */
-export async function queueMirror(env: Env): Promise<void> {
-  if (!env.PUBLIC_DATA) return;
-  await env.SYNC_QUEUE.sendBatch([
-    { body: { kind: "mirror", part: "api" } },
-    { body: { kind: "mirror", part: "bases" } },
-    { body: { kind: "mirror", part: "texts" } },
-  ]);
+/**
+ * Called by the scheduled jobs. Each queue message costs 3 of the free plan's 10,000 operations a
+ * day, so only the parts with work to do are queued:
+ *   "api"   on the half-hourly run (top lists and the default list change through the day)
+ *   "bases" only until every base file of the current rules is in the bucket
+ *   "texts" when a listed filter was added, changed or taken down, and once a day regardless
+ * The hourly usage check queues nothing.
+ */
+export async function queueMirror(env: Env, cron?: string): Promise<void> {
+  if (!env.PUBLIC_DATA || cron === USAGE_CRON) return;
+  const parts: ("api" | "bases" | "texts")[] = ["api"];
+  const catalog = latestCatalog(env);
+  if ((await getMeta(env, "mirror_bases")) !== `${catalog.sha}|${catalog.entries.length}`) parts.push("bases");
+  const sig = await textsSignature(env);
+  if (cron === DAILY_CRON || (await getMeta(env, "mirror_texts_sig")) !== sig) {
+    parts.push("texts");
+    await setMeta(env, "mirror_texts_sig", sig);
+  }
+  await env.SYNC_QUEUE.sendBatch(parts.map((part) => ({ body: { kind: "mirror" as const, part } })));
+}
+
+/** Changes whenever a filter file the bucket keeps a copy of is added, rebuilt or taken down. */
+async function textsSignature(env: Env): Promise<string> {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n, MAX(updated_at) AS at FROM filters WHERE status NOT IN ('removed', 'hidden')")
+    .first<{ n: number; at: number | null }>();
+  return `${r?.n ?? 0}|${r?.at ?? 0}`;
 }

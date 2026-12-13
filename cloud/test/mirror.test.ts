@@ -5,6 +5,8 @@ import { handleFetch } from "../src/index";
 import { mirrorFilterTexts, mirrorPublicData, queueMirror } from "../src/publicdata";
 import { filterTextKey, filterTextUrl, mirrorKey, mirrorUrl, MIRRORED_PATHS } from "../src/shared/mirror";
 import { isMirror } from "../src/types";
+import { USAGE_CRON } from "../src/ops/usage";
+import { DAILY_CRON } from "../src/sync/scheduler";
 import { csp } from "../src/util/http";
 import { buildListed, release, request, world } from "./helpers";
 
@@ -38,6 +40,17 @@ describe("public data as files", () => {
 
     await queueMirror(w.env);
     expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
+    // Nothing changed since: only the API answers (top lists change through the day). The hourly
+    // usage check queues nothing; the daily run copies the filter files regardless.
+    w.queue.sent = [];
+    await queueMirror(w.env, "*/30 * * * *");
+    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases"]);
+    w.queue.sent = [];
+    await queueMirror(w.env, USAGE_CRON);
+    expect(w.queue.sent).toEqual([]);
+    await queueMirror(w.env, DAILY_CRON);
+    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
+    w.queue.sent = [];
 
     await mirrorPublicData(w.env, w.deps, handleFetch, "api");
     for (const path of ["/api/catalog", "/api/filters?kind=filter"]) {
@@ -65,6 +78,10 @@ describe("public data as files", () => {
     const settled = w.queue.sent.length;
     await mirrorPublicData(w.env, w.deps, handleFetch, "bases");
     expect(w.queue.sent.length).toBe(settled);
+    // ...and the half-hourly run stops queuing the bases.
+    w.queue.sent = [];
+    await queueMirror(w.env, "*/30 * * * *");
+    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api"]);
   });
 
   it("copies every listed filter's file for downloads when the Worker can't answer, and keeps it current", async () => {
