@@ -113,7 +113,10 @@ export const LEAGUE_1_0: Family = {
   tiers: {
     A: ["Sovereign Iron", "Eternal Gold", "Undying Hide", "Raw Bloodstone", "Mark of Silas", "Bloodvial of Komaki", "Bloodvial of Eldra", "Bloodvial of Rithva", "Bloodvial of Sevira"],
     B: ["Sanguine Iron", "Auric Gold", "Incurable Hide"],
-    C: ["Crimson Iron", "Crimson Copper", "Crimson Silver", "Crimson Leather", "Vermilion Gold", "Scarlet Hide"],
+    // Crimson Copper, Crimson Silver and Crimson Leather are left out: the game refuses a filter that
+    // names "Crimson Copper" (seen in game, 2026-12-17), and the other two are the same campaign-only
+    // kind. They still show through the "new and unknown items" rule.
+    C: ["Crimson Iron", "Vermilion Gold", "Scarlet Hide"],
   },
 };
 
