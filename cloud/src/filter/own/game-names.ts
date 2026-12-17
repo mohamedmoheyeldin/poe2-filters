@@ -46,8 +46,8 @@ export const GAME_BASE_NAMES = new Set<string>([
   "Cholotl's Soul Core of War", "Cirel's Cultivation", "Citaqualotl's Soul Core of Foulness", "Citaqualotl's Thesis",
   "Coffer Relic", "Concentrated Liquid Fear", "Concentrated Liquid Isolation", "Concentrated Liquid Suffering",
   "Conqueror Plate", "Core Destabiliser", "Countess Seske's Rune of Archery", "Courtesan Mannan's Rune of Cruelty",
-  "Cowardly Fate", "Crackling Flux", "Craiceann's Rune of Recovery", "Craiceann's Rune of Warding", "Crimson Copper",
-  "Crimson Iron", "Crimson Leather", "Crimson Silver", "Cryptic Key", "Crystallised Corruption", "Cyclonic Alloy",
+  "Cowardly Fate", "Crackling Flux", "Craiceann's Rune of Recovery", "Craiceann's Rune of Warding",
+  "Crimson Iron", "Cryptic Key", "Crystallised Corruption", "Cyclonic Alloy",
   "Daresso's Passion", "Deadly Fate", "Desert Rune", "Desolate Crossbow", "Dialla's Desire", "Diamond",
   "Diluted Liquid Greed", "Diluted Liquid Guilt", "Diluted Liquid Ire", "Divine Orb", "Djinn Barya",
   "Doedre's Undoing", "Dominus' Grasp", "Einhar's Beastrite", "Emergent Instinct", "Emergent Possibility",
@@ -207,4 +207,7 @@ export const REMOVED_IN_1_0 = new Set<string>([
   "Omen of Chaotic Rarity", "Omen of Chaotic Quantity", "Omen of Chaotic Monsters", "Omen of Chaotic Effectiveness",
   "Brutus' Brain", "Rune of Acrobatics", "Legacy of A Worthy Foe", "Legacy of Horns of Bynden", "Ancient Greatblade",
   "Sword Spear", "Armoured Cap", "Armoured Vest", "Wyrm Quarterstaff", "Plated Raiment",
+  // Refused by the 1.0 game as a BaseType ("No base types found exactly matching", seen 2026-12-17),
+  // with the two campaign forgemarks of the same kind.
+  "Crimson Copper", "Crimson Silver", "Crimson Leather",
 ]);

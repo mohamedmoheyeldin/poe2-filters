@@ -236,7 +236,7 @@ export default {
     const w = wire(env);
     await runScheduled(controller.cron, w.env, w.deps);
     // Public data as files, so most visits never run the Worker (publicdata.ts).
-    await queueMirror(w.env).catch((e) => log("mirror_failed", { error: String(e) }));
+    await queueMirror(w.env, controller.cron).catch((e) => log("mirror_failed", { error: String(e) }));
   },
   async queue(batch, env, _ctx) {
     const w = wire(env);

@@ -21,7 +21,7 @@
 import { ENDGAME_LEVEL } from "../../shared/lists";
 import { FAMILIES, LEGACY_PREFIX, type Family, type Group, type Rank } from "./dictionary";
 
-export const OWN_BASE_VERSION = "1.2.1";
+export const OWN_BASE_VERSION = "1.2.2";
 export const STRICTNESS_COUNT = 7;
 
 type Action = "Show" | "Hide";

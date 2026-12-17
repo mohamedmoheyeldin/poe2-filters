@@ -92,6 +92,14 @@ describe("usage numbers", () => {
     expect(levelFor(req, 100_000, six)).toBe("limit");
   });
 
+  it("waits for half the day before projecting limits that come in bursts", () => {
+    const q = limit("queue_operations");
+    const seven = windowAt(Date.UTC(2026, 11, 6, 7, 0, 0));
+    const fourteen = windowAt(Date.UTC(2026, 11, 6, 14, 0, 0));
+    expect(levelFor(q, 3_912, seven)).toBeNull(); // one morning rebuild, not 13,000 by midnight
+    expect(levelFor(q, 6_000, fourteen)).toBe("pace");
+  });
+
   it("sends each level once per day, and again the next day", () => {
     const state: Record<string, string> = {};
     const noon = windowAt(START);

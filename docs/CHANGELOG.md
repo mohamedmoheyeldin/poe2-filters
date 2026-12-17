@@ -15,6 +15,14 @@ How this file is written (scripts/changelog.mjs reads it; `node scripts/changelo
 
 ## Unreleased
 
+## Beta V16 - 2026-12-17
+
+Filters load in the game again after PoE2 refused them over one item name.
+
+### Fixed
+
+- [Filters] Filters load in the game again: PoE2 refused every filter with "No base types found exactly matching Crimson Copper". Crimson Copper, Crimson Silver and Crimson Leather are no longer named by the filters; they still show, with an alert, as new items.
+
 ## Beta V15 - 2026-12-12
 <!-- build: 0.16.0 -->
 

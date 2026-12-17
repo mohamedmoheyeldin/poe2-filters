@@ -22,6 +22,27 @@ export interface ChangelogHistory { title: string; items: string[] }
 /** Released versions, newest first. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    "name": "Beta V16",
+    "id": "beta-v16",
+    "date": "2026-12-17",
+    "build": "",
+    "summary": "Filters load in the game again after PoE2 refused them over one item name.",
+    "note": "",
+    "groups": [
+      {
+        "name": "Fixed",
+        "items": [
+          {
+            "tags": [
+              "Filters"
+            ],
+            "text": "Filters load in the game again: PoE2 refused every filter with \"No base types found exactly matching Crimson Copper\". Crimson Copper, Crimson Silver and Crimson Leather are no longer named by the filters; they still show, with an alert, as new items."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Beta V15",
     "id": "beta-v15",
     "date": "2026-12-12",
