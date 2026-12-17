@@ -72,6 +72,8 @@ Keeping it current after a patch:
 
 Until an item is tiered it still shows in game through the last rule, "New and unknown items".
 
+The game itself has the last word. A name can be on the trade site and in guides and still be refused in a filter: in December 2026 PoE2 refused every filter with `No base types found exactly matching "Crimson Copper"`, although Crimson Iron on the same line loaded. Crimson Copper, Crimson Silver and Crimson Leather (the campaign upgrading forgemarks) are therefore never written and sit in `REMOVED_IN_1_0`, so `test/game-names.test.ts` fails if they come back. When a player reports a "No base types found" error, take the name out of `dictionary.ts` and `GAME_BASE_NAMES`, add it to `REMOVED_IN_1_0`, raise `OWN_BASE_VERSION` and release.
+
 ## To verify once 1.0 is live
 
 - The new shield classes in `SHIELDS_1_0` come from press coverage of 1.0. They are only written when the base filter names them, so a wrong name can't break a filter.
