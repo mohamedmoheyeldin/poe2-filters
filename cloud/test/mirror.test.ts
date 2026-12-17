@@ -40,8 +40,13 @@ describe("public data as files", () => {
 
     await queueMirror(w.env);
     expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
-    // Nothing changed since: only the API answers (top lists change through the day). The hourly
-    // usage check queues nothing; the daily run copies the filter files regardless.
+    // Queued is not copied: until a texts run gets through every file, the next run queues it again.
+    w.queue.sent = [];
+    await queueMirror(w.env, "*/30 * * * *");
+    expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases", "texts"]);
+    for (let i = 0; i < 60; i++) await mirrorFilterTexts(w.env);
+    // Copied and nothing changed since: only the API answers (top lists change through the day). The
+    // hourly usage check queues nothing; the daily run copies the filter files regardless.
     w.queue.sent = [];
     await queueMirror(w.env, "*/30 * * * *");
     expect(w.queue.sent.filter(isMirror).map((m) => m.part)).toEqual(["api", "bases"]);
