@@ -114,7 +114,10 @@ export async function mirrorFilterTexts(env: Env): Promise<number> {
     if (!key) continue;
     // Out of budget: what's left is queued, except files already known to be missing from storage
     // (tried again on the daily run), which would otherwise keep the copies from ever counting as done.
-    if (budget < 2) { if (!have[id]?.startsWith("?")) left++; continue; }
+    if (budget < 2) {
+      if (!have[id]?.startsWith("?")) left++;
+      continue;
+    }
     const obj = await env.FILTERS.get(src);
     budget--;
     if (!obj) { have[id] = `?${src}`; continue; }
