@@ -90,3 +90,19 @@ same in its status line and changes nothing on disk (`site_busy` in `src-tauri/s
 The Workers Paid plan ($5 a month, 10 million requests included) removes the daily limit within
 minutes of switching, with no code change. Not switched on: Eldin decides that.
 Watch the count: Cloudflare dashboard > Workers & Pages > poe2-filter-updater-cloud > Metrics > Requests.
+
+## Queue operations (10,000 a day)
+
+Every queue message costs 3 operations (write, read, delete), and each retry one more. What sends them:
+
+| Job | Messages |
+| --- | --- |
+| Public data copy (`cloud/src/publicdata.ts`) | 1 per half-hourly run (`api`), `bases` only until the current rules' base files are all copied, `texts` only when a listed filter changed and once a day. About 50 a day, roughly 150 operations. |
+| New rules (`OWN_BASE_VERSION` bump, a release) | 2 per site filter (build, then finish): about 500 messages, 1,500 operations, queued once. |
+| Daily price update | 7 tier checks, then 2 per filter whose tiers moved at that strictness. |
+| Filters stuck behind (`checkUnbuilt`) | 1 per filter still behind after an hour. |
+
+A rebuild queued twice is cheap: the build step sees a fresh staged copy (same rules, recipe and
+prices, under 30 minutes old) and stops without queuing another finish. A typical day stays under
+3,000 operations; a release day with a rules bump under 5,000.
+

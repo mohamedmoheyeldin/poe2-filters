@@ -45,11 +45,13 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   const changed = force || (await getMeta(env, "base_sha")) !== catalog.sha;
   if (changed) await setMeta(env, "base_sha", catalog.sha);
   // The filters the site lists itself (the starters): a no-op unless their list changed.
-  await syncListed(env, deps).catch((e) => log("listed_failed", { error: String(e) }));
+  // Ids it queues are remembered so a new release doesn't queue the same rebuild twice.
+  const queued = new Set<string>();
+  await syncListed(env, deps, false, queued).catch((e) => log("listed_failed", { error: String(e) }));
   // Filters whose rebuild never finished (a run over the CPU limit leaves no trace): queue again.
   if (!changed) await checkUnbuilt(env).catch((e) => log("unbuilt_failed", { error: String(e) }));
   if (!changed) return 0;
-  await enqueueRebases(env);
+  await enqueueRebases(env, queued);
   return enqueueOutdated(env, "release");
 }
 
