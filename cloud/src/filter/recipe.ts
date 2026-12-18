@@ -197,8 +197,14 @@ export function tierLists(nodes: Node[]): Map<string, TierInfo[]> {
     if (!has) seen.set(t, (has = new Set(t.items)));
     for (const v of values) if (!has.has(v)) { has.add(v); t.items.push(v); }
   }
+  // The base rules put a louder copy for stacks before a tier's plain rule. The plain rule (a single
+  // drop) is the tier's look in the editor, so it goes first; the game's file order doesn't change.
+  for (const tiers of out.values()) for (const t of tiers) if (t.blocks.length > 1) t.blocks.sort((a, b) => Number(isStackRule(a)) - Number(isStackRule(b)));
   return out;
 }
+
+/** A rule that only matches stacks ("StackSize >= 3"), not a single drop. */
+export const isStackRule = (b: Block): boolean => findLine(b, "StackSize") >= 0;
 
 /** Which tier each item is in (first tier listing it). */
 export function itemTiers(tiers: TierInfo[]): Map<string, string> {

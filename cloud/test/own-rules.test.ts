@@ -5,7 +5,7 @@ import { evaluate, type Item } from "../src/filter/match";
 import { ownBase, ownRules, STRICTNESS_COUNT } from "../src/filter/own/rules";
 import { mainRecipe } from "../src/filter/mains";
 import { parse } from "../src/filter/parse";
-import { applyRecipe } from "../src/filter/recipe";
+import { applyRecipe, tierLists } from "../src/filter/recipe";
 import { CONDITIONS, validate } from "../src/filter/validate";
 
 const levels = Array.from({ length: STRICTNESS_COUNT }, (_, i) => i);
@@ -54,6 +54,14 @@ describe("the site's own base rules", () => {
       expect(rankOf(level, { baseType: "Orb of Augmentation", stackSize: 5 })).toBe("C");
       expect(rankOf(level, { baseType: "Scroll of Wisdom", stackSize: 10 })).toBe("D");
     }
+  });
+
+  it("show a tier's single-drop rule, not its stack rule, as the tier's look in the editor", () => {
+    const nodes = parse(applyRecipe("", { v: 1, base: { level: 3, style: "NORMAL" }, look: { id: "ember" } }).text);
+    const b = tierLists(nodes).get("currency")!.find((t) => t.tier === "b")!;
+    expect(b.blocks.length).toBe(2);
+    expect(b.blocks[0].lines.join("\n")).not.toMatch(/StackSize/);
+    expect(b.blocks[0].rest).toMatch(/\[currency B\]/);
   });
 
   it("keep top bases visible longer than other gear in maps", () => {
