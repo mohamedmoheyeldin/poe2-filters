@@ -565,6 +565,8 @@ fn check_cloud_status() {
 /// System notification after a background update changed files.
 /// How often the windowless checker looks for a new version of this app.
 const APP_UPDATE_EVERY: u64 = 24 * 3600;
+/// The app's GitHub repository.
+const REPO_URL: &str = "https://github.com/mohamedmoheyeldin/poe2filters.com";
 const LATEST_JSON: &str = "https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest/download/latest.json";
 
 #[derive(Serialize, Deserialize, Default)]
@@ -984,13 +986,18 @@ async fn site_resolve(text: String) -> Result<site::SiteChoice, String> {
 #[tauri::command]
 fn open_link(which: String) -> Result<(), String> {
     let site = cloud::origin().unwrap_or_else(|| "https://poe2filters.com".into());
-    let url = match which.as_str() {
-        "github" => "https://github.com/mohamedmoheyeldin/poe2filters.com".to_string(),
-        "releases" => "https://github.com/mohamedmoheyeldin/poe2filters.com/releases".to_string(),
-        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/adaptive" | "/adaptive#reload" | "/report" | "/changelog" | "/licensing" => format!("{site}{which}"),
-        _ => return Err("Unknown link".into()),
-    };
+    let url = link_url(&which, &site).ok_or("Unknown link")?;
     open_url(&url)
+}
+
+/// The address behind one of the footer's known links, or None for anything else.
+fn link_url(which: &str, site: &str) -> Option<String> {
+    match which {
+        "github" => Some(REPO_URL.to_string()),
+        "releases" => Some(format!("{REPO_URL}/releases")),
+        "/" | "/guide" | "/about#credits" | "/privacy" | "/desktop" | "/desktop/whats-new" | "/adaptive" | "/adaptive#reload" | "/report" | "/changelog" | "/licensing" => Some(format!("{site}{which}")),
+        _ => None,
+    }
 }
 
 /// Open a filter's page on poe2filters.com in the browser.
@@ -1013,6 +1020,16 @@ mod tests {
         assert!(super::nothing_ready_for_this_system(&Error::TargetNotFound("windows-x86_64".into())));
         assert!(super::nothing_ready_for_this_system(&Error::TargetsNotFound(vec!["windows-x86_64-nsis".into()])));
         assert!(!super::nothing_ready_for_this_system(&Error::Network("offline".into())));
+    }
+
+    #[test]
+    fn links_point_at_the_repo() {
+        let site = "https://poe2filters.com";
+        assert_eq!(super::link_url("github", site).as_deref(), Some(super::REPO_URL));
+        assert_eq!(super::link_url("releases", site), Some(format!("{}/releases", super::REPO_URL)));
+        assert_eq!(super::link_url("/guide", site).as_deref(), Some("https://poe2filters.com/guide"));
+        assert_eq!(super::link_url("https://example.invalid", site), None);
+        assert!(super::LATEST_JSON.starts_with(super::REPO_URL));
     }
 
     use super::newer;
