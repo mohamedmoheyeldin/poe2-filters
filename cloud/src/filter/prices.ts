@@ -1,9 +1,9 @@
 /**
  * Live currency tiers: re-sorts the value-tiered lists (currency, omens, essences, emotions,
  * catalysts, fragments, runes and soul cores) by today's trade prices, so a currency that just
- * became valuable shows as valuable on the same day. Prices come from poe.ninja (prices/ninja.ts),
- * fetched by the Worker every hour. The plan is to move to GGG's own Currency Exchange data
- * (web.poecdn.com/api/currency-exchange) once GGG approves the site's developer application.
+ * became valuable shows as valuable on the same day. There is no price source right now
+ * (prices/store.ts), so every filter keeps its fixed tiers. The plan is to use GGG's own Currency
+ * Exchange data (web.poecdn.com/api/currency-exchange) once GGG approves the developer application.
  *
  * Careful by design:
  *   - only the base letter tiers (S..E) are re-sorted; what he hides stays hidden and what he
@@ -36,11 +36,11 @@ export interface ItemPrice {
 export interface PriceSheet {
   /** League the prices are from. */
   league: string;
-  /** Where the prices come from, e.g. "poe.ninja" (named in filter headers and on the website). */
+  /** Where the prices come from, (named in filter headers and on the website). */
   source?: string;
   /** When they were fetched (unix seconds). */
   at: number;
-  /** Seconds between updates (PRICE_UPDATE_HOURS when fetched); sets when the sheet is stale or too old. */
+  /** Seconds between updates (set by the price source); sets when the sheet is stale or too old. */
   every?: number;
   /** Item name -> price. */
   items: Record<string, ItemPrice>;
@@ -238,7 +238,7 @@ export function priceRuleCounts(nodes: Node[], prices: PriceSheet, rules: PriceR
 /**
  * Which tier every priced item lands in at one strictness, as a short text: when it matches the
  * last one, today's prices change nothing in the site's filters at that strictness, so nothing is
- * rebuilt (prices/ninja.ts). Sorted, so the same moves always give the same text.
+ * rebuilt (prices/store.ts). Sorted, so the same moves always give the same text.
  */
 export function tierSignature(nodes: Node[], prices: PriceSheet | null): string {
   if (!prices) return "fixed";

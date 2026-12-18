@@ -38,7 +38,7 @@ Preview overhaul (section 7). This is the top priority: the owner reports the "T
 Desktop app: community filters, the changes feed, handling local edits, and the update prompt (in progress).
 Builder: simple and raw modes, plus compare mode.
 Playwright end-to-end tests: waiting for the owner's OK to install browsers.
-Price data: the owner must choose a source (see docs/DECISIONS.md). Options to present: poe.ninja's PoE2 economy data (check its API terms and credit it), or, in the future GGG phase only, GGG's official currency exchange API (section 0.6). Until then, keep tiering from the rules change.
+Price data: the owner must choose a source (see docs/DECISIONS.md). The only option is, in the future GGG phase, GGG's official currency exchange API (section 0.6). Until then, keep tiering from the rules change.
 Identity reconciliation
 
 The admin numbers mention "accounts". During Phase 0, document exactly what an "account" is in the current code and reconcile it with section 2 (publisher keys now; GGG sign-in is future only, per section 0.6). If any of it links to pathofexile.com, hide it behind the off-by-default flag. Don't remove working features. Note any mismatch in docs/DECISIONS.md.

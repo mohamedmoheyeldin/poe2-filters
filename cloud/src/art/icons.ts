@@ -14,7 +14,7 @@ import { log } from "../util/log";
 export const STATIC_URL = "https://www.pathofexile.com/api/trade2/data/static";
 export const ICONS_KEY = "art/icons.json";
 export const ICON_HOST = "https://web.poecdn.com";
-/** The old price pipeline's picture list, removed on the first run (prices themselves are kept: prices/ninja.ts). */
+/** The old price pipeline's picture list, removed on the first run (prices themselves are kept: prices/store.ts). */
 const OLD_KEYS = ["prices/icons.json"];
 const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
 const DAY = 86400;

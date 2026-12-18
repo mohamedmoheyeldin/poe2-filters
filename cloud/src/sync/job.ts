@@ -19,7 +19,7 @@ import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
 import { finishRebase, rebaseFilter } from "../community/publish";
-import { checkPriceTiers } from "../prices/ninja";
+import { checkPriceTiers } from "../prices/store";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
