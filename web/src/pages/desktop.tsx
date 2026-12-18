@@ -17,7 +17,7 @@ import { DESKTOP } from "@/i18n/desktop";
 import { rich } from "@/i18n/rich";
 
 
-const RELEASES = "https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest";
+const RELEASES = "https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest";
 const mb = (b?: number) => (b ? `${(b / 1048576).toFixed(1)} MB` : "");
 
 const T = t(DESKTOP);

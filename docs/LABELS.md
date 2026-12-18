@@ -50,5 +50,5 @@ node scripts/labels.mjs sync               # make GitHub the same as the file
 node scripts/labels.mjs label-pr 123       # label one pull request now
 ```
 
-Locally, add `--repo mohamedmoheyeldin/poe2-filters`. A label that is on GitHub but not in the file
+Locally, add `--repo mohamedmoheyeldin/poe2filters.com`. A label that is on GitHub but not in the file
 is only reported; `sync --prune` deletes such labels.

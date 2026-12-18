@@ -74,7 +74,7 @@ To close it again quickly: set it back to `"on"` and deploy, or roll back with `
 - [ ] Add the site to Google Search Console and Bing Webmaster Tools and submit `https://poe2filters.com/sitemap.xml`.
 - [x] The /design page's GitHub links point at `main`.
 - [x] Desktop app: set the two app-signing secrets ([SECRETS.md](SECRETS.md) §1). Releases now tag and publish themselves on a merge into `main` (see below).
-- [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
+- [ ] After the release: `https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest/download/latest.json` must open (the app's updater reads it). Until a release has it, the app's "Check for updates" says it's the newest version. People on v0.1.0 download Beta V1 once by hand; later versions install by themselves.
 - [ ] PoE2 1.0 (December 11): follow [LAUNCH-1.0.md](LAUNCH-1.0.md).
 - [ ] Watch the Worker's logs for a day (Cloudflare › Workers › Logs) and `/api/health`.
 
@@ -110,7 +110,7 @@ approval, once Windows code signing is on.
    - finally *Merge main back into dev*, which merges `main` into `dev` and rebuilds the files made
      from the changelog, so the next release starts clean. This runs after every merge into
      `main`, app release or not.
-4. Check: `https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest/download/latest.json`
+4. Check: `https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest/download/latest.json`
    shows the new version and has `windows-x86_64`, `darwin-aarch64`, `darwin-x86_64` and
    `linux-x86_64` entries.
 

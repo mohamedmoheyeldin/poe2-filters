@@ -1,6 +1,6 @@
 # Wiki source
 
-These files are the pages of the [project wiki](https://github.com/mohamedmoheyeldin/poe2-filters/wiki).
+These files are the pages of the [project wiki](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki).
 Edit them here, not on the wiki itself: every push to `dev` that changes this folder publishes it
 to the wiki (`.github/workflows/wiki.yml`), and an edit made on the wiki's own pages is overwritten
 by the next publish.

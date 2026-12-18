@@ -162,7 +162,7 @@ jobs:
 
             The other files (`latest.json`, `.sig`, `.app.tar.gz`, `.msi`) are what the app's own updater uses; you don't need them.
 
-            [Code signing policy](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md)
+            [Code signing policy](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/main/docs/CODE_SIGNING.md)
           # Stays a draft (invisible to players and the app's updater) until the last job below has
           # attached every installer and a complete latest.json, then publishes it as the latest.
           releaseDraft: true

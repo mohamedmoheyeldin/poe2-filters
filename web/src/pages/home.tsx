@@ -216,7 +216,7 @@ export default function Home() {
           ) : dl === undefined ? (
             <Skeleton className="h-12 w-72 rounded-lg" label={T.loadingDownloads} />
           ) : (
-            <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">{T.fromGitHub}</Button>
+            <Button size="lg" color="secondary" iconLeading={Download01} href="https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest">{T.fromGitHub}</Button>
           )}
         </div>
       </Section>

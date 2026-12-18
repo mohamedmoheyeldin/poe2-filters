@@ -10,7 +10,7 @@ The app has three pages: **Filters**, **Settings** and **About & updates**. What
 Before anything is written, the app lists exactly which files go in your game folder and the name to choose in the game under **Options › Game › Item Filter**. Click a name to copy it.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/app/app-updates.webp" alt="The app's Settings page with the update schedule" width="720">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/app/app-updates.webp" alt="The app's Settings page with the update schedule" width="720">
 </div>
 
 ## Settings
@@ -56,4 +56,4 @@ The folder button in the game's **Options › Game › Item Filter** opens the f
 
 ## More
 
-The full technical description is in [docs/DESKTOP-APP.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DESKTOP-APP.md).
+The full technical description is in [docs/DESKTOP-APP.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/DESKTOP-APP.md).

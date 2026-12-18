@@ -1,4 +1,4 @@
-Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/.github/workflows/ci.yml). It first looks at what the pull request changes, so a website change doesn't wait for three desktop builds and an app change doesn't run the site tests. Cheap checks run first and the slow ones start only when those pass. The full description, with a diagram, is in [`docs/CI.md`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/CI.md).
+Every pull request runs one staged pipeline, [`ci.yml`](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/.github/workflows/ci.yml). It first looks at what the pull request changes, so a website change doesn't wait for three desktop builds and an app change doesn't run the site tests. Cheap checks run first and the slow ones start only when those pass. The full description, with a diagram, is in [`docs/CI.md`](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/CI.md).
 
 ## On every pull request
 
@@ -46,8 +46,8 @@ See [Release Process](Release-Process).
 | App tests | `cd src-tauri && cargo test` |
 | Spelling | `node scripts/us-english.mjs` |
 | Changelog | `node scripts/changelog.mjs check` |
-| Playwright and site quality | [quality/README.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/quality/README.md) |
+| Playwright and site quality | [quality/README.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/quality/README.md) |
 
 ## Safe for forks
 
-The pull request checks use no secrets, so they run the same way on a pull request from a fork. Secrets are only used by the deploy and release jobs. Where each one lives: [SECRETS.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/SECRETS.md). How dependencies are kept current: [DEPENDENCIES.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DEPENDENCIES.md).
+The pull request checks use no secrets, so they run the same way on a pull request from a fork. Secrets are only used by the deploy and release jobs. Where each one lives: [SECRETS.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/SECRETS.md). How dependencies are kept current: [DEPENDENCIES.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/DEPENDENCIES.md).

@@ -9,7 +9,7 @@ The website has the same steps with pictures in every language: [poe2filters.com
 Open your filter in the [editor](https://poe2filters.com/editor) (or press **Customize it** on any filter), then choose **Export › For Xbox or PlayStation › Copy the filter text**.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/console/step-2-export.svg" alt="Export for Xbox or PlayStation" width="48%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/console/step-3-copy.svg" alt="Copy the filter text" width="48%">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/console/step-2-export.svg" alt="Export for Xbox or PlayStation" width="48%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/console/step-3-copy.svg" alt="Copy the filter text" width="48%">
 </div>
 
 ### 2. Paste it on pathofexile.com
@@ -19,7 +19,7 @@ Open your filter in the [editor](https://poe2filters.com/editor) (or press **Cus
 3. Create a filter for **Path of Exile 2**, paste the text and save.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/console/step-5-item-filters.svg" alt="The Item Filters tab on pathofexile.com" width="48%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/console/step-6-paste.svg" alt="Paste the filter text" width="48%">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/console/step-5-item-filters.svg" alt="The Item Filters tab on pathofexile.com" width="48%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/console/step-6-paste.svg" alt="Paste the filter text" width="48%">
 </div>
 
 ### 3. Pick it in the game
@@ -27,7 +27,7 @@ Open your filter in the [editor](https://poe2filters.com/editor) (or press **Cus
 On the console open **Options › Game › Item Filter** and choose the filter by the name you gave it.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/console/step-7-in-game.svg" alt="Choose the filter in the game" width="60%">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/console/step-7-in-game.svg" alt="Choose the filter in the game" width="60%">
 </div>
 
 ## Updating a console filter

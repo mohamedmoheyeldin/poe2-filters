@@ -4,17 +4,17 @@ PoE2 Filters is built and run by one developer. Here is the fastest way to get a
 
 | You want to… | Go to |
 |---|---|
-| Learn how to install or use a filter or the desktop app | The [wiki](https://github.com/mohamedmoheyeldin/poe2-filters/wiki): start with [Getting Started](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/Getting-Started), [FAQ](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/FAQ) and [Troubleshooting](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/Troubleshooting) |
-| Ask a question | [Discussions → Q&A](https://github.com/mohamedmoheyeldin/poe2-filters/discussions/categories/q-a) |
-| Suggest an idea or talk it through first | [Discussions → Ideas](https://github.com/mohamedmoheyeldin/poe2-filters/discussions/categories/ideas) |
-| Share a filter you made in the editor | [Discussions → Show your filter](https://github.com/mohamedmoheyeldin/poe2-filters/discussions/categories/show-your-filter) |
-| Report a bug in the site, the app or a filter | [Open an issue](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose), or use [poe2filters.com/report](https://poe2filters.com/report) if you don't have a GitHub account |
+| Learn how to install or use a filter or the desktop app | The [wiki](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki): start with [Getting Started](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki/Getting-Started), [FAQ](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki/FAQ) and [Troubleshooting](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki/Troubleshooting) |
+| Ask a question | [Discussions → Q&A](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions/categories/q-a) |
+| Suggest an idea or talk it through first | [Discussions → Ideas](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions/categories/ideas) |
+| Share a filter you made in the editor | [Discussions → Show your filter](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions/categories/show-your-filter) |
+| Report a bug in the site, the app or a filter | [Open an issue](https://github.com/mohamedmoheyeldin/poe2filters.com/issues/new/choose), or use [poe2filters.com/report](https://poe2filters.com/report) if you don't have a GitHub account |
 | Report a security problem | Privately, as described in [SECURITY.md](SECURITY.md). Never in a public issue or discussion. |
 | Anything else | Email **contact@poe2filters.com** |
 
 ## Before you ask
 
-- Search [existing issues](https://github.com/mohamedmoheyeldin/poe2-filters/issues?q=is%3Aissue) and [discussions](https://github.com/mohamedmoheyeldin/poe2-filters/discussions) first. Your answer may already be there.
+- Search [existing issues](https://github.com/mohamedmoheyeldin/poe2filters.com/issues?q=is%3Aissue) and [discussions](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions) first. Your answer may already be there.
 - Say which filter (look and strictness), whether Adaptive Filtering is on, and the app release name (for example "Beta V9, Windows 11").
 - Don't post account details, tokens, tester codes or character names.
 

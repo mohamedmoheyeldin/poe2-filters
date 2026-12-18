@@ -38,8 +38,8 @@ The app only installs updates signed with this key. The public half is in
 Set them as repo secrets (PowerShell; the values go straight from the files to GitHub):
 
 ```powershell
-Get-Content -Raw "$env:USERPROFILE\.tauri\poe2-filter-updater.key" | gh secret set TAURI_SIGNING_PRIVATE_KEY --repo mohamedmoheyeldin/poe2-filters
-Get-Content -Raw "$env:USERPROFILE\.tauri\poe2-filter-updater.password.txt" | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo mohamedmoheyeldin/poe2-filters
+Get-Content -Raw "$env:USERPROFILE\.tauri\poe2-filter-updater.key" | gh secret set TAURI_SIGNING_PRIVATE_KEY --repo mohamedmoheyeldin/poe2filters.com
+Get-Content -Raw "$env:USERPROFILE\.tauri\poe2-filter-updater.password.txt" | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo mohamedmoheyeldin/poe2filters.com
 ```
 
 **Back up both files** (e.g. in a password manager). If they're lost, installed apps can't be updated
@@ -120,8 +120,8 @@ After SignPath Foundation approves the project, on signpath.io:
 Then on GitHub:
 
 ```powershell
-gh secret set SIGNPATH_API_TOKEN --repo mohamedmoheyeldin/poe2-filters          # paste the token when asked
-gh variable set SIGNPATH_ORGANIZATION_ID --repo mohamedmoheyeldin/poe2-filters --body "<organization id>"
+gh secret set SIGNPATH_API_TOKEN --repo mohamedmoheyeldin/poe2filters.com          # paste the token when asked
+gh variable set SIGNPATH_ORGANIZATION_ID --repo mohamedmoheyeldin/poe2filters.com --body "<organization id>"
 ```
 
 Test it without a release: Actions → Release → Run workflow, tick **sign**. That uses `test-signing`
@@ -145,12 +145,12 @@ the ticket, so it opens normally.
    Team ID: developer.apple.com → Account → Membership details.
 
 ```sh
-gh secret set APPLE_CERTIFICATE --repo mohamedmoheyeldin/poe2-filters < cert-base64.txt
-gh secret set APPLE_CERTIFICATE_PASSWORD --repo mohamedmoheyeldin/poe2-filters      # the .p12 password
-gh secret set APPLE_SIGNING_IDENTITY --repo mohamedmoheyeldin/poe2-filters          # "Developer ID Application: ..."
-gh secret set APPLE_ID --repo mohamedmoheyeldin/poe2-filters                        # your Apple ID email
-gh secret set APPLE_PASSWORD --repo mohamedmoheyeldin/poe2-filters                  # the app-specific password
-gh secret set APPLE_TEAM_ID --repo mohamedmoheyeldin/poe2-filters
+gh secret set APPLE_CERTIFICATE --repo mohamedmoheyeldin/poe2filters.com < cert-base64.txt
+gh secret set APPLE_CERTIFICATE_PASSWORD --repo mohamedmoheyeldin/poe2filters.com      # the .p12 password
+gh secret set APPLE_SIGNING_IDENTITY --repo mohamedmoheyeldin/poe2filters.com          # "Developer ID Application: ..."
+gh secret set APPLE_ID --repo mohamedmoheyeldin/poe2filters.com                        # your Apple ID email
+gh secret set APPLE_PASSWORD --repo mohamedmoheyeldin/poe2filters.com                  # the app-specific password
+gh secret set APPLE_TEAM_ID --repo mohamedmoheyeldin/poe2filters.com
 ```
 
 Delete `cert.p12` and `cert-base64.txt` afterwards (keep a backup of the `.p12` in your password manager).

@@ -3,9 +3,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for asking! The [FAQ](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/FAQ) and
-        [Troubleshooting](https://github.com/mohamedmoheyeldin/poe2-filters/wiki/Troubleshooting) pages answer the most common questions.
-        Something is clearly broken? Please [open a bug report](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose) instead.
+        Thanks for asking! The [FAQ](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki/FAQ) and
+        [Troubleshooting](https://github.com/mohamedmoheyeldin/poe2filters.com/wiki/Troubleshooting) pages answer the most common questions.
+        Something is clearly broken? Please [open a bug report](https://github.com/mohamedmoheyeldin/poe2filters.com/issues/new/choose) instead.
   - type: dropdown
     id: about
     attributes:

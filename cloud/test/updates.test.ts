@@ -10,7 +10,7 @@ describe("/api/updates (footer: when the site and the app last changed)", () => 
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({
       site: { updatedAt: "2026-12-07T20:00:00Z" },
-      app: { version: "0.2.0", publishedAt: "2026-11-30T10:00:00Z", url: "https://github.com/mohamedmoheyeldin/poe2-filters/releases/tag/v0.2.0" },
+      app: { version: "0.2.0", publishedAt: "2026-11-30T10:00:00Z", url: "https://github.com/mohamedmoheyeldin/poe2filters.com/releases/tag/v0.2.0" },
     });
   });
 

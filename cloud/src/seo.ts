@@ -218,7 +218,7 @@ function orgLd(env: Pick<Env, "PUBLIC_ORIGIN">) {
     url: abs(env, "/"),
     logo: abs(env, "/img/icon-512.png"),
     email: "contact@poe2filters.com",
-    sameAs: ["https://github.com/mohamedmoheyeldin/poe2-filters"],
+    sameAs: ["https://github.com/mohamedmoheyeldin/poe2filters.com"],
   };
 }
 

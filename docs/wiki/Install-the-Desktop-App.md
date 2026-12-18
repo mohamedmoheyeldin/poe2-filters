@@ -1,12 +1,12 @@
 **PoE2 Filter** is a small free app for Windows, macOS and Linux. It installs any filter from poe2filters.com into your game folder and keeps it up to date in the background.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/app/app-site.webp" alt="The desktop app's filter list" width="720">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/app/app-site.webp" alt="The desktop app's filter list" width="720">
 </div>
 
 ## Download
 
-Get the newest version from [poe2filters.com/desktop](https://poe2filters.com/desktop) or from the [latest release](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest) on GitHub.
+Get the newest version from [poe2filters.com/desktop](https://poe2filters.com/desktop) or from the [latest release](https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest) on GitHub.
 
 | System | File to download |
 |---|---|
@@ -26,7 +26,7 @@ The Windows installer is **not code signed yet**. SmartScreen shows that box for
 
 What you can check for yourself:
 
-- The whole source code is public in [this repository](https://github.com/mohamedmoheyeldin/poe2-filters).
+- The whole source code is public in [this repository](https://github.com/mohamedmoheyeldin/poe2filters.com).
 - Every release is built by GitHub from that public source, not on a private computer.
 - Only download the installer from poe2filters.com or the GitHub releases page linked above.
 
