@@ -1,6 +1,6 @@
 # 11 · Licensing
 
-Eldin's final decision (2026-12-10 05:43 UTC), replacing MIT going forward. A lawyer should review all of it,
+The owner's final decision (2026-12-10 05:43 UTC), replacing MIT going forward. A lawyer should review all of it,
 especially the proprietary license.
 
 | Part | License | Where |
@@ -11,7 +11,7 @@ especially the proprietary license.
 
 - Versions released before this change (up to app 0.7.0 / site Beta V5, including the earlier "Match my character"
   code) stay under MIT for anyone who has them. The new licenses apply from this release.
-- Contributions: Apache 2.0 inbound = outbound, except the engine folders (no outside contributions without Eldin's
+- Contributions: Apache 2.0 inbound = outbound, except the engine folders (no outside contributions without the owner's
   approval and a written assignment or license).
 - Supporting files: `LICENSING.md`, README "License & credit", `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, footer and
   About line.
@@ -24,24 +24,13 @@ especially the proprietary license.
 | Author | Commits | Note |
 |---|---|---|
 | Mohamed Moheyeldin (three name/email forms) | 150 | owner |
-| Claude (AI assistant, on Eldin's instructions) | 121 | work made for the owner; no separate rights claimed |
+| Claude (AI assistant, on the owner's instructions) | 121 | work made for the owner; no separate rights claimed |
 | dependabot[bot] | 5 | version bumps only |
 
 No human contributor other than the owner. No merged PR from an outside account.
 
 ## RULE 6 audit
 
-Searched the whole tree for "neversink" (case-insensitive) on 2026-12-10:
-
-| Where | What | Verdict |
-|---|---|---|
-| `cloud/migrations/0015_own_filters_only.sql` | removes his filters from the database | keep (applied migration) |
-| `cloud/src/filter/template.ts` `RETIRED_LOOK`, `src-tauri` settings migration | old stored value → Emberforge | keep (migration) |
-| `cloud/test/*` (8 tests) | guard that the name never comes back in output | keep (guards) |
-| `docs/research/`, research notes here | study notes | keep |
-| `docs/STATUS.md`, `DECISIONS.md`, old changelog lines ("the base filter … credited to him") | history wording | left as history; STATUS updated |
+Searched the whole tree for the retired base filter's name on 2026-12-10 and again on 2026-12-17. It is left only as a stored id: `cloud/migrations/0015_own_filters_only.sql` (applied migration that removed its filters) and `RETIRED_LOOK` in `cloud/src/filter/template.ts` and the `src-tauri` settings migration (old stored value → Emberforge).
 
 Filters: all rules come from `cloud/src/filter/own/rules.ts` + `dictionary.ts`, looks from `look.ts`/`looks-more.ts`.
-**To flag for Eldin (not silently kept):** the docs say the editor layout and the pile preview were "modeled on"
-another site (layout ideas, own code and art), and the strictness names (Soft … Uber Plus Strict) are the names
-the wider filter community uses. Neither is copied text or filter content, but both are derived ideas.

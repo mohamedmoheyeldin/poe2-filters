@@ -5,7 +5,7 @@
  * the list at most once a day and stores only the paths; pages hotlink the images from GGG's CDN
  * (never copied or hosted here). Display only: a .filter can't carry images, so nothing in the
  * game changes. Items GGG doesn't list (uniques, bases) use our own drawn icons.
- * Nothing here comes from a third-party site (Eldin, 2026-12-07).
+ * Nothing here comes from a third-party site (2026-12-07).
  */
 import { getMeta, setMeta } from "../db/meta";
 import { nowSec, type Deps, type Env } from "../types";
@@ -14,7 +14,7 @@ import { log } from "../util/log";
 export const STATIC_URL = "https://www.pathofexile.com/api/trade2/data/static";
 export const ICONS_KEY = "art/icons.json";
 export const ICON_HOST = "https://web.poecdn.com";
-/** The old price pipeline's picture list, removed on the first run (prices themselves are kept: prices/ninja.ts). */
+/** The old price pipeline's picture list, removed on the first run (prices themselves are kept: prices/store.ts). */
 const OLD_KEYS = ["prices/icons.json"];
 const UA = "poe2filters.com loot filters (+https://poe2filters.com/contact)";
 const DAY = 86400;

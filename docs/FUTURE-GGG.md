@@ -1,6 +1,6 @@
 # Future: pathofexile.com integration (parked)
 
-Nothing here is in the product until GGG approves API access and Mohamed says go (plan section 0.6).
+Nothing here is in the product until GGG approves API access and the owner says go (plan section 0.6).
 
 ## Code that exists and is switched off
 
@@ -16,7 +16,7 @@ Switch: `FEATURE_POE_SYNC` in `cloud/wrangler.jsonc` (`"off"`). Tests run with i
 | Editor: "Log in on pathofexile.com", "Log in to sync", Sync dialog, Account settings, sign-in texts | `cloud/src/editor/main.ts`, `selector.ts`, `views/settings.ts`, `views/start.ts` | Hidden (`S.poeSync`) |
 | Website: header "Sign in", publish and rating sign-in prompts | `web/src/components/site-shell.tsx`, `web/src/pages/publish.tsx`, `filter.tsx` | Hidden (`getFeatures()`) |
 | Desktop app sign-in token storage | `src-tauri` (keyring) | Not offered |
-| Notes for GGG | `docs/GGG_COMMUNICATION.md`, `docs/GGG_EMAIL.md`, `docs/CLOUD_SYNC_SPEC.md` | Reference |
+| Notes for GGG | `docs/CLOUD_SYNC_SPEC.md` | Reference |
 
 ## Planned for the GGG phase (Phase 6)
 

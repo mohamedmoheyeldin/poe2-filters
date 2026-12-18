@@ -88,7 +88,7 @@ downloads and filter pages still work, search is back in a little while. The des
 same in its status line and changes nothing on disk (`site_busy` in `src-tauri/src/site.rs`).
 
 The Workers Paid plan ($5 a month, 10 million requests included) removes the daily limit within
-minutes of switching, with no code change. Not switched on: Eldin decides that.
+minutes of switching, with no code change. Not switched on: the owner decides that.
 Watch the count: Cloudflare dashboard > Workers & Pages > poe2-filter-updater-cloud > Metrics > Requests.
 
 ## Queue operations (10,000 a day)

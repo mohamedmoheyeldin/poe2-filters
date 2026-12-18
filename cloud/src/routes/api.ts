@@ -1,6 +1,6 @@
 import { submitReport } from "../reports";
 import { ICON_HOST, itemIcons } from "../art/icons";
-import { latestPrices, priceHistory, priceStatus } from "../prices/ninja";
+import { latestPrices, priceStatus } from "../prices/store";
 import { staleAfter } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 import { clientError } from "../ops/client-errors";
@@ -42,7 +42,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   // "version" lets the deploy check (scripts/deploy-check.mjs) see that the new version is the one answering.
   if (route === "GET /api/health") return json({ ok: true, version: env.CF_VERSION_METADATA?.id ?? null, latest_sha: latestCatalog(env).sha, prices: await priceStatus(env, deps) });
   if (route === "GET /api/prices") {
-    // Today's trade prices (stored hourly, prices/ninja.ts): the editor and the website sort currency with them.
+    // Today's trade prices (stored hourly, prices/store.ts): the editor and the website sort currency with them.
     const p = await latestPrices(env);
     if (p) {
       // How old they are, so every page can say "updated X min ago" and warn when they're stale.
@@ -52,16 +52,11 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     // Prices change at most every few hours: browsers keep them for an hour.
     return p ? json(p, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
   }
-  if (route === "GET /api/prices/history") {
-    // One price per item per day, up to 14 days, oldest first.
-    const h = await priceHistory(env);
-    return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
-  }
   if (route === "GET /api/catalog") return catalogRoute(env);
   if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "POST /api/report") return submitReport(req, env, deps);
   if (route === "GET /api/filter-changes") {
-    // Older desktop apps ask when another author's styles last changed: nothing to tell any more.
+    // Older desktop apps ask when the retired base filter's styles last changed: nothing to tell any more.
     return json({ version: null, released_at: null, styles: {}, levels: {}, filters: {} }, 200, { "cache-control": "public, max-age=3600" });
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);

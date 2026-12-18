@@ -1,6 +1,6 @@
 /**
  * Site dropdowns: every single-choice <select> on the site opens our own dark gold list instead of
- * the browser's white/blue OS menu (Eldin, 2026-12-08: "the dropdown need to look like part of the website").
+ * the browser's white/blue OS menu (2026-12-08: "the dropdown need to look like part of the website").
  *
  * The <select> itself stays where it is: it keeps its layout, its value, its label, React's and the
  * editor's change handlers, and its keyboard focus. Only the open list is ours. It is built from the

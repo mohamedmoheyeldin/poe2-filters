@@ -1,7 +1,7 @@
 /**
  * Find anything in the whole filter (Ctrl+K or /): items by name, with the rule and tier that
  * decide them, rules by what they check, and your own custom rules. Every item links to its tier
- * list, its place in the Filter Output, and the PoE2 wiki and a guide.
+ * list and its place in the Filter Output.
  */
 import { tierName, typeTitles } from "../filter/summary";
 import { RANK_INFO, rankOfTier } from "./ranks";
@@ -9,15 +9,6 @@ import { clear, h } from "./dom";
 import { icon } from "./icons";
 import { S } from "./state";
 import { showLine } from "./views/output";
-
-/** Wiki and database pages for an item (opened in a new tab). */
-export const wikiUrl = (item: string) => `" ", "_"))}`;
-export const guideUrl = (item: string) => `" ", "_"))}`;
-
-export function itemLinks(item: string): HTMLElement {
-  const a = (href: string, text: string, title: string) => h("a", { href, target: "_blank", rel: "noopener", text, title });
-  return h("span", { class: "item-links" }, a(wikiUrl(item), "Wiki", `${item} on the PoE2 wiki`), a(guideUrl(item), "a guide", `${item} on a guide`));
-}
 
 interface Hit { kind: "item" | "rule" | "custom"; title: string; sub: string; line?: number; type?: string; item?: string; hidden?: boolean }
 
@@ -72,7 +63,7 @@ export function openFind(): void {
     const hits = search(last);
     const counts = { item: hits.filter((x) => x.kind === "item").length, rule: hits.filter((x) => x.kind === "rule").length, custom: hits.filter((x) => x.kind === "custom").length };
     clear(list,
-      last.trim().length < 2 ? h("p", { class: "muted find-empty", text: "Type two letters or more. Items show the rule that decides them, with links to the tier list, the filter text and the wiki." })
+      last.trim().length < 2 ? h("p", { class: "muted find-empty", text: "Type two letters or more. Items show the rule that decides them, with links to the tier list and the filter text." })
         : !hits.length ? h("p", { class: "muted find-empty", text: `Nothing in this filter matches “${last.trim()}”.` })
           : h("p", { class: "muted find-count", text: [counts.item && `${counts.item} item${counts.item === 1 ? "" : "s"}`, counts.custom && `${counts.custom} of your rules`, counts.rule && `${counts.rule} rule${counts.rule === 1 ? "" : "s"}`].filter(Boolean).join(" · ") }),
       ...hits.map((x) => h("div", { class: `find-hit ${x.kind}${x.hidden ? " hidden" : ""}`, role: "option" },
@@ -83,8 +74,7 @@ export function openFind(): void {
         h("div", { class: "find-acts" },
           x.kind === "item" && x.type ? h("button", { text: "Tier list", title: "Move it to another tier", onclick: go(() => { location.hash = `#tiers/${encodeURIComponent(x.type!)}`; }) }) : null,
           x.kind === "custom" ? h("button", { text: "Edit", onclick: go(() => { location.hash = "#custom"; }) }) : null,
-          x.line ? h("button", { text: "In filter", title: "Show it in the Filter Output", onclick: go(() => showLine(x.line!)) }) : null,
-          x.item ? itemLinks(x.item) : null))));
+          x.line ? h("button", { text: "In filter", title: "Show it in the Filter Output", onclick: go(() => showLine(x.line!)) }) : null))));
   };
   input.addEventListener("input", draw);
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };

@@ -1,7 +1,7 @@
 # 09 · Website and copy
 
-Voice: first person singular ("I"), never "we" (DESIGN-RULES). Eldin's popup text said "We detect it for you"; it is
-written as "The app detects it for you" / "I follow …" to keep that rule (DECISIONS.md 2026-12-10). US English.
+Voice: first person singular ("I"), never "we" (DESIGN-RULES). The owner's popup text said "We detect it for you"; it is
+written as "The app detects it for you" / "I follow …" to keep that rule. US English.
 All six languages (en, pt, es, de, ru, ko): feature names stay in English inside translated text, like the app's
 other UI names (translations note, 2026-12-09), with a translated explanation beside them.
 
@@ -13,7 +13,7 @@ other UI names (translations note, 2026-12-09), with a translated explanation be
 | `/lootsync`, `/auto-strictness` (+ prefixes) | 301 → `/adaptive`. |
 | `/` | The LootSync section becomes Adaptive Filtering (Beta), with the hidden demo slot and "Latest update" link to /changelog. |
 | `/desktop` | Section renamed; PC-only wording. |
-| `/console` | New section "What about Adaptive Filtering?" + Eldin's message + static leveling-to-endgame versions with a manual class pick, labeled "static version". |
+| `/console` | New section "What about Adaptive Filtering?" + the owner's message + static leveling-to-endgame versions with a manual class pick, labeled "static version". |
 | `/report` | Report a Bug + Feedback & Suggestions form (see below). Linked in header menu ("Report a bug"), footer, /about, /adaptive. |
 | `/changelog`, `/changelog.xml` | Built from docs/CHANGELOG.md (see 10). |
 | Footer | "PoE2 Filters by Mohamed Moheyeldin · poe2filters.com · Code: Apache 2.0 · Adaptive engine: all rights reserved · Filters: CC BY 4.0" + the not-affiliated sentence. |

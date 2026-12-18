@@ -19,7 +19,7 @@ import { plan, type SelectionRow } from "./reconcile";
 import { entriesFor, isCustom } from "./custom";
 import { applyRecipe } from "../filter/recipe";
 import { finishRebase, rebaseFilter } from "../community/publish";
-import { checkPriceTiers } from "../prices/ninja";
+import { checkPriceTiers } from "../prices/store";
 
 export type JobResult = { kind: "done"; summary: string } | { kind: "retry"; delaySeconds: number; summary: string };
 
@@ -235,7 +235,7 @@ export async function runQueueBatch(
       continue;
     }
     if (isFileDates(body) || isReleasePart(body)) {
-      // Left over from older versions (nothing is fetched from other authors any more): drop it.
+      // Left over from older versions (nothing is fetched from outside any more): drop it.
       msg.ack();
       continue;
     }

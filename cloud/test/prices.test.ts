@@ -17,7 +17,7 @@ describe("live currency tiers", () => {
     // Orb of Transmutation is a visible tier in the site's own rules, so a price can raise it.
     const out = applyRecipe(MINI, { ...base, economy: "live" }, "x", { prices: p }).text;
     expect(currency(out).get("Exalted Orb")).toBe("s");
-    // Prices are on by default (Eldin, 2026-12-09); economy "fixed" keeps the tiers fixed.
+    // Prices are on by default (2026-12-09); economy "fixed" keeps the tiers fixed.
     expect(currency(applyRecipe(MINI, base, "x", { prices: p }).text).get("Exalted Orb")).toBe("s");
     expect(currency(applyRecipe(MINI, { ...base, economy: "fixed" }, "x", { prices: p }).text).get("Exalted Orb")).not.toBe("s");
     expect(currency(out).get("Orb of Transmutation")).toBe("s");

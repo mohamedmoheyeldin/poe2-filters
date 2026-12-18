@@ -12,7 +12,7 @@ The two sections below are kept from the old document because they record tests 
 
 ## Can it be fully automatic?
 
-No, not within GGG's rules. Tested on Eldin's PC on 2026-12-09 with
+No, not within GGG's rules. Tested on the owner's PC on 2026-12-09 with
 `C:\Projects\poe2-reload-test.ps1` (copy in project files, auto-match/reload-test.ps1), which
 rewrote a selected test filter red > blue > green:
 

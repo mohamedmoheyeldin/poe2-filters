@@ -18,7 +18,7 @@ describe("item pictures", () => {
     expect(icons["Divine Orb"]).toBe("/gen/image/WzDiv/divine.png");
     expect(icons["Orb 0"]).toBe("/gen/image/Wz0/orb.png");
     expect(icons.Bad).toBeUndefined();
-    expect(iconPath("")).toBeNull();
+    expect(iconPath("https://example.com/x.png")).toBeNull();
   });
 
   it("are read once a day, served at /api/icons, and old price data is removed", async () => {
@@ -30,7 +30,7 @@ describe("item pictures", () => {
     expect(await refreshIcons(w.env, deps)).toBe(true);
     expect(await refreshIcons(w.env, deps)).toBe(false); // not again today
     expect(hosts).toEqual(["www.pathofexile.com/api/trade2/data/static"]);
-    // The old picture list goes; today's prices (prices/ninja.ts) stay.
+    // The old picture list goes; today's prices (prices/store.ts) stay.
     expect(await w.env.FILTERS.get("prices/icons.json")).toBeNull();
     expect(await w.env.FILTERS.get("prices/latest.json")).not.toBeNull();
     expect(await w.env.FILTERS.get(ICONS_KEY)).not.toBeNull();

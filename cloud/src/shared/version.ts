@@ -1,7 +1,7 @@
 import { APP_RELEASES } from "./app-releases";
 
 /**
- * Version names players see. Only names, never build numbers ("0.3.0"): Eldin, 2026-12-09.
+ * Version names players see. Only names, never build numbers ("0.3.0"): 2026-12-09.
  * The website and the desktop app are tracked apart, since they can move on at different times.
  */
 

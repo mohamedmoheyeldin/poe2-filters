@@ -345,7 +345,7 @@ function renderAdaptive() {
   $("ad-look-name").textContent = adLookName(s.look) || "Choose one below";
 
   // Status line. The app follows whoever plays, in the background: no character is listed or
-  // picked here (Eldin, 2026-12-12).
+  // picked here (2026-12-12).
   $("ad-statusline").textContent = d.status || "";
 
   // Auto / Custom.

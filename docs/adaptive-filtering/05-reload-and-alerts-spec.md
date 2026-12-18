@@ -17,7 +17,7 @@ pack (`texts.reload_path`) so a renamed tab on 1.0 can be fixed without an app u
 - Turning Adaptive off, choosing another filter, or "Remove everything" removes only the files Adaptive wrote
   (tracked list). The player's other filters are never touched. The in-game selection then points at a missing file,
   so the off message says which filter to pick instead.
-- Suggest-only mode is removed (DECISIONS.md 2026-12-10): one mode, one file.
+- Suggest-only mode is removed: one mode, one file.
 
 ## Write gating (RULE 4)
 

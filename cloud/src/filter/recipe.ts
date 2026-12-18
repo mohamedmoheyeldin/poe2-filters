@@ -60,7 +60,7 @@ export interface Recipe {
    * Currency, omens, essences, fragments, runes...: a poe2filters.com look re-sorts its value tiers
    * by today's trade prices (prices.ts) when prices are given to applyRecipe. Missing or "live" =
    * the league's prices, "hardcore" = Hardcore's, "fixed" = fixed tiers that never follow prices
-   * (the value keeps its old name so saved filters still load). Eldin, 2026-12-09: prices on by default.
+   * (the value keeps its old name so saved filters still load). 2026-12-09: prices on by default.
    */
   economy?: "live" | "hardcore" | "fixed";
   /**
@@ -76,7 +76,7 @@ export interface ApplyContext {
   prices?: PriceSheet | null;
 }
 
-/** Whole-filter edits, like another tool's "Global One-Click Edits". */
+/** Whole-filter edits (one click changes every matching rule). */
 export interface GlobalEdits {
   /** Back to the game's defaults: remove these from every rule. */
   noSizes?: boolean;
@@ -436,7 +436,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   // The league's prices, or Hardcore's when the filter asks for them.
   const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
-  // Prices on by default (Eldin, 2026-12-09); economy "fixed" keeps the tiers fixed.
+  // Prices on by default (2026-12-09); economy "fixed" keeps the tiers fixed.
   const prices = usesLivePrices(recipe) ? sheet : null;
   applyTemplate(parsed, recipe.look);
   const { body, sections } = layoutBody(parsed);

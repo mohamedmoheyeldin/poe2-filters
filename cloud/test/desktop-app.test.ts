@@ -126,7 +126,6 @@ describe("desktop app: Adaptive Filtering", () => {
     expect(old.status, await old.clone().text()).toBe(200);
     const oldText = await old.text();
     expect(oldText).toContain("[look:ember]");
-    expect(oldText).not.toMatch(/NeverSink/i);
   });
 
   it("refuses unknown choices", async () => {

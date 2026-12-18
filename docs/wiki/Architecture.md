@@ -95,7 +95,5 @@ The full list is in [CONTRIBUTING.md](https://github.com/mohamedmoheyeldin/poe2-
 | Topic | Doc |
 |---|---|
 | Building and project layout | [DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DEVELOPMENT.md) |
-| Decisions and why | [DECISIONS.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DECISIONS.md) |
 | What a filter can and can't draw | [FILTER-TOOLBOX.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/FILTER-TOOLBOX.md) |
 | Staying on Cloudflare's free plan | [FREE-PLAN.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/FREE-PLAN.md) |
-| Roadmap | [ROADMAP.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/ROADMAP.md) |

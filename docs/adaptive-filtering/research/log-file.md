@@ -1,6 +1,6 @@
 # The game log (research 1C)
 
-Real samples from Eldin's PC, read-only, 2026-12-10 05:45 UTC (`C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`, 307,913 bytes, 2,901 lines from 2026-12-01; names redacted). Fixtures: `src-tauri/adaptive/tests/fixtures/`.
+Real samples from the owner's PC, read-only, 2026-12-10 05:45 UTC (`C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`, 307,913 bytes, 2,901 lines from 2026-12-01; names redacted). Fixtures: `src-tauri/adaptive/tests/fixtures/`.
 
 ## Line format
 
@@ -46,11 +46,11 @@ offset, and the app offers a quick picker of characters seen before.
 | Wine / Lutris / Heroic | `<WINEPREFIX>/drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt` (common prefixes searched) |
 
 Several installs: the newest-modified `Client.txt` wins; the player can choose one. A second file `LatestClient.txt`
-holds only the last launch (seen on Eldin's PC); `Client.txt` is the one that is appended to.
+holds only the last launch (seen on the owner's PC); `Client.txt` is the one that is appended to.
 
 ## Rotation, size, localization
 
-- The game can clear or rotate the file (Eldin's starts 2026-12-01). The tail detects a shorter file and starts from 0.
+- The game can clear or rotate the file (the owner's starts 2026-12-01). The tail detects a shorter file and starts from 0.
 - At start the app reads only the last 1 MB to rebuild the state, then follows the end.
 - Localization: the level-up line in other client languages is **unverified**. The parser accepts the English form;
   other languages fall back to area-level-only (still safe). The pack has `log.levelup_patterns` for patch-day additions.

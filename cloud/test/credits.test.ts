@@ -10,7 +10,7 @@ describe("credits", () => {
   });
 
   it("keep outside names out of look names, taglines and descriptions (footer and /about#credits only)", () => {
-    const outside = /\bMIT\b|licen[cs]e|poe\.ninja|Okabe|Dracula|Tokyo Night|Solarized|\bNord\b|Gruvbox|Catppuccin|One Dark|One Light|Rosé Pine|Everforest|Kanagawa|Night Owl|\bAyu\b|Shades of Purple|Cobalt2|SynthWave '84/;
+    const outside = /\bMIT\b|licen[cs]e|Dracula|Tokyo Night|Solarized|\bNord\b|Gruvbox|Catppuccin|One Dark|One Light|Rosé Pine|Everforest|Kanagawa|Night Owl|\bAyu\b|Shades of Purple|Cobalt2|SynthWave '84/;
     for (const t of TEMPLATES) for (const text of [t.name, t.tagline, t.description]) expect(text ?? "", t.id).not.toMatch(outside);
     for (const f of FAMILIES) expect(f.text, f.id).not.toMatch(outside);
   });

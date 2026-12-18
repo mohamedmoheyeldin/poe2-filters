@@ -44,7 +44,7 @@ const PAGE = 24;
 
 const COUNTS = filterCounts();
 
-/** The owner's promise (Eldin, 2026-12-10), also on the home page and About. */
+/** The owner's promise (2026-12-10), also on the home page and About. */
 const PROMISE = "I'll do my best to keep every filter here, and everything else on poe2filters.com, up to date. And I keep adding new filters.";
 
 export default function Filters() {

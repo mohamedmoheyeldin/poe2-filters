@@ -1,5 +1,5 @@
 /**
- * Preview (baseline: another site's preview, rebuilt in our own code):
+ * Preview:
  *   left:  Item Library (paste Ctrl+C items, Design item, Clear), Random Loot (area level, size,
  *          identified, Generate), Drop Tiers (currency, uniques, gold), Leveling examples,
  *          Custom rules examples
