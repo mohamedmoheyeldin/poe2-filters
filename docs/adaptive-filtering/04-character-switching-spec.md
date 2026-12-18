@@ -11,7 +11,7 @@ time. (Per-character intensity, pin and look existed until Beta V14; they are cl
 ## Rules
 
 The app never guesses who plays, and it shows no characters: no list, no picker, no names anywhere in the
-app (Eldin, 2026-12-12). It follows whoever plays, in the background; only a level-up line says who that is.
+app (2026-12-12). It follows whoever plays, in the background; only a level-up line says who that is.
 A "follow" name saved by an older version is ignored.
 
 1. **Level-up line for name X**

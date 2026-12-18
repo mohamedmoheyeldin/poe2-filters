@@ -1,6 +1,6 @@
 /**
- * Import: a .filter file built on another filter (from FilterBlade, poe2filter.com, or edited by
- * hand) -> a recipe, by comparing it with the site's rules at its strictness. Tier moves and look
+ * Import: a .filter file built on another filter (from another tool, or edited by hand) -> a
+ * recipe, by comparing it with the site's rules at its strictness. Tier moves and look
  * changes become editable again; rules we can't place go to the free-text top.
  */
 import { blockText, listOf, parse, type Block } from "./parse";

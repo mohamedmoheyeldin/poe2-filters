@@ -16,7 +16,7 @@ import { enqueueRebases } from "../community/publish";
 import { syncListed } from "../community/listed";
 import { getMeta, setMeta } from "../db/meta";
 import { refreshIcons } from "../art/icons";
-import { refreshPrices } from "../prices/ninja";
+import { refreshPrices } from "../prices/store";
 import { checkUnbuilt } from "../community/unbuilt";
 import { USAGE_CRON, checkUsage } from "../ops/usage";
 
@@ -34,8 +34,7 @@ export async function releaseCheck(env: Env, deps: Deps, force = false): Promise
   await rebuildPopularity(env, deps).catch((e) => log("popularity_failed", { error: String(e) }));
   // Other filter sources added in the admin panel (each on its own interval).
   await importDueSources(env, deps).catch((e) => log("sources_failed", { error: String(e) }));
-  // Trade prices every PRICE_UPDATE_HOURS (one small read otherwise); the site's filters are rebuilt
-  // only where today's prices move an item to another tier (prices/ninja.ts).
+  // No price source for now: removes prices left by the earlier source, once (prices/store.ts).
   await refreshPrices(env, deps).catch((e) => log("prices_failed", { error: String(e) }));
   // GGG's list of item pictures for the website (once a day).
   await refreshIcons(env, deps).catch((e) => log("icons_failed", { error: String(e) }));
@@ -127,7 +126,7 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
 }
 
 /**
- * Older versions kept copies of another author's filter files (one folder per release). Nothing
+ * Older versions kept copies of the retired base filter's files (one folder per release). Nothing
  * reads them any more: delete the copies and their rows. A no-op once they are gone.
  */
 export async function purgeOldReleases(env: Env): Promise<number> {

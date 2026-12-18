@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe6b0"/><stop offset="1" stop-color="#b08a45"/></linearGradient></defs>
-  <rect width="640" height="200" rx="24" fill="#0e0b08"/>
-  <path d="M120 40h400" stroke="#6e5a38" stroke-width="2"/><path d="M320 30l10 10-10 10-10-10z" fill="#c8a96a"/>
-  <text x="320" y="122" text-anchor="middle" font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-size="64" font-weight="700" fill="url(#g)" letter-spacing="4">PoE2 Filters</text>
-  <text x="320" y="160" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="17" fill="#c8a96a" letter-spacing="8">EVERY FILTER · ALWAYS CURRENT · FREE</text>
-  <path d="M120 180h400" stroke="#6e5a38" stroke-width="2"/>
-</svg>

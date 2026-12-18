@@ -34,7 +34,7 @@ Plain player-facing sentences; no thresholds or internals.
   3. bumps `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `package.json`, `RELEASE_NAME` (main.rs),
      `RELEASE_NAMES` (ui/app.js), `SITE_VERSION` (cloud/src/shared/version.ts), adds the app-releases entry from the
      [App] lines; regenerates the changelog JSON; runs `check-versions.mjs`;
-  4. commits "Release <version>" and creates the tag locally (`--tag`). Pushing the tag is done from Eldin's PC.
+  4. commits "Release <version>" and creates the tag locally (`--tag`). Pushing the tag is done from the owner's PC.
 
 ## Website and app
 
@@ -47,5 +47,5 @@ Plain player-facing sentences; no thresholds or internals.
 ## Release order for this task (Phase 7)
 
 feature branch → PR into `dev` → `release/adaptive-filtering` cut from `dev` → PR into `main` → merge when all checks
-pass (authorized by Eldin for this task, 2026-12-10) → deploy runs on `main` → sync PR back into `dev` → tag from
-Eldin's PC (his OK per tag) → Release workflow builds signed installers → data pack signed and served by the deploy.
+pass (authorized by the owner for this task, 2026-12-10) → deploy runs on `main` → sync PR back into `dev` → tag from
+The owner's PC (his OK per tag) → Release workflow builds signed installers → data pack signed and served by the deploy.

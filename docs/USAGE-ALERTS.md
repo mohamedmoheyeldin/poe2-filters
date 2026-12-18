@@ -47,7 +47,7 @@ emails you once a day about that too, so silence always means "fine".
 The emails come from `alerts@poe2filters.com` through Email Routing. Sending to a verified
 destination address is free on the free plan.
 
-## One-time setup (Eldin, about 5 minutes)
+## One-time setup (the owner, about 5 minutes)
 
 Both the alert email and the GitHub report stay off until the secrets below exist. Nothing in the
 code needs changing.

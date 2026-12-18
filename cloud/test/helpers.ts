@@ -83,7 +83,6 @@ export async function world(overrides: Partial<Env> = {}): Promise<World> {
       if (new URL(req.url).pathname.startsWith("/api/trade2/")) return new Response("not found", { status: 404 });
       if (host === "pathofexile.com" || host.endsWith(".pathofexile.com")) return ggg.handle(req);
       if (host === "api.github.com" || host === "raw.githubusercontent.com") return gh.handle(req);
-      if (host === "poe.ninja") return ninja(req);
       throw new Error(`unexpected outbound request to ${host}`);
     },
   };
@@ -105,7 +104,7 @@ export function request(w: World, path: string, init: RequestInit & { cookie?: s
 
 /**
  * Run the 30-minute cron (charts, prices, the site's listed filters). The arguments are from the
- * time a release of another author's filter was loaded here; the base is the site's own now.
+ * time a release of the retired base filter was loaded here; the base is the site's own now.
  */
 export async function release(w: World, sha?: string, _version?: string, _levels?: number[]) {
   if (sha) w.env.OWN_BASE_REV = sha;
@@ -142,26 +141,6 @@ export async function drain(w: World, maxRounds = 10): Promise<JobResult[]> {
     pending = [...next, ...w.queue.take().map((m) => ({ m, attempts: 1 }))];
   }
   return results;
-}
-
-/** poe.ninja's PoE2 economy API, as the tests see it (prices in Divine Orbs). */
-export const NINJA_PRICES: Record<string, number> = {
-  "Divine Orb": 1, "Mirror of Kalandra": 900, "Chaos Orb": 0.08, "Exalted Orb": 0.0025, "Orb of Alchemy": 0.013, "Orb of Annulment": 0.2,
-  "Orb of Transmutation": 0.001, "Regal Orb": 0.004, "Vaal Orb": 0.02, "Gemcutter's Prism": 0.05, "Glassblower's Bauble": 0.002,
-};
-async function ninja(req: Request): Promise<Response> {
-  const url = new URL(req.url);
-  if (url.pathname === "/poe2/api/economy/leagues") return Response.json([{ id: "Test League", name: "Test League" }, { id: "HC Test League", name: "HC Test League" }, { id: "Standard", name: "Standard" }]);
-  if (url.pathname === "/poe2/api/economy/exchange/current/overview") {
-    if (url.searchParams.get("type") !== "Currency") return Response.json({ core: { primary: "divine", rates: {} }, lines: [], items: [] });
-    const names = Object.keys(NINJA_PRICES);
-    return Response.json({
-      core: { primary: "divine", rates: { exalted: 400, chaos: 12 } },
-      lines: names.map((n, i) => ({ id: `c${i}`, primaryValue: NINJA_PRICES[n], volumePrimaryValue: 50 })),
-      items: names.map((n, i) => ({ id: `c${i}`, name: n })),
-    });
-  }
-  return new Response("not found", { status: 404 });
 }
 
 /** Build the first `n` of the site's own filters that wait on the queue, like the consumer would. */

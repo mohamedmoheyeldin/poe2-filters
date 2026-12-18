@@ -377,7 +377,7 @@ export async function syncListed(env: Env, deps: Deps, force = false, queued?: S
       .bind(SITE_OWNER),
   ];
 
-  // Only the site's own filters are listed. Rows of another author's filters from older versions
+  // Only the site's own filters are listed. Rows of the retired base filters from older versions
   // are retired (kept as rows, so filters once forked from them keep working).
   stmts.push(env.DB.prepare("UPDATE filters SET status = 'removed' WHERE source = '" + RETIRED_LOOK + "' AND status != 'removed'"));
 

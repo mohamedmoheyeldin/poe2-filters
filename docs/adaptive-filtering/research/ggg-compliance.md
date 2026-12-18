@@ -11,7 +11,7 @@ Quotes are short excerpts; the linked pages are the source.
 | Developer docs, "API Policies and Third-Party Requirements" (stored copy 2026-12-09) | https://www.pathofexile.com/developer/docs#policy | 2026-12-10 |
 | Community macro guide quoting GGG staff (not official; last edited 2026-08-17) | https://www.pathofexile.com/forum/view-thread/2077975 | 2026-12-10 |
 | Item filter syntax (keywords) | https://www.pathofexile.com/item-filter/about | 2026-12-10 (via project notes `own-filters-syntax`) |
-| Project's own GGG notes | [GGG_COMMUNICATION.md](../../GGG_COMMUNICATION.md), [FUTURE-GGG.md](../../FUTURE-GGG.md) | 2026-12-10 |
+| Project's own GGG notes | [FUTURE-GGG.md](../../FUTURE-GGG.md) | 2026-12-10 |
 | Reload test on a real install | [MATCH-MY-CHARACTER.md](../../MATCH-MY-CHARACTER.md#can-it-be-fully-automatic) | 2026-12-09 |
 
 ## What the rules say

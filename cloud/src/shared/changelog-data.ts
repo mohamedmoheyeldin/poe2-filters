@@ -1044,7 +1044,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
       "The filter's name follows your choices: pick another look, strictness or class and it renames itself (\"Emberforge Candle (Monk)\"), unless you typed your own name.",
       "The editor's Simple mode is three steps: pick a look, set strictness and class, save.",
       "Shorter Credits on the About page.",
-      "Currency follows the market again: once a day, the site's own filters move currency, omens, essences, runes, soul cores and fragments up when they become valuable. A cheap day never hides an item the filter normally shows. Prices come from poe.ninja for now (credited on the About page); the plan is to switch to Grinding Gear Games' official Currency Exchange data once GGG approves the site's developer application.",
+      "Currency follows the market again: once a day, the site's own filters move currency, omens, essences, runes, soul cores and fragments up when they become valuable. A cheap day never hides an item the filter normally shows. Prices come from a third-party source for now; the plan is to switch to Grinding Gear Games' official Currency Exchange data once GGG approves the site's developer application.",
       "Filter cards show when the filter was last updated and what is in it.",
       "The preview shows only what the game can draw: the glow option is gone."
     ]
@@ -1060,7 +1060,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07: nothing from third-party price sites",
     "items": [
-      "The site no longer uses poe.ninja at all. Trade prices are gone: every filter uses the base tiers, and the editor has no price section. Saved filters still open and work.",
+      "The site no longer uses any third-party price source. Trade prices are gone: every filter uses the base tiers, and the editor has no price section. Saved filters still open and work.",
       "Item pictures in hover cards and the editor now come from Grinding Gear Games' own public trade data. Currency, runes, essences, omens, fragments and other stackable items have pictures; uniques and bases use our own drawn icons.",
       "The trademark note moved from the About page to the footer."
     ]
@@ -1068,13 +1068,13 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07: campaign checklist page removed",
     "items": [
-      "The Campaign checklist page is gone from the site for now. Its list of rewards is kept in the project's docs (`docs/campaign-rewards.md`)."
+      "The Campaign checklist page is gone from the site for now."
     ]
   },
   {
     "title": "2026-12-07: credits in one place",
     "items": [
-      "Look names and descriptions no longer name the color themes they're based on. Every outside source (the base filter, Grinding Gear Games, poe.ninja, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need."
+      "Look names and descriptions no longer name the color themes they're based on. Every outside source (the base filter, Grinding Gear Games, each color theme with its license, and the software we use) is now listed on the Credits page, and the footer mentions them. Filter files still carry the licenses they need."
     ]
   },
   {
@@ -1089,7 +1089,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
     "items": [
       "The Guide's install steps now have a tab for each platform: Windows PC, Mac, Linux and Steam Deck, and PlayStation and Xbox, each with three numbered steps, the exact folder, and a Terminal command that finds it. The page opens on the tab for the device you're using.",
       "The strictness chooser is fully yours: every dropdown always works (the campaign now takes your wealth into account too), and a third dropdown lets you pick any of the seven strictness levels instead of the suggestion.",
-      "The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's poe.ninja prices the filter's currency tiers use and when they were updated (or that it uses the base tiers)."
+      "The separate Prices page is gone: prices are there to sort your filter, not to read. Filter pages and the publish page now say which league's prices the filter's currency tiers use and when they were updated (or that it uses the base tiers)."
     ]
   },
   {
@@ -1110,7 +1110,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07: 85 looks, each built its own way",
     "items": [
-      "28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colors). A new \"Game moods\" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.",
+      "28 new looks: Cocoa, Atomic, Rosewood, Evergreen, Great Wave, Midnight Owl, Sweetfish, Ultraviolet, Cobalt Deep and Spark (open-source color themes are credited in the notices). A new \"Game moods\" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.",
       "Looks now differ in how they're built, not only in color: bold, full, top-only or no frames; washed, solid, glassy or plain labels; colored or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's color, and all text passes the 4.5:1 contrast check."
     ]
   },
@@ -1119,9 +1119,9 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
     "items": [
       "PoE2 1.0 (11 December): the Duelist (Knight, Master-at-Arms) and the Shadow (Assassin, Infiltrator) switch on by themselves on launch day, in every class picker, on Find filters and in the ready-made filters. A filter never names a weapon class the game doesn't know yet, so swords, daggers and traps are added once the base's 1.0 filter has them.",
       "Prices follow the new league (Conquerors of Wraeclast) by themselves, with its Hardcore version. Last league's prices are dropped the moment the league changes, and filters keep the base tiers until the new league has enough trade.",
-      "More prices from poe.ninja: uncut gems, lineage support gems, idols and every kind of unique.",
-      "Safer prices: poe.ninja is retried when it hiccups, broken or half-empty answers are refused, a wild jump on thin trade keeps the last good price, and rarely traded items say their price is rough. Prices older than a day and a half aren't used at all.",
-      "Every place that shows prices now says how fresh they are (\"updated 12 min ago\"), and warns when poe.ninja hasn't answered for a while."
+      "More prices: uncut gems, lineage support gems, idols and every kind of unique.",
+      "Safer prices: the price source is retried when it hiccups, broken or half-empty answers are refused, a wild jump on thin trade keeps the last good price, and rarely traded items say their price is rough. Prices older than a day and a half aren't used at all.",
+      "Every place that shows prices now says how fresh they are (\"updated 12 min ago\"), and warns when the price source hasn't answered for a while."
     ]
   },
   {
@@ -1135,7 +1135,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
     "title": "2026-12-07: install guide, prices page, and proper links in search and chat",
     "items": [
       "New **Guide** page (`/guide`): install a filter on PC in three steps, a strictness chooser (where you are and how rich you are), good habits and the questions players ask most. Links to the console guide and the desktop app.",
-      "New **Prices** page (`/prices`): today's poe.ninja prices for currency, runes, essences, omens, fragments and soul cores, in Divine and Exalted Orbs, grouped by the tier our filters give them, with change since yesterday, a 14-day trend line, and the items that changed tier today. `/api/prices/history` keeps one price per item per day for 14 days.",
+      "New **Prices** page (`/prices`): today's prices for currency, runes, essences, omens, fragments and soul cores, in Divine and Exalted Orbs, grouped by the tier our filters give them, with change since yesterday, a 14-day trend line, and the items that changed tier today. `/api/prices/history` keeps one price per item per day for 14 days.",
       "Every page now has its own title, description and share card, so a filter link pasted into Discord or Reddit shows the filter's name, author and a picture. Filter and creator pages get their name in the browser tab before the page loads.",
       "New **Campaign checklist** (`/campaign`): every permanent campaign reward in Acts 1 to 4 and the Interludes (24 passive points, resistances, spirit, life, choices), ticked off in your browser. Acts 5 and 6 follow after 1.0.",
       "Filter pages have **Save to game folder** in Chrome and Edge: one click writes the file into `My Games\\Path of Exile 2`, using the same remembered folder as the editor.",
@@ -1146,21 +1146,21 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
     "title": "2026-12-07: Divine Orb prices, Hardcore prices, and calmer color-blind looks",
     "items": [
       "Price rules can use Divine Orbs as well as Exalted Orbs, for example \"highlight anything worth 2 div or more\".",
-      "Currency tiers per filter: this league's prices, Hardcore's prices, or the base tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices from poe.ninja alongside the league's.",
+      "Currency tiers per filter: this league's prices, Hardcore's prices, or the base tiers (best for Solo Self-Found, where trade prices don't matter). The server fetches Hardcore prices alongside the league's.",
       "Two new quiet looks: Whisper (almost silent, nearly colorless) and Clear Calm (Clear Sight's color-blind-safe palette, made minimal and quiet). \"Easy to see\" and \"Calm and quiet\" now come right after our signature looks in the editor."
     ]
   },
   {
     "title": "2026-12-07: price rules and a shorter footer credit",
     "items": [
-      "Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's poe.ninja prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.",
+      "Price rules (Editor > Themes): for currency, omens, essences, distilled emotions, catalysts, fragments, and runes and soul cores, hide what is worth less than a price and show as top tier what is worth more, in Exalted Orbs, using today's prices. One click fills in suggested values for your strictness. Rarely traded items are left alone, and your own tier moves still win. The rules work even with live tier sorting turned off.",
       "Footer: \"the base filter on this site are by the base filter, used as-is. Everything else is made by poe2filters.com.\" The full credits stay on the Credits page and inside every filter file."
     ]
   },
   {
     "title": "2026-12-07: 28 app-style looks and sound packs",
     "items": [
-      "14 new light and dark look pairs in a new \"App and editor themes\" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.",
+      "14 new light and dark look pairs in a new \"App and editor themes\" family: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire, Neon Metro, Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade, Polar and Campfire. The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.",
       "Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.",
       "Ready-made filters: each new look at IV Torch (168 in all)."
     ]
@@ -1184,7 +1184,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07: live currency prices",
     "items": [
-      "Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices from poe.ninja (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only the base's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.",
+      "Our filters sort currency, omens, essences, distilled emotions, catalysts, fragments, runes and soul cores by today's trade prices (fetched hourly by the server). A currency that becomes valuable shows as valuable the same day. Only the base's value tiers (S to E) are re-sorted: nothing he hides is shown, nothing he shows is hidden, thinly traded prices are ignored, and your own tier moves always win.",
       "The site's own filters are rebuilt once a day with the day's prices (a patch version, only when something moved). Editor › Themes › Currency tiers: live prices or the base's."
     ]
   },
@@ -1258,7 +1258,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07 (later)",
     "items": [
-      "**Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own links (FilterBlade, Patreon, Discord) are no longer in filters made here.",
+      "**Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own outside links are no longer in filters made here.",
       "**One look everywhere.** The editor now has the same header, fonts, colors, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own \"Page not found\".",
       "**Class picker like the game's site:** the chosen class in large gold letters, and round bronze medallions to pick from (in the editor, the first-visit questions and the publish page).",
       "**Same tab title everywhere:** \"PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator\", also on the desktop app's window.",

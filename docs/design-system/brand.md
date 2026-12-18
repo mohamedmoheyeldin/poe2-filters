@@ -37,7 +37,6 @@ Words for game things follow the game: currency names, "strictness", "tier", "be
   24, 36 or 64px (larger for the app icon and social images), with clear space of half its width.
 - Never recolor, stretch, outline, add effects to, or put it on a busy picture. Never combine it
   with the game's logo.
-- Earlier concepts are in `docs/logo-concepts/` for reference; the emblem is the one in use.
 
 ## Imagery
 

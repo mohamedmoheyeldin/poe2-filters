@@ -14,7 +14,7 @@ shares the site's tokens and principles, with a mood of its own.
 
 ## The site's look, in a window
 
-Since v0.3.0 the app uses the site's "Forged" look and layout (Eldin, 2026-12-07):
+Since v0.3.0 the app uses the site's "Forged" look and layout (2026-12-07):
 
 - The site's fonts, bundled in `ui/fonts/` (Cinzel for headings, Inter for text; OFL files next
   to them). `app.serif-title` and `app.serif` point at `font.display` and `font.body`.

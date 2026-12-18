@@ -14,7 +14,7 @@ This is the map Adaptive Filtering starts from: what exists, what gets renamed, 
 | Looks (styles) | 305 looks drawn over the base rules. | `cloud/src/filter/look.ts`, `looks-more.ts`, `template.ts`, `style.ts` |
 | App settings | `settings.json` in the data dir, `Settings.auto_match: MatchSettings`; memory `match.json`. UI state `localStorage p2f.matchManual`, values `MATCH_AUTO` in `ui/app.js`. | `src-tauri/src/filters.rs`, `ui/app.js` (`setupMatch`, `renderMatch`, `saveMatch`) , `ui/index.html` `#match-panel` |
 | App commands | `match_view`, `match_save`, `match_test_notice`, `match_looks`, `match_pick_log` | `src-tauri/src/main.rs` |
-| Notifications | `crate::notify` (notify-rust), plus a reload message inside the window (`Status.reload_at`). Eldin's PC has Windows toasts off, so toasts alone are not enough. | `main.rs`, `matcher.rs` |
+| Notifications | `crate::notify` (notify-rust), plus a reload message inside the window (`Status.reload_at`). The owner's PC has Windows toasts off, so toasts alone are not enough. | `main.rs`, `matcher.rs` |
 | Tray | Closing keeps the app in the tray; background checker in-process; `--background` at login. | `main.rs` |
 | Website feature page | `/lootsync` (6 languages), `/auto-strictness` redirects to it; home + /desktop section `auto-switch.tsx`; class section `lootsync-class.ts`; FAQ entries in `cloud/src/shared/guide.ts`; SEO in `cloud/src/seo.ts`, `cloud/src/shared/i18n.ts`. | `web/src/pages/lootsync.tsx`, `web/src/i18n/lootsync*.ts`, `auto-switch.ts` |
 | Changelog | `docs/CHANGELOG.md` (dated player-facing sections, no versions) and `cloud/src/shared/app-releases.ts` (app releases, drives `/desktop/whats-new`). | |
@@ -46,7 +46,7 @@ This is the map Adaptive Filtering starts from: what exists, what gets renamed, 
 
 ## What gets removed
 
-- The "Tell me when to switch" (Suggest) mode: it wrote a second file per filter and only suggested. Folded into Adaptive (see DECISIONS.md, 2026-12-10). Its users are migrated to Adaptive and asked to confirm once before anything is written.
+- The "Tell me when to switch" (Suggest) mode: it wrote a second file per filter and only suggested. Folded into Adaptive on 2026-12-10. Its users are migrated to Adaptive and asked to confirm once before anything is written.
 - The separate maps-level / campaign-level / maps-from controls (replaced by Adaptive Intensity and Custom sliders; old values migrate to the nearest intensity).
 
 ## Where every filter comes from (RULE 6)

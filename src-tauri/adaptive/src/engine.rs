@@ -147,7 +147,7 @@ pub fn on_event(pack: &Pack, state: &mut State, ev: &Event, follow: &str, now: u
     match ev {
         Event::Session => {
             // The game is back at login or character select: who plays next is open. Never a
-            // guess (Eldin, 2026-12-12): only a level-up line or the player's own choice says it.
+            // guess (2026-12-12): only a level-up line or the player's own choice says it.
             start_session(state, follow);
             state.fresh_session = true;
             state.new_character = false;
@@ -395,7 +395,7 @@ pub fn decide(pack: &Pack, t: &Tuning, state: &State) -> Decision {
 
     // ----- Status line, in plain words: the class and level (only when known), where, how strict,
     // and what happens to gear for other classes. Never a guess, and never a character's name: the
-    // app follows whoever plays without showing anyone (Eldin, 2026-12-12).
+    // app follows whoever plays without showing anyone (2026-12-12).
     let mut parts: Vec<String> = Vec::new();
     match (state.sure, ch) {
         (Sure::Unknown, _) | (_, None) => parts.push("Character not detected yet: it shows after your next level-up".into()),

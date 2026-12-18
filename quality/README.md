@@ -54,7 +54,7 @@ nothing for the other three.
 
 - A page got better: `node lighthouse.mjs --update`, commit `budgets.json`. Budgets only go up.
 - A page must get worse for a good reason: lower that one number by hand and write why in
-  `docs/DECISIONS.md`.
+  the pull request.
 
 Scores from a local copy are a little different from the live site (no Cloudflare compression,
 HTTP/2 or caching in front). They are for catching a change that makes a page worse, not for

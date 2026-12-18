@@ -105,7 +105,7 @@ function render(): void {
 
 // ---------- studio: controls beside a live preview ----------
 
-/** Tabs whose controls sit beside the live drop (Eldin: see every change as you make it). */
+/** Tabs whose controls sit beside the live drop (see every change as you make it). */
 const STUDIO = new Set(["presets", "themes", "sounds"]);
 /** Full-width tabs with a mini preview that can be hidden. */
 const STUDIO_WIDE = new Set(["rules", "tiers", "custom", "cosmetic"]);

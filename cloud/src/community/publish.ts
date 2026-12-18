@@ -8,7 +8,7 @@ import { fingerprint } from "../filter/fingerprint";
 import { applyRecipe, type Recipe } from "../filter/recipe";
 import { lookId, templateById } from "../filter/template";
 import { freshSheet } from "../filter/prices";
-import { latestPrices } from "../prices/ninja";
+import { latestPrices } from "../prices/store";
 import { summaryFromRecipe } from "../filter/summary";
 import type { Catalog, CatalogEntry } from "../shared/catalog";
 import { buildStamp, OWN_BASE_VERSION, ownBase } from "../filter/own/rules";
@@ -131,7 +131,7 @@ async function publishRebuilt(env: Env, deps: Deps, row: FilterDbRow, recipe: Re
   const now = nowSec(deps);
   // A starter filter the site lists itself is built for the first time here (see listed.ts).
   const first = row.version === "0.0.0";
-  // A rebuild queued by the daily price refresh (prices/ninja.ts): a patch version, and none when nothing moved.
+  // A rebuild queued by the daily price refresh (prices/store.ts): a patch version, and none when nothing moved.
   const priceRefresh = row.base_version === "prices";
   // Nothing changed: no new version.
   if (!first && fp.contentHash === row.content_hash) {
