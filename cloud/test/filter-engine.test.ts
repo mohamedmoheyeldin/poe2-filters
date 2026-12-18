@@ -179,6 +179,16 @@ describe("import (.filter -> recipe)", () => {
     expect(back.tiers).toEqual({ currency: { "Chaos Orb": "s" } });
     expect(back.styles).toEqual({ "currency|a": { size: 30 } });
   });
+  it("reads a tier's look from its plain rule, not the louder copy for stacks", () => {
+    const made = applyRecipe("", base).text;
+    const nodes = parse(made);
+    const plain = nodes.find((n): n is Block => n.kind === "block" && n.type === "currency" && n.tier === "b" && !n.lines.some((l) => l.startsWith("StackSize")));
+    const stack = nodes.find((n): n is Block => n.kind === "block" && n.type === "currency" && n.tier === "b" && n.lines.some((l) => l.startsWith("StackSize")));
+    expect(stack && plain && nodes.indexOf(stack) < nodes.indexOf(plain)).toBe(true);
+    plain!.lines = plain!.lines.map((l) => (l.startsWith("SetFontSize") ? "SetFontSize 19" : l));
+    const back = diffToRecipe("", serialize(nodes), base.base).recipe;
+    expect(back.styles?.["currency|b"]).toEqual({ size: 19 });
+  });
 });
 
 describe("fingerprint", () => {

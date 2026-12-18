@@ -4,7 +4,7 @@
  * changes become editable again; rules we can't place go to the free-text top.
  */
 import { blockText, listOf, parse, type Block } from "./parse";
-import { applyRecipe, itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
+import { applyRecipe, isStackRule, itemTiers, tierLists, HIDDEN, USER_HIDDEN_TIER, type Recipe } from "./recipe";
 import { detectLook } from "./layout";
 import { DEFAULT_TEMPLATE } from "./template";
 import { readStyle, type Style } from "./style";
@@ -40,10 +40,15 @@ export function diffToRecipe(baseText: string, text: string, base: Recipe["base"
   const recipe: Recipe = { v: 1, base, look };
   const notes: string[] = [];
 
-  // Looks: first block of each type|tier.
+  // Looks: the plain rule of each type|tier (a single drop), not the louder copy for stacks before it.
   const firstOf = (nodes: typeof b) => {
     const m = new Map<string, Block>();
-    for (const n of nodes) if (n.kind === "block" && n.type && n.tier && !m.has(`${n.type}|${n.tier}`)) m.set(`${n.type}|${n.tier}`, n);
+    for (const n of nodes) {
+      if (n.kind !== "block" || !n.type || !n.tier) continue;
+      const key = `${n.type}|${n.tier}`;
+      const seen = m.get(key);
+      if (!seen || (isStackRule(seen) && !isStackRule(n))) m.set(key, n);
+    }
     return m;
   };
   const baseFirst = firstOf(b);
