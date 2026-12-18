@@ -39,7 +39,7 @@ describe("filters the site lists itself", () => {
     expect(featured.items[0].source).toBe("poe2filters");
     expect(featured.items[0].id).toBe("flt_p2femberstrict");
     expect(featuredIds().length).toBeGreaterThan(0);
-    // Filters by another author that older versions listed are gone, and can't be asked for.
+    // Retired base filters that older versions listed are gone, and can't be asked for.
     expect(featured.items.every((f: any) => f.source !== "neversink")).toBe(true);
     // Idempotent: a second run changes nothing.
     expect(await syncListed(w.env, w.deps)).toBe(0);

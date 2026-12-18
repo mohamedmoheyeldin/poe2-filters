@@ -62,7 +62,7 @@ Everything is automatic except new major versions.
    - one pull request per area with **all minor and patch updates together**;
    - a separate pull request for **each new major version**;
    - security fixes as soon as an advisory is published (the repository setting *Dependabot
-     security updates*, see `YOUR_STEPS.md`).
+     security updates*).
 2. Every such pull request runs the full pipeline ([CI.md](CI.md)): quick checks, App tests
    (Windows, macOS, Linux), Cloud tests, Site quality (with the end-to-end tests), and beside
    it the Dependency audit. CodeQL scans `dev` after the merge.
@@ -91,6 +91,6 @@ zvariant_derive). There is no replacement to move to yet; they go away with a fu
 
 | What | License | Status |
 |---|---|---|
-| Fontin | Free font license, terms to check | Plan wants it for labels; see DECISIONS |
-| RePoE PoE2 fork | Check per fork | game-data package (Phase 2) |
+| Fontin | Free font license, terms to check | Not used |
+| Game data from GGG | GGG terms | game-data package (Phase 2) |
 | GGG public trade data (`/api/trade2/data/static`) | GGG public endpoint | Item picture paths for the website (display only) |

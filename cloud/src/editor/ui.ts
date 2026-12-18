@@ -39,7 +39,7 @@ export function seg<T extends string>(options: [T, string][], value: T, on: (v: 
   return h("div", { class: "seg" }, ...options.map(([v, label], i) => h("button", { class: v === value ? "on" : "", text: label, title: i >= skip ? hints[i - skip] : undefined, onclick: () => on(v) })));
 }
 
-/** Square checkbox with a small-caps label, like the reference site. */
+/** Square checkbox with a small-caps label. */
 export function check(label: string, checked: boolean, on: (v: boolean) => void, title?: string): HTMLElement {
   return h("label", { class: "chk", title },
     h("input", { type: "checkbox", checked, onchange: (e: Event) => on((e.target as HTMLInputElement).checked) }),

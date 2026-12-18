@@ -156,7 +156,7 @@
     // Cloudflare Turnstile site key (public). Empty = no robot check. Set it together with the
     // TURNSTILE_SECRET secret (wrangler secret put TURNSTILE_SECRET).
     "TURNSTILE_SITE_KEY": "",
-    // Cloudflare Access for /admin (docs/DECISIONS.md). Both set = Access required, tester codes
+    // Cloudflare Access for /admin (cloud/src/admin/access.ts). Both set = Access required, tester codes
     // no longer open the admin panel. ACCESS_ADMINS: optional list of allowed emails.
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": "",

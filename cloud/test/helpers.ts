@@ -104,7 +104,7 @@ export function request(w: World, path: string, init: RequestInit & { cookie?: s
 
 /**
  * Run the 30-minute cron (charts, prices, the site's listed filters). The arguments are from the
- * time a release of another author's filter was loaded here; the base is the site's own now.
+ * time a release of the retired base filter was loaded here; the base is the site's own now.
  */
 export async function release(w: World, sha?: string, _version?: string, _levels?: number[]) {
   if (sha) w.env.OWN_BASE_REV = sha;

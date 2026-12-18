@@ -46,7 +46,7 @@ This is the map Adaptive Filtering starts from: what exists, what gets renamed, 
 
 ## What gets removed
 
-- The "Tell me when to switch" (Suggest) mode: it wrote a second file per filter and only suggested. Folded into Adaptive (see DECISIONS.md, 2026-12-10). Its users are migrated to Adaptive and asked to confirm once before anything is written.
+- The "Tell me when to switch" (Suggest) mode: it wrote a second file per filter and only suggested. Folded into Adaptive on 2026-12-10. Its users are migrated to Adaptive and asked to confirm once before anything is written.
 - The separate maps-level / campaign-level / maps-from controls (replaced by Adaptive Intensity and Custom sliders; old values migrate to the nearest intensity).
 
 ## Where every filter comes from (RULE 6)

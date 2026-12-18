@@ -61,7 +61,7 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
   if (route === "POST /api/client-error") return clientError(req, env, deps);
   if (route === "POST /api/report") return submitReport(req, env, deps);
   if (route === "GET /api/filter-changes") {
-    // Older desktop apps ask when another author's styles last changed: nothing to tell any more.
+    // Older desktop apps ask when the retired base filter's styles last changed: nothing to tell any more.
     return json({ version: null, released_at: null, styles: {}, levels: {}, filters: {} }, 200, { "cache-control": "public, max-age=3600" });
   }
   if (route === "POST /api/device/exchange") return deviceExchange(req, env, deps);

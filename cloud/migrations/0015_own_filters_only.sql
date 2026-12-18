@@ -1,5 +1,5 @@
 -- Only the site's own filters and players' filters are offered. Rows left by older versions for
--- another author's filters are retired or removed: the listed copies, their owner row's name,
+-- the retired base filters are retired or removed: the listed copies, their owner row's name,
 -- the built-in filter source with its import history, and the per-file change dates.
 -- (The stored copies of the files themselves are deleted by the daily job.)
 UPDATE filters SET status = 'removed' WHERE source = 'neversink';

@@ -235,7 +235,7 @@ export async function runQueueBatch(
       continue;
     }
     if (isFileDates(body) || isReleasePart(body)) {
-      // Left over from older versions (nothing is fetched from other authors any more): drop it.
+      // Left over from older versions (nothing is fetched from outside any more): drop it.
       msg.ack();
       continue;
     }

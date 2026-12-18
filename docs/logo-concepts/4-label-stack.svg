@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="40" fill="#110e0b"/>
-  <g font-family="Palatino Linotype, Georgia, serif" font-size="22" text-anchor="middle">
-    <rect x="44" y="52" width="168" height="38" fill="#2a1e05" stroke="#ffcf4a" stroke-width="3"/><text x="128" y="78" fill="#ffcf4a">Divine Orb</text>
-    <rect x="58" y="108" width="140" height="38" fill="#3b1d55" stroke="#c79cff" stroke-width="3"/><text x="128" y="134" fill="#f4e6ff">Exalted</text>
-    <rect x="72" y="164" width="112" height="38" fill="#4a0d08" stroke="#e0442f" stroke-width="3"/><text x="128" y="190" fill="#ffd9d0">Vaal</text>
-  </g>
-  <path d="M30 222h196" stroke="#c8a96a" stroke-width="5" stroke-linecap="round"/>
-</svg>

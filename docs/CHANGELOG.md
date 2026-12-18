@@ -353,7 +353,7 @@ Notes from before releases had names, as they were written at the time.
 
 ### 2026-12-07: campaign checklist page removed
 
-- The Campaign checklist page is gone from the site for now. Its list of rewards is kept in the project's docs (`docs/campaign-rewards.md`).
+- The Campaign checklist page is gone from the site for now.
 
 ### 2026-12-07: credits in one place
 
@@ -383,7 +383,7 @@ Notes from before releases had names, as they were written at the time.
 
 ### 2026-12-07: 85 looks, each built its own way
 
-- 28 new looks. Famous editor themes: Cocoa (Catppuccin), Atomic (One Dark and One Light), Rosewood (Rosé Pine), Evergreen (Everforest), Great Wave (Kanagawa), Midnight Owl (Night Owl), Sweetfish (Ayu), Ultraviolet (Shades of Purple), Cobalt Deep (Cobalt2) and Spark (Monokai colors). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
+- 28 new looks: Cocoa, Atomic, Rosewood, Evergreen, Great Wave, Midnight Owl, Sweetfish, Ultraviolet, Cobalt Deep and Spark (open-source color themes are credited in the notices). A new "Game moods" family with our own palettes: Synthwave, Arcade Cabinet, Pocket Screen, Amber Terminal, Hellgate, Starship HUD, Sunken Treasure, Ink and Seal, Stained Glass, Brass Works, Vapor Dream, Glacier Keep, Glowshroom, Wasteland and Cyber Noir.
 - Looks now differ in how they're built, not only in color: bold, full, top-only or no frames; washed, solid, glassy or plain labels; colored or neutral text; beams on the best only, as usual or on lots of drops; map icons by kind, by value or as simple dots; six label size profiles; and their own sounds. All 85 were checked: every pair differs, every label keeps its drop's color, and all text passes the 4.5:1 contrast check.
 
 ### 2026-12-07: ready for PoE2 1.0, and prices you can trust
@@ -421,7 +421,7 @@ Notes from before releases had names, as they were written at the time.
 
 ### 2026-12-07: 28 app-style looks and sound packs
 
-- 14 new light and dark look pairs in a new "App and editor themes" family, inspired by the desktop, app and code-editor themes players know: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire (Dracula palette), Neon Metro (Tokyo Night palette), Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade (Solarized palette), Polar (Nord palette) and Campfire (Gruvbox palette). The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
+- 14 new light and dark look pairs in a new "App and editor themes" family: Studio Glass, Pane, Forged (our website's own look), Clay, Repo, Vampire, Neon Metro, Wingman, Dialogue, Blueprint, Blank Canvas, Sunfade, Polar and Campfire. The MIT-licensed palettes are credited in each filter's CREDITS. 53 looks in all, every one passing the text contrast check.
 - Sounds for every filter: pick a sound pack (One Tone, Two Tone, A Sound for Every Kind, Soft and Low, Stream Friendly, Big Drops Only, Hear Everything) or the look's own sounds, and pick the alert for each rank or kind of drop yourself. Packs use the game's own 16 alert sounds. All sounds off is still one click in Themes.
 - Ready-made filters: each new look at IV Torch (168 in all).
 

@@ -51,7 +51,7 @@ describe("recipe", () => {
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
     // The player's own version number is used as given.
     expect(applyRecipe("", { ...base, meta: { version: "2.3.1" } }).text).toMatch(/^#  version \.+ 2\.3\.1$/m);
-    // A recipe from the time another author's look could be picked draws in the site's own look.
+    // A recipe from the time the retired look could be picked draws in the site's own look.
     expect(applyRecipe("", { ...base, look: { id: "neversink" } }).text).toBe(applyRecipe("", base).text);
   });
   it("moves items between tiers and hides items", () => {

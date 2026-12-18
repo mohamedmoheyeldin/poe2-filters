@@ -110,7 +110,7 @@ Key rotation: add `TOKEN_KEY_V2` and set `TOKEN_KEY_CURRENT=2`. Old rows still d
 
 - **Small scale (hundreds to low thousands of users):** likely fits the Workers Free plan, but check the free limits on Queues, D1 and cron at build time.
 - **Larger scale:** Workers Paid (about $5/month base) plus usage. Requests, D1 rows, R2 storage (filters are tiny and stored once per version, not per user) and queue operations all scale cheaply. Expect single to low double digits of dollars per month even at large user counts, because work only happens when the rules change.
-- **The real ceiling isn't Cloudflare.** It's GGG's rate limits on item-filter updates. At large scale you need GGG to raise your client's limits (see GGG_COMMUNICATION.md).
+- **The real ceiling isn't Cloudflare.** It's GGG's rate limits on item-filter updates. At large scale you need GGG to raise your client's limits.
 
 ## 9. Environments & domains
 

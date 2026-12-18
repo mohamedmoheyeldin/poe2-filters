@@ -56,7 +56,7 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
     const entries = catalog.entries;
     if (at === 0) {
       // A new version of the bases: delete copies of bases that no longer exist (older versions
-      // kept one per color style of another author's filter).
+      // kept one per color style of the retired base filter).
       const keep = new Set(entries.map((e) => mirrorKey(`/api/editor/base?level=${e.level}&style=${e.style}`)));
       const baseKey = mirrorKey("/api/editor/base?level=0&style=NORMAL") ?? "";
       const prefix = baseKey.slice(0, baseKey.lastIndexOf("/") + 1);

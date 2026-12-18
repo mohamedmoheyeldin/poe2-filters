@@ -164,7 +164,7 @@ impl AdaptiveSettings {
     }
 }
 
-/// Older versions could keep another author's filter matched; that look is gone, so those
+/// Older versions could keep the retired base filter matched; that look is gone, so those
 /// settings follow the signature look until the player picks another.
 const RETIRED_LOOK: &str = "neversink"; // the stored value only
 pub fn own_look(look: &str) -> String {

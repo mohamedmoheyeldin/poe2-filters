@@ -1,7 +1,7 @@
 # 09 · Website and copy
 
 Voice: first person singular ("I"), never "we" (DESIGN-RULES). The owner's popup text said "We detect it for you"; it is
-written as "The app detects it for you" / "I follow …" to keep that rule (DECISIONS.md 2026-12-10). US English.
+written as "The app detects it for you" / "I follow …" to keep that rule. US English.
 All six languages (en, pt, es, de, ru, ko): feature names stay in English inside translated text, like the app's
 other UI names (translations note, 2026-12-09), with a translated explanation beside them.
 

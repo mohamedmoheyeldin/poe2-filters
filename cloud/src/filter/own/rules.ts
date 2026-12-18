@@ -1,6 +1,6 @@
 /**
  * The poe2filters.com base filter: every rule of a filter made on poe2filters.com, before a look
- * colors it (template.ts). Written for poe2filters.com; it reads no other author's filter.
+ * colors it (template.ts). Written for poe2filters.com.
  *
  * - Stackable items are tiered by name in dictionary.ts.
  * - Equipment is judged by what the game tells a filter about any item (rarity, item level,

@@ -126,7 +126,7 @@ export async function dailyMaintenance(env: Env, deps: Deps): Promise<void> {
 }
 
 /**
- * Older versions kept copies of another author's filter files (one folder per release). Nothing
+ * Older versions kept copies of the retired base filter's files (one folder per release). Nothing
  * reads them any more: delete the copies and their rows. A no-op once they are gone.
  */
 export async function purgeOldReleases(env: Env): Promise<number> {
