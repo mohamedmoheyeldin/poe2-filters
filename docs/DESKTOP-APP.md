@@ -38,7 +38,7 @@ Your settings and the filters in your game folder stay exactly as they are.
 switched off until Grinding Gear Games approves the application. Design: [docs/CLOUD_SYNC_SPEC.md](CLOUD_SYNC_SPEC.md).
 
 Download it from [poe2filters.com/desktop](https://poe2filters.com/desktop) or the latest
-[release](https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest).
+[release](https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest).
 
 ## Where the filters go
 

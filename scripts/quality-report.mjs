@@ -403,7 +403,7 @@ function demoData() {
     },
     pr: 1,
     sha: '0123abc',
-    runUrl: 'https://github.com/mohamedmoheyeldin/poe2-filters/actions',
+    runUrl: 'https://github.com/mohamedmoheyeldin/poe2filters.com/actions',
   };
 }
 

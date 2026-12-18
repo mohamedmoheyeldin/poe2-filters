@@ -38,4 +38,4 @@ That is also why you press Reload yourself: an app that pressed it for you would
 
 ## Open source
 
-Every line of the website and the app is in [this repository](https://github.com/mohamedmoheyeldin/poe2-filters). If you find a security problem, please report it privately as described in [SECURITY.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/SECURITY.md).
+Every line of the website and the app is in [this repository](https://github.com/mohamedmoheyeldin/poe2filters.com). If you find a security problem, please report it privately as described in [SECURITY.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/main/SECURITY.md).

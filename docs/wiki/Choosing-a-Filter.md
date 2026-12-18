@@ -1,7 +1,7 @@
 Every filter on [poe2filters.com/filters](https://poe2filters.com/filters) is built from four choices: a **look**, a **strictness**, your **class**, and a few options such as label text size and sounds. You can change any of them later without starting over.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/dev/docs/img/readme/site-filters.webp" alt="Filter looks on the Filters page" width="760">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/dev/docs/img/readme/site-filters.webp" alt="Filter looks on the Filters page" width="760">
 </div>
 
 ## 1. Pick a look

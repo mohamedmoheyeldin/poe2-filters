@@ -62,7 +62,7 @@ code needs changing.
 3. **Store it, and the two other values.** PowerShell, inside `cloud/`, with the token still copied:
 
    ```powershell
-   Get-Clipboard | gh secret set CF_ANALYTICS_TOKEN --repo mohamedmoheyeldin/poe2-filters
+   Get-Clipboard | gh secret set CF_ANALYTICS_TOKEN --repo mohamedmoheyeldin/poe2filters.com
    Get-Clipboard | npx wrangler secret put CF_ANALYTICS_TOKEN
    npx wrangler secret put CF_ACCOUNT_ID    # the 32-character account ID (same as the GitHub secret)
    npx wrangler secret put ALERT_EMAIL_TO   # the verified address from step 1

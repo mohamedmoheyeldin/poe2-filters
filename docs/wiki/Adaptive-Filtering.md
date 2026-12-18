@@ -3,7 +3,7 @@
 Most filter sites give you a file and leave the switching to you. With Adaptive Filtering you pick any filter once, and the free desktop app keeps it fitted to how far you are and what you play: looser while you level, tighter in the endgame, with gear for other builds dimmed. You click Reload in the game when it tells you, and that's all.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/app/app-top.webp" alt="Adaptive Filtering in the desktop app" width="720">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/app/app-top.webp" alt="Adaptive Filtering in the desktop app" width="720">
 </div>
 
 The website's version of this page, with live examples: [poe2filters.com/adaptive](https://poe2filters.com/adaptive).

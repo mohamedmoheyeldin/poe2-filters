@@ -55,7 +55,7 @@ export default function About() {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" href="/filters">Browse filters</Button>
-          <Button size="lg" color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters">Contribute on GitHub</Button>
+          <Button size="lg" color="secondary" href="https://github.com/mohamedmoheyeldin/poe2filters.com">Contribute on GitHub</Button>
         </div>
         <Panel title={SOLO_TITLE}>
           <p className="text-md text-secondary">{SOLO_TEXT}</p>
@@ -85,8 +85,8 @@ export default function About() {
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Button color="secondary" href="/contact">Send feedback</Button>
-            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/issues">Report a bug on GitHub</Button>
-            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/discussions">Ask or share on GitHub Discussions</Button>
+            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2filters.com/issues">Report a bug on GitHub</Button>
+            <Button color="secondary" href="https://github.com/mohamedmoheyeldin/poe2filters.com/discussions">Ask or share on GitHub Discussions</Button>
           </div>
         </Panel>
         <Panel title="About me">

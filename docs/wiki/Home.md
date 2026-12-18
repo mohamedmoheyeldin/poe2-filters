@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/logo-256.png" alt="PoE2 Filters logo" width="150">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/logo-256.png" alt="PoE2 Filters logo" width="150">
 
 <h1>PoE2 Filters Wiki</h1>
 
@@ -14,12 +14,12 @@ No account, no ads, no paid features.
 <b><a href="https://poe2filters.com/filters">Browse filters</a></b> ·
 <b><a href="https://poe2filters.com/editor">Editor</a></b> ·
 <b><a href="https://poe2filters.com/desktop">Desktop app</a></b> ·
-<b><a href="https://github.com/mohamedmoheyeldin/poe2-filters/releases/latest">Download</a></b> ·
+<b><a href="https://github.com/mohamedmoheyeldin/poe2filters.com/releases/latest">Download</a></b> ·
 <b><a href="https://poe2filters.com/changelog">What's new</a></b>
 
 <br><br>
 
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/dev/docs/img/readme/site-home.webp" alt="The poe2filters.com home page" width="820">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/dev/docs/img/readme/site-home.webp" alt="The poe2filters.com home page" width="820">
 
 </div>
 
@@ -64,13 +64,13 @@ No account, no ads, no paid features.
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/dev/docs/img/readme/site-filters.webp" alt="Filter looks on the Filters page" width="49%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/dev/docs/img/readme/site-preview.webp" alt="The editor with its live in-game loot preview" width="49%">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/dev/docs/img/readme/site-filters.webp" alt="Filter looks on the Filters page" width="49%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/dev/docs/img/readme/site-preview.webp" alt="The editor with its live in-game loot preview" width="49%">
 
 <sub>Pick a look, then see it on real loot before you use it.</sub>
 
 <br><br>
 
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/app/app-top.webp" alt="Adaptive Filtering in the desktop app" width="49%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/main/cloud/public/img/app/app-site.webp" alt="The desktop app's filter list" width="49%">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/app/app-top.webp" alt="Adaptive Filtering in the desktop app" width="49%"> <img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/main/cloud/public/img/app/app-site.webp" alt="The desktop app's filter list" width="49%">
 
 <sub>The desktop app: Adaptive Filtering, and any filter from the site installed for you.</sub>
 
@@ -78,8 +78,8 @@ No account, no ads, no paid features.
 
 ## Get help or give feedback
 
-- **Found a bug?** [Report it on the website](https://poe2filters.com/report) or [open an issue](https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose).
-- **Have a question or an idea, or a filter to show off?** Join [Discussions](https://github.com/mohamedmoheyeldin/poe2-filters/discussions).
-- **Security problem?** Please report it privately, as described in [SECURITY.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/SECURITY.md).
+- **Found a bug?** [Report it on the website](https://poe2filters.com/report) or [open an issue](https://github.com/mohamedmoheyeldin/poe2filters.com/issues/new/choose).
+- **Have a question or an idea, or a filter to show off?** Join [Discussions](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions).
+- **Security problem?** Please report it privately, as described in [SECURITY.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/main/SECURITY.md).
 
 PoE2 Filters is built and run by one developer, [Mohamed Moheyeldin](https://github.com/mohamedmoheyeldin). Everything is free and stays free.

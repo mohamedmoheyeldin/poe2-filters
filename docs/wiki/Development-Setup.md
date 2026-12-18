@@ -1,4 +1,4 @@
-How to run the website and the desktop app on your own machine. This page is the quick version; the source of truth is [CONTRIBUTING.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/CONTRIBUTING.md) and [docs/DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DEVELOPMENT.md).
+How to run the website and the desktop app on your own machine. This page is the quick version; the source of truth is [CONTRIBUTING.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/CONTRIBUTING.md) and [docs/DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/DEVELOPMENT.md).
 
 ## What you need
 
@@ -8,8 +8,8 @@ How to run the website and the desktop app on your own machine. This page is the
 | Desktop app | Node.js 20+, [Rust](https://rustup.rs), and on Linux the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) |
 
 ```sh
-git clone https://github.com/mohamedmoheyeldin/poe2-filters.git
-cd poe2-filters
+git clone https://github.com/mohamedmoheyeldin/poe2filters.com.git
+cd poe2filters.com
 git checkout dev
 ```
 
@@ -53,7 +53,7 @@ To point the app at your local site, set `POE2FU_CLOUD_ORIGIN=http://localhost:8
 | App tests | `cd src-tauri && cargo test` |
 | US English check | `node scripts/us-english.mjs` (`--fix` rewrites British spellings) |
 | Changelog format | `node scripts/changelog.mjs check` |
-| Accessibility, keyboard and end-to-end | See [quality/README.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/quality/README.md) |
+| Accessibility, keyboard and end-to-end | See [quality/README.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/quality/README.md) |
 
 All of these also run in CI. See [CI Pipeline](CI-Pipeline).
 

@@ -1,11 +1,11 @@
 # Code signing policy
 
 This page covers the **PoE2 Filter** desktop app built from this repository
-([mohamedmoheyeldin/poe2-filters](https://github.com/mohamedmoheyeldin/poe2-filters)).
+([mohamedmoheyeldin/poe2filters.com](https://github.com/mohamedmoheyeldin/poe2filters.com)).
 
 ## What is signed
 
-- **Windows**: the installers attached to each [release](https://github.com/mohamedmoheyeldin/poe2-filters/releases)
+- **Windows**: the installers attached to each [release](https://github.com/mohamedmoheyeldin/poe2filters.com/releases)
   (`PoE2-Filter_<version>_x64-setup.exe` and `PoE2-Filter_<version>_x64_en-US.msi`) are **not code
   signed yet**. Windows SmartScreen may show "Windows protected your PC" the first time: choose
   *More info*, then *Run anyway*. A code signing certificate for Windows is planned.

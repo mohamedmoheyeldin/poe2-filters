@@ -324,7 +324,7 @@ const FOOTER = [
   "Daily limits reset at midnight UTC (4 PM Pacific, 7 PM Eastern). R2 limits reset each month.",
   "Live numbers: Cloudflare dashboard > Workers & Pages > poe2-filter-updater-cloud > Metrics, and Storage & databases > D1 / R2.",
   "To lift every daily limit, Workers Paid is $5 a month: Workers & Pages > Plans.",
-  "How these alerts work: docs/USAGE-ALERTS.md in the poe2-filters repository.",
+  "How these alerts work: docs/USAGE-ALERTS.md in the poe2filters.com repository.",
 ].join("\n");
 
 /** The account ID inside a secret, even with quotes, spaces or a pasted URL around it. */

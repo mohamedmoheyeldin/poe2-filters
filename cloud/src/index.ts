@@ -44,7 +44,7 @@ export async function handleFetch(req: Request, env: Env, deps: Deps): Promise<R
     // The Adaptive Filtering page's earlier addresses (Auto Strictness, then LootSync).
     else if (/^\/(?:(?:pt|es|de|ru|ko)\/)?(?:auto-strictness|lootsync)\/?$/.test(path)) res = Response.redirect(new URL(path.replace(/(?:auto-strictness|lootsync)\/?$/, "adaptive"), url.origin).toString(), 301);
     // The licenses, in full, live in the repository (LICENSING.md); the footer and the app link here.
-    else if (path === "/licensing" && req.method === "GET") res = Response.redirect("https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/LICENSING.md", 302);
+    else if (path === "/licensing" && req.method === "GET") res = Response.redirect("https://github.com/mohamedmoheyeldin/poe2filters.com/blob/main/LICENSING.md", 302);
     else if (path === "/robots.txt" && req.method === "GET") res = robots(env, url.origin);
     else if (path === "/sitemap.xml" && req.method === "GET") res = await sitemap(env, url.origin);
     else if (path === "/changelog.xml" && req.method === "GET") res = changelogFeed(env, url.origin);

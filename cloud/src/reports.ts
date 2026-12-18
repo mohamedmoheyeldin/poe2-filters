@@ -20,7 +20,7 @@ export const REPORT_KINDS = ["bug", "filter", "feedback"] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 export const REPORTS_PER_IP_DAY = 5;
 export const REPORTS_PER_DAY = 200;
-const REPO = "mohamedmoheyeldin/poe2-filters";
+const REPO = "mohamedmoheyeldin/poe2filters.com";
 const LABELS: Record<ReportKind, string[]> = { bug: ["bug", "from-website"], filter: ["filter", "from-website"], feedback: ["enhancement", "from-website"] };
 
 /** Short answers on the form. Each is optional and cut to a sane length. */
