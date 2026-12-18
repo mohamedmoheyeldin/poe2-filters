@@ -41,6 +41,8 @@ describe("trade prices", () => {
     expect(await refreshPrices(w.env, deps)).toBe(false);
     const health = await (await request(w, "/api/health")).json() as { prices: Record<string, unknown> };
     expect(health.prices).toMatchObject({ source: null, league: null, used: false });
+    // With no prices, each strictness's check runs once (strictness 0 also covers price rules).
+    expect(await checkPriceTiers(w.env, w.deps, 0)).toBe(0);
   });
 
   it("never hide an item the site's tiers show, and lower a tier by one step at most", () => {

@@ -1,6 +1,6 @@
 import { submitReport } from "../reports";
 import { ICON_HOST, itemIcons } from "../art/icons";
-import { latestPrices, priceHistory, priceStatus } from "../prices/store";
+import { latestPrices, priceStatus } from "../prices/store";
 import { staleAfter } from "../filter/prices";
 import { handleAdmin } from "../admin/routes";
 import { clientError } from "../ops/client-errors";
@@ -51,11 +51,6 @@ export async function handleApi(req: Request, env: Env, deps: Deps): Promise<Res
     }
     // Prices change at most every few hours: browsers keep them for an hour.
     return p ? json(p, 200, { "cache-control": "public, max-age=3600" }) : apiError(404, "no_prices", "Prices aren't loaded yet");
-  }
-  if (route === "GET /api/prices/history") {
-    // One price per item per day, up to 14 days, oldest first.
-    const h = await priceHistory(env);
-    return h && h.days.length ? json(h, 200, { "cache-control": "public, max-age=1800" }) : apiError(404, "no_history", "No price history yet");
   }
   if (route === "GET /api/catalog") return catalogRoute(env);
   if (route === "POST /api/client-error") return clientError(req, env, deps);

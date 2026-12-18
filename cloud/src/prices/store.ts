@@ -109,20 +109,3 @@ export async function latestPrices(env: Env): Promise<PriceSheet | null> {
     return null;
   }
 }
-
-export interface PriceHistory {
-  league: string;
-  days: { day: string; items: Record<string, number> }[];
-}
-
-export async function priceHistory(env: Env): Promise<PriceHistory | null> {
-  const obj = await env.FILTERS.get(HISTORY_KEY);
-  if (!obj) return null;
-  try {
-    const h = (await obj.json()) as PriceHistory;
-    return h && typeof h.league === "string" && Array.isArray(h.days) ? h : null;
-  } catch {
-    return null;
-  }
-}
-
