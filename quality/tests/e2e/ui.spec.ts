@@ -198,7 +198,7 @@ test.describe('Desktop app page', () => {
     await expect(section.getByRole('heading', { name: 'Download' })).toBeVisible();
     // Windows, Linux (AppImage and .deb) and Mac, each from the project's GitHub releases.
     for (const name of [/\.exe/, /AppImage/, /\.deb/, /\.dmg/]) {
-      await expect(section.getByRole('link', { name })).toHaveAttribute('href', /^https:\/\/github\.com\/mohamedmoheyeldin\/poe2-filters\/releases\//);
+      await expect(section.getByRole('link', { name })).toHaveAttribute('href', /^https:\/\/github\.com\/mohamedmoheyeldin\/poe2filters\.com\/releases\//);
     }
     await page.getByRole('link', { name: "What's new" }).first().click();
     await expect(page).toHaveURL(/\/desktop\/whats-new$/);

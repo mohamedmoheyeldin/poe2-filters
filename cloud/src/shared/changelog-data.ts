@@ -280,7 +280,7 @@ export const CHANGELOG: ChangelogRelease[] = [
             "tags": [
               "Website"
             ],
-            "text": "There's now a place to ask questions, suggest ideas and show off your own filters: [Discussions on GitHub](https://github.com/mohamedmoheyeldin/poe2-filters/discussions), linked from the About page."
+            "text": "There's now a place to ask questions, suggest ideas and show off your own filters: [Discussions on GitHub](https://github.com/mohamedmoheyeldin/poe2filters.com/discussions), linked from the About page."
           }
         ]
       },

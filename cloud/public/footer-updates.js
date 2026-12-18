@@ -10,7 +10,7 @@
   get("/app/data/site.json").then((s) => (s && s.updates && s.updates.app ? s.updates : get("/api/updates"))).then((u) => {
     if (!u) return;
     const parts = [];
-    if (u.site) parts.push(link("https://github.com/mohamedmoheyeldin/poe2-filters/commits/", `Website updated ${day(u.site.updatedAt)}`));
+    if (u.site) parts.push(link("https://github.com/mohamedmoheyeldin/poe2filters.com/commits/", `Website updated ${day(u.site.updatedAt)}`));
     if (u.app) { const a = link(u.app.url, u.app.publishedAt ? `Desktop app updated ${day(u.app.publishedAt)}` : "Desktop app"); a.title = `Build ${u.app.version}`; parts.push(a); }
     // The "Beta V1" badge is already in the HTML; the dates follow it.
     parts.forEach((p) => { box.append(" · "); box.append(p); });

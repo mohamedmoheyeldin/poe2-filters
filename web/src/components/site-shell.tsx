@@ -130,12 +130,12 @@ export function SiteShell({ children, active }: { children: ReactNode; active?: 
             <a className="hover:text-primary" href={href("/guide")}>{t(UI.footer.guide)}</a>
             <a className="hover:text-primary" href="/about">{t(UI.footer.about)}</a>
             <a className="hover:text-primary" href="/privacy">{t(UI.footer.privacy)}</a>
-            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters/blob/main/docs/CODE_SIGNING.md">{t(UI.footer.signing)}</a>
+            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2filters.com/blob/main/docs/CODE_SIGNING.md">{t(UI.footer.signing)}</a>
             <a className="hover:text-primary" href="/terms">{t(UI.footer.terms)}</a>
             <a className="hover:text-primary" href="/contact">{t(UI.footer.contact)}</a>
             <a className="hover:text-primary" href="/changelog">{t(UI.footer.changelog)}</a>
             <a className="hover:text-primary" href={href("/report")}>{t(UI.footer.report)}</a>
-            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2-filters">GitHub</a>
+            <a className="hover:text-primary" href="https://github.com/mohamedmoheyeldin/poe2filters.com">GitHub</a>
           </nav>
           <p>{t(UI.footer.made)} <a className="underline hover:text-secondary" href="/about#credits">{t(UI.footer.credits)}</a></p>
           <p><a className="hover:text-secondary" href="/licensing">{t(UI.footer.license)}</a></p>
@@ -160,7 +160,7 @@ function UpdatesLine() {
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-quaternary">
       <span className="p2-version">{SITE_VERSION}</span>
       {u?.site && <span aria-hidden className="text-brand-secondary">◆</span>}
-      {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2-filters/commits/">{t(UI.footer.siteUpdated)} <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
+      {u?.site && <a className="hover:text-secondary" href="https://github.com/mohamedmoheyeldin/poe2filters.com/commits/">{t(UI.footer.siteUpdated)} <time dateTime={u.site.updatedAt}>{day(u.site.updatedAt)}</time></a>}
       {u?.app && <span aria-hidden className="text-brand-secondary">◆</span>}
       {u?.app && <a className="hover:text-secondary" href={u.app.url}>{u.app.publishedAt ? <>{t(UI.footer.appUpdated)} <time dateTime={u.app.publishedAt}>{day(u.app.publishedAt)}</time></> : t(UI.footer.app)}</a>}
     </p>

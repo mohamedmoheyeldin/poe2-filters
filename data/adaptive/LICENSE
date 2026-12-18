@@ -3,7 +3,7 @@ PoE2 Filters Adaptive Engine License (proprietary, source-available)
 Copyright (c) 2026 Mohamed Moheyeldin. All rights reserved.
 
 This license covers everything in this folder and in data/adaptive/ of the
-PoE2 Filters repository (https://github.com/mohamedmoheyeldin/poe2-filters):
+PoE2 Filters repository (https://github.com/mohamedmoheyeldin/poe2filters.com):
 the Adaptive Filtering engine and orchestrator, its detection logic (Level
 Awareness, Class Awareness, Adaptive Intensity, character-switch handling, and
 the decision logic behind Why Hidden and the Reload Alert) and the Adaptive

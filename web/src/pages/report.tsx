@@ -12,7 +12,7 @@ import { getFeatures } from "@/lib/site-info";
 const T = t(REPORT);
 type Kind = "bug" | "filter" | "feedback";
 const KINDS: Kind[] = ["bug", "filter", "feedback"];
-const ISSUES = "https://github.com/mohamedmoheyeldin/poe2-filters/issues/new/choose";
+const ISSUES = "https://github.com/mohamedmoheyeldin/poe2filters.com/issues/new/choose";
 
 declare global {
   interface Window {

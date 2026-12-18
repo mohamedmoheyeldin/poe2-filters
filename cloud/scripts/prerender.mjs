@@ -96,7 +96,7 @@ function pagePreloads() {
 
 // The newest desktop app release, for the download buttons and the footer. If GitHub can't be
 // reached the file says so (download: null) and the pages ask the API as before.
-const repo = "mohamedmoheyeldin/poe2-filters";
+const repo = "mohamedmoheyeldin/poe2filters.com";
 let release = null;
 if (!process.env.PRERENDER_OFFLINE) {
   const ask = (token) => fetch(`https://api.github.com/repos/${repo}/releases/latest`, {

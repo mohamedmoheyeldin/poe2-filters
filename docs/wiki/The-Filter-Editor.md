@@ -1,7 +1,7 @@
 The [editor](https://poe2filters.com/editor) changes any part of a filter in the browser, with a live preview of real loot next to your changes. No account is needed.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2-filters/dev/docs/img/readme/site-preview.webp" alt="The editor with its live in-game loot preview" width="760">
+<img src="https://raw.githubusercontent.com/mohamedmoheyeldin/poe2filters.com/dev/docs/img/readme/site-preview.webp" alt="The editor with its live in-game loot preview" width="760">
 </div>
 
 ## Two modes

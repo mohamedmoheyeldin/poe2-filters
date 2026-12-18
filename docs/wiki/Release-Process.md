@@ -1,4 +1,4 @@
-Releases are done by the maintainer. This page explains how they work so a contributor knows where a merged change goes next. The full checklists are in [docs/RELEASE.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/RELEASE.md) and [docs/DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/DEVELOPMENT.md#releasing).
+Releases are done by the maintainer. This page explains how they work so a contributor knows where a merged change goes next. The full checklists are in [docs/RELEASE.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/RELEASE.md) and [docs/DEVELOPMENT.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/DEVELOPMENT.md#releasing).
 
 ## Branches
 
@@ -25,7 +25,7 @@ The app and the website each have their own release name, and a script in CI che
 
 ## The changelog drives everything
 
-[`docs/CHANGELOG.md`](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/CHANGELOG.md) is the single source for what changed:
+[`docs/CHANGELOG.md`](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/CHANGELOG.md) is the single source for what changed:
 
 - Every pull request adds its entries under **Unreleased**, tagged `[App]`, `[Website]`, `[Filters]` or `[Data]`.
 - Entries say what changed for players, in plain words.
@@ -54,7 +54,7 @@ A merge into `main` that doesn't change the build number (website, filters or do
 
 - **App updates** are signed. The app only installs an update whose signature matches the public key built into it. The private key lives outside the repository, in repository secrets.
 - **The Windows installer is not code signed yet**, so SmartScreen warns on first install. Players are told how to handle that in [Install the Desktop App](Install-the-Desktop-App#why-windows-shows-that-warning).
-- Details: [CODE_SIGNING.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/CODE_SIGNING.md) and [SECRETS.md](https://github.com/mohamedmoheyeldin/poe2-filters/blob/dev/docs/SECRETS.md).
+- Details: [CODE_SIGNING.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/CODE_SIGNING.md) and [SECRETS.md](https://github.com/mohamedmoheyeldin/poe2filters.com/blob/dev/docs/SECRETS.md).
 
 ## What contributors should not do
 

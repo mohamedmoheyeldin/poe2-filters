@@ -5,7 +5,7 @@ export default function Contact() {
   return (
     <DocPage title="Contact" lead="PoE2 Filters is a free, fan-made home for Path of Exile 2 loot filters, built and run by one developer.">
       <DocBox title="Questions, bugs and ideas">
-        <p>Open an issue on <a href="https://github.com/mohamedmoheyeldin/poe2-filters/issues">GitHub</a>. It's the fastest way to get help, and other players can see the answer too. Please say what you did, what you expected, and add a screenshot if you can.</p>
+        <p>Open an issue on <a href="https://github.com/mohamedmoheyeldin/poe2filters.com/issues">GitHub</a>. It's the fastest way to get help, and other players can see the answer too. Please say what you did, what you expected, and add a screenshot if you can.</p>
       </DocBox>
       <DocBox title="Business, legal and privacy requests">
         <p>Email <a href="mailto:contact@poe2filters.com">contact@poe2filters.com</a>. This address is for business, legal and privacy matters (for example a request to see or delete your data). For help with the app or the website, GitHub is the better place.</p>
