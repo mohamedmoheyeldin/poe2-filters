@@ -1,6 +1,6 @@
 /** Editor state: the open filter (a recipe), the base, the computed output, history. */
 import { parse, type Block, type Node } from "../filter/parse";
-import { applyRecipe, HIDDEN, setItemTier, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
+import { applyRecipe, HIDDEN, isStackRule, setItemTier, itemTiers, tierLists, USER_HIDDEN_TIER, type ApplyReport, type Recipe, type TierInfo } from "../filter/recipe";
 import { readStyle, type Style } from "../filter/style";
 import { sectionOf } from "../filter/layout";
 import { freshSheet, isPriceSheet, type PriceSheet } from "../filter/prices";
@@ -184,6 +184,12 @@ export function groupsOf(nodes: Node[]): TypeGroup[] {
     let t = g.tiers.find((x) => x.tier === n.tier);
     if (!t) g.tiers.push((t = { tier: n.tier, blocks: [], style: readStyle(n), action: n.action, sample: sampleOf(n) }));
     t.blocks.push(i);
+    // A tier's look is its plain rule (a single drop), not the louder copy for stacks placed before it.
+    if (t.blocks.length > 1 && isStackRule(nodes[t.blocks[0]] as Block) && !isStackRule(n)) {
+      t.blocks.splice(t.blocks.length - 1, 1);
+      t.blocks.unshift(i);
+      Object.assign(t, { style: readStyle(n), action: n.action, sample: sampleOf(n) });
+    }
   });
   return [...byType.values()];
 }

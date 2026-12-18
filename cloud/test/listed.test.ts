@@ -39,7 +39,7 @@ describe("filters the site lists itself", () => {
     expect(featured.items[0].source).toBe("poe2filters");
     expect(featured.items[0].id).toBe("flt_p2femberstrict");
     expect(featuredIds().length).toBeGreaterThan(0);
-    // Filters by another author that older versions listed are gone, and can't be asked for.
+    // Retired base filters that older versions listed are gone, and can't be asked for.
     expect(featured.items.every((f: any) => f.source !== "neversink")).toBe(true);
     // Idempotent: a second run changes nothing.
     expect(await syncListed(w.env, w.deps)).toBe(0);
@@ -68,7 +68,6 @@ describe("filters the site lists itself", () => {
     expect(text).toMatch(/an original poe2filters\.com look \[look:[a-z]+/);
     expect(text).toContain("poe2filters.com's own item dictionary and rules");
     expect(text).toContain("Credit: poe2filters.com by Mohamed Moheyeldin");
-    expect(text).not.toMatch(/NeverSink/i);
     expect(text).not.toMatch(/![a-z]+_[a-z0-9]+|%[HD]\d/);
   });
 

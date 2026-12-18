@@ -109,7 +109,7 @@ function sections(): string[] {
   return [...new Set(S.groups.map((g) => g.section))];
 }
 
-/** another tool-style top-level categories over the base's sections. */
+/** Top-level categories over the base's sections. */
 const CATEGORIES: [string, string, RegExp][] = [
   ["Currency & Rewards", "catCurrency", /gold|currency|socketable|rune|gem|unique|jewel|relic|new league/i],
   ["Endgame (level 65+)", "catEndgame", /waystone|tablet|fragment|splinter|map|endgame|hide layer|exotic|exceptional|crafting|unidentified|decorator|rare|identified mods|hiding rules|flask|charm/i],

@@ -353,7 +353,7 @@
   .p2-center > .flex:not(.flex-col) { justify-content: center; }
   .p2-center :where(ul, ol, pre, table, form, label, input, textarea, select) { text-align: start; }
 
-  /* The standard section (Eldin: "everything should look like the strictness picker"): besides the
+  /* The standard section ("everything should look like the strictness picker"): besides the
      centered h2 and lead, a section's own sub-headings, intro lines and rows of buttons sit in the
      middle too. Content that needs a straight edge goes in a Panel with align="start". */
   .p2-section > :where(h3, p) { text-align: center; margin-inline: auto; }

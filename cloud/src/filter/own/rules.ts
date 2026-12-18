@@ -1,6 +1,6 @@
 /**
  * The poe2filters.com base filter: every rule of a filter made on poe2filters.com, before a look
- * colors it (template.ts). Written for poe2filters.com; it reads no other author's filter.
+ * colors it (template.ts). Written for poe2filters.com.
  *
  * - Stackable items are tiered by name in dictionary.ts.
  * - Equipment is judged by what the game tells a filter about any item (rarity, item level,
@@ -10,7 +10,8 @@
  * - Anything no rule knows is shown with an alert by the last rule, never hidden.
  * - Special states the game reports (mirrored, corrupted twice, enchanted, Vaal uniques) are caught
  *   before any rule that hides, so no strictness can hide them.
- * - A big stack of a currency a strict filter hides still shows (StackSize).
+ * - A stack of a currency shows one rank louder than a single piece, and a big stack of a currency
+ *   a strict filter hides still shows (StackSize).
  *
  * Which game conditions the rules use, and which are left out on purpose, is listed in
  * docs/FILTER-TOOLBOX.md ("What the base rules use").
@@ -21,7 +22,7 @@
 import { ENDGAME_LEVEL } from "../../shared/lists";
 import { FAMILIES, LEGACY_PREFIX, type Family, type Group, type Rank } from "./dictionary";
 
-export const OWN_BASE_VERSION = "1.2.2";
+export const OWN_BASE_VERSION = "1.3.0";
 export const STRICTNESS_COUNT = 7;
 
 type Action = "Show" | "Hide";
@@ -60,8 +61,13 @@ const TRIALS = ["Djinn Barya", "Test of Strength Barya", "Test of Will Barya", "
  * Which ranks of a tiered family are hidden in maps at each strictness. Ranks S to C always show.
  * (Hidden items still show while you hold Alt.)
  */
-/** A stack this big of a hidden rank still shows in maps. */
-const STACK_SHOWN: Partial<Record<Rank, number>> = { D: 5, E: 10 };
+/**
+ * Repeated drops: the game draws one label per item on the floor and no filter can merge them, but
+ * a stack (several of one currency as a single drop) is one label. A stack this big shows one rank
+ * louder than a single piece, and a stack of a rank a strict filter hides still shows in maps.
+ */
+const STACK_UP: Partial<Record<Rank, number>> = { B: 3, C: 3, D: 5, E: 10 };
+const RANK_UP: Partial<Record<Rank, Rank>> = { B: "A", C: "B", D: "C", E: "D" };
 /** Bases the game starts dropping this late are the top bases of their kind. */
 const TOP_BASE = "DropLevel >= 65";
 
@@ -78,9 +84,11 @@ function familyRules(f: Family, level: number): Item[] {
     const names = f.tiers[rank];
     if (!names?.length) continue;
     const base = { type: f.type, tier: rank.toLowerCase(), group: f.group, conds: [`BaseType == ${q(names)}`] };
+    // Gems never stack; everything else in the dictionary does.
+    const up = f.group !== "gem" ? RANK_UP[rank] : undefined;
+    if (up) out.push({ ...base, action: "Show", rank: up, conds: [...base.conds, `StackSize >= ${STACK_UP[rank]}`] });
     if (hiddenInMaps(level, rank, f)) {
       out.push({ ...base, action: "Show", rank, conds: [...base.conds, CAMPAIGN] });
-      if (STACK_SHOWN[rank]) out.push({ ...base, action: "Show", rank, conds: [...base.conds, `StackSize >= ${STACK_SHOWN[rank]}`] });
       out.push({ ...base, action: "Hide", rank });
     } else {
       out.push({ ...base, action: "Show", rank });

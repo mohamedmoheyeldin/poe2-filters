@@ -9,7 +9,7 @@ Every library, data source and asset in use, with its license and why. Versions 
 | the base filter the earlier filter source | See the repository's LICENSE | The base for every filter. Credited on every derived filter and in the footer. |
 | Fonts: Inter, Cinzel, Alegreya SC (self-hosted, `cloud/public/fonts`) | SIL Open Font License 1.1 | UI text, headings, loot labels. |
 | Untitled UI free React components (copied into `web/src/components`) | MIT | Website UI. |
-| Logo and app icons | Mohamed's own | Branding. |
+| Logo and app icons | The owner's own | Branding. |
 | Preview grounds and sounds | Our own (canvas drawing, WebAudio synthesis) | No game art or audio is shipped. |
 | Cloudflare Turnstile (service, free) | Cloudflare terms | Robot check when making a publisher profile and when publishing. Off until `TURNSTILE_SITE_KEY` and the `TURNSTILE_SECRET` secret are set. Its script loads only on those pages. |
 
@@ -62,7 +62,7 @@ Everything is automatic except new major versions.
    - one pull request per area with **all minor and patch updates together**;
    - a separate pull request for **each new major version**;
    - security fixes as soon as an advisory is published (the repository setting *Dependabot
-     security updates*, see `YOUR_STEPS.md`).
+     security updates*).
 2. Every such pull request runs the full pipeline ([CI.md](CI.md)): quick checks, App tests
    (Windows, macOS, Linux), Cloud tests, Site quality (with the end-to-end tests), and beside
    it the Dependency audit. CodeQL scans `dev` after the merge.
@@ -91,6 +91,6 @@ zvariant_derive). There is no replacement to move to yet; they go away with a fu
 
 | What | License | Status |
 |---|---|---|
-| Fontin (exljbris) | Free font license, terms to check | Plan wants it for labels; see DECISIONS |
-| RePoE PoE2 fork | Check per fork | game-data package (Phase 2) |
+| Fontin | Free font license, terms to check | Not used |
+| Game data from GGG | GGG terms | game-data package (Phase 2) |
 | GGG public trade data (`/api/trade2/data/static`) | GGG public endpoint | Item picture paths for the website (display only) |

@@ -17,7 +17,7 @@ Names, used exactly like this everywhere: **Adaptive Filtering** (short label "A
 | App screens | `ui/index.html` (`#adaptive-panel`, dialogs), `ui/adaptive.js`, `ui/alert.*` (corner alert window) | Apache 2.0 |
 | Website | `/adaptive` (`web/src/pages/adaptive.tsx`, `web/src/i18n/adaptive.ts`), `/report`, `/changelog` | Apache 2.0 |
 | Data pack on the site | `/data/adaptive/latest.json` + `pack.json`, written by `scripts/adaptive-pack.mjs build` during the site build | proprietary |
-| Specs and research | [docs/adaptive-filtering/](adaptive-filtering/) (00 to 13) | |
+| Specs and research | [docs/adaptive-filtering/](adaptive-filtering/) (00 to 11) | |
 
 ## The rules it lives by
 
@@ -72,6 +72,6 @@ pack (they refuse unsigned ones).
 
 ## Known limits
 
-See [adaptive-filtering/13-final-report.md](adaptive-filtering/13-final-report.md): a new character
+A new character
 is unknown until its first level-up; exclusive fullscreen hides the corner alert; non-English game
 clients and the ascendancy in the level-up line are unverified; console can't use it.

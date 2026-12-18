@@ -8,7 +8,7 @@ Cloud: one Cloudflare Worker (website + API + background sync) at `https://<DOMA
 
 ## 1. What we're building
 
-The desktop app already downloads the base filters the earlier filter source whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever the rules change a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. This is the same model another tool uses, but free.
+The desktop app already downloads the base filters the earlier filter source whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever the rules change a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. Free.
 
 Three parts:
 | Part | Who uses it | Talks to GGG? |
@@ -86,9 +86,7 @@ poe2-filter/
 │  └─ README.md                 # deploy steps (see CLOUDFLARE_SETUP.md)
 └─ docs/
    ├─ CLOUD_SYNC_SPEC.md (this)
-   ├─ CLOUDFLARE_SETUP.md
-   ├─ GGG_COMMUNICATION.md
-   └─ api-notes.md              # filled in during real-account testing
+   └─ CLOUDFLARE_SETUP.md
 ```
 
 ## 5. Data model (Cloudflare D1)
@@ -239,7 +237,7 @@ Keep the language, style and current local-copy logic. Add:
 6. The app polls our API lightly (at most every few hours, plus on open) only to show status. The cloud does the actual syncing.
 7. Third-party notice on the About screen.
 
-## 10. Unknowns (test once GGG approves; record in `docs/api-notes.md`)
+## 10. Unknowns (test once GGG approves; record the results in this file)
 - **Max filters per account** (undocumented; followed-filter cap reported around 20). Store as `meta.account_filter_cap` (default **10** until measured) and enforce it in the UI + API.
 - Max filter size; `filter_name` max length/allowed chars.
 - Real `202` behavior; actual rate-limit rules for item-filter endpoints on a confidential client.

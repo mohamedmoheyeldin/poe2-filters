@@ -6,7 +6,7 @@
 //
 // --update rewrites budgets.json from this run (each budget = the score now, minus a small
 // margin for run-to-run noise). Raise budgets that way as pages improve; never lower one
-// without writing why in docs/DECISIONS.md.
+// without writing why in the pull request.
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

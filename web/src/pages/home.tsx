@@ -1,5 +1,5 @@
 /**
- * / : the home page, told as a story (like another site's anniversary page): a short hero, the
+ * / : the home page, told as a story: a short hero, the
  * live preview, then how PoE2 Filters came to be, chapter by chapter, ending at today. Then
  * the desktop app and the one-developer note. Wording in the owner's voice ("I").
  */

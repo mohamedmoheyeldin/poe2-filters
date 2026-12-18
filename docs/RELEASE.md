@@ -3,7 +3,7 @@
 > **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
 
 How poe2filters.com, the desktop app and this repository go from private beta to public.
-Work happens on `dev`. **Only Eldin (or Claude with his go-ahead) merges `dev` into `main`; a merge into
+Work happens on `dev`. **Only the owner (or Claude with his go-ahead) merges `dev` into `main`; a merge into
 `main` deploys the website and, when the app's build changed, releases the app** (the last stage of `.github/workflows/ci.yml`, see [CI.md](CI.md)).
 
 Last audit: December 7, 2026.
@@ -24,7 +24,7 @@ Last audit: December 7, 2026.
 | CI | Split by area. App changes (src-tauri/, ui/, root package files) run only the app tests; website changes (cloud/, web/, design/, scripts/) run only the website tests and, on main, the deploy. Every pull request still reports the required checks **Cloud tests** (also the US English check, always) and **App tests**, which pass when their area didn't change. |
 | Credits | the base filter named in the footer, on filter pages, on /about and in every file's CREDITS (MIT). GGG trademark line in the footer. |
 
-## What only Eldin can do, in order
+## What only the owner can do, in order
 
 ### 1. Before merging
 
@@ -44,7 +44,7 @@ Last audit: December 7, 2026.
       `https://poe2filters.com`).
 - [ ] **Look at the latest site and app locally** and say go.
 
-### 2. Merge `dev` into `main` (Eldin only)
+### 2. Merge `dev` into `main` (the owner only)
 
 Open a pull request from `dev` to `main`, wait for the checks, and merge it yourself.
 The **Cloud** workflow then applies the database migrations and deploys to poe2filters.com
@@ -180,12 +180,12 @@ refuse every later update. If the private key is ever lost or leaked, see `SECRE
 
 ## Release log
 
-- **2026-12-10, Beta V6 (app build 0.8.0), Adaptive Filtering.** Eldin authorized this merge to
+- **2026-12-10, Beta V6 (app build 0.8.0), Adaptive Filtering.** The owner authorized this merge to
   `main` for this one task in his spec of 2026-12-10 05:41 UTC (Phase 7). Cut with
   `node scripts/release.mjs "Beta V6" 0.8.0` on `release/adaptive-filtering` (from `dev`), merged
   into `main` when every check passed, then synced back into `dev`. The app tag `v0.8.0` is pushed
-  from Eldin's PC after his OK. The rule for everything else stays: nothing goes to `main` without
-  Eldin's go-ahead.
+  from the owner's PC after his OK. The rule for everything else stays: nothing goes to `main` without
+  The owner's go-ahead.
 - **2026-12-11, Beta V10 (app build 0.12.0), the quality fixes.** The first release cut without a
-  PC: merged into `main` and tagged, built and published by **Release on main**. Eldin gave full
+  PC: merged into `main` and tagged, built and published by **Release on main**. The owner gave full
   control to merge and release on 2026-12-11.

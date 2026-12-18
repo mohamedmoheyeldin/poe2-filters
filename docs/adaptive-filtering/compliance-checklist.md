@@ -19,5 +19,5 @@ Rules: [research/ggg-compliance.md](research/ggg-compliance.md). Re-check every 
 | Kill switch in data pack | Risk control | Yes | Lets Adaptive be switched off remotely if GGG asks. | Pass |
 | Report a problem | Privacy | Yes | Player reviews everything; optional short log snippet with character names redacted. | Pass |
 | Website wording / SEO | ToS 7g; policy "not official" | Yes | Visible text only, no meta keywords with GGG names; not-affiliated sentence in the footer and app About. | Pass |
-| Item art | Design rule (Mohamed, 2026-12-07) | Website only | Not in the app or filters. | Pass |
+| Item art | Design rule (2026-12-07) | Website only | Not in the app or filters. | Pass |
 | Account sync (parked) | Policy (OAuth) | Separate | Off; Adaptive never uses it. | Pass |

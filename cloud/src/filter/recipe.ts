@@ -60,7 +60,7 @@ export interface Recipe {
    * Currency, omens, essences, fragments, runes...: a poe2filters.com look re-sorts its value tiers
    * by today's trade prices (prices.ts) when prices are given to applyRecipe. Missing or "live" =
    * the league's prices, "hardcore" = Hardcore's, "fixed" = fixed tiers that never follow prices
-   * (the value keeps its old name so saved filters still load). Eldin, 2026-12-09: prices on by default.
+   * (the value keeps its old name so saved filters still load). 2026-12-09: prices on by default.
    */
   economy?: "live" | "hardcore" | "fixed";
   /**
@@ -76,7 +76,7 @@ export interface ApplyContext {
   prices?: PriceSheet | null;
 }
 
-/** Whole-filter edits, like another tool's "Global One-Click Edits". */
+/** Whole-filter edits (one click changes every matching rule). */
 export interface GlobalEdits {
   /** Back to the game's defaults: remove these from every rule. */
   noSizes?: boolean;
@@ -197,8 +197,14 @@ export function tierLists(nodes: Node[]): Map<string, TierInfo[]> {
     if (!has) seen.set(t, (has = new Set(t.items)));
     for (const v of values) if (!has.has(v)) { has.add(v); t.items.push(v); }
   }
+  // The base rules put a louder copy for stacks before a tier's plain rule. The plain rule (a single
+  // drop) is the tier's look in the editor, so it goes first; the game's file order doesn't change.
+  for (const tiers of out.values()) for (const t of tiers) if (t.blocks.length > 1) t.blocks.sort((a, b) => Number(isStackRule(a)) - Number(isStackRule(b)));
   return out;
 }
+
+/** A rule that only matches stacks ("StackSize >= 3"), not a single drop. */
+export const isStackRule = (b: Block): boolean => findLine(b, "StackSize") >= 0;
 
 /** Which tier each item is in (first tier listing it). */
 export function itemTiers(tiers: TierInfo[]): Map<string, string> {
@@ -436,7 +442,7 @@ function applyOriginal(parsed: Node[], recipe: Recipe, name: string | undefined,
   // The league's prices, or Hardcore's when the filter asks for them.
   const sheet = sheetFor(all, recipe.economy);
   // Live re-sorting can be turned off; the player's own price rules still use the prices.
-  // Prices on by default (Eldin, 2026-12-09); economy "fixed" keeps the tiers fixed.
+  // Prices on by default (2026-12-09); economy "fixed" keeps the tiers fixed.
   const prices = usesLivePrices(recipe) ? sheet : null;
   applyTemplate(parsed, recipe.look);
   const { body, sections } = layoutBody(parsed);

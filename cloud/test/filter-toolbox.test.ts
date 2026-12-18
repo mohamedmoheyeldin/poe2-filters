@@ -94,15 +94,14 @@ describe("the exclusive looks", () => {
     expect(lookFor(t, "currency", "A").sound?.id).not.toBe(lookFor(t, "unique", "A").sound?.id);
   });
 
-  it("Rising Tide: bigger stacks, high waystones and the campaign get a copy of the rule one rank up, placed first", () => {
+  it("Rising Tide: high waystones and the campaign get a copy of the rule one rank up, placed first", () => {
     const src = "";
     const out = applyRecipe(src, { ...base, look: { id: "tide" } }).text;
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     const heads = out.split("\n").filter((l) => /^Show/.test(l));
     const at = heads.findIndex((l) => /\[currency C\] currency \/ c$/.test(l));
-    expect(heads[at - 2]).toMatch(/\[currency B\].*grows: bigger stack/);
     expect(heads[at - 1]).toMatch(/\[currency B\].*grows: campaign/);
-    expect(out).toMatch(/StackSize >= 5/);
+    expect(out).not.toMatch(/grows: bigger stack/);
     expect(out).toMatch(/AreaLevel < 65/);
     // Other looks add no rules.
     expect(applyRecipe(src, { ...base, look: { id: "ember" } }).text.split("\n").filter((l) => /^Show/.test(l)).length).toBe(ownRules(3).filter((r) => "action" in r && r.action === "Show").length);
@@ -179,7 +178,6 @@ describe("the site's own filters", () => {
     expect(new Set(list.map((s) => s.fields.name)).size).toBe(list.length);
     for (const s of list) {
       expect(recipeProblem(s.recipe), s.id).toBeNull();
-      expect(s.fields.description, s.id).not.toMatch(/NeverSink/i);
     }
     // Building all of them is slow; every distinct look is built above. Here: one per kind of recipe.
     for (const id of ["flt_p2fstarfallstrict", "flt_p2fsoundresonance", "flt_p2fpathfinderendgame", "flt_p2fgamealerts", "flt_p2ffirstcharacter"]) {

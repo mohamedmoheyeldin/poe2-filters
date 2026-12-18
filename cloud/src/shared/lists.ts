@@ -50,7 +50,7 @@ export const CLASSES: Record<string, string[]> = {
 };
 export const CLASS_NAMES = Object.keys(CLASSES);
 /** Before launch the 1.0 classes still show in every class picker, grayed out with a "Coming soon"
- *  tag and not selectable (Eldin, 2026-12-09). Empty from LAUNCH_1_0_AT: they become normal choices. */
+ *  tag and not selectable (2026-12-09). Empty from LAUNCH_1_0_AT: they become normal choices. */
 export const CLASSES_SOON: string[] = LAUNCH_1_0 ? [] : Object.keys(CLASSES_1_0);
 export const SOON_TEXT = "Coming soon";
 export const ASCENDANCIES = Object.values(CLASSES).flat();
@@ -101,7 +101,7 @@ export const PURPOSES: Record<string, string> = {
  */
 export const STRICTNESS = ["soft", "regular", "semi-strict", "strict", "very-strict", "uber-strict", "uber-plus-strict"] as const;
 export type Strictness = (typeof STRICTNESS)[number];
-/** The site's own strictness names: the less light, the less loot shows (Eldin, 2026-12-10). */
+/** The site's own strictness names: the less light, the less loot shows (2026-12-10). */
 export const STRICTNESS_NAMES: Record<Strictness, string> = {
   soft: "Bonfire",
   regular: "Brazier",

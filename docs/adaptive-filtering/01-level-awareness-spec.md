@@ -11,10 +11,10 @@ Internal spec. Numbers live in `data/adaptive/pack.json` (`level`), not in code.
 
 | Phase | Key | Area level (pack `level.phases`) | Why this cut |
 |---|---|---|---|
-| Early campaign | `c1` | 1–21 | Acts 1–2 start: gear is scarce, everything can be an upgrade. Act 1 is 1–15 (a guide). |
-| Mid campaign | `c2` | 22–44 | Acts 2–3: first ascendancy window (a guide trials guide), Act 3 areas ~40 (real log `G3_7` = 40). |
-| Late campaign | `c3` | 45–64 | Act 4 town is 45 (a guide); Acts 5–6 fill up to the endgame. **Unverified for 1.0**, only the 65 bound is firm. |
-| Early endgame | `e1` | 65–71 | Endgame opens at 65 (a guide, `ENDGAME_LEVEL`). |
+| Early campaign | `c1` | 1–21 | Acts 1–2 start: gear is scarce, everything can be an upgrade. Act 1 is 1–15. |
+| Mid campaign | `c2` | 22–44 | Acts 2–3: first ascendancy window, Act 3 areas ~40 (real log `G3_7` = 40). |
+| Late campaign | `c3` | 45–64 | Act 4 town is 45; Acts 5–6 fill up to the endgame. **Unverified for 1.0**, only the 65 bound is firm. |
+| Early endgame | `e1` | 65–71 | Endgame opens at 65 (`ENDGAME_LEVEL`). |
 | Mid endgame | `e2` | 72–78 | Mid waystone tiers. |
 | Late endgame | `e3` | 79+ | Top tiers; base rules treat item level 79+/82+ as the top bands. |
 

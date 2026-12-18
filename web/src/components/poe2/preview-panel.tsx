@@ -35,7 +35,7 @@ export function StageChoice({ value, onChange }: { value: string; onChange: (v: 
 }
 
 /**
- * The loot the preview shows: always a random pile (Eldin, 2026-12-09: the Loot row has only the
+ * The loot the preview shows: always a random pile (2026-12-09: the Loot row has only the
  * Random loot button), and a fresh, differently mixed one on every press.
  */
 export function useDrop() {

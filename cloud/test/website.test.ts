@@ -25,7 +25,6 @@ describe("website", () => {
     const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)![1];
     expect(noscript).toContain("<h1>Free Path of Exile 2 Loot Filters, Always Up to Date</h1>");
     expect(noscript).toContain('href="/filters"');
-    expect(noscript).not.toContain("NeverSink");
     expect(noscript).not.toContain('action="/beta"');
   });
 

@@ -2,7 +2,7 @@
 
 Every page (React pages in `web/`, the editor in `cloud/public/editor.*`, the desktop app where it
 applies) follows these rules, so the whole site looks like one thing. When a page breaks a rule,
-fix the page, not the rule. Changing a rule needs Mohamed's OK, and goes here first.
+fix the page, not the rule. Changing a rule needs the owner's OK, and goes here first.
 
 ## Tokens
 
@@ -31,7 +31,7 @@ in a box above the same `LootPreview` scene, so it looks the same on every page.
 | Use | Font | Size | Notes |
 |---|---|---|---|
 | Page title (h1) | Cinzel, weight 500 | 36px (48px for the home hero) | One per page. Same look as the home hero. |
-| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Centered, with a short gold rule and a lead line under it (Eldin, 2026-12-07). |
+| Section heading (h2) | Cinzel, weight 500 | 24 to 26px | Centered, with a short gold rule and a lead line under it (2026-12-07). |
 | Card / box heading (h3, h4) | Cinzel, weight 500 | 18 to 20px | |
 | Kicker (small line above a heading) | Cinzel, caps, tracked | 12px | Gold (#c9a058). |
 | **Body text** | Inter | **18px**, line height 1.6 | The size of the home page's lead paragraph. Every paragraph, list and lead line. |
@@ -48,8 +48,8 @@ the end of `cloud/public/editor.css`.
 
 - Sections are full width and stacked; one column of boxes per section. Pages use `px-4 md:px-8`.
 - Every section starts with a centered heading, a short centered gold rule and a one-line lead (18px, tertiary color). The page title band is centered too: kicker, h1, lead, then the actions in a row. The header nav sits in the middle of the bar.
-- Boxes are centered inside too (Eldin, 2026-12-07): Panel, DocBox and Disclosure center their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
-- **The standard section** (Eldin, 2026-12-07: "everything should look like the 'Which strictness should I pick?' section"): a centered heading with its gold rule and lead, then the content in gold-bordered Panels. In a Panel, labeled controls sit in an even grid, the result line is centered and the buttons are centered under it. A section's own sub-headings (h3), intro lines and rows of buttons are centered by `.p2-section` itself, so no page needs its own wrappers. Live example on /design#components.
+- Boxes are centered inside too (2026-12-07): Panel, DocBox and Disclosure center their title and short text (`.p2-center`). Lists, code, tables and form fields keep a straight start edge. Forms, checklists, the rule viewer and the privacy and terms pages use `align="start"`.
+- **The standard section** (2026-12-07: "everything should look like the 'Which strictness should I pick?' section"): a centered heading with its gold rule and lead, then the content in gold-bordered Panels. In a Panel, labeled controls sit in an even grid, the result line is centered and the buttons are centered under it. A section's own sub-headings (h3), intro lines and rows of buttons are centered by `.p2-section` itself, so no page needs its own wrappers. Live example on /design#components.
 - Boxes ("panels") are rounded (12px), with a 1px gold border (`--p2-panel-border`, from `role.panel-line`; brighter on hover), on the surface color.
 - Choices (stages, styles, classes, grounds) are picture cards: picture on top, Cinzel name, one
   short line. The chosen one has a gold border and glow.
@@ -69,9 +69,9 @@ First person singular ("I"), never "we". Short, plain sentences. No invented num
 Our own art: canvas grounds, labels, map icons, our class symbols, the PoE2 Filters logo. No game
 screenshots or game audio.
 
-One exception, decided by Mohamed (2026-12-07): **item pictures** are GGG's own item art, shown on
+One exception, decided by the owner (2026-12-07): **item pictures** are GGG's own item art, shown on
 the website only, for display. They are hotlinked from GGG's CDN (`https://web.poecdn.com/gen/image/...`)
-using the paths GGG's own public trade data lists (`pathofexile.com/api/trade2/data/static`, read daily into R2 `art/icons.json` by `cloud/src/art/icons.ts`, served by `GET /api/icons`). Never use third-party sites such as the price source (Eldin, 2026-12-07).
+using the paths GGG's own public trade data lists (`pathofexile.com/api/trade2/data/static`, read daily into R2 `art/icons.json` by `cloud/src/art/icons.ts`, served by `GET /api/icons`). Never use third-party sites (2026-12-07).
 Never copy, re-host or bundle them. Use `artUrl()` / `useArt()` from `web/src/lib/item-art.ts`; when a
 picture is missing or fails to load, show nothing (our drawn label and map icon stay). They never go into
 a .filter (filters can't carry images), so nothing changes in the game. Credit: "Item art © Grinding Gear
@@ -83,13 +83,13 @@ One component everywhere (`web/src/components/poe2/loot-preview.tsx`, shown in t
 through `/embed/preview`): pile layout (default, labels clustered around the player like the
 game) or stacked rows (always on phones), beams, minimap, Hold Alt. The scene is one framed unit:
 lit, painted ground (`cloud/src/filter/ground.ts`, a height map lit from the top left plus drawn
-debris) seen at the game's camera angle, a pool of light where the loot lies (no character, per Mohamed: labels use the whole middle), drifting mist,
+debris) seen at the game's camera angle, a pool of light where the loot lies (no character, per the owner: labels use the whole middle), drifting mist,
 motes for each area (dust, leaves, sand, snow, spores, embers), and beams with a ground flare. Under
 it, one bar: area tiles on the left, option chips on the right. Motion stops for
 prefers-reduced-motion.
 
 Loot: the Loot row above the scene (`FilterPreview drop={useDrop()}`) has one gilded **Random loot**
-button (Eldin, 2026-12-09: no preset drops, no New drop). Every press rolls a fresh pile with
+button (2026-12-09: no preset drops, no New drop). Every press rolls a fresh pile with
 `rollLoot(..., scenario: "random")` in `cloud/src/filter/loot.ts`: any kind of item the filter lists,
 24 to 72 drops, with its own mix, tier luck and gear rarities each time. The editor's live preview
 uses the same roll and button. The

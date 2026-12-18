@@ -56,7 +56,7 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
     const entries = catalog.entries;
     if (at === 0) {
       // A new version of the bases: delete copies of bases that no longer exist (older versions
-      // kept one per color style of another author's filter).
+      // kept one per color style of the retired base filter).
       const keep = new Set(entries.map((e) => mirrorKey(`/api/editor/base?level=${e.level}&style=${e.style}`)));
       const baseKey = mirrorKey("/api/editor/base?level=0&style=NORMAL") ?? "";
       const prefix = baseKey.slice(0, baseKey.lastIndexOf("/") + 1);
@@ -86,6 +86,8 @@ export async function mirrorPublicData(env: Env, deps: Deps, handle: Handle, par
 export async function mirrorFilterTexts(env: Env): Promise<number> {
   const bucket = env.PUBLIC_DATA;
   if (!bucket) return 0;
+  // Read before the list: a filter that changes during this run makes the next run copy again.
+  const sig = await textsSignature(env);
   const { results } = await env.DB.prepare("SELECT id, version, text_key FROM filters WHERE status NOT IN ('removed', 'hidden')")
     .all<{ id: string; version: string; text_key: string | null }>();
   const want = new Map(results.map((r) => [String(r.id), r.text_key ? String(r.text_key) : filterKey(String(r.id), String(r.version))]));
@@ -110,7 +112,12 @@ export async function mirrorFilterTexts(env: Env): Promise<number> {
   for (const [id, src] of todo) {
     const key = filterTextKey(id);
     if (!key) continue;
-    if (budget < 2) { left++; continue; }
+    // Out of budget: what's left is queued, except files already known to be missing from storage
+    // (tried again on the daily run), which would otherwise keep the copies from ever counting as done.
+    if (budget < 2) {
+      if (!have[id]?.startsWith("?")) left++;
+      continue;
+    }
     const obj = await env.FILTERS.get(src);
     budget--;
     if (!obj) { have[id] = `?${src}`; continue; }
@@ -120,6 +127,9 @@ export async function mirrorFilterTexts(env: Env): Promise<number> {
     changed++;
   }
   if (JSON.stringify(have) !== before) await setMeta(env, "mirror_texts", JSON.stringify(have));
+  // Only a run that got through every file marks the copies current. Until then (a failed copy, a
+  // run that stopped at its budget) every half-hourly run queues the texts again.
+  if (left === 0) await setMeta(env, "mirror_texts_done", sig);
   // More to copy: carry on in a few seconds with a fresh request budget (only while it's getting somewhere).
   if (left > 0 && changed > 0) await env.SYNC_QUEUE.send({ kind: "mirror", part: "texts" }, { delaySeconds: 5 });
   return changed;
@@ -130,7 +140,8 @@ export async function mirrorFilterTexts(env: Env): Promise<number> {
  * day, so only the parts with work to do are queued:
  *   "api"   on the half-hourly run (top lists and the default list change through the day)
  *   "bases" only until every base file of the current rules is in the bucket
- *   "texts" when a listed filter was added, changed or taken down, and once a day regardless
+ *   "texts" when a listed filter was added, changed or taken down, until a run has copied them all,
+ *           and once a day regardless
  * The hourly usage check queues nothing.
  */
 export async function queueMirror(env: Env, cron?: string): Promise<void> {
@@ -138,11 +149,7 @@ export async function queueMirror(env: Env, cron?: string): Promise<void> {
   const parts: ("api" | "bases" | "texts")[] = ["api"];
   const catalog = latestCatalog(env);
   if ((await getMeta(env, "mirror_bases")) !== `${catalog.sha}|${catalog.entries.length}`) parts.push("bases");
-  const sig = await textsSignature(env);
-  if (cron === DAILY_CRON || (await getMeta(env, "mirror_texts_sig")) !== sig) {
-    parts.push("texts");
-    await setMeta(env, "mirror_texts_sig", sig);
-  }
+  if (cron === DAILY_CRON || (await getMeta(env, "mirror_texts_done")) !== (await textsSignature(env))) parts.push("texts");
   await env.SYNC_QUEUE.sendBatch(parts.map((part) => ({ body: { kind: "mirror" as const, part } })));
 }
 

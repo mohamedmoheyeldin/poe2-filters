@@ -139,4 +139,4 @@ All of these are permissive licenses. The MPL-2.0 crates are used unmodified. To
 
 ## Services
 
-Cloudflare hosts the website and the filters. the price source provides the trade prices used once a day to sort valuable items in the site's own filters.
+Cloudflare hosts the website and the filters.

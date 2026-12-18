@@ -441,7 +441,7 @@ function defensePicker(prefs: Record<string, string | number | boolean>): HTMLEl
  * The class picker's look, for any choice: a featured panel (small line, big gold title, a line
  * about it, a large emblem in rings) and a row of medallions under it.
  */
-/** The big box at the top of a step: centered kicker, title and line, then its controls (Eldin's layout). */
+/** The big box at the top of a step: centered kicker, title and line, then its controls (the owner's layout). */
 function feature(o: { kicker: string; title: string; blurb: string; sub?: string; art?: Element; extra?: HTMLElement; tint?: string; rings?: boolean }): HTMLElement {
   if (o.art instanceof SVGElement) o.art.classList.add("cls-feature-glyph");
   const el = h("div", { class: "cls-feature centered" },

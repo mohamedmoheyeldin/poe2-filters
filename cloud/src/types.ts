@@ -28,8 +28,6 @@ export interface Env {
   GGG_DEMO?: string;
   /** "on" (default if missing) = private beta: testers only. "off" = open to everyone. */
   BETA_GATE?: string;
-  /** Hours between trade-price updates (prices/ninja.ts); 24 when unset. */
-  PRICE_UPDATE_HOURS?: string;
   /** Other hosts of this Worker (e.g. a misspelled domain) that redirect to PUBLIC_ORIGIN. */
   ALIAS_HOSTS?: string;
 
@@ -118,7 +116,7 @@ export interface RebaseMessage {
   step?: "build" | "finish";
 }
 
-/** After new trade prices: check one strictness's tiers and rebuild its filters if they moved (prices/ninja.ts). */
+/** After new trade prices: check one strictness's tiers and rebuild its filters if they moved (prices/store.ts). */
 export interface PriceTiersMessage {
   kind: "price_tiers";
   level: number;
