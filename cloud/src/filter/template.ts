@@ -568,7 +568,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "metrodark", credit: "Colors from the Tokyo Night theme by enkia (MIT license).", name: "Neon Metro Dark", family: "apps",
+    id: "metrodark", credit: "Colors from the Tokyo Night theme (MIT license).", name: "Neon Metro Dark", family: "apps",
     tagline: "City-night blues and violets.",
     description: "Night-city navy with soft blue, violet and amber, or its pale day version.",
     ink: [26, 27, 38], paper: [192, 202, 245],
@@ -577,7 +577,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "metrolight", credit: "Colors from the Tokyo Night theme by enkia (MIT license).", name: "Neon Metro Light", family: "apps",
+    id: "metrolight", credit: "Colors from the Tokyo Night theme (MIT license).", name: "Neon Metro Light", family: "apps",
     tagline: "City-night blues and violets.",
     description: "Night-city navy with soft blue, violet and amber, or its pale day version.",
     ink: [225, 226, 231], paper: [55, 96, 191],
@@ -658,7 +658,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "sunfadedark", credit: "Colors from the Solarized palette by Ethan Schoonover (MIT license).", name: "Sunfade Dark", family: "apps",
+    id: "sunfadedark", credit: "Colors from the Solarized palette (MIT license).", name: "Sunfade Dark", family: "apps",
     tagline: "Teal-blue or warm cream with precise accents.",
     description: "Deep teal-blue or warm cream with its eight precise accents.",
     ink: [0, 43, 54], paper: [253, 246, 227],
@@ -667,7 +667,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "sunfadelight", credit: "Colors from the Solarized palette by Ethan Schoonover (MIT license).", name: "Sunfade Light", family: "apps",
+    id: "sunfadelight", credit: "Colors from the Solarized palette (MIT license).", name: "Sunfade Light", family: "apps",
     tagline: "Teal-blue or warm cream with precise accents.",
     description: "Deep teal-blue or warm cream with its eight precise accents.",
     ink: [253, 246, 227], paper: [0, 43, 54],
@@ -676,7 +676,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "polardark", credit: "Colors from the Nord palette by Arctic Ice Studio (MIT license).", name: "Polar Dark", family: "apps",
+    id: "polardark", credit: "Colors from the Nord palette (MIT license).", name: "Polar Dark", family: "apps",
     tagline: "Arctic frost blues and soft aurora colors.",
     description: "Arctic slate or snow white with frost blues and gentle aurora accents.",
     ink: [46, 52, 64], paper: [236, 239, 244],
@@ -685,7 +685,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "polarlight", credit: "Colors from the Nord palette by Arctic Ice Studio (MIT license).", name: "Polar Light", family: "apps",
+    id: "polarlight", credit: "Colors from the Nord palette (MIT license).", name: "Polar Light", family: "apps",
     tagline: "Arctic frost blues and soft aurora colors.",
     description: "Arctic slate or snow white with frost blues and gentle aurora accents.",
     ink: [236, 239, 244], paper: [46, 52, 64],
@@ -694,7 +694,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.2, tags: ["app", "light"],
   },
   {
-    id: "campfiredark", credit: "Colors from the Gruvbox palette by Pavel Pertsev (MIT license).", name: "Campfire Dark", family: "apps",
+    id: "campfiredark", credit: "Colors from the Gruvbox palette (MIT license).", name: "Campfire Dark", family: "apps",
     tagline: "Retro warm browns, oranges and greens.",
     description: "Retro warm browns with orange, yellow, aqua and green, dark or light.",
     ink: [40, 40, 40], paper: [235, 219, 178],
@@ -703,7 +703,7 @@ const MORE_LOOKS: TemplateLook[] = ([
     tint: 0.3, tags: ["app", "dark"],
   },
   {
-    id: "campfirelight", credit: "Colors from the Gruvbox palette by Pavel Pertsev (MIT license).", name: "Campfire Light", family: "apps",
+    id: "campfirelight", credit: "Colors from the Gruvbox palette (MIT license).", name: "Campfire Light", family: "apps",
     tagline: "Retro warm browns, oranges and greens.",
     description: "Retro warm browns with orange, yellow, aqua and green, dark or light.",
     ink: [251, 241, 199], paper: [60, 56, 54],
@@ -809,7 +809,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.tall, tint: 0.28, form: F("none tinted plain normal kind"), tags: ["app", "dark"],
   },
   {
-    id: "midnightowl", credit: "Colors from the Night Owl theme by Sarah Drasner (MIT license).", name: "Midnight Owl", family: "apps",
+    id: "midnightowl", credit: "Colors from the Night Owl theme (MIT license).", name: "Midnight Owl", family: "apps",
     tagline: "Deep navy with lavender, teal and warm gold, made for night owls.",
     description: "A deep navy theme tuned for late nights, with teal, lavender and warm gold. Lots of beams so nothing slips by in the dark.",
     ink: [1, 22, 39], paper: [214, 222, 235],
@@ -836,7 +836,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.steep, tint: 0.2, form: F("top tinted plain normal dot"), tags: ["app", "light", "vivid"],
   },
   {
-    id: "ultraviolet", credit: "Colors from the Shades of Purple theme by Ahmad Awais (MIT license).", name: "Ultraviolet", family: "apps",
+    id: "ultraviolet", credit: "Colors from the Shades of Purple theme (MIT license).", name: "Ultraviolet", family: "apps",
     tagline: "Bold purple with sunny yellow and hot pink.",
     description: "A loud purple theme with sunny yellow, orange and hot pink. Solid color labels and bold frames.",
     ink: [45, 43, 85], paper: [255, 255, 255],
@@ -845,7 +845,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.tall, tint: 0.4, form: F("bold solid hue wide kind"), tags: ["app", "dark", "vivid", "loud"],
   },
   {
-    id: "cobalt", credit: "Colors from the Cobalt2 theme by Wes Bos (MIT license).", name: "Cobalt Deep", family: "apps",
+    id: "cobalt", credit: "Colors from the Cobalt2 theme (MIT license).", name: "Cobalt Deep", family: "apps",
     tagline: "Deep cobalt blue with electric yellow and mint.",
     description: "Deep cobalt blue with electric yellow, orange and mint. Plain dark labels, color in the text and bold frames.",
     ink: [25, 53, 73], paper: [255, 255, 255],
@@ -863,7 +863,7 @@ const THEME_LOOKS: TemplateLook[] = ([
     sizes: SZ.even, tint: 0.4, form: F("full glass hue wide dot"), tags: ["app", "dark", "vivid"],
   },
   {
-    id: "synthwave", credit: "Colors from the SynthWave '84 theme by Robb Owen (MIT license).", name: "Synthwave", family: "games",
+    id: "synthwave", credit: "Colors from the SynthWave '84 theme (MIT license).", name: "Synthwave", family: "games",
     tagline: "Neon pink, cyan and sunset gold on a purple night drive.",
     description: "A retro 80s night drive, neon pink and cyan with sunset gold. Glassy labels and beams on almost everything.",
     ink: [38, 35, 53], paper: [255, 255, 255],
@@ -1199,7 +1199,7 @@ export const TEMPLATES: TemplateLook[] = [
     description: "Built for readability: pure black labels, a color-blind-safe palette, bigger text, and every group with its own map icon shape, so nothing depends on telling red from green.",
     ink: [0, 0, 0, 255], paper: [255, 255, 255, 255], dark: [0, 0, 0, 255],
     groups: {
-      // Okabe-Ito color-blind-safe palette.
+      // A published color-blind-safe palette.
       currency: g(240, 228, 66, "Yellow"), gold: g(240, 228, 66, "Yellow"), unique: g(230, 159, 0, "Orange"), map: g(255, 255, 255, "White"),
       fragment: g(204, 121, 167, "Pink"), gem: g(86, 180, 233, "Cyan"), socket: g(86, 180, 233, "Blue"), gear: g(0, 114, 178, "Blue"),
       jewel: g(204, 121, 167, "Purple"), craft: g(200, 200, 200, "Grey"), flask: g(0, 158, 115, "Green"), quest: g(0, 158, 115, "Green"),

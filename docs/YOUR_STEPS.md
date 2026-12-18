@@ -1,4 +1,4 @@
-# Your Steps, In Order (Mohamed)
+# Your Steps, In Order (owner)
 
 ## Project health: steps only you can do (December 10, 2026)
 

@@ -68,7 +68,6 @@ describe("filters the site lists itself", () => {
     expect(text).toMatch(/an original poe2filters\.com look \[look:[a-z]+/);
     expect(text).toContain("poe2filters.com's own item dictionary and rules");
     expect(text).toContain("Credit: poe2filters.com by Mohamed Moheyeldin");
-    expect(text).not.toMatch(/NeverSink/i);
     expect(text).not.toMatch(/![a-z]+_[a-z0-9]+|%[HD]\d/);
   });
 

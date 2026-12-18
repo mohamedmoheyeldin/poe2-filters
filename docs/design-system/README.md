@@ -52,7 +52,7 @@ When two principles pull apart, the earlier one wins.
   `node design/build-tokens.mjs`, commit the JSON and the generated files together. CI runs
   `node design/build-tokens.mjs --check` and fails if they differ or a contrast pair drops below its
   minimum.
-- A new rule, or breaking one: change this guide first, with Eldin's OK (DESIGN-RULES says the same).
+- A new rule, or breaking one: change this guide first, with the owner's OK (DESIGN-RULES says the same).
 - A new component: build it from existing tokens and pieces, add it to `/design-system` in its
   states, and to `/design` if other pages should reuse it.
 

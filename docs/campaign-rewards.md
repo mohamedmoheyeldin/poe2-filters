@@ -1,8 +1,8 @@
 # Campaign rewards (Path of Exile 2)
 
 Every permanent campaign reward in Acts 1 to 4 and the three Interludes: passive points, resistances,
-spirit, life and the bonuses you choose. Kept as a document for now (Eldin, 2026-12-07); there is no
-page on the site. Compiled from poe-vault.com and mobalytics.gg guides for the Early Access campaign.
+spirit, life and the bonuses you choose. Kept as a document for now (2026-12-07); there is no
+page on the site. Compiled from public guides for the Early Access campaign.
 Where the guides disagree on an amount, the reward says what it is without a number. Acts 5 and 6
 arrive with 1.0 on 11 December 2026 and still need adding.
 

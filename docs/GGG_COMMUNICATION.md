@@ -45,7 +45,7 @@ What that means for you:
 >
 > Hi GGG team,
 >
-> I'm Mohamed (PoE account: <account name>). I'd like to register a confidential OAuth client for <AppName>, a free website and companion desktop app that keeps the base filter up to date on players' accounts, including for console players.
+> I'm `<your name>` (PoE account: <account name>). I'd like to register a confidential OAuth client for <AppName>, a free website and companion desktop app that keeps the base filter up to date on players' accounts, including for console players.
 >
 > - Website: https://poe2filters.com (privacy: https://poe2filters.com/privacy)
 > - The site is in a private beta while I wait for approval. Reviewer access code: `<REVIEWER CODE>`

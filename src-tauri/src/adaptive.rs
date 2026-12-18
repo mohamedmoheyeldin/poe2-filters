@@ -271,7 +271,7 @@ fn heal(m: &mut Memory) {
         }
         m.healed = 1;
     }
-    // Beta V15: the app no longer shows characters (Eldin, 2026-12-12), so nothing it can't show
+    // Beta V15: the app no longer shows characters (2026-12-12), so nothing it can't show
     // may still steer the filter: a character's own intensity, pinned strictness or look goes, and
     // every character plays with the main settings.
     if m.healed < 2 {
@@ -1406,10 +1406,10 @@ mod tests {
         assert!(s.on && !s.confirmed && !s.active());
         assert_eq!((s.look.as_str(), s.tuning.mode, s.tuning.intensity, s.migrated_from.as_str()), ("frost", engine::Mode::Auto, 2, "LootSync"));
         // "Only tell me" is folded in the same way.
-        let old: Value = serde_json::from_str(r#"{"mode":"suggest","look":"ember","class":"Monk","character":"Eldin","campaign_level":2,"maps_level":5}"#).unwrap();
+        let old: Value = serde_json::from_str(r#"{"mode":"suggest","look":"ember","class":"Monk","character":"the owner","campaign_level":2,"maps_level":5}"#).unwrap();
         let s = migrate(&old);
         assert!(s.on && !s.confirmed);
-        assert_eq!((s.tuning.mode, s.tuning.level_step, s.tuning.class_choice.as_str(), s.tuning.follow.as_str()), (engine::Mode::Custom, 3, "Monk", "Eldin"));
+        assert_eq!((s.tuning.mode, s.tuning.level_step, s.tuning.class_choice.as_str(), s.tuning.follow.as_str()), (engine::Mode::Custom, 3, "Monk", "the owner"));
         // One fixed strictness becomes a pin; Any class turns Class Awareness off.
         let old: Value = serde_json::from_str(r#"{"mode":"switch","look":"ember","class":"all","campaign_level":4,"maps_level":4}"#).unwrap();
         let s = migrate(&old);

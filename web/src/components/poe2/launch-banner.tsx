@@ -1,7 +1,7 @@
 /**
  * A short note about Path of Exile 2 1.0 (11 December 2026) for the home page and /filters.
  * Its wording follows the launch date in shared/lists.ts (LAUNCH_1_0_AT), so it changes by itself.
- * Eldin's wording (2026-12-12): every filter supports 1.0 and the Duelist and Shadow classes,
+ * The owner's wording (2026-12-12): every filter supports 1.0 and the Duelist and Shadow classes,
  * and any problem gets fixed as soon as possible (links to /report).
  */
 import { LAUNCH_1_0_AT } from "@shared/lists";

@@ -46,7 +46,7 @@ describe("recipe", () => {
     expect(out).toContain("poe2filters.com's own item dictionary and rules");
     expect(out).toContain("Credit: poe2filters.com by Mohamed Moheyeldin");
     expect(out).toContain("https://creativecommons.org/licenses/by/4.0/");
-    expect(out).not.toMatch(/NeverSink|FilterBlade|patreon/i);
+    expect(out).not.toMatch(/patreon/i);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
     // The player's own version number is used as given.

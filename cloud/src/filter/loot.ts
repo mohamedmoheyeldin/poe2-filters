@@ -15,7 +15,7 @@ export const SCENARIOS: { id: Scenario; name: string; text: string }[] = [
   { id: "juiced", name: "Juiced map", text: "A full map with every mechanic: lots of everything" },
 ];
 
-/** The random loot generator (the only loot choice on the site's previews, Eldin 2026-12-09): anything
+/** The random loot generator (the only loot choice on the site's previews, the owner 2026-12-09): anything
  * from the whole pool, any tier, any amount, with a different mix on every press. */
 export const RANDOM: { id: Scenario; name: string; text: string } = { id: "random", name: "Random loot", text: "A fully random drop from every kind of item, any tier" };
 

@@ -279,7 +279,7 @@
 #toast.bad { background: #2a100c; border-color: #d0574a; color: #ffd2c8; }
 .ed-foot { max-width: none; margin-bottom: 20px; }
 
-/* ---------- Preview (baseline: poe2filter.com's preview layout) ---------- */
+/* ---------- Preview layout ---------- */
 .ed .pv { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
 @media (max-width: 900px) { .ed .pv { grid-template-columns: 1fr; } }
 .ed .pv-side { display: flex; flex-direction: column; gap: 14px; }
@@ -565,7 +565,7 @@ body.dock-left .ed-dock .code *, body.dock-right .ed-dock .code * { white-space:
 .ed .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .ed .endgame-panel p { margin: 0; }
 
-/* Rules tab: FilterBlade-style categories in the side list. */
+/* Rules tab: categories in the side list. */
 .ed .side-cat { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding: 0 6px; font: 500 15px var(--display); letter-spacing: .03em; color: #e8c27a; }
 .ed .side-cat:first-of-type { margin-top: 8px; }
 .ed .side-cat svg { flex: none; }
@@ -1125,8 +1125,6 @@ body.dock-left .ed-dock .code, body.dock-right .ed-dock .code { max-height: none
 .find-tag { align-self: flex-start; margin-top: var(--p2-space-1); font-size: var(--p2-fs-hint); color: var(--p2-code-hide); }
 .find-acts { display: flex; align-items: center; gap: var(--p2-space-2); flex-wrap: wrap; }
 .find-acts button { min-height: var(--p2-control-h-sm); padding: 0 var(--p2-space-3); font-size: var(--p2-fs-hint); }
-.item-links { display: inline-flex; gap: var(--p2-space-2); font-size: var(--p2-fs-hint); }
-.item-links a { color: var(--p2-brand-text); }
 
 /* Changed tier since your last visit. */
 .ed .fcard-news { display: inline-block; margin-top: var(--p2-space-1); font-size: var(--p2-fs-hint); color: var(--p2-brand-text); }
@@ -1215,7 +1213,7 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .ed-dock .dock-lead { grid-column: 1 / -1; grid-row: 2; text-align: center; max-width: 48rem; justify-self: center; }
 .ed .ed-dock .dock-lead::before { content: ""; display: block; width: 72px; height: 1px; margin: 0 auto var(--p2-space-3); background: linear-gradient(90deg, transparent, var(--p2-kicker), transparent); }
 
-/* Step boxes (Game stage, Filter style), centered (Eldin): art, kicker, title and line in the middle,
+/* Step boxes (Game stage, Filter style), centered (owner): art, kicker, title and line in the middle,
    then the options as labeled rows in a centered grid, then (Filter style) the home page's drop. */
 .ed .cls-feature.centered { flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--p2-space-5); min-height: 0; padding: var(--p2-space-8) var(--p2-gutter-wide); text-align: center; }
 .ed .cls-feature.centered[style*="--feature-tint"] { background: radial-gradient(ellipse 60% 70% at 50% 10%, color-mix(in srgb, var(--feature-tint) 60%, transparent), transparent 72%), linear-gradient(180deg, #17130f, #0d0b09); }
@@ -1282,7 +1280,7 @@ body.mode-simple .ed .adv-only { display: none; }
 .ed .panel > p:first-child { text-align: center; max-width: 52rem; margin-inline: auto; }
 .ed .subtabs { justify-content: center; }
 
-/* ---------- Studio: controls beside the live preview (Eldin: every change visible as you make it) ---------- */
+/* ---------- Studio: controls beside the live preview (every change visible as you make it) ---------- */
 .ed .ed-main:has(> .studio) { padding-top: var(--p2-space-6); }
 .ed .studio { display: grid; grid-template-columns: minmax(0, 7fr) minmax(360px, 5fr); gap: var(--p2-space-6); align-items: start; }
 .ed .studio.wide { grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 640px); }

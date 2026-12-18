@@ -3,7 +3,7 @@
 > **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
 
 1. Read this file, then [STATUS.md](STATUS.md), then the current phase in [ROADMAP.md](ROADMAP.md). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
-2. Work on a `feature/<short-name>` branch made from `dev` and open the pull request against `dev`. Never commit, merge or push to `main` (only Eldin promotes `dev` to `main`, which deploys). Never deploy.
+2. Work on a `feature/<short-name>` branch made from `dev` and open the pull request against `dev`. Never commit, merge or push to `main` (only the owner promotes `dev` to `main`, which deploys). Never deploy.
 3. Run the tests before and after changes (below). Update STATUS, ROADMAP, DECISIONS and CHANGELOG as you go.
 
 ## Adaptive Filtering (read before touching the app's main feature)
@@ -29,10 +29,10 @@
 
 Phase 1, preview overhaul (plan section 7). The new scene is in. Next steps, in order:
 
-0. Owner wants the editor to have everything FilterBlade has and look better: work through ROADMAP "Editor: everything FilterBlade has" (open items).
+0. Owner wants the editor to offer full customization and look better: work through ROADMAP "Editor: full customization" (open items).
 0. Follow [DESIGN-RULES.md](DESIGN-RULES.md) on every page. Editor tabs and the website's filters, filter, charts, about, publish and publisher pages are done, all on `cloud/public/tokens.css`. /filters also lists the base filter and starter filters by poe2filters.com (`cloud/src/community/listed.ts`, migration 0011). Screenshot the editor with `/editor?tour=0#<tab>` (skips the first-visit questions); wait ~15 s between shots or the local rate limit answers 429.
 0a. Design tokens live in `design/tokens/*.tokens.json`; run `node design/build-tokens.mjs` after changing them (it writes `cloud/public/tokens.css`, `ui/tokens.css` and the list `/design` shows). The design system guide is `docs/design-system/`.
-1. Mohamed reviews the preview at http://localhost:8788 (home page and editor › Preview) and sends an in-game screenshot for the side-by-side comparison (`docs/preview/`).
+1. The owner reviews the preview at http://localhost:8788 (home page and editor › Preview) and sends an in-game screenshot for the side-by-side comparison (`docs/preview/`).
 2. Phone-width pass (scene height, label scale, minimap size at 375 px).
 3. Controls the plan asks for on the scene itself: strictness, style and phase switches (the editor has them in Presets; the home/filter pages don't yet).
 4. Remove the unused old preview CSS (`.lp-*`) from `cloud/public/editor.css`.
@@ -70,6 +70,6 @@ cd cloud && npm run dev:local        # wrangler dev, gate off, local D1/R2
 - Item art (website only, display only): `cloud/src/art/icons.ts` reads GGG's public trade data daily and stores its web.poecdn.com image paths in R2 `art/icons.json` (stackable items only; uniques and bases use our drawn icons), `GET /api/icons` serves them, `web/src/lib/item-art.ts` hotlinks them from web.poecdn.com in hover cards and the editor. Never self-host them; credit "Item art © Grinding Gear Games, shown with thanks" (footer, /about#credits). See DESIGN-RULES "Art".
 - /filters: `web/src/components/poe2/filters-preview.tsx` (your filter or a picked one, look picker `?skin=`), `web/src/lib/filter-build.ts` (build and download a filter in any look in the browser).
 
-## Open questions for Mohamed
+## Open questions for the owner
 
 See [DECISIONS.md](DECISIONS.md). Most urgent: Turnstile keys (instructions there), the "Account sync is coming" text, Fontin license, price source, Playwright.

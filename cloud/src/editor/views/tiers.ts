@@ -13,7 +13,6 @@ import { explainer } from "../ui";
 import { withCard } from "../hovercard";
 import { showRuleOf } from "./output";
 import { dismissTierChanges, tierChanges, when } from "../tierchanges";
-import { itemLinks } from "../find";
 import { byText } from "../../filter/order";
 
 let pageId = "currency";
@@ -90,8 +89,7 @@ function changesPanel(rerender: () => void): HTMLElement | null {
     h("ul", { class: "tc-list" }, ...shown.map((x) => h("li", { class: x.dir > 0 ? "up" : x.dir < 0 ? "down" : "" },
       h("span", { class: "tc-dir", "aria-label": x.dir > 0 ? "Up" : x.dir < 0 ? "Down" : "Moved", text: x.dir > 0 ? "▲" : x.dir < 0 ? "▼" : "↔" }),
       h("button", { class: "link tc-item", text: x.item, title: "Open its tier list", onclick: () => { openTier(x.type); search = x.item; rerender(); } }),
-      h("span", { class: "muted", text: `${x.section}: ${x.from} → ${x.to}` }),
-      itemLinks(x.item)))),
+      h("span", { class: "muted", text: `${x.section}: ${x.from} → ${x.to}` })))),
     c.list.length > 8 ? h("button", { class: "link", text: changesOpen ? "Show fewer" : `Show all ${c.list.length}`, onclick: () => { changesOpen = !changesOpen; rerender(); } }) : null);
 }
 

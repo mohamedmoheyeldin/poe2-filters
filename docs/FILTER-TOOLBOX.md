@@ -10,7 +10,7 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 | Flare | `PlayEffect <color> Temp` | Shows only as the item lands. Forms with `flare` use it for the middle ranks; it is the main moment in Starfall. |
 | Minimap mark | `MinimapIcon <size> <color> <shape>` | Every look. A form's `mark` reserves one shape and color for the very best drops (Starfall: white cross). |
 | Alert sound | `PlayAlertSound`, `PlayAlertSoundPositional` | Every alert. "Heard from: where it dropped" (default) writes the positional line. |
-| Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | Extra sound packs, **off by default** (Eldin, 2026-12-10): a filter plays the game's built-in sounds unless the player picks a pack (`look.library`). Written after the game alert line, so without the files the game alert plays. Never in a console copy (see "Sounds: two lists" below). Several files separated by `;` make the game pick one at random (Resonance). |
+| Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | Extra sound packs, **off by default** (2026-12-10): a filter plays the game's built-in sounds unless the player picks a pack (`look.library`). Written after the game alert line, so without the files the game alert plays. Never in a console copy (see "Sounds: two lists" below). Several files separated by `;` make the game pick one at random (Resonance). |
 | Item clink | `DisableDropSound`, `DisableDropSoundIfAlertSound` | Rules with an alert silence the clink so the alert is clean; ghost and rank E rules are fully silent. |
 | Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Forms with `grow` copy rules one rank up for big stacks (5+, 10+), high waystones (tier 11+) and the campaign (Rising Tide). |
 | Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class filter. |
@@ -27,7 +27,7 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 
 ## The site's own rules and item tiers
 
-Every poe2filters.com look is drawn over the site's own base, never over the base's file (Eldin, 2026-12-09). the base filter is only used when the player picks his look.
+Every poe2filters.com look is drawn over the site's own base, never over the base's file (2026-12-09). the base filter is only used when the player picks his look.
 
 - `cloud/src/filter/own/dictionary.ts`: the item dictionary. Families (currency, omens, essences, runes, fragments...) with items in tiers S to E. Tiers are judged by rarity and usefulness, not by trade prices.
 - `cloud/src/filter/own/rules.ts`: `ownBase(level)` writes the rules for strictness 0 to 6, tagged `$type-> $tier-> +rank: +group:` so the look engine and the editor's tier lists read them. `OWN_BASE_VERSION` is the version written into every file.
@@ -83,7 +83,7 @@ The game itself has the last word. A name can be on the trade site and in guides
 Every filter plays the game's built-in sounds by default. Sounds are offered as two separate lists on the website (filter cards, editor) and in the desktop app (Adaptive Filtering settings):
 
 1. **Game sounds** (`SOUND_PACKS` in `template.ts`, `look.pack`): which of the game's 16 built-in alerts each kind of drop plays, and how loud. Nothing to download. Works on PC, PlayStation and Xbox.
-2. **Extra sound packs** (`SOUND_LIBRARY` in `sound-library.ts`, `look.library`): poe2filters.com's own .mp3 files. Opt-in, PC only. The desktop app keeps the files (`p2f-<pack>-<slot>.mp3`) in the subfolder `poe2filters-sounds` of the game's filter folder and rewrites the sound lines of every file it writes to `"poe2filters-sounds/p2f-...mp3"` (`site.rs` `sounds_in_folder`, `SOUND_DIR`; Eldin confirmed in the game on 2026-12-10 that subfolder paths play, with `/` and `\\`). Loose copies from older versions are copied in and then removed; sounds no filter uses are removed, and the folder too once empty. Filters downloaded from the website stay flat: the player unzips the sounds next to the filter.
+2. **Extra sound packs** (`SOUND_LIBRARY` in `sound-library.ts`, `look.library`): poe2filters.com's own .mp3 files. Opt-in, PC only. The desktop app keeps the files (`p2f-<pack>-<slot>.mp3`) in the subfolder `poe2filters-sounds` of the game's filter folder and rewrites the sound lines of every file it writes to `"poe2filters-sounds/p2f-...mp3"` (`site.rs` `sounds_in_folder`, `SOUND_DIR`; the owner confirmed in the game on 2026-12-10 that subfolder paths play, with `/` and `\\`). Loose copies from older versions are copied in and then removed; sounds no filter uses are removed, and the folder too once empty. Filters downloaded from the website stay flat: the player unzips the sounds next to the filter.
 
 ### Why console players can't use custom sounds
 

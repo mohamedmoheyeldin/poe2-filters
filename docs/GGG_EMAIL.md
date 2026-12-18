@@ -12,7 +12,7 @@ Ready to send. Before sending, fill in the three `<…>` fields, and make a revi
 
 Hi Grinding Gear Games team,
 
-My name is Mohamed, and I play Path of Exile 2 as `<your PoE account name, e.g. Name#1234>`. I'd like to
+My name is `<your name>`, and I play Path of Exile 2 as `<your PoE account name, e.g. Name#1234>`. I'd like to
 register a **confidential OAuth client** for **PoE2 Filters**, a free fan project that keeps the base's PoE2 loot
 filters up to date for players, including on Xbox and PlayStation.
 

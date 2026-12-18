@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn chat_cannot_fake_a_level_up() {
         for l in [
-            "2026/12/10 18:00:00 1 2 [INFO Client 1] #Troll: Eldin (Monk) is now level 99",
+            "2026/12/10 18:00:00 1 2 [INFO Client 1] #Troll: the owner (Monk) is now level 99",
             "2026/12/10 18:00:00 1 2 [INFO Client 1] @From Troll: : x (Monk) is now level 99",
             "2026/12/10 18:00:00 1 2 [INFO Client 1] Troll: : x (Monk) is now level 99",
             "2026/12/10 18:00:00 1 2 [INFO Client 1] : x (Monk) is now level 999",

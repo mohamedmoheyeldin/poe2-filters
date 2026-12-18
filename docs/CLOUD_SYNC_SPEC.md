@@ -8,7 +8,7 @@ Cloud: one Cloudflare Worker (website + API + background sync) at `https://<DOMA
 
 ## 1. What we're building
 
-The desktop app already downloads the base filters the earlier filter source whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever the rules change a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. This is the same model FilterBlade uses, but free.
+The desktop app already downloads the base filters the earlier filter source whenever they update and copies them to the local game folder. We're adding **cloud sync**: users connect their Path of Exile account once, pick which filters they want, and a Cloudflare service keeps those filters updated **on their PoE account** whenever the rules change a new version. That makes the filters work on PC, Xbox and PlayStation, even when the user's computer is off. Free.
 
 Three parts:
 | Part | Who uses it | Talks to GGG? |

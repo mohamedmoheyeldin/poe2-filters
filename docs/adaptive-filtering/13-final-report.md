@@ -55,7 +55,7 @@ Adaptive Filtering (Beta), release **Beta V6** (app build 0.8.0), 2026-12-10.
 8. **/report delivery**: reports are always stored. They become GitHub issues only after the
    optional `REPORTS_GITHUB_TOKEN` secret is set; Turnstile is used when its keys are set.
 9. **The live site** can't be reached from the build environment; live checks are done from
-   Eldin's PC.
+   The owner's PC.
 
 ## Decisions made on the way
 
@@ -84,7 +84,7 @@ Steps are in [../ADAPTIVE-FILTERING.md](../ADAPTIVE-FILTERING.md) ("After a game
 `data/adaptive/pack.json`, bump, check, run the simulations, add a `[Data]` changelog entry, merge.
 No app release is needed for data-only changes.
 
-## For Eldin to do
+## For the owner to do
 
 1. Lawyer review of the licenses.
 2. Optional: set `REPORTS_GITHUB_TOKEN` (see `docs/SECRETS.md`) so reports become GitHub issues.
@@ -94,8 +94,8 @@ No app release is needed for data-only changes.
 ## Release
 
 - **Version:** Beta V6, app build 0.8.0, data pack 2026.12.10-1.
-- **Pull requests:** [138](https://github.com/mohamedmoheyeldin/poe2-filters/pull/138) into `dev` (merged by Eldin), [140](https://github.com/mohamedmoheyeldin/poe2-filters/pull/140) `release/adaptive-filtering` into `main` (merge commit `d4970c6`, every check green on Windows, macOS and Linux), [141](https://github.com/mohamedmoheyeldin/poe2-filters/pull/141) sync back into `dev`.
+- **Pull requests:** [138](https://github.com/mohamedmoheyeldin/poe2-filters/pull/138) into `dev` (merged by the owner), [140](https://github.com/mohamedmoheyeldin/poe2-filters/pull/140) `release/adaptive-filtering` into `main` (merge commit `d4970c6`, every check green on Windows, macOS and Linux), [141](https://github.com/mohamedmoheyeldin/poe2-filters/pull/141) sync back into `dev`.
 - **Changelog:** https://poe2filters.com/changelog#beta-v6 (feed: /changelog.xml).
 - **Website:** deployed from `main` on 2026-12-10 07:15 UTC; migrations 0016 and 0017 applied; the deploy job published the data pack **signed** (point 7 above is confirmed for signing).
-- **App:** the tag `v0.8.0` is pushed from Eldin's PC after his OK; the Release workflow then builds and publishes the signed installers.
+- **App:** the tag `v0.8.0` is pushed from the owner's PC after his OK; the Release workflow then builds and publishes the signed installers.
 - **Still to confirm on the live site and in the released app:** pages open, old addresses redirect, and the released app downloads and accepts the data pack.

@@ -5,7 +5,7 @@
  * the list at most once a day and stores only the paths; pages hotlink the images from GGG's CDN
  * (never copied or hosted here). Display only: a .filter can't carry images, so nothing in the
  * game changes. Items GGG doesn't list (uniques, bases) use our own drawn icons.
- * Nothing here comes from a third-party site (Eldin, 2026-12-07).
+ * Nothing here comes from a third-party site (2026-12-07).
  */
 import { getMeta, setMeta } from "../db/meta";
 import { nowSec, type Deps, type Env } from "../types";

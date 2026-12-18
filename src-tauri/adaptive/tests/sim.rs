@@ -192,7 +192,7 @@ fn returning_veteran_switches_characters() {
     s.up("Leaf", "Druid", 2);
     let d = s.d();
     assert_eq!((d.character.as_str(), d.class.as_str(), d.class_strength), ("Leaf", "Druid", 1));
-    // Back to the veteran without a level-up: the app never guesses who plays (Eldin,
+    // Back to the veteran without a level-up: the app never guesses who plays (the owner,
     // 2026-12-12). The area level still sets the strictness; class rules wait.
     s.session();
     s.area(79);
@@ -220,7 +220,7 @@ fn frequent_switching_with_similar_characters_asks_instead_of_guessing() {
     s.session();
     s.area(70);
     assert_eq!((s.d().character.as_str(), s.d().sure, s.d().class_strength), ("", Sure::Unknown, 0));
-    // A name never seen before that levels up is the player's (Eldin's new Duelist, 2026-12-12,
+    // A name never seen before that levels up is the player's (the owner's new Duelist, 2026-12-12,
     // was taken for a party member).
     s.up("B", "Monk", 72);
     assert_eq!((s.d().character.as_str(), s.d().sure, s.d().class.as_str()), ("B", Sure::Confirmed, "Monk"));
@@ -436,7 +436,7 @@ fn layer_on_a_real_look_reads_right() {
     assert!(check_layer(&bad, &pack, true).is_err());
 }
 
-/// What the app does now that it shows no characters (Eldin, 2026-12-12): it follows whoever plays,
+/// What the app does now that it shows no characters (2026-12-12): it follows whoever plays,
 /// in the background, and only a level-up says who that is. One evening the way it really goes:
 /// an old character, a brand-new one, back to the old one, a party, and a character whose level-ups
 /// are all older than the log. No status line ever names anyone.

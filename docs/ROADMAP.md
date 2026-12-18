@@ -20,7 +20,7 @@ Phases from [MASTER-PLAN.md](MASTER-PLAN.md) section 12. ✅ done · 🟡 in pro
 - [x] One component on home, filter pages, publish page and the editor (frame)
 - [ ] Strictness / style / phase switches next to the scene on the home and filter pages
 - [ ] Phone-width pass
-- [ ] Side-by-side with an in-game screenshot in `docs/preview/`, Mohamed signs off
+- [ ] Side-by-side with an in-game screenshot in `docs/preview/`, the owner signs off
 - [ ] Visual regression snapshots (after Playwright is approved)
 - [ ] Desktop app shows the same preview
 - [ ] Font: Fontin if its license allows (now Alegreya SC, OFL)
@@ -38,12 +38,11 @@ Phases from [MASTER-PLAN.md](MASTER-PLAN.md) section 12. ✅ done · 🟡 in pro
 - [x] Turnstile (on when its keys are set), rate limits (3 profiles per connection per day, 30 publishes per day, per-key API limit)
 - [x] Publish, ratings and reports without accounts; creator pages (`/p/<id>`); "your filter" actions
 - [x] Admin: hide and show filters, hide from a report, publisher count
-- [ ] Turnstile keys set in Cloudflare (Mohamed)
-- [x] Admin behind Cloudflare Access: code ready (`cloud/src/admin/access.ts`); switch on in the dashboard (Mohamed)
+- [ ] Turnstile keys set in Cloudflare (owner)
+- [x] Admin behind Cloudflare Access: code ready (`cloud/src/admin/access.ts`); switch on in the dashboard (owner)
 - [x] Desktop app: import the key (keychain)
 
-## Editor: everything FilterBlade has, and better (owner's request, 2026-12-07) 🟡
-Compared with filterblade.xyz (PoE2), tab by tab:
+## Editor: full customization (owner's request, 2026-12-07) 🟡
 - [x] Global one-click edits (Themes): remove sizes, colors, sounds, icons, beams; maximize, shift or scale sizes; transparency (`recipe.global`)
 - [x] Global filter themes (Themes): edit a look shared by many rules once
 - [x] Auto-adjust for build: campaign (class) and endgame (weapons and off-hands you use), independent
@@ -65,4 +64,4 @@ Compared with filterblade.xyz (PoE2), tab by tab:
 ## Phase 7: extras ⬜
 
 ## Earlier work already done (before this plan)
-Editor (poe2filter.com layout), version history, first-visit questions, what moved, admin panel, community back end, rule updates tracking, dispatch-only website workflow.
+Editor (tabbed layout), version history, first-visit questions, what moved, admin panel, community back end, rule updates tracking, dispatch-only website workflow.

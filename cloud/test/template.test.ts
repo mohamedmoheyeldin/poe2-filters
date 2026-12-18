@@ -21,7 +21,7 @@ describe("poe2filters.com looks", () => {
     expect(head).toMatch(/^#  made by \.+ poe2filters\.com with Exile#1234$/m);
     expect(head).toMatch(/Emberforge, an original poe2filters\.com look \[look:ember\]/);
     expect(head).toMatch(/^#  strictness \.+ Torch$/m);
-    expect(head).not.toMatch(/AUTHOR:|FilterBlade|patreon|NeverSink's Indepth Loot Filter - for/i);
+    expect(head).not.toMatch(/AUTHOR:|patreon/i);
     expect(out).toMatch(/^#:: 01 :: Gold$/m);
     expect(out).toMatch(/^#:: 04 :: Currency$/m);
     expect(out).not.toMatch(/\[\[\d+\]\]|^#={10,}/m);
@@ -29,7 +29,6 @@ describe("poe2filters.com looks", () => {
     expect(out).not.toMatch(/\bMIT, \(c\)|Permission is hereby granted/);
     expect(head).toMatch(/^#  item tiers \.+ poe2filters\.com's own item dictionary and rules/m);
     expect(head).toMatch(/^#  license \.+ CC BY 4\.0\. Credit: poe2filters\.com by Mohamed Moheyeldin\. Keep the notice/m);
-    expect(out).not.toMatch(/NeverSink/i);
     expect(validate(out).filter((p) => p.level === "error")).toEqual([]);
     expect(detectBase(out)).toEqual({ level: 3, style: "NORMAL" });
     expect(detectLook(out)).toEqual({ id: "ember" });

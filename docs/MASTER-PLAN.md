@@ -2,12 +2,12 @@ POE2 Filters — Master Plan and Handoff for Claude Code
 
 > **Note (December 10, 2026):** publishing, publisher profiles, ratings, reports and top lists were retired. Mentions of them below are history. See [RETIRED-PUBLISHING.md](RETIRED-PUBLISHING.md).
 
-Project: POE2 Filters (website: poe2filters.com) plus the local desktop app in C:\Projects\poe2-filter. Owner: Mohamed. Document version: 2026-12-07 (v3). v2 added the current-state snapshot (section 0.5), made the preview overhaul the top priority (section 7), and recorded the open decisions. v3 moves everything tied to pathofexile.com (account sync, GGG sign-in, character import, official validation) to the future (section 0.6): nothing in the product asks users to do anything with their PoE account now.
+Project: POE2 Filters (website: poe2filters.com) plus the local desktop app in C:\Projects\poe2-filter. Document version: 2026-12-07 (v3). v2 added the current-state snapshot (section 0.5), made the preview overhaul the top priority (section 7), and recorded the open decisions. v3 moves everything tied to pathofexile.com (account sync, GGG sign-in, character import, official validation) to the future (section 0.6): nothing in the product asks users to do anything with their PoE account now.
 
 0. Read this first (instructions for Claude Code)
 Do not stop or undo current work. Finish or checkpoint whatever task is in progress first. This plan is layered on top of the existing code. It does not replace it.
-Inventory before building. Before starting anything new in this plan, read the repo and write down what already exists: app stack, website stack, folder layout, what works, what's half done. Put it in docs/STATUS.md (section 13 below). Where this plan conflicts with working code, keep the working code and note the conflict in docs/DECISIONS.md for Mohamed to decide.
-Branch rules (unchanged): work on a separate branch, keep it synced locally and on the remote, never push to main. Run tests locally. GitHub Actions workflows stay prepared but switched off until Mohamed says the site is ready.
+Inventory before building. Before starting anything new in this plan, read the repo and write down what already exists: app stack, website stack, folder layout, what works, what's half done. Put it in docs/STATUS.md (section 13 below). Where this plan conflicts with working code, keep the working code and note the conflict in docs/DECISIONS.md for the owner to decide.
+Branch rules (unchanged): work on a separate branch, keep it synced locally and on the remote, never push to main. Run tests locally. GitHub Actions workflows stay prepared but switched off until the owner says the site is ready.
 Keep the docs alive. Section 13 lists the living documents. Update them as you work, not at the end, so any interrupted session can resume from them.
 Cost is a top-level requirement. Everything runs on Cloudflare and must stay cheap. When in doubt, do the work in the user's browser or app, not on the server.
 UI: website and app UI use Untitled UI's free React components plus custom PoE-specific components, themed to PoE2 colors but clean and professional.
@@ -28,24 +28,24 @@ Sources: pause/resume, "Check now", import history, add or delete a source that 
 Reports: dismiss a report, or take the filter down.
 Numbers: community filters, downloads today, ratings, accounts, and more.
 Known limit: filters added by web address are downloaded and tracked, but the editor can't use them as a base yet.
-Verified only the locked state ("Enter tester code" box) with a headless screenshot. The signed-in admin view has not been checked yet. Mohamed needs to check it with his tester code.
+Verified only the locked state ("Enter tester code" box) with a headless screenshot. The signed-in admin view has not been checked yet. The owner needs to check it with his tester code.
 Plan note: tester codes are fine for the beta. Before public launch, put /admin behind Cloudflare Access as well (section 2). Log this in docs/DECISIONS.md.
 Website workflow (.github/workflows/website.yml)
 Manual start only. It runs all checks and builds and keeps the built site as a download for 14 days. It deploys nothing and uses no secrets.
-GitHub only shows "Run workflow" once the file is on main, so it can't be used until website-v2 is merged (which needs Mohamed's approval).
-Still open (in this order unless Mohamed says otherwise)
-Preview overhaul (section 7). This is the top priority: Mohamed reports the "This is how your loot will look" preview hasn't visibly improved and looks much weaker than poe2filter.com's preview.
+GitHub only shows "Run workflow" once the file is on main, so it can't be used until website-v2 is merged (which needs the owner's approval).
+Still open (in this order unless the owner says otherwise)
+Preview overhaul (section 7). This is the top priority: the owner reports the "This is how your loot will look" preview hasn't visibly improved and doesn't look like the game yet.
 Desktop app: community filters, the changes feed, handling local edits, and the update prompt (in progress).
 Builder: simple and raw modes, plus compare mode.
-Playwright end-to-end tests: waiting for Mohamed's OK to install browsers.
-Price data: Mohamed must choose a source (see docs/DECISIONS.md). Options to present: poe.ninja's PoE2 economy data (check its API terms and credit it), or, in the future GGG phase only, GGG's official currency exchange API (section 0.6). Until then, keep tiering from the rules change.
+Playwright end-to-end tests: waiting for the owner's OK to install browsers.
+Price data: the owner must choose a source (see docs/DECISIONS.md). Options to present: poe.ninja's PoE2 economy data (check its API terms and credit it), or, in the future GGG phase only, GGG's official currency exchange API (section 0.6). Until then, keep tiering from the rules change.
 Identity reconciliation
 
 The admin numbers mention "accounts". During Phase 0, document exactly what an "account" is in the current code and reconcile it with section 2 (publisher keys now; GGG sign-in is future only, per section 0.6). If any of it links to pathofexile.com, hide it behind the off-by-default flag. Don't remove working features. Note any mismatch in docs/DECISIONS.md.
 
 0.6 pathofexile.com integration is FUTURE ONLY (hard rule)
 
-GGG has not approved API access yet. Until Mohamed says so, nothing related to pathofexile.com is built into the user-facing product.
+GGG has not approved API access yet. Until the owner says so, nothing related to pathofexile.com is built into the user-facing product.
 
 Not in the product now:
 
@@ -54,7 +54,7 @@ No character import from a PoE account.
 No stash-aware features.
 No calls to GGG's API (including the filter validate option and the currency exchange API).
 No UI text, onboarding step, FAQ, or settings screen that asks users to log in to pathofexile.com, link anything, or do anything on their PoE account.
-No "coming soon" sync promises in the UI unless Mohamed asks for them.
+No "coming soon" sync promises in the UI unless the owner asks for them.
 
 How users get filters now (the only paths):
 
@@ -76,11 +76,11 @@ Accounts and identity now: publisher keys only (section 2, Phase A). Admin acces
 
 A free, community-driven home for Path of Exile 2 loot filters, with a website and a local app that stay in sync.
 
-Core (most important): a library of ready-made filter templates, made by Mohamed (with Claude) and by trusted creators. They cover every class plus general filters, across strictness levels and visual styles, and follow the base's proven structure. Users can use them as they are or customize them.
+Core (most important): a library of ready-made filter templates, made by the owner (with Claude) and by trusted creators. They cover every class plus general filters, across strictness levels and visual styles, and follow the base's proven structure. Users can use them as they are or customize them.
 
 Deeper layers (optional, for people who want more): filters tuned to a class, a specific build, a leveling phase (Acts 1–6), endgame, a tier, or a mix of these.
 
-Differentiators vs. FilterBlade and poe2filter.com:
+Differentiators:
 
 (Future, section 0.6) Free account sync for multiple filters, updating the same filters in place rather than creating duplicates.
 Class- and build-aware templates.
@@ -99,7 +99,7 @@ The key lives in the user's browser storage and in the local app, and both shoul
 The key is what lets someone edit, update, or delete their own filters. Lose the key and you lose edit rights. The UI must state this plainly.
 Users can import their key on another device or into the app.
 Display names are not unique-locked in Phase A. Each publisher gets a short public ID shown next to the name (e.g. Ziggy #4f2a) to reduce impersonation.
-Abuse controls: Cloudflare Turnstile on publish, rate limits per IP and per key, a report button, a moderation queue, and an admin hide/unhide control (protected by Cloudflare Access, so Mohamed's admin login is handled by Cloudflare, not custom auth).
+Abuse controls: Cloudflare Turnstile on publish, rate limits per IP and per key, a report button, a moderation queue, and an admin hide/unhide control (protected by Cloudflare Access, so the owner's admin login is handled by Cloudflare, not custom auth).
 Phase B (FUTURE ONLY, see section 0.6): optional "Sign in with Path of Exile"
 Use GGG's official OAuth when the app registration is approved. Credentials are handled by GGG, so this is still not self-hosted auth.
 Signing in lets a user claim their publisher key, which gives them a verified badge and recovery if the key is lost. Signing in stays optional for browsing and downloading.
@@ -171,14 +171,14 @@ D1 filter_versions row points to the hashes. Updating a filter creates a new ver
 6. Build-based filters
 Input options (user chooses; support several at once)
 Path of Building code (pasted).
-PoB links: pobb.in, poe.ninja PoB links, Maxroll (via its PoB export), and other PoB pastes (Pastebin, Rentry). pobb.in offers official raw endpoints (/:id/raw, /u/:username/:id/raw). Requests must send a User-Agent identifying the app with contact info.
+PoB links and other PoB pastes, from sources with a documented raw endpoint. Requests must send a User-Agent identifying the app.
 PoB XML / file upload, multiple files allowed (e.g. one per phase).
-In-game Build Planner .build files (JSON). The local app can scan Documents/My Games/Path of Exile 2/BuildPlanner. These may lack items (poe.ninja's export doesn't include items yet), so they're mainly useful for class and skills.
+In-game Build Planner .build files (JSON). The local app can scan Documents/My Games/Path of Exile 2/BuildPlanner. These may lack items, so they're mainly useful for class and skills.
 (Future, section 0.6) Official character import: GGG OAuth account:characters, PoE2 realm. Not built now.
 Fallback: pick class + weapon type + strictness manually.
 Reliability rule
 
-Only integrate sources that are official or open formats: the PoB code format, pobb.in's documented raw endpoint, and .build files (GGG's API later, per section 0.6). Do not scrape sites without a public API (Maxroll, Mobalytics, etc.). Accept the PoB code those sites export instead. Each importer is its own module with tests and saved sample fixtures, so a breaking change is caught by tests and isolated.
+Only integrate sources that are official or open formats: the PoB code format, documented raw paste endpoints, and .build files (GGG's API later, per section 0.6). Do not scrape sites without a public API. Accept the PoB code those sites export instead. Each importer is its own module with tests and saved sample fixtures, so a breaking change is caught by tests and isolated.
 
 Processing (privacy + cost)
 All decoding happens client-side, in a Web Worker so the UI never freezes:
@@ -188,20 +188,14 @@ Parse the XML with the native DOMParser in the browser, or fast-xml-parser in No
 Uploaded files are never stored and never sent to the server.
 Safety: cap input size before and after decompression (zip-bomb guard), and reject unexpected root tags.
 Only a small build summary JSON is produced (and sent to the server only if server-side generation is needed): class/ascendancy, phases, per-phase weapon/armour base types and item classes, key uniques, gems.
-The only server fetch is pobb.in raw links (and future allowlisted sources). Do it through the Worker with a strict domain allowlist (no open proxy), a size cap, a timeout, and edge caching so popular builds are fetched once.
+The only server fetch is allowlisted PoB paste links. Do it through the Worker with a strict domain allowlist (no open proxy), a size cap, a timeout, and edge caching so popular builds are fetched once.
 Phases
 Map PoB item sets / skill sets to phases (Act 1–2, Act 3–4, Act 5–6, endgame) by name heuristics plus a manual mapping UI if the names are unclear.
 One filter covers all phases using AreaLevel conditions, so users never switch filters while leveling (and, in the future, it will work on console via sync).
-Reference repos
-pasteofexile (pobb.in): Cloudflare Worker architecture and PoB parsing. Use it as the blueprint. (Its PoE OAuth code is reference for the future GGG phase only.)
-poe2-build-forge (MIT, TypeScript, client-side): PoB -> GGG passive ID mapping and the .build schema.
-pob-mcp: list of supported link sources and loading logic.
-RePoE PoE2 forks: base items, item classes, gems (pin to a game version).
-the earlier filter source (GitHub releases): upstream filter source, release-feed watching. Check every license before copying code; record it in docs/DEPENDENCIES.md.
 7. Preview (website, editor, local app — one component) — TOP PRIORITY
 7.1 Why it needs an overhaul
 
-The current "This is how your loot will look" preview doesn't look like the game. poe2filter.com's preview is the bar to beat. Its strength is that labels look like they belong in PoE2: default-style labels kept close to the game's own look, beams only in a few self-explanatory tier colors, highlighted items also shown on the minimap, and a paste-an-item check that tells you which rule matched. Study it for quality and feel only. Do not copy its code, images, or assets.
+The current "This is how your loot will look" preview doesn't look like the game. Labels must look like they belong in PoE2: default-style labels kept close to the game's own look, beams only in a few self-explanatory tier colors, highlighted items also shown on the minimap, and a paste-an-item check that tells you which rule matched.
 
 7.2 Target look (must match the in-game feel)
 Ground scene: items lie on a dark, textured ground backdrop (original art or a CSS/canvas texture we own), not on a flat UI card. Offer two or three backdrops (e.g. stone, grass, snow) to check readability.
@@ -221,7 +215,7 @@ Rule explainer: the user pastes item text copied from the game, and the preview 
 The local app shows the same preview as soon as a filter is selected in its list, before installing.
 Sounds: don't ship ripped game audio unless the rights are clear. Use original or licensed sounds for curated packs and a neutral placeholder for built-in game sound IDs. Record the decision in docs/DECISIONS.md.
 7.4 Done means
-Side-by-side screenshots (desktop + phone width) of our preview vs. an in-game screenshot for the same filter, saved under docs/preview/. Mohamed signs off.
+Side-by-side screenshots (desktop + phone width) of our preview vs. an in-game screenshot for the same filter, saved under docs/preview/. The owner signs off.
 Visual regression snapshots once Playwright is approved.
 The same component is used in the editor, on filter pages, and in the desktop app, with no forked copies.
 8. Local app
@@ -259,7 +253,7 @@ POST /api/publish — Turnstile + publisher key header; runs section 4 validatio
 POST /api/filters/:id/versions — new version (publisher key required).
 POST /api/check-duplicate — canonical hash lookup (the client can also hash locally first).
 POST /api/ratings, POST /api/reports.
-GET /api/pob/fetch?url= — allowlisted pobb.in fetch, cached.
+GET /api/pob/fetch?url= — allowlisted PoB paste fetch, cached.
 Admin routes behind Cloudflare Access. All write routes are rate-limited. All responses have explicit cache headers.
 11. Data model (D1, starting point)
 publishers(id, display_name, avatar, key_hash, poe_account_id NULL, verified, created_at)
@@ -282,7 +276,7 @@ Phase 4 — Community publishing (Phase A identity). Publisher keys, publish flo
 
 Phase 5 — Build-based filters. Client-side importers (PoB code/link/file, .build), phase mapping, AreaLevel generator.
 
-Phase 6 — GGG integration (FUTURE, only when GGG approves access and Mohamed says go). OAuth on website and app, account sync of chosen filters, console support, character import, official validation, verified publishers. Not part of the current roadmap. Designs live in docs/FUTURE-GGG.md.
+Phase 6 — GGG integration (FUTURE, only when GGG approves access and the owner says go). OAuth on website and app, account sync of chosen filters, console support, character import, official validation, verified publishers. Not part of the current roadmap. Designs live in docs/FUTURE-GGG.md.
 
 Phase 7 — Extras. Rule explainer polish, sound/beam packs, SSF/party modes, colorblind styles, ExileXP tie-in, creator build pages.
 
@@ -291,9 +285,9 @@ Phase 7 — Extras. Rule explainer polish, sound/beam packs, SSF/party modes, co
 Create in docs/ if missing and update continuously:
 
 docs/STATUS.md — what works, what's in progress, what's broken. Current branch and last commit. Updated at the end of every task and before any long operation.
-docs/HANDOFF.md — "If you are a new session, start here": current task, exact next step, files touched, commands to run tests, open questions for Mohamed.
+docs/HANDOFF.md — "If you are a new session, start here": current task, exact next step, files touched, commands to run tests, open questions for the owner.
 docs/ROADMAP.md — this plan's phases with checkboxes and status.
-docs/DECISIONS.md — dated decisions and conflicts needing Mohamed's input (never decide irreversible things alone).
+docs/DECISIONS.md — dated decisions and conflicts needing the owner's input (never decide irreversible things alone).
 docs/DEPENDENCIES.md — every library/repo/data source used, its version, its license, and why.
 docs/CHANGELOG.md — user-facing changes.
 docs/FUTURE-GGG.md — everything parked for the future pathofexile.com phase: account sync, sign-in, console support, character import, stash-aware filtering, official validation, currency exchange API, and any existing code behind the off flag.
@@ -308,4 +302,4 @@ No self-hosted email/password accounts.
 No photo or sound uploads.
 No scraping of sites without public APIs.
 No paid tiers. Everything is free, supported by donations.
-Don't merge to main and don't enable CI until Mohamed approves.
+Don't merge to main and don't enable CI until the owner approves.

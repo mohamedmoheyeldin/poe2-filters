@@ -1,6 +1,6 @@
 # Future: pathofexile.com integration (parked)
 
-Nothing here is in the product until GGG approves API access and Mohamed says go (plan section 0.6).
+Nothing here is in the product until GGG approves API access and the owner says go (plan section 0.6).
 
 ## Code that exists and is switched off
 

@@ -1258,7 +1258,7 @@ export const CHANGELOG_HISTORY: ChangelogHistory[] = [
   {
     "title": "2026-12-07 (later)",
     "items": [
-      "**Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own links (FilterBlade, Patreon, Discord) are no longer in filters made here.",
+      "**Your filters say who made them.** Every filter made here starts with a PoE2 Filters header: its name, its version (starts at 0.1.0), PoE2 Filters as author and you as co-author, and links to poe2filters.com. Set the version, co-author and a description in the editor under Settings › Filter details. the base filter is credited at the end of the header, with his MIT license notice, as his license requires. the base's own outside links are no longer in filters made here.",
       "**One look everywhere.** The editor now has the same header, fonts, colors, buttons and footer as the rest of the site. Contact, privacy and terms are part of the site too, and unknown addresses show the site's own \"Page not found\".",
       "**Class picker like the game's site:** the chosen class in large gold letters, and round bronze medallions to pick from (in the editor, the first-visit questions and the publish page).",
       "**Same tab title everywhere:** \"PoE2 Filters - Path of Exile 2 Custom Loot Filter Generator\", also on the desktop app's window.",

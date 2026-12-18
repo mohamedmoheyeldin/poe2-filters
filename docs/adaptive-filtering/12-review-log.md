@@ -1,6 +1,6 @@
 # 12 · Review log
 
-Self-review of the finished work against the spec (Eldin, 2026-12-10 05:41 and 05:43 UTC). Each
+Self-review of the finished work against the spec (2026-12-10 05:41 and 05:43 UTC). Each
 row: what was checked, how, and the result. "Fixed" means the review found something and it was
 changed before release.
 
@@ -50,7 +50,7 @@ changed before release.
 
 | Check | Result |
 |---|---|
-| Root LICENSE is the unmodified Apache 2.0 text (checked against the canonical file's checksum) under one top paragraph that excludes the engine folders. NOTICE has Eldin's exact text. | Pass |
+| Root LICENSE is the unmodified Apache 2.0 text (checked against the canonical file's checksum) under one top paragraph that excludes the engine folders. NOTICE has the owner's exact text. | Pass |
 | Every file in `src-tauri/adaptive/` and `data/adaptive/` carries the proprietary header or sits next to the LICENSE (JSON can't hold a comment; the pack has a `_license` field). | Pass |
 | No decision logic outside the engine crate. The website's examples are fixed sample outcomes written for the page. | Pass |
 | Filter notice says CC BY 4.0 with the credit line; tests updated; the app's JSON-LD license is Apache 2.0. | Pass |

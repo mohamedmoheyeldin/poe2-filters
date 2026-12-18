@@ -6,7 +6,7 @@ export interface HomeText {
   previewTitle: string; previewLead: string; 
   storyTitle: string; storyLead: string;
   chapters: { kicker: string; title: string; text: string; alt?: string; action?: string }[];
-  /** The owner's promise, near the top of the home page (Eldin, 2026-12-10). */
+  /** The owner's promise, near the top of the home page (2026-12-10). */
   promise: string;
   endKicker: string; endText: string; makeFilter: string; findOne: string;
   appTitle: string; appLead: string; downloadFor: (system: string) => string; fromGitHub: string;

@@ -17,7 +17,7 @@ export interface FilterMeta {
 }
 
 
-/** The credit CC BY 4.0 asks for, as Eldin worded it. */
+/** The credit CC BY 4.0 asks for, as the owner worded it. */
 export const FILTER_CREDIT = "poe2filters.com by Mohamed Moheyeldin";
 export const FILTER_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 

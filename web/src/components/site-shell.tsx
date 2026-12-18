@@ -244,7 +244,7 @@ export function Section({ id, title, lead, actions, children, last, label }: {
 /** A box: 12px corners, a 1px line-color border, on the surface color; optional Cinzel h3. */
 export function Panel({ title, children, className, tone, role, label, align = "center" }: {
   title?: ReactNode;
-  /** Centered by default (Eldin: titles and short text sit in the middle of the box). Use "start" for forms and dense content. Lists, code, tables and form fields stay start-aligned either way. */
+  /** Centered by default (titles and short text sit in the middle of the box). Use "start" for forms and dense content. Lists, code, tables and form fields stay start-aligned either way. */
   align?: "center" | "start";
   children?: ReactNode;
   className?: string;

@@ -4,7 +4,7 @@
  * descriptive User-Agent). Stored in R2 at prices/latest.json; the editor and the website read
  * them through /api/prices.
  *
- * Kept cheap for the Workers Free plan (Eldin, 2026-12-09):
+ * Kept cheap for the Workers Free plan (2026-12-09):
  *   - one fetch every PRICE_UPDATE_HOURS: 13 small requests (the league list and the 12 exchange
  *     categories the site's tiers use; no unique prices), plus 12 for Hardcore only when a filter
  *     asks for Hardcore prices;

@@ -117,7 +117,7 @@ fn log_fixture_sessions_match_their_expected_results() {
     assert!(wrong.is_empty(), "the log reader no longer gives the expected result for:\n{}", wrong.join("\n"));
 }
 
-/// Eldin's report (Beta V12, PoE2 1.0): a character from days ago is remembered as the player's;
+/// the owner's report (Beta V12, PoE2 1.0): a character from days ago is remembered as the player's;
 /// on login the area level fits it, so the engine assumes it still plays. Then a brand-new Shadow
 /// and a brand-new Duelist level up, and both were taken for party members, so "Follow a
 /// character" listed only the old one and the filter kept its class. Real 1.0 log, made anonymous.
