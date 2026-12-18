@@ -40,6 +40,22 @@ describe("the site's own base rules", () => {
     expect(shown(4, { ...shard, stackSize: 5 })).toBe(true);
   });
 
+  it("make a stack of one currency one rank louder than a single piece, at every strictness", () => {
+    const rankOf = (level: number, item: Partial<Item>) => {
+      const nodes = parse(ownBase(level));
+      const at = evaluate(nodes, { class: "Stackable Currency", rarity: "Normal", areaLevel: 80, baseType: "", ...item }).decided;
+      const n = at === null ? null : nodes[at];
+      return n && n.kind === "block" ? /\+rank:(\w)/.exec(n.rest)?.[1] : undefined;
+    };
+    for (const level of levels) {
+      expect(rankOf(level, { baseType: "Exalted Orb", stackSize: 1 })).toBe("B");
+      expect(rankOf(level, { baseType: "Exalted Orb", stackSize: 3 })).toBe("A");
+      expect(rankOf(level, { baseType: "Regal Orb", stackSize: 3 })).toBe("B");
+      expect(rankOf(level, { baseType: "Orb of Augmentation", stackSize: 5 })).toBe("C");
+      expect(rankOf(level, { baseType: "Scroll of Wisdom", stackSize: 10 })).toBe("D");
+    }
+  });
+
   it("keep top bases visible longer than other gear in maps", () => {
     const rare = { ...gear, rarity: "Rare" as const, itemLevel: 82 };
     expect(shown(5, { ...rare, dropLevel: 40 })).toBe(false);
