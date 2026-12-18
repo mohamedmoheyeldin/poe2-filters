@@ -12,7 +12,7 @@ Everything a Path of Exile 2 filter can draw or sound, and where our looks use i
 | Alert sound | `PlayAlertSound`, `PlayAlertSoundPositional` | Every alert. "Heard from: where it dropped" (default) writes the positional line. |
 | Our own sound files | `CustomAlertSoundOptional "p2f-<pack>-<slot>.mp3"` | Extra sound packs, **off by default** (2026-12-10): a filter plays the game's built-in sounds unless the player picks a pack (`look.library`). Written after the game alert line, so without the files the game alert plays. Never in a console copy (see "Sounds: two lists" below). Several files separated by `;` make the game pick one at random (Resonance). |
 | Item clink | `DisableDropSound`, `DisableDropSoundIfAlertSound` | Rules with an alert silence the clink so the alert is clean; ghost and rank E rules are fully silent. |
-| Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Forms with `grow` copy rules one rank up for big stacks (5+, 10+), high waystones (tier 11+) and the campaign (Rising Tide). |
+| Escalation | `AreaLevel`, `StackSize`, `WaystoneTier` | Every filter shows a stack of one stackable item one rank up (3+ for ranks B-C, 5+ for D, 10+ for E). Forms with `grow` also copy rules one rank up for high waystones (tier 11+) and the campaign (Rising Tide). |
 | Armor type | `BaseArmour`, `BaseEvasion`, `BaseEnergyShield` | "Your armor" in the editor's build step, and every class filter. |
 
 ## Code
@@ -42,7 +42,7 @@ The game's full list of filter conditions and actions is on pathofexile.com/item
 |---|---|
 | `Class`, `BaseType`, `Rarity` | Every section; stackable items are tiered by name in the dictionary |
 | `AreaLevel` | Campaign and maps are judged apart; early gold and early gear |
-| `StackSize` | Gold piles; a stack of 5 (rank D) or 10 (rank E) of a hidden currency still shows |
+| `StackSize` | Gold piles; a stack of any stackable item shows one rank louder (3+ B-C, 5+ D, 10+ E), so a stack of a hidden rank still shows. No filter can merge separate drops into one label: the game draws one label per item |
 | `ItemLevel`, `DropLevel` | Top bases (`DropLevel >= 65`) stay visible longer, as rares and as crafting bases |
 | `Quality`, `Sockets` | Salvage and crafting bases, gems, flasks |
 | `UnidentifiedItemTier` | Rare gear by its tier before it is identified |

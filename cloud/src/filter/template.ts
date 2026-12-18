@@ -1732,10 +1732,10 @@ const RANK_UP: Partial<Record<Rank, Rank>> = { B: "A", C: "B", D: "C", E: "D" };
 /**
  * Labels that grow with the moment (Form.grow): a copy of a rule, one rank up, placed just before
  * it with one extra condition, so the game picks the bigger look first when it applies:
- *   - currency stacks of 5 or more (10 or more below rank C);
  *   - waystones of tier 11 and up;
  *   - in the campaign (area level below the endgame's), for the kinds in GROW_CAMPAIGN.
- * Rules already about stack sizes, waystone tiers or area levels are left alone.
+ * Rules already about stack sizes, waystone tiers or area levels are left alone. (Bigger stacks
+ * grow in every look: the base rules do that, see STACK_UP in own/rules.ts.)
  */
 function growCopies(nodes: Node[]): Node[] {
   const out: Node[] = [];
@@ -1748,7 +1748,6 @@ function growCopies(nodes: Node[]): Node[] {
     const copy = (cond: string, why: string): Block => ({
       ...n, lines: [cond, ...n.lines], rest: `${dropTags(n.rest, RANK_TAG)} +rank:${up} +group:${group} grows: ${why}`,
     });
-    if (up && group === "currency" && has("BaseType") && !has("StackSize")) out.push(copy(`StackSize >= ${rank === "B" || rank === "C" ? 5 : 10}`, "bigger stack"));
     if (up && group === "map" && !has("WaystoneTier") && /waystone/i.test(n.lines.join(" "))) out.push(copy("WaystoneTier >= 11", "high waystone"));
     if (up && GROW_CAMPAIGN.has(group) && !has("AreaLevel")) out.push(copy(`AreaLevel < ${ENDGAME_LEVEL}`, "campaign"));
     out.push(n);
